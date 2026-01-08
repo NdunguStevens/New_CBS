@@ -37,3 +37,4 @@ The dev script simply serves the `public/` directory via `live-server`. You can 
 "# V8-NIMBLE-1.0-BR" 
 "# PROJECT-KAIRO-NIMBLE-1.0-FRONTEND" 
 "# kairo" 
+# kairo
