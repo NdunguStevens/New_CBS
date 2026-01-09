@@ -19,7 +19,7 @@ const START_MENU_REGISTRY = {
   account: {
     title: "Account",
     items: [
-      { label: "Account Maintenance", icon: "fas fa-wallet" },
+      { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
       { label: "Edit Card Status", icon: "fas fa-id-card" },
       { type: "divider" },
       { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar" },
