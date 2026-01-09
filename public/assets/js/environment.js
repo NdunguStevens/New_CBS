@@ -18,7 +18,7 @@
     name: 'LOCAL',
     
     // Base URLs for different services
-    baseUrlAuth: "http://localhost:5177",
+    baseUrlAuth: "http://172.17.50.10:6802",
     baseUrlClient: "http://172.17.50.10:6902",
     baseUrlSystemCodes: "http://localhost:5059"
   };
