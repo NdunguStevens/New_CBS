@@ -19,6 +19,7 @@ const START_MENU_REGISTRY = {
     title: "Accounts Suite",
     items: [
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
+      { label: "Account Maintenance", icon: "fas fa-money-check-alt", modalId: "accountMaintenanceModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
   },
