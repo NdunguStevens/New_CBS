@@ -1789,6 +1789,10 @@ body[data-page="client"] {
   max-height: none;
 }
 
+body[data-page="bank-parameters"] .cm-shell-form {
+  grid-template-columns: 17fr 3fr;
+}
+
 .cm-legacy-content {
   display: flex;
   flex-direction: column;
@@ -2141,11 +2145,20 @@ body[data-page="client"] {
     max-height: none;
   }
 
+  body[data-page="bank-parameters"] .cm-shell-form {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
   .cm-legacy-actions {
     grid-column: span 2;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  body[data-page="bank-parameters"] .cm-legacy-actions {
+    grid-column: 1 / -1;
   }
 
   .cm-legacy-actions__group {
@@ -2336,7 +2349,10 @@ body[data-page="client"] .card-surface {
 }
 
 /* React desktop inspired palette */
-body[data-page="client-maintenance"] {
+body[data-page="client-maintenance"],
+body[data-page="account-maintenance"],
+body[data-page="lg-application"],
+body[data-page="bank-parameters"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
@@ -2357,7 +2373,10 @@ body[data-page="client-maintenance"] {
   color: var(--cm-primary-900);
 }
 
-body[data-page="client-maintenance"] .cm-react-orbs {
+body[data-page="client-maintenance"] .cm-react-orbs,
+body[data-page="account-maintenance"] .cm-react-orbs,
+body[data-page="lg-application"] .cm-react-orbs,
+body[data-page="bank-parameters"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -2406,7 +2425,10 @@ body[data-page="client-maintenance"] .cm-react-orbs {
   }
 }
 
-body[data-page="client-maintenance"] .cm-workspace {
+body[data-page="client-maintenance"] .cm-workspace,
+body[data-page="account-maintenance"] .cm-workspace,
+body[data-page="lg-application"] .cm-workspace,
+body[data-page="bank-parameters"] .cm-workspace {
   max-width: min(1880px, 100%);
   width: 100%;
   margin: 0 auto;
@@ -2415,7 +2437,10 @@ body[data-page="client-maintenance"] .cm-workspace {
   padding-inline: clamp(0.1rem, 0.4vw, 0.4rem);
 }
 
-body[data-page="client-maintenance"] .cm-shell-form {
+body[data-page="client-maintenance"] .cm-shell-form,
+body[data-page="account-maintenance"] .cm-shell-form,
+body[data-page="lg-application"] .cm-shell-form,
+body[data-page="bank-parameters"] .cm-shell-form {
   background: var(--cm-surface);
   border-radius: 1.5rem;
   border: 1px solid var(--cm-border);
@@ -2425,14 +2450,20 @@ body[data-page="client-maintenance"] .cm-shell-form {
   backdrop-filter: blur(16px);
 }
 
-body[data-page="client-maintenance"] .card-surface {
+body[data-page="client-maintenance"] .card-surface,
+body[data-page="account-maintenance"] .card-surface,
+body[data-page="lg-application"] .card-surface,
+body[data-page="bank-parameters"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
 }
 
 
-body[data-page="client-maintenance"] .cm-legacy-nav {
+body[data-page="client-maintenance"] .cm-legacy-nav,
+body[data-page="account-maintenance"] .cm-legacy-nav,
+body[data-page="lg-application"] .cm-legacy-nav,
+body[data-page="bank-parameters"] .cm-legacy-nav {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -2443,15 +2474,24 @@ body[data-page="client-maintenance"] .cm-legacy-nav {
   flex-direction: column;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section {
+body[data-page="client-maintenance"] .cm-nav-section,
+body[data-page="account-maintenance"] .cm-nav-section,
+body[data-page="lg-application"] .cm-nav-section,
+body[data-page="bank-parameters"] .cm-nav-section {
   border-bottom: 1px solid #e5e7eb;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section:last-child {
+body[data-page="client-maintenance"] .cm-nav-section:last-child,
+body[data-page="account-maintenance"] .cm-nav-section:last-child,
+body[data-page="lg-application"] .cm-nav-section:last-child,
+body[data-page="bank-parameters"] .cm-nav-section:last-child {
   border-bottom: none;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle {
+body[data-page="client-maintenance"] .cm-nav-toggle,
+body[data-page="account-maintenance"] .cm-nav-toggle,
+body[data-page="lg-application"] .cm-nav-toggle,
+body[data-page="bank-parameters"] .cm-nav-toggle {
   background: #5b9fd9;
   color: #ffffff;
   border: none;
@@ -2469,11 +2509,17 @@ body[data-page="client-maintenance"] .cm-nav-toggle {
   transition: background-color 0.2s ease;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle:hover {
+body[data-page="client-maintenance"] .cm-nav-toggle:hover,
+body[data-page="account-maintenance"] .cm-nav-toggle:hover,
+body[data-page="lg-application"] .cm-nav-toggle:hover,
+body[data-page="bank-parameters"] .cm-nav-toggle:hover {
   background: #4a8cc4;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle .bi {
+body[data-page="client-maintenance"] .cm-nav-toggle .bi,
+body[data-page="account-maintenance"] .cm-nav-toggle .bi,
+body[data-page="lg-application"] .cm-nav-toggle .bi,
+body[data-page="bank-parameters"] .cm-nav-toggle .bi {
   color: #ffffff;
   font-size: 1.1rem;
 }
@@ -3122,6 +3168,11 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   display: flex;
   flex-direction: column;
   gap: 0.12rem;
+}
+
+.cbs-lookup-id {
+  flex: 0 1 180px;
+  max-width: 220px;
 }
 
 .cm-compact-field {

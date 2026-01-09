@@ -2,6 +2,7 @@ const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
+  accountMaintenance: "modules/customer-management/account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html"
 };
 
@@ -18,6 +19,7 @@ const START_MENU_REGISTRY = {
   accounts: {
     title: "Accounts Suite",
     items: [
+      { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
@@ -33,7 +35,8 @@ const START_MENU_REGISTRY = {
     title: "Treasury & Markets",
     items: [
       { label: "Dealer Board", icon: "fas fa-coins", modalId: "treasuryModal" },
-      { label: "Liquidity Sweeps", icon: "fas fa-water", modalId: "treasuryModal" }
+      { label: "Liquidity Sweeps", icon: "fas fa-water", modalId: "treasuryModal" },
+      { label: "LG Application", icon: "fas fa-file-signature", modalId: "lgApplicationModal" }
     ]
   },
   workflow: {
@@ -56,6 +59,12 @@ const START_MENU_REGISTRY = {
       { label: "Daily KYC Exceptions", icon: "fas fa-file-circle-check", modalId: "reportsModal" },
       { label: "Dormant Clients", icon: "fas fa-user-clock", modalId: "reportsModal" },
       { label: "Maker Checker Items", icon: "fas fa-list-check", modalId: "reportsModal" }
+    ]
+  },
+  utilities: {
+    title: "Utilities",
+    items: [
+      { label: "Bank Parameters", icon: "fas fa-sliders", modalId: "bankParametersModal" }
     ]
   }
 };
