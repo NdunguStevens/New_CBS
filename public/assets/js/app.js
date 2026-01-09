@@ -2,6 +2,7 @@ const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
+  accountMaintenance: "modules/accounts-suite/account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html"
 };
 
@@ -18,6 +19,7 @@ const START_MENU_REGISTRY = {
   accounts: {
     title: "Accounts Suite",
     items: [
+      { label: "Accounts Maintenance", icon: "fas fa-clipboard-list", modalId: "accountMaintenanceModal" },
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
