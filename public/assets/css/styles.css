@@ -1092,7 +1092,7 @@ body.copilot-theme .legacy-taskbar {
   position: fixed;
   top: 1.5rem;
   left: 1.5rem;
-  width: 470px;
+  width: 620px;
   height: calc(100% - 3rem);
   transform: translateX(-115%);
   opacity: 0;
@@ -1123,7 +1123,7 @@ body.copilot-theme .legacy-taskbar {
 
 .legacy-nav .nav-tree {
   flex: 1;
-  padding: 0 0.25rem 0 0;
+  padding: 0 0.25rem 4rem 0;
   overflow-y: auto;
 }
 
@@ -1142,6 +1142,16 @@ body.copilot-theme .legacy-taskbar {
 
 .legacy-nav .nav-item {
   cursor: pointer;
+}
+
+.legacy-nav .nav-divider {
+  height: 1px;
+  background: rgba(15, 23, 42, 0.22);
+  margin: 0.3rem 0.75rem;
+}
+
+.legacy-nav .nav-divider + .nav-divider {
+  margin-top: -0.1rem;
 }
 
 .legacy-nav .nav-item:hover,
@@ -1167,7 +1177,7 @@ body.copilot-theme .legacy-taskbar {
 }
 
 .nav-sub-panel {
-  width: 190px;
+  width: 320px;
   background: #ffffff;
   border-radius: 0.75rem;
   box-shadow: inset 0 0 0 1px rgba(15, 64, 131, 0.08);
@@ -1194,6 +1204,12 @@ body.copilot-theme .legacy-taskbar {
   gap: 0.35rem;
 }
 
+.nav-sub-divider {
+  height: 1px;
+  background: rgba(15, 23, 42, 0.22);
+  margin: 0.2rem 0.25rem;
+}
+
 .nav-sub-item {
   border: 1px solid rgba(15, 64, 131, 0.15);
   border-radius: 0.6rem;
@@ -1205,6 +1221,10 @@ body.copilot-theme .legacy-taskbar {
   font-size: 0.85rem;
   color: #0f2e4f;
   cursor: pointer;
+}
+
+.nav-sub-item span {
+  white-space: nowrap;
 }
 
 .nav-sub-item:hover {
@@ -1221,6 +1241,12 @@ body.copilot-theme .legacy-taskbar {
   font-size: 0.85rem;
   color: #6b7c95;
   margin: 0;
+}
+
+.submenu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0.15rem 0;
 }
 
 .legacy-workspace {
@@ -1588,7 +1614,7 @@ body[data-page="module-dashboard"] .desktop-window {
   bottom: 60px;
   /* Adjust based on taskbar height */
   left: 10px;
-  width: 680px;
+  width: min(860px, calc(100vw - 20px));
   height: min(650px, 85vh);
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(24px);
@@ -1626,7 +1652,7 @@ body[data-page="module-dashboard"] .desktop-window {
 }
 
 .start-menu__modules {
-  width: 52%;
+  width: 46%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem;
@@ -1702,6 +1728,7 @@ body[data-page="module-dashboard"] .desktop-window {
 .start-tile span {
   flex: 1;
   text-align: left;
+  white-space: nowrap;
 }
 
 .start-tile:hover {

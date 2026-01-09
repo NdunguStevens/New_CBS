@@ -30,22 +30,39 @@
       <div class="nav-header">000-<span data-user-name>CSADM</span> · 8/5/2025</div>
       <div class="legacy-nav__layout">
         <div class="nav-tree" data-nav-tree>
-          <button class="nav-item" data-launch-modal="reportsModal" data-module="reports">Reports</button>
+          <button class="nav-item" data-launch-modal="reportsModal">Reports</button>
           <button class="nav-item" data-launch-modal="reportsModal">Report Writer</button>
-          <div class="nav-group">Core Modules</div>
-          <button class="nav-item" data-launch-modal="clientModal" data-module="customer" data-nav-default>Customer
-            Management</button>
-          <button class="nav-item" data-launch-modal="accountsModal" data-module="accounts">Accounts Suite</button>
-          <button class="nav-item" data-launch-modal="loansModal" data-module="loans">Loans Origination</button>
-          <button class="nav-item" data-launch-modal="workflowModal" data-module="workflow">Workflow Desk</button>
+          <div class="nav-divider" aria-hidden="true"></div>
+          <div class="nav-divider" aria-hidden="true"></div>
+          <button class="nav-item" data-launch-modal="clientModal" data-module="customer" data-nav-default>Identities</button>
+          <button class="nav-item" data-module="account">Account</button>
+          <button class="nav-item" data-module="deposit">Deposit</button>
+          <button class="nav-item" data-module="limits-collateral">Limits &amp; Collateral</button>
+          <button class="nav-item" data-module="workflow-setting">Workflow Setting</button>
+          <button class="nav-item" data-module="workflow-loan">Workflow Loan</button>
+          <button class="nav-item" data-launch-modal="loansModal" data-module="loans">Loans</button>
+          <button class="nav-item" data-launch-modal="overdraftModal" data-module="overdrafts">Overdrafts</button>
+          <button class="nav-item" data-module="images">Images</button>
+          <button class="nav-item" data-module="transaction">Transaction</button>
+          <button class="nav-item" data-module="process">Process</button>
+          <button class="nav-item" data-module="microfinance">MicroFinance</button>
           <button class="nav-item" data-launch-modal="treasuryModal" data-module="treasury">Treasury</button>
-          <button class="nav-item" data-launch-modal="securityModal" data-module="security">System Security</button>
-          <div class="nav-group">Utilities</div>
-          <button class="nav-item" data-launch-modal="bankParametersModal" data-module="utilities">Bank Parameters</button>
-          <button class="nav-item" data-launch-modal="systemModal" data-module="security">System BR.NET</button>
-          <button class="nav-item">Clearing</button>
-          <button class="nav-item">Swift</button>
-          <button class="nav-item">Admin Console</button>
+          <button class="nav-item" data-module="trade-finance">Trade Finance</button>
+          <button class="nav-item" data-module="fixed-asset">FixedAsset</button>
+          <button class="nav-item" data-module="other-modules">Other Modules</button>
+          <button class="nav-item" data-module="general-ledger">General Ledger</button>
+          <button class="nav-item" data-module="product">Product</button>
+          <button class="nav-item" data-module="charges-rates">Charges &amp; Rates</button>
+          <button class="nav-item" data-module="static-data">Static Data</button>
+          <button class="nav-item" data-module="system-security">System Security</button>
+          <button class="nav-item" data-module="utilities">Utilities</button>
+          <button class="nav-item" data-module="system-audit">System Audit</button>
+          <button class="nav-item" data-module="clearing">Clearing</button>
+          <button class="nav-item" data-module="swift-rtgs">SWIFT &amp; RTGS</button>
+          <button class="nav-item" data-module="system-utilities">System Utilities</button>
+          <div class="nav-divider" aria-hidden="true"></div>
+          <div class="nav-divider" aria-hidden="true"></div>
+          <button class="nav-item" data-module="system-brnet">System BR.NET</button>
         </div>
         <div class="nav-sub-panel bg-transparent">
           <p class="nav-subtitle" data-nav-subtitle>Sub Modules</p>
@@ -213,33 +230,121 @@
       </div>
       <div class="start-menu__layout">
         <div class="start-menu__modules">
-          <button class="start-module is-active" data-module="customer" data-default="true">
+          <button class="start-module" data-launch-modal="reportsModal">
+            <i class="fas fa-file-lines"></i>
+            <span>Reports</span>
+          </button>
+          <button class="start-module" data-launch-modal="reportsModal">
+            <i class="fas fa-pen-to-square"></i>
+            <span>Report Writer</span>
+          </button>
+          <button class="start-module is-active" data-module="customer" data-default="true" data-launch-modal="clientModal">
             <i class="fas fa-address-card"></i>
-            <span>Customer Management</span>
+            <span>Identities</span>
           </button>
-          <button class="start-module" data-module="accounts">
-            <i class="fas fa-piggy-bank"></i>
-            <span>Accounts Suite</span>
+          <button class="start-module">
+            <i class="fas fa-wallet"></i>
+            <span>Account</span>
           </button>
-          <button class="start-module" data-module="loans">
+          <button class="start-module" data-module="deposit">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>Deposit</span>
+          </button>
+          <button class="start-module" data-module="limits-collateral">
+            <i class="fas fa-layer-group"></i>
+            <span>Limits &amp; Collateral</span>
+          </button>
+          <button class="start-module" data-module="workflow-setting">
+            <i class="fas fa-sliders"></i>
+            <span>Workflow Setting</span>
+          </button>
+          <button class="start-module" data-module="workflow-loan">
+            <i class="fas fa-route"></i>
+            <span>Workflow Loan</span>
+          </button>
+          <button class="start-module" data-launch-modal="loansModal" data-module="loans">
             <i class="fas fa-building-columns"></i>
-            <span>Loans Origination</span>
+            <span>Loans</span>
           </button>
-          <button class="start-module" data-module="treasury">
+          <button class="start-module" data-launch-modal="overdraftModal" data-module="overdrafts">
+            <i class="fas fa-wave-square"></i>
+            <span>Overdrafts</span>
+          </button>
+          <button class="start-module" data-module="images">
+            <i class="fas fa-image"></i>
+            <span>Images</span>
+          </button>
+          <button class="start-module" data-module="transaction">
+            <i class="fas fa-arrow-right-arrow-left"></i>
+            <span>Transaction</span>
+          </button>
+          <button class="start-module" data-module="process">
+            <i class="fas fa-diagram-project"></i>
+            <span>Process</span>
+          </button>
+          <button class="start-module" data-module="microfinance">
+            <i class="fas fa-hand-holding-dollar"></i>
+            <span>MicroFinance</span>
+          </button>
+          <button class="start-module" data-launch-modal="treasuryModal" data-module="treasury">
             <i class="fas fa-coins"></i>
             <span>Treasury</span>
           </button>
-          <button class="start-module" data-module="workflow">
-            <i class="fas fa-route"></i>
-            <span>Workflow Desk</span>
+          <button class="start-module" data-module="trade-finance">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span>Trade Finance</span>
           </button>
-          <button class="start-module" data-module="security">
+          <button class="start-module" data-module="fixed-asset">
+            <i class="fas fa-building"></i>
+            <span>FixedAsset</span>
+          </button>
+          <button class="start-module" data-module="other-modules">
+            <i class="fas fa-cubes"></i>
+            <span>Other Modules</span>
+          </button>
+          <button class="start-module" data-module="general-ledger">
+            <i class="fas fa-book"></i>
+            <span>General Ledger</span>
+          </button>
+          <button class="start-module" data-module="product">
+            <i class="fas fa-box"></i>
+            <span>Product</span>
+          </button>
+          <button class="start-module" data-module="charges-rates">
+            <i class="fas fa-percent"></i>
+            <span>Charges &amp; Rates</span>
+          </button>
+          <button class="start-module" data-module="static-data">
+            <i class="fas fa-database"></i>
+            <span>Static Data</span>
+          </button>
+          <button class="start-module" data-module="system-security">
             <i class="fas fa-shield"></i>
             <span>System Security</span>
           </button>
           <button class="start-module" data-module="utilities">
-            <i class="fas fa-toolbox"></i>
+            <i class="fas fa-screwdriver-wrench"></i>
             <span>Utilities</span>
+          </button>
+          <button class="start-module" data-module="system-audit">
+            <i class="fas fa-clipboard-check"></i>
+            <span>System Audit</span>
+          </button>
+          <button class="start-module" data-module="clearing">
+            <i class="fas fa-arrows-rotate"></i>
+            <span>Clearing</span>
+          </button>
+          <button class="start-module" data-module="swift-rtgs">
+            <i class="fas fa-bolt"></i>
+            <span>SWIFT &amp; RTGS</span>
+          </button>
+          <button class="start-module" data-module="system-utilities">
+            <i class="fas fa-gears"></i>
+            <span>System Utilities</span>
+          </button>
+          <button class="start-module" data-module="system-brnet">
+            <i class="fas fa-gear"></i>
+            <span>System BR.NET</span>
           </button>
         </div>
         <div class="start-menu__submenu" data-submenu-panel>
@@ -333,6 +438,38 @@
         <div class="modal-footer">
           <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
           <button class="btn btn-primary">Submit for Approval</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="accountMaintenanceModal" data-window-title="Account Maintenance"
+    data-window-icon="fas fa-money-check-alt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Account Maintenance</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0" style="height: 80vh;">
+          <iframe src="modules/account-maintenance/modern-account-maintenance.html" 
+                  style="width: 100%; height: 100%; border: none;"
+                  title="Account Maintenance">
+          </iframe>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
@@ -540,6 +677,38 @@
         </div>
         <div class="modal-body">
           <p>Coordinate maker-checker streams, monitor SLAs, and unblock escalations.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="insuranceCodeModal" data-window-title="Insurance Code"
+    data-window-icon="fas fa-barcode" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Insurance Code</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0" style="height: 80vh;">
+          <iframe src="modules/insurance-code/insurance-code.html" 
+                  style="width: 100%; height: 100%; border: none;"
+                  title="Insurance Code">
+          </iframe>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
