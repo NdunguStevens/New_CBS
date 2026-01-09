@@ -306,7 +306,7 @@ const START_MENU_REGISTRY = {
       { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
       { label: "Custodian", icon: "fas fa-person-hiking" },
       { label: "Bin Maintenance", icon: "fas fa-dumpster" },
-      { label: "Insurance Code", icon: "fas fa-barcode" },
+      { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
       { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
       { label: "Insurance Policy", icon: "fas fa-file-contract" },
       { label: "Third Party Service Providers", icon: "fas fa-building" }
