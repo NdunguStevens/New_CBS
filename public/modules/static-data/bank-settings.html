@@ -47,13 +47,13 @@
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item" id="nav-bank-logo">
+            <button type="button" class="cm-legacy-nav__item" id="nav-bank-logo" data-bs-toggle="modal" data-bs-target="#bankLogoModal">
               <span>Bank Logo</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item active" id="nav-bank-parameters">
+            <button type="button" class="cm-legacy-nav__item" id="nav-bank-parameters" data-bs-toggle="modal" data-bs-target="#bankParametersModal">
               <span>Bank Parameters</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item">
+            <button type="button" class="cm-legacy-nav__item" id="nav-bank-directors" data-bs-toggle="modal" data-bs-target="#bankDirectorsModal">
               <span>Bank Directors</span>
             </button>
           </div>
@@ -454,40 +454,520 @@ P.O.BOX 9630, ADDIS ABABA</textarea>
     </form>
   </div>
 
+  <!-- Bank Logo Modal -->
+  <div class="modal fade" id="bankLogoModal" tabindex="-1" aria-labelledby="bankLogoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" style="background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 100%); border-radius: 0.75rem; border: 1px solid rgba(59, 130, 246, 0.2);">
+        <div class="modal-header py-2" style="background: linear-gradient(to right, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05)); border-bottom: 1px solid rgba(59, 130, 246, 0.2);">
+          <h6 class="modal-title text-primary fw-bold" id="bankLogoModalLabel">
+            <i class="bi bi-image me-2"></i>Bank Logo
+          </h6>
+          <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3">
+          <section class="bank-settings-section card-surface">
+            <div class="bank-settings-header">Logo Settings</div>
+            <div class="cm-top-identifiers__grid">
+              <div class="cbs-field" style="grid-column: span 2;">
+                <label class="cbs-label">Bank Name</label>
+                <input type="text" class="form-control" value="DEMO BANK LTD" readonly>
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Logo Type</label>
+                <select class="form-select">
+                  <option selected>Primary</option>
+                  <option>Secondary</option>
+                  <option>Icon</option>
+                </select>
+              </div>
+              <div class="cbs-field" style="grid-column: span 3;">
+                <label class="cbs-label">Logo Preview</label>
+                <div class="border rounded p-4 bg-white text-center" style="min-height: 150px;">
+                  <img src="../../assets/images/brLogo.png" alt="Bank Logo" style="max-height: 120px; max-width: 100%;" onerror="this.parentElement.innerHTML='<i class=\'bi bi-image text-muted\' style=\'font-size: 4rem;\'></i><p class=\'text-muted small mt-2\'>No logo uploaded</p>'">
+                </div>
+              </div>
+              <div class="cbs-field" style="grid-column: span 2;">
+                <label class="cbs-label">Upload New Logo</label>
+                <input type="file" class="form-control" accept="image/*">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Logo Format</label>
+                <select class="form-select">
+                  <option selected>PNG</option>
+                  <option>JPEG</option>
+                  <option>SVG</option>
+                </select>
+              </div>
+            </div>
+          </section>
+          <section class="bank-settings-section card-surface">
+            <div class="bank-settings-header">Display Options</div>
+            <div class="row g-3">
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="showOnReports" checked>
+                  <label class="form-check-label small" for="showOnReports">Show on Reports</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="showOnReceipts" checked>
+                  <label class="form-check-label small" for="showOnReceipts">Show on Receipts</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="showOnStatements" checked>
+                  <label class="form-check-label small" for="showOnStatements">Show on Statements</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="showOnLoginPage" checked>
+                  <label class="form-check-label small" for="showOnLoginPage">Show on Login Page</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="showOnDashboard" checked>
+                  <label class="form-check-label small" for="showOnDashboard">Show on Dashboard</label>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="showOnMobileApp">
+                  <label class="form-check-label small" for="showOnMobileApp">Show on Mobile App</label>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="modal-footer py-2 bg-light">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bank Parameters Modal -->
+  <div class="modal fade" id="bankParametersModal" tabindex="-1" aria-labelledby="bankParametersModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 100%); border-radius: 0.75rem; border: 1px solid rgba(59, 130, 246, 0.2);">
+        <div class="modal-header py-2" style="background: linear-gradient(to right, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05)); border-bottom: 1px solid rgba(59, 130, 246, 0.2);">
+          <h6 class="modal-title text-primary fw-bold" id="bankParametersModalLabel">
+            <i class="bi bi-sliders me-2"></i>Bank Parameters
+          </h6>
+          <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3">
+          <!-- Tabs -->
+          <nav class="mb-3">
+            <div class="nav nav-tabs cm-tabs__nav" role="tablist" style="border-bottom: none;">
+              <button type="button" class="nav-link small py-1 px-3 active" role="tab" aria-selected="true" data-bs-toggle="tab" data-bs-target="#modal-general-params">General</button>
+              <button type="button" class="nav-link small py-1 px-3" role="tab" aria-selected="false" data-bs-toggle="tab" data-bs-target="#modal-transaction-params">Transaction</button>
+              <button type="button" class="nav-link small py-1 px-3" role="tab" aria-selected="false" data-bs-toggle="tab" data-bs-target="#modal-security-params">Security</button>
+            </div>
+          </nav>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="modal-general-params" role="tabpanel">
+              <section class="bank-settings-section card-surface">
+                <div class="bank-settings-header">General Parameters</div>
+                <div class="cm-top-identifiers__grid">
+                  <div class="cbs-field">
+                    <label class="cbs-label">Financial Year Start</label>
+                    <select class="form-select">
+                      <option>January</option>
+                      <option>April</option>
+                      <option selected>July</option>
+                      <option>October</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Week Start Day</label>
+                    <select class="form-select">
+                      <option selected>Monday</option>
+                      <option>Sunday</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Date Format</label>
+                    <select class="form-select">
+                      <option selected>DD/MM/YYYY</option>
+                      <option>MM/DD/YYYY</option>
+                      <option>YYYY-MM-DD</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Time Zone</label>
+                    <select class="form-select">
+                      <option selected>Africa/Addis_Ababa (GMT+3)</option>
+                      <option>UTC</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Default Currency</label>
+                    <select class="form-select">
+                      <option selected>ETB - Ethiopian Birr</option>
+                      <option>USD - US Dollar</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Decimal Places</label>
+                    <input type="number" class="form-control" value="2" min="0" max="4">
+                  </div>
+                </div>
+              </section>
+              <section class="bank-settings-section card-surface">
+                <div class="bank-settings-header">System Limits</div>
+                <div class="cm-top-identifiers__grid">
+                  <div class="cbs-field">
+                    <label class="cbs-label">Max Daily Transactions</label>
+                    <input type="number" class="form-control" value="10000">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Max Single Transaction</label>
+                    <input type="number" class="form-control" value="5000000">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Session Timeout (mins)</label>
+                    <input type="number" class="form-control" value="30">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Max Concurrent Users</label>
+                    <input type="number" class="form-control" value="500">
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="tab-pane fade" id="modal-transaction-params" role="tabpanel">
+              <section class="bank-settings-section card-surface">
+                <div class="bank-settings-header">Transaction Settings</div>
+                <div class="cm-top-identifiers__grid">
+                  <div class="cbs-field">
+                    <label class="cbs-label">Auto Reversal Days</label>
+                    <input type="number" class="form-control" value="3">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Clearing Days</label>
+                    <input type="number" class="form-control" value="2">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Transaction Reference Prefix</label>
+                    <input type="text" class="form-control" value="TXN">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Allow Future Dated Transactions</label>
+                    <div class="form-check mt-2">
+                      <input class="form-check-input" type="checkbox" checked>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="bank-settings-section card-surface">
+                <div class="bank-settings-header">Approval Settings</div>
+                <div class="row g-3">
+                  <div class="col-6 col-md-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="requireDualAuth" checked>
+                      <label class="form-check-label small" for="requireDualAuth">Require Dual Authorization</label>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="autoApproveSmall" checked>
+                      <label class="form-check-label small" for="autoApproveSmall">Auto-approve Small Transactions</label>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="notifyApprovers" checked>
+                      <label class="form-check-label small" for="notifyApprovers">Notify Approvers</label>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="tab-pane fade" id="modal-security-params" role="tabpanel">
+              <section class="bank-settings-section card-surface">
+                <div class="bank-settings-header">Security Parameters</div>
+                <div class="cm-top-identifiers__grid">
+                  <div class="cbs-field">
+                    <label class="cbs-label">Failed Login Attempts</label>
+                    <input type="number" class="form-control" value="5">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Account Lockout Duration (mins)</label>
+                    <input type="number" class="form-control" value="30">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">Password Expiry (days)</label>
+                    <input type="number" class="form-control" value="90">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label">2FA Required</label>
+                    <div class="form-check mt-2">
+                      <input class="form-check-input" type="checkbox" checked>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="bank-settings-section card-surface">
+                <div class="bank-settings-header">Audit Settings</div>
+                <div class="row g-3">
+                  <div class="col-6 col-md-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="logAllActions" checked>
+                      <label class="form-check-label small" for="logAllActions">Log All User Actions</label>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="logLoginAttempts" checked>
+                      <label class="form-check-label small" for="logLoginAttempts">Log Login Attempts</label>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="ipRestriction">
+                      <label class="form-check-label small" for="ipRestriction">Enable IP Restriction</label>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2 bg-light">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-primary">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bank Directors Modal -->
+  <div class="modal fade" id="bankDirectorsModal" tabindex="-1" aria-labelledby="bankDirectorsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="background: linear-gradient(135deg, #e8f0fe 0%, #f5f7fa 100%); border-radius: 0.75rem; border: 1px solid rgba(59, 130, 246, 0.2);">
+        <div class="modal-header py-2" style="background: linear-gradient(to right, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.05)); border-bottom: 1px solid rgba(59, 130, 246, 0.2);">
+          <h6 class="modal-title text-primary fw-bold" id="bankDirectorsModalLabel">
+            <i class="bi bi-people me-2"></i>Bank Directors
+          </h6>
+          <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-3">
+          <section class="bank-settings-section card-surface">
+            <div class="bank-settings-header d-flex justify-content-between align-items-center">
+              <span>Directors List</span>
+              <button type="button" class="btn btn-sm btn-primary" id="addDirectorBtn">
+                <i class="bi bi-plus-circle me-1"></i>Add Director
+              </button>
+            </div>
+            <table class="table table-bordered table-sm small mb-0 w-100">
+              <thead class="bg-light">
+                <tr>
+                  <th class="ps-3 text-secondary">#</th>
+                  <th class="ps-3 text-secondary">Director Name</th>
+                  <th class="ps-3 text-secondary">Designation</th>
+                  <th class="ps-3 text-secondary">Appointment Date</th>
+                  <th class="ps-3 text-secondary">Contact</th>
+                  <th class="ps-3 text-secondary">Status</th>
+                  <th class="ps-3 text-secondary text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="ps-3">1</td>
+                  <td class="ps-3">Mr. Abebe Kebede</td>
+                  <td class="ps-3">Chairman</td>
+                  <td class="ps-3">01/Jan/2020</td>
+                  <td class="ps-3">+251 911 234 567</td>
+                  <td class="ps-3"><span class="badge bg-success">Active</span></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ps-3">2</td>
+                  <td class="ps-3">Mrs. Tigist Haile</td>
+                  <td class="ps-3">Managing Director</td>
+                  <td class="ps-3">15/Mar/2018</td>
+                  <td class="ps-3">+251 912 345 678</td>
+                  <td class="ps-3"><span class="badge bg-success">Active</span></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ps-3">3</td>
+                  <td class="ps-3">Mr. Solomon Tadesse</td>
+                  <td class="ps-3">Executive Director</td>
+                  <td class="ps-3">22/Jun/2019</td>
+                  <td class="ps-3">+251 913 456 789</td>
+                  <td class="ps-3"><span class="badge bg-success">Active</span></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ps-3">4</td>
+                  <td class="ps-3">Mrs. Meron Alemu</td>
+                  <td class="ps-3">Non-Executive Director</td>
+                  <td class="ps-3">10/Sep/2021</td>
+                  <td class="ps-3">+251 914 567 890</td>
+                  <td class="ps-3"><span class="badge bg-success">Active</span></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ps-3">5</td>
+                  <td class="ps-3">Mr. Daniel Girma</td>
+                  <td class="ps-3">Independent Director</td>
+                  <td class="ps-3">05/Dec/2022</td>
+                  <td class="ps-3">+251 915 678 901</td>
+                  <td class="ps-3"><span class="badge bg-warning text-dark">On Leave</span></td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Director Details Form (for adding/editing) -->
+          <section class="bank-settings-section card-surface mt-3" id="directorFormSection" style="display: none;">
+            <div class="bank-settings-header">Director Details</div>
+            <div class="cm-top-identifiers__grid">
+              <div class="cbs-field">
+                <label class="cbs-label">Title</label>
+                <select class="form-select">
+                  <option>Mr.</option>
+                  <option>Mrs.</option>
+                  <option>Ms.</option>
+                  <option>Dr.</option>
+                </select>
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">First Name</label>
+                <input type="text" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Middle Name</label>
+                <input type="text" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Last Name</label>
+                <input type="text" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Designation</label>
+                <select class="form-select">
+                  <option>Chairman</option>
+                  <option>Managing Director</option>
+                  <option>Executive Director</option>
+                  <option>Non-Executive Director</option>
+                  <option>Independent Director</option>
+                </select>
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Date of Birth</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Appointment Date</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Term End Date</label>
+                <input type="date" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Email</label>
+                <input type="email" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Phone</label>
+                <input type="text" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">ID Number</label>
+                <input type="text" class="form-control">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Status</label>
+                <select class="form-select">
+                  <option>Active</option>
+                  <option>On Leave</option>
+                  <option>Resigned</option>
+                  <option>Retired</option>
+                </select>
+              </div>
+              <div class="cbs-field" style="grid-column: span 3;">
+                <label class="cbs-label">Address</label>
+                <textarea class="form-control" rows="2"></textarea>
+              </div>
+            </div>
+            <div class="mt-3 text-end">
+              <button type="button" class="btn btn-sm btn-outline-secondary me-2" onclick="document.getElementById('directorFormSection').style.display='none'">Cancel</button>
+              <button type="button" class="btn btn-sm btn-primary">Save Director</button>
+            </div>
+          </section>
+        </div>
+        <div class="modal-footer py-2 bg-light">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
     <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const navLogo = document.getElementById('nav-bank-logo');
-        const navParams = document.getElementById('nav-bank-parameters');
-        const viewLogo = document.getElementById('view-bank-logo');
-        const viewParams = document.getElementById('view-bank-parameters');
-        const actionsLogo = document.getElementById('actions-bank-logo');
-        const actionsParams = document.getElementById('actions-bank-parameters');
+        // Handle Add Director button
+        const addDirectorBtn = document.getElementById('addDirectorBtn');
+        const directorFormSection = document.getElementById('directorFormSection');
 
-        function switchView(view) {
-            if (view === 'logo') {
-                navLogo.classList.add('active');
-                navParams.classList.remove('active');
-                viewLogo.classList.remove('d-none');
-                viewLogo.classList.add('d-flex');
-                viewParams.classList.add('d-none');
-                actionsLogo.classList.remove('d-none');
-                actionsParams.classList.add('d-none');
-            } else {
-                navParams.classList.add('active');
-                navLogo.classList.remove('active');
-                viewParams.classList.remove('d-none');
-                viewLogo.classList.add('d-none');
-                viewLogo.classList.remove('d-flex');
-                actionsParams.classList.remove('d-none');
-                actionsLogo.classList.add('d-none');
-            }
+        if (addDirectorBtn && directorFormSection) {
+            addDirectorBtn.addEventListener('click', () => {
+                directorFormSection.style.display = 'block';
+                directorFormSection.scrollIntoView({ behavior: 'smooth' });
+            });
         }
 
-        navLogo.addEventListener('click', () => switchView('logo'));
-        navParams.addEventListener('click', () => switchView('params'));
+        // Highlight active nav item when modal opens
+        const modals = ['bankLogoModal', 'bankParametersModal', 'bankDirectorsModal'];
+        const navItems = ['nav-bank-logo', 'nav-bank-parameters', 'nav-bank-directors'];
+
+        modals.forEach((modalId, index) => {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.addEventListener('show.bs.modal', () => {
+                    // Remove active from all nav items
+                    navItems.forEach(navId => {
+                        const navItem = document.getElementById(navId);
+                        if (navItem) navItem.classList.remove('active');
+                    });
+                    // Add active to current nav item
+                    const currentNav = document.getElementById(navItems[index]);
+                    if (currentNav) currentNav.classList.add('active');
+                });
+
+                modal.addEventListener('hidden.bs.modal', () => {
+                    // Remove active when modal closes
+                    const currentNav = document.getElementById(navItems[index]);
+                    if (currentNav) currentNav.classList.remove('active');
+                });
+            }
+        });
     });
   </script>
 </body>
