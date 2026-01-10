@@ -18,53 +18,68 @@
   </div>
   <div class="cm-workspace">
     <form id="client-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="DataEntry menu">
-        <div class="cm-legacy-nav__header">
-          <button type="button" class="cm-dataentry-toggle"
-            onclick="this.closest('.cm-legacy-nav').querySelector('.cm-legacy-nav__list').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span style="display: flex; flex-direction: column; align-items: flex-start; flex: 1;">
-              <p class="cm-legacy-nav__eyebrow" style="margin: 0;">DataEntry</p>
-              <span style="font-size: 0.7rem; opacity: 0.7;">Click to expand</span>
-            </span>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Data Entry</span>
             <i class="bi bi-chevron-down"></i>
           </button>
-          <h2>Client Shell</h2>
-          <p class="cm-legacy-nav__meta">Bank 032 · Head Office</p>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="view">
+              <span>View</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address">
+              <span>Address</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="introducer">
+              <span>Introducer Details</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="bank-accounts">
+              <span>Bank Accounts</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="relation">
+              <span>Relation</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="client-profile">
+              <span>Client Profile Change</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="demise">
+              <span>Demise Details</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf1">
+              <span>User Defined Fields 1</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf2">
+              <span>User Defined Fields 2</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf3">
+              <span>User Defined Fields 3</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="identity">
+              <span>Client Identity Types</span>
+            </button>
+          </div>
         </div>
-        <div class="cm-legacy-nav__list is-collapsed">
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="view">
-            <span>View</span>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">View</span>
+            <i class="bi bi-chevron-down"></i>
           </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address">
-            <span>Address</span>
+          <div class="cm-nav-items is-collapsed">
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Recent Activities</span>
+            <i class="bi bi-chevron-down"></i>
           </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="introducer">
-            <span>Introducer Details</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="bank-accounts">
-            <span>Bank Accounts</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="relation">
-            <span>Relation</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="client-profile">
-            <span>Client Profile Change</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="demise">
-            <span>Demise Details</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf1">
-            <span>User Defined Fields 1</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf2">
-            <span>User Defined Fields 2</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf3">
-            <span>User Defined Fields 3</span>
-          </button>
-          <button type="button" class="cm-legacy-nav__item" data-dataentry-link="identity">
-            <span>Client Identity Types</span>
-          </button>
+          <div class="cm-nav-items is-collapsed">
+          </div>
         </div>
       </aside>
 
@@ -1206,32 +1221,26 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Navigation</p>
           <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev">
-            <i class="bi bi-arrow-left"></i>
-            Prev
+            &lt;&lt; Previous
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next">
-            <i class="bi bi-arrow-right"></i>
-            Next
+            &gt;&gt; Next
           </button>
         </div>
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Workflow</p>
           <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save">
-            <i class="bi bi-save"></i>
             Save
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--accent" data-submit-action="approve" hidden>
-            <i class="bi bi-check-circle"></i>
             Approve
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-submit-action="clear"
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="clear"
             data-visible-when="add">
-            <i class="bi bi-eraser"></i>
             Clear
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel">
-            <i class="bi bi-x-circle"></i>
-            Close
+            Cancel
           </button>
         </div>
       </aside>
@@ -1466,6 +1475,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/data/countries.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>
