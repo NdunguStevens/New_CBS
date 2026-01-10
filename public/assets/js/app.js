@@ -270,7 +270,7 @@ const START_MENU_REGISTRY = {
       { label: "Base Rates", icon: "fas fa-percent", modalId: "baseRatesModal" },
       { label: "Tax Maintenance", icon: "fas fa-receipt", modalId: "taxMaintenanceModal" },
       { label: "Cess On Tax", icon: "fas fa-tax", modalId: "cessOnTaxModal" },
-      { label: "Interest Rate Menu", icon: "fas fa-list" },
+      { label: "Interest Rate Menu", icon: "fas fa-list", modalId: "interestRateMenuModal" },
       { label: "Interest Calculation Rule", icon: "fas fa-calculator" },
       { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced" },
       { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel" },
