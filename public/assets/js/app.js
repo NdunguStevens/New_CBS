@@ -144,32 +144,32 @@ const START_MENU_REGISTRY = {
   microfinance: {
     title: "MicroFinance",
     items: [
-      { label: "Center Loan Scheme", icon: "fas fa-list" },
-      { label: "Center Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Center Member Maintenance", icon: "fas fa-users" },
-      { label: "Center Attendance", icon: "fas fa-user-check" },
+      { label: "Center Loan Scheme", icon: "fas fa-list", modalId: "centerLoanSchemeModal" },
+      { label: "Center Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "centerMaintenanceModal" },
+      { label: "Center Member Maintenance", icon: "fas fa-users", modalId: "centerMemberMaintenanceModal" },
+      { label: "Center Attendance", icon: "fas fa-user-check", modalId: "centerAttendanceModal" },
       { type: "divider" },
-      { label: "Change Center/Group", icon: "fas fa-right-left" },
+      { label: "Change Center/Group", icon: "fas fa-right-left", modalId: "changeCenterGroupModal" },
       { type: "divider" },
-      { label: "Change Installment Date", icon: "fas fa-calendar-days" },
+      { label: "Change Installment Date", icon: "fas fa-calendar-days", modalId: "changeInstallmentDateModal" },
       { type: "divider" },
-      { label: "Exit Types", icon: "fas fa-door-open" },
-      { label: "Exit Process", icon: "fas fa-diagram-project" },
-      { label: "Savings Refund", icon: "fas fa-money-bill-wave" },
-      { label: "Forfeit Recovery", icon: "fas fa-hand-holding-dollar" },
-      { label: "Center Loan / Disbursement - Reversal", icon: "fas fa-rotate-left" },
-      { label: "Center Penalty Interest Waive Off", icon: "fas fa-ban" }
+      { label: "Exit Types", icon: "fas fa-door-open", modalId: "exitTypesModal" },
+      { label: "Exit Process", icon: "fas fa-diagram-project", modalId: "exitProcessModal" },
+      { label: "Savings Refund", icon: "fas fa-money-bill-wave", modalId: "savingsRefundModal" },
+      { label: "Forfeit Recovery", icon: "fas fa-hand-holding-dollar", modalId: "forfeitRecoveryModal" },
+      { label: "Center Loan / Disbursement - Reversal", icon: "fas fa-rotate-left", modalId: "centerLoanDisbursementReversalModal" },
+      { label: "Center Penalty Interest Waive Off", icon: "fas fa-ban", modalId: "centerPenaltyInterestWaiveOffModal" }
     ]
   },
   process: {
     title: "Process",
     items: [
-      { label: "Process Manager", icon: "fas fa-diagram-project" },
-      { label: "Process Manager - Batch", icon: "fas fa-layer-group" },
-      { label: "Loan Balancing", icon: "fas fa-scale-balanced" },
-      { label: "Bank Process Setting", icon: "fas fa-sliders" },
-      { label: "System Exception Overriding", icon: "fas fa-triangle-exclamation" },
-      { label: "Other Processes", icon: "fas fa-ellipsis" }
+      { label: "Process Manager", icon: "fas fa-diagram-project", modalId: "processManagerModal" },
+      { label: "Process Manager - Batch", icon: "fas fa-layer-group", modalId: "processManagerBatchModal" },
+      { label: "Loan Balancing", icon: "fas fa-scale-balanced", modalId: "loanBalancingModal" },
+      { label: "Bank Process Setting", icon: "fas fa-sliders", modalId: "bankProcessSettingModal" },
+      { label: "System Exception Overriding", icon: "fas fa-triangle-exclamation", modalId: "systemExceptionOverridingModal" },
+      { label: "Other Processes", icon: "fas fa-ellipsis", modalId: "otherProcessesModal" }
     ]
   },
   treasury: {
@@ -316,9 +316,9 @@ const START_MENU_REGISTRY = {
   "system-security": {
     title: "System Security",
     items: [
-      { label: "Role Maintenance", icon: "fas fa-user-lock" },
-      { label: "User Maintenance", icon: "fas fa-user-gear" },
-      { label: "Unlock Users", icon: "fas fa-lock-open" }
+      { label: "Role Maintenance", icon: "fas fa-user-shield", modalId: "roleMaintenanceModal" },
+      { label: "User Maintenance", icon: "fas fa-user-gear", modalId: "userMaintenanceModal" },
+      { label: "Unlock Users", icon: "fas fa-lock-open", modalId: "unlockUsersModal" }
     ]
   },
   utilities: {
@@ -754,6 +754,7 @@ function initLegacyModuleDashboard() {
   const navPanel = document.querySelector("[data-nav-panel]");
   const shell = document.querySelector("[data-shell]");
   const bootstrapLib = window.bootstrap;
+  const guardedWindowModals = new WeakSet();
   let navHoverTimeout = null;
   let navPinned = false;
   const modalOptions = {
@@ -761,6 +762,34 @@ function initLegacyModuleDashboard() {
     focus: false,
     keyboard: true
   };
+
+  const ensureWindowModalGuard = (modalEl) => {
+    if (!modalEl || guardedWindowModals.has(modalEl)) return;
+    guardedWindowModals.add(modalEl);
+
+    modalEl.addEventListener("hide.bs.modal", (event) => {
+      if (modalEl.dataset.childLock === "true") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    });
+  };
+
+  window.addEventListener("message", (event) => {
+    const data = event?.data;
+    if (!data || data.type !== "kairo-modal-lock") return;
+    const modalId = data.modalId;
+    if (!modalId) return;
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) return;
+
+    ensureWindowModalGuard(modalEl);
+
+    const current = Number(modalEl.dataset.childLockCount || "0");
+    const next = Math.max(0, current + (data.locked ? 1 : -1));
+    modalEl.dataset.childLockCount = String(next);
+    modalEl.dataset.childLock = next > 0 ? "true" : "false";
+  });
 
   const openModal = (modalId) => {
     if (!modalId || !bootstrapLib?.Modal) return;
@@ -991,6 +1020,16 @@ function initLegacyModuleDashboard() {
     };
     button.addEventListener("mouseenter", showSubmodules);
     button.addEventListener("focus", showSubmodules);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      const modalId = button.dataset.launchModal;
+      if (modalId) {
+        openModal(modalId);
+        closeStartMenu();
+        return;
+      }
+      showSubmodules();
+    });
   });
 
   const defaultNavButton = document.querySelector(".nav-item[data-nav-default]") || navModuleButtons[0];
