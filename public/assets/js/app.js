@@ -271,7 +271,7 @@ const START_MENU_REGISTRY = {
       { label: "Tax Maintenance", icon: "fas fa-receipt", modalId: "taxMaintenanceModal" },
       { label: "Cess On Tax", icon: "fas fa-tax", modalId: "cessOnTaxModal" },
       { label: "Interest Rate Menu", icon: "fas fa-list", modalId: "interestRateMenuModal" },
-      { label: "Interest Calculation Rule", icon: "fas fa-calculator" },
+      { label: "Interest Calculation Rule", icon: "fas fa-calculator", modalId: "interestCalculationRuleModal" },
       { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced" },
       { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel" },
       { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "chargeMaintenanceModal" },
