@@ -19,7 +19,7 @@ const START_MENU_REGISTRY = {
   account: {
     title: "Account",
     items: [
-      { label: "Account Maintenance", icon: "fas fa-wallet" },
+      { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
       { label: "Edit Card Status", icon: "fas fa-id-card" },
       { type: "divider" },
       { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar" },
@@ -83,6 +83,7 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Accounts Maintenance", icon: "fas fa-clipboard-list", modalId: "accountMaintenanceModal" },
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
+      { label: "Account Maintenance", icon: "fas fa-money-check-alt", modalId: "accountMaintenanceModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
   },
@@ -305,7 +306,7 @@ const START_MENU_REGISTRY = {
       { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
       { label: "Custodian", icon: "fas fa-person-hiking" },
       { label: "Bin Maintenance", icon: "fas fa-dumpster" },
-      { label: "Insurance Code", icon: "fas fa-barcode" },
+      { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
       { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
       { label: "Insurance Policy", icon: "fas fa-file-contract" },
       { label: "Third Party Service Providers", icon: "fas fa-building" }
