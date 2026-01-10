@@ -267,7 +267,7 @@ const START_MENU_REGISTRY = {
   "charges-rates": {
     title: "Charges & Rates",
     items: [
-      { label: "Base Rates", icon: "fas fa-percent" },
+      { label: "Base Rates", icon: "fas fa-percent", modalId: "baseRatesModal" },
       { label: "Tax Maintenance", icon: "fas fa-receipt" },
       { label: "Cess On Tax", icon: "fas fa-tax" },
       { label: "Interest Rate Menu", icon: "fas fa-list" },
