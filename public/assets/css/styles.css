@@ -861,8 +861,8 @@ body.copilot-theme .legacy-taskbar {
 .copilot-theme button[data-id-lookup],
 .copilot-theme .btn-outline-secondary.btn-sm,
 .copilot-theme .input-group-text+button {
-  background: #64748b !important;
-  border: 1px solid #475569 !important;
+  background: #3b82f6 !important;
+  border: 1px solid #2563eb !important;
   color: #ffffff !important;
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
@@ -873,8 +873,8 @@ body.copilot-theme .legacy-taskbar {
 .copilot-theme .input-group button:hover,
 .copilot-theme button[data-client-search]:hover,
 .copilot-theme button[data-id-lookup]:hover {
-  background: #475569 !important;
-  border-color: #334155 !important;
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
 }
 
 /* Icon-only buttons */
@@ -918,21 +918,21 @@ body.copilot-theme .legacy-taskbar {
 .copilot-theme .btn-primary,
 .copilot-theme button[type="submit"],
 .copilot-theme .btn.btn-primary {
-  background: linear-gradient(135deg, #10b981, #059669) !important;
+  background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
   border: none !important;
   color: white !important;
   font-weight: 600;
   border-radius: 8px;
   padding: 0.5rem 1.25rem;
-  box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.25);
   transition: all 0.2s ease;
 }
 
 .copilot-theme .btn-primary:hover,
 .copilot-theme button[type="submit"]:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 12px rgba(16, 185, 129, 0.3);
-  background: linear-gradient(135deg, #059669, #047857) !important;
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, #1d4ed8, #4338ca) !important;
 }
 
 .copilot-theme .btn-outline-secondary,
@@ -969,37 +969,71 @@ body.copilot-theme .legacy-taskbar {
   transform: translateY(-1px);
 }
 
-/* Inline Action Buttons (View, Add, Edit, Delete) */
-.copilot-theme .cm-inline-actions button,
-.copilot-theme .btn-outline-primary {
+/* Inline Action Buttons (Add/Update, Cancel, etc.) */
+.copilot-theme .cm-inline-actions .btn-primary,
+.copilot-theme .cm-inline-actions button[data-director-action="save"],
+.copilot-theme .cm-inline-actions button[data-kin-action="save"],
+.copilot-theme .cm-inline-actions .btn.btn-primary {
+  background: linear-gradient(135deg, #2563eb, #4f46e5) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+  box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.25);
+  transition: all 0.2s ease;
+}
+
+.copilot-theme .cm-inline-actions .btn-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8, #4338ca) !important;
+  transform: translateY(-1px);
+}
+
+.copilot-theme .cm-inline-actions .btn-outline-secondary,
+.copilot-theme .cm-inline-actions button[data-director-action="cancel"],
+.copilot-theme .cm-inline-actions button[data-kin-action="cancel"] {
+  background: #94a3b8 !important;
+  border: 1px solid #64748b !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0.5rem 1.25rem;
+  transition: all 0.2s ease;
+}
+
+.copilot-theme .cm-inline-actions .btn-outline-secondary:hover {
+  background: #64748b !important;
+  border-color: #475569 !important;
+  transform: translateY(-1px);
+}
+
+/* Table action buttons (Edit, Delete, View) */
+.copilot-theme .cm-table button,
+.copilot-theme table button,
+.copilot-theme [data-table] button {
   background: #3b82f6 !important;
   border: 1px solid #2563eb !important;
   color: #ffffff !important;
   font-weight: 600;
   border-radius: 6px;
-  padding: 0.4rem 1rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
   transition: all 0.2s ease;
 }
 
-.copilot-theme .cm-inline-actions button:hover,
-.copilot-theme .btn-outline-primary:hover {
+.copilot-theme .cm-table button:hover,
+.copilot-theme table button:hover {
   background: #2563eb !important;
   border-color: #1d4ed8 !important;
   transform: translateY(-1px);
 }
 
-/* Small action buttons in tables */
-.copilot-theme .btn-sm,
-.copilot-theme .btn-outline-secondary.btn-sm {
-  background: #64748b !important;
-  border: 1px solid #475569 !important;
-  color: #ffffff !important;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.875rem;
-}
-
-.copilot-theme .btn-sm:hover {
-  background: #475569 !important;
+/* Delete/Remove buttons in tables */
+.copilot-theme .cm-table button.btn-danger,
+.copilot-theme table button[data-action*="delete"],
+.copilot-theme table button[data-action*="remove"] {
+  background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+  border: none !important;
 }
 
 /* Fix Z-Index Hierarchy - Start Menu Always on Top When Visible */
@@ -1019,12 +1053,14 @@ body.copilot-theme .legacy-taskbar {
 }
 
 .start-menu {
+  position: fixed !important;
   z-index: 10001 !important;
   /* Always on top */
 }
 
 .start-overlay {
-  z-index: 9999 !important;
+  position: fixed !important;
+  z-index: 10000 !important;
 }
 
 .legacy-status-bar .status-pill {
@@ -1053,16 +1089,16 @@ body.copilot-theme .legacy-taskbar {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  position: absolute;
+  position: fixed;
   top: 1.5rem;
   left: 1.5rem;
-  width: 470px;
+  width: 620px;
   height: calc(100% - 3rem);
   transform: translateX(-115%);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.25s ease, opacity 0.25s ease;
-  z-index: 15;
+  z-index: 10002 !important;
 }
 
 .legacy-nav.is-visible {
@@ -1087,7 +1123,7 @@ body.copilot-theme .legacy-taskbar {
 
 .legacy-nav .nav-tree {
   flex: 1;
-  padding: 0 0.25rem 0 0;
+  padding: 0 0.25rem 4rem 0;
   overflow-y: auto;
 }
 
@@ -1106,6 +1142,16 @@ body.copilot-theme .legacy-taskbar {
 
 .legacy-nav .nav-item {
   cursor: pointer;
+}
+
+.legacy-nav .nav-divider {
+  height: 1px;
+  background: rgba(15, 23, 42, 0.22);
+  margin: 0.3rem 0.75rem;
+}
+
+.legacy-nav .nav-divider + .nav-divider {
+  margin-top: -0.1rem;
 }
 
 .legacy-nav .nav-item:hover,
@@ -1131,7 +1177,7 @@ body.copilot-theme .legacy-taskbar {
 }
 
 .nav-sub-panel {
-  width: 190px;
+  width: 320px;
   background: #ffffff;
   border-radius: 0.75rem;
   box-shadow: inset 0 0 0 1px rgba(15, 64, 131, 0.08);
@@ -1158,6 +1204,12 @@ body.copilot-theme .legacy-taskbar {
   gap: 0.35rem;
 }
 
+.nav-sub-divider {
+  height: 1px;
+  background: rgba(15, 23, 42, 0.22);
+  margin: 0.2rem 0.25rem;
+}
+
 .nav-sub-item {
   border: 1px solid rgba(15, 64, 131, 0.15);
   border-radius: 0.6rem;
@@ -1169,6 +1221,10 @@ body.copilot-theme .legacy-taskbar {
   font-size: 0.85rem;
   color: #0f2e4f;
   cursor: pointer;
+}
+
+.nav-sub-item span {
+  white-space: nowrap;
 }
 
 .nav-sub-item:hover {
@@ -1185,6 +1241,12 @@ body.copilot-theme .legacy-taskbar {
   font-size: 0.85rem;
   color: #6b7c95;
   margin: 0;
+}
+
+.submenu-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0.15rem 0;
 }
 
 .legacy-workspace {
@@ -1485,7 +1547,7 @@ body[data-page="module-dashboard"] .desktop-window {
   justify-content: space-between;
   padding: 0.35rem 1rem;
   box-shadow: 0 -10px 30px rgba(5, 17, 34, 0.4);
-  z-index: 1300;
+  /* z-index set globally above with !important */
 }
 
 .legacy-taskbar .taskbar-left {
@@ -1552,7 +1614,7 @@ body[data-page="module-dashboard"] .desktop-window {
   bottom: 60px;
   /* Adjust based on taskbar height */
   left: 10px;
-  width: 680px;
+  width: min(860px, calc(100vw - 20px));
   height: min(650px, 85vh);
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(24px);
@@ -1590,7 +1652,7 @@ body[data-page="module-dashboard"] .desktop-window {
 }
 
 .start-menu__modules {
-  width: 52%;
+  width: 46%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem;
@@ -1666,6 +1728,7 @@ body[data-page="module-dashboard"] .desktop-window {
 .start-tile span {
   flex: 1;
   text-align: left;
+  white-space: nowrap;
 }
 
 .start-tile:hover {
@@ -1691,7 +1754,8 @@ body[data-page="module-dashboard"] .desktop-window {
 }
 
 .legacy-modal.modal {
-  z-index: 1200;
+  z-index: 1050;
+  /* Below start menu and taskbar */
 }
 
 .legacy-modal .modal-dialog {
@@ -2303,13 +2367,13 @@ body[data-page="client-maintenance"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
-  --cm-primary-500: #3b82f6;
+  --cm-primary-500: #5b9fd9;
   --cm-secondary-500: #8b5cf6;
   --cm-accent-500: #10b981;
   --cm-surface: rgba(255, 255, 255, 0.92);
-  --cm-border: rgba(59, 130, 246, 0.18);
+  --cm-border: rgba(91, 159, 217, 0.18);
   --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
-  background: radial-gradient(1200px 800px at 10% -10%, rgba(59, 130, 246, 0.15), transparent),
+  background: radial-gradient(1200px 800px at 10% -10%, rgba(91, 159, 217, 0.15), transparent),
     radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
     radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
     linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
@@ -2395,64 +2459,188 @@ body[data-page="client-maintenance"] .card-surface {
 }
 
 
-body[data-page="client-maintenance"] .cm-legacy-nav,
-body[data-page="client-maintenance"] .cm-legacy-actions {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid var(--cm-border);
-  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
-  border-radius: 1rem;
+body[data-page="client-maintenance"] .cm-legacy-nav {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border-radius: 0.5rem;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="client-maintenance"] .cm-nav-section {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+body[data-page="client-maintenance"] .cm-nav-section:last-child {
+  border-bottom: none;
+}
+
+body[data-page="client-maintenance"] .cm-nav-toggle {
+  background: #5b9fd9;
+  color: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+body[data-page="client-maintenance"] .cm-nav-toggle:hover {
+  background: #4a8cc4;
+}
+
+body[data-page="client-maintenance"] .cm-nav-toggle .bi {
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+body[data-page="client-maintenance"] .cm-nav-toggle__label {
+  margin: 0;
+  font-weight: 600;
+}
+
+body[data-page="client-maintenance"] .cm-nav-items {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 1000px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  opacity: 1;
+}
+
+body[data-page="client-maintenance"] .cm-nav-items.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-nav__item {
-  border: 1px solid transparent;
-  background: rgba(59, 130, 246, 0.08);
-  color: var(--cm-primary-900);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  transition: all 0.15s ease;
+  border-radius: 0.375rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-nav__item:hover {
-  transform: translateX(2px);
-  box-shadow: 0 12px 25px rgba(59, 130, 246, 0.18);
+  background: #f3f4f6;
+  border-color: #d1d5db;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  color: #fff;
-  box-shadow: 0 18px 32px rgba(79, 70, 229, 0.3);
+  background: #f3f4f6;
+  color: #1f2937;
+  border-color: #d1d5db;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-actions {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.75));
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 1.5rem;
-  margin-top: 0.9rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+body[data-page="client-maintenance"] .cm-legacy-actions__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+
+body[data-page="client-maintenance"] .cm-legacy-actions__group:last-child {
+  margin-bottom: 0;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-actions__title {
-  color: rgba(255, 255, 255, 0.7);
+  color: #5b9fd9;
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.6rem 0;
 }
 
 body[data-page="client-maintenance"] .cm-shell__action {
-  border-radius: 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  border-radius: 0.375rem;
+  border: 1px solid #5b9fd9;
+  background: #5b9fd9;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  font-size: 0.8rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  width: 100%;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action:hover {
+  background: #4a8cc4;
+  border-color: #4a8cc4;
 }
 
 body[data-page="client-maintenance"] .cm-shell__action--ghost {
-  background: rgba(255, 255, 255, 0.15);
-  color: #0f172a;
+  background: transparent;
+  color: #5b9fd9;
+  border: 1px solid #5b9fd9;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--ghost:hover {
+  background: #e8f2f7;
+  color: #4a8cc4;
+  border-color: #4a8cc4;
 }
 
 body[data-page="client-maintenance"] .cm-shell__action--success {
-  background: #10b981;
-  border-color: #10b981;
+  background: transparent;
+  color: #10b981;
+  border: 1px solid #10b981;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--success:hover {
+  background: #f0fdf4;
+  color: #059669;
+  border-color: #059669;
 }
 
 body[data-page="client-maintenance"] .cm-shell__action--danger {
-  background: #ef4444;
-  border-color: #ef4444;
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid #ef4444;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--danger:hover {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--accent {
+  background: #5b9fd9;
+  color: #ffffff;
+  border: 1px solid #5b9fd9;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--accent:hover {
+  background: #4a8cc4;
+  border-color: #4a8cc4;
 }
 
 body[data-page="client-maintenance"] .cm-stepper.card-surface {
@@ -3471,6 +3659,7 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
     height: calc(100% - 2rem);
     width: calc(100% - 2rem);
     max-width: 520px;
+    z-index: 10002 !important;
   }
 
   .legacy-nav .nav-tree {
