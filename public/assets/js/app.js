@@ -288,7 +288,7 @@ const START_MENU_REGISTRY = {
       { label: "Officers Maintenance", icon: "fas fa-user-tie" },
       { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
-      { label: "Branch Settings", icon: "fas fa-sliders" },
+      { label: "Branch Settings", icon: "fas fa-sliders", modalId: "bankSettingsModal" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
