@@ -197,7 +197,7 @@ const START_MENU_REGISTRY = {
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
       { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
       { type: "divider" },
-      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LG Account Application", icon: "fas fa-file-circle-plus", modalId: "lgApplicationModal" },
       { label: "LG Facility Application", icon: "fas fa-file-signature" },
       { label: "LG Facility Approval", icon: "fas fa-user-check" },
       { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }

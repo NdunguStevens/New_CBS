@@ -2820,6 +2820,16 @@ body[data-page="client-maintenance"] .btn.btn-outline-primary {
   align-items: center;
 }
 
+body[data-page="lg-application"] .form-control,
+body[data-page="lg-application"] .form-select,
+body[data-page="lg-application"] .input-group-text,
+body[data-page="lg-application"] .btn.btn-outline-secondary,
+body[data-page="lg-application"] .btn.btn-outline-primary {
+  min-height: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+}
+
 body[data-page="client-maintenance"] .form-control:focus,
 body[data-page="client-maintenance"] .form-select:focus {
   border-color: #3b82f6;
