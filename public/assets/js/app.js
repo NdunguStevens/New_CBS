@@ -3,7 +3,9 @@ const routeMap = {
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/accounts-suite/account-maintenance.html",
-  customerModuleDashboard: "modules/customer-management/dashboard.html"
+  customerModuleDashboard: "modules/customer-management/dashboard.html",
+  groupInsuranceType: "modules/group-insurance-type/group-insurance-type.html",
+  groupInsuranceApplication: "modules/group-insurance-application/group-insurance-application.html"
 };
 
 const START_MENU_REGISTRY = {
@@ -220,8 +222,8 @@ const START_MENU_REGISTRY = {
     title: "Other Modules",
     items: [
       { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave" },
-      { label: "Group Insurance Type", icon: "fas fa-tags" },
-      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus" },
+      { label: "Group Insurance Type", icon: "fas fa-tags", modalId: "groupInsuranceTypeModal" },
+      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus", route: routeMap.groupInsuranceApplication },
       { label: "Group Insurance Application Process", icon: "fas fa-diagram-project" },
       { label: "Bank Account Maintenance", icon: "fas fa-bank" },
       { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up" },

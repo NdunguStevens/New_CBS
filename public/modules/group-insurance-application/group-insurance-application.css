@@ -1,0 +1,53 @@
+/* Page-specific styling only; base look comes from assets/css/styles.css */
+
+.group-insurance-application .cm-legacy-content .card-surface + .card-surface {
+  margin-top: 12px;
+}
+
+.group-insurance-application .gia-branch-id {
+  max-width: 90px;
+}
+
+.group-insurance-application .gia-divider {
+  height: 1px;
+  background: rgba(15, 23, 42, 0.12);
+  margin: 0.75rem 0;
+}
+
+.group-insurance-application .gia-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(190px, 1fr));
+  gap: 0.6rem;
+}
+
+.group-insurance-application .gia-nav-arrows {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 0.5rem;
+}
+
+.group-insurance-application .gia-icon-action {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+}
+
+.group-insurance-application .cm-shell__action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+@media (max-width: 920px) {
+  .group-insurance-application .gia-audit-grid {
+    grid-template-columns: repeat(2, minmax(190px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .group-insurance-application .gia-audit-grid {
+    grid-template-columns: 1fr;
+  }
+}
