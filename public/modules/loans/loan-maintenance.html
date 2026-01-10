@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan Maintenance · Loans</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="loan-maintenance copilot-theme" data-page="loan-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+  <div class="cm-workspace">
+    <form id="loan-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <!-- Left Sidebar -->
+      <aside class="cm-legacy-nav" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+            <span class="cm-nav-toggle__label">DataEntry</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item" aria-label="General"><span>General</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="Restructure"><span>Restructure</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="Transfer"><span>Transfer</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="Write-Off"><span>Write-Off</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="Loan Cycle"><span>Loan Cycle</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="Documents"><span>Documents</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="Credit Scoring"><span>Credit Scoring</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="UDF 1"><span>UDF 1</span></button>
+            <button type="button" class="cm-legacy-nav__item" aria-label="UDF 2"><span>UDF 2</span></button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+             onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+            <span class="cm-nav-toggle__label">View</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item"><span>Installment Schedule</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Loan Statement</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Loan History</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Guarantors</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Loan Interest Worksheet</span></button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+             onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+            <span class="cm-nav-toggle__label">Recent Activities</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items is-collapsed">
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <section class="cm-legacy-content">
+        <!-- Top Section is roughly equivalent to cm-top-identifiers but structured for the loan header -->
+        <section class="card-surface p-3 mb-3">
+             <div class="row mb-1 align-items-center">
+                 <label for="BranchID" class="col-sm-2 col-form-label col-form-label-sm text-end">Branch ID</label>
+                 <div class="col-sm-2">
+                     <input type="text" class="form-control form-control-sm fw-bold" id="BranchID" name="BranchID" value="0101" readonly title="Branch ID">
+                 </div>
+                 <div class="col-sm-8">
+                     <input type="text" class="form-control form-control-sm fw-bold border-0 bg-transparent" id="BranchName" name="BranchName" value="Head Office" readonly aria-label="Branch Name" title="Branch Name">
+                 </div>
+             </div>
+             <div class="row mb-1 align-items-center">
+                 <label for="ClientID" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Client ID</label>
+                 <div class="col-sm-4">
+                     <div class="input-group input-group-sm">
+                         <input type="text" class="form-control" id="ClientID" name="ClientID" placeholder="Enter Client ID" title="Client ID">
+                         <button class="btn btn-outline-secondary" type="button" aria-label="Search Client ID" title="Search Client ID"><i class="bi bi-search"></i></button>
+                     </div>
+                 </div>
+             </div>
+             <div class="row mb-1 align-items-center">
+                 <label for="AccountID" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Account ID</label>
+                 <div class="col-sm-10">
+                     <div class="input-group input-group-sm">
+                         <input type="text" class="form-control" id="AccountID" name="AccountID" placeholder="Enter Account ID" title="Account ID">
+                         <button class="btn btn-outline-secondary" type="button" aria-label="Search Account ID" title="Search Account ID"><i class="bi bi-search"></i></button>
+                     </div>
+                 </div>
+             </div>
+             <div class="row mb-1 align-items-center">
+                 <label for="LoanSeries" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Loan Series</label>
+                 <div class="col-sm-4">
+                     <div class="input-group input-group-sm">
+                         <input type="text" class="form-control" id="LoanSeries" name="LoanSeries" placeholder="Enter Loan Series" title="Loan Series">
+                         <button class="btn btn-outline-secondary" type="button" aria-label="Search Loan Series" title="Search Loan Series"><i class="bi bi-search"></i></button>
+                     </div>
+                 </div>
+                 <label for="LoanRefNo" class="col-sm-2 col-form-label col-form-label-sm text-end">Loan Ref No.</label>
+                 <div class="col-sm-4">
+                      <input type="text" class="form-control form-control-sm" id="LoanRefNo" name="LoanRefNo" placeholder="Enter Ref No." title="Loan Reference Number">
+                 </div>
+             </div>
+             <div class="row mb-2 align-items-center">
+                 <label for="RepaymentAccountID" class="col-sm-2 col-form-label col-form-label-sm text-end">Main Repayment AccountID</label>
+                 <div class="col-sm-4">
+                     <div class="input-group input-group-sm">
+                         <input type="text" class="form-control" id="RepaymentAccountID" name="RepaymentAccountID" placeholder="Enter Repayment Account ID" title="Main Repayment Account ID">
+                         <button class="btn btn-outline-secondary" type="button" aria-label="Search Repayment Account" title="Search Repayment Account"><i class="bi bi-search"></i></button>
+                     </div>
+                 </div>
+                 <label for="FileNumber" class="col-sm-2 col-form-label col-form-label-sm text-end">File Number</label>
+                 <div class="col-sm-4">
+                      <input type="text" class="form-control form-control-sm" id="FileNumber" name="FileNumber" placeholder="Enter File Number" title="File Number">
+                 </div>
+             </div>
+        </section>
+
+        <div class="cm-scroll-region">
+            <div class="container-fluid p-0">
+                 <div class="row g-3">
+                      <!-- Center Main Form Area -->
+                      <div class="col-md-9">
+                        <!-- Middle Section -->
+                        <div class="card-surface p-3 mb-3">
+                             <div class="row mb-1 align-items-center">
+                                <label for="LoanPurpose" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Loan Purpose</label>
+                                <div class="col-sm-4">
+                                    <select class="form-select form-select-sm" id="LoanPurpose" name="LoanPurpose" aria-label="Select Loan Purpose" title="Loan Purpose">
+                                        <option>--Select--</option>
+                                    </select>
+                                </div>
+                                <label for="HealthCode" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Health Code</label>
+                                <div class="col-sm-4">
+                                    <select class="form-select form-select-sm" id="HealthCode" name="HealthCode" aria-label="Select Health Code" title="Health Code">
+                                        <option>--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                             <div class="row mb-1 align-items-center">
+                                <label for="CreditOfficer" class="col-sm-2 col-form-label col-form-label-sm text-end">Credit Officer</label>
+                                <div class="col-sm-4">
+                                     <input type="text" class="form-control form-control-sm" id="CreditOfficer" name="CreditOfficer" placeholder="Enter Credit Officer" title="Credit Officer">
+                                </div>
+                                <label for="LoanType" class="col-sm-2 col-form-label col-form-label-sm text-end">Loan Type</label>
+                                <div class="col-sm-4">
+                                     <input type="text" class="form-control form-control-sm" id="LoanType" name="LoanType" readonly placeholder="Loan Type" title="Loan Type">
+                                </div>
+                            </div>
+
+                            <div class="row mb-1 align-items-center">
+                                <label for="RepaymentMethod" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Repayment Method</label>
+                                <div class="col-sm-4">
+                                    <select class="form-select form-select-sm" id="RepaymentMethod" name="RepaymentMethod" aria-label="Select Repayment Method" title="Repayment Method">
+                                        <option>Cash Payment</option>
+                                    </select>
+                                </div>
+                                <label for="StopInterestAccrual" class="col-sm-2 col-form-label col-form-label-sm text-end">Stop Interest Accrual</label>
+                                <div class="col-sm-4">
+                                      <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="StopInterestAccrual" name="StopInterestAccrual" title="Stop Interest Accrual">
+                                      </div>
+                                </div>
+                            </div>
+
+                             <div class="row mb-1 align-items-center">
+                                <label for="LineOfBusiness" class="col-sm-2 col-form-label col-form-label-sm text-end text-primary">Line Of Business</label>
+                                <div class="col-sm-4">
+                                    <select class="form-select form-select-sm" id="LineOfBusiness" name="LineOfBusiness" aria-label="Select Line of Business" title="Line of Business">
+                                        <option>--Select--</option>
+                                    </select>
+                                </div>
+                                <label for="LegalOfficer" class="col-sm-2 col-form-label col-form-label-sm text-end">Legal Officer</label>
+                                <div class="col-sm-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control" id="LegalOfficer" name="LegalOfficer" placeholder="Enter Legal Officer" title="Legal Officer">
+                                        <button class="btn btn-outline-secondary" type="button" aria-label="Search Legal Officer" title="Search Legal Officer"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                             <div class="row mb-1 align-items-center">
+                                <label for="LegalStatus" class="col-sm-2 col-form-label col-form-label-sm text-end">Legal Status</label>
+                                <div class="col-sm-4">
+                                    <select class="form-select form-select-sm" id="LegalStatus" name="LegalStatus" aria-label="Select Legal Status" title="Legal Status">
+                                        <option>--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                             <div class="row mb-2 align-items-center">
+                                <label for="FundID" class="col-sm-2 col-form-label col-form-label-sm text-end">Fund ID</label>
+                                <div class="col-sm-4">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control" id="FundID" name="FundID" placeholder="Enter Fund ID" title="Fund ID">
+                                        <button class="btn btn-outline-secondary" type="button" aria-label="Search Fund ID" title="Search Fund ID"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabs Section "Behind The Scene" -->
+                                     <div class="row align-items-center mb-0 mt-3">
+                                         <div class="col-12 px-2">
+                                              <div class="cbs-section-header">Behind The Scene</div>
+                                         </div>
+                                     </div>
+                        
+                    
+                    <ul class="nav nav-tabs px-2" id="paymentTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="status-tab" data-bs-toggle="tab" data-bs-target="#status" type="button" role="tab" aria-controls="status" aria-selected="true">Current Status</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="false">Loan Details</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content border border-top-0 p-3 bg-white mx-2 mb-3" id="myTabContent">
+                        
+                        <!-- TAB: Current Status -->
+                        <div class="tab-pane fade show active" id="status" role="tabpanel" aria-labelledby="status-tab">
+                             <div class="cbs-section-header">Current Status</div>
+
+                             <div class="row">
+                                 <div class="col-md-6">
+                                     <div class="mb-1 row">
+                                         <label for="LoanBalance" class="col-sm-5 col-form-label col-form-label-sm text-end">Loan Balance</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="LoanBalance" name="LoanBalance" readonly title="Loan Balance" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="DisbursedAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Disbursed Amount</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="DisbursedAmount" name="DisbursedAmount" readonly title="Disbursed Amount" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="UnearnedInterest" class="col-sm-5 col-form-label col-form-label-sm text-end">Unearned Interest</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="UnearnedInterest" name="UnearnedInterest" readonly title="Unearned Interest" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="InterestReceivable" class="col-sm-5 col-form-label col-form-label-sm text-end">Interest Receivable</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="InterestReceivable" name="InterestReceivable" readonly title="Interest Receivable" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="IntOverdueReceivable" class="col-sm-5 col-form-label col-form-label-sm text-end">Int. Overdue Receivable</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="IntOverdueReceivable" name="IntOverdueReceivable" readonly title="Int. Overdue Receivable" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="LossProvisionAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Loss Provision Amount</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="LossProvisionAmount" name="LossProvisionAmount" readonly title="Loss Provision Amount" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="LastRescheduledOn" class="col-sm-5 col-form-label col-form-label-sm text-end">Last Rescheduled On</label>
+                                         <div class="col-sm-4"><input type="text" class="form-control form-control-sm" id="LastRescheduledOn" name="LastRescheduledOn" readonly title="Last Rescheduled On" placeholder="YYYY-MM-DD"></div>
+                                         <div class="col-sm-3"><input type="text" class="form-control form-control-sm" id="LastRescheduledOnDetails" name="LastRescheduledOnDetails" readonly title="Reschedule Details" placeholder=""></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="ArrearDays" class="col-sm-5 col-form-label col-form-label-sm text-end">Arrear Days</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="ArrearDays" name="ArrearDays" readonly title="Arrear Days" placeholder="0"></div>
+                                     </div>
+                                 </div>
+                                 <div class="col-md-6">
+                                     <div class="mb-1 row">
+                                         <label for="LoanAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Loan Amount</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="LoanAmount" name="LoanAmount" readonly title="Loan Amount" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="DisbursedDate" class="col-sm-5 col-form-label col-form-label-sm text-end">Disbursed Date(1st)</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="DisbursedDate" name="DisbursedDate" readonly title="Disbursed Date" placeholder="YYYY-MM-DD"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="OutstandingPrincipal" class="col-sm-5 col-form-label col-form-label-sm text-end">Outstanding Principal</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="OutstandingPrincipal" name="OutstandingPrincipal" readonly title="Outstanding Principal" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="OutstandingInterest" class="col-sm-5 col-form-label col-form-label-sm text-end">Outstanding Interest</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="OutstandingInterest" name="OutstandingInterest" readonly title="Outstanding Interest" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="PenaltyReceivable" class="col-sm-5 col-form-label col-form-label-sm text-end">Penalty Receivable</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="PenaltyReceivable" name="PenaltyReceivable" readonly title="Penalty Receivable" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="InterestSuspended" class="col-sm-5 col-form-label col-form-label-sm text-end">Interest Suspended</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="InterestSuspended" name="InterestSuspended" readonly title="Interest Suspended" placeholder="0.00"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="LoanStatus" class="col-sm-5 col-form-label col-form-label-sm text-end">Loan Status</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="LoanStatus" name="LoanStatus" readonly title="Loan Status" placeholder="Status"></div>
+                                     </div>
+                                     <div class="mb-1 row">
+                                         <label for="ArrearsAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Arrears Amount</label>
+                                         <div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="ArrearsAmount" name="ArrearsAmount" readonly title="Arrears Amount" placeholder="0.00"></div>
+                                     </div>
+                                 </div>
+                             </div>
+                             <hr>
+                             <div class="row text-muted small">
+                                 <div class="col-md-4">
+                                     <div class="mb-1 row"><label class="col-sm-4 text-end">Created By</label><div class="col-sm-8"><input type="text" class="form-control form-control-sm" readonly title="Created By" placeholder="User"></div></div>
+                                     <div class="mb-1 row"><label class="col-sm-4 text-end">Created On</label><div class="col-sm-8"><input type="text" class="form-control form-control-sm" readonly title="Created On" placeholder="Date"></div></div>
+                                 </div>
+                                 <div class="col-md-4">
+                                     <div class="mb-1 row"><label class="col-sm-4 text-end">Modified By</label><div class="col-sm-8"><input type="text" class="form-control form-control-sm" readonly title="Modified By" placeholder="User"></div></div>
+                                     <div class="mb-1 row"><label class="col-sm-4 text-end">Modified On</label><div class="col-sm-8"><input type="text" class="form-control form-control-sm" readonly title="Modified On" placeholder="Date"></div></div>
+                                 </div>
+                                 <div class="col-md-4">
+                                    <div class="mb-1 row"><label class="col-sm-4 text-end">Supervised By</label><div class="col-sm-8"><input type="text" class="form-control form-control-sm" readonly title="Supervised By" placeholder="User"></div></div>
+                                    <div class="mb-1 row"><label class="col-sm-4 text-end">Supervised On</label><div class="col-sm-8"><input type="text" class="form-control form-control-sm" readonly title="Supervised On" placeholder="Date"></div></div>
+                                 </div>
+                             </div>
+                        </div>
+
+                        <!-- TAB: Loan Details -->
+                        <div class="tab-pane fade" id="details" role="tabpanel" aria-labelledby="details-tab">
+                             <div class="cbs-section-header">Loan Details</div>
+                             <div class="row">
+                                 <div class="col-md-6">
+                                     <div class="mb-1 row"><label for="ProductID" class="col-sm-5 col-form-label col-form-label-sm text-end">Product ID</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="ProductID" name="ProductID" readonly title="Product ID" placeholder="ID"></div></div>
+                                     <div class="mb-1 row"><label for="CurrencyID" class="col-sm-5 col-form-label col-form-label-sm text-end">Currency ID</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="CurrencyID" name="CurrencyID" readonly title="Currency ID" placeholder="ID"></div></div>
+                                     <div class="mb-1 row"><label for="SanctionAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Sanction Amount</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="SanctionAmount" name="SanctionAmount" readonly title="Sanction Amount" placeholder="0.00"></div></div>
+                                     <div class="mb-1 row"><label for="SanctionDate" class="col-sm-5 col-form-label col-form-label-sm text-end">Sanction Date</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="SanctionDate" name="SanctionDate" readonly title="Sanction Date" placeholder="YYYY-MM-DD"></div></div>
+                                     <div class="mb-1 row"><label for="BookedAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Booked Amount</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="BookedAmount" name="BookedAmount" readonly title="Booked Amount" placeholder="0.00"></div></div>
+                                     <div class="mb-1 row"><label for="Term" class="col-sm-5 col-form-label col-form-label-sm text-end">Term</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="Term" name="Term" readonly title="Term" placeholder="Months"></div></div>
+                                     <div class="mb-1 row"><label for="RepaymentTerm" class="col-sm-5 col-form-label col-form-label-sm text-end">Repayment Term</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="RepaymentTerm" name="RepaymentTerm" readonly title="Repayment Term" placeholder="Months"></div></div>
+                                     <div class="mb-1 row"><label for="RepaymentFrequency" class="col-sm-5 col-form-label col-form-label-sm text-end">Repayment Frequency</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="RepaymentFrequency" name="RepaymentFrequency" readonly title="Repayment Frequency" placeholder="Frequency"></div></div>
+                                     <div class="mb-1 row"><label for="CalculationMethod" class="col-sm-5 col-form-label col-form-label-sm text-end">Calculation Method</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="CalculationMethod" name="CalculationMethod" readonly title="Calculation Method" placeholder="Method"></div></div>
+                                     <div class="mb-1 row"><label for="NetCollateralValue" class="col-sm-5 col-form-label col-form-label-sm text-end">Net Collateral Value</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="NetCollateralValue" name="NetCollateralValue" readonly title="Net Collateral Value" placeholder="0.00"></div></div>
+                                 </div>
+                                 <div class="col-md-6">
+                                     <div class="mb-1 row"><label for="InterestRateType" class="col-sm-5 col-form-label col-form-label-sm text-end">Interest Rate Type</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="InterestRateType" name="InterestRateType" readonly title="Interest Rate Type" placeholder="Type"></div></div>
+                                     <div class="mb-1 row"><label for="MarkUpRate" class="col-sm-5 col-form-label col-form-label-sm text-end">Mark Up Rate</label><div class="col-sm-5"><input type="text" class="form-control form-control-sm" id="MarkUpRate" name="MarkUpRate" readonly title="Mark Up Rate" placeholder="0.00"></div> <div class="col-sm-2 text-center">()</div></div>
+                                     <div class="mb-1 row"><label for="InterestRate" class="col-sm-5 col-form-label col-form-label-sm text-end">Interest Rate</label><div class="col-sm-3"><input type="text" class="form-control form-control-sm" id="InterestRate" name="InterestRate" readonly title="Interest Rate" placeholder="0.00"></div><label for="PenaltyRate" class="col-sm-2 col-form-label col-form-label-sm text-end">Penalty Rate</label><div class="col-sm-2"><input type="text" class="form-control form-control-sm" id="PenaltyRate" name="PenaltyRate" readonly title="Penalty Rate" placeholder="0.00"></div></div>
+                                     <div class="mb-1 row"><label for="InstallmentStartDate" class="col-sm-5 col-form-label col-form-label-sm text-end">Installment Start Date</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="InstallmentStartDate" name="InstallmentStartDate" readonly title="Installment Start Date" placeholder="YYYY-MM-DD"></div></div>
+                                     <div class="mb-1 row"><label for="ValueDate" class="col-sm-5 col-form-label col-form-label-sm text-end">Value Date</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="ValueDate" name="ValueDate" readonly title="Value Date" placeholder="YYYY-MM-DD"></div></div>
+                                     <div class="mb-1 row"><label for="MaturityDate" class="col-sm-5 col-form-label col-form-label-sm text-end">Maturity Date</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="MaturityDate" name="MaturityDate" readonly title="Maturity Date" placeholder="YYYY-MM-DD"></div></div>
+                                     <div class="mb-1 row"><label for="InstallmentAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Installment Amount</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="InstallmentAmount" name="InstallmentAmount" readonly title="Installment Amount" placeholder="0.00"></div></div>
+                                     <div class="mb-1 row"><label for="LastInstallmentAmount" class="col-sm-5 col-form-label col-form-label-sm text-end">Last Installment Amount</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="LastInstallmentAmount" name="LastInstallmentAmount" readonly title="Last Installment Amount" placeholder="0.00"></div></div>
+                                     <div class="mb-1 row"><label for="GraceDays" class="col-sm-5 col-form-label col-form-label-sm text-end">Grace Days</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="GraceDays" name="GraceDays" readonly title="Grace Days" placeholder="0"></div></div>
+                                     <div class="mb-1 row"><label for="GracePeriod" class="col-sm-5 col-form-label col-form-label-sm text-end">Grace Period</label><div class="col-sm-7"><input type="text" class="form-control form-control-sm" id="GracePeriod" name="GracePeriod" readonly title="Grace Period" placeholder="0"></div></div>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                  </div>
+                </div> <!-- End of Center Col -->
+
+                <!-- Right Action Panel -->
+                <div class="col-md-3 d-flex flex-column gap-3">
+                  <div class="card-surface p-3 h-100">
+                     <div class="action-panel-right">
+                         <div class="nav-btn-row">
+                             <button class="btn-arrow" type="button"><i class="bi bi-arrow-left-short"></i></button>
+                             <span class="nav-label">Account</span>
+                             <button class="btn-arrow" type="button"><i class="bi bi-arrow-right-short"></i></button>
+                         </div>
+                         <div class="nav-btn-row">
+                             <button class="btn-arrow" type="button"><i class="bi bi-arrow-left-short"></i></button>
+                             <span class="nav-label">Series</span>
+                             <button class="btn-arrow" type="button"><i class="bi bi-arrow-right-short"></i></button>
+                         </div>
+                         <div class="nav-btn-row">
+                             <button class="btn-arrow" type="button"><i class="bi bi-arrow-left-short"></i></button>
+                             <span class="nav-label">Ref No</span>
+                             <button class="btn-arrow" type="button"><i class="bi bi-arrow-right-short"></i></button>
+                         </div>
+                         <button class="btn btn-light fw-bold w-100 mt-2" style="background:#ddd; border:1px solid #aaa;" title="Print Contract">Print Contract</button>
+                     </div>
+
+                     <div class="mt-auto bottom-actions d-flex flex-column gap-2 mb-3">
+                         <button class="btn btn-light" style="background:#ddd; border:1px solid #aaa;" title="View Record"><b>View</b></button>
+                         <button class="btn btn-light" style="background:#ddd; border:1px solid #aaa;" title="Edit Record"><b>Edit</b></button>
+                         <button class="btn btn-light" style="background:#ddd; border:1px solid #aaa;" title="Save Record"><b>Save</b></button>
+                         <button class="btn btn-light" style="background:#ddd; border:1px solid #aaa;" title="Cancel Operation">Cancel</button>
+                     </div>
+                  </div>
+                </div>
+                 </div>
+             </div>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <!-- Note: This lookup modal is required by search scripts, although adapted here for general use -->
+  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content cm-lookup">
+        <div class="modal-header cm-lookup__header">
+          <div>
+            <p class="cm-lookup__eyebrow">Data Search</p>
+            <h5 class="modal-title" id="clientLookupModalLabel">Find Records</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body cm-lookup__body">
+            <form class="cm-lookup__filters row g-3 align-items-end" data-lookup-form>
+                <div class="col-md-4">
+                  <label class="form-label">Client ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-lookup-mode="clientId" aria-label="Client ID Filter Type" title="Client ID Filter Type">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="clientId" placeholder="e.g. CSK00092" title="Client ID Search Term" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Name</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-lookup-mode="Name" aria-label="Name Filter Type" title="Name Filter Type">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="Name" placeholder="Client name" title="Name Search Term" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">National ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-lookup-mode="IDNumber" aria-label="National ID Filter Type" title="National ID Filter Type">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="IDNumber" placeholder="e.g. 32456789" title="National ID Search Term" />
+                  </div>
+                </div>
+                <div class="col-md-4 text-md-end cm-lookup__actions">
+                  <button type="button" class="btn btn-outline-secondary" data-lookup-reset>Reset</button>
+                  <button type="submit" class="btn btn-primary" data-lookup-submit>
+                    <i class="bi bi-search"></i>
+                    Search
+                  </button>
+                </div>
+            </form>
+            <div class="cm-lookup__results card-surface mt-3">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Client ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">National ID</th>
+                        <th scope="col">Mobile</th>
+                        <th scope="col">Legacy Account</th>
+                        <th scope="col" class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-lookup-results></tbody>
+                  </table>
+                </div>
+                <div class="cm-lookup__empty" data-lookup-empty>
+                  Enter at least one filter above and click Search.
+                </div>
+                <div class="cm-lookup__loading d-none" data-lookup-loading>
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer cm-lookup__footer">
+          <small class="text-muted me-auto">Results from Core Banking.</small>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/data/countries.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/clientService.js"></script> 
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/services/lookupService.js"></script>
+  <!-- <script src="../../assets/js/models/customer-management/clientFormModel.js"></script> -->
+  <script src="../../assets/js/ui/lookupField.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/loans/loan-maintenance.js"></script>
+</body>
+
+</html>
