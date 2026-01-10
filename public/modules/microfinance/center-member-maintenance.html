@@ -186,10 +186,10 @@
             <div class="col-12 col-xl-2">
               <div class="cmm-record-nav" aria-label="Record navigation">
                 <button type="button" class="btn btn-outline-success" data-cmm-nav="prev" aria-label="Previous">
-                  <i class="bi bi-arrow-left"></i>
+                  <i class="bi bi-caret-left-fill"></i>
                 </button>
                 <button type="button" class="btn btn-outline-success" data-cmm-nav="next" aria-label="Next">
-                  <i class="bi bi-arrow-right"></i>
+                  <i class="bi bi-caret-right-fill"></i>
                 </button>
               </div>
             </div>
@@ -311,10 +311,22 @@
         </div>
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action" data-cmm-action="view">View</button>
-          <button type="button" class="cm-shell__action" data-cmm-action="add">Add</button>
-          <button type="button" class="cm-shell__action" data-cmm-action="edit" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" data-cmm-action="delete" disabled>Delete</button>
+          <button type="button" class="cm-shell__action" data-cmm-action="view">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            <span>View</span>
+          </button>
+          <button type="button" class="cm-shell__action" data-cmm-action="add">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+            <span>Add</span>
+          </button>
+          <button type="button" class="cm-shell__action" data-cmm-action="edit" disabled>
+            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="cm-shell__action" data-cmm-action="delete" disabled>
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Delete</span>
+          </button>
         </div>
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Workflow</p>
