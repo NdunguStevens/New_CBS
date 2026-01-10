@@ -273,7 +273,7 @@ const START_MENU_REGISTRY = {
       { label: "Interest Rate Menu", icon: "fas fa-list", modalId: "interestRateMenuModal" },
       { label: "Interest Calculation Rule", icon: "fas fa-calculator", modalId: "interestCalculationRuleModal" },
       { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced", modalId: "loanInterestCalculationRuleModal" },
-      { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel" },
+      { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel", modalId: "loanPenaltyCalculationRuleModal" },
       { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "chargeMaintenanceModal" },
       { label: "Currency Maintenance", icon: "fas fa-money-bill" },
       { label: "Exchange Rates - Updation", icon: "fas fa-arrow-right-arrow-left" },
