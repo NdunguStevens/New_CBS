@@ -1,32 +1,18 @@
 (function (global) {
-  // Get environment settings (loaded from environment.js)
-  const env = global.Environment || {};
-
   // ============================
-  // APPLICATION CONFIG
+  // LOCAL / DEV ENVIRONMENT
   // ============================
   const config = {
     appName: "CLIENT_DATA",
-    environment: env.name || "LOCAL",
-    enableLogging: !env.production,
+    environment: "LOCAL",
+    enableLogging: true,
     requestDefaults: {
       channel: "WEB_PORTAL",
       locale: "en-KE"
     },
 
-    // API Endpoints (for backward compatibility)
-    // Note: Services should now use Environment directly
-    apiHostUrl: env.baseUrlSystemCodes || "http://localhost:5059",
-    apiBaseUrl: env.baseUrlAuth ? `${env.baseUrlAuth}/api` : "http://localhost:5177/api",
-    clientUrl: env.baseUrlClient || "http://localhost:6902",
-
-    // Authentication
-    auth: {
-      endpoints: {
-        login: "/api/Authentication/login"
-      },
-      storageKey: "nimble_auth_session"
-    }
+    // Only host + port here (no path)
+    apiHostUrl: "http://localhost:5059"
   };
 
   // ============================
@@ -42,16 +28,7 @@
   //     locale: "en-KE"
   //   },
   //
-  //   apiHostUrl: "http://172.17.40.51:5059",
-  //   apiBaseUrl: "http://172.17.40.51:5177/api",
-  //   clientUrl: "http://172.17.50.10:6902",
-  //
-  //   auth: {
-  //     endpoints: {
-  //       login: "/Authentication/login"
-  //     },
-  //     storageKey: "nimble_auth_session"
-  //   }
+  //   apiHostUrl: "http://172.17.40.51:5059"
   // };
 
   // ============================
@@ -66,16 +43,7 @@
   //     locale: "en-KE"
   //   },
   //
-  //   apiHostUrl: "http://your-prod-host:5059",
-  //   apiBaseUrl: "http://your-prod-host:5177/api",
-  //   clientUrl: "http://your-client-host:6902",
-  //
-  //   auth: {
-  //     endpoints: {
-  //       login: "/Authentication/login"
-  //     },
-  //     storageKey: "nimble_auth_session"
-  //   }
+  //   apiHostUrl: "http://your-prod-host:5059"
   // };
 
   global.CoreBankingConfig = Object.freeze(config);

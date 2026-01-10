@@ -7,8 +7,7 @@ class AuthService {
      * @returns {Promise<{success: boolean, message?: string, data?: any}>}
      */
     static async login(operatorId, password, branchId) {
-        const baseUrl = window.Environment?.baseUrlAuth || 'http://localhost:5177';
-        const url = `${baseUrl}/api/Authentication/login`;
+        const url = `${AUTH_CONFIG.API_BASE_URL}${AUTH_CONFIG.ENDPOINTS.LOGIN}`;
         const payload = {
             operatorID: operatorId,
             password: password,
@@ -53,8 +52,7 @@ class AuthService {
      * @param {object} sessionData 
      */
     static setSession(sessionData) {
-        const storageKey = 'nimble_auth_session';
-        localStorage.setItem(storageKey, JSON.stringify(sessionData));
+        localStorage.setItem(AUTH_CONFIG.STORAGE_KEY, JSON.stringify(sessionData));
     }
 
     /**
@@ -63,8 +61,7 @@ class AuthService {
      */
     static getSession() {
         try {
-            const storageKey = 'nimble_auth_session';
-            const sessionStr = localStorage.getItem(storageKey);
+            const sessionStr = localStorage.getItem(AUTH_CONFIG.STORAGE_KEY);
             return sessionStr ? JSON.parse(sessionStr) : null;
         } catch (e) {
             console.warn("Corrupt session data", e);
@@ -76,8 +73,7 @@ class AuthService {
      * Clear user session
      */
     static logout() {
-        const storageKey = 'nimble_auth_session';
-        localStorage.removeItem(storageKey);
+        localStorage.removeItem(AUTH_CONFIG.STORAGE_KEY);
         window.location.replace("login.html");
     }
 
@@ -110,8 +106,7 @@ class AuthService {
             ...(options.headers || {})
         };
 
-        const baseUrl = window.Environment?.baseUrlAuth || 'http://localhost:5177';
-        const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}/api${endpoint}`;
+        const url = endpoint.startsWith('http') ? endpoint : `${AUTH_CONFIG.API_BASE_URL}${endpoint}`;
 
         const response = await fetch(url, { ...options, headers });
         if (response.status === 401) {

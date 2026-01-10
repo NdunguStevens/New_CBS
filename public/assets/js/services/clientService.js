@@ -1,23 +1,21 @@
 (function (global) {
   const CONFIG = global.CoreBankingConfig || {};
   const CoreApi = global.CoreApi;
-  const Environment = global.Environment || {};
 
   if (!CoreApi) {
     console.error("CoreApi is not loaded. Ensure services/shared/coreApi.js is included before clientService.js.");
     return;
   }
 
-  // Get base URLs from environment file
-  const CLIENT_BASE_URL = (Environment.baseUrlClient || "http://localhost:6902").replace(/\/+$/, "");
-  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+  const HOST = (CONFIG.apiHostUrl || "").replace(/\/+$/, "");
+  const CORE_BASE = `${HOST}/api/v1`;
 
   const endpoints = {
-    getClient: `${CLIENT_BASE_URL}/api/v1/ClientMaintenance/GetClient`,
-    createClient: `${CLIENT_BASE_URL}/api/v1/ClientMaintenance/CreateClient`,
-    updateClient: `${CLIENT_BASE_URL}/api/v1/ClientMaintenance/UpdateClient`,
-    searchClients: `${SYSTEM_CODES_BASE_URL}/api/v1/Shared/GetSystemSearch`,
-    getSystemCode: `${SYSTEM_CODES_BASE_URL}/api/v1/Shared/GetSystemCode`
+    getClient: `${CORE_BASE}/ClientMaintenance/GetClient`,
+    createClient: `${CORE_BASE}/ClientMaintenance/CreateClient`,
+    updateClient: `${CORE_BASE}/ClientMaintenance/UpdateClient`,
+    searchClients: `${CORE_BASE}/Shared/GetSystemSearch`,
+    getSystemCode: `${CORE_BASE}/Shared/GetSystemCode`
   };
 
   const clientService = {
