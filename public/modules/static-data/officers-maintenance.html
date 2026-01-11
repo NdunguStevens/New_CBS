@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Officers Maintenance · Static Data</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance officers-maintenance copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="officers-maintenance-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
+      <section class="cm-legacy-content">
+        <div class="om-layout">
+          <aside class="om-left cm-legacy-nav card-surface" aria-label="Left menu">
+            <div class="cm-nav-section">
+              <button type="button" class="cm-nav-toggle"
+                onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+                <span class="cm-nav-toggle__label">DataEntry</span>
+                <i class="bi bi-chevron-down"></i>
+              </button>
+              <div class="cm-nav-items">
+                <button type="button" class="cm-legacy-nav__item" data-om-view-trigger="branch-assigned">
+                  <span>Branch - Assigned</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="om-main">
+            <div class="om-view" data-om-view="officer">
+              <section class="card-surface p-3">
+                <header class="d-flex align-items-center justify-content-between mb-2">
+                  <h3 class="section-title mb-0">Officers Maintenance</h3>
+                  <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+                </header>
+
+                <div class="om-panel" aria-label="Officer Details">
+            <div class="om-row">
+              <label class="om-label" for="OfficerId">Officer ID</label>
+              <div class="om-id-row">
+                <input type="text" class="form-control" id="OfficerId" name="OfficerId" data-always-enabled />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search officer" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="ClientId">Client ID</label>
+              <div class="om-id-row">
+                <input type="text" class="form-control" id="ClientId" name="ClientId" data-always-enabled />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search client" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="OfficerName">Officer Name</label>
+              <input type="text" class="form-control" id="OfficerName" name="OfficerName" />
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="JoinedOn">Joined On</label>
+              <select class="form-select om-select" id="JoinedOn" name="JoinedOn">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="Designation">Designation</label>
+              <select class="form-select om-select" id="Designation" name="Designation">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="BaseBranch">Base Branch</label>
+              <div class="om-lookup-row">
+                <input type="text" class="form-control om-code" id="BaseBranch" name="BaseBranch" />
+                <input type="text" class="form-control om-name" id="BaseBranchName" name="BaseBranchName" readonly />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search base branch" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="ReportingTo">Reporting To</label>
+              <div class="om-lookup-row">
+                <input type="text" class="form-control om-code" id="ReportingTo" name="ReportingTo" />
+                <input type="text" class="form-control om-name" id="ReportingToName" name="ReportingToName" readonly />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search reporting officer" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="om-row">
+              <label class="om-label" for="AccountId">Account ID</label>
+              <div class="om-lookup-row">
+                <input type="text" class="form-control om-code" id="AccountId" name="AccountId" />
+                <input type="text" class="form-control om-name" id="AccountName" name="AccountName" readonly />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search account" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="om-row om-row--check">
+              <label class="om-label" for="SanctioningAuthority">Sanctioning Authority</label>
+              <div class="form-check om-check">
+                <input class="form-check-input" type="checkbox" id="SanctioningAuthority" name="SanctioningAuthority" />
+                <label class="form-check-label" for="SanctioningAuthority">&nbsp;</label>
+              </div>
+            </div>
+          </div>
+              </section>
+
+              <div class="cm-scroll-region">
+                <section class="card-surface p-3 mt-2">
+                  <header class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="section-title mb-0">Disbursement Restriction</h3>
+                  </header>
+
+                  <div class="om-disb" aria-label="Disbursement Restriction">
+                    <div class="om-row om-row--compact">
+                      <label class="om-label" for="Period">Period</label>
+                      <select class="form-select om-select om-short" id="Period" name="Period">
+                        <option value="" selected>--Select--</option>
+                      </select>
+                    </div>
+
+                    <div class="om-row om-row--compact">
+                      <label class="om-label" for="NoOfLoans">No Of Loans</label>
+                      <input type="text" class="form-control om-short" id="NoOfLoans" name="NoOfLoans" />
+                    </div>
+
+                    <div class="om-row om-row--compact">
+                      <label class="om-label" for="FixedAmount">Fixed Amount</label>
+                      <input type="text" class="form-control om-short" id="FixedAmount" name="FixedAmount" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="card-surface p-3 mt-2">
+                  <header class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="section-title mb-0">Behind The Scene</h3>
+                  </header>
+
+                  <div class="om-bts" aria-label="Behind the scene">
+                    <div class="om-bts-top">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="Status">Status</label>
+                        <input type="text" class="form-control" id="Status" name="Status" />
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="ResignedOn">Resigned On</label>
+                        <input type="text" class="form-control" id="ResignedOn" name="ResignedOn" />
+                      </div>
+                    </div>
+
+                    <hr class="om-sep" />
+
+                    <div class="om-audit-grid">
+                      <div class="om-audit-col" aria-label="Created">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="CreatedBy">Created By</label>
+                          <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                        </div>
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="CreatedOn">Created On</label>
+                          <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                        </div>
+                      </div>
+
+                      <div class="om-audit-col" aria-label="Modified">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="ModifiedBy">Modified By</label>
+                          <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                        </div>
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="ModifiedOn">Modified On</label>
+                          <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                        </div>
+                      </div>
+
+                      <div class="om-audit-col" aria-label="Supervised">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="SupervisedBy">Supervised By</label>
+                          <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
+                        </div>
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="SupervisedOn">Supervised On</label>
+                          <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <div class="om-view" data-om-view="branch-assigned" hidden>
+              <section class="card-surface p-0 om-ba-shell" aria-label="Branch - Assigned">
+                <div class="om-ba-titlebar">Branch - Assigned</div>
+
+                <div class="p-3 om-ba-body">
+                  <div class="om-ba-fields">
+                    <div class="om-row">
+                      <label class="om-label" for="BaReportingBranch">Reporting Branch</label>
+                      <div class="om-ba-report">
+                        <input type="text" class="form-control" id="BaReportingBranch" name="BaReportingBranch" />
+                        <button class="btn btn-outline-primary" type="button" aria-label="Search reporting branch" data-always-enabled>
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="om-row om-row--compact">
+                      <label class="om-label" for="BaPeriod">Period</label>
+                      <select class="form-select om-select om-short" id="BaPeriod" name="BaPeriod">
+                        <option value="" selected>--Select--</option>
+                      </select>
+                    </div>
+
+                    <div class="om-row om-row--compact">
+                      <label class="om-label" for="BaNoOfLoans">No Of Loans</label>
+                      <input type="text" class="form-control om-short" id="BaNoOfLoans" name="BaNoOfLoans" />
+                    </div>
+
+                    <div class="om-row om-row--compact">
+                      <label class="om-label" for="BaFixedAmount">Fixed Amount</label>
+                      <input type="text" class="form-control om-short" id="BaFixedAmount" name="BaFixedAmount" />
+                    </div>
+                  </div>
+
+                  <div class="om-ba-grid-actions" aria-label="Grid Actions">
+                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="new" disabled>New</button>
+                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="alter" disabled>Alter</button>
+                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="remove" disabled>Remove</button>
+                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="update" disabled>Update</button>
+                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="clear" disabled>Clear</button>
+                  </div>
+
+                  <div class="cm-grid-surface mt-2" aria-label="Assigned Branches">
+                    <table class="table cm-grid-table mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col">Assigned BranchID</th>
+                          <th scope="col">Branch Name</th>
+                          <th scope="col">Restricted Period</th>
+                          <th scope="col">No of Loans</th>
+                          <th scope="col">Restricted Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td colspan="5" class="cm-grid-empty">No records to display.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card-surface p-0 mt-2 om-ba-shell" aria-label="Behind The Scene">
+                <div class="om-ba-titlebar">Behind The Scene</div>
+
+                <div class="p-3">
+                  <div class="om-audit-grid" aria-label="Audit">
+                    <div class="om-audit-col" aria-label="Created">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="BaCreatedBy">Created By</label>
+                        <input type="text" class="form-control" id="BaCreatedBy" name="BaCreatedBy" />
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="BaCreatedOn">Created On</label>
+                        <input type="text" class="form-control" id="BaCreatedOn" name="BaCreatedOn" />
+                      </div>
+                    </div>
+
+                    <div class="om-audit-col" aria-label="Modified">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="BaModifiedBy">Modified By</label>
+                        <input type="text" class="form-control" id="BaModifiedBy" name="BaModifiedBy" />
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="BaModifiedOn">Modified On</label>
+                        <input type="text" class="form-control" id="BaModifiedOn" name="BaModifiedOn" />
+                      </div>
+                    </div>
+
+                    <div class="om-audit-col" aria-label="Supervised">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="BaSupervisedBy">Supervised By</label>
+                        <input type="text" class="form-control" id="BaSupervisedBy" name="BaSupervisedBy" />
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="BaSupervisedOn">Supervised On</label>
+                        <input type="text" class="form-control" id="BaSupervisedOn" name="BaSupervisedOn" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <div class="om-actions" data-om-actions-view="officer">
+            <div class="om-nav-actions" aria-label="Navigate">
+              <button type="button" class="cm-shell__action om-nav-action" data-om-nav="prev" aria-label="Previous">
+                <i class="bi bi-arrow-left"></i>
+              </button>
+              <button type="button" class="cm-shell__action om-nav-action" data-om-nav="next" aria-label="Next">
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+
+            <p class="cm-legacy-actions__title">Actions</p>
+            <button type="button" class="cm-shell__action" data-om-action="resign" disabled>Resign</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+            <button type="button" class="cm-shell__action" data-om-action="delete">Delete</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-om-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-om-action="cancel">Cancel</button>
+          </div>
+
+          <div class="om-actions" data-om-actions-view="branch-assigned" hidden>
+            <p class="cm-legacy-actions__title">Actions</p>
+            <button type="button" class="cm-shell__action" data-om-ba-action="edit">Edit</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-om-ba-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-om-ba-action="cancel">Cancel</button>
+            <button type="button" class="cm-shell__action" data-om-ba-action="back">Back</button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/static-data/officers-maintenance.js"></script>
+</body>
+
+</html>
