@@ -50,31 +50,9 @@ searchReportBtn.addEventListener('click', searchReport);
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    loadSampleData();
     renderTable();
     setFormState('view');
 });
-
-function loadSampleData() {
-    reportGroupings = [
-        {
-            id: 1,
-            centerId: 'CTR001',
-            description: 'Financial Reports - Main Branch',
-            reportId: 'RPT-FIN-001',
-            createdDate: '2026-01-05',
-            selected: false
-        },
-        {
-            id: 2,
-            centerId: 'CTR002',
-            description: 'Customer Reports - Regional Office',
-            reportId: 'RPT-CUST-002',
-            createdDate: '2026-01-08',
-            selected: false
-        }
-    ];
-}
 
 function createNew() {
     setFormState('create');
@@ -190,19 +168,13 @@ function resetForm() {
 }
 
 function searchCenter() {
-    // Simulate center search
-    const centers = ['CTR001', 'CTR002', 'CTR003', 'CTR004', 'CTR005'];
-    const randomCenter = centers[Math.floor(Math.random() * centers.length)];
-    centerId.value = randomCenter;
-    showMessage(`Center ${randomCenter} found`, 'info');
+    // Center search functionality - to be implemented with real data
+    showMessage('Center search feature - connect to backend', 'info');
 }
 
 function searchReport() {
-    // Simulate report search
-    const reports = ['RPT-FIN-001', 'RPT-CUST-002', 'RPT-ACC-003', 'RPT-TRX-004'];
-    const randomReport = reports[Math.floor(Math.random() * reports.length)];
-    reportId.value = randomReport;
-    showMessage(`Report ${randomReport} found`, 'info');
+    // Report search functionality - to be implemented with real data
+    showMessage('Report search feature - connect to backend', 'info');
 }
 
 function validateForm() {

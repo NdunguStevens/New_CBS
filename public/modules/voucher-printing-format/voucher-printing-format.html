@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voucher Printing Format</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="voucher-printing-format.css">
+</head>
+<body>
+    <!-- Voucher Printing Format Container -->
+    <div class="voucher-format-container">
+        <div class="voucher-content">
+            <!-- Format Details Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="bi bi-gear-fill"></i> Format Details</h3>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="format"><i class="bi bi-file-earmark-text"></i> Format</label>
+                        <select id="format" class="form-select">
+                            <option value="">--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="voucherFormatType"><i class="bi bi-layout-text-window"></i> Voucher Format Type</label>
+                        <select id="voucherFormatType" class="form-select">
+                            <option value="single-row">Single Row</option>
+                            <option value="multi-row">Multi Row</option>
+                            <option value="summary">Summary</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="formatPreview"><i class="bi bi-eye"></i> Format Preview</label>
+                        <textarea id="formatPreview" class="form-textarea-large" placeholder="Format preview will appear here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-format" id="formatBtn">
+                <i class="bi bi-magic"></i> Format
+            </button>
+            <button class="btn-sidebar btn-view" id="viewBtn">
+                <i class="bi bi-eye-fill"></i> View
+            </button>
+            <button class="btn-sidebar btn-edit" id="editBtn">
+                <i class="bi bi-pencil-fill"></i> Edit
+            </button>
+            <button class="btn-sidebar btn-save" id="saveBtn">
+                <i class="bi bi-save-fill"></i> Save
+            </button>
+            <button class="btn-sidebar btn-cancel" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <script src="voucher-printing-format.js"></script>
+</body>
+</html>

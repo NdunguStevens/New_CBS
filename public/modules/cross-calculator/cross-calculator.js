@@ -27,27 +27,6 @@ const summaryOriginalAmount = document.getElementById('summaryOriginalAmount');
 const summaryExchangeRate = document.getElementById('summaryExchangeRate');
 const summaryConvertedAmount = document.getElementById('summaryConvertedAmount');
 
-// Sample exchange rates (in real application, these would come from an API)
-const exchangeRates = {
-    'USD-EUR': 0.92,
-    'USD-GBP': 0.79,
-    'USD-KES': 129.50,
-    'USD-JPY': 149.50,
-    'USD-CNY': 7.24,
-    'USD-INR': 83.12,
-    'USD-AED': 3.67,
-    'USD-ZAR': 18.65,
-    'EUR-USD': 1.09,
-    'EUR-GBP': 0.86,
-    'EUR-KES': 141.00,
-    'GBP-USD': 1.27,
-    'GBP-EUR': 1.16,
-    'GBP-KES': 164.50,
-    'KES-USD': 0.0077,
-    'KES-EUR': 0.0071,
-    'KES-GBP': 0.0061
-};
-
 // Event Listeners
 calculateBtn.addEventListener('click', calculateConversion);
 cancelBtn.addEventListener('click', resetForm);
@@ -82,25 +61,12 @@ function updateCurrencyInfo(type) {
 function fetchExchangeRate() {
     if (!fromCurrency.value || !toCurrency.value) return;
 
-    const pair = `${fromCurrency.value}-${toCurrency.value}`;
-    const reversePair = `${toCurrency.value}-${fromCurrency.value}`;
-
     if (fromCurrency.value === toCurrency.value) {
         exchangeRate.value = '1.0000';
-    } else if (exchangeRates[pair]) {
-        exchangeRate.value = exchangeRates[pair].toFixed(4);
-    } else if (exchangeRates[reversePair]) {
-        exchangeRate.value = (1 / exchangeRates[reversePair]).toFixed(4);
     } else {
-        // Calculate through USD if direct pair not available
-        const fromToUSD = exchangeRates[`${fromCurrency.value}-USD`] || (1 / exchangeRates[`USD-${fromCurrency.value}`]);
-        const usdToTo = exchangeRates[`USD-${toCurrency.value}`] || (1 / exchangeRates[`${toCurrency.value}-USD`]);
-        
-        if (fromToUSD && usdToTo) {
-            exchangeRate.value = (fromToUSD * usdToTo).toFixed(4);
-        } else {
-            exchangeRate.value = '1.0000';
-        }
+        // Exchange rate fetch functionality - to be implemented with real API
+        exchangeRate.value = '';
+        showMessage('Exchange rate fetch - connect to backend API', 'info');
     }
 }
 

@@ -148,46 +148,18 @@ function validateForm() {
 }
 
 function searchCurrency() {
-    // Simulate currency search
-    const currencies = [
-        { id: 'KES', name: 'Kenyan Shilling' },
-        { id: 'USD', name: 'US Dollar' },
-        { id: 'EUR', name: 'Euro' },
-        { id: 'GBP', name: 'British Pound' }
-    ];
-    
-    const randomCurrency = currencies[Math.floor(Math.random() * currencies.length)];
-    localCurrencyId.value = randomCurrency.id;
-    showMessage(`Currency found: ${randomCurrency.name}`, 'info');
+    // Currency search functionality - to be implemented with real data
+    showMessage('Currency search feature - connect to backend', 'info');
 }
 
 function searchReportingBranch() {
-    // Simulate reporting branch search
-    const branches = [
-        { id: '0101', name: 'Head Office' },
-        { id: '0102', name: 'Main Branch' },
-        { id: '0103', name: 'Regional Office' },
-        { id: '0104', name: 'City Center Branch' }
-    ];
-    
-    const randomBranch = branches[Math.floor(Math.random() * branches.length)];
-    reportingBranchId.value = randomBranch.id;
-    showMessage(`Reporting Branch: ${randomBranch.name}`, 'info');
+    // Reporting branch search functionality - to be implemented with real data
+    showMessage('Branch search feature - connect to backend', 'info');
 }
 
 function searchSourceBranch() {
-    // Simulate source branch search for parameter copying
-    const branches = [
-        { id: '0101', name: 'Head Office' },
-        { id: '0102', name: 'Main Branch' },
-        { id: '0103', name: 'Regional Office' },
-        { id: '0104', name: 'City Center Branch' }
-    ];
-    
-    const randomBranch = branches[Math.floor(Math.random() * branches.length)];
-    sourceBranchId.value = randomBranch.id;
-    sourceBranchName.value = randomBranch.name;
-    showMessage(`Source Branch selected: ${randomBranch.name}`, 'info');
+    // Source branch search functionality - to be implemented with real data
+    showMessage('Source branch search feature - connect to backend', 'info');
 }
 
 function resetForm() {

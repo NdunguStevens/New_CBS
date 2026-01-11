@@ -323,19 +323,19 @@ const START_MENU_REGISTRY = {
   utilities: {
     title: "Utilities",
     items: [
-      { label: "Unlock System Record Locks", icon: "fas fa-lock-open" },
-      { label: "Data Entry Supervision", icon: "fas fa-user-check" },
-      { label: "Unsupervised Data View", icon: "fas fa-eye" },
+      { label: "Unlock System Record Locks", icon: "fas fa-unlock", modalId: "unlockSystemRecordLocksModal" },
+      { label: "Data Entry Supervision", icon: "fas fa-user-check", modalId: "dataEntrySupervisionModal" },
+      { label: "Unsupervised Data View", icon: "fas fa-eye", modalId: "unsupervisedDataViewModal" },
       { label: "Loan Calculator", icon: "fas fa-calculator", modalId: "loanCalculatorModal" },
       { label: "Deposit Calculator", icon: "fas fa-piggy-bank", modalId: "depositCalculatorModal" },
       { label: "Cross Calculator", icon: "fas fa-exchange-alt", modalId: "crossCalculatorModal" },
       { label: "New Branch Creation", icon: "fas fa-code-branch", modalId: "newBranchCreationModal" },
-      { label: "Treasury Calculator", icon: "fas fa-calculator" },
+      { label: "Treasury Calculator", icon: "fas fa-calculator", modalId: "treasuryCalculatorModal" },
       { label: "User Report Grouping", icon: "fas fa-layer-group", modalId: "userReportGroupingModal" },
-      { label: "Voucher Printing Format", icon: "fas fa-print" },
-      { label: "Foreign-Local GL Mapping", icon: "fas fa-map" },
-      { label: "Registration", icon: "fas fa-file-signature" },
-      { label: "Premature Clear Effect", icon: "fas fa-circle-xmark" }
+      { label: "Voucher Printing Format", icon: "fas fa-print", modalId: "voucherPrintingFormatModal" },
+      { label: "Foreign-Local GL Mapping", icon: "fas fa-map", modalId: "foreignLocalGLMappingModal" },
+      { label: "Registration", icon: "fas fa-file-signature", modalId: "registrationModal" },
+      { label: "Premature Clear Effect", icon: "fas fa-circle-xmark", modalId: "prematureClearEffectModal" }
     ]
   },
   "system-audit": {
