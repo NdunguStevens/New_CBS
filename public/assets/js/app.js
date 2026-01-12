@@ -293,7 +293,7 @@ const START_MENU_REGISTRY = {
       { label: "Bank User Code", icon: "fas fa-user-secret", modalId: "bankUserCodeModal" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
-      { label: "Insurance companies", icon: "fas fa-shield" },
+      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompaniesModal" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
