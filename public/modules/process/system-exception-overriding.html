@@ -24,44 +24,38 @@
           <div class="seo-form-band" aria-hidden="true"></div>
 
           <div class="row g-3 align-items-start">
-            <div class="col-12 col-xl-10">
+            <div class="col-12">
               <div class="row g-2">
                 <div class="col-12">
                   <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-3">
+                    <div class="col-12">
                       <div class="cbs-field">
-                        <label class="cbs-label" for="BranchId">Branch ID</label>
-                        <input class="form-control" id="BranchId" name="BranchId" value="0101" />
+                        <label class="cbs-label text-primary" for="BranchId">Branch ID</label>
+                        <div class="input-group">
+                          <input class="form-control" id="BranchId" name="BranchId" value="0101" placeholder="Branch ID" />
+                          <input class="form-control" id="BranchName" name="BranchName" value="Head Office" placeholder="Branch Name" />
+                          <button type="button" class="btn btn-outline-primary" data-seo-lookup="branch"
+                            aria-label="Lookup Branch">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div class="col-12 col-lg-8">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="BranchName">&nbsp;</label>
-                        <input class="form-control" id="BranchName" name="BranchName" value="Head Office" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-1">
-                      <button type="button" class="btn btn-outline-primary w-100" data-seo-lookup="branch"
-                        aria-label="Lookup Branch">
-                        <i class="bi bi-search"></i>
-                      </button>
                     </div>
                   </div>
                 </div>
 
                 <div class="col-12">
                   <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-3">
+                    <div class="col-12 col-lg-4">
                       <div class="cbs-field">
-                        <label class="cbs-label" for="ProcessDate">Process Date</label>
-                        <input class="form-control" id="ProcessDate" name="ProcessDate" type="date" />
+                        <label class="cbs-label text-primary" for="ProcessDate">Process Date</label>
+                        <div class="input-group">
+                          <input class="form-control" id="ProcessDate" name="ProcessDate" type="date" style="cursor: pointer;" />
+                          <span class="input-group-text" style="cursor: pointer;" onclick="document.getElementById('ProcessDate').showPicker()">
+                            <i class="bi bi-calendar3"></i>
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                    <div class="col-12 col-lg-1">
-                      <button type="button" class="btn btn-outline-primary w-100" data-seo-lookup="process-date"
-                        aria-label="Lookup Process Date">
-                        <i class="bi bi-search"></i>
-                      </button>
                     </div>
                     <div class="col-12 col-lg-8"></div>
                   </div>
@@ -80,22 +74,6 @@
                 </div>
               </div>
             </div>
-
-            <div class="col-12 col-xl-2">
-              <section class="seo-ref-nav card-surface" aria-label="Ref ID navigation">
-                <div class="seo-ref-nav__inner">
-                  <button type="button" class="btn btn-outline-primary seo-ref-nav__btn" data-seo-nav="prev"
-                    aria-label="Previous Ref ID">
-                    <i class="bi bi-arrow-left"></i>
-                  </button>
-                  <div class="seo-ref-nav__label">Ref ID</div>
-                  <button type="button" class="btn btn-outline-primary seo-ref-nav__btn" data-seo-nav="next"
-                    aria-label="Next Ref ID">
-                    <i class="bi bi-arrow-right"></i>
-                  </button>
-                </div>
-              </section>
-            </div>
           </div>
         </section>
 
@@ -112,7 +90,7 @@
 
             <div class="col-12 col-lg-4">
               <div class="cbs-field">
-                <label class="cbs-label" for="TypeOfAction">Type Of Action</label>
+                <label class="cbs-label text-primary" for="TypeOfAction">Type Of Action</label>
                 <select class="form-select" id="TypeOfAction" name="TypeOfAction">
                   <option value="" selected>--Select--</option>
                   <option value="override">Override</option>
@@ -178,6 +156,17 @@
       </section>
 
       <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <section class="seo-ref-nav d-flex flex-column" aria-label="Ref ID navigation">
+          <button type="button" class="btn btn-outline-primary seo-ref-nav__btn w-100 mb-1" data-seo-nav="prev"
+            aria-label="Previous Ref ID">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <div class="seo-ref-nav__label text-center py-1">Ref ID</div>
+          <button type="button" class="btn btn-outline-primary seo-ref-nav__btn w-100 mt-1" data-seo-nav="next"
+            aria-label="Next Ref ID">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </section>
         <div class="cm-legacy-actions__group seo-actions">
           <button type="button" class="cm-shell__action" data-seo-action="view">View</button>
           <button type="button" class="cm-shell__action" data-seo-action="edit" disabled>Edit</button>
@@ -242,6 +231,34 @@
           window.alert('System Exception Overriding (' + type + ') is a UI stub in this prototype.');
         });
       });
+
+      // Enhanced date picker functionality
+      const processDateInput = form.querySelector('#ProcessDate');
+      const datePickerIcon = form.querySelector('.input-group-text[onclick]');
+      
+      if (processDateInput) {
+        // Make the input area more interactive
+        processDateInput.style.cursor = 'pointer';
+        
+        // Add click handler to the input group to open calendar
+        const inputGroup = processDateInput.closest('.input-group');
+        if (inputGroup) {
+          inputGroup.addEventListener('click', (e) => {
+            if (processDateInput.showPicker) {
+              processDateInput.showPicker();
+            } else {
+              processDateInput.focus();
+            }
+          });
+        }
+        
+        // Prevent double-click selection on the input
+        processDateInput.addEventListener('click', (e) => {
+          if (processDateInput.showPicker) {
+            processDateInput.showPicker();
+          }
+        });
+      }
     })();
   </script>
 </body>

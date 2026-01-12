@@ -24,23 +24,18 @@
           <div class="bps-form-band" aria-hidden="true"></div>
 
           <div class="row g-2 align-items-end">
-            <div class="col-12 col-lg-3">
+            <div class="col-12">
               <div class="cbs-field">
-                <label class="cbs-label" for="ProcessId">Process ID</label>
-                <input class="form-control" id="ProcessId" name="ProcessId" />
+                <label class="cbs-label text-primary" for="ProcessId">Process ID</label>
+                <div class="input-group">
+                  <input class="form-control" id="ProcessId" name="ProcessId" placeholder="Process ID" />
+                  <input class="form-control" id="ProcessName" name="ProcessName" placeholder="Process Name" />
+                  <button type="button" class="btn btn-outline-secondary" data-bps-lookup="process"
+                    aria-label="Lookup Process">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
               </div>
-            </div>
-            <div class="col-12 col-lg-8">
-              <div class="cbs-field">
-                <label class="cbs-label" for="ProcessName">&nbsp;</label>
-                <input class="form-control" id="ProcessName" name="ProcessName" />
-              </div>
-            </div>
-            <div class="col-12 col-lg-1">
-              <button type="button" class="btn btn-outline-secondary w-100" data-bps-lookup="process"
-                aria-label="Lookup Process">
-                <i class="bi bi-search"></i>
-              </button>
             </div>
           </div>
         </section>

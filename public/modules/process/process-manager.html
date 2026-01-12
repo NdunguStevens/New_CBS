@@ -26,18 +26,12 @@
           <div class="row g-3">
             <div class="col-12">
               <div class="row g-3 align-items-end">
-                <div class="col-12 col-md-3 col-xl-2">
+                <div class="col-12">
                   <div class="cbs-field">
-                    <label class="cbs-label" for="BranchId">Branch ID</label>
-                    <input type="text" class="form-control" id="BranchId" name="BranchId" value="0101" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-md-9 col-xl-10">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="BranchName">&nbsp;</label>
+                    <label class="cbs-label text-primary" for="BranchId">Branch ID</label>
                     <div class="input-group">
-                      <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly />
+                      <input type="text" class="form-control" id="BranchId" name="BranchId" value="0101" placeholder="Branch ID" />
+                      <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly placeholder="Branch Name" />
                       <button class="btn btn-outline-primary" type="button" aria-label="Search branch" data-pm-branch-search>
                         <i class="bi bi-search"></i>
                       </button>
@@ -51,7 +45,7 @@
               <div class="row g-3 align-items-end">
                 <div class="col-12 col-lg-6">
                   <div class="cbs-field">
-                    <label class="cbs-label" for="ProcessId">Process ID</label>
+                    <label class="cbs-label text-primary" for="ProcessId">Process ID</label>
                     <div class="input-group">
                       <input type="text" class="form-control" id="ProcessId" name="ProcessId" />
                       <button class="btn btn-outline-primary" type="button" aria-label="Search process" data-pm-process-search>

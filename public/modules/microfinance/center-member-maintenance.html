@@ -63,68 +63,12 @@
                 </div>
 
                 <div class="col-12 col-lg-6">
-                  <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-4">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="ClientId">Client ID</label>
-                        <input class="form-control" id="ClientId" name="ClientId" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-7">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="ClientName">&nbsp;</label>
-                        <input class="form-control" id="ClientName" name="ClientName" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-1">
-                      <button type="button" class="btn btn-outline-primary w-100" data-cmm-lookup="client"
-                        aria-label="Lookup Client">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-4">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="CenterId">Center ID</label>
-                        <input class="form-control" id="CenterId" name="CenterId" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-7">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="CenterName">&nbsp;</label>
-                        <input class="form-control" id="CenterName" name="CenterName" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-1">
-                      <button type="button" class="btn btn-outline-primary w-100" data-cmm-lookup="center"
-                        aria-label="Lookup Center">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-4">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="GroupId">Group ID</label>
-                        <input class="form-control" id="GroupId" name="GroupId" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-7">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="GroupName">&nbsp;</label>
-                        <input class="form-control" id="GroupName" name="GroupName" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-1">
-                      <button type="button" class="btn btn-outline-primary w-100" data-cmm-lookup="group"
-                        aria-label="Lookup Group">
+                  <div class="cbs-field">
+                    <label class="cbs-label text-primary" for="ClientId">Client ID</label>
+                    <div class="input-group flex-nowrap">
+                      <input class="form-control" id="ClientId" name="ClientId" style="flex: 0 0 120px" />
+                      <input class="form-control" id="ClientName" name="ClientName" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Lookup Client" data-cmm-lookup="client" style="flex: 0 0 40px">
                         <i class="bi bi-search"></i>
                       </button>
                     </div>
@@ -133,7 +77,33 @@
 
                 <div class="col-12 col-lg-6">
                   <div class="cbs-field">
-                    <label class="cbs-label" for="JoinOn">Join On</label>
+                    <label class="cbs-label text-primary" for="CenterId">Center ID</label>
+                    <div class="input-group flex-nowrap">
+                      <input class="form-control" id="CenterId" name="CenterId" style="flex: 0 0 120px" />
+                      <input class="form-control" id="CenterName" name="CenterName" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Lookup Center" data-cmm-lookup="center" style="flex: 0 0 40px">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field">
+                    <label class="cbs-label text-primary" for="GroupId">Group ID</label>
+                    <div class="input-group flex-nowrap">
+                      <input class="form-control" id="GroupId" name="GroupId" style="flex: 0 0 120px" />
+                      <input class="form-control" id="GroupName" name="GroupName" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Lookup Group" data-cmm-lookup="group" style="flex: 0 0 40px">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field">
+                    <label class="cbs-label text-primary" for="JoinOn">Join On</label>
                     <select class="form-select" id="JoinOn" name="JoinOn">
                       <option selected>--Select--</option>
                       <option>10-Jan-2026</option>
@@ -145,13 +115,13 @@
                   <div class="row g-2 align-items-end">
                     <div class="col-12 col-lg-3">
                       <div class="cbs-field">
-                        <label class="cbs-label" for="MaxGroupLoans">Maximum Group Loans</label>
+                        <label class="cbs-label text-primary" for="MaxGroupLoans">Maximum Group Loans</label>
                         <input class="form-control" id="MaxGroupLoans" name="MaxGroupLoans" />
                       </div>
                     </div>
                     <div class="col-12 col-lg-3">
                       <div class="cbs-field">
-                        <label class="cbs-label" for="MaxGroupLoanLimit">Maximum Group Loan Limit</label>
+                        <label class="cbs-label text-primary" for="MaxGroupLoanLimit">Maximum Group Loan Limit</label>
                         <input class="form-control" id="MaxGroupLoanLimit" name="MaxGroupLoanLimit" />
                       </div>
                     </div>
@@ -180,17 +150,6 @@
                     </select>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="col-12 col-xl-2">
-              <div class="cmm-record-nav" aria-label="Record navigation">
-                <button type="button" class="btn btn-outline-success" data-cmm-nav="prev" aria-label="Previous">
-                  <i class="bi bi-caret-left-fill"></i>
-                </button>
-                <button type="button" class="btn btn-outline-success" data-cmm-nav="next" aria-label="Next">
-                  <i class="bi bi-caret-right-fill"></i>
-                </button>
               </div>
             </div>
           </div>
@@ -305,12 +264,23 @@
       </section>
 
       <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <section class="cmm-ref-nav d-flex flex-column" aria-label="Record navigation">
+          <button type="button" class="btn btn-outline-success cmm-ref-nav__btn w-100 mb-1" data-cmm-nav="prev"
+            aria-label="Previous Record">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <div class="cmm-ref-nav__label text-center py-1">Records</div>
+          <button type="button" class="btn btn-outline-success cmm-ref-nav__btn w-100 mt-1" data-cmm-nav="next"
+            aria-label="Next Record">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </section>
         <div class="cm-legacy-actions__group">
           <button type="button" class="cm-shell__action cm-shell__action--ghost" data-cmm-action="reinstate">
             <span>Reinstate</span>
           </button>
         </div>
-        <div class="cm-legacy-actions__group">
+        <div class="cm-legacy-actions__group cmm-actions">
           <p class="cm-legacy-actions__title">Mode switch</p>
           <button type="button" class="cm-shell__action" data-cmm-action="view">
             <span>View</span>
@@ -325,7 +295,7 @@
             <span>Delete</span>
           </button>
         </div>
-        <div class="cm-legacy-actions__group">
+        <div class="cm-legacy-actions__group cmm-actions">
           <p class="cm-legacy-actions__title">Workflow</p>
           <button type="button" class="cm-shell__action cm-shell__action--success" data-cmm-action="save" disabled>
             <span>Save</span>
