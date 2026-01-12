@@ -28,7 +28,7 @@
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item is-active" data-gia-nav="group-insurance-detail">
+            <button type="button" class="cm-legacy-nav__item is-active" data-gia-nav="group-insurance-detail" data-bs-toggle="modal" data-bs-target="#groupInsuranceDetailModal">
               <span>Group Insurance Detail</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-gia-nav="claim-details">
@@ -274,6 +274,287 @@
     </form>
   </div>
 
+  <!-- Group Insurance Detail Modal -->
+  <div class="modal fade" id="groupInsuranceDetailModal" tabindex="-1" aria-labelledby="groupInsuranceDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="groupInsuranceDetailLabel">Group Insurance Detail</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Group Insurance Detail Form -->
+          <div class="gia-detail-form">
+            <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+              <div class="cbs-field cbs-full">
+                <label class="cbs-label" for="gidName">Name</label>
+                <select id="gidName" class="form-select">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+              <div class="cbs-field">
+                <label class="cbs-label" for="gidDateOfBirth">Date of Birth</label>
+                <input id="gidDateOfBirth" type="text" class="form-control" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="gidAge">Age</label>
+                <input id="gidAge" type="text" class="form-control" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="gidAgeAsOn">Age As On</label>
+                <input id="gidAgeAsOn" type="text" class="form-control" />
+              </div>
+            </div>
+
+            <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+              <div class="cbs-field cbs-full">
+                <label class="cbs-label" for="gidRelationship">Relationship</label>
+                <input id="gidRelationship" type="text" class="form-control" />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="gia-detail-actions mt-3 mb-4">
+              <button type="button" class="btn btn-outline-secondary btn-sm">New</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm">Remove</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm">Update</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm">Clear</button>
+            </div>
+
+            <!-- Details Table -->
+            <div class="table-responsive mb-4">
+              <table class="table table-sm cm-table gia-detail-table">
+                <thead>
+                  <tr>
+                    <th>Relation Ref No</th>
+                    <th>Client Name</th>
+                    <th>Date of Birth</th>
+                    <th>Age</th>
+                    <th>Relation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No records to display.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Behind The Scene Section -->
+            <div class="gia-behind-scene border-top pt-3">
+              <h6 class="section-title-sm mb-3" style="background-color: #3b82f6; color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; margin: -12px -12px 12px -12px; padding: 8px 12px;">Behind The Scene</h6>
+              
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+                <div class="cbs-field">
+                  <label class="cbs-label">Created By</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Modified By</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Supervised By</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+              </div>
+
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight mt-2">
+                <div class="cbs-field">
+                  <label class="cbs-label">Created On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Modified On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Supervised On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+              </div>
+            </div>
+
+            <!-- BR.Net Web Banking Section -->
+            <div class="gia-banking-section border-top mt-4 pt-3">
+              <h6 class="section-title-sm mb-3" style="background-color: #3b82f6; color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; margin: -12px -12px 12px -12px;">BR.Net Web Banking</h6>
+              
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+                <div class="cbs-field">
+                  <label class="cbs-label">Created On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Modified On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Supervised On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="gia-detail-footer-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm">Add</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Edit</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Delete</button>
+            <button type="button" class="btn btn-success btn-sm">Save</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Cancel</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Insurance Detail Modal -->
+  <div class="modal fade" id="groupInsuranceDetailModal" tabindex="-1" aria-labelledby="groupInsuranceDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="groupInsuranceDetailLabel">Group Insurance Detail</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Group Insurance Detail Form -->
+          <div class="gia-detail-form">
+            <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+              <div class="cbs-field cbs-full">
+                <label class="cbs-label" for="gidName">Name</label>
+                <select id="gidName" class="form-select">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+              <div class="cbs-field">
+                <label class="cbs-label" for="gidDateOfBirth">Date of Birth</label>
+                <input id="gidDateOfBirth" type="text" class="form-control" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="gidAge">Age</label>
+                <input id="gidAge" type="text" class="form-control" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="gidAgeAsOn">Age As On</label>
+                <input id="gidAgeAsOn" type="text" class="form-control" />
+              </div>
+            </div>
+
+            <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+              <div class="cbs-field cbs-full">
+                <label class="cbs-label" for="gidRelationship">Relationship</label>
+                <input id="gidRelationship" type="text" class="form-control" />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="gia-detail-actions mt-3 mb-4">
+              <button type="button" class="btn btn-outline-secondary btn-sm">New</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm">Remove</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm">Update</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm">Clear</button>
+            </div>
+
+            <!-- Details Table -->
+            <div class="table-responsive mb-4">
+              <table class="table table-sm cm-table gia-detail-table">
+                <thead>
+                  <tr>
+                    <th>Relation Ref No</th>
+                    <th>Client Name</th>
+                    <th>Date of Birth</th>
+                    <th>Age</th>
+                    <th>Relation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No records to display.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Behind The Scene Section -->
+            <div class="gia-behind-scene border-top pt-3">
+              <h6 class="section-title-sm mb-3" style="background-color: #3b82f6; color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; margin: -12px -12px 12px -12px;">Behind The Scene</h6>
+              
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+                <div class="cbs-field">
+                  <label class="cbs-label">Created By</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Modified By</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Supervised By</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+              </div>
+
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight mt-2">
+                <div class="cbs-field">
+                  <label class="cbs-label">Created On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Modified On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Supervised On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+              </div>
+            </div>
+
+            <!-- BR.Net Web Banking Section -->
+            <div class="gia-banking-section border-top mt-4 pt-3">
+              <h6 class="section-title-sm mb-3" style="background-color: #3b82f6; color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; margin: -12px -12px 12px -12px;">BR.Net Web Banking</h6>
+              
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+                <div class="cbs-field">
+                  <label class="cbs-label">Created On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Modified On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label">Supervised On</label>
+                  <input type="text" class="form-control form-control-sm" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="gia-detail-footer-actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm">Add</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Edit</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Delete</button>
+            <button type="button" class="btn btn-success btn-sm">Save</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Cancel</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm">Back</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="group-insurance-application.js"></script>
 </body>
 

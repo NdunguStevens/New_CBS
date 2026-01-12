@@ -1,0 +1,297 @@
+/* Bank Reconciliation - Auto Page Styling */
+
+/* Match Client Maintenance Styling */
+body[data-page="client-maintenance"].bank-reconciliation-auto {
+  background: radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
+    radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
+    radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
+    linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
+}
+
+.bank-reconciliation-auto .cm-shell-form {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  gap: 0.4rem;
+  padding: 0.45rem;
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(16px);
+  display: grid;
+  grid-template-columns: 1fr 85px;
+  height: calc(100vh - 120px);
+  max-height: calc(100vh - 120px);
+}
+
+.bank-reconciliation-auto .cm-legacy-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bank-reconciliation-auto .cm-scroll-region {
+  overflow-y: auto;
+  flex: 1;
+  padding: 0;
+}
+
+.bank-reconciliation-auto .card-surface {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
+  margin-bottom: 12px;
+}
+
+.bra-query-form {
+  padding: 1rem;
+}
+
+.bra-query-form .cbs-grid {
+  margin-bottom: 0;
+}
+
+/* Table Section */
+.bra-table-section {
+  padding: 1rem;
+}
+
+.bra-results-table {
+  margin-bottom: 1rem;
+}
+
+.bra-results-table thead {
+  background-color: #e8f1ff;
+  border-bottom: 2px solid #c4d9f7;
+}
+
+.bra-results-table thead th {
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.75rem;
+  border: none;
+}
+
+.bra-results-table tbody tr {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.bra-results-table tbody td {
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+/* Table Action Buttons */
+.bra-table-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.bra-table-actions .btn {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  border-color: #cbd5e1;
+  color: #64748b;
+  background-color: #f1f5f9;
+}
+
+.bra-table-actions .btn:hover {
+  background-color: #e2e8f0;
+  border-color: #94a3af;
+}
+
+/* Section Titles */
+.bra-section-title {
+  background: #5b9fd9;
+  color: white;
+  padding: 0.75rem 1rem;
+  margin: -1rem -1rem 1rem -1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.bra-behind-scene-section,
+.bra-web-banking-section {
+  padding: 1rem;
+}
+
+.bra-behind-scene-section .cbs-grid,
+.bra-web-banking-section .cbs-grid {
+  margin-bottom: 0;
+}
+
+/* Form Control Styling */
+.bank-reconciliation-auto .form-control,
+.bank-reconciliation-auto .form-select {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.875rem;
+  color: #1f2937;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bank-reconciliation-auto .form-control:focus,
+.bank-reconciliation-auto .form-select:focus {
+  border-color: #5b9fd9;
+  box-shadow: 0 0 0 3px rgba(91, 159, 217, 0.1);
+  background-color: #ffffff;
+}
+
+/* Input Group */
+.bank-reconciliation-auto .input-group {
+  gap: 0;
+}
+
+.bank-reconciliation-auto .input-group .form-control {
+  border-radius: 4px 0 0 4px;
+}
+
+.bank-reconciliation-auto .input-group .form-control:not(:first-child) {
+  border-radius: 0;
+  border-left: none;
+}
+
+.bank-reconciliation-auto .input-group .btn {
+  border-radius: 0 4px 4px 0;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #5b9fd9;
+  font-weight: 500;
+  padding: 0.6rem 0.8rem;
+}
+
+.bank-reconciliation-auto .input-group .btn:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+/* Labels */
+.bank-reconciliation-auto .cbs-label {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.8rem;
+  text-transform: none;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* Action Buttons */
+.bank-reconciliation-auto .cm-legacy-actions {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 0.5rem 0.35rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 85px;
+}
+
+.bank-reconciliation-auto .cm-legacy-actions__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0;
+}
+
+.bank-reconciliation-auto .cm-shell__action {
+  border-radius: 2px;
+  border: 1px solid #5b9fd9;
+  background: #5b9fd9;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.bank-reconciliation-auto .cm-shell__action:hover {
+  background: #4a8cc4;
+  border-color: #4a8cc4;
+}
+
+.bank-reconciliation-auto .cm-shell__action--success {
+  background: #5b9fd9;
+  border-color: #5b9fd9;
+}
+
+.bank-reconciliation-auto .cm-shell__action--success:hover {
+  background: #4a8cc4;
+  border-color: #4a8cc4;
+}
+
+/* Grid Layouts */
+.bank-reconciliation-auto .cbs-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.bank-reconciliation-auto .cbs-grid--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bank-reconciliation-auto .cbs-grid--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.bank-reconciliation-auto .cbs-grid--tight {
+  gap: 0.75rem;
+}
+
+.bank-reconciliation-auto .cbs-full {
+  grid-column: 1 / -1;
+}
+
+.bank-reconciliation-auto .cbs-field {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .bank-reconciliation-auto .cbs-grid--three {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bank-reconciliation-auto .cbs-grid--two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .bank-reconciliation-auto .cm-shell-form {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-reconciliation-auto .cbs-grid--three,
+  .bank-reconciliation-auto .cbs-grid--two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .bra-query-form,
+  .bra-table-section,
+  .bra-behind-scene-section,
+  .bra-web-banking-section {
+    padding: 0.75rem;
+  }
+
+  .bra-section-title {
+    margin: -0.75rem -0.75rem 1rem -0.75rem;
+  }
+
+  .bank-reconciliation-auto .cm-shell__action {
+    padding: 0.3rem 0.3rem;
+    font-size: 0.6rem;
+  }
+}
