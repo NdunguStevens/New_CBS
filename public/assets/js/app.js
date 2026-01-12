@@ -308,9 +308,9 @@ const START_MENU_REGISTRY = {
       { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "chargeMaintenanceModal" },
       { label: "Currency Maintenance", icon: "fas fa-money-bill", modalId: "currencyMaintenanceModal" },
       { label: "Exchange Rates - Updation", icon: "fas fa-arrow-right-arrow-left", modalId: "exchangeRatesUpdationModal" },
-      { label: "Currency Branch Details", icon: "fas fa-code-branch" },
-      { label: "Till Maintenance", icon: "fas fa-cash-register" },
-      { label: "Teller Maintenance", icon: "fas fa-user-gear" }
+      { label: "Currency Branch Details", icon: "fas fa-code-branch", modalId: "currencyBranchDetailsModal" },
+      { label: "Till Maintenance", icon: "fas fa-cash-register", modalId: "tillMaintenanceModal" },
+      { label: "Teller Maintenance", icon: "fas fa-user-tie", modalId: "newTellerMaintenanceModal" }
     ]
   },
   "static-data": {
@@ -787,9 +787,16 @@ function initLegacyModuleDashboard() {
   };
 
   const openModal = (modalId) => {
-    if (!modalId || !bootstrapLib?.Modal) return;
+    console.log('Attempting to open modal:', modalId);
+    if (!modalId || !bootstrapLib?.Modal) {
+      console.error('Missing modalId or Bootstrap', { modalId, bootstrapLib });
+      return;
+    }
     const modalEl = document.getElementById(modalId);
-    if (!modalEl) return;
+    if (!modalEl) {
+      console.error('Modal element not found in DOM:', modalId);
+      return;
+    }
     minimizeOtherWindows(modalEl.id);
     const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
     instance.show();
@@ -1135,7 +1142,10 @@ function initLegacyModuleDashboard() {
 
     modalEl.addEventListener("shown.bs.modal", () => {
       modalEl.dataset.windowState = "active";
-      setTaskbarState(modalEl.id, true);
+      const button = ensureTaskbarButton(modalEl);
+      if (button) {
+        button.classList.add("is-active");
+      }
     });
 
     modalEl.addEventListener("hide.bs.modal", () => {
