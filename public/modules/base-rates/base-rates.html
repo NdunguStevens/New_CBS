@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base Rates</title>
+    <link rel="stylesheet" href="base-rates.css">
+</head>
+<body>
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon">☰</span>
+                <span class="title-text">Base Rates</span>
+            </div>
+            <div class="title-bar-right">
+                <button class="title-btn">🔄</button>
+                <button class="title-btn">─</button>
+                <button class="title-btn">☐</button>
+                <button class="title-btn close">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Top Navigation Arrows -->
+            <div class="top-nav-arrows">
+                <button class="nav-arrow-btn prev">←</button>
+                <button class="nav-arrow-btn next">→</button>
+            </div>
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Base Rate Section -->
+                <div class="section-header">Base Rate</div>
+
+                <div class="form-row">
+                    <label class="label-blue">Base Rate ID</label>
+                    <input type="text" id="BaseRateID" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Currency ID</label>
+                    <input type="text" id="CurrencyID" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Base Rate Type</label>
+                    <select id="BaseRateType" class="input-medium">
+                        <option>Advance Type</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Effective Date</label>
+                    <select id="EffectiveDate" class="input-medium">
+                        <option>--Select--</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Base Rate</label>
+                    <input type="text" id="BaseRate" class="input-medium">
+                </div>
+
+                <!-- Grid Buttons -->
+                <div class="grid-button-row">
+                    <button class="btn-grid">New</button>
+                    <button class="btn-grid">Alter</button>
+                    <button class="btn-grid">Remove</button>
+                    <button class="btn-grid">Update</button>
+                    <button class="btn-grid">Clear</button>
+                </div>
+
+                <!-- Data Grid -->
+                <div class="data-grid">
+                    <table id="baseRatesTable">
+                        <thead>
+                            <tr>
+                                <th>Effective Date</th>
+                                <th>Base Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="2" class="no-records">No records to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Behind The Scene Section -->
+                <div class="section-header">Behind The Scene</div>
+
+                <div class="audit-section">
+                    <div class="audit-row">
+                        <label>Created By</label>
+                        <input type="text" id="CreatedBy" readonly>
+                        <label>Modified By</label>
+                        <input type="text" id="ModifiedBy" readonly>
+                        <label>Supervised By</label>
+                        <input type="text" id="SupervisedBy" readonly>
+                    </div>
+                    <div class="audit-row">
+                        <label>Created On</label>
+                        <input type="text" id="CreatedOn" readonly>
+                        <label>Modified On</label>
+                        <input type="text" id="ModifiedOn" readonly>
+                        <label>Supervised On</label>
+                        <input type="text" id="SupervisedOn" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <button class="btn-action">
+                    <span class="btn-icon">👁</span>
+                    <span class="btn-text">View</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">➕</span>
+                    <span class="btn-text">Add</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">✏️</span>
+                    <span class="btn-text">Edit</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">🗑️</span>
+                    <span class="btn-text">Delete</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">💾</span>
+                    <span class="btn-text">Save</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">❌</span>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BR.Net Web Banking Footer -->
+        <div class="footer-bar">
+            <span>BR.Net Web Banking</span>
+        </div>
+    </div>
+    <script src="base-rates.js"></script>
+</body>
+</html>
