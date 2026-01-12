@@ -2,411 +2,39 @@ const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
-  accountMaintenance: "modules/accounts-suite/account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html"
 };
 
 const START_MENU_REGISTRY = {
   customer: {
-    title: "Identities",
+    title: "Customer Management",
     items: [
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
-      { label: "Client Approval", icon: "fas fa-user-check" },
-      { label: "Customer Query", icon: "fas fa-magnifying-glass" },
-      { label: "Client Deduplication", icon: "fas fa-clone" }
-    ]
-  },
-  account: {
-    title: "Account",
-    items: [
-      { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
-      { label: "Edit Card Status", icon: "fas fa-id-card" },
-      { type: "divider" },
-      { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar" },
-      { type: "divider" },
-      { label: "Standing Instruction Type", icon: "fas fa-list" },
-      { label: "Standing Instruction Transfer", icon: "fas fa-right-left" },
-      { label: "Standing Instruction Loan Repayment", icon: "fas fa-building-columns" },
-      { label: "Standing Instruction Demand Draft", icon: "fas fa-file-invoice" },
-      { label: "Standing Instruction EFT", icon: "fas fa-arrow-right-arrow-left" }
-    ]
-  },
-  deposit: {
-    title: "Deposit",
-    items: [
-      { label: "Deposit Maintenance", icon: "fas fa-money-bill-wave" }
-    ]
-  },
-  "limits-collateral": {
-    title: "Limits & Collateral",
-    items: [
-      { label: "Collateral Types", icon: "fas fa-layer-group" },
-      { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Client Limit Verification", icon: "fas fa-circle-check" },
-      { type: "divider" },
-      { label: "Client Limit", icon: "fas fa-scale-balanced" },
-      { label: "Application Client Limit", icon: "fas fa-file-circle-plus" },
-      { label: "Sanction Client Limit", icon: "fas fa-stamp" }
-    ]
-  },
-  "workflow-setting": {
-    title: "Workflow Setting",
-    items: [
-      { label: "Workflow Type", icon: "fas fa-diagram-project" },
-      { label: "Advance Document Rules", icon: "fas fa-file-signature" },
-      { label: "Rule Settings", icon: "fas fa-sliders" },
-      { label: "Client Rule Setting", icon: "fas fa-user-gear" }
-    ]
-  },
-  "workflow-loan": {
-    title: "Workflow Loan",
-    items: [
-      { label: "Loan Application", icon: "fas fa-file-circle-plus" },
-      { label: "Loan Appraisal", icon: "fas fa-clipboard-check" },
-      { label: "Loan Sanction", icon: "fas fa-stamp" },
-      { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar" },
-      { label: "Application Status - Individual", icon: "fas fa-user" },
-      { label: "Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
-      { type: "divider" },
-      { label: "Group Loan Application Projection", icon: "fas fa-users" },
-      { label: "Group Loan Appraisal", icon: "fas fa-clipboard-check" },
-      { label: "Group Loan Sanction", icon: "fas fa-stamp" },
-      { label: "Group Loan Disbursement", icon: "fas fa-hand-holding-dollar" },
-      { label: "Group Loan Pending Application", icon: "fas fa-hourglass-half" },
-      { label: "Group Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
-      { type: "divider" },
-      { label: "Refinance - Initiation", icon: "fas fa-rotate" }
+      { label: "Overdraft Setup", icon: "fas fa-wave-square", modalId: "overdraftModal" },
+      { label: "Workflow Queue", icon: "fas fa-route", modalId: "workflowModal" },
+      { label: "Reports Center", icon: "fas fa-file-lines", modalId: "reportsModal" }
     ]
   },
   accounts: {
     title: "Accounts Suite",
     items: [
-      { label: "Accounts Maintenance", icon: "fas fa-clipboard-list", modalId: "accountMaintenanceModal" },
+      { label: "Account Maintenance", icon: "fas fa-id-card", modalId: "accountMaintenanceModal" },
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
-      { label: "Account Maintenance", icon: "fas fa-money-check-alt", modalId: "accountMaintenanceModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
   },
   loans: {
-    title: "Loans",
+    title: "Loans Origination",
     items: [
-      { label: "Loan Waiver", icon: "fas fa-hand-holding-dollar" },
-      { label: "Loan Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Loan / Disbursement - Reversal", icon: "fas fa-rotate-left" },
-      { label: "Loan Pay-off", icon: "fas fa-money-bill-wave" },
-      { label: "Loan Reschedule - Initiation", icon: "fas fa-calendar-plus" },
-      { label: "Reschedule - Trx Posting", icon: "fas fa-arrow-right-arrow-left" },
-      { label: "Loan Write Off", icon: "fas fa-file-circle-xmark" }
-    ]
-  },
-  overdrafts: {
-    title: "Overdrafts",
-    items: [
-      { label: "Overdraft Application", icon: "fas fa-file-circle-plus" },
-      { label: "Overdraft Sanction", icon: "fas fa-stamp" },
-      { label: "Overdraft Maintenance", icon: "fas fa-screwdriver-wrench" }
-    ]
-  },
-  images: {
-    title: "Images",
-    items: [
-      { label: "Capturing Photo and Signature", icon: "fas fa-camera" },
-      { label: "Supervise Photo and Signature", icon: "fas fa-user-check" },
-      { label: "Close Photo and Signature", icon: "fas fa-circle-xmark" },
-      { label: "Delete Supervise Photo and Signature", icon: "fas fa-trash" }
-    ]
-  },
-  transaction: {
-    title: "Transaction",
-    items: [
-      { label: "Cash Transactions", icon: "fas fa-money-bill-wave" },
-      { label: "Prompted Supervision", icon: "fas fa-user-check" },
-      { type: "divider" },
-      { label: "Transfer Transactions", icon: "fas fa-right-left" },
-      { label: "Money Transfer", icon: "fas fa-money-bill-transfer" },
-      { label: "Forex - Bureau De Change", icon: "fas fa-globe" },
-      { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar" },
-      { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check" },
-      { label: "Group Collection", icon: "fas fa-users" },
-      { label: "Group Collection Allocation", icon: "fas fa-layer-group" },
-      { label: "Cash Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "JV Maintenance", icon: "fas fa-book" },
-      { label: "Charge Collection", icon: "fas fa-percent" },
-      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch" },
-      { type: "divider" },
-      { label: "Transaction Supervision", icon: "fas fa-clipboard-check" },
-      { label: "Teller Declarations", icon: "fas fa-cash-register" },
-      { label: "Group Collection Reversal", icon: "fas fa-rotate-left" },
-      { label: "Charge Exemption", icon: "fas fa-ban" },
-      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt" }
-    ]
-  },
-  microfinance: {
-    title: "MicroFinance",
-    items: [
-      { label: "Center Loan Scheme", icon: "fas fa-list", modalId: "centerLoanSchemeModal" },
-      { label: "Center Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "centerMaintenanceModal" },
-      { label: "Center Member Maintenance", icon: "fas fa-users", modalId: "centerMemberMaintenanceModal" },
-      { label: "Center Attendance", icon: "fas fa-user-check", modalId: "centerAttendanceModal" },
-      { type: "divider" },
-      { label: "Change Center/Group", icon: "fas fa-right-left", modalId: "changeCenterGroupModal" },
-      { type: "divider" },
-      { label: "Change Installment Date", icon: "fas fa-calendar-days", modalId: "changeInstallmentDateModal" },
-      { type: "divider" },
-      { label: "Exit Types", icon: "fas fa-door-open", modalId: "exitTypesModal" },
-      { label: "Exit Process", icon: "fas fa-diagram-project", modalId: "exitProcessModal" },
-      { label: "Savings Refund", icon: "fas fa-money-bill-wave", modalId: "savingsRefundModal" },
-      { label: "Forfeit Recovery", icon: "fas fa-hand-holding-dollar", modalId: "forfeitRecoveryModal" },
-      { label: "Center Loan / Disbursement - Reversal", icon: "fas fa-rotate-left", modalId: "centerLoanDisbursementReversalModal" },
-      { label: "Center Penalty Interest Waive Off", icon: "fas fa-ban", modalId: "centerPenaltyInterestWaiveOffModal" }
-    ]
-  },
-  process: {
-    title: "Process",
-    items: [
-      { label: "Process Manager", icon: "fas fa-diagram-project", modalId: "processManagerModal" },
-      { label: "Process Manager - Batch", icon: "fas fa-layer-group", modalId: "processManagerBatchModal" },
-      { label: "Loan Balancing", icon: "fas fa-scale-balanced", modalId: "loanBalancingModal" },
-      { label: "Bank Process Setting", icon: "fas fa-sliders", modalId: "bankProcessSettingModal" },
-      { label: "System Exception Overriding", icon: "fas fa-triangle-exclamation", modalId: "systemExceptionOverridingModal" },
-      { label: "Other Processes", icon: "fas fa-ellipsis", modalId: "otherProcessesModal" }
+      { label: "Origination Queue", icon: "fas fa-building-columns", modalId: "loansModal" },
+      { label: "Disbursement Prep", icon: "fas fa-credit-card", modalId: "loansModal" }
     ]
   },
   treasury: {
-    title: "Treasury",
+    title: "Treasury & Markets",
     items: [
-      { label: "Money Market - Front Office", icon: "fas fa-coins" },
-      { label: "Money Market Approval", icon: "fas fa-user-check" },
-      { label: "Money Market - Back Office", icon: "fas fa-building-columns" },
-      { type: "divider" },
-      { label: "Forex Deal - Front Office", icon: "fas fa-globe" },
-      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns" },
-      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Security Booking", icon: "fas fa-book" },
-      { type: "divider" }
-    ]
-  },
-  "trade-finance": {
-    title: "Trade Finance",
-    items: [
-      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
-      { label: "LC Facility Application", icon: "fas fa-file-signature" },
-      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
-      { type: "divider" },
-      { label: "Bill Account Application", icon: "fas fa-file-circle-plus" },
-      { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
-      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
-      { type: "divider" },
-      { label: "LG Account Application", icon: "fas fa-file-circle-plus", modalId: "lgApplicationModal" },
-      { label: "LG Facility Application", icon: "fas fa-file-signature", modalId: "lgFacilityApplicationModal" },
-      { label: "LG Facility Approval", icon: "fas fa-user-check", modalId: "lgFacilityApprovalModal" },
-      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "lgMaintenanceModal" }
-    ]
-  },
-  "fixed-asset": {
-    title: "FixedAsset",
-    items: [
-      { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
-      { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
-      { label: "Fixed Asset Type", icon: "fas fa-tags" },
-      { label: "Fixed Asset Sub Type", icon: "fas fa-tag" },
-      { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Fixed Asset Disposal", icon: "fas fa-trash" },
-      { label: "Asset Movement", icon: "fas fa-right-left" },
-      { label: "Asset Revaluation", icon: "fas fa-arrow-trend-up" }
-    ]
-  },
-  "other-modules": {
-    title: "Other Modules",
-    items: [
-      { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave" },
-      { label: "Group Insurance Type", icon: "fas fa-tags" },
-      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus" },
-      { label: "Group Insurance Application Process", icon: "fas fa-diagram-project" },
-      { label: "Bank Account Maintenance", icon: "fas fa-bank" },
-      { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up" },
-      { label: "Bank Reconciliation - Auto", icon: "fas fa-robot" },
-      { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check" },
-      { label: "Purge Reconciliation Data", icon: "fas fa-trash" },
-      { label: "BR Gateway Formats", icon: "fas fa-file-lines" },
-      { label: "BR Gateway Incoming Files", icon: "fas fa-inbox" },
-      { label: "Maintain Locker", icon: "fas fa-lock" },
-      { label: "Notification Settings", icon: "fas fa-bell" },
-      { label: "Report Mapping", icon: "fas fa-map" }
-    ]
-  },
-  "general-ledger": {
-    title: "General Ledger",
-    items: [
-      { label: "GL Sub Type Group", icon: "fas fa-layer-group" },
-      { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "GL Branch Details", icon: "fas fa-code-branch" },
-      { label: "GL Parameters", icon: "fas fa-sliders" },
-      { label: "GL Financial Format", icon: "fas fa-file-lines" },
-      { label: "GL Budget", icon: "fas fa-chart-pie" },
-      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin" },
-      { label: "Nostro Account Maintenance", icon: "fas fa-account-book" },
-      { label: "Cost Center", icon: "fas fa-sitemap" },
-      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode" },
-      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag" }
-    ]
-  },
-  product: {
-    title: "Product",
-    items: [
-      { label: "Product (SB,CA,CS,SH)", icon: "fas fa-coins" },
-      { label: "Product Bill Contract", icon: "fas fa-file-contract" },
-      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
-      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
-      { label: "Product (LG,LC)", icon: "fas fa-file-lines" },
-      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
-      { label: "Product Branch Details", icon: "fas fa-code-branch" },
-      { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
-    ]
-  },
-  "charges-rates": {
-    title: "Charges & Rates",
-    items: [
-      { label: "Base Rates", icon: "fas fa-percent", modalId: "baseRatesModal" },
-      { label: "Tax Maintenance", icon: "fas fa-receipt", modalId: "taxMaintenanceModal" },
-      { label: "Cess On Tax", icon: "fas fa-tax", modalId: "cessOnTaxModal" },
-      { label: "Interest Rate Menu", icon: "fas fa-list", modalId: "interestRateMenuModal" },
-      { label: "Interest Calculation Rule", icon: "fas fa-calculator", modalId: "interestCalculationRuleModal" },
-      { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced", modalId: "loanInterestCalculationRuleModal" },
-      { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel", modalId: "loanPenaltyCalculationRuleModal" },
-      { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "chargeMaintenanceModal" },
-      { label: "Currency Maintenance", icon: "fas fa-money-bill" },
-      { label: "Exchange Rates - Updation", icon: "fas fa-arrow-right-arrow-left" },
-      { label: "Currency Branch Details", icon: "fas fa-code-branch" },
-      { label: "Till Maintenance", icon: "fas fa-cash-register" },
-      { label: "Teller Maintenance", icon: "fas fa-user-gear" }
-    ]
-  },
-  "static-data": {
-    title: "Static Data",
-    items: [
-      { label: "Transaction Charges", icon: "fas fa-money-bill-transfer", modalId: "transactionChargesModal" },
-      { label: "Officers Maintenance", icon: "fas fa-user-tie" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "bankRegionMaintenanceModal" },
-      { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
-      { label: "Branch Settings", icon: "fas fa-sliders", modalId: "bankSettingsModal" },
-      { label: "Bank User Code", icon: "fas fa-user-secret", modalId: "bankUserCodeModal" },
-      { label: "Branch User Code", icon: "fas fa-code" },
-      { label: "Maintain Banks", icon: "fas fa-bank" },
-      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompaniesModal" },
-      { label: "Loan Classification", icon: "fas fa-layer-group", modalId: "loanClassificationsModal" },
-      { label: "Loan Analysis", icon: "fas fa-chart-bar" },
-      { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
-      { label: "NGO Maintenance", icon: "fas fa-handshake" },
-      { label: "Maintain Vendors", icon: "fas fa-handshake-angle" },
-      { label: "Client Type WorkFlow", icon: "fas fa-diagram-project" },
-      { label: "Transaction Description", icon: "fas fa-file-lines" },
-      { label: "Maintain Identity Types", icon: "fas fa-id-card" },
-      { label: "Location", icon: "fas fa-location-dot" },
-      { label: "Contact Person", icon: "fas fa-address-book" },
-      { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
-      { label: "Custodian", icon: "fas fa-person-hiking" },
-      { label: "Bin Maintenance", icon: "fas fa-dumpster" },
-      { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
-      { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Insurance Policy", icon: "fas fa-file-contract" },
-      { label: "Third Party Service Providers", icon: "fas fa-building" }
-    ]
-  },
-  "system-security": {
-    title: "System Security",
-    items: [
-      { label: "Role Maintenance", icon: "fas fa-user-shield", modalId: "roleMaintenanceModal" },
-      { label: "User Maintenance", icon: "fas fa-user-gear", modalId: "userMaintenanceModal" },
-      { label: "Unlock Users", icon: "fas fa-lock-open", modalId: "unlockUsersModal" }
-    ]
-  },
-  utilities: {
-    title: "Utilities",
-    items: [
-      { label: "Unlock System Record Locks", icon: "fas fa-lock-open" },
-      { label: "Data Entry Supervision", icon: "fas fa-user-check" },
-      { label: "Unsupervised Data View", icon: "fas fa-eye" },
-      { label: "Loan Calculator", icon: "fas fa-calculator" },
-      { label: "Deposit Calculator", icon: "fas fa-calculator" },
-      { label: "Cross Calculator", icon: "fas fa-calculator" },
-      { label: "New Branch Creation", icon: "fas fa-code-branch" },
-      { label: "Treasury Calculator", icon: "fas fa-calculator" },
-      { label: "User Report Grouping", icon: "fas fa-layer-group" },
-      { label: "Voucher Printing Format", icon: "fas fa-print" },
-      { label: "Foreign-Local GL Mapping", icon: "fas fa-map" },
-      { label: "Registration", icon: "fas fa-file-signature" },
-      { label: "Premature Clear Effect", icon: "fas fa-circle-xmark" }
-    ]
-  },
-  "system-audit": {
-    title: "System Audit",
-    items: [
-      { label: "System Auditing: GL Vs SubLedger( Interest Recv)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: GL Vs SubLedger( Withold Prepayments)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: GL Vs SubLedger( Unearned Interest)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: GL Vs SubLedger (Interest Payable)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: Customer Balance", icon: "fas fa-scale-balanced" },
-      { label: "System Auditing: General Ledger Balance", icon: "fas fa-scale-balanced" },
-      { label: "System Auditing: Trial Balance", icon: "fas fa-scale-balanced" },
-      { label: "System Auditing: Unclear Balance", icon: "fas fa-question-circle" },
-      { label: "System Auditing: Unposted Transfer Transactions", icon: "fas fa-exchange-alt" },
-      { label: "System Auditing: Fixed Deposit", icon: "fas fa-piggy-bank" },
-      { label: "System Auditing: Reconcilable Items", icon: "fas fa-check-double" },
-      { label: "System Auditing: Clearing Transactions", icon: "fas fa-check" },
-      { label: "System Auditing: Interest Suspended", icon: "fas fa-pause" },
-      { label: "System Auditing: Currency Position Trx", icon: "fas fa-money-bill" },
-      { label: "System Auditing: GL Vs Sub Ledger", icon: "fas fa-file-lines" }
-    ]
-  },
-  clearing: {
-    title: "Clearing",
-    items: [
-      { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle" },
-      { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check" },
-      { label: "Outgoing Cheques", icon: "fas fa-file-invoice", modalId: "outgoingChequesModal" },
-      { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right" }
-    ]
-  },
-  "swift-rtgs": {
-    title: "SWIFT & RTGS",
-    items: [
-      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
-    ]
-  },
-  "system-utilities": {
-    title: "System Utilities",
-    items: [
-      { label: "Change Password", icon: "fas fa-key" },
-      { label: "Dash Board Items", icon: "fas fa-chart-line" },
-      { label: "System Audit Trail", icon: "fas fa-history" },
-      { label: "Language Setup", icon: "fas fa-language" },
-      { label: "Application Cache Details", icon: "fas fa-database" },
-      { label: "Data Cache Details", icon: "fas fa-database" },
-      { label: "Identity Settings", icon: "fas fa-id-card" },
-      { label: "System Code Details", icon: "fas fa-barcode" },
-      { label: "User Codes", icon: "fas fa-code" },
-      { label: "Maintain Documents", icon: "fas fa-file-lines" },
-      { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
-      { label: "Special Condition Class", icon: "fas fa-layer-group" },
-      { label: "Maintain Institutions", icon: "fas fa-bank" },
-      { label: "User Definable Fields", icon: "fas fa-field-plus" },
-      { label: "User Definable Module", icon: "fas fa-cube" },
-      { label: "Branch Holidays", icon: "fas fa-calendar-days" },
-      { label: "Country Holidays", icon: "fas fa-calendar-alt" },
-      { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag" }
-    ]
-  },
-  "system-brnet": {
-    title: "System BR.NET",
-    items: [
-      { label: "About BR Net", icon: "fas fa-info-circle" },
-      { label: "Switch Branch", icon: "fas fa-code-branch" },
-      { label: "Log Off", icon: "fas fa-sign-out-alt" },
-      { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
-
+      { label: "Dealer Board", icon: "fas fa-coins", modalId: "treasuryModal" },
+      { label: "Liquidity Sweeps", icon: "fas fa-water", modalId: "treasuryModal" }
     ]
   },
   workflow: {
@@ -431,10 +59,10 @@ const START_MENU_REGISTRY = {
       { label: "Maker Checker Items", icon: "fas fa-list-check", modalId: "reportsModal" }
     ]
   },
-  utilities: {
-    title: "Utilities",
+  staticdata: {
+    title: "Static Data",
     items: [
-      { label: "Bank Parameters", icon: "fas fa-sliders", modalId: "bankParametersModal" }
+      { label: "Maintain Identity Types", icon: "fas fa-id-badge", modalId: "maintainIdentityTypesModal" }
     ]
   }
 };
@@ -754,7 +382,6 @@ function initLegacyModuleDashboard() {
   const navPanel = document.querySelector("[data-nav-panel]");
   const shell = document.querySelector("[data-shell]");
   const bootstrapLib = window.bootstrap;
-  const guardedWindowModals = new WeakSet();
   let navHoverTimeout = null;
   let navPinned = false;
   const modalOptions = {
@@ -762,34 +389,6 @@ function initLegacyModuleDashboard() {
     focus: false,
     keyboard: true
   };
-
-  const ensureWindowModalGuard = (modalEl) => {
-    if (!modalEl || guardedWindowModals.has(modalEl)) return;
-    guardedWindowModals.add(modalEl);
-
-    modalEl.addEventListener("hide.bs.modal", (event) => {
-      if (modalEl.dataset.childLock === "true") {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    });
-  };
-
-  window.addEventListener("message", (event) => {
-    const data = event?.data;
-    if (!data || data.type !== "kairo-modal-lock") return;
-    const modalId = data.modalId;
-    if (!modalId) return;
-    const modalEl = document.getElementById(modalId);
-    if (!modalEl) return;
-
-    ensureWindowModalGuard(modalEl);
-
-    const current = Number(modalEl.dataset.childLockCount || "0");
-    const next = Math.max(0, current + (data.locked ? 1 : -1));
-    modalEl.dataset.childLockCount = String(next);
-    modalEl.dataset.childLock = next > 0 ? "true" : "false";
-  });
 
   const openModal = (modalId) => {
     if (!modalId || !bootstrapLib?.Modal) return;
@@ -896,14 +495,6 @@ function initLegacyModuleDashboard() {
     }
 
     moduleConfig.items.forEach((item) => {
-      if (item?.type === "divider") {
-        const divider = document.createElement("div");
-        divider.className = "submenu-divider";
-        divider.setAttribute("aria-hidden", "true");
-        submenuList.appendChild(divider);
-        return;
-      }
-
       const button = document.createElement("button");
       button.type = "button";
       button.className = "start-tile";
@@ -915,11 +506,10 @@ function initLegacyModuleDashboard() {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
-          closeStartMenu();
         } else if (item.route) {
           window.location.href = item.route;
-          closeStartMenu();
         }
+        closeStartMenu();
       });
       submenuList.appendChild(button);
     });
@@ -973,14 +563,6 @@ function initLegacyModuleDashboard() {
     }
 
     moduleConfig.items.forEach((item) => {
-      if (item?.type === "divider") {
-        const divider = document.createElement("div");
-        divider.className = "nav-sub-divider";
-        divider.setAttribute("aria-hidden", "true");
-        navSubList.appendChild(divider);
-        return;
-      }
-
       const button = document.createElement("button");
       button.type = "button";
       button.className = "nav-sub-item";
@@ -989,17 +571,10 @@ function initLegacyModuleDashboard() {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
-          closeStartMenu();
-          // Close the nav panel after selection
-          navPinned = false;
-          hideNavPanel(true);
         } else if (item.route) {
           window.location.href = item.route;
-          closeStartMenu();
-          // Close the nav panel after selection
-          navPinned = false;
-          hideNavPanel(true);
         }
+        closeStartMenu();
       });
       navSubList.appendChild(button);
     });
@@ -1020,16 +595,6 @@ function initLegacyModuleDashboard() {
     };
     button.addEventListener("mouseenter", showSubmodules);
     button.addEventListener("focus", showSubmodules);
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      const modalId = button.dataset.launchModal;
-      if (modalId) {
-        openModal(modalId);
-        closeStartMenu();
-        return;
-      }
-      showSubmodules();
-    });
   });
 
   const defaultNavButton = document.querySelector(".nav-item[data-nav-default]") || navModuleButtons[0];
@@ -1144,9 +709,6 @@ function initLegacyModuleDashboard() {
       event.stopPropagation();
       openModal(trigger.dataset.launchModal);
       closeStartMenu();
-      // Close the nav panel after opening a modal
-      navPinned = false;
-      hideNavPanel(true);
     });
   });
 
