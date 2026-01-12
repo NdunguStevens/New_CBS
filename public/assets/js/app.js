@@ -198,40 +198,9 @@ const START_MENU_REGISTRY = {
       { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
       { type: "divider" },
       { label: "LG Account Application", icon: "fas fa-file-circle-plus", modalId: "lgApplicationModal" },
-      { label: "LG Facility Application", icon: "fas fa-file-signature" },
-      { label: "LG Facility Approval", icon: "fas fa-user-check" },
-      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
-    ]
-  },
-  "fixed-asset": {
-    title: "FixedAsset",
-    items: [
-      { label: "Money Market - Front Office", icon: "fas fa-coins" },
-      { label: "Money Market Approval", icon: "fas fa-user-check" },
-      { label: "Money Market - Back Office", icon: "fas fa-building-columns" },
-      { type: "divider" },
-      { label: "Forex Deal - Front Office", icon: "fas fa-globe" },
-      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns" },
-      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Security Booking", icon: "fas fa-book" },
-      { type: "divider" }
-    ]
-  },
-  "trade-finance": {
-    title: "Trade Finance",
-    items: [
-      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
-      { label: "LC Facility Application", icon: "fas fa-file-signature" },
-      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
-      { type: "divider" },
-      { label: "Bill Account Application", icon: "fas fa-file-circle-plus" },
-      { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
-      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
-      { type: "divider" },
-      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
-      { label: "LG Facility Application", icon: "fas fa-file-signature" },
-      { label: "LG Facility Approval", icon: "fas fa-user-check" },
-      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
+      { label: "LG Facility Application", icon: "fas fa-file-signature", modalId: "lgFacilityApplicationModal" },
+      { label: "LG Facility Approval", icon: "fas fa-user-check", modalId: "lgFacilityApprovalModal" },
+      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "lgMaintenanceModal" }
     ]
   },
   "fixed-asset": {
