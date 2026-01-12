@@ -27,6 +27,26 @@
             <button type="button" class="cm-legacy-nav__item"><span>View</span></button>
           </div>
         </div>
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle" onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Recent Activities</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items is-collapsed">
+            <button type="button" class="cm-legacy-nav__item">
+              <span><i class="bi bi-clock-history me-2"></i>Recently Viewed</span>
+              <small>Last 5 records</small>
+            </button>
+            <button type="button" class="cm-legacy-nav__item">
+              <span><i class="bi bi-pencil-square me-2"></i>Recent Edits</span>
+              <small>Modified today</small>
+            </button>
+            <button type="button" class="cm-legacy-nav__item">
+              <span><i class="bi bi-plus-circle me-2"></i>Recently Created</span>
+              <small>New entries</small>
+            </button>
+          </div>
+        </div>
       </aside>
       <section class="cm-legacy-content">
         <section class="cm-top-identifiers card-surface">
