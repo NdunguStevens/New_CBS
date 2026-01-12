@@ -960,9 +960,15 @@ function initLegacyModuleDashboard() {
         if (item.modalId) {
           openModal(item.modalId);
           closeStartMenu();
+          // Close the nav panel after selection
+          navPinned = false;
+          hideNavPanel(true);
         } else if (item.route) {
           window.location.href = item.route;
           closeStartMenu();
+          // Close the nav panel after selection
+          navPinned = false;
+          hideNavPanel(true);
         }
       });
       navSubList.appendChild(button);
@@ -1098,6 +1104,9 @@ function initLegacyModuleDashboard() {
       event.stopPropagation();
       openModal(trigger.dataset.launchModal);
       closeStartMenu();
+      // Close the nav panel after opening a modal
+      navPinned = false;
+      hideNavPanel(true);
     });
   });
 
