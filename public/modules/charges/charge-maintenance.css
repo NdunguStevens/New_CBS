@@ -346,6 +346,15 @@ body {
   background: #4b5563;
 }
 
+.action-btn-back {
+  background: #6b7280;
+  margin-top: 8px;
+}
+
+.action-btn-back:hover {
+  background: #4b5563;
+}
+
 /* Form Actions */
 .form-actions {
   display: flex;
