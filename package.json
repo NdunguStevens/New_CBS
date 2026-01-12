@@ -6,6 +6,6 @@
     "dev": "live-server public --no-browser --watch=public"
   },
   "devDependencies": {
-    "live-server": "^1.2.2"
+    "live-server": "^1.2.0"
   }
 }

@@ -32,8 +32,242 @@ const START_MENU_REGISTRY = {
   treasury: {
     title: "Treasury & Markets",
     items: [
+<<<<<<< Updated upstream
       { label: "Dealer Board", icon: "fas fa-coins", modalId: "treasuryModal" },
       { label: "Liquidity Sweeps", icon: "fas fa-water", modalId: "treasuryModal" }
+=======
+      { label: "Money Market - Front Office", icon: "fas fa-coins" },
+      { label: "Money Market Approval", icon: "fas fa-user-check" },
+      { label: "Money Market - Back Office", icon: "fas fa-building-columns" },
+      { type: "divider" },
+      { label: "Forex Deal - Front Office", icon: "fas fa-globe" },
+      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns" },
+      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Security Booking", icon: "fas fa-book" },
+      { type: "divider" }
+    ]
+  },
+  "trade-finance": {
+    title: "Trade Finance",
+    items: [
+      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LC Facility Application", icon: "fas fa-file-signature" },
+      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
+      { type: "divider" },
+      { label: "Bill Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
+      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
+      { type: "divider" },
+      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LG Facility Application", icon: "fas fa-file-signature" },
+      { label: "LG Facility Approval", icon: "fas fa-user-check" },
+      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
+    ]
+  },
+  "fixed-asset": {
+    title: "FixedAsset",
+    items: [
+      { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
+      { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
+      { label: "Fixed Asset Type", icon: "fas fa-tags" },
+      { label: "Fixed Asset Sub Type", icon: "fas fa-tag" },
+      { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Fixed Asset Disposal", icon: "fas fa-trash" },
+      { label: "Asset Movement", icon: "fas fa-right-left" },
+      { label: "Asset Revaluation", icon: "fas fa-arrow-trend-up" }
+    ]
+  },
+  "other-modules": {
+    title: "Other Modules",
+    items: [
+      { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave" },
+      { label: "Group Insurance Type", icon: "fas fa-tags" },
+      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus" },
+      { label: "Group Insurance Application Process", icon: "fas fa-diagram-project" },
+      { label: "Bank Account Maintenance", icon: "fas fa-bank" },
+      { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up" },
+      { label: "Bank Reconciliation - Auto", icon: "fas fa-robot" },
+      { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check" },
+      { label: "Purge Reconciliation Data", icon: "fas fa-trash" },
+      { label: "BR Gateway Formats", icon: "fas fa-file-lines" },
+      { label: "BR Gateway Incoming Files", icon: "fas fa-inbox" },
+      { label: "Maintain Locker", icon: "fas fa-lock" },
+      { label: "Notification Settings", icon: "fas fa-bell" },
+      { label: "Report Mapping", icon: "fas fa-map" }
+    ]
+  },
+  "general-ledger": {
+    title: "General Ledger",
+    items: [
+      { label: "GL Sub Type Group", icon: "fas fa-layer-group" },
+      { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "GL Branch Details", icon: "fas fa-code-branch" },
+      { label: "GL Parameters", icon: "fas fa-sliders" },
+      { label: "GL Financial Format", icon: "fas fa-file-lines" },
+      { label: "GL Budget", icon: "fas fa-chart-pie" },
+      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin" },
+      { label: "Nostro Account Maintenance", icon: "fas fa-account-book" },
+      { label: "Cost Center", icon: "fas fa-sitemap" },
+      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode" },
+      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag" }
+    ]
+  },
+  product: {
+    title: "Product",
+    items: [
+      { label: "Product (SB,CA,CS,SH)", icon: "fas fa-coins" },
+      { label: "Product Bill Contract", icon: "fas fa-file-contract" },
+      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
+      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
+      { label: "Product (LG,LC)", icon: "fas fa-file-lines" },
+      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
+      { label: "Product Branch Details", icon: "fas fa-code-branch" },
+      { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
+    ]
+  },
+  "charges-rates": {
+    title: "Charges & Rates",
+    items: [
+      { label: "Base Rates", icon: "fas fa-percent" },
+      { label: "Tax Maintenance", icon: "fas fa-receipt" },
+      { label: "Cess On Tax", icon: "fas fa-tax" },
+      { label: "Interest Rate Menu", icon: "fas fa-list" },
+      { label: "Interest Calculation Rule", icon: "fas fa-calculator" },
+      { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced" },
+      { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel" },
+      { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Currency Maintenance", icon: "fas fa-money-bill", modalId: "currencyMaintenanceModal" },
+      { label: "Denomination Maintenance", icon: "fas fa-coins", modalId: "denominationMaintenanceModal" },
+      { label: "Exchange Rates - Updation", icon: "fas fa-arrow-right-arrow-left" },
+      { label: "Currency Branch Details", icon: "fas fa-code-branch" },
+      { label: "Till Maintenance", icon: "fas fa-cash-register" },
+      { label: "Teller Maintenance", icon: "fas fa-user-gear" }
+    ]
+  },
+  "static-data": {
+    title: "Static Data",
+    items: [
+      { label: "Officers Maintenance", icon: "fas fa-user-tie" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
+      { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
+      { label: "Branch Settings", icon: "fas fa-sliders" },
+      { label: "Bank User Code", icon: "fas fa-user-secret" },
+      { label: "Branch User Code", icon: "fas fa-code" },
+      { label: "Maintain Banks", icon: "fas fa-bank" },
+      { label: "Insurance companies", icon: "fas fa-shield" },
+      { label: "Loan Classification", icon: "fas fa-layer-group" },
+      { label: "Loan Analysis", icon: "fas fa-chart-bar" },
+      { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
+      { label: "NGO Maintenance", icon: "fas fa-handshake" },
+      { label: "Maintain Vendors", icon: "fas fa-handshake-angle" },
+      { label: "Client Type WorkFlow", icon: "fas fa-diagram-project" },
+      { label: "Transaction Description", icon: "fas fa-file-lines" },
+      { label: "Maintain Identity Types", icon: "fas fa-id-card" },
+      { label: "Location", icon: "fas fa-location-dot" },
+      { label: "Contact Person", icon: "fas fa-address-book" },
+      { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
+      { label: "Custodian", icon: "fas fa-person-hiking" },
+      { label: "Bin Maintenance", icon: "fas fa-dumpster" },
+      { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
+      { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Insurance Policy", icon: "fas fa-file-contract" },
+      { label: "Third Party Service Providers", icon: "fas fa-building" }
+    ]
+  },
+  "system-security": {
+    title: "System Security",
+    items: [
+      { label: "Role Maintenance", icon: "fas fa-user-lock" },
+      { label: "User Maintenance", icon: "fas fa-user-gear" },
+      { label: "Unlock Users", icon: "fas fa-lock-open" }
+    ]
+  },
+  utilities: {
+    title: "Utilities",
+    items: [
+      { label: "Unlock System Record Locks", icon: "fas fa-lock-open" },
+      { label: "Data Entry Supervision", icon: "fas fa-user-check" },
+      { label: "Unsupervised Data View", icon: "fas fa-eye" },
+      { label: "Loan Calculator", icon: "fas fa-calculator" },
+      { label: "Deposit Calculator", icon: "fas fa-calculator" },
+      { label: "Cross Calculator", icon: "fas fa-calculator" },
+      { label: "New Branch Creation", icon: "fas fa-code-branch" },
+      { label: "Treasury Calculator", icon: "fas fa-calculator" },
+      { label: "User Report Grouping", icon: "fas fa-layer-group" },
+      { label: "Voucher Printing Format", icon: "fas fa-print" },
+      { label: "Foreign-Local GL Mapping", icon: "fas fa-map" },
+      { label: "Registration", icon: "fas fa-file-signature" },
+      { label: "Premature Clear Effect", icon: "fas fa-circle-xmark" }
+    ]
+  },
+  "system-audit": {
+    title: "System Audit",
+    items: [
+      { label: "System Auditing: GL Vs SubLedger( Interest Recv)", icon: "fas fa-file-lines" },
+      { label: "System Auditing: GL Vs SubLedger( Withold Prepayments)", icon: "fas fa-file-lines" },
+      { label: "System Auditing: GL Vs SubLedger( Unearned Interest)", icon: "fas fa-file-lines" },
+      { label: "System Auditing: GL Vs SubLedger (Interest Payable)", icon: "fas fa-file-lines" },
+      { label: "System Auditing: Customer Balance", icon: "fas fa-scale-balanced" },
+      { label: "System Auditing: General Ledger Balance", icon: "fas fa-scale-balanced" },
+      { label: "System Auditing: Trial Balance", icon: "fas fa-scale-balanced" },
+      { label: "System Auditing: Unclear Balance", icon: "fas fa-question-circle" },
+      { label: "System Auditing: Unposted Transfer Transactions", icon: "fas fa-exchange-alt" },
+      { label: "System Auditing: Fixed Deposit", icon: "fas fa-piggy-bank" },
+      { label: "System Auditing: Reconcilable Items", icon: "fas fa-check-double" },
+      { label: "System Auditing: Clearing Transactions", icon: "fas fa-check" },
+      { label: "System Auditing: Interest Suspended", icon: "fas fa-pause" },
+      { label: "System Auditing: Currency Position Trx", icon: "fas fa-money-bill" },
+      { label: "System Auditing: GL Vs Sub Ledger", icon: "fas fa-file-lines" }
+    ]
+  },
+  clearing: {
+    title: "Clearing",
+    items: [
+      { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle" },
+      { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check" },
+      { label: "Outgoing Cheques", icon: "fas fa-file-invoice", modalId: "outgoingChequesModal" },
+      { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right" }
+    ]
+  },
+  "swift-rtgs": {
+    title: "SWIFT & RTGS",
+    items: [
+      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
+    ]
+  },
+  "system-utilities": {
+    title: "System Utilities",
+    items: [
+      { label: "Change Password", icon: "fas fa-key" },
+      { label: "Dash Board Items", icon: "fas fa-chart-line" },
+      { label: "System Audit Trail", icon: "fas fa-history" },
+      { label: "Language Setup", icon: "fas fa-language" },
+      { label: "Application Cache Details", icon: "fas fa-database" },
+      { label: "Data Cache Details", icon: "fas fa-database" },
+      { label: "Identity Settings", icon: "fas fa-id-card" },
+      { label: "System Code Details", icon: "fas fa-barcode" },
+      { label: "User Codes", icon: "fas fa-code" },
+      { label: "Maintain Documents", icon: "fas fa-file-lines" },
+      { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
+      { label: "Special Condition Class", icon: "fas fa-layer-group" },
+      { label: "Maintain Institutions", icon: "fas fa-bank" },
+      { label: "User Definable Fields", icon: "fas fa-field-plus" },
+      { label: "User Definable Module", icon: "fas fa-cube" },
+      { label: "Branch Holidays", icon: "fas fa-calendar-days" },
+      { label: "Country Holidays", icon: "fas fa-calendar-alt" },
+      { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag" }
+    ]
+  },
+  "system-brnet": {
+    title: "System BR.NET",
+    items: [
+      { label: "About BR Net", icon: "fas fa-info-circle" },
+      { label: "Switch Branch", icon: "fas fa-code-branch" },
+      { label: "Log Off", icon: "fas fa-sign-out-alt" },
+      { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
+>>>>>>> Stashed changes
     ]
   },
   workflow: {
