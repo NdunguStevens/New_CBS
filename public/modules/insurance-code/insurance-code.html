@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Code</title>
+    <link rel="stylesheet" href="insurance-code.css">
+</head>
+<body>
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon">☰</span>
+                <span class="title-text">Insurance Code</span>
+            </div>
+            <div class="title-bar-right">
+                <button class="title-btn">🔄</button>
+                <button class="title-btn">─</button>
+                <button class="title-btn">☐</button>
+                <button class="title-btn close">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Main Section Header -->
+                <div class="section-header"></div>
+
+                <!-- Form Fields -->
+                <div class="form-row">
+                    <label class="label-blue">Insurance Code</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Description</label>
+                    <input type="text" class="input-extra-wide">
+                </div>
+
+                <div class="form-row">
+                    <label>Is Active</label>
+                    <input type="checkbox" class="checkbox" checked>
+                </div>
+
+                <!-- Behind The Scene Section -->
+                <div class="section-header">Behind The Scene</div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Created By</label>
+                        <input type="text" class="audit-input" readonly>
+                    </div>
+                    <div class="col">
+                        <label>Modified By</label>
+                        <input type="text" class="audit-input" readonly>
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Created On</label>
+                        <input type="text" class="audit-input" readonly>
+                    </div>
+                    <div class="col">
+                        <label>Modified On</label>
+                        <input type="text" class="audit-input" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Panel -->
+            <div class="action-panel">
+                <div class="action-buttons">
+                    <button class="btn-action underline">View</button>
+                    <button class="btn-action">Add</button>
+                    <button class="btn-action">Edit</button>
+                    <button class="btn-action">Delete</button>
+                    <button class="btn-action">Save</button>
+                    <button class="btn-action">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>BR.Net Web Banking</span>
+        </div>
+    </div>
+
+    <script src="insurance-code.js"></script>
+</body>
+</html>
