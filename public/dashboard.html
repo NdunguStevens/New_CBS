@@ -34,7 +34,8 @@
           <button class="nav-item" data-launch-modal="reportsModal">Report Writer</button>
           <div class="nav-divider" aria-hidden="true"></div>
           <div class="nav-divider" aria-hidden="true"></div>
-          <button class="nav-item" data-launch-modal="clientModal" data-module="customer" data-nav-default>Identities</button>
+          <button class="nav-item" data-launch-modal="clientModal" data-module="customer"
+            data-nav-default>Identities</button>
           <button class="nav-item" data-module="account">Account</button>
           <button class="nav-item" data-module="deposit">Deposit</button>
           <button class="nav-item" data-module="limits-collateral">Limits &amp; Collateral</button>
@@ -238,7 +239,8 @@
             <i class="fas fa-pen-to-square"></i>
             <span>Report Writer</span>
           </button>
-          <button class="start-module is-active" data-module="customer" data-default="true" data-launch-modal="clientModal">
+          <button class="start-module is-active" data-module="customer" data-default="true"
+            data-launch-modal="clientModal">
             <i class="fas fa-address-card"></i>
             <span>Identities</span>
           </button>
@@ -463,9 +465,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/account-maintenance/modern-account-maintenance.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Account Maintenance">
+          <iframe src="modules/account-maintenance/modern-account-maintenance.html"
+            style="width: 100%; height: 100%; border: none;" title="Account Maintenance">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -623,9 +624,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/insurance-code/insurance-code.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Insurance Code">
+          <iframe src="modules/insurance-code/insurance-code.html" style="width: 100%; height: 100%; border: none;"
+            title="Insurance Code">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -635,8 +635,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="swiftIncomingModal" data-window-title="Swift Incoming" data-window-icon="fas fa-arrow-down"
-    tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="swiftIncomingModal" data-window-title="Swift Incoming"
+    data-window-icon="fas fa-arrow-down" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -662,8 +662,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="swiftOutgoingModal" data-window-title="Swift Outgoing" data-window-icon="fas fa-arrow-up"
-    tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="swiftOutgoingModal" data-window-title="Swift Outgoing"
+    data-window-icon="fas fa-arrow-up" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -689,8 +689,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="swiftOutgoingApprovalModal" data-window-title="Swift Outgoing Approval" data-window-icon="fas fa-user-check"
-    tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="swiftOutgoingApprovalModal" data-window-title="Swift Outgoing Approval"
+    data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -716,8 +716,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="outgoingChequesModal" data-window-title="Outgoing Cheques" data-window-icon="fas fa-file-invoice"
-    tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="outgoingChequesModal" data-window-title="Outgoing Cheques"
+    data-window-icon="fas fa-file-invoice" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -763,9 +763,70 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/charges/charge-maintenance.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Charge Maintenance">
+          <iframe src="modules/charges/charge-maintenance.html" style="width: 100%; height: 100%; border: none;"
+            title="Charge Maintenance">
+          </iframe>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="currencyMaintenanceModal" data-window-title="Currency Maintenance"
+    data-window-icon="fas fa-money-bill" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Currency Maintenance</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0" style="height: 80vh;">
+          <iframe src="modules/charges-rates/CurrencyMaintenance.html" style="width: 100%; height: 100%; border: none;"
+            title="Currency Maintenance">
+          </iframe>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="exchangeRatesUpdationModal" data-window-title="Exchange Rates - Updation"
+    data-window-icon="fas fa-arrow-right-arrow-left" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Exchange Rates - Updation</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0" style="height: 80vh;">
+          <iframe src="modules/charges-rates/ExchangeRates-Updation.html"
+            style="width: 100%; height: 100%; border: none;" title="Exchange Rates - Updation">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -795,9 +856,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/base-rates/base-rates.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Base Rates">
+          <iframe src="modules/base-rates/base-rates.html" style="width: 100%; height: 100%; border: none;"
+            title="Base Rates">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -827,9 +887,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/tax-maintenance/tax-maintenance.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Tax Maintenance">
+          <iframe src="modules/tax-maintenance/tax-maintenance.html" style="width: 100%; height: 100%; border: none;"
+            title="Tax Maintenance">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -839,8 +898,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="cessOnTaxModal" data-window-title="Cess On Tax"
-    data-window-icon="fas fa-tax" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="cessOnTaxModal" data-window-title="Cess On Tax" data-window-icon="fas fa-tax"
+    tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -859,9 +918,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/cess-on-tax/cess-on-tax.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Cess On Tax">
+          <iframe src="modules/cess-on-tax/cess-on-tax.html" style="width: 100%; height: 100%; border: none;"
+            title="Cess On Tax">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -891,9 +949,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/interest-rate-menu/interest-rate-menu.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Interest Rate Menu">
+          <iframe src="modules/interest-rate-menu/interest-rate-menu.html"
+            style="width: 100%; height: 100%; border: none;" title="Interest Rate Menu">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -923,9 +980,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/interest-calculation-rule/interest-calculation-rule.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Interest Calculation Rule">
+          <iframe src="modules/interest-calculation-rule/interest-calculation-rule.html"
+            style="width: 100%; height: 100%; border: none;" title="Interest Calculation Rule">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -935,8 +991,9 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="loanInterestCalculationRuleModal" data-window-title="Loan Interest Calculation Rule"
-    data-window-icon="fas fa-scale-balanced" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="loanInterestCalculationRuleModal"
+    data-window-title="Loan Interest Calculation Rule" data-window-icon="fas fa-scale-balanced" tabindex="-1"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -955,9 +1012,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/loan-interest-calculation-rule/loan-interest-calculation-rule.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Loan Interest Calculation Rule">
+          <iframe src="modules/loan-interest-calculation-rule/loan-interest-calculation-rule.html"
+            style="width: 100%; height: 100%; border: none;" title="Loan Interest Calculation Rule">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -967,8 +1023,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="loanPenaltyCalculationRuleModal" data-window-title="Loan Penalty Calculation Rule"
-    data-window-icon="fas fa-gavel" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="loanPenaltyCalculationRuleModal"
+    data-window-title="Loan Penalty Calculation Rule" data-window-icon="fas fa-gavel" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -987,9 +1043,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/loan-penalty-calculation-rule/loan-penalty-calculation-rule.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Loan Penalty Calculation Rule">
+          <iframe src="modules/loan-penalty-calculation-rule/loan-penalty-calculation-rule.html"
+            style="width: 100%; height: 100%; border: none;" title="Loan Penalty Calculation Rule">
           </iframe>
         </div>
         <div class="modal-footer">
