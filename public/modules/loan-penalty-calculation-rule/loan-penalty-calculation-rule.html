@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Penalty Calculation Rule</title>
+    <link rel="stylesheet" href="loan-penalty-calculation-rule.css">
+</head>
+<body>
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon">☰</span>
+                <span class="title-text">Loan Penalty Calculation Rule</span>
+            </div>
+            <div class="title-bar-right">
+                <button class="title-btn">🔄</button>
+                <button class="title-btn">─</button>
+                <button class="title-btn">☐</button>
+                <button class="title-btn close">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Top Navigation Arrows -->
+                <div class="top-nav-arrows">
+                    <button class="nav-arrow-btn prev">←</button>
+                    <button class="nav-arrow-btn next">→</button>
+                </div>
+
+                <!-- Main Form Section -->
+                <div class="form-section">
+                    <div class="form-row">
+                        <label class="label-blue">Penalty Code</label>
+                        <input type="text" id="PenaltyCode" class="input-medium">
+                        <button class="btn-lookup">🔍</button>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Description</label>
+                        <input type="text" id="Description" class="input-full">
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Currency ID</label>
+                        <input type="text" id="CurrencyID" class="input-full">
+                        <button class="btn-lookup">🔍</button>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Loan Type</label>
+                        <select id="LoanType" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Penalty Type</label>
+                        <select id="PenaltyType" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Calculation Method</label>
+                        <select id="CalculationMethod" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-black">Day Count Basis</label>
+                        <select id="DayCountBasis" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Calculation Component</label>
+                        <select id="CalculationComponent" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Penalty</label>
+                        <input type="text" id="Penalty" class="input-medium">
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-black">Min Charge</label>
+                        <input type="text" id="MinCharge" class="input-medium">
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Rounding</label>
+                        <select id="Rounding" class="input-medium">
+                            <option>Nearest 0.01</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-black">Is Penalty Int. Accrual</label>
+                        <input type="checkbox" id="IsPenaltyIntAccrual" class="input-checkbox">
+                        <label class="label-black-right">Is Bad Debt Pen. Interest Accrual</label>
+                        <input type="checkbox" id="IsBadDebtPenInterestAccrual" class="input-checkbox">
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-black">Is Penalty Int. Accrual On NPA</label>
+                        <input type="checkbox" id="IsPenaltyIntAccrualOnNPA" class="input-checkbox">
+                        <label class="label-black-right">Is Cat. 3 Pen. Interest Accrual</label>
+                        <input type="checkbox" id="IsCat3PenInterestAccrual" class="input-checkbox">
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-black">Penalty Accrl. Frequency</label>
+                        <select id="PenaltyAccrlFrequency" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue">Penalty Appl. Frequency</label>
+                        <select id="PenaltyApplFrequency" class="input-medium">
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene Section -->
+                <div class="section-header">Behind The Scene</div>
+
+                <div class="audit-section">
+                    <div class="audit-row">
+                        <label>Created By</label>
+                        <input type="text" id="CreatedBy" readonly>
+                        <label>Modified By</label>
+                        <input type="text" id="ModifiedBy" readonly>
+                        <label>Supervised By</label>
+                        <input type="text" id="SupervisedBy" readonly>
+                    </div>
+                    <div class="audit-row">
+                        <label>Created On</label>
+                        <input type="text" id="CreatedOn" readonly>
+                        <label>Modified On</label>
+                        <input type="text" id="ModifiedOn" readonly>
+                        <label>Supervised On</label>
+                        <input type="text" id="SupervisedOn" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <button class="btn-action">
+                    <span class="btn-icon">👁</span>
+                    <span class="btn-text">View</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">➕</span>
+                    <span class="btn-text">Add</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">✏️</span>
+                    <span class="btn-text">Edit</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">🗑️</span>
+                    <span class="btn-text">Delete</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">💾</span>
+                    <span class="btn-text">Save</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">❌</span>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BR.Net Web Banking Footer -->
+        <div class="footer-bar">
+            <span>BR.Net Web Banking</span>
+        </div>
+    </div>
+    <script src="loan-penalty-calculation-rule.js"></script>
+</body>
+</html>
