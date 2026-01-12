@@ -285,22 +285,39 @@
 
           </div>
 
-          <!-- Action Buttons -->
-          <div class="d-flex gap-2 mt-4 justify-content-end">
-            <button type="button" class="btn btn-success">
-              <i class="bi bi-check-circle me-1"></i> Save
-            </button>
-            <button type="button" class="btn btn-secondary">
-              <i class="bi bi-x-circle me-1"></i> Clear
-            </button>
-            <button type="button" class="btn btn-danger">
-              <i class="bi bi-x-lg me-1"></i> Cancel
-            </button>
-          </div>
-
         </section>
 
       </section>
+
+      <aside class=\"cm-legacy-actions card-surface\">
+        <div class=\"cm-legacy-actions__group\">
+          <p class=\"cm-legacy-actions__title\">Mode switch</p>
+          <button type=\"button\" class=\"cm-shell__action\" data-shell-mode=\"View\">View</button>
+          <button type=\"button\" class=\"cm-shell__action\" data-shell-mode=\"Add\">Add</button>
+          <button type=\"button\" class=\"cm-shell__action\" data-shell-mode=\"Update\">Edit</button>
+        </div>
+        <div class=\"cm-legacy-actions__group\">
+          <p class=\"cm-legacy-actions__title\">Navigation</p>
+          <button type=\"button\" class=\"cm-shell__action cm-shell__action--ghost\">
+            &lt;&lt; Previous
+          </button>
+          <button type=\"button\" class=\"cm-shell__action cm-shell__action--ghost\">
+            &gt;&gt; Next
+          </button>
+        </div>
+        <div class=\"cm-legacy-actions__group\">
+          <p class=\"cm-legacy-actions__title\">Workflow</p>
+          <button type=\"button\" class=\"cm-shell__action cm-shell__action--success\">
+            Save
+          </button>
+          <button type=\"button\" class=\"cm-shell__action cm-shell__action--danger\">
+            Clear
+          </button>
+          <button type=\"button\" class=\"cm-shell__action cm-shell__action--danger\">
+            Cancel
+          </button>
+        </div>
+      </aside>
 
     </form>
   </div>
