@@ -206,6 +206,37 @@ const START_MENU_REGISTRY = {
   "fixed-asset": {
     title: "FixedAsset",
     items: [
+      { label: "Money Market - Front Office", icon: "fas fa-coins" },
+      { label: "Money Market Approval", icon: "fas fa-user-check" },
+      { label: "Money Market - Back Office", icon: "fas fa-building-columns" },
+      { type: "divider" },
+      { label: "Forex Deal - Front Office", icon: "fas fa-globe" },
+      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns" },
+      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Security Booking", icon: "fas fa-book" },
+      { type: "divider" }
+    ]
+  },
+  "trade-finance": {
+    title: "Trade Finance",
+    items: [
+      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LC Facility Application", icon: "fas fa-file-signature" },
+      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
+      { type: "divider" },
+      { label: "Bill Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
+      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
+      { type: "divider" },
+      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LG Facility Application", icon: "fas fa-file-signature" },
+      { label: "LG Facility Approval", icon: "fas fa-user-check" },
+      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
+    ]
+  },
+  "fixed-asset": {
+    title: "FixedAsset",
+    items: [
       { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
       { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
       { label: "Fixed Asset Type", icon: "fas fa-tags" },
@@ -405,6 +436,7 @@ const START_MENU_REGISTRY = {
       { label: "Switch Branch", icon: "fas fa-code-branch" },
       { label: "Log Off", icon: "fas fa-sign-out-alt" },
       { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
+
     ]
   },
   workflow: {
