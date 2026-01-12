@@ -23,152 +23,141 @@
     
     <div class="overdraft-layout">
       <aside class="overdraft-sidebar">
-        <button type="button" class="sidebar-item active">Charge Maintenance</button>
-        <button type="button" class="sidebar-item">DataEntry</button>
-        <button type="button" class="sidebar-item">Documents</button>
-        <button type="button" class="sidebar-item">Recent Activities</button>
+        <div class="sidebar-section">
+          <button type="button" class="sidebar-toggle" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
+            <i class="bi bi-caret-down-fill"></i>
+            <span>DataEntry</span>
+          </button>
+          <div class="sidebar-submenu">
+            <button type="button" class="sidebar-subitem">Charge Rates</button>
+            <button type="button" class="sidebar-subitem">Charge GL Interface</button>
+            <button type="button" class="sidebar-subitem">Exemption Settings</button>
+          </div>
+        </div>
       </aside>
       
       <main class="overdraft-content">
         <form id="charge-form" autocomplete="off" novalidate>
-          <div class="top-fields">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label required" for="ChargeID">Charge ID</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="ChargeID" name="ChargeID" placeholder="e.g. CBC" required />
-                  <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label required" for="Description">Description</label>
-                <input type="text" class="form-control" id="Description" name="Description" placeholder="Enter description" required />
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="CurrencyID">Currency ID</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="CurrencyID" name="CurrencyID" placeholder="e.g. ETB" />
-                  <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-            </div>
-          </div>
-          
           <div class="section-card">
-            <div class="section-header" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
-              <i class="bi bi-chevron-down"></i>
-              <span>Charge Details</span>
+            <div class="section-header">
+              <span>Charge Detail</span>
             </div>
             <div class="section-body">
               <div class="row g-3">
                 <div class="col-md-6">
+                  <label class="form-label" for="ChargeID">Charge ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="ChargeID" name="ChargeID" />
+                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="Description">Description</label>
+                  <input type="text" class="form-control" id="Description" name="Description" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="CurrencyID">Currency ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="CurrencyID" name="CurrencyID" />
+                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="col-md-6">
                   <label class="form-label" for="ProductTypes">Product Types</label>
                   <select class="form-select" id="ProductTypes" name="ProductTypes">
                     <option value="">--Select--</option>
-                    <option>Savings Bank, Overdraft...</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="Rounding">Rounding</label>
                   <select class="form-select" id="Rounding" name="Rounding">
-                    <option value="">--Select--</option>
-                    <option>Nearest 0.01</option>
+                    <option value="">Nearest 0.01</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="ChargingMethod">Charging Method</label>
                   <select class="form-select" id="ChargingMethod" name="ChargingMethod">
-                    <option value="">--Select--</option>
-                    <option>Block Transaction if not h</option>
+                    <option value="">Waive Charge if not have</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="ApplyCharge">Apply Charge</label>
                   <select class="form-select" id="ApplyCharge" name="ApplyCharge">
                     <option value="">--Select--</option>
-                    <option>Immediately</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="ChargeType">Charge Type</label>
                   <select class="form-select" id="ChargeType" name="ChargeType">
-                    <option value="">--Select--</option>
-                    <option>Event Charge</option>
+                    <option value="">Transaction Charge</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="CalculationMethod">Calculation Method</label>
                   <select class="form-select" id="CalculationMethod" name="CalculationMethod">
                     <option value="">--Select--</option>
-                    <option>Formula</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="ChargeOn">Charge On</label>
                   <select class="form-select" id="ChargeOn" name="ChargeOn">
                     <option value="">--Select--</option>
-                    <option>Cheque Book Charges at a</option>
                   </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="ShareIncome">Share Income</label>
                   <select class="form-select" id="ShareIncome" name="ShareIncome">
-                    <option value="">--Select--</option>
-                    <option>None</option>
+                    <option value="">None</option>
                   </select>
                 </div>
                 
                 <!-- Checkboxes Section -->
-                <div class="col-12">
-                  <div class="row g-3">
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="ChargeInLocalCurrency" checked>
-                        <label class="form-check-label" for="ChargeInLocalCurrency">Charge In Local Currency</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="HolidayApplicable">
-                        <label class="form-check-label" for="HolidayApplicable">Holiday Applicable</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="ScheduleBased">
-                        <label class="form-check-label" for="ScheduleBased">Schedule Based</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="InsuranceCharge">
-                        <label class="form-check-label" for="InsuranceCharge">Insurance Charge</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="DeferIncome">
-                        <label class="form-check-label" for="DeferIncome">Defer Income</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="ApplyToNonCustomer">
-                        <label class="form-check-label" for="ApplyToNonCustomer">Apply To Non Customer</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="Taxable" checked>
-                        <label class="form-check-label" for="Taxable">Taxable</label>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="ChargeIncludeTax">
-                        <label class="form-check-label" for="ChargeIncludeTax">Charge Include Tax</label>
-                      </div>
-                    </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ChargeInLocalCurrency">
+                    <label class="form-check-label" for="ChargeInLocalCurrency">Charge In Local Currency</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="HolidayApplicable">
+                    <label class="form-check-label" for="HolidayApplicable">Holiday Applicable</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ScheduleBased">
+                    <label class="form-check-label" for="ScheduleBased">Schedule Based</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="InsuranceCharge">
+                    <label class="form-check-label" for="InsuranceCharge">Insurance Charge</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="DeferIncome">
+                    <label class="form-check-label" for="DeferIncome">Defer Income</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ApplyToNonCustomer">
+                    <label class="form-check-label" for="ApplyToNonCustomer">Apply To Non Customer</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="Taxable">
+                    <label class="form-check-label" for="Taxable">Taxable</label>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ChargeIncludeTax">
+                    <label class="form-check-label" for="ChargeIncludeTax">Charge Include Tax</label>
                   </div>
                 </div>
 
@@ -176,7 +165,6 @@
                   <label class="form-label" for="TaxID">Tax ID</label>
                   <select class="form-select" id="TaxID" name="TaxID">
                     <option value="">--Select--</option>
-                    <option>VAT Payable</option>
                   </select>
                 </div>
                 <div class="col-md-6">
@@ -212,11 +200,80 @@
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="EffectiveDate">Effective Date</label>
-                  <input type="date" class="form-control" id="EffectiveDate" name="EffectiveDate" />
+                  <select class="form-select" id="EffectiveDate" name="EffectiveDate">
+                    <option value="">--Select--</option>
+                  </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label" for="ExpiryDate">Expiry Date</label>
-                  <input type="date" class="form-control" id="ExpiryDate" name="ExpiryDate" />
+                  <select class="form-select" id="ExpiryDate" name="ExpiryDate">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+              </div>
+              
+              <!-- Action Buttons -->
+              <div class="form-actions mt-3">
+                <button type="button" class="btn btn-secondary">New</button>
+                <button type="button" class="btn btn-secondary">Alter</button>
+                <button type="button" class="btn btn-secondary">Remove</button>
+                <button type="button" class="btn btn-secondary">Update</button>
+                <button type="button" class="btn btn-secondary">Clear</button>
+              </div>
+              
+              <!-- Data Table -->
+              <div class="data-table mt-3">
+                <table class="table table-bordered">
+                  <thead>
+                    <tr>
+                      <th>Effective Date</th>
+                      <th>Expiry Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="3" class="text-center">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Behind The Scene Section -->
+          <div class="section-card mt-3">
+            <div class="section-header">
+              <span>Behind The Scene</span>
+            </div>
+            <div class="section-body">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label" for="CreatedBy">Created By</label>
+                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="ModifiedBy">Modified By</label>
+                  <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="SupervisedBy">Supervised By</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly />
+                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="CreatedOn">Created On</label>
+                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="ModifiedOn">Modified On</label>
+                  <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="SupervisedOn">Supervised On</label>
+                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly />
                 </div>
               </div>
             </div>
@@ -226,8 +283,9 @@
       
       <aside class="overdraft-actions">
         <button type="button" class="action-btn action-btn-view"><i class="bi bi-eye"></i> View</button>
+        <button type="button" class="action-btn action-btn-add"><i class="bi bi-plus-lg"></i> Add</button>
         <button type="button" class="action-btn action-btn-edit"><i class="bi bi-pencil"></i> Edit</button>
-        <button type="button" class="action-btn action-btn-renew"><i class="bi bi-arrow-repeat"></i> Renew</button>
+        <button type="button" class="action-btn action-btn-delete"><i class="bi bi-trash"></i> Delete</button>
         <button type="button" class="action-btn action-btn-save"><i class="bi bi-check-lg"></i> Save</button>
         <button type="button" class="action-btn action-btn-cancel"><i class="bi bi-x-lg"></i> Cancel</button>
       </aside>
