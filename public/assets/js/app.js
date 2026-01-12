@@ -286,7 +286,7 @@ const START_MENU_REGISTRY = {
     title: "Static Data",
     items: [
       { label: "Officers Maintenance", icon: "fas fa-user-tie" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "bankRegionMaintenanceModal" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
       { label: "Branch Settings", icon: "fas fa-sliders", modalId: "bankSettingsModal" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
