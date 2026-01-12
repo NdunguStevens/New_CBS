@@ -1,5 +1,6 @@
 // Charge Maintenance JavaScript
 
+/*
 document.addEventListener('DOMContentLoaded', function() {
   // Form elements
   const chargeForm = document.getElementById('charge-form');
@@ -269,3 +270,4 @@ document.addEventListener('DOMContentLoaded', function() {
 
   console.log('Charge Maintenance form initialized');
 });
+*/
