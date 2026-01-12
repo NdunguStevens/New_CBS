@@ -1,168 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interest Rate Menu</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="interest-rate-menu.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interest Rate Menu · Charges & Rates</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
-<body>
-    <div class="window">
-        <!-- Title Bar -->
-        <div class="title-bar">
-            <div class="title-bar-left">
-                <span class="title-icon">☰</span>
-                <span class="title-text">Interest Rate Menu</span>
-            </div>
-            <div class="title-bar-right">
-                <button class="title-btn">🔄</button>
-                <button class="title-btn">─</button>
-                <button class="title-btn">☐</button>
-                <button class="title-btn close">✕</button>
-            </div>
+<body class="interest-rate-menu copilot-theme" data-page="interest-rate-menu">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+  <div class="cm-workspace">
+    <form id="interest-rate-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle" onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Data Entry</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item"><span>View</span></button>
+          </div>
         </div>
-
-        <!-- Main Container -->
-        <div class="main-container">
-            <!-- Left Sidebar -->
-            <div class="sidebar">
-                <div class="sidebar-item dropdown">
-                    <select id="dataEntryDropdown">
-                        <option>DataEntry</option>
-                    </select>
-                </div>
+      </aside>
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface">
+          <div class="cm-top-identifiers__grid">
+            <div class="cbs-field">
+              <label class="cbs-label required" for="RateMenuID">Rate Menu ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="RateMenuID" required />
+                <button class="btn btn-outline-primary" type="button"><i class="bi bi-search"></i></button>
+              </div>
             </div>
-
-            <!-- Form Content -->
-            <div class="form-content">
-                <!-- Top Navigation Arrows -->
-                <div class="top-nav-arrows">
-                    <button class="nav-arrow-btn prev">←</button>
-                    <button class="nav-arrow-btn next">→</button>
-                </div>
-
-                <!-- Main Form Section -->
-                <div class="form-section">
-                    <div class="form-row">
-                        <label class="label-blue">Rate Menu ID</label>
-                        <input type="text" id="RateMenuID" class="input-medium">
-                        <button class="btn-lookup">🔍</button>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Description</label>
-                        <input type="text" id="Description" class="input-full">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Interest Type</label>
-                        <select id="InterestType" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Rate Type</label>
-                        <select id="RateType" class="input-medium">
-                            <option>Advance Type</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Currency ID</label>
-                        <input type="text" id="CurrencyID" class="input-full">
-                        <button class="btn-lookup">🔍</button>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Base Rate ID</label>
-                        <input type="text" id="BaseRateID" class="input-full">
-                        <button class="btn-lookup">🔍</button>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Lower Variance</label>
-                        <input type="text" id="LowerVariance" class="input-medium">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Upper Variance</label>
-                        <input type="text" id="UpperVariance" class="input-medium">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Term Period</label>
-                        <select id="TermPeriod" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Tier Based</label>
-                        <span class="label-info"></span>
-                    </div>
-                </div>
-
-                <!-- Behind The Scene Section -->
-                <div class="section-header">Behind The Scene</div>
-
-                <div class="audit-section">
-                    <div class="audit-row">
-                        <label>Created By</label>
-                        <input type="text" id="CreatedBy" readonly>
-                        <label>Modified By</label>
-                        <input type="text" id="ModifiedBy" readonly>
-                        <label>Supervised By</label>
-                        <input type="text" id="SupervisedBy" readonly>
-                    </div>
-                    <div class="audit-row">
-                        <label>Created On</label>
-                        <input type="text" id="CreatedOn" readonly>
-                        <label>Modified On</label>
-                        <input type="text" id="ModifiedOn" readonly>
-                        <label>Supervised On</label>
-                        <input type="text" id="SupervisedOn" readonly>
-                    </div>
-                </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="Description">Description</label>
+              <input type="text" class="form-control" id="Description" />
             </div>
-
-            <!-- Right Action Panel -->
-            <div class="action-panel">
-                <button class="btn-action">
-                    <span class="btn-icon">👁</span>
-                    <span class="btn-text">View</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">➕</span>
-                    <span class="btn-text">Add</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">✏️</span>
-                    <span class="btn-text">Edit</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">🗑️</span>
-                    <span class="btn-text">Delete</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">💾</span>
-                    <span class="btn-text">Save</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">❌</span>
-                    <span class="btn-text">Cancel</span>
-                </button>
+          </div>
+        </section>
+        <section class="cm-panel-card card-surface">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="cbs-label" for="InterestType">Interest Type</label>
+              <select class="form-select" id="InterestType"><option>--Select--</option></select>
             </div>
-        </div>
-
-        <!-- BR.Net Web Banking Footer -->
-        <div class="footer-bar">
-            <span>BR.Net Web Banking</span>
-        </div>
-    </div>
-    <script src="interest-rate-menu.js"></script>
+            <div class="col-md-6">
+              <label class="cbs-label" for="RateType">Rate Type</label>
+              <select class="form-select" id="RateType"><option>--Select--</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="cbs-label" for="CurrencyID">Currency ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="CurrencyID" />
+                <button class="btn btn-outline-primary" type="button"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="cbs-label" for="BaseRateID">Base Rate ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="BaseRateID" />
+                <button class="btn btn-outline-primary" type="button"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="TierBased">
+                <label class="form-check-label" for="TierBased">Tier Based</label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4 justify-content-end">
+            <button type="button" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Save</button>
+            <button type="button" class="btn btn-secondary"><i class="bi bi-x-circle me-1"></i> Clear</button>
+            <button type="button" class="btn btn-danger"><i class="bi bi-x-lg me-1"></i> Cancel</button>
+          </div>
+        </section>
+      </section>
+    </form>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="interest-rate-menu.js"></script>
 </body>
 </html>
