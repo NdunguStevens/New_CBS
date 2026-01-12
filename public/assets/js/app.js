@@ -285,6 +285,7 @@ const START_MENU_REGISTRY = {
   "static-data": {
     title: "Static Data",
     items: [
+      { label: "Transaction Charges", icon: "fas fa-money-bill-transfer", modalId: "transactionChargesModal" },
       { label: "Officers Maintenance", icon: "fas fa-user-tie" },
       { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "bankRegionMaintenanceModal" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
