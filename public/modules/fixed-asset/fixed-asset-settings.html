@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fixed Asset Settings · Fixed Asset</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance fixed-asset fixed-asset-settings copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="fa-settings-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
+      <section class="cm-legacy-content">
+        <section class="card-surface p-3">
+          <header class="d-flex align-items-center justify-content-between mb-2">
+            <h3 class="section-title mb-0">Fixed Asset Settings</h3>
+            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+          </header>
+
+          <div class="fs-panel" aria-label="Settings">
+            <div class="fs-blue-strip" aria-hidden="true"></div>
+
+            <div class="fs-grid">
+              <div class="fs-row fs-row--check">
+                <div class="fs-label">Auto Asset ID</div>
+                <div class="form-check fs-check">
+                  <input class="form-check-input" type="checkbox" id="AutoAssetId" name="AutoAssetId" />
+                </div>
+              </div>
+
+              <div class="fs-row">
+                <label class="fs-label" for="AssetIdLength">Asset ID Length</label>
+                <input type="text" class="form-control fs-input fs-input--short" id="AssetIdLength" name="AssetIdLength" />
+              </div>
+
+              <div class="fs-row">
+                <label class="fs-label" for="FinancialYearStart">Financial Year Start</label>
+                <input type="text" class="form-control fs-input" id="FinancialYearStart" name="FinancialYearStart" />
+              </div>
+
+              <div class="fs-row">
+                <label class="fs-label" for="DepreciationPeriod">Depreciation Period</label>
+                <select class="form-select" id="DepreciationPeriod" name="DepreciationPeriod">
+                  <option value="" selected></option>
+                  <option>Monthly</option>
+                  <option>Quarterly</option>
+                  <option>Yearly</option>
+                </select>
+              </div>
+
+              <div class="fs-row">
+                <label class="fs-label" for="EligibilityPeriod">Eligibility Period</label>
+                <input type="text" class="form-control fs-input" id="EligibilityPeriod" name="EligibilityPeriod" />
+              </div>
+
+              <div class="fs-row">
+                <label class="fs-label" for="CutoffDate">Cutoff Date</label>
+                <input type="text" class="form-control fs-input" id="CutoffDate" name="CutoffDate" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface p-3 mt-2">
+            <header class="d-flex align-items-center justify-content-between mb-2">
+              <h3 class="section-title mb-0">Behind The Scene</h3>
+            </header>
+
+            <div class="fs-bts-grid mt-3">
+              <div class="fs-bts-col" aria-label="Created">
+                <div class="fs-bts-row">
+                  <label class="fs-bts-label" for="CreatedBy">Created By</label>
+                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                </div>
+                <div class="fs-bts-row">
+                  <label class="fs-bts-label" for="CreatedOn">Created On</label>
+                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                </div>
+              </div>
+
+              <div class="fs-bts-col" aria-label="Modified">
+                <div class="fs-bts-row">
+                  <label class="fs-bts-label" for="ModifiedBy">Modified By</label>
+                  <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                </div>
+                <div class="fs-bts-row">
+                  <label class="fs-bts-label" for="ModifiedOn">Modified On</label>
+                  <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                </div>
+              </div>
+
+              <div class="fs-bts-col" aria-label="Supervised">
+                <div class="fs-bts-row">
+                  <label class="fs-bts-label" for="SupervisedBy">Supervised By</label>
+                  <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
+                </div>
+                <div class="fs-bts-row">
+                  <label class="fs-bts-label" for="SupervisedOn">Supervised On</label>
+                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
+                </div>
+              </div>
+            </div>
+
+            <div id="fsToast" class="alert alert-info mt-3 d-none" role="alert"></div>
+          </section>
+
+          <section class="fs-filler" aria-hidden="true"></section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <div class="cp-actions">
+            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+            <button type="button" class="cm-shell__action" data-fs-action="delete">Delete</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fs-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-fs-action="cancel" disabled>Cancel</button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/fixed-asset/fixed-asset-settings.js"></script>
+</body>
+
+</html>

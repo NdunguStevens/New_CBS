@@ -206,9 +206,9 @@ const START_MENU_REGISTRY = {
   "fixed-asset": {
     title: "FixedAsset",
     items: [
-      { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
-      { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
-      { label: "Fixed Asset Type", icon: "fas fa-tags" },
+      { label: "Fixed Asset Settings", icon: "fas fa-sliders", modalId: "fixedAssetSettingsModal" },
+      { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent", modalId: "fixedAssetDepreciationRatesModal" },
+      { label: "Fixed Asset Type", icon: "fas fa-tags", modalId: "fixedAssetTypeModal" },
       { label: "Fixed Asset Sub Type", icon: "fas fa-tag" },
       { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench" },
       { label: "Fixed Asset Disposal", icon: "fas fa-trash" },
@@ -259,7 +259,7 @@ const START_MENU_REGISTRY = {
       { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
       { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
       { label: "Product (LG,LC)", icon: "fas fa-file-lines" },
-      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
+      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns", modalId: "productMaintenanceTreasuryModal" },
       { label: "Product Branch Details", icon: "fas fa-code-branch" },
       { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
     ]
@@ -285,31 +285,31 @@ const START_MENU_REGISTRY = {
   "static-data": {
     title: "Static Data",
     items: [
-      { label: "Officers Maintenance", icon: "fas fa-user-tie" },
+      { label: "Officers Maintenance", icon: "fas fa-user-tie", modalId: "officersMaintenanceModal" },
       { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
-      { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
+      { label: "Change Officer Portfolio", icon: "fas fa-person-hiking", modalId: "changeOfficerPortfolioModal" },
       { label: "Branch Settings", icon: "fas fa-sliders" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
       { label: "Insurance companies", icon: "fas fa-shield" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
-      { label: "Loan Analysis", icon: "fas fa-chart-bar" },
-      { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
-      { label: "NGO Maintenance", icon: "fas fa-handshake" },
-      { label: "Maintain Vendors", icon: "fas fa-handshake-angle" },
+      { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
+      { label: "Maintain Guarantors", icon: "fas fa-user-shield", modalId: "maintainGuarantorsModal" },
+      { label: "NGO Maintenance", icon: "fas fa-handshake", modalId: "ngoMaintenanceModal" },
+      { label: "Maintain Vendors", icon: "fas fa-handshake-angle", modalId: "maintainVendorsModal" },
       { label: "Client Type WorkFlow", icon: "fas fa-diagram-project" },
-      { label: "Transaction Description", icon: "fas fa-file-lines" },
-      { label: "Maintain Identity Types", icon: "fas fa-id-card" },
-      { label: "Location", icon: "fas fa-location-dot" },
-      { label: "Contact Person", icon: "fas fa-address-book" },
-      { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
-      { label: "Custodian", icon: "fas fa-person-hiking" },
-      { label: "Bin Maintenance", icon: "fas fa-dumpster" },
-      { label: "Insurance Code", icon: "fas fa-barcode" },
-      { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Insurance Policy", icon: "fas fa-file-contract" },
-      { label: "Third Party Service Providers", icon: "fas fa-building" }
+      { label: "Transaction Description", icon: "fas fa-file-lines", modalId: "transactionDescriptionModal" },
+      { label: "Maintain Identity Types", icon: "fas fa-id-card", modalId: "maintainIdentityTypesModal" },
+      { label: "Location", icon: "fas fa-location-dot", modalId: "locationModal" },
+      { label: "Contact Person", icon: "fas fa-address-book", modalId: "contactPersonModal" },
+      { label: "Channels Transaction Settings", icon: "fas fa-sliders", modalId: "channelsTransactionSettingsModal" },
+      { label: "Custodian", icon: "fas fa-person-hiking", modalId: "custodianModal" },
+      { label: "Bin Maintenance", icon: "fas fa-dumpster", modalId: "binMaintenanceModal" },
+      { label: "Third Party Service Providers", icon: "fas fa-building", modalId: "thirdPartyServiceProvidersModal" },
+      { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
+      { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "deviceMaintenanceModal" },
+      { label: "Insurance Policy", icon: "fas fa-file-contract", modalId: "insurancePolicyModal" }
     ]
   },
   "system-security": {
@@ -755,12 +755,68 @@ function initLegacyModuleDashboard() {
   };
 
   const openModal = (modalId) => {
-    if (!modalId || !bootstrapLib?.Modal) return;
-    const modalEl = document.getElementById(modalId);
-    if (!modalEl) return;
-    minimizeOtherWindows(modalEl.id);
-    const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
-    instance.show();
+    if (!modalId) return;
+
+    const tryOpenInWindow = (targetWindow) => {
+      if (!targetWindow) return false;
+      const targetBootstrap = targetWindow.bootstrap;
+      if (!targetBootstrap?.Modal) return false;
+
+      let modalEl = null;
+      try {
+        modalEl = targetWindow.document?.getElementById(modalId) || null;
+      } catch {
+        return false;
+      }
+      if (!modalEl) return false;
+
+      // Only minimize windows in the current document (taskbar integration lives here).
+      // If the modal is hosted in a parent document, we still open it but avoid minimizing
+      // other windows to prevent breaking taskbar behavior.
+      if (targetWindow === window) {
+        minimizeOtherWindows(modalEl.id);
+      }
+
+      const instance = targetBootstrap.Modal.getOrCreateInstance(modalEl, modalOptions);
+      instance.show();
+      return true;
+    };
+
+    // Prefer opening in the current document.
+    if (tryOpenInWindow(window)) return;
+
+    // Fallback: walk up through parent frames (some module dashboards are nested in iframes).
+    // We attempt each ancestor until we either open the modal or reach the top.
+    const visited = new Set();
+    let current = window;
+    while (current) {
+      let parent = null;
+      try {
+        parent = current.parent;
+      } catch {
+        break;
+      }
+      if (!parent || parent === current || visited.has(parent)) break;
+      visited.add(parent);
+      if (tryOpenInWindow(parent)) return;
+      current = parent;
+    }
+
+    // Last-resort fallback: if the modal can't be found (stale dashboard.html cache, wrong host page,
+    // or some unexpected nesting), attempt to navigate to the iframe src for that modal.
+    try {
+      const selector = `#${CSS?.escape ? CSS.escape(modalId) : modalId} iframe.legacy-modal__iframe`;
+      const frame = window.document?.querySelector(selector) || null;
+      const src = frame?.getAttribute("src");
+      if (src) {
+        window.location.href = src;
+        return;
+      }
+    } catch {
+      // ignore
+    }
+
+    console.error(`Unable to open modal '${modalId}'. Modal not found in current or parent frames.`);
   };
 
   const closeStartMenu = () => {
@@ -1161,6 +1217,62 @@ function initApp() {
   if (page === "module-dashboard") {
     initLegacyModuleDashboard();
   }
+
+  initCmLegacyNavAccordions();
+}
+
+function initCmLegacyNavAccordions() {
+  const toggles = Array.from(document.querySelectorAll(".cm-legacy-nav .cm-nav-toggle"));
+  if (toggles.length === 0) return;
+
+  const setIconForToggle = (toggleBtn, isCollapsed) => {
+    const icon = toggleBtn?.querySelector(".bi");
+    if (!icon) return;
+    icon.classList.toggle("bi-chevron-right", Boolean(isCollapsed));
+    icon.classList.toggle("bi-chevron-down", !isCollapsed);
+  };
+
+  const setSectionCollapsed = (sectionEl, collapsed) => {
+    const items = sectionEl?.querySelector(".cm-nav-items");
+    const toggle = sectionEl?.querySelector(".cm-nav-toggle");
+    if (!items || !toggle) return;
+    items.classList.toggle("is-collapsed", Boolean(collapsed));
+    toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    setIconForToggle(toggle, collapsed);
+  };
+
+  // Sync initial icon state.
+  document.querySelectorAll(".cm-legacy-nav .cm-nav-section").forEach((section) => {
+    const items = section.querySelector(".cm-nav-items");
+    const toggle = section.querySelector(".cm-nav-toggle");
+    if (!items || !toggle) return;
+    const collapsed = items.classList.contains("is-collapsed");
+    toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    setIconForToggle(toggle, collapsed);
+  });
+
+  document.addEventListener("click", (event) => {
+    const toggleBtn = event.target?.closest?.(".cm-legacy-nav .cm-nav-toggle");
+    if (!toggleBtn) return;
+
+    const section = toggleBtn.closest(".cm-nav-section");
+    const nav = toggleBtn.closest(".cm-legacy-nav");
+    if (!section || !nav) return;
+
+    const items = section.querySelector(".cm-nav-items");
+    if (!items) return;
+
+    const isCollapsed = items.classList.contains("is-collapsed");
+
+    // Accordion: open one section at a time.
+    nav.querySelectorAll(".cm-nav-section").forEach((sibling) => {
+      if (sibling === section) return;
+      setSectionCollapsed(sibling, true);
+    });
+
+    // Toggle current section.
+    setSectionCollapsed(section, !isCollapsed);
+  });
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

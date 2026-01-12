@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rate Details · Fixed Asset Depreciation Rates</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance fixed-asset fixed-asset-rate-details copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="fa-rate-details-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
+      <section class="cm-legacy-content">
+        <section class="card-surface p-3">
+          <header class="d-flex align-items-center justify-content-between mb-2">
+            <h3 class="section-title mb-0">Rate Details</h3>
+            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+          </header>
+
+          <div class="fa-layout">
+            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+              <div class="cm-nav-section">
+                <button type="button" class="cm-nav-toggle">
+                  <span class="cm-nav-toggle__label">Data Entry</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="cm-nav-items">
+                  <button type="button" class="cm-legacy-nav__item is-active" aria-current="page" data-fa-nav-target="rate-details">
+                    <span>Rate Details</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <div class="fa-canvas">
+              <div class="cp-panel fa-rd-panel">
+                <div class="fa-rd-effective">
+                  <label class="fa-rd-label" for="EffectiveDate">Effective Date</label>
+                  <div class="fa-rd-effective-controls">
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="EffectiveDate" name="EffectiveDate" data-always-enabled />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Select Effective Date" data-always-enabled>
+                        <i class="bi bi-caret-down-fill"></i>
+                      </button>
+                    </div>
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Effective Date" data-always-enabled>
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fa-rd-box" aria-label="Rate entry">
+                  <div class="fa-rd-box__bar" aria-hidden="true"></div>
+                  <div class="fa-rd-box__grid">
+                    <div class="fa-rd-field">
+                      <label class="fa-rd-label" for="FromYear">From Year</label>
+                      <input type="text" class="form-control" id="FromYear" name="FromYear" />
+                    </div>
+
+                    <div class="fa-rd-field">
+                      <label class="fa-rd-label" for="ToYear">To Year</label>
+                      <input type="text" class="form-control" id="ToYear" name="ToYear" />
+                    </div>
+
+                    <div class="fa-rd-field fa-rd-field--rate">
+                      <label class="fa-rd-label" for="Rate">Rate</label>
+                      <input type="text" class="form-control" id="Rate" name="Rate" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="fa-rd-toolbar" role="toolbar" aria-label="Grid actions">
+                  <button type="button" class="btn fa-toolbar-btn" data-rd-grid-action="new" disabled>New</button>
+                  <button type="button" class="btn fa-toolbar-btn" data-rd-grid-action="alter" disabled>Alter</button>
+                  <button type="button" class="btn fa-toolbar-btn" data-rd-grid-action="remove" disabled>Remove</button>
+                  <button type="button" class="btn fa-toolbar-btn" data-rd-grid-action="update" disabled>Update</button>
+                  <button type="button" class="btn fa-toolbar-btn" data-rd-grid-action="clear" disabled>Clear</button>
+                </div>
+
+                <div class="fa-rd-grid cm-grid-surface" aria-label="Rates grid">
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col">From Year</th>
+                          <th scope="col">To Year</th>
+                          <th scope="col">Depreciation Rate</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td colspan="3" class="text-muted py-2">No records to display.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface p-3 mt-2">
+            <div class="fa-bts-bar">Behind The Scene</div>
+
+            <div class="fa-rd-bts-grid mt-3">
+              <div class="fa-rd-bts-col">
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="CreatedBy">Created By</label>
+                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="CreatedOn">Created On</label>
+                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                </div>
+              </div>
+
+              <div class="fa-rd-bts-col">
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
+                  <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
+                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
+                </div>
+              </div>
+            </div>
+            <div class="fa-rd-note" role="note">No details Found [No:1011]</div>
+            <div id="faRdToast" class="alert alert-info mt-3 d-none" role="alert"></div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <div class="cp-actions">
+            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Add" disabled>Add</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Update" disabled>Edit</button>
+            <button type="button" class="cm-shell__action" data-fa-action="delete" disabled>Delete</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-fa-action="cancel" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action" data-fa-action="back">Back</button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/fixed-asset/fixed-asset-depreciation-rate-details.js"></script>
+</body>
+
+</html>
