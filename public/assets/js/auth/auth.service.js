@@ -7,7 +7,8 @@ class AuthService {
      * @returns {Promise<{success: boolean, message?: string, data?: any}>}
      */
     static async login(operatorId, password, branchId) {
-        const url = `${AUTH_CONFIG.API_BASE_URL}${AUTH_CONFIG.ENDPOINTS.LOGIN}`;
+        const baseUrl = window.Environment?.baseUrlAuth || 'http://localhost:5177';
+        const url = `${baseUrl}/api/Authentication/login`;
         const payload = {
             operatorID: operatorId,
             password: password,
@@ -52,7 +53,8 @@ class AuthService {
      * @param {object} sessionData 
      */
     static setSession(sessionData) {
-        localStorage.setItem(AUTH_CONFIG.STORAGE_KEY, JSON.stringify(sessionData));
+        const storageKey = 'nimble_auth_session';
+        localStorage.setItem(storageKey, JSON.stringify(sessionData));
     }
 
     /**
@@ -61,7 +63,8 @@ class AuthService {
      */
     static getSession() {
         try {
-            const sessionStr = localStorage.getItem(AUTH_CONFIG.STORAGE_KEY);
+            const storageKey = 'nimble_auth_session';
+            const sessionStr = localStorage.getItem(storageKey);
             return sessionStr ? JSON.parse(sessionStr) : null;
         } catch (e) {
             console.warn("Corrupt session data", e);
@@ -73,7 +76,8 @@ class AuthService {
      * Clear user session
      */
     static logout() {
-        localStorage.removeItem(AUTH_CONFIG.STORAGE_KEY);
+        const storageKey = 'nimble_auth_session';
+        localStorage.removeItem(storageKey);
         window.location.replace("login.html");
     }
 
@@ -106,7 +110,8 @@ class AuthService {
             ...(options.headers || {})
         };
 
-        const url = endpoint.startsWith('http') ? endpoint : `${AUTH_CONFIG.API_BASE_URL}${endpoint}`;
+        const baseUrl = window.Environment?.baseUrlAuth || 'http://localhost:5177';
+        const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}/api${endpoint}`;
 
         const response = await fetch(url, { ...options, headers });
         if (response.status === 401) {
@@ -116,3 +121,5 @@ class AuthService {
         return response;
     }
 }
+
+

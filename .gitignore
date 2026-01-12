@@ -1,6 +1,6 @@
-node_modules
+node_modules/
 .env
-.idea
+.idea/
 .vscode
 .DS_Store
 dist
@@ -11,3 +11,4 @@ coverage
 *.bak
 *.swp
 *.swo
+*.db
