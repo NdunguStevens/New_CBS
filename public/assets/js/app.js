@@ -294,7 +294,7 @@ const START_MENU_REGISTRY = {
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
       { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompaniesModal" },
-      { label: "Loan Classification", icon: "fas fa-layer-group" },
+      { label: "Loan Classification", icon: "fas fa-layer-group", modalId: "loanClassificationsModal" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
       { label: "NGO Maintenance", icon: "fas fa-handshake" },
