@@ -139,6 +139,13 @@ body {
   border-left-color: #3b82f6;
 }
 
+.sidebar-subitem.active {
+  background: #3b82f6;
+  color: white;
+  border-left-color: #1e40af;
+  font-weight: 600;
+}
+
 .sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -321,6 +328,14 @@ body {
 
 .action-btn-save:hover {
   background: #059669;
+}
+
+.action-btn-supervise {
+  background: #8b5cf6;
+}
+
+.action-btn-supervise:hover {
+  background: #7c3aed;
 }
 
 .action-btn-cancel {
