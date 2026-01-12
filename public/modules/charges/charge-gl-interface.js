@@ -1,5 +1,14 @@
 // Charge GL Interface JavaScript
 
+// ========== SIDEBAR TOGGLE ==========
+function toggleSubmenu(button) {
+  const icon = button.querySelector('i');
+  const submenu = button.nextElementSibling;
+  
+  button.classList.toggle('collapsed');
+  submenu.classList.toggle('collapsed');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   console.log('Charge GL Interface form loaded');
   
@@ -15,9 +24,16 @@ function initializeForm() {
   console.log('Initializing Charge GL Interface form...');
   
   // Set default Account Type to Customer
-  const accountType = document.getElementById('AccountType');
+  const accountType = document.getElementById('accountType');
   if (accountType) {
-    accountType.value = 'Customer';
+    accountType.value = 'customer';
+  }
+  
+  // Set current date
+  const today = new Date().toISOString().split('T')[0];
+  const effectiveDate = document.getElementById('effectiveDate');
+  if (effectiveDate) {
+    effectiveDate.value = today;
   }
 }
 

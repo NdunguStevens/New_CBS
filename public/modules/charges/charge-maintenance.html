@@ -1,298 +1,473 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Charge Maintenance · Charges & Rates</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <link rel="stylesheet" href="charge-maintenance.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charge Maintenance · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="charge-maintenance.css">
 </head>
-
-<body class="charge-maintenance" data-page="charge-maintenance">
-  <div class="overdraft-container">
-    <header class="overdraft-header">
-      <h1>Charge Maintenance</h1>
-      <div class="header-actions">
-        <button type="button" class="header-btn" title="Minimize"><i class="bi bi-dash"></i></button>
-        <button type="button" class="header-btn" title="Maximize"><i class="bi bi-arrows-fullscreen"></i></button>
-        <button type="button" class="header-btn" title="Settings"><i class="bi bi-gear"></i></button>
-      </div>
-    </header>
-    
-    <div class="overdraft-layout">
-      <aside class="overdraft-sidebar">
-        <div class="sidebar-section">
-          <button type="button" class="sidebar-toggle" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
-            <i class="bi bi-caret-down-fill"></i>
-            <span>DataEntry</span>
+<body>
+  <div class="kairo-container">
+    <!-- Left Sidebar Navigation -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-section">
+        <button type="button" class="sidebar-toggle" onclick="toggleSubmenu(this)">
+          <i class="bi bi-caret-down-fill"></i>
+          <span>DataEntry</span>
+        </button>
+        <div class="sidebar-submenu">
+          <button type="button" class="sidebar-subitem" onclick="openModal('chargeRatesModal')">
+            <i class="bi bi-percent"></i>
+            <span>Charge Rates</span>
           </button>
-          <div class="sidebar-submenu">
-            <button type="button" class="sidebar-subitem" onclick="window.location.href='charge-rates.html'">Charge Rates</button>
-            <button type="button" class="sidebar-subitem" onclick="window.location.href='charge-gl-interface.html'">Charge GL Interface</button>
-            <button type="button" class="sidebar-subitem" onclick="window.location.href='exemption-settings.html'">Exemption Settings</button>
+          <button type="button" class="sidebar-subitem" onclick="openModal('chargeGlModal')">
+            <i class="bi bi-diagram-3"></i>
+            <span>Charge GL Interface</span>
+          </button>
+          <button type="button" class="sidebar-subitem" onclick="openModal('exemptionModal')">
+            <i class="bi bi-shield-check"></i>
+            <span>Exemption Settings</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="chargeForm" autocomplete="off" novalidate>
+        <!-- Charge Detail Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-currency-dollar"></i>
+            <span>Charge Detail</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="chargeId">
+                  <i class="bi bi-hash"></i>
+                  <span>Charge ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="chargeId" name="chargeId" required>
+                  <button type="button" class="btn-search" onclick="searchCharge()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="description">
+                  <i class="bi bi-file-text"></i>
+                  <span>Description</span>
+                </label>
+                <input type="text" id="description" name="description" required>
+              </div>
+
+              <div class="form-group">
+                <label for="currencyId">
+                  <i class="bi bi-cash-stack"></i>
+                  <span>Currency ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="currencyId" name="currencyId" required>
+                  <button type="button" class="btn-search" onclick="searchCurrency()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="productTypes">
+                  <i class="bi bi-tag"></i>
+                  <span>Product Types</span>
+                </label>
+                <select id="productTypes" name="productTypes">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rounding">
+                  <i class="bi bi-calculator"></i>
+                  <span>Rounding</span>
+                </label>
+                <select id="rounding" name="rounding">
+                  <option value="0.01">Nearest 0.01</option>
+                  <option value="0.05">Nearest 0.05</option>
+                  <option value="0.10">Nearest 0.10</option>
+                  <option value="1.00">Nearest 1.00</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="chargingMethod">
+                  <i class="bi bi-gear"></i>
+                  <span>Charging Method</span>
+                </label>
+                <select id="chargingMethod" name="chargingMethod">
+                  <option value="waive">Waive Charge if not have</option>
+                  <option value="apply">Apply Charge always</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="applyCharge">
+                  <i class="bi bi-check-circle"></i>
+                  <span>Apply Charge</span>
+                </label>
+                <select id="applyCharge" name="applyCharge">
+                  <option value="">--Select--</option>
+                  <option value="immediate">Immediate</option>
+                  <option value="deferred">Deferred</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="chargeType">
+                  <i class="bi bi-folder"></i>
+                  <span>Charge Type</span>
+                </label>
+                <select id="chargeType" name="chargeType">
+                  <option value="transaction">Transaction Charge</option>
+                  <option value="service">Service Charge</option>
+                  <option value="penalty">Penalty Charge</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="calculationMethod">
+                  <i class="bi bi-percent"></i>
+                  <span>Calculation Method</span>
+                </label>
+                <select id="calculationMethod" name="calculationMethod">
+                  <option value="">--Select--</option>
+                  <option value="fixed">Fixed Amount</option>
+                  <option value="percentage">Percentage</option>
+                  <option value="tiered">Tiered</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="chargeOn">
+                  <i class="bi bi-arrow-right-circle"></i>
+                  <span>Charge On</span>
+                </label>
+                <select id="chargeOn" name="chargeOn">
+                  <option value="">--Select--</option>
+                  <option value="debit">Debit</option>
+                  <option value="credit">Credit</option>
+                  <option value="both">Both</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="shareIncome">
+                  <i class="bi bi-diagram-2"></i>
+                  <span>Share Income</span>
+                </label>
+                <select id="shareIncome" name="shareIncome">
+                  <option value="none">None</option>
+                  <option value="branch">Branch</option>
+                  <option value="agent">Agent</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="taxId">
+                  <i class="bi bi-receipt"></i>
+                  <span>Tax ID</span>
+                </label>
+                <select id="taxId" name="taxId">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="chargeRecoveryMode">
+                  <i class="bi bi-arrow-repeat"></i>
+                  <span>Charge Recovery Mode</span>
+                </label>
+                <select id="chargeRecoveryMode" name="chargeRecoveryMode">
+                  <option value="">--Select--</option>
+                  <option value="automatic">Automatic</option>
+                  <option value="manual">Manual</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="effectiveDate">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Effective Date</span>
+                </label>
+                <input type="date" id="effectiveDate" name="effectiveDate" required>
+              </div>
+
+              <div class="form-group">
+                <label for="expiryDate">
+                  <i class="bi bi-calendar-x"></i>
+                  <span>Expiry Date</span>
+                </label>
+                <input type="date" id="expiryDate" name="expiryDate">
+              </div>
+            </div>
+
+            <!-- Checkboxes Section -->
+            <div class="checkbox-grid">
+              <div class="checkbox-group">
+                <input type="checkbox" id="chargeInLocalCurrency" name="chargeInLocalCurrency">
+                <label for="chargeInLocalCurrency">Charge In Local Currency</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="holidayApplicable" name="holidayApplicable">
+                <label for="holidayApplicable">Holiday Applicable</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="scheduleBased" name="scheduleBased">
+                <label for="scheduleBased">Schedule Based</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="insuranceCharge" name="insuranceCharge">
+                <label for="insuranceCharge">Insurance Charge</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="deferIncome" name="deferIncome">
+                <label for="deferIncome">Defer Income</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="applyToNonCustomer" name="applyToNonCustomer">
+                <label for="applyToNonCustomer">Apply To Non Customer</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="taxable" name="taxable">
+                <label for="taxable">Taxable</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="chargeIncludeTax" name="chargeIncludeTax">
+                <label for="chargeIncludeTax">Charge Include Tax</label>
+              </div>
+            </div>
+
+            <!-- Full Width Fields -->
+            <div class="form-grid-fullwidth">
+              <div class="form-group">
+                <label for="customerDescriptionId">
+                  <i class="bi bi-person-badge"></i>
+                  <span>Customer Description ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="customerDescriptionId" name="customerDescriptionId">
+                  <button type="button" class="btn-search" onclick="searchCustomerDescription()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="customerNarration">
+                  <i class="bi bi-chat-left-text"></i>
+                  <span>Customer Narration</span>
+                </label>
+                <textarea id="customerNarration" name="customerNarration" rows="2"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="deferredIncomeGl">
+                  <i class="bi bi-bank"></i>
+                  <span>Deferred Income GL</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="deferredIncomeGl" name="deferredIncomeGl">
+                  <button type="button" class="btn-search" onclick="searchGlAccount()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="chargeReceivableGl">
+                  <i class="bi bi-bank2"></i>
+                  <span>Charge Receivable GL</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="chargeReceivableGl" name="chargeReceivableGl">
+                  <button type="button" class="btn-search" onclick="searchGlAccount()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </aside>
-      
-      <main class="overdraft-content">
-        <form id="charge-form" autocomplete="off" novalidate>
-          <div class="section-card">
-            <div class="section-header">
-              <span>Charge Detail</span>
-            </div>
-            <div class="section-body">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label" for="ChargeID">Charge ID</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="ChargeID" name="ChargeID" />
-                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="Description">Description</label>
-                  <input type="text" class="form-control" id="Description" name="Description" />
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="CurrencyID">Currency ID</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="CurrencyID" name="CurrencyID" />
-                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ProductTypes">Product Types</label>
-                  <select class="form-select" id="ProductTypes" name="ProductTypes">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="Rounding">Rounding</label>
-                  <select class="form-select" id="Rounding" name="Rounding">
-                    <option value="">Nearest 0.01</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ChargingMethod">Charging Method</label>
-                  <select class="form-select" id="ChargingMethod" name="ChargingMethod">
-                    <option value="">Waive Charge if not have</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ApplyCharge">Apply Charge</label>
-                  <select class="form-select" id="ApplyCharge" name="ApplyCharge">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ChargeType">Charge Type</label>
-                  <select class="form-select" id="ChargeType" name="ChargeType">
-                    <option value="">Transaction Charge</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="CalculationMethod">Calculation Method</label>
-                  <select class="form-select" id="CalculationMethod" name="CalculationMethod">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ChargeOn">Charge On</label>
-                  <select class="form-select" id="ChargeOn" name="ChargeOn">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ShareIncome">Share Income</label>
-                  <select class="form-select" id="ShareIncome" name="ShareIncome">
-                    <option value="">None</option>
-                  </select>
-                </div>
-                
-                <!-- Checkboxes Section -->
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="ChargeInLocalCurrency">
-                    <label class="form-check-label" for="ChargeInLocalCurrency">Charge In Local Currency</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="HolidayApplicable">
-                    <label class="form-check-label" for="HolidayApplicable">Holiday Applicable</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="ScheduleBased">
-                    <label class="form-check-label" for="ScheduleBased">Schedule Based</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="InsuranceCharge">
-                    <label class="form-check-label" for="InsuranceCharge">Insurance Charge</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="DeferIncome">
-                    <label class="form-check-label" for="DeferIncome">Defer Income</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="ApplyToNonCustomer">
-                    <label class="form-check-label" for="ApplyToNonCustomer">Apply To Non Customer</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="Taxable">
-                    <label class="form-check-label" for="Taxable">Taxable</label>
-                  </div>
-                </div>
-                <div class="col-md-3">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="ChargeIncludeTax">
-                    <label class="form-check-label" for="ChargeIncludeTax">Charge Include Tax</label>
-                  </div>
-                </div>
 
-                <div class="col-md-6">
-                  <label class="form-label" for="TaxID">Tax ID</label>
-                  <select class="form-select" id="TaxID" name="TaxID">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ChargeRecoveryMode">Charge Recovery Mode</label>
-                  <select class="form-select" id="ChargeRecoveryMode" name="ChargeRecoveryMode">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-12">
-                  <label class="form-label" for="CustomerDescriptionID">Customer Description ID</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="CustomerDescriptionID" name="CustomerDescriptionID" />
-                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-12">
-                  <label class="form-label" for="CustomerNarration">Customer Narration</label>
-                  <input type="text" class="form-control" id="CustomerNarration" name="CustomerNarration" />
-                </div>
-                <div class="col-12">
-                  <label class="form-label" for="DeferredIncomeGL">Deferred Income GL</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="DeferredIncomeGL" name="DeferredIncomeGL" />
-                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-12">
-                  <label class="form-label" for="ChargeReceivableGL">Charge Receivable GL</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="ChargeReceivableGL" name="ChargeReceivableGL" />
-                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="EffectiveDate">Effective Date</label>
-                  <select class="form-select" id="EffectiveDate" name="EffectiveDate">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label" for="ExpiryDate">Expiry Date</label>
-                  <select class="form-select" id="ExpiryDate" name="ExpiryDate">
-                    <option value="">--Select--</option>
-                  </select>
-                </div>
+        <!-- Data Table Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-table"></i>
+            <span>Charge Records</span>
+          </div>
+          <div class="card-body">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Charge ID</th>
+                  <th>Description</th>
+                  <th>Currency</th>
+                  <th>Effective Date</th>
+                  <th>Expiry Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="chargeTableBody">
+                <tr class="empty-state">
+                  <td colspan="6">No records to display. Backend connection required.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-info-circle"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-fill"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
               </div>
-              
-              <!-- Action Buttons -->
-              <div class="form-actions mt-3">
-                <button type="button" class="btn btn-secondary">New</button>
-                <button type="button" class="btn btn-secondary">Alter</button>
-                <button type="button" class="btn btn-secondary">Remove</button>
-                <button type="button" class="btn btn-secondary">Update</button>
-                <button type="button" class="btn btn-secondary">Clear</button>
+
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person-gear"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
               </div>
-              
-              <!-- Data Table -->
-              <div class="data-table mt-3">
-                <table class="table table-bordered">
-                  <thead>
-                    <tr>
-                      <th>Effective Date</th>
-                      <th>Expiry Date</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td colspan="3" class="text-center">No records to display.</td>
-                    </tr>
-                  </tbody>
-                </table>
+
+              <div class="form-group">
+                <label for="supervisedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Supervised By</span>
+                </label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedOn">
+                  <i class="bi bi-calendar-check-fill"></i>
+                  <span>Supervised On</span>
+                </label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly>
               </div>
             </div>
           </div>
-          
-          <!-- Behind The Scene Section -->
-          <div class="section-card mt-3">
-            <div class="section-header">
-              <span>Behind The Scene</span>
-            </div>
-            <div class="section-body">
-              <div class="row g-3">
-                <div class="col-md-4">
-                  <label class="form-label" for="CreatedBy">Created By</label>
-                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label" for="ModifiedBy">Modified By</label>
-                  <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label" for="SupervisedBy">Supervised By</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly />
-                    <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label" for="CreatedOn">Created On</label>
-                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label" for="ModifiedOn">Modified On</label>
-                  <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly />
-                </div>
-                <div class="col-md-4">
-                  <label class="form-label" for="SupervisedOn">Supervised On</label>
-                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly />
-                </div>
-              </div>
-            </div>
-          </div>
-        </form>
-      </main>
-      
-      <aside class="overdraft-actions">
-        <button type="button" class="action-btn action-btn-view"><i class="bi bi-eye"></i> View</button>
-        <button type="button" class="action-btn action-btn-add"><i class="bi bi-plus-lg"></i> Add</button>
-        <button type="button" class="action-btn action-btn-edit"><i class="bi bi-pencil"></i> Edit</button>
-        <button type="button" class="action-btn action-btn-delete"><i class="bi bi-trash"></i> Delete</button>
-        <button type="button" class="action-btn action-btn-save"><i class="bi bi-check-lg"></i> Save</button>
-        <button type="button" class="action-btn action-btn-cancel"><i class="bi bi-x-lg"></i> Cancel</button>
-      </aside>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Sidebar -->
+    <aside class="kairo-actions">
+      <button type="button" class="btn-action btn-view" onclick="handleView()">
+        <i class="bi bi-eye-fill"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="btn-action btn-add" onclick="handleAdd()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="btn-action btn-edit" onclick="handleEdit()">
+        <i class="bi bi-pencil-fill"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="btn-action btn-delete" onclick="handleDelete()">
+        <i class="bi bi-trash-fill"></i>
+        <span>Delete</span>
+      </button>
+      <button type="button" class="btn-action btn-save" onclick="handleSave()">
+        <i class="bi bi-save-fill"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="btn-action btn-cancel" onclick="handleCancel()">
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+      <div class="action-divider"></div>
+      <button type="button" class="btn-action btn-back" onclick="window.history.back()">
+        <i class="bi bi-arrow-left-circle"></i>
+        <span>Back</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Modal Overlays -->
+  <div id="chargeRatesModal" class="kairo-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Charge Rates</span>
+        <button type="button" class="modal-close" onclick="closeModal('chargeRatesModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <iframe src="charge-rates.html" frameborder="0"></iframe>
+      </div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <div id="chargeGlModal" class="kairo-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Charge GL Interface</span>
+        <button type="button" class="modal-close" onclick="closeModal('chargeGlModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <iframe src="charge-gl-interface.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <div id="exemptionModal" class="kairo-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Exemption Settings</span>
+        <button type="button" class="modal-close" onclick="closeModal('exemptionModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <iframe src="exemption-settings.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
   <script src="charge-maintenance.js"></script>
 </body>
 </html>

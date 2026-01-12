@@ -1,5 +1,14 @@
 // Exemption Settings JavaScript
 
+// ========== SIDEBAR TOGGLE ==========
+function toggleSubmenu(button) {
+  const icon = button.querySelector('i');
+  const submenu = button.nextElementSibling;
+  
+  button.classList.toggle('collapsed');
+  submenu.classList.toggle('collapsed');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   console.log('Exemption Settings form loaded');
   
