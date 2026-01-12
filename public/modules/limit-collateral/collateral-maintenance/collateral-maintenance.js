@@ -46,6 +46,47 @@ function toggleCard(header) {
   }
 }
 
+// ========== MODAL FUNCTIONS ==========
+function openMoreDetailsModal(event) {
+  if (event) {
+    event.preventDefault();
+  }
+  
+  const modal = document.getElementById('moreDetailsModal');
+  if (modal) {
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('modal-overlay')) {
+    closeModal(e.target.id);
+  }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const activeModal = document.querySelector('.modal-overlay.active');
+    if (activeModal) {
+      closeModal(activeModal.id);
+    }
+  }
+});
+
+// Make closeModal globally available for iframe communication
+window.closeModal = closeModal;
+
 // ========== EVENT LISTENERS ==========
 function setupEventListeners() {
   // Form submit prevention
