@@ -4,8 +4,9 @@
   "description": "Static HTML/Bootstrap prototype for the core banking suite",
   "scripts": {
     "dev": "live-server public --no-browser --watch=public --port=3001"
+    "dev": "live-server public  --watch=public"
   },
   "devDependencies": {
-    "live-server": "^1.2.2"
+    "live-server": "^1.2.0"
   }
 }

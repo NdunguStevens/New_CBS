@@ -1,0 +1,306 @@
+/* Interest Calculation Rule - Windows Style */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    background: #f0f0f0;
+    overflow: hidden;
+}
+
+/* Window */
+.window {
+    background: #f0f0f0;
+    border: 1px solid #888;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Title Bar */
+.title-bar {
+    background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+    color: white;
+    padding: 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.title-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.title-icon {
+    font-size: 14px;
+}
+
+.title-text {
+    font-weight: normal;
+    font-size: 12px;
+}
+
+.title-bar-right {
+    display: flex;
+    gap: 2px;
+}
+
+.title-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    width: 22px;
+    height: 18px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.title-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.title-btn.close:hover {
+    background: #c42b1c;
+}
+
+/* Main Container */
+.main-container {
+    display: flex;
+    background: #f0f0f0;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Form Content */
+.form-content {
+    flex: 1;
+    padding: 8px;
+    overflow-y: auto;
+    background: #f0f0f0;
+    position: relative;
+}
+
+/* Top Navigation Arrows */
+.top-nav-arrows {
+    position: absolute;
+    top: 8px;
+    right: 120px;
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+}
+
+.nav-arrow-btn {
+    background: #90ee90;
+    border: 1px solid #66bb66;
+    padding: 4px 12px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+.nav-arrow-btn:hover {
+    background: #7cdd7c;
+}
+
+.nav-arrow-btn:active {
+    background: #6ccd6c;
+}
+
+/* Form Section */
+.form-section {
+    background: white;
+    border: 1px solid #7f9db9;
+    padding: 12px;
+    margin-bottom: 8px;
+}
+
+/* Section Header */
+.section-header {
+    background: linear-gradient(180deg, #5b9bd5 0%, #4682b4 100%);
+    color: white;
+    padding: 4px 8px;
+    font-weight: bold;
+    font-size: 11px;
+    margin-bottom: 8px;
+    border: 1px solid #3a6fb4;
+}
+
+/* Form Row */
+.form-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+}
+
+/* Labels */
+label {
+    font-size: 11px;
+    color: #000;
+}
+
+.label-blue {
+    color: #00008B;
+    font-weight: normal;
+    min-width: 180px;
+    text-align: right;
+}
+
+.label-blue-right {
+    color: #00008B;
+    font-weight: normal;
+    min-width: 120px;
+    text-align: right;
+    margin-left: 20px;
+}
+
+/* Inputs */
+input[type="text"],
+select,
+textarea {
+    border: 1px solid #7f9db9;
+    padding: 2px 4px;
+    font-size: 11px;
+    background: white;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #0078d4;
+}
+
+.input-small {
+    width: 80px;
+}
+
+.input-medium {
+    width: 200px;
+}
+
+.input-large {
+    width: 300px;
+}
+
+.input-full {
+    flex: 1;
+}
+
+.input-textarea {
+    flex: 1;
+    resize: vertical;
+}
+
+/* Readonly Inputs */
+input[readonly] {
+    background: #e9ecef;
+    color: #666;
+}
+
+/* Lookup Button */
+.btn-lookup {
+    background: #f0f0f0;
+    border: 1px solid #888;
+    padding: 2px 8px;
+    font-size: 14px;
+    cursor: pointer;
+    min-width: 24px;
+    height: 21px;
+}
+
+.btn-lookup:hover {
+    background: #e0e0e0;
+}
+
+.btn-lookup:active {
+    background: #d0d0d0;
+}
+
+/* Audit Section */
+.audit-section {
+    background: white;
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+
+.audit-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    align-items: center;
+}
+
+.audit-row label {
+    min-width: 100px;
+    text-align: right;
+    font-size: 11px;
+}
+
+.audit-row input {
+    flex: 1;
+    padding: 2px 4px;
+    border: 1px solid #7f9db9;
+    font-size: 11px;
+}
+
+/* Action Panel */
+.action-panel {
+    width: 100px;
+    background: #f5f5f5;
+    border-left: 1px solid #ccc;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-action {
+    background: #f0f0f0;
+    border: 1px solid #888;
+    padding: 8px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 48px;
+}
+
+.btn-action:hover {
+    background: #e0e0e0;
+}
+
+.btn-action:active {
+    background: #d0d0d0;
+    border-style: inset;
+}
+
+.btn-icon {
+    font-size: 16px;
+}
+
+.btn-text {
+    font-size: 10px;
+    text-align: center;
+}
+
+/* Footer Bar */
+.footer-bar {
+    background: #f0f0f0;
+    border-top: 1px solid #ccc;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #666;
+    flex-shrink: 0;
+}

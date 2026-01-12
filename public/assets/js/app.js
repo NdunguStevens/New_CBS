@@ -206,6 +206,37 @@ const START_MENU_REGISTRY = {
   "fixed-asset": {
     title: "FixedAsset",
     items: [
+      { label: "Money Market - Front Office", icon: "fas fa-coins" },
+      { label: "Money Market Approval", icon: "fas fa-user-check" },
+      { label: "Money Market - Back Office", icon: "fas fa-building-columns" },
+      { type: "divider" },
+      { label: "Forex Deal - Front Office", icon: "fas fa-globe" },
+      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns" },
+      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Security Booking", icon: "fas fa-book" },
+      { type: "divider" }
+    ]
+  },
+  "trade-finance": {
+    title: "Trade Finance",
+    items: [
+      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LC Facility Application", icon: "fas fa-file-signature" },
+      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
+      { type: "divider" },
+      { label: "Bill Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
+      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
+      { type: "divider" },
+      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LG Facility Application", icon: "fas fa-file-signature" },
+      { label: "LG Facility Approval", icon: "fas fa-user-check" },
+      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
+    ]
+  },
+  "fixed-asset": {
+    title: "FixedAsset",
+    items: [
       { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
       { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
       { label: "Fixed Asset Type", icon: "fas fa-tags" },
@@ -267,14 +298,14 @@ const START_MENU_REGISTRY = {
   "charges-rates": {
     title: "Charges & Rates",
     items: [
-      { label: "Base Rates", icon: "fas fa-percent" },
-      { label: "Tax Maintenance", icon: "fas fa-receipt" },
-      { label: "Cess On Tax", icon: "fas fa-tax" },
-      { label: "Interest Rate Menu", icon: "fas fa-list" },
-      { label: "Interest Calculation Rule", icon: "fas fa-calculator" },
-      { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced" },
-      { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel" },
-      { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Base Rates", icon: "fas fa-percent", modalId: "baseRatesModal" },
+      { label: "Tax Maintenance", icon: "fas fa-receipt", modalId: "taxMaintenanceModal" },
+      { label: "Cess On Tax", icon: "fas fa-tax", modalId: "cessOnTaxModal" },
+      { label: "Interest Rate Menu", icon: "fas fa-list", modalId: "interestRateMenuModal" },
+      { label: "Interest Calculation Rule", icon: "fas fa-calculator", modalId: "interestCalculationRuleModal" },
+      { label: "Loan Interest Calculation Rule", icon: "fas fa-scale-balanced", modalId: "loanInterestCalculationRuleModal" },
+      { label: "Loan Penalty Calculation Rule", icon: "fas fa-gavel", modalId: "loanPenaltyCalculationRuleModal" },
+      { label: "Charge Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "chargeMaintenanceModal" },
       { label: "Currency Maintenance", icon: "fas fa-money-bill" },
       { label: "Exchange Rates - Updation", icon: "fas fa-arrow-right-arrow-left" },
       { label: "Currency Branch Details", icon: "fas fa-code-branch" },
@@ -363,16 +394,16 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle" },
       { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check" },
-      { label: "Outgoing Cheques", icon: "fas fa-file-invoice" },
+      { label: "Outgoing Cheques", icon: "fas fa-file-invoice", modalId: "outgoingChequesModal" },
       { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right" }
     ]
   },
   "swift-rtgs": {
     title: "SWIFT & RTGS",
     items: [
-      { label: "Swift Outgoing", icon: "fas fa-arrow-up" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check" }
+      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
     ]
   },
   "system-utilities": {
@@ -405,6 +436,7 @@ const START_MENU_REGISTRY = {
       { label: "Switch Branch", icon: "fas fa-code-branch" },
       { label: "Log Off", icon: "fas fa-sign-out-alt" },
       { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
+
     ]
   },
   workflow: {
