@@ -334,6 +334,7 @@ const START_MENU_REGISTRY = {
       { label: "Voucher Printing Format", icon: "fas fa-print" },
       { label: "Foreign-Local GL Mapping", icon: "fas fa-map" },
       { label: "Registration", icon: "fas fa-file-signature" },
+      { label: "Bank Parameters", icon: "fas fa-sliders", modalId: "bankParametersModal" },
       { label: "Premature Clear Effect", icon: "fas fa-circle-xmark" }
     ]
   },
@@ -388,7 +389,7 @@ const START_MENU_REGISTRY = {
       { label: "User Codes", icon: "fas fa-code" },
       { label: "Maintain Documents", icon: "fas fa-file-lines" },
       { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
-      { label: "Special Condition Class", icon: "fas fa-layer-group" },
+      { label: "Special Condition Class", icon: "fas fa-layer-group", modalId: "specialConditionClassModal" },
       { label: "Maintain Institutions", icon: "fas fa-bank" },
       { label: "User Definable Fields", icon: "fas fa-field-plus" },
       { label: "User Definable Module", icon: "fas fa-cube" },
