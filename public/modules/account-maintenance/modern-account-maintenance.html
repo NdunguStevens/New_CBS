@@ -31,33 +31,39 @@
                         <option>DataEntry</option>
                     </select>
                 </div>
-                <div class="sidebar-item">Documents</div>
-                <div class="sidebar-item">Signatories</div>
-                <div class="sidebar-item">Account Sweeping</div>
-                <div class="sidebar-item">Nomination</div>
-                <div class="sidebar-item">Closing</div>
-                <div class="sidebar-item">Charge Rates</div>
-                <div class="sidebar-item">Blocking / Unblocking</div>
-                <div class="sidebar-item">User Defined fields</div>
-                <div class="sidebar-item">Account Classification</div>
-                <div class="sidebar-item">Account Notification</div>
-                <div class="sidebar-item">Special Conditions</div>
-                <div class="sidebar-item">Interest Rates</div>
-                <div class="sidebar-item">Card Maintenance</div>
-                <div class="sidebar-item">Account Notes</div>
-                <div class="sidebar-item">Freeze/Release</div>
-                <div class="sidebar-item">Cheque Book</div>
-                <div class="sidebar-item">Stop Payment/Void</div>
-                <div class="sidebar-item">Cancel Stop Payment</div>
-                <div class="sidebar-item">Activate Dormant</div>
-                <div class="sidebar-item">Reminders</div>
-                <div class="sidebar-item">Account Activation</div>
-                <div class="sidebar-item">Account Transfer</div>
+                <div class="sidebar-item" data-child-form="documents">Documents</div>
+                <div class="sidebar-item" data-child-form="signatories">Signatories</div>
+                <div class="sidebar-item" data-child-form="account-sweeping">Account Sweeping</div>
+                <div class="sidebar-item" data-child-form="nomination">Nomination</div>
+                <div class="sidebar-item" data-child-form="closing">Closing</div>
+                <div class="sidebar-item" data-child-form="charge-rates">Charge Rates</div>
+                <div class="sidebar-item" data-child-form="blocking-unblocking">Blocking / Unblocking</div>
+                <div class="sidebar-item" data-child-form="user-defined-fields">User Defined fields</div>
+                <div class="sidebar-item" data-child-form="account-classification">Account Classification</div>
+                <div class="sidebar-item" data-child-form="account-notification">Account Notification</div>
+                <div class="sidebar-item" data-child-form="special-conditions">Special Conditions</div>
+                <div class="sidebar-item" data-child-form="interest-rates">Interest Rates</div>
+                <div class="sidebar-item" data-child-form="card-maintenance">Card Maintenance</div>
+                <div class="sidebar-item" data-child-form="account-notes">Account Notes</div>
+                <div class="sidebar-item" data-child-form="freeze-release">Freeze/Release</div>
+                <div class="sidebar-item" data-child-form="cheque-book">Cheque Book</div>
+                <div class="sidebar-item" data-child-form="stop-payment-void">Stop Payment/Void</div>
+                <div class="sidebar-item" data-child-form="cancel-stop-payment">Cancel Stop Payment</div>
+                <div class="sidebar-item" data-child-form="activate-dormant">Activate Dormant</div>
+                <div class="sidebar-item" data-child-form="reminders">Reminders</div>
+                <div class="sidebar-item" data-child-form="account-activation">Account Activation</div>
+                <div class="sidebar-item" data-child-form="account-transfer">Account Transfer</div>
                 <div class="sidebar-item dropdown">
                     <select>
                         <option>View</option>
                     </select>
                 </div>
+                <div class="sidebar-item" data-child-form="statement-view">Statement View</div>
+                <div class="sidebar-item" data-child-form="signature-photo">Signature / Photo</div>
+                <div class="sidebar-item" data-child-form="client-portfolio">Client Portfolio</div>
+                <div class="sidebar-item" data-child-form="loan-repayment-details">Loan Repayment Details</div>
+                <div class="sidebar-item" data-child-form="debit-interest-worksheet">Debit Interest Worksheet</div>
+                <div class="sidebar-item" data-child-form="credit-interest-worksheet">Credit Interest Worksheet</div>
                 <div class="sidebar-item">Recent Activities</div>
             </div>
 
@@ -382,6 +388,13 @@
                     <button class="btn-action underline">Add</button>
                     <button class="btn-action">Edit</button>
                     <button class="btn-action">Save</button>
+                </div>
+            </div>
+
+            <!-- DataEntry Child Form Overlay (iframe host) -->
+            <div class="child-overlay" data-child-overlay aria-hidden="true">
+                <div class="child-frame" role="dialog" aria-modal="true" aria-label="DataEntry window">
+                    <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
                 </div>
             </div>
         </div>
