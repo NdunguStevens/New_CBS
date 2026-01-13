@@ -48,7 +48,7 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Collateral Types", icon: "fas fa-layer-group" },
       { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "collateralMaintenanceModal" },
-      { label: "Client Limit Verification", icon: "fas fa-circle-check" },
+      { label: "Client Limit Verification", icon: "fas fa-circle-check", modalId: "clientLimitVerificationModal" },
       { type: "divider" },
       { label: "Client Limit", icon: "fas fa-scale-balanced" },
       { label: "Application Client Limit", icon: "fas fa-file-circle-plus", modalId: "applicationClientLimitModal" },
