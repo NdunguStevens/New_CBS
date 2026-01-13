@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interest Rate Menu · Kairo Banking Application</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="interest-rate-menu.css" />
+</head>
+<body>
+  <div class="kairo-container">
+    <header class="kairo-header">
+      <div class="kairo-header-left">
+        <i class="bi bi-percent"></i>
+        <h1>Interest Rate Menu</h1>
+      </div>
+      <div class="kairo-header-right">
+        <button type="button" class="kairo-header-btn" title="Minimize">
+          <i class="bi bi-dash-lg"></i>
+        </button>
+        <button type="button" class="kairo-header-btn" title="Maximize">
+          <i class="bi bi-square"></i>
+        </button>
+        <button type="button" class="kairo-header-btn" title="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="kairo-layout">
+      <!-- Sidebar Navigation -->
+      <aside class="kairo-sidebar">
+        <div class="kairo-sidebar-item active">
+          <i class="bi bi-percent"></i>
+          <span>Interest Rate Menu</span>
+        </div>
+        
+        <div class="kairo-sidebar-item" onclick="toggleSubmenu(this)">
+          <i class="bi bi-database"></i>
+          <span>DataEntry</span>
+          <i class="bi bi-chevron-down kairo-submenu-icon"></i>
+        </div>
+        <div class="kairo-submenu">
+          <div class="kairo-submenu-item" onclick="openModal('slabDetailsModal')">
+            <i class="bi bi-table"></i>
+            <span>Slab Details</span>
+          </div>
+        </div>
+
+        <div class="kairo-sidebar-item">
+          <i class="bi bi-file-earmark-text"></i>
+          <span>Documents</span>
+        </div>
+
+        <div class="kairo-sidebar-item">
+          <i class="bi bi-clock-history"></i>
+          <span>Recent Activities</span>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="kairo-content">
+        <form id="interestRateMenuForm" autocomplete="off">
+          <!-- Top Row Fields -->
+          <div class="kairo-form-row">
+            <div class="kairo-form-group">
+              <label class="kairo-label required">Rate Menu ID</label>
+              <div class="kairo-input-group">
+                <input type="text" id="rateMenuId" class="kairo-input" required />
+                <button type="button" class="kairo-input-btn">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="kairo-form-group">
+              <label class="kairo-label">Description</label>
+              <input type="text" id="description" class="kairo-input" />
+            </div>
+          </div>
+
+          <!-- Rate Menu Details Section -->
+          <div class="kairo-section">
+            <div class="kairo-section-header" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
+              <i class="bi bi-chevron-down"></i>
+              <span>Rate Menu Details</span>
+            </div>
+            <div class="kairo-section-content">
+              <div class="kairo-form-grid">
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Interest Type</label>
+                  <select id="interestType" class="kairo-select">
+                    <option value="">--Select--</option>
+                    <option value="simple">Simple Interest</option>
+                    <option value="compound">Compound Interest</option>
+                    <option value="reducing">Reducing Balance</option>
+                  </select>
+                </div>
+
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Rate Type</label>
+                  <select id="rateType" class="kairo-select">
+                    <option value="">--Select--</option>
+                    <option value="advance">Advance Type</option>
+                    <option value="arrear">Arrear Type</option>
+                  </select>
+                </div>
+
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Currency ID</label>
+                  <div class="kairo-input-group">
+                    <input type="text" id="currencyId" class="kairo-input" />
+                    <button type="button" class="kairo-input-btn">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Base Rate ID</label>
+                  <div class="kairo-input-group">
+                    <input type="text" id="baseRateId" class="kairo-input" />
+                    <button type="button" class="kairo-input-btn">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Lower Variance</label>
+                  <input type="number" id="lowerVariance" class="kairo-input" step="0.01" />
+                </div>
+
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Upper Variance</label>
+                  <input type="number" id="upperVariance" class="kairo-input" step="0.01" />
+                </div>
+
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Term Period</label>
+                  <select id="termPeriod" class="kairo-select">
+                    <option value="">--Select--</option>
+                    <option value="daily">Daily</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
+
+                <div class="kairo-form-group">
+                  <div class="kairo-checkbox-group">
+                    <input type="checkbox" id="tierBased" class="kairo-checkbox" />
+                    <label for="tierBased" class="kairo-checkbox-label">Tier Based</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behind The Scene Section -->
+          <div class="kairo-section">
+            <div class="kairo-section-header collapsed" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('collapsed');">
+              <i class="bi bi-chevron-down"></i>
+              <span>Behind The Scene</span>
+            </div>
+            <div class="kairo-section-content collapsed">
+              <div class="kairo-audit-grid">
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Created By</label>
+                  <input type="text" id="createdBy" class="kairo-input" readonly />
+                </div>
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Created On</label>
+                  <input type="text" id="createdOn" class="kairo-input" readonly />
+                </div>
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Created Time</label>
+                  <input type="text" id="createdTime" class="kairo-input" readonly />
+                </div>
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Modified By</label>
+                  <input type="text" id="modifiedBy" class="kairo-input" readonly />
+                </div>
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Modified On</label>
+                  <input type="text" id="modifiedOn" class="kairo-input" readonly />
+                </div>
+                <div class="kairo-form-group">
+                  <label class="kairo-label">Modified Time</label>
+                  <input type="text" id="modifiedTime" class="kairo-input" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <!-- Action Buttons -->
+      <aside class="kairo-actions">
+        <button type="button" class="kairo-btn kairo-btn-view" onclick="viewInterestRateMenu()">
+          <i class="bi bi-eye"></i>
+          <span>View</span>
+        </button>
+
+        <button type="button" class="kairo-btn kairo-btn-add" onclick="addInterestRateMenu()">
+          <i class="bi bi-plus-lg"></i>
+          <span>Add</span>
+        </button>
+
+        <button type="button" class="kairo-btn kairo-btn-edit" onclick="editInterestRateMenu()">
+          <i class="bi bi-pencil"></i>
+          <span>Edit</span>
+        </button>
+
+        <button type="button" class="kairo-btn kairo-btn-delete" onclick="deleteInterestRateMenu()">
+          <i class="bi bi-trash"></i>
+          <span>Delete</span>
+        </button>
+
+        <button type="button" class="kairo-btn kairo-btn-save" id="saveBtn" onclick="saveInterestRateMenu()" disabled>
+          <i class="bi bi-floppy"></i>
+          <span>Save</span>
+        </button>
+
+        <button type="button" class="kairo-btn kairo-btn-cancel" id="cancelBtn" onclick="cancelInterestRateMenu()" disabled>
+          <i class="bi bi-x-circle"></i>
+          <span>Cancel</span>
+        </button>
+
+        <button type="button" class="kairo-btn kairo-btn-back" onclick="goBack()">
+          <i class="bi bi-arrow-left"></i>
+          <span>Back</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal for Slab Details -->
+  <div id="slabDetailsModal" class="kairo-modal">
+    <div class="kairo-modal-content">
+      <div class="kairo-modal-header">
+        <h2>Slab Details</h2>
+        <button type="button" class="kairo-modal-close" onclick="closeModal('slabDetailsModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="kairo-modal-body">
+        <iframe src="slab-details.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="interest-rate-menu.js"></script>
+</body>
+</html>
