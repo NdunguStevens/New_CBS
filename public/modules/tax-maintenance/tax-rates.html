@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Rates - Kairo Banking Application</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="tax-maintenance.css">
+</head>
+<body>
+    <div class="kairo-container">
+        <!-- Header -->
+        <header class="kairo-header">
+            <div class="header-title">
+                <i class="bi bi-percent"></i>
+                <h1>Tax Rates</h1>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="window.parent.closeModal('taxRatesModal')" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="kairo-layout">
+            <!-- Left Sidebar -->
+            <aside class="kairo-sidebar">
+                <nav class="sidebar-nav">
+                    <div class="sidebar-item">
+                        <i class="bi bi-receipt"></i>
+                        <span>Tax Maintenance</span>
+                    </div>
+                    
+                    <button class="sidebar-item sidebar-toggle" onclick="toggleSubmenu(this)">
+                        <i class="bi bi-pencil-square"></i>
+                        <span>DataEntry</span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </button>
+                    <div class="sidebar-submenu">
+                        <div class="sidebar-subitem active">
+                            <i class="bi bi-percent"></i>
+                            <span>Tax Rates</span>
+                        </div>
+                        <div class="sidebar-subitem">
+                            <i class="bi bi-wallet2"></i>
+                            <span>Tax GL Interface</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-item">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Documents</span>
+                    </div>
+                    <div class="sidebar-item">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Recent Activities</span>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="kairo-content">
+                <!-- Status Message -->
+                <div id="statusMessage" class="status-message"></div>
+
+                <!-- Tax Rates Configuration -->
+                <section class="form-section">
+                    <div class="section-header">
+                        <i class="bi bi-calendar-range"></i>
+                        <h2>Tax Rates Configuration</h2>
+                    </div>
+                    <form class="kairo-form">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar"></i>
+                                    Effective Date
+                                </label>
+                                <input type="date" id="effectiveDate" class="form-input" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar-x"></i>
+                                    Expiry Date
+                                </label>
+                                <input type="date" id="expiryDate" class="form-input" disabled>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Tax Rate Settings -->
+                <section class="form-section">
+                    <div class="section-header">
+                        <i class="bi bi-sliders"></i>
+                        <h2>Tax Rate Settings</h2>
+                    </div>
+                    <form class="kairo-form">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-bar-chart"></i>
+                                    Rate Tier
+                                </label>
+                                <select id="rateTier" class="form-select" disabled>
+                                    <option value="">--Select--</option>
+                                    <option value="Tier 1">Tier 1 (0-1000)</option>
+                                    <option value="Tier 2">Tier 2 (1001-5000)</option>
+                                    <option value="Tier 3">Tier 3 (5001+)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-percent"></i>
+                                    Tax Rate (%)
+                                </label>
+                                <input type="number" id="taxRate" class="form-input" placeholder="Enter tax rate" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-cash-stack"></i>
+                                    Minimum Amount
+                                </label>
+                                <input type="number" id="minAmount" class="form-input" placeholder="Enter minimum amount" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-cash-stack"></i>
+                                    Maximum Amount
+                                </label>
+                                <input type="number" id="maxAmount" class="form-input" placeholder="Enter maximum amount" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-cash"></i>
+                                    Fixed Amount
+                                </label>
+                                <input type="number" id="fixedAmount" class="form-input" placeholder="Enter fixed amount" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-tag"></i>
+                                    Rate Type
+                                </label>
+                                <select id="rateType" class="form-select" disabled>
+                                    <option value="">--Select--</option>
+                                    <option value="Standard">Standard</option>
+                                    <option value="Reduced">Reduced</option>
+                                    <option value="Zero">Zero</option>
+                                    <option value="Exempt">Exempt</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field full-width">
+                                <div class="checkbox-group">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="applyMin" disabled>
+                                        <span>Apply Minimum Tax</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="applyMax" disabled>
+                                        <span>Apply Maximum Tax</span>
+                                    </label>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="proRated" disabled>
+                                        <span>Pro-Rated Calculation</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-field full-width">
+                                <label class="form-label">
+                                    <i class="bi bi-chat-left-text"></i>
+                                    Description
+                                </label>
+                                <textarea id="rateDescription" class="form-textarea" rows="2" placeholder="Enter description" disabled></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Data Table -->
+                <section class="table-section">
+                    <div class="table-header">
+                        <h3>Tax Rate Records</h3>
+                        <div class="table-actions">
+                            <button class="btn-table-action">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                            <button class="btn-table-action">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox"></th>
+                                    <th>Effective Date</th>
+                                    <th>Rate Tier</th>
+                                    <th>Tax Rate (%)</th>
+                                    <th>Min Amount</th>
+                                    <th>Max Amount</th>
+                                    <th>Rate Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>2024-01-01</td>
+                                    <td>Tier 1</td>
+                                    <td>5.00</td>
+                                    <td>0.00</td>
+                                    <td>1000.00</td>
+                                    <td>Standard</td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>2024-01-01</td>
+                                    <td>Tier 2</td>
+                                    <td>10.00</td>
+                                    <td>1001.00</td>
+                                    <td>5000.00</td>
+                                    <td>Standard</td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Behind The Scene -->
+                <section class="audit-section">
+                    <div class="audit-header">
+                        <i class="bi bi-clock-history"></i>
+                        <h3>Behind The Scene</h3>
+                    </div>
+                    <div class="audit-grid">
+                        <div class="audit-field">
+                            <label>Created By:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Created Date:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Created Time:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Modified By:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Modified Date:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Modified Time:</label>
+                            <span>-</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Right Actions -->
+            <aside class="kairo-actions">
+                <button class="action-btn btn-view" title="View">
+                    <i class="bi bi-eye"></i>
+                    <span>View</span>
+                </button>
+                <button class="action-btn btn-add" title="Add New">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Add</span>
+                </button>
+                <button class="action-btn btn-edit" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="action-btn btn-delete" title="Delete">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete</span>
+                </button>
+                <button class="action-btn btn-save" title="Save" disabled>
+                    <i class="bi bi-check-circle"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn btn-cancel" title="Cancel" disabled>
+                    <i class="bi bi-x-circle"></i>
+                    <span>Cancel</span>
+                </button>
+                <button class="action-btn btn-back" onclick="window.parent.closeModal('taxRatesModal')" title="Back">
+                    <i class="bi bi-arrow-left-circle"></i>
+                    <span>Back</span>
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <script src="tax-maintenance.js"></script>
+</body>
+</html>

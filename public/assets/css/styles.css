@@ -32,11 +32,235 @@ body {
 }
 
 .auth-page .authBackground {
-  background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
+  background: url('../images/background/nrb3.jpg') no-repeat center center fixed, radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
+  background-size: cover;
   min-height: 100vh;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+
+.auth-page .login-bg {
+  background: url('../images/background/nrb3.jpg') no-repeat center center fixed;
+  background-size: cover;
+}
+
+.auth-page .form-box {
+  background: rgba(255, 255, 255, 0.75);
+  background: linear-gradient(135deg, rgba(243,244,246,0.85) 0%, rgba(238,242,255,0.92) 100%);
+  backdrop-filter: blur(24px) saturate(120%);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  border-radius: 22px;
+  padding: 0.1rem 0.3rem 0.1rem 0.3rem;
+  box-shadow: 0 12px 40px 0 rgba(37, 99, 235, 0.13), 0 2px 8px 0 rgba(0,0,0,0.07);
+  border: 1.5px solid rgba(37, 99, 235, 0.10);
+  max-width: 340px;
+  width: 100%;
+  min-height: unset;
+  margin-top: 1.5vh;
+  margin-bottom: 1.5vh;
+  min-height: 0;
+}
+
+/* Reduce the form's vertical span and spacing */
+.auth-page .form-box form {
+  margin-bottom: 0.5rem;
+}
+.auth-page .form-box .brand-logo,
+.auth-page .form-box .brand-title,
+.auth-page .form-box .brand-subtitle {
+  margin-bottom: 0.1rem;
+}
+.auth-page .form-box .brand-logo {
+  margin-bottom: 0.05rem;
+  max-width: 32px;
+}
+/* Copilot/Nimble theme accent for form box */
+.auth-page .form-box {
+  box-shadow: 0 12px 40px 0 rgba(37, 99, 235, 0.13), 0 2px 8px 0 rgba(0,0,0,0.07);
+  border: 1.5px solid rgba(37, 99, 235, 0.10);
+}
+@media (max-width: 575.98px) {
+  .auth-page .form-box {
+    padding: 0.7rem 0.2rem;
+    max-width: 98vw;
+    margin-top: 2vw;
+    margin-bottom: 2vw;
+  }
+}
+
+.auth-page .brand-logo {
+  max-width: 70px;
+  margin-bottom: 0.15rem;
+}
+
+.auth-page .brand-title {
+  font-size: 0.8rem;
+  margin-top: 0.01rem;
+}
+
+.auth-page .brand-subtitle {
+  font-size: 0.7rem;
+  margin-bottom: 0.05rem;
+}
+
+.auth-page .form-label {
+  font-size: 0.7rem;
+  margin-bottom: 0.01rem;
+}
+
+.auth-page .input-group-text, .auth-page .form-control, .auth-page .form-select {
+  font-size: 0.7rem;
+}
+
+.auth-page .btn.auth-form-btn {
+  padding: 4px;
+  font-size: 0.8rem;
+}
+
+.auth-page .forgot-link {
+  font-size: 0.65rem;
+}
+
+.auth-page .powered {
+  font-size: 0.6rem;
+}
+
+@media (max-width: 575.98px) {
+  .auth-page .form-box {
+    padding: 0.05rem 0.01rem;
+    max-width: 98vw;
+    margin-top: 0.5vw;
+    margin-bottom: 0.5vw;
+  }
+  .auth-page .form-box .brand-logo {
+    max-width: 14px;
+  }
+}
+  .auth-page .brand-title {
+    font-size: 0.8rem;
+  }
+  .auth-page .brand-subtitle {
+    font-size: 0.7rem;
+  }
+
+
+@media (max-width: 575.98px) {
+  .auth-page .form-box {
+    padding: 1.25rem 0.5rem;
+    max-width: 98vw;
+  }
+  .auth-page .brand-logo {
+    max-width: 120px;
+  }
+  .auth-page .brand-title {
+    font-size: 1.1rem;
+  }
+}
+
+.auth-page .brand-title {
+  color: #1e293b;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-top: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.auth-page .brand-subtitle {
+  color: #64748b;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.auth-page .login-footer {
+  margin-top: 2rem !important;
+}
+
+.auth-page .brand-logo {
+  max-width: 180px;
+  height: auto;
+  margin-bottom: 0.5rem;
+}
+
+.auth-page .brand-title {
+  color: #1e293b;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-top: 1rem;
+  font-size: 1.5rem;
+}
+
+.auth-page .brand-subtitle {
+  color: #64748b;
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth-page .form-label {
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.auth-page .input-group-text {
+  background-color: #f1f5f9;
+  color: #64748b;
+  border-radius: 12px 0 0 12px;
+  border: 1px solid #e2e8f0;
+  border-right: none;
+}
+
+.auth-page .input-group .form-control {
+  border-radius: 0 12px 12px 0;
+}
+
+.auth-page .form-control,
+.auth-page .form-select {
+  background-color: rgba(248, 250, 252, 0.85);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.auth-page .form-control:focus,
+.auth-page .form-select:focus {
+  background-color: #fff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+}
+
+.auth-page .btn.auth-form-btn {
+  background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.auth-page .btn.auth-form-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+}
+
+.auth-page .forgot-link {
+  display: block;
+  text-align: center;
+  margin-top: 1rem;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.auth-page .powered {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: #888;
 }
 
 .auth-page .form-box {
@@ -74,21 +298,23 @@ body {
 .auth-page .form-control,
 .auth-page .form-select {
   background-color: rgba(248, 250, 252, 0.8);
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   border-radius: 12px;
   padding: 12px 16px;
+  font-weight: 600;
 }
 
 .auth-page .form-control:focus,
 .auth-page .form-select:focus {
   background-color: #ffffff;
   border-color: #3b82f6;
+  border-width: 2px;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
 .auth-page .input-group-text {
   border-radius: 12px 0 0 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   border-right: none;
   background-color: #f1f5f9;
   color: #64748b;
@@ -391,7 +617,7 @@ body.dashboard-page .arrow-box-icon {
 /* Enhanced dashboard layout */
 .dashboard-hero .hero-surface {
   background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2), transparent 55%),
-    linear-gradient(135deg, rgba(69, 116, 188, 0.95), rgba(54, 6, 196, 0.9));
+  linear-gradient(135deg, rgba(69, 116, 188, 0.95), rgba(54, 6, 196, 0.9));
   border-radius: 1.5rem;
   padding: 2rem;
   box-shadow: 0 30px 60px rgba(13, 23, 57, 0.35);
@@ -675,10 +901,10 @@ body.copilot-theme,
 body[data-page="module-dashboard"] {
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   background:
-    radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
-    radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
-    radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
-    linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
+          radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
+          radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
+          radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
+          linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
   color: #020617;
 }
 
@@ -729,20 +955,22 @@ body.copilot-theme .legacy-taskbar {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  z-index: 9999 !important;
+  /* Keep below Bootstrap modals so windows appear on top. */
+  z-index: 1030 !important;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   color: #ffffff;
 }
 
 /* Start Menu - Highest Z-Index */
 .start-menu {
-  z-index: 10000 !important;
+  /* Above Bootstrap modals when the Start menu is visible. */
+  z-index: 1061 !important;
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.25);
 }
 
 .start-overlay {
-  z-index: 9998 !important;
+  z-index: 1060 !important;
 }
 
 .start-menu__profile {
@@ -1049,18 +1277,19 @@ body.copilot-theme .legacy-taskbar {
 
 /* Start menu and taskbar should be highest */
 .legacy-taskbar {
-  z-index: 10000 !important;
+  /* Keep below modals so windows stay interactive. */
+  z-index: 1030 !important;
 }
 
 .start-menu {
   position: fixed !important;
-  z-index: 10001 !important;
+  z-index: 1061 !important;
   /* Always on top */
 }
 
 .start-overlay {
   position: fixed !important;
-  z-index: 10000 !important;
+  z-index: 1060 !important;
 }
 
 .legacy-status-bar .status-pill {
@@ -1098,7 +1327,8 @@ body.copilot-theme .legacy-taskbar {
   opacity: 0;
   pointer-events: none;
   transition: transform 0.25s ease, opacity 0.25s ease;
-  z-index: 10002 !important;
+  /* Keep below modals; otherwise windows can open behind the nav. */
+  z-index: 1035 !important;
 }
 
 .legacy-nav.is-visible {
@@ -1845,6 +2075,18 @@ body[data-page="client"] {
   max-height: none;
 }
 
+body[data-page="bank-parameters"] .cm-shell-form {
+  grid-template-columns: 17fr 3fr;
+}
+
+body[data-page="lg-facility-approval"] .cm-shell-form {
+  grid-template-columns: 85fr 15fr;
+}
+
+body[data-page="lg-facility-approval"] .cm-legacy-nav {
+  display: none;
+}
+
 .cm-legacy-content {
   display: flex;
   flex-direction: column;
@@ -1943,6 +2185,7 @@ body[data-page="client"] {
   font-size: 0.75rem;
   font-weight: 500;
   color: #1e293b;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
@@ -2197,11 +2440,20 @@ body[data-page="client"] {
     max-height: none;
   }
 
+  body[data-page="bank-parameters"] .cm-shell-form {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
   .cm-legacy-actions {
     grid-column: span 2;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  body[data-page="bank-parameters"] .cm-legacy-actions {
+    grid-column: 1 / -1;
   }
 
   .cm-legacy-actions__group {
@@ -2392,7 +2644,10 @@ body[data-page="client"] .card-surface {
 }
 
 /* React desktop inspired palette */
-body[data-page="client-maintenance"] {
+body[data-page="client-maintenance"],
+body[data-page="account-maintenance"],
+body[data-page="lg-application"],
+body[data-page="bank-parameters"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
@@ -2403,9 +2658,9 @@ body[data-page="client-maintenance"] {
   --cm-border: rgba(91, 159, 217, 0.18);
   --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
   background: radial-gradient(1200px 800px at 10% -10%, rgba(91, 159, 217, 0.15), transparent),
-    radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
-    radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
-    linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
+  radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
+  radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
+  linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
   padding: clamp(0.2rem, 0.5vw, 0.6rem);
@@ -2413,7 +2668,15 @@ body[data-page="client-maintenance"] {
   color: var(--cm-primary-900);
 }
 
-body[data-page="client-maintenance"] .cm-react-orbs {
+body[data-page="client-maintenance"] .cm-react-orbs,
+body[data-page="account-maintenance"] .cm-react-orbs,
+body[data-page="lg-application"] .cm-react-orbs,
+body[data-page="lg-maintenance"] .cm-react-orbs,
+body[data-page="lg-portfolio"] .cm-react-orbs,
+body[data-page="bank-parameters"] .cm-react-orbs,
+body[data-page="bill-account-application"] .cm-react-orbs,
+body[data-page="bill-sanction-details"] .cm-react-orbs,
+body[data-page="close-lg"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -2462,7 +2725,15 @@ body[data-page="client-maintenance"] .cm-react-orbs {
   }
 }
 
-body[data-page="client-maintenance"] .cm-workspace {
+body[data-page="client-maintenance"] .cm-workspace,
+body[data-page="account-maintenance"] .cm-workspace,
+body[data-page="lg-application"] .cm-workspace,
+body[data-page="lg-facility-application"] .cm-workspace,
+body[data-page="lg-maintenance"] .cm-workspace,
+body[data-page="lg-portfolio"] .cm-workspace,
+body[data-page="bank-parameters"] .cm-workspace,
+body[data-page="bill-account-application"] .cm-workspace,
+body[data-page="bill-sanction-details"] .cm-workspace {
   max-width: min(1880px, 100%);
   width: 100%;
   margin: 0 auto;
@@ -2471,7 +2742,90 @@ body[data-page="client-maintenance"] .cm-workspace {
   padding-inline: clamp(0.1rem, 0.4vw, 0.4rem);
 }
 
-body[data-page="client-maintenance"] .cm-shell-form {
+body[data-page="bill-sanction-details"] .cm-shell-form {
+  grid-template-columns: 85fr 15fr;
+  height: 98%;
+  max-height: 98%;
+}
+
+body[data-page="bill-sanction-details"],
+body[data-page="bill-sanction-details"] .cm-workspace {
+  height: 100%;
+}
+
+body[data-page="close-lg"] .cm-shell-form {
+  grid-template-columns: 85fr 15fr;
+}
+
+body[data-page="availment-settlement"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+}
+
+body[data-page="lg-portfolio"] .cm-shell-form {
+  grid-template-columns: 85fr 15fr;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+}
+
+body[data-page="lg-portfolio"] .lg-portfolio-footer {
+  grid-column: 1 / -1;
+}
+
+body[data-page="lg-portfolio"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="lg-portfolio"] .cm-content-scroll {
+  height: 100%;
+}
+
+body[data-page="lg-portfolio"] .cm-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="lg-portfolio"] .cm-section .card-surface {
+  flex: 1 1 auto;
+}
+
+body[data-page="close-lg"],
+body[data-page="close-lg"] .cm-workspace {
+  position: relative;
+  z-index: 1;
+}
+
+body[data-page="bill-sanction-details"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="bill-sanction-details"] .cm-content-scroll {
+  height: 100%;
+}
+
+body[data-page="bill-sanction-details"] .cm-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="bill-sanction-details"] .cm-section .card-surface {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="bill-sanction-details"] .cm-section .table-responsive {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body[data-page="client-maintenance"] .cm-shell-form,
+body[data-page="account-maintenance"] .cm-shell-form,
+body[data-page="lg-application"] .cm-shell-form,
+body[data-page="lg-facility-application"] .cm-shell-form,
+body[data-page="bank-parameters"] .cm-shell-form {
   background: var(--cm-surface);
   border-radius: 1.5rem;
   border: 1px solid var(--cm-border);
@@ -2481,14 +2835,23 @@ body[data-page="client-maintenance"] .cm-shell-form {
   backdrop-filter: blur(16px);
 }
 
-body[data-page="client-maintenance"] .card-surface {
+body[data-page="client-maintenance"] .card-surface,
+body[data-page="account-maintenance"] .card-surface,
+body[data-page="lg-application"] .card-surface,
+body[data-page="lg-facility-application"] .card-surface,
+body[data-page="bank-parameters"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
 }
 
 
-body[data-page="client-maintenance"] .cm-legacy-nav {
+body[data-page="client-maintenance"] .cm-legacy-nav,
+body[data-page="account-maintenance"] .cm-legacy-nav,
+body[data-page="lg-application"] .cm-legacy-nav,
+body[data-page="lg-maintenance"] .cm-legacy-nav,
+body[data-page="lg-facility-application"] .cm-legacy-nav,
+body[data-page="bank-parameters"] .cm-legacy-nav {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -2499,15 +2862,30 @@ body[data-page="client-maintenance"] .cm-legacy-nav {
   flex-direction: column;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section {
+body[data-page="client-maintenance"] .cm-nav-section,
+body[data-page="account-maintenance"] .cm-nav-section,
+body[data-page="lg-application"] .cm-nav-section,
+body[data-page="lg-maintenance"] .cm-nav-section,
+body[data-page="lg-facility-application"] .cm-nav-section,
+body[data-page="bank-parameters"] .cm-nav-section {
   border-bottom: 1px solid #e5e7eb;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section:last-child {
+body[data-page="client-maintenance"] .cm-nav-section:last-child,
+body[data-page="account-maintenance"] .cm-nav-section:last-child,
+body[data-page="lg-application"] .cm-nav-section:last-child,
+body[data-page="lg-maintenance"] .cm-nav-section:last-child,
+body[data-page="lg-facility-application"] .cm-nav-section:last-child,
+body[data-page="bank-parameters"] .cm-nav-section:last-child {
   border-bottom: none;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle {
+body[data-page="client-maintenance"] .cm-nav-toggle,
+body[data-page="account-maintenance"] .cm-nav-toggle,
+body[data-page="lg-application"] .cm-nav-toggle,
+body[data-page="lg-maintenance"] .cm-nav-toggle,
+body[data-page="lg-facility-application"] .cm-nav-toggle,
+body[data-page="bank-parameters"] .cm-nav-toggle {
   background: #5b9fd9;
   color: #ffffff;
   border: none;
@@ -2525,11 +2903,21 @@ body[data-page="client-maintenance"] .cm-nav-toggle {
   transition: background-color 0.2s ease;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle:hover {
+body[data-page="client-maintenance"] .cm-nav-toggle:hover,
+body[data-page="account-maintenance"] .cm-nav-toggle:hover,
+body[data-page="lg-application"] .cm-nav-toggle:hover,
+body[data-page="lg-maintenance"] .cm-nav-toggle:hover,
+body[data-page="lg-facility-application"] .cm-nav-toggle:hover,
+body[data-page="bank-parameters"] .cm-nav-toggle:hover {
   background: #4a8cc4;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle .bi {
+body[data-page="client-maintenance"] .cm-nav-toggle .bi,
+body[data-page="account-maintenance"] .cm-nav-toggle .bi,
+body[data-page="lg-application"] .cm-nav-toggle .bi,
+body[data-page="lg-maintenance"] .cm-nav-toggle .bi,
+body[data-page="lg-facility-application"] .cm-nav-toggle .bi,
+body[data-page="bank-parameters"] .cm-nav-toggle .bi {
   color: #ffffff;
   font-size: 1.1rem;
 }
@@ -2539,7 +2927,8 @@ body[data-page="client-maintenance"] .cm-nav-toggle__label {
   font-weight: 600;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items {
+body[data-page="client-maintenance"] .cm-nav-items,
+body[data-page="lg-maintenance"] .cm-nav-items {
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -2550,13 +2939,15 @@ body[data-page="client-maintenance"] .cm-nav-items {
   opacity: 1;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items.is-collapsed {
+body[data-page="client-maintenance"] .cm-nav-items.is-collapsed,
+body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed {
   max-height: 0;
   opacity: 0;
   padding: 0;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item {
+body[data-page="client-maintenance"] .cm-legacy-nav__item,
+body[data-page="lg-maintenance"] .cm-legacy-nav__item {
   border: 1px solid #e5e7eb;
   background: #f9fafb;
   color: #4b5563;
@@ -2569,12 +2960,14 @@ body[data-page="client-maintenance"] .cm-legacy-nav__item {
   cursor: pointer;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item:hover {
+body[data-page="client-maintenance"] .cm-legacy-nav__item:hover,
+body[data-page="lg-maintenance"] .cm-legacy-nav__item:hover {
   background: #f3f4f6;
   border-color: #d1d5db;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active {
+body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active,
+body[data-page="lg-maintenance"] .cm-legacy-nav__item.is-active {
   background: #f3f4f6;
   color: #1f2937;
   border-color: #d1d5db;
@@ -2798,6 +3191,26 @@ body[data-page="client-maintenance"] .btn.btn-outline-primary {
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   transition: all 0.15s ease;
+  min-height: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+body[data-page="lg-application"] .form-control,
+body[data-page="lg-application"] .form-select,
+body[data-page="lg-application"] .input-group-text,
+body[data-page="lg-application"] .btn.btn-outline-secondary,
+body[data-page="lg-application"] .btn.btn-outline-primary {
+  min-height: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+body[data-page="lg-facility-application"] .form-control,
+body[data-page="lg-facility-application"] .form-select,
+body[data-page="lg-facility-application"] .input-group-text,
+body[data-page="lg-facility-application"] .btn.btn-outline-secondary,
+body[data-page="lg-facility-application"] .btn.btn-outline-primary {
   min-height: 1.65rem;
   display: inline-flex;
   align-items: center;
@@ -3123,6 +3536,22 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.cbs-grid--quad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .cbs-grid--quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .cbs-grid--quad {
+    grid-template-columns: 1fr;
+  }
+}
+
 .cbs-grid--tight {
   gap: 0.5rem;
 }
@@ -3178,6 +3607,20 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   display: flex;
   flex-direction: column;
   gap: 0.12rem;
+}
+
+.cbs-lookup-id {
+  flex: 0 1 180px;
+  max-width: 220px;
+}
+
+.input-group .cbs-lookup-id {
+  flex: 0 0 220px;
+}
+
+.cbs-lookup-desc {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .cm-compact-field {
