@@ -54,13 +54,6 @@ menuItems.forEach(item => {
         item.classList.add('active');
         
         activeWorkflowType = item.dataset.workflowType;
-        
-        // Open modal for stage-checklist
-        if (activeWorkflowType === 'stage-checklist') {
-            openWorkflowStageChecklistModal();
-            return;
-        }
-        
         loadWorkflowType(activeWorkflowType);
     });
 });
@@ -72,17 +65,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadWorkflowType(type) {
-    // Clear form
-    workflowTypeId.value = '';
-    description.value = '';
-    validFrom.value = '';
-    validTo.value = '';
-    module.value = '';
-    noOfGuarantors.value = '';
-    enforceMakerChecker.checked = false;
-    clearAuditFields();
+    // Hide all sections first
+    const dataentrySection = document.getElementById('dataentrySection');
+    const stageChecklistSection = document.getElementById('stageChecklistSection');
+    const otherSections = document.getElementById('otherSections');
     
-    currentWorkflow = null;
+    if (dataentrySection) dataentrySection.style.display = 'none';
+    if (stageChecklistSection) stageChecklistSection.style.display = 'none';
+    if (otherSections) otherSections.style.display = 'none';
+    
+    // Show the appropriate section based on type
+    if (type === 'dataentry') {
+        if (dataentrySection) dataentrySection.style.display = 'block';
+        // Clear form
+        workflowTypeId.value = '';
+        description.value = '';
+        validFrom.value = '';
+        validTo.value = '';
+        module.value = '';
+        noOfGuarantors.value = '';
+        enforceMakerChecker.checked = false;
+        clearAuditFields();
+        currentWorkflow = null;
+    } else if (type === 'stage-checklist') {
+        if (stageChecklistSection) stageChecklistSection.style.display = 'block';
+    } else {
+        // Other sections - show under development message
+        if (otherSections) otherSections.style.display = 'block';
+    }
     
     // Load data based on workflow type
     // In a real application, this would fetch data from backend
