@@ -2,7 +2,7 @@ const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
-  accountMaintenance: "modules/accounts-suite/account-maintenance.html",
+  accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html"
 };
 
@@ -21,7 +21,7 @@ const START_MENU_REGISTRY = {
     title: "Account",
     items: [
       { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
-      { label: "Edit Card Status", icon: "fas fa-id-card" },
+      { label: "Edit Card Status", icon: "fas fa-id-card", modalId: "editCardStatusModal" },
       { type: "divider" },
       { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar", modalId: "directDebitMaintenanceModal" },
       { type: "divider" },
