@@ -384,7 +384,7 @@ const START_MENU_REGISTRY = {
       { label: "Dash Board Items", icon: "fas fa-chart-line" },
       { label: "System Audit Trail", icon: "fas fa-history", modalId: "systemAuditTrailModal" },
       { label: "Language Setup", icon: "fas fa-language" },
-      { label: "Application Cache Details", icon: "fas fa-database" },
+      { label: "Application Cache Details", icon: "fas fa-database", modalId: "applicationCacheDetailsModal" },
       { label: "Data Cache Details", icon: "fas fa-database" },
       { label: "Identity Settings", icon: "fas fa-id-card", modalId: "identitySettingsModal" },
       { label: "System Code Details", icon: "fas fa-barcode" },
