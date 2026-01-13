@@ -83,6 +83,7 @@
                         <label class="cbs-label" for="TrxCurrencyID">Trx CurrencyID</label>
                         <div class="input-group">
                           <input type="text" class="form-control cbs-lookup-id" id="TrxCurrencyID" name="TrxCurrencyID" data-editable="true" />
+                          <input type="text" class="form-control cbs-lookup-desc" id="TrxCurrencyName" name="TrxCurrencyName" placeholder="" readonly />
                           <button class="btn btn-outline-primary" type="button" aria-label="Search currency" data-availment-lookup="currency">
                             <i class="bi bi-search"></i>
                           </button>
@@ -102,6 +103,7 @@
                         <label class="cbs-label" for="NostroAccount">Nostro Account</label>
                         <div class="input-group">
                           <input type="text" class="form-control cbs-lookup-id" id="NostroAccount" name="NostroAccount" data-editable="true" />
+                          <input type="text" class="form-control cbs-lookup-desc" id="NostroAccountName" name="NostroAccountName" placeholder="" readonly />
                           <button class="btn btn-outline-primary" type="button" aria-label="Search nostro account" data-availment-lookup="nostro">
                             <i class="bi bi-search"></i>
                           </button>
@@ -157,7 +159,7 @@
                         <label class="cbs-label" for="SettlementAccountID">Settlement AccountID</label>
                         <div class="input-group">
                           <input type="text" class="form-control cbs-lookup-id" id="SettlementAccountID" name="SettlementAccountID" data-editable="true" />
-                          <input type="text" class="form-control" id="SettlementAccountName" name="SettlementAccountName" placeholder="" readonly />
+                          <input type="text" class="form-control cbs-lookup-desc" id="SettlementAccountName" name="SettlementAccountName" placeholder="" readonly />
                           <button class="btn btn-outline-primary" type="button" aria-label="Search settlement account" data-availment-lookup="settlement-account">
                             <i class="bi bi-search"></i>
                           </button>
@@ -193,31 +195,7 @@
                     </div>
 
                     <div class="card-surface p-3 mt-3">
-                      <h3 class="section-title mb-3">Behind The Scene</h3>
-                      <div class="cbs-grid cbs-grid--quad">
-                        <div class="cbs-field" style="grid-column: span 2;">
-                          <label class="cbs-label" for="BehindAmount">Amount</label>
-                          <input type="number" class="form-control" id="BehindAmount" name="BehindAmount" readonly />
-                        </div>
-                        <div class="cbs-field" style="grid-column: span 2;">
-                          <label class="cbs-label" for="SettledAmount">Settled Amount</label>
-                          <input type="number" class="form-control" id="SettledAmount" name="SettledAmount" readonly />
-                        </div>
-                        <div class="cbs-field" style="grid-column: span 2;">
-                          <label class="cbs-label" for="OutstandingSettlementAmount">Outstanding Settlement Amount</label>
-                          <input type="number" class="form-control" id="OutstandingSettlementAmount" name="OutstandingSettlementAmount" readonly />
-                        </div>
-                        <div class="cbs-field" style="grid-column: span 2;">
-                          <label class="cbs-label" for="Margin">Margin</label>
-                          <input type="number" class="form-control" id="Margin" name="Margin" readonly />
-                        </div>
-                        <div class="cbs-field" style="grid-column: span 2;">
-                          <label class="cbs-label" for="AmountPercentage">Amount/Percentage</label>
-                          <input type="text" class="form-control" id="AmountPercentage" name="AmountPercentage" readonly />
-                        </div>
-                      </div>
-
-                      <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
+                      <div id="formToast" class="alert alert-success d-none" role="alert"></div>
                     </div>
                   </div>
                 </div>
@@ -230,7 +208,8 @@
                       <div class="cbs-field" style="grid-column: span 4;">
                         <label class="cbs-label" for="DocumentID">Document ID</label>
                         <div class="input-group">
-                          <input type="text" class="form-control" id="DocumentID" name="DocumentID" data-editable="true" />
+                          <input type="text" class="form-control cbs-lookup-id" id="DocumentID" name="DocumentID" data-editable="true" />
+                          <input type="text" class="form-control cbs-lookup-desc" id="DocumentName" name="DocumentName" placeholder="" readonly />
                           <button class="btn btn-outline-primary" type="button" aria-label="Search document" data-availment-lookup="document">
                             <i class="bi bi-search"></i>
                           </button>
@@ -268,7 +247,8 @@
                       <div class="cbs-field" style="grid-column: span 4;">
                         <label class="cbs-label" for="ReceivedBy">Received By</label>
                         <div class="input-group">
-                          <input type="text" class="form-control" id="ReceivedBy" name="ReceivedBy" data-editable="true" />
+                          <input type="text" class="form-control cbs-lookup-id" id="ReceivedBy" name="ReceivedBy" data-editable="true" />
+                          <input type="text" class="form-control cbs-lookup-desc" id="ReceivedByName" name="ReceivedByName" placeholder="" readonly />
                           <button class="btn btn-outline-primary" type="button" aria-label="Search received by" data-availment-lookup="received-by">
                             <i class="bi bi-search"></i>
                           </button>
@@ -277,7 +257,7 @@
 
                       <div class="cbs-field" style="grid-column: span 2;">
                         <label class="cbs-label" for="ReceivedDate">Received Date</label>
-                        <input type="date" class="form-control" id="ReceivedDate" name="ReceivedDate" data-editable="true" />
+                        <input type="date" class="form-control" id="ReceivedDate" name="ReceivedDate" value="0001-01-01" data-editable="true" />
                       </div>
 
                       <div class="cbs-field" style="grid-column: span 2;"></div>
@@ -309,6 +289,30 @@
                           </tr>
                         </tbody>
                       </table>
+                    </div>
+
+                    <div class="card-surface p-3 mt-3">
+                      <h3 class="section-title section-title--full mb-3">Behind The Scene</h3>
+                      <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                          <label class="cbs-label" for="BehindAmount">Amount</label>
+                          <input type="number" class="form-control" id="BehindAmount" name="BehindAmount" readonly />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="cbs-label" for="BehindSettledAmount">Settled Amount</label>
+                          <input type="number" class="form-control" id="BehindSettledAmount" name="BehindSettledAmount" readonly />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="cbs-label" for="OutstandingSettlementAmount">Outstanding Settlement Amount</label>
+                          <input type="number" class="form-control" id="OutstandingSettlementAmount" name="OutstandingSettlementAmount" readonly />
+                        </div>
+                        <div class="col-12 col-md-6">
+                          <label class="cbs-label" for="BehindMarginAmountPercentage">Margin Amount/Percentage</label>
+                          <input type="text" class="form-control" id="BehindMarginAmountPercentage" name="BehindMarginAmountPercentage" readonly />
+                        </div>
+                      </div>
+
+                      <div class="text-danger fw-semibold small mt-2">No Permission[No:1697]</div>
                     </div>
                   </div>
                 </div>

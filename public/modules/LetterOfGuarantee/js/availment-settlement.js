@@ -100,27 +100,47 @@
     targetPane.classList.add('show', 'active');
   };
 
-  document.addEventListener(
-    'click',
-    (event) => {
-      const tabButton = event.target?.closest?.('[data-bs-toggle="tab"]');
-      if (!tabButton) return;
+  const handleTabTrigger = (event, explicitButton) => {
+    const tabButton = explicitButton || event?.target?.closest?.('[data-bs-toggle="tab"]');
+    if (!tabButton) return;
 
-      event.preventDefault();
+    // Tab buttons are type="button" so this mainly guards against other delegated handlers.
+    event?.preventDefault?.();
 
-      try {
-        if (window.bootstrap?.Tab) {
-          window.bootstrap.Tab.getOrCreateInstance(tabButton).show();
-          return;
-        }
-      } catch {
-        // ignore
+    const resetTabScroll = () => {
+      // When users scroll deep in the Settlement tab, switching tabs can appear blank
+      // because the scroll container keeps its scrollTop. Reset to top.
+      const scrollContainer = document.querySelector('.cm-content-scroll');
+      if (scrollContainer && 'scrollTop' in scrollContainer) {
+        scrollContainer.scrollTop = 0;
       }
+    };
 
-      showTabFallback(tabButton);
-    },
-    true
-  );
+    try {
+      if (window.bootstrap?.Tab) {
+        window.bootstrap.Tab.getOrCreateInstance(tabButton).show();
+        window.requestAnimationFrame(resetTabScroll);
+        return;
+      }
+    } catch {
+      // ignore
+    }
+
+    showTabFallback(tabButton);
+    window.requestAnimationFrame(resetTabScroll);
+  };
+
+  // Register on window capture so we run before document-level handlers.
+  window.addEventListener('click', (event) => handleTabTrigger(event), true);
+  // Also register on document capture as a fallback.
+  document.addEventListener('click', (event) => handleTabTrigger(event), true);
+
+  // Additionally, bind directly to the known tab buttons (extra reliability).
+  ["settlement-tab", "documents-tab"].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('click', (event) => handleTabTrigger(event, btn), true);
+  });
 
   document.getElementById("DocumentImageFile")?.addEventListener("change", (event) => {
     const input = event.target;
