@@ -4,7 +4,7 @@
   --copilot-primary: #2563eb;
   --copilot-primary-hover: #1d4ed8;
   --copilot-secondary: #0f172a;
-  --copilot-card-bg: rgba(255, 255, 255, 0.7);
+  --copilot-card-bg: rgba(231, 241, 255, 0.65);
   --copilot-card-border: 1px solid rgba(255, 255, 255, 0.5);
   --copilot-glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --copilot-text-main: #1e293b;
@@ -32,247 +32,11 @@ body {
 }
 
 .auth-page .authBackground {
-  background: url('../images/background/nrb3.jpg') no-repeat center center fixed, radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
-  background-size: cover;
+  background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
   min-height: 100vh;
-  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  overflow: hidden;
-  position: relative;
-}
-
-
-.auth-page .login-bg {
-  background: url('../images/background/nrb3.jpg') no-repeat center center fixed;
-  background-size: cover;
-}
-
-.auth-page .form-box {
-  background: rgba(255, 255, 255, 0.75);
-  background: linear-gradient(135deg, rgba(243, 244, 246, 0.85) 0%, rgba(238, 242, 255, 0.92) 100%);
-  backdrop-filter: blur(24px) saturate(120%);
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  border-radius: 22px;
-  padding: 0.1rem 0.3rem 0.1rem 0.3rem;
-  box-shadow: 0 12px 40px 0 rgba(37, 99, 235, 0.13), 0 2px 8px 0 rgba(0, 0, 0, 0.07);
-  border: 1.5px solid rgba(37, 99, 235, 0.10);
-  max-width: 340px;
-  width: 100%;
-  min-height: unset;
-  margin-top: 1.5vh;
-  margin-bottom: 1.5vh;
-  min-height: 0;
-}
-
-/* Reduce the form's vertical span and spacing */
-.auth-page .form-box form {
-  margin-bottom: 0.5rem;
-}
-.auth-page .form-box .brand-logo,
-.auth-page .form-box .brand-title,
-.auth-page .form-box .brand-subtitle {
-  margin-bottom: 0.1rem;
-}
-.auth-page .form-box .brand-logo {
-  margin-bottom: 0.05rem;
-  max-width: 32px;
-}
-/* Copilot/Nimble theme accent for form box */
-.auth-page .form-box {
-  box-shadow: 0 12px 40px 0 rgba(37, 99, 235, 0.13), 0 2px 8px 0 rgba(0,0,0,0.07);
-  border: 1.5px solid rgba(37, 99, 235, 0.10);
-}
-@media (max-width: 575.98px) {
-  .auth-page .form-box {
-    box-shadow: 0 12px 40px 0 rgba(37, 99, 235, 0.13), 0 2px 8px 0 rgba(0, 0, 0, 0.07);
-    border: 1.5px solid rgba(37, 99, 235, 0.10);
-  }
-
-  @media (max-width: 575.98px) {
-    .auth-page .form-box {
-      padding: 0.7rem 0.2rem;
-      max-width: 98vw;
-      margin-top: 2vw;
-      margin-bottom: 2vw;
-    }
-  }
-}
-
-.auth-page .brand-logo {
-  max-width: 70px;
-  margin-bottom: 0.15rem;
-}
-
-.auth-page .brand-title {
-  font-size: 0.8rem;
-  margin-top: 0.01rem;
-}
-
-.auth-page .brand-subtitle {
-  font-size: 0.7rem;
-  margin-bottom: 0.05rem;
-}
-
-.auth-page .form-label {
-  font-size: 0.7rem;
-  margin-bottom: 0.01rem;
-}
-
-.auth-page .input-group-text,
-.auth-page .form-control,
-.auth-page .form-select {
-  font-size: 0.7rem;
-}
-
-.auth-page .btn.auth-form-btn {
-  padding: 4px;
-  font-size: 0.8rem;
-}
-
-.auth-page .forgot-link {
-  font-size: 0.65rem;
-}
-
-.auth-page .powered {
-  font-size: 0.6rem;
-}
-
-@media (max-width: 575.98px) {
-  .auth-page .form-box {
-    padding: 0.05rem 0.01rem;
-    max-width: 98vw;
-    margin-top: 0.5vw;
-    margin-bottom: 0.5vw;
-  }
-
-  .auth-page .form-box .brand-logo {
-    max-width: 14px;
-  }
-}
-  .auth-page .brand-title {
-    font-size: 0.8rem;
-  }
-  .auth-page .brand-subtitle {
-    font-size: 0.7rem;
-  }
-
-
-@media (max-width: 575.98px) {
-  .auth-page .form-box {
-    padding: 1.25rem 0.5rem;
-    max-width: 98vw;
-  }
-
-  .auth-page .brand-logo {
-    max-width: 120px;
-  }
-
-  .auth-page .brand-title {
-    font-size: 1.1rem;
-  }
-}
-
-.auth-page .brand-title {
-  color: #1e293b;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  margin-top: 0.5rem;
-  font-size: 1.2rem;
-}
-
-.auth-page .brand-subtitle {
-  color: #64748b;
-  font-size: 1rem;
-  margin-bottom: 1rem;
-}
-
-.auth-page .login-footer {
-  margin-top: 2rem !important;
-}
-
-.auth-page .brand-logo {
-  max-width: 180px;
-  height: auto;
-  margin-bottom: 0.5rem;
-}
-
-.auth-page .brand-title {
-  color: #1e293b;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  margin-top: 1rem;
-  font-size: 1.5rem;
-}
-
-.auth-page .brand-subtitle {
-  color: #64748b;
-  font-size: 1.1rem;
-  margin-bottom: 1.5rem;
-}
-
-.auth-page .form-label {
-  font-weight: 500;
-  color: #1e293b;
-}
-
-.auth-page .input-group-text {
-  background-color: #f1f5f9;
-  color: #64748b;
-  border-radius: 12px 0 0 12px;
-  border: 1px solid #e2e8f0;
-  border-right: none;
-}
-
-.auth-page .input-group .form-control {
-  border-radius: 0 12px 12px 0;
-}
-
-.auth-page .form-control,
-.auth-page .form-select {
-  background-color: rgba(248, 250, 252, 0.85);
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 12px 16px;
-}
-
-.auth-page .form-control:focus,
-.auth-page .form-select:focus {
-  background-color: #fff;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
-}
-
-.auth-page .btn.auth-form-btn {
-  background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
-  border: none;
-  border-radius: 12px;
-  padding: 12px;
-  font-weight: 600;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.auth-page .btn.auth-form-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
-}
-
-.auth-page .forgot-link {
-  display: block;
-  text-align: center;
-  margin-top: 1rem;
-  color: #2563eb;
-  text-decoration: none;
-  font-size: 0.95rem;
-}
-
-.auth-page .powered {
-  text-align: center;
-  margin-top: 2rem;
-  font-size: 0.9rem;
-  color: #888;
 }
 
 .auth-page .form-box {
@@ -310,23 +74,21 @@ body {
 .auth-page .form-control,
 .auth-page .form-select {
   background-color: rgba(248, 250, 252, 0.8);
-  border: 2px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 12px 16px;
-  font-weight: 600;
 }
 
 .auth-page .form-control:focus,
 .auth-page .form-select:focus {
   background-color: #ffffff;
   border-color: #3b82f6;
-  border-width: 2px;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
 .auth-page .input-group-text {
   border-radius: 12px 0 0 12px;
-  border: 2px solid #e2e8f0;
+  border: 1px solid #e2e8f0;
   border-right: none;
   background-color: #f1f5f9;
   color: #64748b;
@@ -629,7 +391,7 @@ body.dashboard-page .arrow-box-icon {
 /* Enhanced dashboard layout */
 .dashboard-hero .hero-surface {
   background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2), transparent 55%),
-  linear-gradient(135deg, rgba(69, 116, 188, 0.95), rgba(54, 6, 196, 0.9));
+    linear-gradient(135deg, rgba(69, 116, 188, 0.95), rgba(54, 6, 196, 0.9));
   border-radius: 1.5rem;
   padding: 2rem;
   box-shadow: 0 30px 60px rgba(13, 23, 57, 0.35);
@@ -913,10 +675,10 @@ body.copilot-theme,
 body[data-page="module-dashboard"] {
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   background:
-          radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
-          radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
-          radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
-          linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
+    radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
+    radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
+    radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
+    linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
   color: #020617;
 }
 
@@ -967,22 +729,20 @@ body.copilot-theme .legacy-taskbar {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  /* Keep below Bootstrap modals so windows appear on top. */
-  z-index: 1030 !important;
+  z-index: 9999 !important;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   color: #ffffff;
 }
 
 /* Start Menu - Highest Z-Index */
 .start-menu {
-  /* Above Bootstrap modals when the Start menu is visible. */
-  z-index: 1061 !important;
+  z-index: 10000 !important;
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.25);
 }
 
 .start-overlay {
-  z-index: 1060 !important;
+  z-index: 9998 !important;
 }
 
 .start-menu__profile {
@@ -1084,7 +844,7 @@ body.copilot-theme .legacy-taskbar {
 
 .copilot-theme .card-surface,
 .copilot-theme .cm-panel-card {
-  background: #ffffff !important;
+  background: var(--copilot-card-bg);
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 12px;
 }
@@ -1289,19 +1049,18 @@ body.copilot-theme .legacy-taskbar {
 
 /* Start menu and taskbar should be highest */
 .legacy-taskbar {
-  /* Keep below modals so windows stay interactive. */
-  z-index: 1030 !important;
+  z-index: 10000 !important;
 }
 
 .start-menu {
   position: fixed !important;
-  z-index: 1061 !important;
+  z-index: 10001 !important;
   /* Always on top */
 }
 
 .start-overlay {
   position: fixed !important;
-  z-index: 1060 !important;
+  z-index: 10000 !important;
 }
 
 .legacy-status-bar .status-pill {
@@ -1339,8 +1098,7 @@ body.copilot-theme .legacy-taskbar {
   opacity: 0;
   pointer-events: none;
   transition: transform 0.25s ease, opacity 0.25s ease;
-  /* Keep below modals; otherwise windows can open behind the nav. */
-  z-index: 1035 !important;
+  z-index: 10002 !important;
 }
 
 .legacy-nav.is-visible {
@@ -1392,7 +1150,7 @@ body.copilot-theme .legacy-taskbar {
   margin: 0.3rem 0.75rem;
 }
 
-.legacy-nav .nav-divider+.nav-divider {
+.legacy-nav .nav-divider + .nav-divider {
   margin-top: -0.1rem;
 }
 
@@ -1782,100 +1540,68 @@ body[data-page="module-dashboard"] .desktop-window {
   position: sticky;
   bottom: 0;
   width: 100%;
-  background: #0f172a;
+  background: linear-gradient(180deg, #1d4b78, #0c2d4a);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.5rem 1rem;
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
-  z-index: 2000 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.35rem 1rem;
+  box-shadow: 0 -10px 30px rgba(5, 17, 34, 0.4);
+  /* z-index set globally above with !important */
 }
 
 .legacy-taskbar .taskbar-left {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .start-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   border: none;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: linear-gradient(120deg, #19a463, #1a7dd6);
   color: #fff;
-  padding: 0.4rem 1rem;
-  border-radius: 6px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
   font-weight: 600;
-  font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
 }
 
+.start-button:focus,
 .start-button:hover {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
 }
 
 .taskbar-divider {
   width: 1px;
-  height: 24px;
-  background: rgba(255, 255, 255, 0.15);
+  height: 28px;
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .taskbar-windows {
   display: flex;
-  gap: 0.5rem;
-  align-items: center;
+  gap: 0.35rem;
 }
 
 .taskbar-item {
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  background: #1e293b;
-  color: #e2e8f0;
-  padding: 0.4rem 0.85rem;
-  border-radius: 6px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.4rem;
   font-size: 0.85rem;
-  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.35rem;
   cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 140px;
-  max-width: 200px;
-}
-
-.taskbar-item i {
-  color: #94a3b8;
-  font-size: 0.9rem;
-}
-
-.taskbar-item span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.taskbar-item:hover {
-  background: #334155;
-  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .taskbar-item.is-active {
-  background: #334155;
-  border-color: rgba(59, 130, 246, 0.5);
-  color: #fff;
-  border-bottom: 2px solid #3b82f6;
-  margin-bottom: -1px;
-  /* Overlap border if needed */
-}
-
-.taskbar-item.is-active i {
-  color: #60a5fa;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(0, 0, 0, 0.2);
 }
 
 .taskbar-clock {
@@ -1974,7 +1700,7 @@ body[data-page="module-dashboard"] .desktop-window {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  max-height: 420px;
+  max-height: 260px;
   overflow-y: auto;
   padding-right: 0.25rem;
 }
@@ -2070,35 +1796,6 @@ body[data-page="module-dashboard"] .desktop-window {
   background: #f8fafc;
 }
 
-/* Fullscreen modal iframe support */
-.modal-fullscreen .modal-body {
-  padding: 0;
-  height: calc(100vh - 60px);
-  overflow: hidden;
-}
-
-.modal-fullscreen .legacy-modal__iframe {
-  border-radius: 0;
-  height: 100%;
-}
-
-/* Overdraft submenu styling */
-#overdraftModal .list-group-item {
-  border: none;
-  border-radius: 10px;
-  margin-bottom: 0.5rem;
-  transition: all 0.2s ease;
-}
-
-#overdraftModal .list-group-item:hover {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(79, 70, 229, 0.05));
-  transform: translateX(5px);
-}
-
-#overdraftModal .list-group-item:last-child {
-  margin-bottom: 0;
-}
-
 .legacy-modal .modal-header {
   align-items: center;
   background: var(--cm-primary-500);
@@ -2156,18 +1853,6 @@ body[data-page="client"] {
   min-height: auto;
   height: auto;
   max-height: none;
-}
-
-body[data-page="bank-parameters"] .cm-shell-form {
-  grid-template-columns: 17fr 3fr;
-}
-
-body[data-page="lg-facility-approval"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-}
-
-body[data-page="lg-facility-approval"] .cm-legacy-nav {
-  display: none;
 }
 
 .cm-legacy-content {
@@ -2272,7 +1957,6 @@ body[data-page="lg-facility-approval"] .cm-legacy-nav {
   font-size: 0.75rem;
   font-weight: 500;
   color: #1e293b;
-  text-decoration: none;
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
@@ -2957,7 +2641,8 @@ body.forex-deal-front-office .tr-label,
 body.forex-deal-back-office .tr-label,
 body.product-lg-lc .tr-label,
 body.security-maintenance .tr-label,
-body.security-booking .tr-label {
+body.security-booking .tr-label,
+body.swift-rtgs .tr-label {
   color: var(--cm-primary-500);
   font-weight: 700;
 }
@@ -2986,7 +2671,8 @@ body.forex-deal-back-office .tr-panel__header,
 body.product-lg-lc .tr-panel__header,
 body.deposit-maintenance .tr-panel__header,
 body.security-maintenance .tr-panel__header,
-body.security-booking .tr-panel__header {
+body.security-booking .tr-panel__header,
+body.swift-rtgs .tr-panel__header {
   background: var(--cm-primary-500);
   color: #ffffff;
   padding: 0.35rem 0.75rem;
@@ -2999,7 +2685,8 @@ body.forex-deal-back-office .tr-panel__body,
 body.product-lg-lc .tr-panel__body,
 body.deposit-maintenance .tr-panel__body,
 body.security-maintenance .tr-panel__body,
-body.security-booking .tr-panel__body {
+body.security-booking .tr-panel__body,
+body.swift-rtgs .tr-panel__body {
   padding: 0.75rem;
   background: rgba(231, 241, 255, 0.55);
 }
@@ -3009,9 +2696,229 @@ body.forex-deal-back-office .tr-table th,
 body.product-lg-lc .tr-table th,
 body.deposit-maintenance .tr-table th,
 body.security-maintenance .tr-table th,
-body.security-booking .tr-table th {
+body.security-booking .tr-table th,
+body.swift-rtgs .tr-table th {
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* SWIFT & RTGS specifics */
+body.swift-rtgs {
+  background: var(--copilot-bg-gradient);
+}
+
+body.swift-rtgs .cm-react-orbs {
+  display: none;
+}
+
+/* Stretch SWIFT page so actions can pin to bottom */
+body.swift-rtgs .cm-workspace {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body.swift-rtgs .cm-window-content {
+  flex: 1;
+  min-height: 0;
+}
+
+body.swift-rtgs.cm-window-minimized .cm-window-content {
+  display: none;
+}
+
+body.swift-rtgs .cm-workspace > .p-2 {
+  min-height: 100vh;
+}
+
+body.swift-rtgs .cm-workspace > .p-2 > .d-flex {
+  min-height: calc(100vh - 1rem);
+}
+
+body.swift-rtgs[data-page="client-maintenance"] {
+  padding: 0.35rem;
+}
+
+body.swift-rtgs .cm-scroll-region {
+  gap: 0.35rem;
+  padding: 0;
+}
+
+body.swift-rtgs .card-surface {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--cm-primary-700) 35%, transparent);
+}
+
+body.swift-rtgs .tr-panel__header {
+  background: var(--cm-primary-700);
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+body.swift-rtgs .tr-panel__body {
+  padding: 0.55rem 0.6rem;
+}
+
+body.swift-rtgs .tr-label {
+  color: var(--cm-primary-700);
+  font-weight: 700;
+}
+
+body.swift-rtgs .form-control,
+body.swift-rtgs .form-select,
+body.swift-rtgs .input-group .btn {
+  border-radius: 0;
+}
+
+body.swift-rtgs .input-group .btn {
+  border-left: 0;
+}
+
+body.swift-rtgs .sb-tabs {
+  border-bottom: 1px solid rgba(15, 23, 42, 0.18);
+}
+
+body.swift-rtgs .sb-tabs .nav-link {
+  padding: 0.25rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.75);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-bottom: none;
+  margin-bottom: -1px;
+}
+
+body.swift-rtgs .sb-tabs .nav-link.active {
+  color: rgba(15, 23, 42, 0.95);
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+body.swift-rtgs .sb-tab-body {
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-top: none;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+body.swift-rtgs .cm-legacy-actions {
+  align-self: flex-start;
+  height: auto;
+  padding: 0.85rem 0.65rem;
+  gap: 0.65rem;
+  justify-content: flex-start;
+  position: sticky;
+  top: 0.5rem;
+}
+
+body.swift-rtgs .cm-legacy-actions.card-surface {
+  border-radius: 0.75rem;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  border: none;
+}
+
+body.swift-rtgs .cm-legacy-actions__group {
+  gap: 0.55rem;
+}
+
+body.swift-rtgs .cm-legacy-actions__group:last-child {
+  margin-top: 0;
+}
+
+body.swift-rtgs .cm-shell__action {
+  min-height: 42px;
+  font-size: 0.8rem;
+  border-radius: 0.55rem;
+  padding: 0.42rem 0.5rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.swift-rtgs .cm-shell__action:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  transform: none;
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: rgba(15, 29, 64, 0.55);
+}
+
+body.swift-rtgs .cm-shell__action:disabled:hover {
+  transform: none;
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.swift-rtgs .cm-shell__action:hover {
+  transform: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* SWIFT Incoming actions: legacy screenshot look */
+body.swift-rtgs .swift-actions {
+  align-self: stretch;
+  min-width: 220px;
+  height: auto;
+  position: static;
+  top: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0.6rem;
+  gap: 0.65rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+body.swift-rtgs .swift-actions .cm-legacy-actions__group {
+  gap: 0.65rem;
+}
+
+body.swift-rtgs .swift-actions .cm-legacy-actions__group:last-child {
+  margin-top: auto;
+}
+
+body.swift-rtgs .swift-actions .cm-shell__action {
+  width: 100%;
+  min-height: 46px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--copilot-primary);
+  border: 1px solid color-mix(in srgb, var(--copilot-primary) 80%, #000);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+
+body.swift-rtgs .swift-actions .cm-shell__action:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+body.swift-rtgs .swift-actions .cm-shell__action:hover,
+body.swift-rtgs .swift-actions .cm-shell__action:disabled:hover {
+  transform: none;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+
+body.swift-rtgs .swift-actions .cm-shell__action[data-action="save"] {
+  background: #ffffff;
+  border: 2px solid var(--bs-success);
+  color: var(--bs-success);
+  box-shadow: none;
+}
+
+body.swift-rtgs .swift-actions .cm-shell__action[data-action="save"]:hover,
+body.swift-rtgs .swift-actions .cm-shell__action[data-action="save"]:disabled:hover {
+  background: #ffffff;
+  box-shadow: none;
 }
 
 /* Security Booking specifics */
@@ -3107,20 +3014,11 @@ body.product-lg-lc .cm-gl-modal__actions .btn {
     max-height: none;
   }
 
-  body[data-page="bank-parameters"] .cm-shell-form {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-  }
-
   .cm-legacy-actions {
     grid-column: span 2;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
-  }
-
-  body[data-page="bank-parameters"] .cm-legacy-actions {
-    grid-column: 1 / -1;
   }
 
   .cm-legacy-actions__group {
@@ -3311,10 +3209,7 @@ body[data-page="client"] .card-surface {
 }
 
 /* React desktop inspired palette */
-body[data-page="client-maintenance"],
-body[data-page="account-maintenance"],
-body[data-page="lg-application"],
-body[data-page="bank-parameters"] {
+body[data-page="client-maintenance"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
@@ -3325,9 +3220,9 @@ body[data-page="bank-parameters"] {
   --cm-border: rgba(91, 159, 217, 0.18);
   --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
   background: radial-gradient(1200px 800px at 10% -10%, rgba(91, 159, 217, 0.15), transparent),
-  radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
-  radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
-  linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
+    radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
+    radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
+    linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
   padding: clamp(0.2rem, 0.5vw, 0.6rem);
@@ -3335,15 +3230,7 @@ body[data-page="bank-parameters"] {
   color: var(--cm-primary-900);
 }
 
-body[data-page="client-maintenance"] .cm-react-orbs,
-body[data-page="account-maintenance"] .cm-react-orbs,
-body[data-page="lg-application"] .cm-react-orbs,
-body[data-page="lg-maintenance"] .cm-react-orbs,
-body[data-page="lg-portfolio"] .cm-react-orbs,
-body[data-page="bank-parameters"] .cm-react-orbs,
-body[data-page="bill-account-application"] .cm-react-orbs,
-body[data-page="bill-sanction-details"] .cm-react-orbs,
-body[data-page="close-lg"] .cm-react-orbs {
+body[data-page="client-maintenance"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -3392,15 +3279,7 @@ body[data-page="close-lg"] .cm-react-orbs {
   }
 }
 
-body[data-page="client-maintenance"] .cm-workspace,
-body[data-page="account-maintenance"] .cm-workspace,
-body[data-page="lg-application"] .cm-workspace,
-body[data-page="lg-facility-application"] .cm-workspace,
-body[data-page="lg-maintenance"] .cm-workspace,
-body[data-page="lg-portfolio"] .cm-workspace,
-body[data-page="bank-parameters"] .cm-workspace,
-body[data-page="bill-account-application"] .cm-workspace,
-body[data-page="bill-sanction-details"] .cm-workspace {
+body[data-page="client-maintenance"] .cm-workspace {
   max-width: min(1880px, 100%);
   width: 100%;
   margin: 0 auto;
@@ -3409,90 +3288,7 @@ body[data-page="bill-sanction-details"] .cm-workspace {
   padding-inline: clamp(0.1rem, 0.4vw, 0.4rem);
 }
 
-body[data-page="bill-sanction-details"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-  height: 98%;
-  max-height: 98%;
-}
-
-body[data-page="bill-sanction-details"],
-body[data-page="bill-sanction-details"] .cm-workspace {
-  height: 100%;
-}
-
-body[data-page="close-lg"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-}
-
-body[data-page="availment-settlement"] .cm-shell-form {
-  grid-template-columns: 90fr 10fr;
-}
-
-body[data-page="lg-portfolio"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-  grid-template-rows: 1fr auto;
-  height: 100%;
-}
-
-body[data-page="lg-portfolio"] .lg-portfolio-footer {
-  grid-column: 1 / -1;
-}
-
-body[data-page="lg-portfolio"] .cm-legacy-content {
-  min-height: 0;
-}
-
-body[data-page="lg-portfolio"] .cm-content-scroll {
-  height: 100%;
-}
-
-body[data-page="lg-portfolio"] .cm-section {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="lg-portfolio"] .cm-section .card-surface {
-  flex: 1 1 auto;
-}
-
-body[data-page="close-lg"],
-body[data-page="close-lg"] .cm-workspace {
-  position: relative;
-  z-index: 1;
-}
-
-body[data-page="bill-sanction-details"] .cm-legacy-content {
-  min-height: 0;
-}
-
-body[data-page="bill-sanction-details"] .cm-content-scroll {
-  height: 100%;
-}
-
-body[data-page="bill-sanction-details"] .cm-section {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="bill-sanction-details"] .cm-section .card-surface {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="bill-sanction-details"] .cm-section .table-responsive {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-body[data-page="client-maintenance"] .cm-shell-form,
-body[data-page="account-maintenance"] .cm-shell-form,
-body[data-page="lg-application"] .cm-shell-form,
-body[data-page="lg-facility-application"] .cm-shell-form,
-body[data-page="bank-parameters"] .cm-shell-form {
+body[data-page="client-maintenance"] .cm-shell-form {
   background: var(--cm-surface);
   border-radius: 1.5rem;
   border: 1px solid var(--cm-border);
@@ -3502,23 +3298,14 @@ body[data-page="bank-parameters"] .cm-shell-form {
   backdrop-filter: blur(16px);
 }
 
-body[data-page="client-maintenance"] .card-surface,
-body[data-page="account-maintenance"] .card-surface,
-body[data-page="lg-application"] .card-surface,
-body[data-page="lg-facility-application"] .card-surface,
-body[data-page="bank-parameters"] .card-surface {
+body[data-page="client-maintenance"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
 }
 
 
-body[data-page="client-maintenance"] .cm-legacy-nav,
-body[data-page="account-maintenance"] .cm-legacy-nav,
-body[data-page="lg-application"] .cm-legacy-nav,
-body[data-page="lg-maintenance"] .cm-legacy-nav,
-body[data-page="lg-facility-application"] .cm-legacy-nav,
-body[data-page="bank-parameters"] .cm-legacy-nav {
+body[data-page="client-maintenance"] .cm-legacy-nav {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -3529,30 +3316,15 @@ body[data-page="bank-parameters"] .cm-legacy-nav {
   flex-direction: column;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section,
-body[data-page="account-maintenance"] .cm-nav-section,
-body[data-page="lg-application"] .cm-nav-section,
-body[data-page="lg-maintenance"] .cm-nav-section,
-body[data-page="lg-facility-application"] .cm-nav-section,
-body[data-page="bank-parameters"] .cm-nav-section {
+body[data-page="client-maintenance"] .cm-nav-section {
   border-bottom: 1px solid #e5e7eb;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section:last-child,
-body[data-page="account-maintenance"] .cm-nav-section:last-child,
-body[data-page="lg-application"] .cm-nav-section:last-child,
-body[data-page="lg-maintenance"] .cm-nav-section:last-child,
-body[data-page="lg-facility-application"] .cm-nav-section:last-child,
-body[data-page="bank-parameters"] .cm-nav-section:last-child {
+body[data-page="client-maintenance"] .cm-nav-section:last-child {
   border-bottom: none;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle,
-body[data-page="account-maintenance"] .cm-nav-toggle,
-body[data-page="lg-application"] .cm-nav-toggle,
-body[data-page="lg-maintenance"] .cm-nav-toggle,
-body[data-page="lg-facility-application"] .cm-nav-toggle,
-body[data-page="bank-parameters"] .cm-nav-toggle {
+body[data-page="client-maintenance"] .cm-nav-toggle {
   background: #5b9fd9;
   color: #ffffff;
   border: none;
@@ -3570,21 +3342,11 @@ body[data-page="bank-parameters"] .cm-nav-toggle {
   transition: background-color 0.2s ease;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle:hover,
-body[data-page="account-maintenance"] .cm-nav-toggle:hover,
-body[data-page="lg-application"] .cm-nav-toggle:hover,
-body[data-page="lg-maintenance"] .cm-nav-toggle:hover,
-body[data-page="lg-facility-application"] .cm-nav-toggle:hover,
-body[data-page="bank-parameters"] .cm-nav-toggle:hover {
+body[data-page="client-maintenance"] .cm-nav-toggle:hover {
   background: #4a8cc4;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle .bi,
-body[data-page="account-maintenance"] .cm-nav-toggle .bi,
-body[data-page="lg-application"] .cm-nav-toggle .bi,
-body[data-page="lg-maintenance"] .cm-nav-toggle .bi,
-body[data-page="lg-facility-application"] .cm-nav-toggle .bi,
-body[data-page="bank-parameters"] .cm-nav-toggle .bi {
+body[data-page="client-maintenance"] .cm-nav-toggle .bi {
   color: #ffffff;
   font-size: 1.1rem;
 }
@@ -3594,8 +3356,7 @@ body[data-page="client-maintenance"] .cm-nav-toggle__label {
   font-weight: 600;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items,
-body[data-page="lg-maintenance"] .cm-nav-items {
+body[data-page="client-maintenance"] .cm-nav-items {
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -3606,15 +3367,13 @@ body[data-page="lg-maintenance"] .cm-nav-items {
   opacity: 1;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items.is-collapsed,
-body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed {
+body[data-page="client-maintenance"] .cm-nav-items.is-collapsed {
   max-height: 0;
   opacity: 0;
   padding: 0;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item {
+body[data-page="client-maintenance"] .cm-legacy-nav__item {
   border: 1px solid #e5e7eb;
   background: #f9fafb;
   color: #4b5563;
@@ -3627,14 +3386,12 @@ body[data-page="lg-maintenance"] .cm-legacy-nav__item {
   cursor: pointer;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item:hover,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item:hover {
+body[data-page="client-maintenance"] .cm-legacy-nav__item:hover {
   background: #f3f4f6;
   border-color: #d1d5db;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item.is-active {
+body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active {
   background: #f3f4f6;
   color: #1f2937;
   border-color: #d1d5db;
@@ -3697,6 +3454,24 @@ body[data-page="client-maintenance"] .cm-shell__action--ghost:hover {
   border-color: #4a8cc4;
 }
 
+/* Ensure SWIFT screens stretch to full viewport height so right actions can align like legacy UI */
+body.swift-rtgs .cm-workspace {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body.swift-rtgs .cm-workspace > .p-2 {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.swift-rtgs .cm-workspace > .p-2 > .d-flex {
+  flex: 1;
+  min-height: 0;
+}
 body[data-page="client-maintenance"] .cm-shell__action--success {
   background: transparent;
   color: #10b981;
@@ -3707,7 +3482,9 @@ body[data-page="client-maintenance"] .cm-shell__action--success:hover {
   background: #f0fdf4;
   color: #059669;
   border-color: #059669;
-}
+  background: rgba(15, 23, 42, 0.02);
+  border: 1px solid color-mix(in srgb, var(--cm-primary-700) 45%, transparent);
+  overflow: hidden;
 
 body[data-page="client-maintenance"] .cm-shell__action--danger {
   background: transparent;
@@ -3716,25 +3493,34 @@ body[data-page="client-maintenance"] .cm-shell__action--danger {
 }
 
 body[data-page="client-maintenance"] .cm-shell__action--danger:hover {
-  background: #fef2f2;
-  color: #dc2626;
-  border-color: #dc2626;
+
+body.swift-rtgs .cm-legacy-actions__group:first-child {
+  padding-bottom: 0.6rem;
 }
 
+body.swift-rtgs .cm-legacy-actions__group + .cm-legacy-actions__group {
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.18);
+}
+  background: #fef2f2;
+  min-height: 46px;
+  font-size: 0.86rem;
+  border-radius: 0;
+  padding: 0.55rem 0.65rem;
 body[data-page="client-maintenance"] .cm-shell__action--accent {
   background: #5b9fd9;
   color: #ffffff;
   border: 1px solid #5b9fd9;
 }
-
-body[data-page="client-maintenance"] .cm-shell__action--accent:hover {
-  background: #4a8cc4;
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.35);
+  color: rgba(15, 23, 42, 0.5);
   border-color: #4a8cc4;
 }
 
 body[data-page="client-maintenance"] .cm-stepper.card-surface {
-  background: transparent;
-  border-radius: 0.85rem;
+  background: rgba(15, 23, 42, 0.08);
+  border-color: rgba(15, 23, 42, 0.35);
   border: none;
   box-shadow: none;
 }
@@ -3858,26 +3644,6 @@ body[data-page="client-maintenance"] .btn.btn-outline-primary {
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   transition: all 0.15s ease;
-  min-height: 1.65rem;
-  display: inline-flex;
-  align-items: center;
-}
-
-body[data-page="lg-application"] .form-control,
-body[data-page="lg-application"] .form-select,
-body[data-page="lg-application"] .input-group-text,
-body[data-page="lg-application"] .btn.btn-outline-secondary,
-body[data-page="lg-application"] .btn.btn-outline-primary {
-  min-height: 1.65rem;
-  display: inline-flex;
-  align-items: center;
-}
-
-body[data-page="lg-facility-application"] .form-control,
-body[data-page="lg-facility-application"] .form-select,
-body[data-page="lg-facility-application"] .input-group-text,
-body[data-page="lg-facility-application"] .btn.btn-outline-secondary,
-body[data-page="lg-facility-application"] .btn.btn-outline-primary {
   min-height: 1.65rem;
   display: inline-flex;
   align-items: center;
@@ -4203,22 +3969,6 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
-.cbs-grid--quad {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-@media (max-width: 1100px) {
-  .cbs-grid--quad {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 720px) {
-  .cbs-grid--quad {
-    grid-template-columns: 1fr;
-  }
-}
-
 .cbs-grid--tight {
   gap: 0.5rem;
 }
@@ -4274,20 +4024,6 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   display: flex;
   flex-direction: column;
   gap: 0.12rem;
-}
-
-.cbs-lookup-id {
-  flex: 0 1 180px;
-  max-width: 220px;
-}
-
-.input-group .cbs-lookup-id {
-  flex: 0 0 220px;
-}
-
-.cbs-lookup-desc {
-  flex: 1 1 auto;
-  min-width: 0;
 }
 
 .cm-compact-field {
