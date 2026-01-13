@@ -2006,6 +2006,35 @@ body[data-page="module-dashboard"] .desktop-window {
   background: #f8fafc;
 }
 
+/* Fullscreen modal iframe support */
+.modal-fullscreen .modal-body {
+  padding: 0;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+}
+
+.modal-fullscreen .legacy-modal__iframe {
+  border-radius: 0;
+  height: 100%;
+}
+
+/* Overdraft submenu styling */
+#overdraftModal .list-group-item {
+  border: none;
+  border-radius: 10px;
+  margin-bottom: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+#overdraftModal .list-group-item:hover {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(79, 70, 229, 0.05));
+  transform: translateX(5px);
+}
+
+#overdraftModal .list-group-item:last-child {
+  margin-bottom: 0;
+}
+
 .legacy-modal .modal-header {
   align-items: center;
 }

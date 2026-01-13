@@ -100,11 +100,11 @@ const START_MENU_REGISTRY = {
     ]
   },
   overdrafts: {
-    title: "Overdrafts",
+    title: "OVERDRAFTS",
     items: [
-      { label: "Overdraft Application", icon: "fas fa-file-circle-plus" },
-      { label: "Overdraft Sanction", icon: "fas fa-stamp" },
-      { label: "Overdraft Maintenance", icon: "fas fa-screwdriver-wrench" }
+      { label: "Overdraft Application", icon: "fas fa-file-alt", modalId: "overdraftApplicationModal" },
+      { label: "Overdraft Sanction", icon: "fas fa-user-check", modalId: "overdraftSanctionModal" },
+      { label: "Overdraft Maintenance", icon: "fas fa-tools", modalId: "overdraftMaintenanceModal" }
     ]
   },
   images: {
@@ -1105,6 +1105,48 @@ function initLegacyModuleDashboard() {
     });
   });
 
+  // Handle submenu modal launches (e.g., Overdraft submenu items)
+  const submenuTriggers = document.querySelectorAll("[data-submenu-launch]");
+  console.log("Found submenu triggers:", submenuTriggers.length);
+  
+  submenuTriggers.forEach((trigger) => {
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const targetModalId = trigger.dataset.submenuLaunch;
+      console.log("Submenu clicked, target modal:", targetModalId);
+      
+      const parentModal = trigger.closest(".modal");
+      
+      if (parentModal && bootstrapLib?.Modal) {
+        console.log("Parent modal found, closing it first");
+        // Close the parent submenu modal first
+        const parentModalInstance = bootstrapLib.Modal.getInstance(parentModal);
+        if (parentModalInstance) {
+          // Listen for when parent modal is fully hidden, then open target modal
+          const openTargetModal = () => {
+            parentModal.removeEventListener("hidden.bs.modal", openTargetModal);
+            console.log("Parent modal hidden, now opening:", targetModalId);
+            // Small delay to ensure smooth transition
+            setTimeout(() => {
+              openModal(targetModalId);
+            }, 150);
+          };
+          parentModal.addEventListener("hidden.bs.modal", openTargetModal);
+          parentModalInstance.hide();
+        } else {
+          console.log("No parent modal instance, opening directly");
+          // No instance found, try to open directly
+          openModal(targetModalId);
+        }
+      } else {
+        console.log("No parent modal, opening directly");
+        // No parent modal, just open the target
+        openModal(targetModalId);
+      }
+    });
+  });
+
   document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
@@ -1175,3 +1217,54 @@ function initApp() {
 }
 
 document.addEventListener("DOMContentLoaded", initApp);
+
+/**
+ * Global function to launch a submodule modal from a parent menu modal
+ * @param {string} targetModalId - The ID of the modal to open
+ * @param {string} parentModalId - The ID of the parent modal to close first
+ */
+window.launchSubmodule = function(targetModalId, parentModalId) {
+  console.log("launchSubmodule called:", targetModalId, parentModalId);
+  
+  const bootstrapLib = window.bootstrap;
+  if (!bootstrapLib?.Modal) {
+    console.error("Bootstrap Modal not available");
+    return;
+  }
+  
+  const parentModalEl = document.getElementById(parentModalId);
+  const targetModalEl = document.getElementById(targetModalId);
+  
+  if (!targetModalEl) {
+    console.error("Target modal not found:", targetModalId);
+    return;
+  }
+  
+  const openTargetModal = () => {
+    console.log("Opening target modal:", targetModalId);
+    const targetInstance = bootstrapLib.Modal.getOrCreateInstance(targetModalEl, {
+      backdrop: false,
+      focus: false,
+      keyboard: true
+    });
+    targetInstance.show();
+  };
+  
+  if (parentModalEl) {
+    const parentInstance = bootstrapLib.Modal.getInstance(parentModalEl);
+    if (parentInstance) {
+      // Close parent first, then open target
+      parentModalEl.addEventListener("hidden.bs.modal", function onHidden() {
+        parentModalEl.removeEventListener("hidden.bs.modal", onHidden);
+        setTimeout(openTargetModal, 100);
+      });
+      parentInstance.hide();
+    } else {
+      // Parent not shown as modal, just open target
+      openTargetModal();
+    }
+  } else {
+    // No parent modal, just open target
+    openTargetModal();
+  }
+};
