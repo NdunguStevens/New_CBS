@@ -45,7 +45,7 @@ const START_MENU_REGISTRY = {
       { label: "Client Limit Verification", icon: "fas fa-circle-check" },
       { type: "divider" },
       { label: "Client Limit", icon: "fas fa-scale-balanced" },
-      { label: "Application Client Limit", icon: "fas fa-file-circle-plus" },
+      { label: "Application Client Limit", icon: "fas fa-file-circle-plus", modalId: "applicationClientLimitModal" },
       { label: "Sanction Client Limit", icon: "fas fa-stamp" }
     ]
   },

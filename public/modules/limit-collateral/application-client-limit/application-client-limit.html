@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Client Limit · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="application-client-limit.css">
+</head>
+<body>
+  <div class="kairo-container">
+    <!-- Left Sidebar Navigation -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-section">
+        <button type="button" class="sidebar-toggle" onclick="toggleSubmenu(this)">
+          <i class="bi bi-caret-down-fill"></i>
+          <span>DataEntry</span>
+        </button>
+        <div class="sidebar-submenu">
+          <button type="button" class="sidebar-subitem">
+            <i class="bi bi-clipboard-check"></i>
+            <span>Collateral Limit Details</span>
+          </button>
+          <button type="button" class="sidebar-subitem">
+            <i class="bi bi-clock-history"></i>
+            <span>Recent Activities</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="clientLimitForm" autocomplete="off" novalidate>
+        <!-- Client Limit Details Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-person-lines-fill"></i>
+            <span>Client Limit Details</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="branchId">
+                  <i class="bi bi-building"></i>
+                  <span>Branch ID</span>
+                </label>
+                <div class="input-with-label">
+                  <input type="text" id="branchId" name="branchId" value="0101" required readonly>
+                  <span class="input-label">Head Office</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="referenceNo">
+                  <i class="bi bi-file-earmark-text"></i>
+                  <span>Reference No.</span>
+                </label>
+                <input type="text" id="referenceNo" name="referenceNo">
+              </div>
+
+              <div class="form-group">
+                <label for="limitId">
+                  <i class="bi bi-hash"></i>
+                  <span>Limit ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="limitId" name="limitId" required>
+                  <button type="button" class="btn-search" onclick="searchLimit()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="limitType">
+                  <i class="bi bi-tag"></i>
+                  <span>Limit Type</span>
+                </label>
+                <select id="limitType" name="limitType">
+                  <option value="">--Select--</option>
+                  <option value="credit">Credit Limit</option>
+                  <option value="exposure">Exposure Limit</option>
+                  <option value="transaction">Transaction Limit</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="clientId">
+                  <i class="bi bi-person"></i>
+                  <span>Client ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="clientId" name="clientId" required>
+                  <button type="button" class="btn-search" onclick="searchClient()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="effectiveDate">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Effective Date</span>
+                </label>
+                <select id="effectiveDate" name="effectiveDate">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="currencyId">
+                  <i class="bi bi-cash-stack"></i>
+                  <span>Currency ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="currencyId" name="currencyId" required>
+                  <button type="button" class="btn-search" onclick="searchCurrency()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="expiryDate">
+                  <i class="bi bi-calendar-x"></i>
+                  <span>Expiry Date</span>
+                </label>
+                <select id="expiryDate" name="expiryDate">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="dpDefinition">
+                  <i class="bi bi-gear"></i>
+                  <span>DP Definition</span>
+                </label>
+                <select id="dpDefinition" name="dpDefinition">
+                  <option value="">--Select--</option>
+                  <option value="dp1">DP Definition 1</option>
+                  <option value="dp2">DP Definition 2</option>
+                  <option value="dp3">DP Definition 3</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="appliedLimit">
+                  <i class="bi bi-calculator"></i>
+                  <span>Applied Limit</span>
+                </label>
+                <input type="number" id="appliedLimit" name="appliedLimit" step="0.01">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="remarks">
+                  <i class="bi bi-chat-left-text"></i>
+                  <span>Remarks</span>
+                </label>
+                <textarea id="remarks" name="remarks" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-shield-lock"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="status">
+                  <i class="bi bi-info-circle"></i>
+                  <span>Status</span>
+                </label>
+                <input type="text" id="status" name="status" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="withdrawnDate">
+                  <i class="bi bi-calendar"></i>
+                  <span>Withdrawn Date</span>
+                </label>
+                <input type="text" id="withdrawnDate" name="withdrawnDate" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="withdrawnReason">
+                  <i class="bi bi-file-text"></i>
+                  <span>Withdrawn Reason</span>
+                </label>
+                <input type="text" id="withdrawnReason" name="withdrawnReason" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Supervised By</span>
+                </label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-clock"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-clock"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedOn">
+                  <i class="bi bi-clock"></i>
+                  <span>Supervised On</span>
+                </label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Panel -->
+    <aside class="kairo-action-panel">
+      <!-- Navigation Arrows -->
+      <div class="nav-arrows">
+        <button type="button" class="nav-arrow" onclick="navigatePrevious()">
+          <i class="bi bi-arrow-left-circle"></i>
+        </button>
+        <button type="button" class="nav-arrow" onclick="navigateNext()">
+          <i class="bi bi-arrow-right-circle"></i>
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button type="button" class="action-btn" onclick="handleView()">
+          <i class="bi bi-eye"></i>
+          <span>View</span>
+        </button>
+
+        <button type="button" class="action-btn" onclick="handleAdd()">
+          <i class="bi bi-plus-circle"></i>
+          <span>Add</span>
+        </button>
+
+        <button type="button" class="action-btn" onclick="handleEdit()">
+          <i class="bi bi-pencil"></i>
+          <span>Edit</span>
+        </button>
+
+        <button type="button" class="action-btn" onclick="handleSave()">
+          <i class="bi bi-save"></i>
+          <span>Save</span>
+        </button>
+
+        <button type="button" class="action-btn" onclick="handleCancel()">
+          <i class="bi bi-x-circle"></i>
+          <span>Cancel</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="application-client-limit.js"></script>
+</body>
+</html>
