@@ -192,6 +192,7 @@ const START_MENU_REGISTRY = {
       { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
       { label: "LC Facility Application", icon: "fas fa-file-signature" },
       { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
+      { label: "Export Letters Of Credit", icon: "fas fa-file-export", modalId: "exportLettersOfCreditModal" },
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
