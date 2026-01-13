@@ -101,6 +101,10 @@ function loadWorkflowType(type) {
         // Open modal for contract doc setting
         openContractDocSettingModal();
         return;
+    } else if (type === 'workflow-fees') {
+        // Open modal for workflow fees
+        openWorkflowFeesModal();
+        return;
     } else {
         // Other sections - show under development message
         if (otherSections) otherSections.style.display = 'block';
@@ -381,6 +385,21 @@ function openContractDocSettingModal() {
     } else {
         // Standalone - open in new window or show message
         window.open('contract-doc-setting.html', 'Contract Document Setting', 'width=1200,height=800');
+    }
+}
+
+// Open Workflow Fees Modal
+function openWorkflowFeesModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'workflowFeesModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('workflow-fees.html', 'Workflow Fees', 'width=1200,height=800');
     }
 }
         window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
