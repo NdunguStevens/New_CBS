@@ -110,10 +110,10 @@ const START_MENU_REGISTRY = {
   images: {
     title: "Images",
     items: [
-      { label: "Capturing Photo and Signature", icon: "fas fa-camera" },
-      { label: "Supervise Photo and Signature", icon: "fas fa-user-check" },
-      { label: "Close Photo and Signature", icon: "fas fa-circle-xmark" },
-      { label: "Delete Supervise Photo and Signature", icon: "fas fa-trash" }
+      { label: "Capturing Photo and Signature", icon: "fas fa-camera", modalId: "capturePhotoSignatureModal" },
+      { label: "Supervise Photo and Signature", icon: "fas fa-user-check", modalId: "supervisePhotoSignatureModal" },
+      { label: "Close Photo and Signature", icon: "fas fa-circle-xmark", modalId: "closePhotoSignatureModal" },
+      { label: "Delete Supervise Photo and Signature", icon: "fas fa-trash", modalId: "deleteSupervisePhotoSignatureModal" }
     ]
   },
   transaction: {
