@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exemption Settings · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="charge-maintenance.css">
+</head>
+<body>
+  <div class="kairo-container">
+    <!-- Left Sidebar Navigation -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-section">
+        <button type="button" class="sidebar-item" onclick="window.location.href='charge-maintenance.html'">
+          <i class="bi bi-currency-dollar"></i>
+          <span>Charge Detail</span>
+        </button>
+        <button type="button" class="sidebar-item" onclick="window.location.href='charge-rates.html'">
+          <i class="bi bi-percent"></i>
+          <span>Charge Rates</span>
+        </button>
+        <button type="button" class="sidebar-item" onclick="window.location.href='charge-gl-interface.html'">
+          <i class="bi bi-diagram-3"></i>
+          <span>GL Interface</span>
+        </button>
+        <button type="button" class="sidebar-item active">
+          <i class="bi bi-shield-check"></i>
+          <span>Exemptions</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="exemptionForm" autocomplete="off" novalidate>
+        <!-- Date Selection Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-calendar-range"></i>
+            <span>Exemption Period</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="effectiveDate">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Effective Date</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="date" id="effectiveDate" name="effectiveDate" required>
+                  <button type="button" class="btn-search" onclick="searchEffectiveDate()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="expiryDate">
+                  <i class="bi bi-calendar-x"></i>
+                  <span>Expiry Date</span>
+                </label>
+                <input type="date" id="expiryDate" name="expiryDate">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exemption Settings Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-shield-check"></i>
+            <span>Exemption Setting</span>
+          </div>
+          <div class="card-body">
+            <!-- Exempted Balance Settings -->
+            <div class="exemption-row">
+              <div class="exemption-checkbox">
+                <input type="checkbox" id="exempted" name="exempted">
+                <label for="exempted">
+                  <i class="bi bi-check-circle"></i>
+                  <span>Exempted</span>
+                </label>
+              </div>
+              <div class="exemption-fields">
+                <div class="form-group">
+                  <label for="balanceType">
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Balance Type</span>
+                  </label>
+                  <select id="balanceType" name="balanceType">
+                    <option value="average">Average Bal</option>
+                    <option value="minimum">Minimum Balance</option>
+                    <option value="maximum">Maximum Balance</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="balancePeriod">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Period</span>
+                  </label>
+                  <select id="balancePeriod" name="balancePeriod">
+                    <option value="monthly">Monthly</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="fixedAmount">
+                    <i class="bi bi-coin"></i>
+                    <span>Fixed Amount</span>
+                  </label>
+                  <input type="number" id="fixedAmount" name="fixedAmount" step="0.01" placeholder="0.00">
+                </div>
+              </div>
+            </div>
+
+            <!-- Free Transaction Settings -->
+            <div class="exemption-row">
+              <div class="exemption-checkbox">
+                <input type="checkbox" id="freeTransaction" name="freeTransaction">
+                <label for="freeTransaction">
+                  <i class="bi bi-arrow-left-right"></i>
+                  <span>Free Transaction</span>
+                </label>
+              </div>
+              <div class="exemption-fields">
+                <div class="form-group">
+                  <label for="transactionType">
+                    <i class="bi bi-tag"></i>
+                    <span>Type</span>
+                  </label>
+                  <select id="transactionType" name="transactionType">
+                    <option value="">--Select--</option>
+                    <option value="count">Count Based</option>
+                    <option value="amount">Amount Based</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="transactionPeriod">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Period</span>
+                  </label>
+                  <select id="transactionPeriod" name="transactionPeriod">
+                    <option value="monthly">Monthly</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="yearly">Yearly</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="transactionValue">
+                    <i class="bi bi-hash"></i>
+                    <span>Value</span>
+                  </label>
+                  <input type="number" id="transactionValue" name="transactionValue" step="1" placeholder="0">
+                </div>
+              </div>
+            </div>
+
+            <!-- Exempted Days -->
+            <div class="form-grid-2col" style="margin-top: 12px;">
+              <div class="form-group">
+                <label for="exemptedDays">
+                  <i class="bi bi-calendar-week"></i>
+                  <span>Exempted Days</span>
+                </label>
+                <select id="exemptedDays" name="exemptedDays">
+                  <option value="">--Select--</option>
+                  <option value="monday">Monday</option>
+                  <option value="tuesday">Tuesday</option>
+                  <option value="wednesday">Wednesday</option>
+                  <option value="thursday">Thursday</option>
+                  <option value="friday">Friday</option>
+                  <option value="saturday">Saturday</option>
+                  <option value="sunday">Sunday</option>
+                  <option value="weekdays">Weekdays</option>
+                  <option value="weekends">Weekends</option>
+                  <option value="all">All Days</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-info-circle"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-fill"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person-gear"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Supervised By</span>
+                </label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedOn">
+                  <i class="bi bi-calendar-check-fill"></i>
+                  <span>Supervised On</span>
+                </label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Sidebar -->
+    <aside class="kairo-actions">
+      <button type="button" class="btn-action btn-view" onclick="handleView()">
+        <i class="bi bi-eye-fill"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="btn-action btn-add" onclick="handleAdd()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="btn-action btn-edit" onclick="handleEdit()">
+        <i class="bi bi-pencil-fill"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="btn-action btn-delete" onclick="handleDelete()">
+        <i class="bi bi-trash-fill"></i>
+        <span>Delete</span>
+      </button>
+      <button type="button" class="btn-action btn-save" onclick="handleSave()">
+        <i class="bi bi-save-fill"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="btn-action btn-cancel" onclick="handleCancel()">
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+      <div class="action-divider"></div>
+      <button type="button" class="btn-action btn-back" onclick="window.location.href='charge-maintenance.html'">
+        <i class="bi bi-arrow-left-circle"></i>
+        <span>Back</span>
+      </button>
+    </aside>
+  </div>
+
+  <script src="exemption-settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premature Clear Effect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="premature-clear-effect.css">
+</head>
+<body>
+    <!-- Premature Clear Effect Container -->
+    <div class="clear-effect-container">
+        <!-- Action Buttons Top -->
+        <div class="action-bar">
+            <button class="btn-action btn-primary" id="viewBtn">
+                <i class="bi bi-eye-fill"></i> View
+            </button>
+            <button class="btn-action btn-warning" id="editBtn">
+                <i class="bi bi-pencil-fill"></i> Edit
+            </button>
+            <button class="btn-action btn-success" id="saveBtn">
+                <i class="bi bi-save-fill"></i> Save
+            </button>
+            <button class="btn-action btn-secondary" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> Cancel
+            </button>
+        </div>
+
+        <div class="clear-effect-content">
+            <!-- Account Details Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="bi bi-building"></i> Account Details</h3>
+                </div>
+                
+                <div class="form-grid-two">
+                    <div class="form-group">
+                        <label for="branchId"><i class="bi bi-building-fill"></i> Branch ID <span class="required">*</span></label>
+                        <div class="input-display-group">
+                            <input type="text" id="branchId" class="form-input-small" placeholder="ID" value="0101">
+                            <input type="text" id="branchName" class="form-input-flex" value="Head Office" readonly>
+                            <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="accountId"><i class="bi bi-wallet2"></i> Account ID <span class="required">*</span></label>
+                        <div class="input-display-group">
+                            <input type="text" id="accountId" class="form-input-flex" placeholder="Enter Account ID">
+                            <button class="search-icon-btn-inline" id="searchAccountBtn" title="Search Account">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cheques Table -->
+            <div class="table-card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Cheque ID</th>
+                                <th>Cheque Date</th>
+                                <th>Value Date</th>
+                                <th>Amount</th>
+                                <th>Account ID</th>
+                                <th>Bank Name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="chequesTableBody">
+                            <tr class="empty-row">
+                                <td colspan="6">No records to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="premature-clear-effect.js"></script>
+</body>
+</html>
