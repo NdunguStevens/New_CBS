@@ -4299,18 +4299,18 @@ body[data-page="module-dashboard"] .desktop-window {
 
 .start-menu__layout {
   display: flex;
-  gap: 1rem;
-  overflow: hidden;
+  gap: 0.75rem;
+  position: relative;
+  overflow: visible;
 }
 
 .start-menu__modules {
-  width: 46%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.45rem;
-  padding-right: 0.75rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.15);
-  max-height: 320px;
+  width: var(--start-menu-modules-width, 260px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-right: 0.25rem;
+  max-height: 520px;
   overflow-y: auto;
 }
 
@@ -4327,7 +4327,8 @@ body[data-page="module-dashboard"] .desktop-window {
   text-align: left;
   font-weight: 500;
   cursor: pointer;
-  min-height: 56px;
+  min-height: 44px;
+  position: relative;
 }
 
 .start-module i {
@@ -4336,23 +4337,59 @@ body[data-page="module-dashboard"] .desktop-window {
   color: #7cd1ff;
 }
 
+.start-module[data-module]::after {
+  content: "\f054";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  margin-left: auto;
+  opacity: 0.55;
+  font-size: 0.8rem;
+}
+
+.start-module:hover,
+.start-module:focus-visible {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(37, 99, 235, 0.22);
+  outline: none;
+}
+
 .start-module.is-active {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(37, 99, 235, 0.10);
+  border-color: rgba(37, 99, 235, 0.25);
 }
 
 .start-menu__submenu {
-  flex: 1;
+  position: absolute;
+  left: calc(var(--start-menu-modules-width, 260px) + 14px);
+  top: var(--start-menu-submenu-top, 0px);
+  width: min(360px, calc(100vw - 40px));
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  padding: 0.85rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.start-menu__submenu.is-open {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
 }
 
 .submenu-list {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  max-height: 420px;
+  max-height: min(360px, calc(85vh - 220px));
   overflow-y: auto;
   padding-right: 0.25rem;
   padding-bottom: 0.5rem;
@@ -4362,20 +4399,26 @@ body[data-page="module-dashboard"] .desktop-window {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(15, 23, 42, 0.6);
 }
 
 .start-tile {
   width: 100%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid transparent;
-  color: #fff;
-  padding: 0.65rem;
-  border-radius: 0.75rem;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.8rem;
   display: flex;
   align-items: center;
   gap: 0.6rem;
   cursor: pointer;
+}
+
+.start-tile i {
+  width: 18px;
+  text-align: center;
+  color: #2563eb;
 }
 
 .start-tile span {
@@ -4385,7 +4428,8 @@ body[data-page="module-dashboard"] .desktop-window {
 }
 
 .start-tile:hover {
-  border-color: rgba(255, 255, 255, 0.5);
+  border-color: rgba(37, 99, 235, 0.25);
+  background: rgba(239, 246, 255, 0.95);
 }
 
 .start-overlay {
