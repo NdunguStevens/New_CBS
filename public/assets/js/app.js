@@ -215,17 +215,17 @@ const START_MENU_REGISTRY = {
       { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
       { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
       { label: "Fixed Asset Type", icon: "fas fa-tags" },
-      { label: "Fixed Asset Sub Type", icon: "fas fa-tag" },
-      { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Fixed Asset Disposal", icon: "fas fa-trash" },
-      { label: "Asset Movement", icon: "fas fa-right-left" },
-      { label: "Asset Revaluation", icon: "fas fa-arrow-trend-up" }
+      { label: "Fixed Asset Sub Type", icon: "fas fa-tag", modalId: "fixedAssetSubTypeModal" },
+      { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "fixedAssetMaintenanceModal" },
+      { label: "Fixed Asset Disposal", icon: "fas fa-trash", modalId: "fixedAssetDisposalModal" },
+      { label: "Asset Movement", icon: "fas fa-right-left", modalId: "assetMovementModal" },
+      { label: "Asset Reevaluation", icon: "fas fa-arrow-trend-up", modalId: "assetReevaluationModal" }
     ]
   },
   "other-modules": {
     title: "Other Modules",
     items: [
-      { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave" },
+      { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave", modalId: "fundSourceMaintenanceModal" },
       { label: "Group Insurance Type", icon: "fas fa-tags", modalId: "groupInsuranceTypeModal" },
       { label: "Group Insurance Application", icon: "fas fa-file-circle-plus", route: routeMap.groupInsuranceApplication },
       { label: "Group Insurance Application Process", icon: "fas fa-diagram-project", modalId: "groupInsuranceApplicationProcessModal" },
@@ -234,11 +234,14 @@ const START_MENU_REGISTRY = {
       { label: "Bank Reconciliation - Auto", icon: "fas fa-robot", modalId: "bankReconciliationAutoModal" },
       { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check", modalId: "bankReconciliationManualModal" },
       { label: "Purge Reconciliation Data", icon: "fas fa-trash", modalId: "purgeReconciliationDataModal" },
-      { label: "BR Gateway Formats", icon: "fas fa-file-lines" },
-      { label: "BR Gateway Incoming Files", icon: "fas fa-inbox" },
-      { label: "Maintain Locker", icon: "fas fa-lock" },
-      { label: "Notification Settings", icon: "fas fa-bell" },
-      { label: "Report Mapping", icon: "fas fa-map", modalId: "reportMappingModal" }
+      { label: "BR Gateway Formats", icon: "fas fa-file-lines", modalId: "brGatewayFormatsModal" },
+      { label: "BR Gateway Incoming Files", icon: "fas fa-inbox", modalId: "brGatewayIncomingFilesModal" },
+      { label: "Maintain Locker", icon: "fas fa-lock", modalId: "maintainLockerModal" },
+      { label: "Notification Settings", icon: "fas fa-bell", modalId: "notificationFormatsModal" },
+      { label: "Report Mapping", icon: "fas fa-map", modalId: "reportMappingModal" },
+      { label: "SPM Risk Acceptance Level", icon: "fas fa-clipboard-check", modalId: "spmRiskAcceptanceLevelModal" },
+      { label: "SPM Questions", icon: "fas fa-circle-question", modalId: "spmQuestionsModal" },
+      { label: "SPM Questionnaires", icon: "fas fa-rectangle-list", modalId: "spmQuestionnairesModal" }
     ]
   },
   "general-ledger": {
@@ -773,6 +776,18 @@ function initLegacyModuleDashboard() {
       console.error('Modal element not found in DOM:', modalId);
       return;
     }
+
+    const iframe = modalEl.querySelector("iframe.legacy-modal__iframe");
+    if (iframe) {
+      const defaultSrc = iframe.dataset.defaultSrc || iframe.getAttribute("src") || "";
+      if (defaultSrc) {
+        iframe.dataset.defaultSrc = defaultSrc;
+        const resolvedDefault = new URL(defaultSrc, window.location.href).href;
+        if (iframe.src !== resolvedDefault) {
+          iframe.src = defaultSrc;
+        }
+      }
+    }
     minimizeOtherWindows(modalEl.id);
     const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
     instance.show();
@@ -873,7 +888,7 @@ function initLegacyModuleDashboard() {
       submenuTitle.textContent = moduleConfig.title;
     }
 
-    moduleConfig.items.forEach((item) => {
+    const appendStartItem = (item, depth = 0) => {
       if (item?.type === "divider") {
         const divider = document.createElement("div");
         divider.className = "submenu-divider";
@@ -884,7 +899,8 @@ function initLegacyModuleDashboard() {
 
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "start-tile";
+      button.className = depth > 0 ? "start-tile start-tile--child" : "start-tile";
+      button.dataset.depth = String(depth);
       if (item.modalId) {
         button.dataset.launchModal = item.modalId;
       }
@@ -900,7 +916,13 @@ function initLegacyModuleDashboard() {
         }
       });
       submenuList.appendChild(button);
-    });
+
+      if (Array.isArray(item.children)) {
+        item.children.forEach((child) => appendStartItem(child, depth + 1));
+      }
+    };
+
+    moduleConfig.items.forEach((item) => appendStartItem(item, 0));
   };
 
   const activateStartModule = (targetButton) => {
@@ -950,7 +972,7 @@ function initLegacyModuleDashboard() {
       navSubTitle.textContent = moduleConfig.title;
     }
 
-    moduleConfig.items.forEach((item) => {
+    const appendNavItem = (item, depth = 0) => {
       if (item?.type === "divider") {
         const divider = document.createElement("div");
         divider.className = "nav-sub-divider";
@@ -961,7 +983,8 @@ function initLegacyModuleDashboard() {
 
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "nav-sub-item";
+      button.className = depth > 0 ? "nav-sub-item nav-sub-item--child" : "nav-sub-item";
+      button.dataset.depth = String(depth);
       button.innerHTML = `<i class="${item.icon}"></i><span>${item.label}</span>`;
       button.addEventListener("click", (event) => {
         event.preventDefault();
@@ -980,7 +1003,13 @@ function initLegacyModuleDashboard() {
         }
       });
       navSubList.appendChild(button);
-    });
+
+      if (Array.isArray(item.children)) {
+        item.children.forEach((child) => appendNavItem(child, depth + 1));
+      }
+    };
+
+    moduleConfig.items.forEach((item) => appendNavItem(item, 0));
   };
 
   const highlightNavModule = (targetButton) => {

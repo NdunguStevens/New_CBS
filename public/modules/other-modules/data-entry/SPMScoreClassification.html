@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Credit Risk Acceptance · SPM Score Classification</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance copilot-theme spm-risk-acceptance-level" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item spmral-nav-parent" data-spmral-toggle="dataentry-menu" aria-expanded="true">
+              <span>Data Entry</span>
+              <i class="bi bi-caret-right-fill spmral-nav-caret" aria-hidden="true"></i>
+            </button>
+
+            <div class="spmral-subnav" data-spmral-subnav="dataentry-menu">
+              <button type="button" class="cm-legacy-nav__item spmral-subnav__item is-active" aria-current="page">
+                <span>SPM Score Classification</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content" aria-label="SPM score classification content">
+        <div class="cm-scroll-region">
+          <section class="card-surface spmral__group" aria-label="Score Classification">
+            <div class="spmral__group-header">Score Classification</div>
+            <div class="spmral__group-body">
+              <div class="row g-2 align-items-end">
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="scoreFrom">Score From</label>
+                    <input id="scoreFrom" type="text" class="form-control" />
+                  </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="scoreTo">Score To</label>
+                    <input id="scoreTo" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="scoreClassification">Score Classification</label>
+                    <select id="scoreClassification" class="form-select">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="scoreDecision">Score Decision</label>
+                    <select id="scoreDecision" class="form-select">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spmsc__inline-actions" aria-label="Score classification row actions">
+                <button type="button" class="btn btn-outline-secondary">New</button>
+                <button type="button" class="btn btn-outline-secondary" disabled>Add To List</button>
+                <button type="button" class="btn btn-outline-secondary" disabled>Alter</button>
+                <button type="button" class="btn btn-outline-secondary" disabled>Remove</button>
+              </div>
+
+              <div class="spmsc__grid" role="region" aria-label="Score classification list">
+                <table class="table table-sm mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Score From</th>
+                      <th scope="col">Score To</th>
+                      <th scope="col">Score Classification</th>
+                      <th scope="col">Score Decision</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="4" class="text-muted">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface spmral__group mt-3" aria-label="Behind The Scene">
+            <div class="spmral__group-header">Behind The Scene</div>
+            <div class="spmral__group-body">
+              <div class="row g-2">
+                <div class="col-12 col-lg-6">
+                  <div class="row g-2">
+                    <div class="col-12 col-md-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="scCreatedBy">Created By</label>
+                        <input id="scCreatedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="scCreatedOn">Created On</label>
+                        <input id="scCreatedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="row g-2">
+                    <div class="col-12 col-md-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="scModifiedBy">Modified By</label>
+                        <input id="scModifiedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="scModifiedOn">Modified On</label>
+                        <input id="scModifiedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="spmsc__status" role="status" aria-live="polite">
+            Database error occured, Please contact System Administrator[No:1023]
+          </div>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action">Add</button>
+          <button type="button" class="cm-shell__action" disabled>Edit</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-spmsc-cancel>Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function initSpmScoreClassificationRouting() {
+      const cancelBtn = document.querySelector('[data-spmsc-cancel]');
+      document.querySelectorAll('[data-spmral-route]').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          const route = btn.dataset.spmralRoute;
+          if (route) {
+            window.location.href = route;
+          }
+        });
+      });
+
+      cancelBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        const url = new URL('../views/SPMRiskAcceptanceLevel.html', window.location.href);
+        url.searchParams.set('t', String(Date.now()));
+        window.location.href = url.toString();
+      });
+
+      document.querySelectorAll('[data-spmral-toggle]').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          const toggleKey = btn.dataset.spmralToggle;
+          if (!toggleKey) return;
+          const target = document.querySelector(`[data-spmral-subnav="${toggleKey}"]`);
+          if (!target) return;
+
+          const willOpen = target.hidden;
+          target.hidden = !willOpen;
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          btn.classList.toggle('is-open', willOpen);
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
