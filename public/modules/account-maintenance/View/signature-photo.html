@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signature / Photo</title>
+  <link rel="stylesheet" href="signature-photo.css" />
+</head>
+<body>
+  <div class="sp-window" data-sp-window>
+    <div class="sp-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sp-title-bar__left">
+        <span class="sp-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sp-title-bar__text">1010 ::</span>
+      </div>
+      <div class="sp-title-bar__right" aria-label="Window controls">
+        <button class="sp-title-btn" type="button" data-sp-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="sp-title-btn" type="button" data-sp-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="sp-title-btn close" type="button" data-sp-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="sp-main">
+      <div class="sp-content" role="region" aria-label="Signature and Photo">
+        <div class="sp-scroll">
+          <section class="sp-section" aria-label="Signatories">
+            <div class="sp-section-title">Signatories</div>
+            <div class="sp-section-body">
+              <div class="sp-grid" role="table" aria-label="Signatories table">
+                <div class="sp-grid-header" role="row">
+                  <div class="sp-col sp-col--id" role="columnheader">Signatory ID</div>
+                  <div class="sp-col sp-col--name" role="columnheader">Signatory Name</div>
+                  <div class="sp-col sp-col--type" role="columnheader">Signatory Type</div>
+                  <div class="sp-col sp-col--limit" role="columnheader">Limit</div>
+                </div>
+                <div class="sp-grid-body" role="rowgroup">
+                  <div class="sp-no-records">No records to display.</div>
+                </div>
+              </div>
+
+              <div class="sp-oper" role="group" aria-label="Operating">
+                <div class="sp-oper-row">
+                  <label class="sp-label sp-label--blue" for="operatingMode">Operating Mode</label>
+                  <select id="operatingMode" class="sp-select">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="sp-oper-row">
+                  <label class="sp-label" for="operatingInstruction">Operating Instruction</label>
+                  <input id="operatingInstruction" class="sp-input" type="text" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sp-panels" aria-label="Signature and Photo panels">
+            <div class="sp-panel" aria-label="Signature">
+              <div class="sp-panel-title">
+                <span>Signature</span>
+                <span class="sp-panel-tools" aria-label="Signature tools">
+                  <button class="sp-tool" type="button" data-sp-sig-tool-1 aria-label="Signature tool 1">🔍</button>
+                  <button class="sp-tool" type="button" data-sp-sig-tool-2 aria-label="Signature tool 2">🔎</button>
+                </span>
+              </div>
+              <div class="sp-panel-body" aria-label="Signature image area"></div>
+              <div class="sp-panel-audit" aria-label="Signature audit">
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="sigScannedBy">Scanned By</label>
+                  <input id="sigScannedBy" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="sigScannedOn">Scanned On</label>
+                  <input id="sigScannedOn" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="sigSupervisedBy">Supervised By</label>
+                  <input id="sigSupervisedBy" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="sigSupervisedOn">Supervised On</label>
+                  <input id="sigSupervisedOn" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+              </div>
+            </div>
+
+            <div class="sp-panel" aria-label="Photo">
+              <div class="sp-panel-title">
+                <span>Photo</span>
+                <span class="sp-panel-tools" aria-label="Photo tools">
+                  <button class="sp-tool" type="button" data-sp-photo-tool-1 aria-label="Photo tool 1">🔍</button>
+                  <button class="sp-tool" type="button" data-sp-photo-tool-2 aria-label="Photo tool 2">🔎</button>
+                </span>
+              </div>
+              <div class="sp-panel-body" aria-label="Photo image area"></div>
+              <div class="sp-panel-audit" aria-label="Photo audit">
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="photoScannedBy">Scanned By</label>
+                  <input id="photoScannedBy" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="photoScannedOn">Scanned On</label>
+                  <input id="photoScannedOn" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="photoSupervisedBy">Supervised By</label>
+                  <input id="photoSupervisedBy" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+                <div class="sp-audit-row">
+                  <label class="sp-label" for="photoSupervisedOn">Supervised On</label>
+                  <input id="photoSupervisedOn" class="sp-input sp-input--audit" type="text" readonly />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <aside class="sp-actions" aria-label="Actions">
+        <div class="sp-actions-spacer" aria-hidden="true"></div>
+        <div class="sp-actions-bottom" role="group" aria-label="Form actions">
+          <button class="sp-btn" type="button" data-sp-print><span class="sp-underline">Print</span></button>
+          <button class="sp-btn" type="button" data-sp-joint-limit><span class="sp-underline">Joint Limit</span></button>
+          <button class="sp-btn" type="button" data-sp-signature><span class="sp-underline">Signature</span></button>
+          <button class="sp-btn" type="button" data-sp-photo><span class="sp-underline">Photo</span></button>
+          <button class="sp-btn" type="button" data-sp-both><span class="sp-underline">Both</span></button>
+          <button class="sp-btn sp-btn--blue" type="button" data-sp-back><span class="sp-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="signature-photo.js"></script>
+</body>
+</html>

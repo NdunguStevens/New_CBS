@@ -9,7 +9,11 @@
 
   const HOST = (CONFIG.apiHostUrl || "").replace(/\/+$/, "");
   const CORE_BASE = `${HOST}/api/v1`;
+<<<<<<< HEAD
   const SEARCH_ENDPOINT = `${CORE_BASE}/Shared/GetSystemSearch`;
+=======
+  const SEARCH_ENDPOINT = `${CORE_BASE}/Shared/GetSystemCode`;
+>>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
 
   const SearchService = {
     /**

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Loan Disbursement</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="group-loan-disbursement.css">
+</head>
+<body>
+    <div class="modern-container">
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Content Wrapper -->
+            <div class="content-wrapper">
+                <!-- Form Content -->
+                <div class="form-content">
+                    <!-- Identification Section -->
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <i class="bi bi-card-text"></i>
+                            Identification
+                        </div>
+                        <div class="id-fields-section">
+                            <!-- Center ID -->
+                            <div class="form-group">
+                                <label for="centerId">Center ID</label>
+                                <div class="segmented-input-group">
+                                    <input type="text" id="centerId" class="form-control segmented-id">
+                                    <div class="segmented-divider"></div>
+                                    <input type="text" id="centerName" class="form-control segmented-name" readonly>
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Group ID -->
+                            <div class="form-group">
+                                <label for="groupId">Group ID</label>
+                                <div class="input-with-search">
+                                    <input type="text" id="groupId" class="form-control">
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Scheme ID -->
+                            <div class="form-group">
+                                <label for="schemeId">Scheme ID</label>
+                                <div class="segmented-input-group">
+                                    <input type="text" id="schemeId" class="form-control segmented-id">
+                                    <div class="segmented-divider"></div>
+                                    <input type="text" id="schemeName" class="form-control segmented-name" readonly>
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Mode Of Disbursement -->
+                            <div class="form-group">
+                                <label for="disbursementMode">Mode Of Disbursement</label>
+                                <select id="disbursementMode" class="form-control">
+                                    <option value="">--Select--</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="cheque">Cheque</option>
+                                    <option value="transfer">Transfer</option>
+                                </select>
+                            </div>
+
+                            <!-- To Repayment AccountID -->
+                            <div class="form-group">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="toRepaymentAccount" class="form-check-input">
+                                    <label for="toRepaymentAccount" class="checkbox-label">To Repayment AccountID</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Disbursement List -->
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <i class="bi bi-table"></i>
+                            Disbursement List
+                        </div>
+                        <div class="table-container">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;"></th>
+                                        <th>Client ID</th>
+                                        <th>Client Name</th>
+                                        <th>First Disbursement Date</th>
+                                        <th>Value Date</th>
+                                        <th>Loan Amount</th>
+                                        <th>Deduction</th>
+                                        <th>Net Disb. Amount</th>
+                                        <th>Application ID</th>
+                                        <th>Account ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="disbursementTableBody">
+                                    <tr>
+                                        <td colspan="10" class="no-data">No records to display.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Summary Row -->
+                        <div class="summary-row">
+                            <div class="summary-item">
+                                <label>Disbursement Amount</label>
+                                <input type="text" id="totalDisbursementAmount" class="form-control" readonly>
+                            </div>
+                            <div class="summary-item">
+                                <label>Deduction</label>
+                                <input type="text" id="totalDeduction" class="form-control" readonly>
+                            </div>
+                            <div class="summary-item">
+                                <label>Net Disb. Amount</label>
+                                <input type="text" id="totalNetAmount" class="form-control" readonly>
+                            </div>
+                            <div class="summary-item">
+                                <label>Client Name</label>
+                                <input type="text" id="clientName" class="form-control" readonly>
+                            </div>
+                            <div class="summary-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="isContractPrinted" class="form-check-input">
+                                    <label for="isContractPrinted" class="checkbox-label">Is Contract Printed</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Disbursement Details -->
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <i class="bi bi-card-list"></i>
+                            Disbursement Details
+                        </div>
+                        <div class="form-grid">
+                            <!-- Total Net Dis.Amount -->
+                            <div class="form-group">
+                                <label for="totalNetDisAmount">Total Net Dis.Amount</label>
+                                <input type="text" id="totalNetDisAmount" class="form-control" readonly>
+                            </div>
+
+                            <!-- No. Of Disbursements -->
+                            <div class="form-group">
+                                <label for="noDisbursements">No. Of Disbursements</label>
+                                <input type="text" id="noDisbursements" class="form-control" value="0" readonly>
+                            </div>
+
+                            <!-- Contra Branch ID -->
+                            <div class="form-group">
+                                <label for="contraBranchId">Contra Branch ID</label>
+                                <div class="segmented-input-group">
+                                    <input type="text" id="contraBranchId" class="form-control segmented-id">
+                                    <div class="segmented-divider"></div>
+                                    <input type="text" id="contraBranchName" class="form-control segmented-name" readonly>
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div></div>
+
+                            <!-- Account Type -->
+                            <div class="form-group">
+                                <label for="accountType">Account Type</label>
+                                <select id="accountType" class="form-control">
+                                    <option value="customer">Customer</option>
+                                    <option value="gl">GL</option>
+                                </select>
+                            </div>
+
+                            <div></div>
+
+                            <!-- Contra Account ID -->
+                            <div class="form-group">
+                                <label for="contraAccountId">Contra Account ID</label>
+                                <div class="segmented-input-group">
+                                    <input type="text" id="contraAccountId" class="form-control segmented-id">
+                                    <div class="segmented-divider"></div>
+                                    <input type="text" id="contraAccountName" class="form-control segmented-name" readonly>
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div></div>
+
+                            <!-- Cheque ID -->
+                            <div class="form-group">
+                                <label for="chequeId">Cheque ID</label>
+                                <input type="text" id="chequeId" class="form-control">
+                            </div>
+
+                            <!-- Till -->
+                            <div class="form-group">
+                                <label for="till">Till</label>
+                                <input type="text" id="till" class="form-control">
+                            </div>
+
+                            <!-- Beneficiary -->
+                            <div class="form-group">
+                                <label for="beneficiary">Beneficiary</label>
+                                <input type="text" id="beneficiary" class="form-control">
+                            </div>
+
+                            <!-- Reference No. -->
+                            <div class="form-group">
+                                <label for="referenceNo">Reference No.</label>
+                                <input type="text" id="referenceNo" class="form-control">
+                            </div>
+
+                            <!-- Narration -->
+                            <div class="form-group full-width">
+                                <label for="narration">Narration</label>
+                                <input type="text" id="narration" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Behind The Scene -->
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <i class="bi bi-gear"></i>
+                            Behind The Scene
+                        </div>
+                        <div class="form-grid">
+                            <!-- Officer Name -->
+                            <div class="form-group">
+                                <label for="officerName">Officer Name</label>
+                                <input type="text" id="officerName" class="form-control" readonly>
+                            </div>
+
+                            <!-- Disbursement Type -->
+                            <div class="form-group">
+                                <label for="disbursementType">Disbursement Type</label>
+                                <input type="text" id="disbursementType" class="form-control" readonly>
+                            </div>
+
+                            <!-- Product ID -->
+                            <div class="form-group">
+                                <label for="productId">Product ID</label>
+                                <input type="text" id="productId" class="form-control" readonly>
+                            </div>
+
+                            <!-- Currency ID -->
+                            <div class="form-group">
+                                <label for="currencyId">Currency ID</label>
+                                <input type="text" id="currencyId" class="form-control" readonly>
+                            </div>
+
+                            <!-- Loan Type -->
+                            <div class="form-group">
+                                <label for="loanType">Loan Type</label>
+                                <input type="text" id="loanType" class="form-control" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Action Sidebar -->
+                <div class="action-sidebar">
+                    <div class="sidebar-section">
+                        <button class="btn-sidebar-gray" id="chargesBtn">
+                            <span>Charges</span>
+                        </button>
+                        <button class="btn-sidebar-gray" id="pendingDisbBtn">
+                            <span>Pending Disb</span>
+                        </button>
+                        <button class="btn-sidebar-gray" id="denominationBtn">
+                            <span>Denomination</span>
+                        </button>
+                        <button class="btn-sidebar-gray" id="groupDetailBtn">
+                            <span>Group Detail</span>
+                        </button>
+                        <button class="btn-sidebar-gray" id="clientImageBtn">
+                            <span>Client Image</span>
+                        </button>
+                        <button class="btn-sidebar-gray" id="instScheduleBtn">
+                            <span>Inst Schedule</span>
+                        </button>
+                        <button class="btn-sidebar-gray" id="printContractBtn">
+                            <span>Print Contract</span>
+                        </button>
+                    </div>
+
+                    <div class="sidebar-divider"></div>
+
+                    <div class="sidebar-section">
+                        <button class="btn-sidebar" id="viewBtn">
+                            <i class="bi bi-eye"></i>
+                            <span>View</span>
+                        </button>
+                        <button class="btn-sidebar" id="deviateBtn">
+                            <i class="bi bi-arrow-left-right"></i>
+                            <span>Deviate</span>
+                        </button>
+                        <button class="btn-sidebar" id="addBtn">
+                            <i class="bi bi-plus-circle"></i>
+                            <span>Add</span>
+                        </button>
+                        <button class="btn-sidebar" id="saveBtn">
+                            <i class="bi bi-floppy"></i>
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="group-loan-disbursement.js"></script>
+</body>
+</html>
