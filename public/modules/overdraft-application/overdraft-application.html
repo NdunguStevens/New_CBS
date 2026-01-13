@@ -24,13 +24,13 @@
                             <i class="bi bi-pencil-square" aria-hidden="true"></i>
                             <span>DataEntry</span>
                         </button>
+                        <button type="button" class="nav-item" data-section="interest-rates">
+                            <i class="bi bi-percent" aria-hidden="true"></i>
+                            <span>Interest Rates</span>
+                        </button>
                         <button type="button" class="nav-item" data-section="guarantor">
                             <i class="bi bi-shield-check" aria-hidden="true"></i>
                             <span>Guarantor</span>
-                        </button>
-                        <button type="button" class="nav-item" data-section="rates">
-                            <i class="bi bi-percent" aria-hidden="true"></i>
-                            <span>Interest Rates</span>
                         </button>
                         <button type="button" class="nav-item" data-section="documents">
                             <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
@@ -416,362 +416,496 @@
                             </div>
                         </section>
                     </div>
+                </form>
+            </main>
 
-                    <!-- Interest Rates Section -->
-                    <div class="form-section hidden" data-section="rates">
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-percent" aria-hidden="true"></i>
-                                <span>Interest Rates</span>
-                            </div>
-                            <div class="card-body form-grid three-col">
-                                <div class="form-control-group">
-                                    <label for="rateType" class="form-label"><i class="bi bi-tag" aria-hidden="true"></i><span>Rate Type</span></label>
-                                    <select id="rateType" name="rateType" class="form-control">
-                                        <option value="">Select rate type</option>
-                                        <option value="advance">Advance Type</option>
-                                        <option value="overdraft">Overdraft Type</option>
-                                        <option value="temporary">Temporary Type</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="effectiveDate" class="form-label"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Effective Date</span></label>
-                                    <select id="effectiveDate" name="effectiveDate" class="form-control">
-                                        <option value="">--Select--</option>
-                                        <option value="immediate">Immediate</option>
-                                        <option value="next-month">Next Month</option>
-                                        <option value="custom">Custom Date</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="expiryDate" class="form-label"><i class="bi bi-calendar-x" aria-hidden="true"></i><span>Expiry Date</span></label>
-                                    <select id="expiryDate" name="expiryDate" class="form-control">
-                                        <option value="">--Select--</option>
-                                        <option value="no-expiry">No Expiry</option>
-                                        <option value="one-year">One Year</option>
-                                        <option value="custom">Custom Date</option>
-                                    </select>
-                                </div>
+            <!-- Right CRUD Sidebar -->
+            <aside class="action-bar" aria-label="Actions">
+                <button class="action-btn view" data-action="view">
+                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                    <span>View</span>
+                </button>
+                <button class="action-btn add" data-action="add">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Add</span>
+                </button>
+                <button class="action-btn edit" data-action="edit">
+                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="action-btn delete" data-action="delete">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                    <span>Delete</span>
+                </button>
+                <button class="action-btn save" data-action="save">
+                    <i class="bi bi-save-fill" aria-hidden="true"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn cancel" data-action="cancel">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
 
-                                <div class="form-control-group">
-                                    <label for="baseRate" class="form-label"><i class="bi bi-speedometer" aria-hidden="true"></i><span>Base Rate</span></label>
-                                    <input type="number" id="baseRate" name="baseRate" class="form-control" placeholder="Enter base rate" min="0" step="0.01">
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="refId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Ref ID</span></label>
-                                    <input type="text" id="refId" name="refId" class="form-control" placeholder="Enter reference ID">
-                                </div>
-                                <div class="form-control-group"></div>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-calculator" aria-hidden="true"></i>
-                                <span>Amount Slab Wise Rate Of Interest</span>
-                            </div>
-                            <div class="card-body">
-                                <div class="slab-rate-table">
-                                    <table class="rate-definition-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Amount</th>
-                                                <th colspan="2">From / To</th>
-                                                <th>Mark Up / Down</th>
-                                                <th>Effective Rate</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td class="slab-label">1.</td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                <td>
-                                                    <select class="form-control slab-select">
-                                                        <option value="">--Se</option>
-                                                        <option value="markup">Mark Up</option>
-                                                        <option value="markdown">Mark Down</option>
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="slab-label">2.</td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                <td>
-                                                    <select class="form-control slab-select">
-                                                        <option value="">--Se</option>
-                                                        <option value="markup">Mark Up</option>
-                                                        <option value="markdown">Mark Down</option>
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="slab-label">3.</td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                <td>
-                                                    <select class="form-control slab-select">
-                                                        <option value="">--Se</option>
-                                                        <option value="markup">Mark Up</option>
-                                                        <option value="markdown">Mark Down</option>
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="slab-label">4.</td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                <td>
-                                                    <select class="form-control slab-select">
-                                                        <option value="">--Se</option>
-                                                        <option value="markup">Mark Up</option>
-                                                        <option value="markdown">Mark Down</option>
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="slab-label">5.</td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                <td>
-                                                    <select class="form-control slab-select">
-                                                        <option value="">--Se</option>
-                                                        <option value="markup">Mark Up</option>
-                                                        <option value="markdown">Mark Down</option>
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                            </tr>
-                                            <tr>
-                                                <td class="slab-label penalty-row">Penalty Rate</td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                <td>
-                                                    <select class="form-control slab-select">
-                                                        <option value="">--Se</option>
-                                                        <option value="markup">Mark Up</option>
-                                                        <option value="markdown">Mark Down</option>
-                                                    </select>
-                                                </td>
-                                                <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <div class="rate-records-grid">
-                                    <table class="data-table rate-records-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Reference No.</th>
-                                                <th>Effective Date</th>
-                                                <th>Ceiling Amount</th>
-                                                <th>Effective Rate</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="empty-row">
-                                                <td colspan="4">No records to display.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                <span>Behind The Scene</span>
-                            </div>
-                            <div class="card-body form-grid three-col">
-                                <div class="form-control-group">
-                                    <label for="rateCreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                                    <input type="text" id="rateCreatedBy" name="rateCreatedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="rateModifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                                    <input type="text" id="rateModifiedBy" name="rateModifiedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="rateSupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                                    <input type="text" id="rateSupervisedBy" name="rateSupervisedBy" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="rateCreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                                    <input type="text" id="rateCreatedOn" name="rateCreatedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="rateModifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                                    <input type="text" id="rateModifiedOn" name="rateModifiedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="rateSupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                                    <input type="text" id="rateSupervisedOn" name="rateSupervisedOn" class="form-control" readonly>
-                                </div>
-                            </div>
-                        </section>
+            <!-- Documents Modal -->
+            <div id="documentsModal" class="modal-overlay hidden">
+                <div class="modal-container">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                            <span>Documents Management</span>
+                        </div>
+                        <button class="modal-close" type="button" aria-label="Close modal">
+                            <i class="bi bi-x"></i>
+                        </button>
                     </div>
+                    <div class="modal-body">
+                        <div class="modal-layout">
+                            <main class="modal-content">
+                                <div class="status-message hidden" id="documentsStatusMessage">
+                                    <span class="status-text"></span>
+                                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
+                                </div>
 
-                    <!-- Documents Section -->
-                    <div class="form-section hidden" data-section="documents">
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                                <span>Account Documents</span>
-                            </div>
-                            <div class="card-body">
-                                <div class="documents-layout">
-                                    <div class="documents-form">
-                                        <div class="form-grid two-col">
-                                            <div class="form-control-group">
-                                                <label for="documentId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Document ID</span></label>
-                                                <div class="input-with-action">
-                                                    <input type="text" id="documentId" name="documentId" class="form-control" placeholder="Enter document ID">
-                                                    <button type="button" class="btn-inline-search" data-action="search" aria-label="Search document">
-                                                        <i class="bi bi-search"></i>
+                                <form id="documentsForm" class="form" novalidate>
+                                    <section class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                                            <span>Account Documents</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="documents-layout">
+                                                <div class="documents-form">
+                                                    <div class="form-grid two-col">
+                                                        <div class="form-control-group">
+                                                            <label for="documentId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Document ID</span></label>
+                                                            <div class="input-with-action">
+                                                                <input type="text" id="documentId" name="documentId" class="form-control" placeholder="Enter document ID">
+                                                                <button type="button" class="btn-inline-search" data-action="search" aria-label="Search document">
+                                                                    <i class="bi bi-search"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-control-group">
+                                                            <label for="documentType" class="form-label"><i class="bi bi-file-text" aria-hidden="true"></i><span>Document Type</span></label>
+                                                            <select id="documentType" name="documentType" class="form-control">
+                                                                <option value="">Select type</option>
+                                                                <option value="original" selected>Original</option>
+                                                                <option value="copy">Copy</option>
+                                                                <option value="scan">Scanned Copy</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="form-control-group">
+                                                            <label for="documentClass" class="form-label"><i class="bi bi-tags" aria-hidden="true"></i><span>Document Class</span></label>
+                                                            <select id="documentClass" name="documentClass" class="form-control">
+                                                                <option value="">--Select--</option>
+                                                                <option value="identity">Identity Document</option>
+                                                                <option value="financial">Financial Statement</option>
+                                                                <option value="legal">Legal Document</option>
+                                                                <option value="collateral">Collateral Document</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="form-control-group">
+                                                            <label for="receivedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Received By</span></label>
+                                                            <input type="text" id="receivedBy" name="receivedBy" class="form-control" placeholder="Enter receiver name">
+                                                        </div>
+
+                                                        <div class="form-control-group">
+                                                            <label for="receivedDate" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Received Date</span></label>
+                                                            <select id="receivedDate" name="receivedDate" class="form-control">
+                                                                <option value="">--Select--</option>
+                                                                <option value="today">Today</option>
+                                                                <option value="yesterday">Yesterday</option>
+                                                                <option value="custom">Custom Date</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="form-control-group">
+                                                            <label for="location" class="form-label"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Location</span></label>
+                                                            <select id="location" name="location" class="form-control">
+                                                                <option value="">--Select--</option>
+                                                                <option value="head-office">Head Office</option>
+                                                                <option value="branch">Branch Office</option>
+                                                                <option value="archive">Archive</option>
+                                                                <option value="digital">Digital Storage</option>
+                                                            </select>
+                                                        </div>
+
+                                                        <div class="form-control-group">
+                                                            <label for="documentImage" class="form-label"><i class="bi bi-image" aria-hidden="true"></i><span>Document Image</span></label>
+                                                            <div class="input-with-action">
+                                                                <input type="text" id="documentImage" name="documentImage" class="form-control" placeholder="Select document image" readonly>
+                                                                <button type="button" class="btn-browse" aria-label="Browse document">
+                                                                    <i class="bi bi-upload"></i>
+                                                                    <span>Browse</span>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-control-group full-row">
+                                                            <label for="documentRemarks" class="form-label"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Remarks</span></label>
+                                                            <textarea id="documentRemarks" name="documentRemarks" class="form-control" placeholder="Enter remarks about the document"></textarea>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="documents-actions">
+                                                    <button type="button" class="btn-document-action" data-action="show-image">
+                                                        <i class="bi bi-eye-fill"></i>
+                                                        <span>ShowImage</span>
                                                     </button>
                                                 </div>
                                             </div>
+                                        </div>
+                                    </section>
+
+                                    <section class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                            <span>Behind The Scene</span>
+                                        </div>
+                                        <div class="card-body form-grid three-col">
                                             <div class="form-control-group">
-                                                <label for="documentType" class="form-label"><i class="bi bi-file-text" aria-hidden="true"></i><span>Document Type</span></label>
-                                                <select id="documentType" name="documentType" class="form-control">
-                                                    <option value="">Select type</option>
-                                                    <option value="original" selected>Original</option>
-                                                    <option value="copy">Copy</option>
-                                                    <option value="scan">Scanned Copy</option>
+                                                <label for="docCreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
+                                                <input type="text" id="docCreatedBy" name="docCreatedBy" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="docModifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
+                                                <input type="text" id="docModifiedBy" name="docModifiedBy" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="docSupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
+                                                <input type="text" id="docSupervisedBy" name="docSupervisedBy" class="form-control" readonly>
+                                            </div>
+
+                                            <div class="form-control-group">
+                                                <label for="docCreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
+                                                <input type="text" id="docCreatedOn" name="docCreatedOn" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="docModifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
+                                                <input type="text" id="docModifiedOn" name="docModifiedOn" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="docSupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
+                                                <input type="text" id="docSupervisedOn" name="docSupervisedOn" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </section>
+
+                                    <section class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-table" aria-hidden="true"></i>
+                                            <span>Document Records</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <table class="data-table" id="documentsTable">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Document ID</th>
+                                                        <th>Type</th>
+                                                        <th>Class</th>
+                                                        <th>Received Date</th>
+                                                        <th>Location</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr class="empty-row">
+                                                        <td colspan="5">No document records loaded. Connect backend to list documents.</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </section>
+                                </form>
+                            </main>
+
+                            <aside class="action-bar" aria-label="Actions">
+                                <button class="action-btn add" data-action="add-document">
+                                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                                    <span>Add</span>
+                                </button>
+                                <button class="action-btn edit" data-action="edit-document">
+                                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button class="action-btn view" data-action="view-document">
+                                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                                    <span>View</span>
+                                </button>
+                                <button class="action-btn delete" data-action="delete-document">
+                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                    <span>Delete</span>
+                                </button>
+                                <button class="action-btn save" data-action="save-document">
+                                    <i class="bi bi-save-fill" aria-hidden="true"></i>
+                                    <span>Save</span>
+                                </button>
+                                <button class="action-btn cancel" data-action="cancel-document">
+                                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                    <span>Cancel</span>
+                                </button>
+                                <button class="action-btn back" data-action="back-document">
+                                    <i class="bi bi-arrow-left-circle" aria-hidden="true"></i>
+                                    <span>Back</span>
+                                </button>
+                            </aside>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interest Rates Modal -->
+            <div id="interestRatesModal" class="modal-overlay hidden">
+                <div class="modal-container">
+                    <div class="modal-header">
+                        <div class="modal-title">
+                            <i class="bi bi-percent" aria-hidden="true"></i>
+                            <span>Interest Rates Management</span>
+                        </div>
+                        <button class="modal-close" type="button" aria-label="Close modal">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-layout">
+                            <main class="modal-content">
+                                <div class="status-message hidden" id="interestRatesStatusMessage">
+                                    <span class="status-text"></span>
+                                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
+                                </div>
+
+                                <form id="interestRatesForm" class="form" novalidate>
+                                    <section class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
+                                            <span>Rate Menu Details</span>
+                                        </div>
+                                        <div class="card-body form-grid two-col">
+                                            <div class="form-control-group">
+                                                <label for="rateType" class="form-label"><i class="bi bi-tag" aria-hidden="true"></i><span>Rate Type</span></label>
+                                                <select id="rateType" name="rateType" class="form-control">
+                                                    <option value="">Select rate type</option>
+                                                    <option value="advance">Advance Type</option>
+                                                    <option value="overdraft">Overdraft Type</option>
+                                                    <option value="temporary">Temporary Type</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="effectiveDate" class="form-label"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Effective Date</span></label>
+                                                <select id="effectiveDate" name="effectiveDate" class="form-control">
+                                                    <option value="">--Select--</option>
+                                                    <option value="immediate">Immediate</option>
+                                                    <option value="next-month">Next Month</option>
+                                                    <option value="custom">Custom Date</option>
                                                 </select>
                                             </div>
 
                                             <div class="form-control-group">
-                                                <label for="documentClass" class="form-label"><i class="bi bi-tags" aria-hidden="true"></i><span>Document Class</span></label>
-                                                <select id="documentClass" name="documentClass" class="form-control">
+                                                <label for="expiryDateRate" class="form-label"><i class="bi bi-calendar-x" aria-hidden="true"></i><span>Expiry Date</span></label>
+                                                <select id="expiryDateRate" name="expiryDateRate" class="form-control">
                                                     <option value="">--Select--</option>
-                                                    <option value="identity">Identity Document</option>
-                                                    <option value="financial">Financial Statement</option>
-                                                    <option value="legal">Legal Document</option>
-                                                    <option value="collateral">Collateral Document</option>
-                                                </select>
-                                            </div>
-                                            <div class="form-control-group">
-                                                <label for="receivedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Received By</span></label>
-                                                <input type="text" id="receivedBy" name="receivedBy" class="form-control" placeholder="Enter receiver name">
-                                            </div>
-
-                                            <div class="form-control-group">
-                                                <label for="receivedDate" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Received Date</span></label>
-                                                <select id="receivedDate" name="receivedDate" class="form-control">
-                                                    <option value="">--Select--</option>
-                                                    <option value="today">Today</option>
-                                                    <option value="yesterday">Yesterday</option>
+                                                    <option value="no-expiry">No Expiry</option>
+                                                    <option value="one-year">One Year</option>
                                                     <option value="custom">Custom Date</option>
                                                 </select>
                                             </div>
                                             <div class="form-control-group">
-                                                <label for="location" class="form-label"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Location</span></label>
-                                                <select id="location" name="location" class="form-control">
-                                                    <option value="">--Select--</option>
-                                                    <option value="head-office">Head Office</option>
-                                                    <option value="branch">Branch Office</option>
-                                                    <option value="archive">Archive</option>
-                                                    <option value="digital">Digital Storage</option>
-                                                </select>
+                                                <label for="baseRate" class="form-label"><i class="bi bi-speedometer" aria-hidden="true"></i><span>Base Rate</span></label>
+                                                <input type="number" id="baseRate" name="baseRate" class="form-control" placeholder="Enter base rate" min="0" step="0.01">
                                             </div>
 
                                             <div class="form-control-group">
-                                                <label for="documentImage" class="form-label"><i class="bi bi-image" aria-hidden="true"></i><span>Document Image</span></label>
-                                                <div class="input-with-action">
-                                                    <input type="text" id="documentImage" name="documentImage" class="form-control" placeholder="Select document image" readonly>
-                                                    <button type="button" class="btn-browse" aria-label="Browse document">
-                                                        <i class="bi bi-upload"></i>
-                                                        <span>Browse</span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                            <div class="form-control-group full-row">
-                                                <label for="documentRemarks" class="form-label"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Remarks</span></label>
-                                                <textarea id="documentRemarks" name="documentRemarks" class="form-control" placeholder="Enter remarks about the document"></textarea>
+                                                <label for="refId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Ref ID</span></label>
+                                                <input type="text" id="refId" name="refId" class="form-control" placeholder="Enter reference ID">
                                             </div>
                                         </div>
-                                    </div>
-                                    
-                                    <div class="documents-actions">
-                                        <button type="button" class="btn-document-action">
-                                            <i class="bi bi-eye-fill"></i>
-                                            <span>ShowImage</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
+                                    </section>
 
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                <span>Behind The Scene</span>
-                            </div>
-                            <div class="card-body form-grid three-col">
-                                <div class="form-control-group">
-                                    <label for="docCreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                                    <input type="text" id="docCreatedBy" name="docCreatedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="docModifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                                    <input type="text" id="docModifiedBy" name="docModifiedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="docSupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                                    <input type="text" id="docSupervisedBy" name="docSupervisedBy" class="form-control" readonly>
-                                </div>
+                                    <section class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-calculator" aria-hidden="true"></i>
+                                            <span>Amount Slab Wise Rate Of Interest</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="slab-rate-table">
+                                                <table class="rate-definition-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Amount</th>
+                                                            <th colspan="2">From / To</th>
+                                                            <th>Mark Up / Down</th>
+                                                            <th>Effective Rate</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td class="slab-label">1.</td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
+                                                            <td>
+                                                                <select class="form-control slab-select">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="markup">Mark Up</option>
+                                                                    <option value="markdown">Mark Down</option>
+                                                                </select>
+                                                            </td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="slab-label">2.</td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
+                                                            <td>
+                                                                <select class="form-control slab-select">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="markup">Mark Up</option>
+                                                                    <option value="markdown">Mark Down</option>
+                                                                </select>
+                                                            </td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="slab-label">3.</td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
+                                                            <td>
+                                                                <select class="form-control slab-select">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="markup">Mark Up</option>
+                                                                    <option value="markdown">Mark Down</option>
+                                                                </select>
+                                                            </td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="slab-label">4.</td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
+                                                            <td>
+                                                                <select class="form-control slab-select">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="markup">Mark Up</option>
+                                                                    <option value="markdown">Mark Down</option>
+                                                                </select>
+                                                            </td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="slab-label">5.</td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
+                                                            <td>
+                                                                <select class="form-control slab-select">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="markup">Mark Up</option>
+                                                                    <option value="markdown">Mark Down</option>
+                                                                </select>
+                                                            </td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="slab-label penalty-row">Penalty Rate</td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
+                                                            <td>
+                                                                <select class="form-control slab-select">
+                                                                    <option value="">--Select--</option>
+                                                                    <option value="markup">Mark Up</option>
+                                                                    <option value="markdown">Mark Down</option>
+                                                                </select>
+                                                            </td>
+                                                            <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
 
-                                <div class="form-control-group">
-                                    <label for="docCreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                                    <input type="text" id="docCreatedOn" name="docCreatedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="docModifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                                    <input type="text" id="docModifiedOn" name="docModifiedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="docSupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                                    <input type="text" id="docSupervisedOn" name="docSupervisedOn" class="form-control" readonly>
-                                </div>
-                            </div>
-                        </section>
+                                            <div class="rate-records-grid">
+                                                <table class="data-table rate-records-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Reference No.</th>
+                                                            <th>Effective Date</th>
+                                                            <th>Ceiling Amount</th>
+                                                            <th>Effective Rate</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr class="empty-row">
+                                                            <td colspan="4">No records to display.</td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </section>
 
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-table" aria-hidden="true"></i>
-                                <span>Document Records</span>
-                            </div>
-                            <div class="card-body">
-                                <table class="data-table" id="documentsTable">
-                                    <thead>
-                                        <tr>
-                                            <th>Document ID</th>
-                                            <th>Type</th>
-                                            <th>Class</th>
-                                            <th>Received Date</th>
-                                            <th>Location</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="empty-row">
-                                            <td colspan="5">No document records loaded. Connect backend to list documents.</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
+                                    <section class="card">
+                                        <div class="card-header">
+                                            <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                            <span>Behind The Scene</span>
+                                        </div>
+                                        <div class="card-body form-grid three-col">
+                                            <div class="form-control-group">
+                                                <label for="rateCreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
+                                                <input type="text" id="rateCreatedBy" name="rateCreatedBy" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="rateModifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
+                                                <input type="text" id="rateModifiedBy" name="rateModifiedBy" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="rateSupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
+                                                <input type="text" id="rateSupervisedBy" name="rateSupervisedBy" class="form-control" readonly>
+                                            </div>
+
+                                            <div class="form-control-group">
+                                                <label for="rateCreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
+                                                <input type="text" id="rateCreatedOn" name="rateCreatedOn" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="rateModifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
+                                                <input type="text" id="rateModifiedOn" name="rateModifiedOn" class="form-control" readonly>
+                                            </div>
+                                            <div class="form-control-group">
+                                                <label for="rateSupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
+                                                <input type="text" id="rateSupervisedOn" name="rateSupervisedOn" class="form-control" readonly>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </form>
+                            </main>
+
+                            <aside class="action-bar" aria-label="Actions">
+                                <button class="action-btn add" data-action="add-interest-rate">
+                                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                                    <span>Add</span>
+                                </button>
+                                <button class="action-btn edit" data-action="edit-interest-rate">
+                                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                                    <span>Edit</span>
+                                </button>
+                                <button class="action-btn view" data-action="view-interest-rate">
+                                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                                    <span>View</span>
+                                </button>
+                                <button class="action-btn delete" data-action="delete-interest-rate">
+                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                                    <span>Delete</span>
+                                </button>
+                                <button class="action-btn save" data-action="save-interest-rate">
+                                    <i class="bi bi-save-fill" aria-hidden="true"></i>
+                                    <span>Save</span>
+                                </button>
+                                <button class="action-btn cancel" data-action="cancel-interest-rate">
+                                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                    <span>Cancel</span>
+                                </button>
+                            </aside>
+                        </div>
                     </div>
-                </form>
-            </main>
+                </div>
+            </div>
 
             <!-- Guarantor Modal -->
             <div id="guarantorModal" class="modal-overlay hidden">
@@ -949,461 +1083,6 @@
                                     <span>Save</span>
                                 </button>
                                 <button class="action-btn cancel" data-action="cancel-guarantor">
-                                    <i class="bi bi-x-circle" aria-hidden="true"></i>
-                                    <span>Cancel</span>
-                                </button>
-                            </aside>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Documents Modal -->
-            <div id="documentsModal" class="modal-overlay hidden">
-                <div class="modal-container">
-                    <div class="modal-header">
-                        <div class="modal-title">
-                            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                            <span>Documents Management</span>
-                        </div>
-                        <button class="modal-close" type="button" aria-label="Close modal">
-                            <i class="bi bi-x"></i>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="modal-layout">
-                            <main class="modal-content">
-                                <div class="status-message hidden" id="documentsStatusMessage">
-                                    <span class="status-text"></span>
-                                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
-                                </div>
-
-                                <form id="documentsForm" class="form" novalidate>
-                            <section class="card">
-                                <div class="card-header">
-                                    <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                                    <span>Account Documents</span>
-                                </div>
-                                <div class="card-body">
-                                    <div class="documents-layout">
-                                        <div class="documents-form">
-                                            <div class="form-grid two-col">
-                                                <div class="form-control-group">
-                                                    <label for="documentIdModal" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Document ID</span></label>
-                                                    <div class="input-with-action">
-                                                        <input type="text" id="documentIdModal" name="documentId" class="form-control" placeholder="Enter document ID">
-                                                        <button type="button" class="btn-inline-search" data-action="search" aria-label="Search document">
-                                                            <i class="bi bi-search"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="form-control-group">
-                                                    <label for="documentTypeModal" class="form-label"><i class="bi bi-file-text" aria-hidden="true"></i><span>Document Type</span></label>
-                                                    <select id="documentTypeModal" name="documentType" class="form-control">
-                                                        <option value="">Select type</option>
-                                                        <option value="original" selected>Original</option>
-                                                        <option value="copy">Copy</option>
-                                                        <option value="scan">Scanned Copy</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="form-control-group">
-                                                    <label for="documentClassModal" class="form-label"><i class="bi bi-tags" aria-hidden="true"></i><span>Document Class</span></label>
-                                                    <select id="documentClassModal" name="documentClass" class="form-control">
-                                                        <option value="">--Select--</option>
-                                                        <option value="identity">Identity Document</option>
-                                                        <option value="financial">Financial Statement</option>
-                                                        <option value="legal">Legal Document</option>
-                                                        <option value="collateral">Collateral Document</option>
-                                                    </select>
-                                                </div>
-                                                <div class="form-control-group">
-                                                    <label for="receivedByModal" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Received By</span></label>
-                                                    <input type="text" id="receivedByModal" name="receivedBy" class="form-control" placeholder="Enter receiver name">
-                                                </div>
-
-                                                <div class="form-control-group">
-                                                    <label for="receivedDateModal" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Received Date</span></label>
-                                                    <select id="receivedDateModal" name="receivedDate" class="form-control">
-                                                        <option value="">--Select--</option>
-                                                        <option value="today">Today</option>
-                                                        <option value="yesterday">Yesterday</option>
-                                                        <option value="custom">Custom Date</option>
-                                                    </select>
-                                                </div>
-                                                <div class="form-control-group">
-                                                    <label for="locationModal" class="form-label"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Location</span></label>
-                                                    <select id="locationModal" name="location" class="form-control">
-                                                        <option value="">--Select--</option>
-                                                        <option value="head-office">Head Office</option>
-                                                        <option value="branch">Branch Office</option>
-                                                        <option value="archive">Archive</option>
-                                                        <option value="digital">Digital Storage</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="form-control-group">
-                                                    <label for="documentImageModal" class="form-label"><i class="bi bi-image" aria-hidden="true"></i><span>Document Image</span></label>
-                                                    <div class="input-with-action">
-                                                        <input type="text" id="documentImageModal" name="documentImage" class="form-control" placeholder="Select document image" readonly>
-                                                        <button type="button" class="btn-browse" aria-label="Browse document">
-                                                            <i class="bi bi-upload"></i>
-                                                            <span>Browse</span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                <div class="form-control-group full-row">
-                                                    <label for="documentRemarksModal" class="form-label"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Remarks</span></label>
-                                                    <textarea id="documentRemarksModal" name="documentRemarks" class="form-control" placeholder="Enter remarks about the document"></textarea>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
-                                        <div class="documents-actions">
-                                            <button type="button" class="btn-document-action">
-                                                <i class="bi bi-eye-fill"></i>
-                                                <span>ShowImage</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <section class="card">
-                                <div class="card-header">
-                                    <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                    <span>Behind The Scene</span>
-                                </div>
-                                <div class="card-body form-grid three-col">
-                                    <div class="form-control-group">
-                                        <label for="docCreatedByModal" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                                        <input type="text" id="docCreatedByModal" name="docCreatedBy" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="docModifiedByModal" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                                        <input type="text" id="docModifiedByModal" name="docModifiedBy" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="docSupervisedByModal" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                                        <input type="text" id="docSupervisedByModal" name="docSupervisedBy" class="form-control" readonly>
-                                    </div>
-
-                                    <div class="form-control-group">
-                                        <label for="docCreatedOnModal" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                                        <input type="text" id="docCreatedOnModal" name="docCreatedOn" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="docModifiedOnModal" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                                        <input type="text" id="docModifiedOnModal" name="docModifiedOn" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="docSupervisedOnModal" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                                        <input type="text" id="docSupervisedOnModal" name="docSupervisedOn" class="form-control" readonly>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <section class="card">
-                                <div class="card-header">
-                                    <i class="bi bi-table" aria-hidden="true"></i>
-                                    <span>Document Records</span>
-                                </div>
-                                <div class="card-body">
-                                    <table class="data-table" id="documentsTableModal">
-                                        <thead>
-                                            <tr>
-                                                <th>Document ID</th>
-                                                <th>Type</th>
-                                                <th>Class</th>
-                                                <th>Received Date</th>
-                                                <th>Location</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="empty-row">
-                                                <td colspan="5">No document records loaded. Connect backend to list documents.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </section>
-                        </form>
-                            </main>
-
-                            <aside class="action-bar" aria-label="Actions">
-                                <button class="action-btn add" data-action="add-documents">
-                                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                                    <span>Add</span>
-                                </button>
-                                <button class="action-btn edit" data-action="edit-documents">
-                                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                                    <span>Edit</span>
-                                </button>
-                                <button class="action-btn view" data-action="view-documents">
-                                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
-                                    <span>View</span>
-                                </button>
-                                <button class="action-btn delete" data-action="delete-documents">
-                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
-                                    <span>Delete</span>
-                                </button>
-                                <button class="action-btn save" data-action="save-documents">
-                                    <i class="bi bi-save-fill" aria-hidden="true"></i>
-                                    <span>Save</span>
-                                </button>
-                                <button class="action-btn cancel" data-action="cancel-documents">
-                                    <i class="bi bi-x-circle" aria-hidden="true"></i>
-                                    <span>Cancel</span>
-                                </button>
-                            </aside>
-                        </div>
-                </div>
-            </div>
-
-            <!-- Interest Rates Modal -->
-            <div id="ratesModal" class="modal-overlay hidden">
-                <div class="modal-container">
-                    <div class="modal-header">
-                        <div class="modal-title">
-                            <i class="bi bi-percent" aria-hidden="true"></i>
-                            <span>Interest Rates Management</span>
-                        </div>
-                        <button class="modal-close" type="button" aria-label="Close modal">
-                            <i class="bi bi-x"></i>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="modal-layout">
-                            <main class="modal-content">
-                                <div class="status-message hidden" id="ratesStatusMessage">
-                                    <span class="status-text"></span>
-                                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
-                                </div>
-
-                                <form id="ratesForm" class="form" novalidate>
-                            <section class="card">
-                                <div class="card-header">
-                                    <i class="bi bi-percent" aria-hidden="true"></i>
-                                    <span>Interest Rates</span>
-                                </div>
-                                <div class="card-body form-grid three-col">
-                                    <div class="form-control-group">
-                                        <label for="rateTypeModal" class="form-label"><i class="bi bi-tag" aria-hidden="true"></i><span>Rate Type</span></label>
-                                        <select id="rateTypeModal" name="rateType" class="form-control">
-                                            <option value="">Select rate type</option>
-                                            <option value="advance">Advance Type</option>
-                                            <option value="overdraft">Overdraft Type</option>
-                                            <option value="temporary">Temporary Type</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="effectiveDateModal" class="form-label"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Effective Date</span></label>
-                                        <select id="effectiveDateModal" name="effectiveDate" class="form-control">
-                                            <option value="">--Select--</option>
-                                            <option value="immediate">Immediate</option>
-                                            <option value="next-month">Next Month</option>
-                                            <option value="custom">Custom Date</option>
-                                        </select>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="expiryDateModal" class="form-label"><i class="bi bi-calendar-x" aria-hidden="true"></i><span>Expiry Date</span></label>
-                                        <select id="expiryDateModal" name="expiryDate" class="form-control">
-                                            <option value="">--Select--</option>
-                                            <option value="no-expiry">No Expiry</option>
-                                            <option value="one-year">One Year</option>
-                                            <option value="custom">Custom Date</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="form-control-group">
-                                        <label for="baseRateModal" class="form-label"><i class="bi bi-speedometer" aria-hidden="true"></i><span>Base Rate</span></label>
-                                        <input type="number" id="baseRateModal" name="baseRate" class="form-control" placeholder="Enter base rate" min="0" step="0.01">
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="refIdModal" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Ref ID</span></label>
-                                        <input type="text" id="refIdModal" name="refId" class="form-control" placeholder="Enter reference ID">
-                                    </div>
-                                    <div class="form-control-group"></div>
-                                </div>
-                            </section>
-
-                            <section class="card">
-                                <div class="card-header">
-                                    <i class="bi bi-calculator" aria-hidden="true"></i>
-                                    <span>Amount Slab Wise Rate Of Interest</span>
-                                </div>
-                                <div class="card-body">
-                                    <div class="slab-rate-table">
-                                        <table class="rate-definition-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Amount</th>
-                                                    <th colspan="2">From / To</th>
-                                                    <th>Mark Up / Down</th>
-                                                    <th>Effective Rate</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td class="slab-label">1.</td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                    <td>
-                                                        <select class="form-control slab-select">
-                                                            <option value="">--Se</option>
-                                                            <option value="markup">Mark Up</option>
-                                                            <option value="markdown">Mark Down</option>
-                                                        </select>
-                                                    </td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="slab-label">2.</td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                    <td>
-                                                        <select class="form-control slab-select">
-                                                            <option value="">--Se</option>
-                                                            <option value="markup">Mark Up</option>
-                                                            <option value="markdown">Mark Down</option>
-                                                        </select>
-                                                    </td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="slab-label">3.</td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                    <td>
-                                                        <select class="form-control slab-select">
-                                                            <option value="">--Se</option>
-                                                            <option value="markup">Mark Up</option>
-                                                            <option value="markdown">Mark Down</option>
-                                                        </select>
-                                                    </td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="slab-label">4.</td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                    <td>
-                                                        <select class="form-control slab-select">
-                                                            <option value="">--Se</option>
-                                                            <option value="markup">Mark Up</option>
-                                                            <option value="markdown">Mark Down</option>
-                                                        </select>
-                                                    </td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="slab-label">5.</td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                    <td>
-                                                        <select class="form-control slab-select">
-                                                            <option value="">--Se</option>
-                                                            <option value="markup">Mark Up</option>
-                                                            <option value="markdown">Mark Down</option>
-                                                        </select>
-                                                    </td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                                </tr>
-                                                <tr>
-                                                    <td class="slab-label penalty-row">Penalty Rate</td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="From amount" min="0" step="0.01"></td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="To amount" min="0" step="0.01"></td>
-                                                    <td>
-                                                        <select class="form-control slab-select">
-                                                            <option value="">--Se</option>
-                                                            <option value="markup">Mark Up</option>
-                                                            <option value="markdown">Mark Down</option>
-                                                        </select>
-                                                    </td>
-                                                    <td><input type="number" class="form-control slab-input" placeholder="Rate %" min="0" step="0.01" readonly></td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <div class="rate-records-grid">
-                                        <table class="data-table rate-records-table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Reference No.</th>
-                                                    <th>Effective Date</th>
-                                                    <th>Ceiling Amount</th>
-                                                    <th>Effective Rate</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr class="empty-row">
-                                                    <td colspan="4">No records to display.</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <section class="card">
-                                <div class="card-header">
-                                    <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                    <span>Behind The Scene</span>
-                                </div>
-                                <div class="card-body form-grid three-col">
-                                    <div class="form-control-group">
-                                        <label for="rateCreatedByModal" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                                        <input type="text" id="rateCreatedByModal" name="rateCreatedBy" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="rateModifiedByModal" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                                        <input type="text" id="rateModifiedByModal" name="rateModifiedBy" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="rateSupervisedByModal" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                                        <input type="text" id="rateSupervisedByModal" name="rateSupervisedBy" class="form-control" readonly>
-                                    </div>
-
-                                    <div class="form-control-group">
-                                        <label for="rateCreatedOnModal" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                                        <input type="text" id="rateCreatedOnModal" name="rateCreatedOn" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="rateModifiedOnModal" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                                        <input type="text" id="rateModifiedOnModal" name="rateModifiedOn" class="form-control" readonly>
-                                    </div>
-                                    <div class="form-control-group">
-                                        <label for="rateSupervisedOnModal" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                                        <input type="text" id="rateSupervisedOnModal" name="rateSupervisedOn" class="form-control" readonly>
-                                    </div>
-                                </div>
-                            </section>
-                        </form>
-                            </main>
-
-                            <aside class="action-bar" aria-label="Actions">
-                                <button class="action-btn add" data-action="add-rates">
-                                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                                    <span>Add</span>
-                                </button>
-                                <button class="action-btn edit" data-action="edit-rates">
-                                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                                    <span>Edit</span>
-                                </button>
-                                <button class="action-btn view" data-action="view-rates">
-                                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
-                                    <span>View</span>
-                                </button>
-                                <button class="action-btn delete" data-action="delete-rates">
-                                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
-                                    <span>Delete</span>
-                                </button>
-                                <button class="action-btn save" data-action="save-rates">
-                                    <i class="bi bi-save-fill" aria-hidden="true"></i>
-                                    <span>Save</span>
-                                </button>
-                                <button class="action-btn cancel" data-action="cancel-rates">
                                     <i class="bi bi-x-circle" aria-hidden="true"></i>
                                     <span>Cancel</span>
                                 </button>

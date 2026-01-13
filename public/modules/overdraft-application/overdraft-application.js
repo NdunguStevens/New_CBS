@@ -167,6 +167,158 @@
         });
     }
 
+    // Modal Helper Functions
+    function showStatusInModal(message, type = 'info', messageId = 'statusMessage') {
+        const statusElement = document.getElementById(messageId);
+        if (!statusElement) return;
+
+        const textElement = statusElement.querySelector('.status-text');
+        if (textElement) {
+            textElement.textContent = message;
+        }
+        
+        statusElement.className = `status-message ${type}`;
+        statusElement.classList.remove('hidden');
+        
+        // Auto-hide after 3 seconds for non-error messages
+        if (type !== 'error') {
+            setTimeout(() => {
+                statusElement.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Handle close button
+        const closeBtn = statusElement.querySelector('.status-close');
+        if (closeBtn) {
+            closeBtn.onclick = () => statusElement.classList.add('hidden');
+        }
+    }
+
+    // Documents Modal Functions
+    function openDocumentsModal() {
+        const documentsModal = document.getElementById('documentsModal');
+        if (documentsModal) {
+            documentsModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            const firstInput = documentsModal.querySelector('select, input:not([readonly])');
+            if (firstInput) {
+                setTimeout(() => firstInput.focus(), 100);
+            }
+            
+            showStatusInModal('Documents module opened', 'info', 'documentsStatusMessage');
+        }
+    }
+
+    function closeDocumentsModal() {
+        const documentsModal = document.getElementById('documentsModal');
+        if (documentsModal) {
+            documentsModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function saveDocumentsData() {
+        const form = document.getElementById('documentsForm');
+        const formData = new FormData(form);
+        
+        showStatusInModal('Document data saved successfully', 'success', 'documentsStatusMessage');
+        console.log('Document data to be saved:', Object.fromEntries(formData));
+        
+        setTimeout(() => {
+            closeDocumentsModal();
+        }, 1500);
+    }
+
+    // Interest Rates Modal Functions
+    function openInterestRatesModal() {
+        const interestRatesModal = document.getElementById('interestRatesModal');
+        if (interestRatesModal) {
+            interestRatesModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            const firstInput = interestRatesModal.querySelector('select, input:not([readonly])');
+            if (firstInput) {
+                setTimeout(() => firstInput.focus(), 100);
+            }
+            
+            showStatusInModal('Interest Rates module opened', 'info', 'interestRatesStatusMessage');
+        }
+    }
+
+    function closeInterestRatesModal() {
+        const interestRatesModal = document.getElementById('interestRatesModal');
+        if (interestRatesModal) {
+            interestRatesModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function saveInterestRatesData() {
+        const form = document.getElementById('interestRatesForm');
+        const formData = new FormData(form);
+        
+        showStatusInModal('Interest rates data saved successfully', 'success', 'interestRatesStatusMessage');
+        console.log('Interest rates data to be saved:', Object.fromEntries(formData));
+        
+        setTimeout(() => {
+            closeInterestRatesModal();
+        }, 1500);
+    }
+
+    // Guarantor Modal Functions
+    function openGuarantorModal() {
+        const guarantorModal = document.getElementById('guarantorModal');
+        if (guarantorModal) {
+            guarantorModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            const firstInput = guarantorModal.querySelector('select, input:not([readonly])');
+            if (firstInput) {
+                setTimeout(() => firstInput.focus(), 100);
+            }
+            
+            showStatusInModal('Guarantor module opened', 'info', 'guarantorStatusMessage');
+        }
+    }
+
+    function closeGuarantorModal() {
+        const guarantorModal = document.getElementById('guarantorModal');
+        if (guarantorModal) {
+            guarantorModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function saveGuarantorData() {
+        const form = document.getElementById('guarantorForm');
+        const formData = new FormData(form);
+        
+        const requiredFields = form.querySelectorAll('[data-required="true"]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            showStatusInModal('Please fill in all required fields', 'error', 'guarantorStatusMessage');
+            return;
+        }
+        
+        showStatusInModal('Guarantor data saved successfully', 'success', 'guarantorStatusMessage');
+        console.log('Guarantor data to be saved:', Object.fromEntries(formData));
+        
+        setTimeout(() => {
+            closeGuarantorModal();
+        }, 1500);
+    }
+
     // Navigation toggle and dropdown functionality
     const navToggle = document.querySelector('.nav-toggle');
     const navItems = document.querySelector('.nav-items');
@@ -201,12 +353,12 @@
             if (section === 'guarantor') {
                 // Open guarantor modal instead of switching sections
                 openGuarantorModal();
+            } else if (section === 'interest-rates') {
+                // Open interest rates modal instead of switching sections
+                openInterestRatesModal();
             } else if (section === 'documents') {
                 // Open documents modal instead of switching sections
                 openDocumentsModal();
-            } else if (section === 'rates') {
-                // Open interest rates modal instead of switching sections
-                openRatesModal();
             } else {
                 setActiveSection(section);
                 
@@ -333,167 +485,134 @@
         }
     });
 
-    // Guarantor Modal Functions
-    function openGuarantorModal() {
-        const guarantorModal = document.getElementById('guarantorModal');
-        if (guarantorModal) {
-            guarantorModal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden'; // Prevent background scroll
-            
-            // Focus first form input
-            const firstInput = guarantorModal.querySelector('select, input:not([readonly])');
-            if (firstInput) {
-                setTimeout(() => firstInput.focus(), 100);
-            }
-            
-            showStatusInModal('Guarantor module opened', 'info');
-        }
-    }
-
-    function closeGuarantorModal() {
-        const guarantorModal = document.getElementById('guarantorModal');
-        if (guarantorModal) {
-            guarantorModal.classList.add('hidden');
-            document.body.style.overflow = ''; // Restore background scroll
-        }
-    }
-
-    function saveGuarantorData() {
-        const form = document.getElementById('guarantorForm');
-        const formData = new FormData(form);
-        
-        // Validate required fields
-        const requiredFields = form.querySelectorAll('[data-required="true"]');
-        let isValid = true;
-        
-        requiredFields.forEach(field => {
-            if (!field.value.trim()) {
-                field.classList.add('is-invalid');
-                isValid = false;
-            } else {
-                field.classList.remove('is-invalid');
-            }
-        });
-        
-        if (!isValid) {
-            showStatusInModal('Please fill in all required fields', 'error');
-            return;
-        }
-        
-        // Show success message
-        showStatusInModal('Guarantor data saved successfully', 'success');
-        
-        // Here you would typically send the data to your backend
-        console.log('Guarantor data to be saved:', Object.fromEntries(formData));
-        
-        // Close modal after successful save
-        setTimeout(() => {
-            closeGuarantorModal();
-        }, 1500);
-    }
-
-    // Documents Modal Functions
-    function openDocumentsModal() {
-        const documentsModal = document.getElementById('documentsModal');
-        if (documentsModal) {
-            documentsModal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            
-            const firstInput = documentsModal.querySelector('input:not([readonly]), select');
-            if (firstInput) {
-                setTimeout(() => firstInput.focus(), 100);
-            }
-            
-            showStatusInModal('Documents module opened', 'info', 'documentsStatusMessage');
-        }
-    }
-
-    function closeDocumentsModal() {
-        const documentsModal = document.getElementById('documentsModal');
-        if (documentsModal) {
-            documentsModal.classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-    }
-
-    function saveDocumentsData() {
-        const form = document.getElementById('documentsForm');
-        const formData = new FormData(form);
-        
-        showStatusInModal('Documents data saved successfully', 'success', 'documentsStatusMessage');
-        console.log('Documents data to be saved:', Object.fromEntries(formData));
-        
-        setTimeout(() => {
-            closeDocumentsModal();
-        }, 1500);
-    }
-
-    // Interest Rates Modal Functions
-    function openRatesModal() {
-        const ratesModal = document.getElementById('ratesModal');
-        if (ratesModal) {
-            ratesModal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            
-            const firstInput = ratesModal.querySelector('select, input:not([readonly])');
-            if (firstInput) {
-                setTimeout(() => firstInput.focus(), 100);
-            }
-            
-            showStatusInModal('Interest Rates module opened', 'info', 'ratesStatusMessage');
-        }
-    }
-
-    function closeRatesModal() {
-        const ratesModal = document.getElementById('ratesModal');
-        if (ratesModal) {
-            ratesModal.classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-    }
-
-    function saveRatesData() {
-        const form = document.getElementById('ratesForm');
-        const formData = new FormData(form);
-        
-        showStatusInModal('Interest rates data saved successfully', 'success', 'ratesStatusMessage');
-        console.log('Interest rates data to be saved:', Object.fromEntries(formData));
-        
-        setTimeout(() => {
-            closeRatesModal();
-        }, 1500);
-    }
-
-    function showStatusInModal(message, type = 'info', messageId = 'statusMessage') {
-        const statusElement = document.getElementById(messageId);
-        if (!statusElement) return;
-
-        const textElement = statusElement.querySelector('.status-text');
-        if (textElement) {
-            textElement.textContent = message;
-        }
-        
-        statusElement.className = `status-message ${type}`;
-        statusElement.classList.remove('hidden');
-        
-        // Auto-hide after 3 seconds for non-error messages
-        if (type !== 'error') {
-            setTimeout(() => {
-                statusElement.classList.add('hidden');
-            }, 3000);
-        }
-        
-        // Handle close button
-        const closeBtn = statusElement.querySelector('.status-close');
-        if (closeBtn) {
-            closeBtn.onclick = () => statusElement.classList.add('hidden');
-        }
-    }
-
     // Initialize modal event listeners
     const guarantorModal = document.getElementById('guarantorModal');
+    const interestRatesModal = document.getElementById('interestRatesModal');
     const documentsModal = document.getElementById('documentsModal');
-    const ratesModal = document.getElementById('ratesModal');
+    
+    // Documents Modal Events
+    const documentsModalClose = documentsModal?.querySelector('.modal-close');
+    const documentsAddBtn = documentsModal?.querySelector('[data-action="add-document"]');
+    const documentsEditBtn = documentsModal?.querySelector('[data-action="edit-document"]');
+    const documentsViewBtn = documentsModal?.querySelector('[data-action="view-document"]');
+    const documentsDeleteBtn = documentsModal?.querySelector('[data-action="delete-document"]');
+    const documentsSaveBtn = documentsModal?.querySelector('[data-action="save-document"]');
+    const documentsCancelBtn = documentsModal?.querySelector('[data-action="cancel-document"]');
+    const documentsBackBtn = documentsModal?.querySelector('[data-action="back-document"]');
+    const showImageBtn = documentsModal?.querySelector('[data-action="show-image"]');
+
+    if (documentsModalClose) {
+        documentsModalClose.addEventListener('click', closeDocumentsModal);
+    }
+
+    if (documentsAddBtn) {
+        documentsAddBtn.addEventListener('click', () => {
+            showStatusInModal('Add new document record', 'info', 'documentsStatusMessage');
+        });
+    }
+
+    if (documentsEditBtn) {
+        documentsEditBtn.addEventListener('click', () => {
+            showStatusInModal('Edit mode enabled', 'info', 'documentsStatusMessage');
+        });
+    }
+
+    if (documentsViewBtn) {
+        documentsViewBtn.addEventListener('click', () => {
+            showStatusInModal('Viewing document details', 'info', 'documentsStatusMessage');
+        });
+    }
+
+    if (documentsDeleteBtn) {
+        documentsDeleteBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to delete this document record?')) {
+                showStatusInModal('Document record deleted', 'success', 'documentsStatusMessage');
+            }
+        });
+    }
+
+    if (documentsSaveBtn) {
+        documentsSaveBtn.addEventListener('click', saveDocumentsData);
+    }
+
+    if (documentsCancelBtn) {
+        documentsCancelBtn.addEventListener('click', closeDocumentsModal);
+    }
+
+    if (documentsBackBtn) {
+        documentsBackBtn.addEventListener('click', closeDocumentsModal);
+    }
+
+    if (showImageBtn) {
+        showImageBtn.addEventListener('click', () => {
+            showStatusInModal('Show image functionality requires backend integration', 'info', 'documentsStatusMessage');
+        });
+    }
+
+    // Close modals when clicking outside
+    if (documentsModal) {
+        documentsModal.addEventListener('click', (e) => {
+            if (e.target === documentsModal) {
+                closeDocumentsModal();
+            }
+        });
+    }
+    
+    // Interest Rates Modal Events
+    const interestRatesModalClose = interestRatesModal?.querySelector('.modal-close');
+    const interestRatesAddBtn = interestRatesModal?.querySelector('[data-action="add-interest-rate"]');
+    const interestRatesEditBtn = interestRatesModal?.querySelector('[data-action="edit-interest-rate"]');
+    const interestRatesViewBtn = interestRatesModal?.querySelector('[data-action="view-interest-rate"]');
+    const interestRatesDeleteBtn = interestRatesModal?.querySelector('[data-action="delete-interest-rate"]');
+    const interestRatesSaveBtn = interestRatesModal?.querySelector('[data-action="save-interest-rate"]');
+    const interestRatesCancelBtn = interestRatesModal?.querySelector('[data-action="cancel-interest-rate"]');
+
+    if (interestRatesModalClose) {
+        interestRatesModalClose.addEventListener('click', closeInterestRatesModal);
+    }
+
+    if (interestRatesAddBtn) {
+        interestRatesAddBtn.addEventListener('click', () => {
+            showStatusInModal('Add new interest rate record', 'info', 'interestRatesStatusMessage');
+        });
+    }
+
+    if (interestRatesEditBtn) {
+        interestRatesEditBtn.addEventListener('click', () => {
+            showStatusInModal('Edit mode enabled', 'info', 'interestRatesStatusMessage');
+        });
+    }
+
+    if (interestRatesViewBtn) {
+        interestRatesViewBtn.addEventListener('click', () => {
+            showStatusInModal('Viewing interest rate details', 'info', 'interestRatesStatusMessage');
+        });
+    }
+
+    if (interestRatesDeleteBtn) {
+        interestRatesDeleteBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to delete this interest rate record?')) {
+                showStatusInModal('Interest rate record deleted', 'success', 'interestRatesStatusMessage');
+            }
+        });
+    }
+
+    if (interestRatesSaveBtn) {
+        interestRatesSaveBtn.addEventListener('click', saveInterestRatesData);
+    }
+
+    if (interestRatesCancelBtn) {
+        interestRatesCancelBtn.addEventListener('click', closeInterestRatesModal);
+    }
+
+    // Close modals when clicking outside
+    if (interestRatesModal) {
+        interestRatesModal.addEventListener('click', (e) => {
+            if (e.target === interestRatesModal) {
+                closeInterestRatesModal();
+            }
+        });
+    }
     
     // Guarantor Modal Events
     const guarantorModalClose = guarantorModal?.querySelector('.modal-close');
@@ -557,48 +676,12 @@
         });
     }
 
-    // Documents Modal Events
-    const documentsModalClose = documentsModal?.querySelector('.modal-close');
-    const documentsCancelBtn = documentsModal?.querySelector('[data-action="cancel-modal"]');
-    const documentsSaveBtn = documentsModal?.querySelector('[data-action="save-documents"]');
-
-    if (documentsModalClose) documentsModalClose.addEventListener('click', () => closeDocumentsModal());
-    if (documentsCancelBtn) documentsCancelBtn.addEventListener('click', () => closeDocumentsModal());
-    if (documentsSaveBtn) documentsSaveBtn.addEventListener('click', () => saveDocumentsData());
-    if (documentsModal) {
-        documentsModal.addEventListener('click', (e) => {
-            if (e.target === documentsModal) closeDocumentsModal();
-        });
-    }
-
-    // Interest Rates Modal Events
-    const ratesModalClose = ratesModal?.querySelector('.modal-close');
-    const ratesCancelBtn = ratesModal?.querySelector('[data-action="cancel-rates"]');
-    const ratesSaveBtn = ratesModal?.querySelector('[data-action="save-rates"]');
-    const ratesAddBtn = ratesModal?.querySelector('[data-action="add-rates"]');
-    const ratesEditBtn = ratesModal?.querySelector('[data-action="edit-rates"]');
-    const ratesViewBtn = ratesModal?.querySelector('[data-action="view-rates"]');
-    const ratesDeleteBtn = ratesModal?.querySelector('[data-action="delete-rates"]');
-
-    if (ratesModalClose) ratesModalClose.addEventListener('click', () => closeRatesModal());
-    if (ratesCancelBtn) ratesCancelBtn.addEventListener('click', () => closeRatesModal());
-    if (ratesSaveBtn) ratesSaveBtn.addEventListener('click', () => saveRatesData());
-    if (ratesAddBtn) ratesAddBtn.addEventListener('click', () => showStatus('Add Interest Rate functionality', 'info'));
-    if (ratesEditBtn) ratesEditBtn.addEventListener('click', () => showStatus('Edit Interest Rate functionality', 'info'));
-    if (ratesViewBtn) ratesViewBtn.addEventListener('click', () => showStatus('View Interest Rate functionality', 'info'));
-    if (ratesDeleteBtn) ratesDeleteBtn.addEventListener('click', () => showStatus('Delete Interest Rate functionality', 'info'));
-    if (ratesModal) {
-        ratesModal.addEventListener('click', (e) => {
-            if (e.target === ratesModal) closeRatesModal();
-        });
-    }
-
     // Handle Escape key to close any open modal
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             if (!guarantorModal?.classList.contains('hidden')) closeGuarantorModal();
             if (!documentsModal?.classList.contains('hidden')) closeDocumentsModal();
-            if (!ratesModal?.classList.contains('hidden')) closeRatesModal();
+            if (!interestRatesModal?.classList.contains('hidden')) closeInterestRatesModal();
         }
     });
 

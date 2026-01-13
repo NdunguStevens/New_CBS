@@ -33,9 +33,11 @@ body {
 }
 
 .module-layout {
-    display: flex;
+    display: grid;
+    grid-template-columns: 200px 1fr 120px;
     min-height: 100vh;
     background: rgba(255, 255, 255, 0.85);
+    align-items: flex-start;
 }
 
 .sidebar {
@@ -620,6 +622,18 @@ textarea.form-control {
     gap: 6px;
 }
 
+.content .action-bar {
+    display: flex;
+}
+
+/* Docked action bar on the right */
+.action-bar {
+    position: sticky;
+    top: 70px;
+    align-self: flex-start;
+    width: 120px;
+}
+
 .action-btn {
     width: 100%;
     padding: 7px 8px;
@@ -881,3 +895,140 @@ textarea.form-control {
     padding: 0;
     overflow-y: auto;
 }
+
+/* Interest Rate Slab Table Styles */
+.slab-rate-table {
+    margin-bottom: 20px;
+}
+
+.rate-definition-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.rate-definition-table thead tr {
+    background: var(--primary);
+    color: var(--white);
+}
+
+.rate-definition-table th {
+    padding: 10px 8px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid var(--border);
+}
+
+.rate-definition-table td {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+}
+
+.rate-definition-table .slab-label {
+    font-weight: 600;
+    text-align: center;
+    background: var(--secondary);
+    color: var(--text-dark);
+}
+
+.rate-definition-table .penalty-row {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.rate-definition-table .slab-input,
+.rate-definition-table .slab-select {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+}
+
+.rate-definition-table .slab-input:focus,
+.rate-definition-table .slab-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+}
+
+.rate-records-grid {
+    margin-top: 20px;
+}
+
+.rate-records-table {
+    width: 100%;
+}
+
+.rate-records-table thead {
+    background: var(--secondary);
+}
+
+.rate-records-table th {
+    padding: 10px;
+    text-align: left;
+    font-weight: 600;
+    border: 1px solid var(--border);
+}
+
+.rate-records-table td {
+    padding: 10px;
+    border: 1px solid var(--border);
+}
+
+.rate-records-table .empty-row td {
+    text-align: center;
+    font-style: italic;
+    color: var(--text-gray);
+    padding: 20px;
+}
+
+/* Documents Layout Styles */
+.documents-layout {
+    display: flex;
+    gap: 15px;
+}
+
+.documents-form {
+    flex: 1;
+}
+
+.documents-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+.btn-document-action {
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-document-action:hover {
+    background: #0b5ed7;
+    border-color: #0b5ed7;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.btn-document-action:active {
+    transform: translateY(0);
+}
+
+.btn-document-action i {
+    font-size: 14px;
+}
+
