@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unsupervised Data View</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="unsupervised-data-view.css">
+</head>
+<body>
+    <!-- Unsupervised Data View Container -->
+    <div class="unsupervised-container">
+        <!-- Action Buttons Top -->
+        <div class="action-bar">
+            <button class="btn-action btn-danger" id="rejectBtn">
+                <i class="bi bi-x-circle"></i> Reject
+            </button>
+        </div>
+
+        <div class="unsupervised-content">
+            <!-- Data Table -->
+            <div class="table-card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Module Name</th>
+                                <th>Operator ID</th>
+                                <th>Event ID</th>
+                                <th>Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <tr class="empty-row">
+                                <td colspan="4">No records to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Status Message -->
+            <div class="status-message" id="statusMessage">
+                <i class="bi bi-info-circle"></i>
+                <span id="messageText">There is no data to supervise</span>
+                <span class="message-code" id="messageCode"></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="unsupervised-data-view.js"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 node_modules/
 .temp/
+temp/
 .env
 .idea/
 .vscode/
@@ -13,8 +14,6 @@ coverage/
 *.swp
 *.swo
 *.db
-
-# Visual Studio - CORRECT FORMAT (no quotes!)
 .vs/
 *.user
 *.suo

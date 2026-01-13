@@ -27,14 +27,33 @@
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item" data-scroll-target="#lg-maintenance-main">
+            <button type="button" class="cm-legacy-nav__item" data-open-parent-modal="closeLgModal">
               <span>Close</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-scroll-target="#lg-maintenance-main">
               <span>LG Extension</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-scroll-target="#lg-maintenance-main">
-              <span>View</span>
+            <button type="button" class="cm-legacy-nav__item" data-open-parent-modal="availmentSettlementModal">
+              <span>Availment (Settlement)</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-open-parent-modal="lgMessagesModal">
+              <span>Messages</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-open-parent-modal="lgDiscrepanciesModal">
+              <span>Discrepancies</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle" aria-expanded="true"
+            onclick="const section=this.closest('.cm-nav-section'); const items=section.querySelector('.cm-nav-items'); const icon=this.querySelector('.bi'); items.classList.toggle('is-collapsed'); icon.classList.toggle('bi-chevron-up'); icon.classList.toggle('bi-chevron-down'); this.setAttribute('aria-expanded', items.classList.contains('is-collapsed') ? 'false' : 'true');">
+            <span class="cm-nav-toggle__label">View</span>
+            <i class="bi bi-chevron-up"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item" data-open-parent-modal="lgPortfolioModal">
+              <span>LG Portfolio</span>
             </button>
           </div>
         </div>
@@ -43,10 +62,6 @@
       <section class="cm-legacy-content">
         <div class="cm-content-scroll">
           <section id="lg-maintenance-main" class="cm-section cm-section--active" data-step="lg-maintenance-main">
-            <header class="cm-section__header">
-              <h2 class="cm-section__title">LG Maintenance</h2>
-            </header>
-
             <div class="card-surface p-3">
               <div class="cbs-grid cbs-grid--quad">
                 <div class="cbs-field" style="grid-column: span 4;">
@@ -69,8 +84,6 @@
                     </button>
                   </div>
                 </div>
-
-                <div class="cbs-field" style="grid-column: span 2;"></div>
 
                 <div class="cbs-field" style="grid-column: span 4;">
                   <label class="cbs-label" for="ClientID">Client ID</label>
@@ -185,27 +198,30 @@
             </div>
 
             <div class="card-surface p-3 mt-3">
-              <div class="d-flex align-items-center gap-2 mb-3">
-                <input class="form-check-input" type="checkbox" id="IsMarginRequired" name="IsMarginRequired" />
-                <label class="cbs-label mb-0" for="IsMarginRequired">Is Margin Required</label>
-              </div>
-              <div class="cbs-grid cbs-grid--quad">
-                <div class="cbs-field" style="grid-column: span 2;">
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-4">
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="IsMarginRequired" name="IsMarginRequired" />
+                    <label class="cbs-label mb-0" for="IsMarginRequired">Is Margin Required</label>
+                  </div>
+
                   <label class="cbs-label" for="MarginType">Margin Type</label>
                   <select class="form-select" id="MarginType" name="MarginType" data-editable="true">
                     <option value="">--Select--</option>
                   </select>
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="cbs-label" for="AccountMarginAmount">Account Margin Amount</label>
                   <input type="number" class="form-control" id="AccountMarginAmount" name="AccountMarginAmount" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-4">
                   <label class="cbs-label" for="MarginAmountPercentage">Margin Amount/Percentage</label>
                   <input type="text" class="form-control" id="MarginAmountPercentage" name="MarginAmountPercentage" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;"></div>
-                <div class="cbs-field" style="grid-column: span 4;">
+
+                <div class="col-12">
                   <label class="cbs-label" for="MarginAccountID">Margin Account ID</label>
                   <div class="input-group w-100">
                     <input type="text" class="form-control cbs-lookup-id" id="MarginAccountID" name="MarginAccountID" data-editable="true" />
@@ -219,39 +235,46 @@
             </div>
 
             <div class="card-surface p-3 mt-3">
-              <h3 class="section-title mb-3">Behind the Scene</h3>
-              <div class="cbs-grid cbs-grid--quad">
-                <div class="cbs-field" style="grid-column: span 2;">
+              <h3 class="section-title section-title--full mb-3">Behind the Scene</h3>
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-3">
                   <label class="cbs-label" for="ProductID">Product ID</label>
                   <input type="text" class="form-control" id="ProductID" name="ProductID" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-3">
                   <label class="cbs-label" for="ApplicationStatus">Application Status</label>
                   <input type="text" class="form-control" id="ApplicationStatus" name="ApplicationStatus" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 4;">
+
+                <div class="col-12">
                   <label class="cbs-label" for="RejectReason">Reject Reason</label>
                   <textarea class="form-control" id="RejectReason" name="RejectReason" rows="2" data-editable="true"></textarea>
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-3">
                   <label class="cbs-label" for="CreatedBy">Created By</label>
                   <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-3">
                   <label class="cbs-label" for="CreatedOn">Created On</label>
                   <input type="date" class="form-control" id="CreatedOn" name="CreatedOn" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-3">
                   <label class="cbs-label" for="ApprovedBy">Approved By</label>
                   <input type="text" class="form-control" id="ApprovedBy" name="ApprovedBy" data-editable="true" />
                 </div>
-                <div class="cbs-field" style="grid-column: span 2;">
+
+                <div class="col-12 col-md-6 col-lg-3">
                   <label class="cbs-label" for="ApprovedOn">Approved On</label>
                   <input type="date" class="form-control" id="ApprovedOn" name="ApprovedOn" data-editable="true" />
                 </div>
               </div>
               <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
             </div>
+
           </section>
         </div>
       </section>
