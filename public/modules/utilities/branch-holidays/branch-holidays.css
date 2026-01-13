@@ -1,0 +1,45 @@
+.text-custom-blue {
+    color: blue !important;
+}
+
+.bg-custom-blue {
+    background-color: #3b82f6 !important;
+}
+
+.card-surface {
+    background-color: #f0f8ff; /* Light blue background */
+    border: 1px solid #b0c4de;
+}
+
+.header-section {
+    background-color: #e6f2ff;
+}
+
+/* Match layout quirks if any */
+textarea {
+    resize: none;
+}
+
+.nav-tabs .nav-link {
+    background-color: #e9ecef;
+    color: #495057;
+    margin-right: 2px;
+    border: 1px solid #dee2e6;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: #fff;
+    color: #000;
+    border-bottom-color: transparent;
+    border-top: 2px solid #ffc107; /* Yellow strip on top */
+}
+
+/* Button styles */
+.btn-light {
+    background-color: #e2e6ea;
+    border-color: #dae0e5;
+}
+.btn-light:hover {
+    background-color: #dbe0e5;
+}
+

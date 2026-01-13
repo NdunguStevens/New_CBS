@@ -1,0 +1,238 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transaction Supervision</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="transaction-supervision.css">
+</head>
+<body style="margin: 0; padding: 0; background: transparent;">
+
+<div class="transaction-supervision">
+  <div style="display: grid; grid-template-columns: 1fr 160px; gap: 8px; height: 100%; padding: 8px;">
+    <!-- Main Content Area -->
+    <div style="display: flex; flex-direction: column; overflow: hidden; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(91, 159, 217, 0.18); border-radius: 1.5rem; padding: 12px;">
+      <div style="overflow-y: auto; flex: 1;">
+        <!-- Supervisor Password Verification Section -->
+        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem;">
+            Supervisor Password Verification
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: flex-end;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Password</label>
+              <input type="password" class="form-control" id="passwordField" />
+            </div>
+            <button class="ts-primary-btn" id="okBtn">OK</button>
+          </div>
+        </div>
+
+        <!-- Transaction Category Section -->
+        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem;">
+            Transaction Category
+          </div>
+
+          <!-- Row 1: Module and Category -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Module</label>
+              <select class="form-select" id="moduleSelect">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Category</label>
+              <select class="form-select" id="categorySelect">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Trx Created By, Reject ALL, and Refresh -->
+          <div style="display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: flex-end;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Trx Created By</label>
+              <input type="text" class="form-control" id="trxCreatedByField" />
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input type="checkbox" id="rejectAllCheckbox" />
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; margin: 0;">Reject ALL</label>
+            </div>
+            <button class="ts-secondary-btn" id="refreshBtn">Refresh</button>
+          </div>
+        </div>
+
+        <!-- Transaction Results Table Section -->
+        <div style="padding: 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; border-bottom: 1px solid #e5e7eb;">
+          <div style="flex: 1; overflow: auto; border: 1px solid #d1d5db; border-radius: 0.375rem;">
+            <table class="table" style="margin-bottom: 0;">
+              <thead>
+                <tr>
+                  <th>Serial ID</th>
+                  <th>TrxTypeID</th>
+                  <th>Account ID</th>
+                  <th>Account Name</th>
+                  <th>Amount</th>
+                  <th>TrxDescription</th>
+                  <th>Value Date</th>
+                  <th>Created By</th>
+                  <th>TxBatchID</th>
+                  <th>ChequeID</th>
+                  <th>Account TypeID</th>
+                  <th>Local Amount</th>
+                  <th>Transaction ID</th>
+                  <th>Bank ID</th>
+                  <th>Branch ID</th>
+                </tr>
+              </thead>
+              <tbody id="transactionTableBody">
+                <tr style="text-align: center; color: #64748b; font-size: 0.8rem;">
+                  <td colspan="15" style="padding: 20px;">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div style="padding: 12px;">
+          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem;">
+            Behind The Scene
+          </div>
+
+          <!-- Row 1: Balance Information (Left Side) -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Clear Balance</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" class="form-control" id="clearBalanceField" readonly style="background-color: #f9fafb; flex: 1;" />
+                <button class="ts-icon-btn" id="clearBalanceBtn"><i class="bi bi-plus"></i></button>
+              </div>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Drawing Power</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" class="form-control" id="drawingPowerField" readonly style="background-color: #f9fafb; flex: 1;" />
+                <button class="ts-icon-btn" id="drawingPowerBtn"><i class="bi bi-plus"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Balance Information (Continued) -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Unclear Balance</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" class="form-control" id="unclearBalanceField" readonly style="background-color: #f9fafb; flex: 1;" />
+                <button class="ts-icon-btn" id="unclearBalanceBtn"><i class="bi bi-plus"></i></button>
+              </div>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Freezed Amount</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" class="form-control" id="freezedAmountField" readonly style="background-color: #f9fafb; flex: 1;" />
+                <button class="ts-icon-btn" id="freezedAmountBtn"><i class="bi bi-plus"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Balance Information (Continued) -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">UnSupervised Credit</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" class="form-control" id="unsupervisedCreditField" readonly style="background-color: #f9fafb; flex: 1;" />
+                <button class="ts-icon-btn" id="unsupervisedCreditBtn"><i class="bi bi-plus"></i></button>
+              </div>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Minimum Balance</label>
+              <input type="text" class="form-control" id="minimumBalanceField" readonly style="background-color: #f9fafb;" />
+            </div>
+          </div>
+
+          <!-- Row 4: Balance Information (Continued) -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">UnSupervised Debit</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="text" class="form-control" id="unsupervisedDebitField" readonly style="background-color: #f9fafb; flex: 1;" />
+                <button class="ts-icon-btn" id="unsupervisedDebitBtn"><i class="bi bi-plus"></i></button>
+              </div>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Deposit Balance</label>
+              <input type="text" class="form-control" id="depositBalanceField" readonly style="background-color: #f9fafb;" />
+            </div>
+          </div>
+
+          <!-- Row 5: Balance Information (Continued) -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Available Balance</label>
+              <input type="text" class="form-control" id="availableBalanceField" readonly style="background-color: #f9fafb;" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Total Balance</label>
+              <input type="text" class="form-control" id="totalBalanceField" readonly style="background-color: #f9fafb;" />
+            </div>
+          </div>
+
+          <!-- Row 6: Account Details -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Account Currency ID</label>
+              <input type="text" class="form-control" id="accountCurrencyIdField" readonly style="background-color: #f9fafb;" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Account Product ID</label>
+              <input type="text" class="form-control" id="accountProductIdField" readonly style="background-color: #f9fafb;" />
+            </div>
+          </div>
+
+          <!-- Row 7: System Date and Day Status -->
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">System Date</label>
+              <input type="text" class="form-control" id="systemDateField" readonly style="background-color: #f9fafb;" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Day Status</label>
+              <input type="text" class="form-control" id="dayStatusField" readonly style="background-color: #f9fafb;" />
+            </div>
+          </div>
+
+          <!-- Row 8: Signature -->
+          <div>
+            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Signature</label>
+            <input type="text" class="form-control" id="signatureField" readonly style="background-color: #f9fafb;" />
+          </div>
+        </div>
+
+        <!-- BR.Net Web Banking Section -->
+        <div style="padding: 12px; border-top: 1px solid #e5e7eb;">
+          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; font-weight: 600; font-size: 0.8rem;">
+            BR.Net Web Banking
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Action Buttons -->
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <button class="ts-action-btn" id="viewBtn">View</button>
+      <button class="ts-action-btn" id="superviseBtn">Supervise</button>
+      <button class="ts-action-btn" id="rejectBtn">Reject</button>
+      <button class="ts-action-btn" id="unpayTrxBtn">Unpay Trx</button>
+      <button class="ts-action-btn" id="representChqBtn">Represent Chq</button>
+      <button class="ts-action-btn" id="imageBtn">Image</button>
+      <button class="ts-action-btn" id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="transaction-supervision.js"></script>
+</body>
+</html>

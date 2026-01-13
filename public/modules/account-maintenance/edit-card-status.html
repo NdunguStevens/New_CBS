@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Card Status</title>
+  <link rel="stylesheet" href="edit-card-status.css" />
+</head>
+<body>
+  <div class="ecs-window" data-ecs-window>
+    <div class="ecs-title-bar" role="banner" aria-label="Window title bar">
+      <div class="ecs-title-bar__left">
+        <span class="ecs-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="ecs-title-bar__text">Edit Card Status</span>
+      </div>
+      <div class="ecs-title-bar__right" aria-label="Window controls">
+        <button class="ecs-title-btn" type="button" data-ecs-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="ecs-title-btn" type="button" data-ecs-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="ecs-title-btn close" type="button" data-ecs-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="ecs-main">
+      <div class="ecs-content" role="region" aria-label="Edit Card Status">
+        <div class="ecs-scroll">
+          <div class="ecs-stage" role="group" aria-label="Stage">
+            <label class="ecs-label ecs-label--blue" for="ecsStage">Stage</label>
+            <select id="ecsStage" class="ecs-select">
+              <option>Received Card</option>
+              <option>--Select--</option>
+            </select>
+          </div>
+
+          <div class="ecs-grid" role="group" aria-label="Card status list">
+            <div class="ecs-grid__header">
+              <div class="ecs-cell ecs-cell--check"><input type="checkbox" aria-label="Select all" /></div>
+              <div class="ecs-cell">TrackingID</div>
+              <div class="ecs-cell">Card ID</div>
+              <div class="ecs-cell">CardName</div>
+              <div class="ecs-cell">Card Provider</div>
+              <div class="ecs-cell">Branch ID</div>
+              <div class="ecs-cell">Account ID</div>
+              <div class="ecs-cell">Card Status</div>
+              <div class="ecs-cell">Is Approved</div>
+              <div class="ecs-cell">Is Active</div>
+              <div class="ecs-cell">Collected</div>
+            </div>
+            <div class="ecs-grid__body">
+              <div class="ecs-no-records">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="ecs-section">
+            <div class="ecs-section__title">Behind The Scene</div>
+            <div class="ecs-section__body">
+              <div class="ecs-bts">
+                <div class="ecs-bts__col">
+                  <div class="ecs-row"><label class="ecs-label" for="ecsCreatedBy">Created By</label><input id="ecsCreatedBy" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsApprovedBy">Approved By</label><input id="ecsApprovedBy" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsExportedBy">Exported By</label><input id="ecsExportedBy" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsActivatedBy">Activated By</label><input id="ecsActivatedBy" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsDisbursedBy">Disbursed By</label><input id="ecsDisbursedBy" class="ecs-input ecs-input--small" type="text" /></div>
+                </div>
+
+                <div class="ecs-bts__col">
+                  <div class="ecs-row"><label class="ecs-label" for="ecsCreatedOn">Created On</label><input id="ecsCreatedOn" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsApprovedOn">Approved On</label><input id="ecsApprovedOn" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsExportedOn">Exported On</label><input id="ecsExportedOn" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsActivatedOn">Activated On</label><input id="ecsActivatedOn" class="ecs-input ecs-input--small" type="text" /></div>
+                  <div class="ecs-row"><label class="ecs-label" for="ecsDisbursedOn">Disbursed On</label><input id="ecsDisbursedOn" class="ecs-input ecs-input--small" type="text" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ecs-actions" aria-label="Actions">
+        <div class="ecs-actions-spacer" aria-hidden="true"></div>
+        <div class="ecs-actions-bottom" role="group" aria-label="Form actions">
+          <button class="ecs-btn" type="button" data-ecs-view><span class="ecs-underline">View</span></button>
+          <button class="ecs-btn" type="button" data-ecs-edit disabled><span class="ecs-underline">Edit</span></button>
+          <button class="ecs-btn" type="button" data-ecs-approve disabled><span class="ecs-underline">Approve</span></button>
+          <button class="ecs-btn" type="button" data-ecs-cancel><span class="ecs-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="edit-card-status.js"></script>
+</body>
+</html>
