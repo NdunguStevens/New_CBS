@@ -48,9 +48,18 @@
                   <button type="button" class="cm-legacy-nav__item" data-pgi-left-nav="product-charges">
                     <span>Product Charges</span>
                   </button>
-                  <button type="button" class="cm-legacy-nav__item" data-pgi-left-nav="recent-activities">
-                    <span>Recent Activities</span>
-                  </button>
+                </div>
+              </div>
+
+              <div class="cm-nav-section">
+                <button type="button" class="cm-nav-toggle" aria-expanded="true">
+                  <span class="cm-nav-toggle__label">Recent Activities</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="cm-nav-items">
+                  <div class="pgi-recent" aria-label="Recent activities list">
+                    <div class="pgi-recent__list" data-pgi-recent-list></div>
+                  </div>
                 </div>
               </div>
             </aside>
@@ -165,15 +174,16 @@
         </div>
       </section>
 
-      <aside class="cm-legacy-actions" aria-label="Actions">
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
         <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
           <div class="cp-actions">
-            <button type="button" class="btn btn-light cm-shell__action" data-shell-mode="add" data-pgi-action="add">Add</button>
-            <button type="button" class="btn btn-light cm-shell__action" data-shell-mode="update" data-pgi-action="edit">Edit</button>
-            <button type="button" class="btn btn-light cm-shell__action" data-pgi-action="delete">Delete</button>
-            <button type="button" class="btn btn-light cm-shell__action" data-pgi-action="save" disabled>Save</button>
-            <button type="button" class="btn btn-light cm-shell__action" data-pgi-action="cancel" disabled>Cancel</button>
-            <button type="button" class="btn btn-light cm-shell__action" data-pgi-action="back">Back</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Add" data-pgi-action="add">Add</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Update" data-pgi-action="edit">Edit</button>
+            <button type="button" class="cm-shell__action" data-pgi-action="delete">Delete</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-pgi-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-pgi-action="cancel" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action" data-pgi-action="back">Back</button>
           </div>
         </div>
       </aside>

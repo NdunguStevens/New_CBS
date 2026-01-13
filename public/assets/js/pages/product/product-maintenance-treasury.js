@@ -12,6 +12,9 @@
     mode: MODES.VIEW,
   };
 
+  const RECENT_KEY = "kairo.product.treasury.recent";
+  const RECENT_LIMIT = 6;
+
   function qs(sel, root = document) {
     return root.querySelector(sel);
   }
@@ -27,6 +30,50 @@
     toast.classList.add(`alert-${variant}`);
     toast.textContent = message;
     window.setTimeout(() => toast.classList.add("d-none"), 2200);
+  }
+
+  function loadRecent() {
+    try {
+      const raw = window.sessionStorage.getItem(RECENT_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRecent(items) {
+    try {
+      window.sessionStorage.setItem(RECENT_KEY, JSON.stringify(items));
+    } catch {
+      // ignore
+    }
+  }
+
+  function renderRecent() {
+    const host = qs("[data-pmt-recent-list]");
+    if (!host) return;
+    const items = loadRecent();
+    host.innerHTML = "";
+    items.forEach((text) => {
+      const div = document.createElement("div");
+      div.className = "pmt-recent__item";
+      div.textContent = text;
+      host.appendChild(div);
+    });
+  }
+
+  function pushRecentProduct() {
+    const productName = (qs("#Product")?.value || "").trim();
+    const productCode = (qs("#ProductCode")?.value || "").trim();
+
+    const label = productCode && productName ? `${productCode} · ${productName}` : (productCode || productName);
+    if (!label) return;
+
+    const items = loadRecent().filter((x) => x && x !== label);
+    items.unshift(label);
+    saveRecent(items.slice(0, RECENT_LIMIT));
+    renderRecent();
   }
 
   function setMode(nextMode) {
@@ -87,6 +134,21 @@
           return;
         }
 
+        if (target === "product-documents") {
+          window.location.href = "product-documents.html";
+          return;
+        }
+
+        if (target === "user-defined-fields") {
+          window.location.href = "user-defined-fields.html";
+          return;
+        }
+
+        if (target === "product-charges") {
+          window.location.href = "product-charges.html";
+          return;
+        }
+
         setToast(`${label} opened (stub).`, "info");
       });
     });
@@ -119,9 +181,19 @@
     qsa('[data-pmt-action="search-product"], [data-pmt-action="search-currency"]').forEach((btn) => {
       btn.addEventListener("click", () => {
         const action = btn.getAttribute("data-pmt-action");
-        if (action === "search-product") setToast("Product search opened (stub).", "info");
+        if (action === "search-product") {
+          setToast("Product search opened (stub).", "info");
+          pushRecentProduct();
+        }
         if (action === "search-currency") setToast("Currency lookup opened (stub).", "info");
       });
+    });
+
+    const productField = qs("#Product");
+    const productCodeField = qs("#ProductCode");
+    [productField, productCodeField].filter(Boolean).forEach((el) => {
+      el.addEventListener("blur", pushRecentProduct);
+      el.addEventListener("change", pushRecentProduct);
     });
 
     qsa('[data-pmt-nav-action]').forEach((btn) => {
@@ -136,6 +208,7 @@
     bindModeButtons();
     bindLeftNav();
     bindActions();
+    renderRecent();
     setMode(MODES.VIEW);
   });
 })();

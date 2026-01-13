@@ -12,6 +12,9 @@
     mode: MODES.VIEW,
   };
 
+  const RECENT_KEY = "kairo.product.glInterface.recent";
+  const RECENT_LIMIT = 6;
+
   function qs(sel, root = document) {
     return root.querySelector(sel);
   }
@@ -27,6 +30,53 @@
     toast.classList.add(`alert-${variant}`);
     toast.textContent = message;
     window.setTimeout(() => toast.classList.add("d-none"), 2200);
+  }
+
+  function loadRecent() {
+    try {
+      const raw = window.sessionStorage.getItem(RECENT_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRecent(items) {
+    try {
+      window.sessionStorage.setItem(RECENT_KEY, JSON.stringify(items));
+    } catch {
+      // ignore
+    }
+  }
+
+  function renderRecent() {
+    const host = qs("[data-pgi-recent-list]");
+    if (!host) return;
+    const items = loadRecent();
+    host.innerHTML = "";
+    items.forEach((text) => {
+      const div = document.createElement("div");
+      div.className = "pgi-recent__item";
+      div.textContent = text;
+      host.appendChild(div);
+    });
+  }
+
+  function pushRecentAccount() {
+    const accountId = (qs("#AccountId")?.value || "").trim();
+    const tagSelect = qs("#AccountTag");
+    const tagText = (tagSelect?.selectedOptions?.[0]?.textContent || "").trim();
+    const tagValue = (tagSelect?.value || "").trim();
+    const tag = (tagValue || tagText || "").replace(/^--Select--$/i, "").trim();
+
+    const label = tag && accountId ? `${tag} · ${accountId}` : (accountId || tag);
+    if (!label) return;
+
+    const items = loadRecent().filter((x) => x && x !== label);
+    items.unshift(label);
+    saveRecent(items.slice(0, RECENT_LIMIT));
+    renderRecent();
   }
 
   function setMode(nextMode) {
@@ -84,6 +134,18 @@
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-pgi-left-nav") || "";
         if (target === "product-gl-interface") return;
+        if (target === "product-documents") {
+          window.location.href = "product-documents.html";
+          return;
+        }
+        if (target === "user-defined-fields") {
+          window.location.href = "user-defined-fields.html";
+          return;
+        }
+        if (target === "product-charges") {
+          window.location.href = "product-charges.html";
+          return;
+        }
         const label = btn.textContent?.trim() || target;
         setToast(`${label} opened (stub).`, "info");
       });
@@ -97,6 +159,7 @@
         return;
       }
       setToast("GL interface saved.", "success");
+      pushRecentAccount();
       setMode(MODES.VIEW);
     });
 
@@ -110,10 +173,6 @@
       setMode(MODES.VIEW);
     });
 
-    qs('[data-pgi-action="back"]')?.addEventListener("click", () => {
-      window.location.href = "product-maintenance-treasury.html";
-    });
-
     qsa('[data-pgi-action="alter"], [data-pgi-action="remove"], [data-pgi-action="update-row"], [data-pgi-action="clear"]').forEach((btn) => {
       btn.addEventListener("click", () => {
         const action = btn.getAttribute("data-pgi-action");
@@ -124,14 +183,29 @@
       });
     });
 
-    qs('[data-pgi-action="search-account"]')?.addEventListener("click", () => setToast("Account search opened (stub).", "info"));
+    qs('[data-pgi-action="search-account"]')?.addEventListener("click", () => {
+      setToast("Account search opened (stub).", "info");
+      pushRecentAccount();
+    });
     qs('[data-pgi-action="account-tools"]')?.addEventListener("click", () => setToast("Account tools opened (stub).", "info"));
+
+    qs('[data-pgi-action="back"]')?.addEventListener("click", () => {
+      window.location.href = "product-maintenance-treasury.html";
+    });
+
+    const accountIdField = qs("#AccountId");
+    const accountTagField = qs("#AccountTag");
+    [accountIdField, accountTagField].filter(Boolean).forEach((el) => {
+      el.addEventListener("blur", pushRecentAccount);
+      el.addEventListener("change", pushRecentAccount);
+    });
   }
 
   window.addEventListener("load", () => {
     bindModeButtons();
     bindLeftNav();
     bindActions();
+    renderRecent();
     setMode(MODES.VIEW);
   });
 })();
