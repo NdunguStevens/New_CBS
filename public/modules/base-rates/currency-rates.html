@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Rates - Kairo Banking Application</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="base-rates.css">
+</head>
+<body>
+    <div class="kairo-container">
+        <!-- Header -->
+        <header class="kairo-header">
+            <div class="header-title">
+                <i class="bi bi-currency-exchange"></i>
+                <h1>Currency Rates</h1>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="window.parent.closeModal('currencyRatesModal')" title="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="kairo-layout">
+            <!-- Left Sidebar -->
+            <aside class="kairo-sidebar">
+                <nav class="sidebar-nav">
+                    <div class="sidebar-item">
+                        <i class="bi bi-percent"></i>
+                        <span>Base Rates</span>
+                    </div>
+                    
+                    <button class="sidebar-item sidebar-toggle" onclick="toggleSubmenu(this)">
+                        <i class="bi bi-pencil-square"></i>
+                        <span>DataEntry</span>
+                        <i class="bi bi-chevron-down toggle-icon"></i>
+                    </button>
+                    <div class="sidebar-submenu">
+                        <div class="sidebar-subitem">
+                            <i class="bi bi-clock-history"></i>
+                            <span>Rate History</span>
+                        </div>
+                        <div class="sidebar-subitem active">
+                            <i class="bi bi-currency-exchange"></i>
+                            <span>Currency Rates</span>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-item">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Documents</span>
+                    </div>
+                    <div class="sidebar-item">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Recent Activities</span>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="kairo-content">
+                <!-- Status Message -->
+                <div id="statusMessage" class="status-message"></div>
+
+                <!-- Currency Rate Configuration -->
+                <section class="form-section">
+                    <div class="section-header">
+                        <i class="bi bi-currency-exchange"></i>
+                        <h2>Currency Rate Configuration</h2>
+                    </div>
+                    <form class="kairo-form">
+                        <div class="form-grid">
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-search"></i>
+                                    Currency Code
+                                </label>
+                                <div class="input-group">
+                                    <input type="text" id="currencyCode" class="form-input" placeholder="Enter currency code" disabled>
+                                    <button type="button" class="btn-search" disabled>
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-file-text"></i>
+                                    Currency Name
+                                </label>
+                                <input type="text" id="currencyName" class="form-input" placeholder="Currency name" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar"></i>
+                                    Effective Date
+                                </label>
+                                <input type="date" id="effectiveDate" class="form-input" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-calendar-x"></i>
+                                    Expiry Date
+                                </label>
+                                <input type="date" id="expiryDate" class="form-input" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-arrow-left-right"></i>
+                                    Exchange Rate
+                                </label>
+                                <input type="number" id="exchangeRate" class="form-input" placeholder="Enter exchange rate" step="0.0001" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-tag"></i>
+                                    Rate Type
+                                </label>
+                                <select id="rateType" class="form-select" disabled>
+                                    <option value="">--Select--</option>
+                                    <option value="Buy">Buy</option>
+                                    <option value="Sell">Sell</option>
+                                    <option value="Mid">Mid</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-percent"></i>
+                                    Spread (%)
+                                </label>
+                                <input type="number" id="spread" class="form-input" placeholder="Enter spread" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">
+                                    <i class="bi bi-tag"></i>
+                                    Source
+                                </label>
+                                <select id="source" class="form-select" disabled>
+                                    <option value="">--Select--</option>
+                                    <option value="Central Bank">Central Bank</option>
+                                    <option value="Market">Market</option>
+                                    <option value="Manual">Manual</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field full-width">
+                                <label class="form-label">
+                                    <i class="bi bi-chat-left-text"></i>
+                                    Remarks
+                                </label>
+                                <textarea id="remarks" class="form-textarea" rows="2" placeholder="Enter remarks" disabled></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- Currency Rates Table -->
+                <section class="table-section">
+                    <div class="table-header">
+                        <h3>Currency Rate Records</h3>
+                        <div class="table-actions">
+                            <button class="btn-table-action">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                            <button class="btn-table-action">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox"></th>
+                                    <th>Currency</th>
+                                    <th>Effective Date</th>
+                                    <th>Exchange Rate</th>
+                                    <th>Rate Type</th>
+                                    <th>Spread (%)</th>
+                                    <th>Source</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>USD</td>
+                                    <td>2024-01-01</td>
+                                    <td>1.0000</td>
+                                    <td>Mid</td>
+                                    <td>0.00</td>
+                                    <td>Central Bank</td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>EUR</td>
+                                    <td>2024-01-01</td>
+                                    <td>1.0850</td>
+                                    <td>Mid</td>
+                                    <td>0.25</td>
+                                    <td>Market</td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox"></td>
+                                    <td>GBP</td>
+                                    <td>2024-01-01</td>
+                                    <td>1.2650</td>
+                                    <td>Mid</td>
+                                    <td>0.30</td>
+                                    <td>Market</td>
+                                    <td><span class="badge badge-active">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Behind The Scene -->
+                <section class="audit-section">
+                    <div class="audit-header">
+                        <i class="bi bi-clock-history"></i>
+                        <h3>Behind The Scene</h3>
+                    </div>
+                    <div class="audit-grid">
+                        <div class="audit-field">
+                            <label>Created By:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Created Date:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Created Time:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Modified By:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Modified Date:</label>
+                            <span>-</span>
+                        </div>
+                        <div class="audit-field">
+                            <label>Modified Time:</label>
+                            <span>-</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- Right Actions -->
+            <aside class="kairo-actions">
+                <button class="action-btn btn-view" title="View">
+                    <i class="bi bi-eye"></i>
+                    <span>View</span>
+                </button>
+                <button class="action-btn btn-add" title="Add New">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Add</span>
+                </button>
+                <button class="action-btn btn-edit" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="action-btn btn-delete" title="Delete">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete</span>
+                </button>
+                <button class="action-btn btn-save" title="Save" disabled>
+                    <i class="bi bi-check-circle"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn btn-cancel" title="Cancel" disabled>
+                    <i class="bi bi-x-circle"></i>
+                    <span>Cancel</span>
+                </button>
+                <button class="action-btn btn-back" onclick="window.parent.closeModal('currencyRatesModal')" title="Back">
+                    <i class="bi bi-arrow-left-circle"></i>
+                    <span>Back</span>
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <script src="base-rates.js"></script>
+</body>
+</html>

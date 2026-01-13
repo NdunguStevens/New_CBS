@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maintain Identity Types · Static Data</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance maintain-identity-types copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="maintain-identity-types-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
+      <section class="cm-legacy-content">
+        <section class="card-surface p-3">
+          <header class="d-flex align-items-center justify-content-between mb-2">
+            <h3 class="section-title mb-0">Maintain Identity Types</h3>
+            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+          </header>
+
+          <div class="cp-panel">
+            <section class="mit-panel" aria-label="Identity Type Details">
+              <div class="mit-top">
+                <div class="mit-row">
+                  <label class="mit-label" for="IdentificationType">Identification Type</label>
+                  <div class="mit-inline-controls">
+                    <input type="text" class="form-control" id="IdentificationType" name="IdentificationType" data-always-enabled />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Identification Type" data-always-enabled>
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mit-row">
+                  <label class="mit-label" for="IdentificationTypeDescription">Identification Type Description</label>
+                  <input type="text" class="form-control" id="IdentificationTypeDescription" name="IdentificationTypeDescription" />
+                </div>
+
+                <div class="mit-row mit-row--center">
+                  <span class="mit-label mit-label--spacer" aria-hidden="true"></span>
+                  <div class="form-check mit-primary-check">
+                    <input class="form-check-input" type="checkbox" id="IsPrimaryIdentificationType" name="IsPrimaryIdentificationType" />
+                    <label class="form-check-label" for="IsPrimaryIdentificationType">Is primary Identification Type</label>
+                  </div>
+                </div>
+
+                <section class="mit-validation" aria-label="Validation Controls">
+                  <div class="mit-validation-head" aria-hidden="true">
+                    <div class="mit-validation-head__cell">Key</div>
+                    <div class="mit-validation-head__cell">Validation Controls</div>
+                  </div>
+
+                  <div class="mit-validation-body">
+                    <aside class="mit-key-panel" aria-label="Key">
+                      <ul class="mit-key-list">
+                        <li><strong>(0)</strong> - Numeric from 0 to 9</li>
+                        <li><strong>#</strong> - Any Special Character</li>
+                        <li><strong>(A)</strong> - Alpha from A to Z</li>
+                      </ul>
+                    </aside>
+
+                    <div class="mit-controls" aria-label="Controls">
+                      <div class="mit-length-top">
+                        <div class="form-check mit-radio">
+                          <input class="form-check-input" type="radio" name="LengthType" id="FixedLength" value="Fixed" checked />
+                          <label class="form-check-label" for="FixedLength">Fixed Length</label>
+                        </div>
+                        <div class="form-check mit-radio">
+                          <input class="form-check-input" type="radio" name="LengthType" id="VariableLength" value="Variable" />
+                          <label class="form-check-label" for="VariableLength">Variable Length</label>
+                        </div>
+                      </div>
+
+                      <div class="mit-length-grid" aria-label="Length">
+                        <div class="mit-field-row">
+                          <label class="mit-sub-label" for="Length">Length</label>
+                          <input type="text" class="form-control" id="Length" name="Length" />
+                        </div>
+
+                        <div class="mit-field-row">
+                          <label class="mit-sub-label" for="MinLength">Min Length</label>
+                          <input type="text" class="form-control" id="MinLength" name="MinLength" />
+                        </div>
+
+                        <div class="mit-field-row">
+                          <label class="mit-sub-label" for="MaxLength">Max Length</label>
+                          <input type="text" class="form-control" id="MaxLength" name="MaxLength" />
+                        </div>
+                      </div>
+
+                      <div class="mit-type-grid" aria-label="Type">
+                        <div class="form-check mit-radio">
+                          <input class="form-check-input" type="radio" name="CharType" id="IsAlphanumeric" value="Alphanumeric" checked />
+                          <label class="form-check-label" for="IsAlphanumeric">Is Alphanumeric</label>
+                        </div>
+
+                        <div class="form-check mit-radio">
+                          <input class="form-check-input" type="radio" name="CharType" id="IsNumeric" value="Numeric" />
+                          <label class="form-check-label" for="IsNumeric">Is Numeric</label>
+                        </div>
+
+                        <div class="form-check mit-radio">
+                          <input class="form-check-input" type="radio" name="CharType" id="IsAlphaOnly" value="AlphaOnly" />
+                          <label class="form-check-label" for="IsAlphaOnly">Is Alpha Only</label>
+                        </div>
+
+                        <div class="form-check mit-check">
+                          <input class="form-check-input" type="checkbox" id="SpecialChars" name="SpecialChars" />
+                          <label class="form-check-label" for="SpecialChars">Special Chars</label>
+                        </div>
+                      </div>
+
+                      <div class="mit-format" aria-label="Format">
+                        <label class="mit-sub-label" for="Format">Format</label>
+                        <input type="text" class="form-control" id="Format" name="Format" />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface p-3 mt-2">
+            <header class="d-flex align-items-center justify-content-between mb-2">
+              <h3 class="section-title mb-0">Behind The Scene</h3>
+            </header>
+
+            <div class="mit-audit-grid" aria-label="Audit">
+              <div class="mit-audit-col" aria-label="Created">
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="CreatedBy">Created By</label>
+                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="CreatedOn">Created On</label>
+                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                </div>
+              </div>
+
+              <div class="mit-audit-col" aria-label="Modified">
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="ModifiedBy">Modified By</label>
+                  <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="ModifiedOn">Modified On</label>
+                  <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                </div>
+              </div>
+
+              <div class="mit-audit-col" aria-label="Supervised">
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
+                  <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
+                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <div class="cp-actions">
+            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-mit-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-mit-action="cancel">Cancel</button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/static-data/maintain-identity-types.js"></script>
+</body>
+
+</html>
