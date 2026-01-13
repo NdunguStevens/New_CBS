@@ -380,7 +380,7 @@ const START_MENU_REGISTRY = {
   "system-utilities": {
     title: "System Utilities",
     items: [
-      { label: "Change Password", icon: "fas fa-key" },
+      { label: "Change Password", icon: "fas fa-key", modalId: "changePasswordModal" },
       { label: "Dash Board Items", icon: "fas fa-chart-line" },
       { label: "System Audit Trail", icon: "fas fa-history" },
       { label: "Language Setup", icon: "fas fa-language" },
@@ -407,7 +407,6 @@ const START_MENU_REGISTRY = {
       { label: "Switch Branch", icon: "fas fa-code-branch" },
       { label: "Log Off", icon: "fas fa-sign-out-alt" },
       { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
-
     ]
   },
   workflow: {
