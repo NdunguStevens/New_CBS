@@ -273,3 +273,21 @@ document.addEventListener('keydown', function(e) {
     handleEdit();
   }
 });
+
+// ========== MODAL FUNCTIONS ==========
+/**
+ * Open Limit Client Details Modal
+ */
+function openLimitClientDetailsModal() {
+  // Check if we're in an iframe (inside dashboard modal)
+  if (window.parent && window.parent !== window) {
+    // We're inside dashboard, trigger modal from parent
+    window.parent.postMessage({
+      action: 'openModal',
+      modalId: 'limitClientDetailsModal'
+    }, '*');
+  } else {
+    // Standalone - open in new window or show message
+    window.open('limit-client-details.html', 'Limit Client Details', 'width=1400,height=900');
+  }
+}
