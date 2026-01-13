@@ -1,0 +1,19 @@
+# Development Dockerfile with live-server
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install all dependencies (including devDependencies)
+RUN npm install
+
+# Copy application files
+COPY . .
+
+# Expose port for live-server
+EXPOSE 8080
+
+# Run live-server
+CMD ["npm", "run", "dev"]
