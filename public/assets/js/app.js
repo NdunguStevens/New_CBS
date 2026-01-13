@@ -53,7 +53,7 @@ const START_MENU_REGISTRY = {
     title: "Workflow Setting",
     items: [
       { label: "Workflow Type", icon: "fas fa-diagram-project" },
-      { label: "Advance Document Rules", icon: "fas fa-file-signature" },
+      { label: "Advance Document Rules", icon: "fas fa-file-signature", modalId: "advanceDocumentRulesModal" },
       { label: "Rule Settings", icon: "fas fa-sliders" },
       { label: "Client Rule Setting", icon: "fas fa-user-gear" }
     ]
