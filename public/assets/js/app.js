@@ -193,7 +193,7 @@ const START_MENU_REGISTRY = {
       { label: "LC Facility Application", icon: "fas fa-file-signature" },
       { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
       { type: "divider" },
-      { label: "Bill Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
       { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
       { type: "divider" },
