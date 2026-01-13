@@ -58,8 +58,8 @@ const START_MENU_REGISTRY = {
   "workflow-setting": {
     title: "Workflow Setting",
     items: [
-      { label: "Workflow Type", icon: "fas fa-diagram-project" },
-      { label: "Advance Document Rules", icon: "fas fa-file-signature", modalId: "advanceDocumentRulesModal" },
+      { label: "Workflow Type", icon: "fas fa-diagram-project", modalId: "workflowTypeModal" },
+      { label: "Advance Document Rules", icon: "fas fa-file-signature" },
       { label: "Rule Settings", icon: "fas fa-sliders" },
       { label: "Client Rule Setting", icon: "fas fa-user-gear" }
     ]
@@ -67,21 +67,21 @@ const START_MENU_REGISTRY = {
   "workflow-loan": {
     title: "Workflow Loan",
     items: [
-      { label: "Loan Application", icon: "fas fa-file-circle-plus" },
-      { label: "Loan Appraisal", icon: "fas fa-clipboard-check" },
-      { label: "Loan Sanction", icon: "fas fa-stamp" },
-      { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar" },
+      { label: "Loan Application", icon: "fas fa-file-circle-plus", modalId: "loanApplicationModal" },
+      { label: "Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "loanAppraisalModal" },
+      { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
+      { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
       { label: "Application Status - Individual", icon: "fas fa-user" },
       { label: "Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
       { type: "divider" },
-      { label: "Group Loan Application Projection", icon: "fas fa-users" },
-      { label: "Group Loan Appraisal", icon: "fas fa-clipboard-check" },
-      { label: "Group Loan Sanction", icon: "fas fa-stamp" },
-      { label: "Group Loan Disbursement", icon: "fas fa-hand-holding-dollar" },
+      { label: "Group Loan Application Projection", icon: "fas fa-users", modalId: "groupLoanProjectionModal" },
+      { label: "Group Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "groupLoanAppraisalModal" },
+      { label: "Group Loan Sanction", icon: "fas fa-stamp", modalId: "groupLoanSanctionModal" },
+      { label: "Group Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "groupLoanDisbursementModal" },
       { label: "Group Loan Pending Application", icon: "fas fa-hourglass-half" },
-      { label: "Group Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
+      { label: "Group Loan Application Rejection", icon: "fas fa-x-circle", modalId: "groupLoanRejectionModal" },
       { type: "divider" },
-      { label: "Refinance - Initiation", icon: "fas fa-rotate" }
+      { label: "Refinance - Initiation", icon: "fas fa-rotate", modalId: "refinanceInitiationModal" }
     ]
   },
   accounts: {
@@ -106,7 +106,7 @@ const START_MENU_REGISTRY = {
     ]
   },
   overdrafts: {
-    title: "OVERDRAFTS",
+    title: "Overdrafts",
     items: [
       { label: "Overdraft Application", icon: "fas fa-file-alt", modalId: "overdraftApplicationModal" },
       { label: "Overdraft Sanction", icon: "fas fa-user-check", modalId: "overdraftSanctionModal" },
