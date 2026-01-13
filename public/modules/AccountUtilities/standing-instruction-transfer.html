@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standing Instruction Transfer</title>
+  <link rel="stylesheet" href="standing-instruction-transfer.css" />
+</head>
+<body>
+  <div class="sitx-window">
+    <div class="sitx-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sitx-title-bar__left">
+        <span class="sitx-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sitx-title-bar__text">Standing Instruction Transfer</span>
+      </div>
+      <div class="sitx-title-bar__right" aria-label="Window controls">
+        <button class="sitx-title-btn" type="button" data-action="refresh" title="Refresh">🔄</button>
+      </div>
+    </div>
+
+    <div class="sitx-main">
+      <div class="sitx-form-shell" role="region" aria-label="Standing Instruction Transfer form">
+        <div class="sitx-section-header">Standing Instruction Details</div>
+
+        <form class="sitx-form" autocomplete="off">
+          <!-- Row 1: Branch ID -->
+          <div class="sitx-row">
+            <label class="sitx-label" for="branchId">Branch ID</label>
+            <input id="branchId" name="branchId" type="text" class="sitx-input sitx-input--tiny" value="" />
+            <input id="branchName" name="branchName" type="text" class="sitx-input sitx-input--wide" value="" />
+          </div>
+
+          <!-- Row 2: Standing Instruction ID + Reference No -->
+          <div class="sitx-row sitx-row--split">
+            <div class="sitx-split">
+              <label class="sitx-label sitx-label--blue" for="standingInstructionId">Standing Instruction ID</label>
+              <input id="standingInstructionId" name="standingInstructionId" type="text" class="sitx-input sitx-input--medium" />
+              <button class="sitx-btn-lookup" type="button" data-lookup="standingInstructionId" aria-label="Lookup Standing Instruction ID">🔍</button>
+            </div>
+            <div class="sitx-split">
+              <label class="sitx-label" for="referenceNo">Reference No.</label>
+              <input id="referenceNo" name="referenceNo" type="text" class="sitx-input sitx-input--medium" />
+            </div>
+          </div>
+
+          <!-- Row 3: Account ID -->
+          <div class="sitx-row">
+            <label class="sitx-label sitx-label--blue" for="accountId">Account ID</label>
+            <input id="accountId" name="accountId" type="text" class="sitx-input sitx-input--xxl" />
+            <button class="sitx-btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account ID">🔍</button>
+          </div>
+
+          <!-- Row 4: SI Type + Effective Date -->
+          <div class="sitx-row sitx-row--split">
+            <div class="sitx-split">
+              <label class="sitx-label sitx-label--blue" for="siType">SI Type</label>
+              <select id="siType" name="siType" class="sitx-select sitx-select--medium">
+                <option value="">--Select--</option>
+                <option value="transfer">Transfer</option>
+                <option value="loan">Loan Repayment</option>
+              </select>
+            </div>
+            <div class="sitx-split">
+              <label class="sitx-label sitx-label--blue" for="effectiveDate">Effective Date</label>
+              <select id="effectiveDate" name="effectiveDate" class="sitx-select sitx-select--medium">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 5: Transfer Currency ID -->
+          <div class="sitx-row">
+            <label class="sitx-label sitx-label--blue" for="transferCurrencyId">Transfer Currency ID</label>
+            <input id="transferCurrencyId" name="transferCurrencyId" type="text" class="sitx-input sitx-input--xxl" />
+            <button class="sitx-btn-lookup" type="button" data-lookup="transferCurrencyId" aria-label="Lookup Transfer Currency ID">🔍</button>
+          </div>
+
+          <!-- Row 6: Amount In + Fixed Amount -->
+          <div class="sitx-row sitx-row--split">
+            <div class="sitx-split">
+              <label class="sitx-label" for="amountIn">Amount In</label>
+              <select id="amountIn" name="amountIn" class="sitx-select sitx-select--medium">
+                <option value="">Transaction CurrencyID</option>
+                <option value="transfer">Transfer CurrencyID</option>
+              </select>
+            </div>
+            <div class="sitx-split">
+              <label class="sitx-label sitx-label--blue" for="fixedAmount">Fixed Amount</label>
+              <input id="fixedAmount" name="fixedAmount" type="text" class="sitx-input sitx-input--medium" />
+            </div>
+          </div>
+
+          <!-- Row 7: Transfer Frequency + No Of Execution -->
+          <div class="sitx-row sitx-row--split">
+            <div class="sitx-split">
+              <label class="sitx-label" for="transferFrequency">Transfer Frequency</label>
+              <select id="transferFrequency" name="transferFrequency" class="sitx-select sitx-select--medium">
+                <option value="">--Select--</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="sitx-split">
+              <label class="sitx-label" for="noOfExecution">No Of Execution</label>
+              <input id="noOfExecution" name="noOfExecution" type="text" class="sitx-input sitx-input--medium" />
+            </div>
+          </div>
+
+          <!-- Row 8: Regular Execution Day + Last Execution Date -->
+          <div class="sitx-row sitx-row--split">
+            <div class="sitx-split">
+              <label class="sitx-label" for="regularExecutionDay">Regular Execution Day</label>
+              <input id="regularExecutionDay" name="regularExecutionDay" type="text" class="sitx-input sitx-input--medium" />
+            </div>
+            <div class="sitx-split">
+              <label class="sitx-label" for="lastExecutionDate">Last Execution Date</label>
+              <input id="lastExecutionDate" name="lastExecutionDate" type="text" class="sitx-input sitx-input--medium" />
+            </div>
+          </div>
+
+          <!-- Row 9: First Execution Date -->
+          <div class="sitx-row">
+            <label class="sitx-label" for="firstExecutionDate">First Execution Date</label>
+            <select id="firstExecutionDate" name="firstExecutionDate" class="sitx-select sitx-select--medium">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+
+          <!-- Row 10: Charge Recovery -->
+          <div class="sitx-row">
+            <label class="sitx-label" for="chargeRecovery">Charge Recovery</label>
+            <select id="chargeRecovery" name="chargeRecovery" class="sitx-select sitx-select--medium">
+              <option value="">--Select--</option>
+              <option value="none">None</option>
+              <option value="immediate">Immediate</option>
+              <option value="deferred">Deferred</option>
+            </select>
+          </div>
+
+          <div class="sitx-section-header">Beneficiary Account Details</div>
+
+          <div class="sitx-row">
+            <label class="sitx-label sitx-label--blue" for="beneficiaryBranchId">Branch ID</label>
+            <input id="beneficiaryBranchId" name="beneficiaryBranchId" type="text" class="sitx-input sitx-input--tiny" />
+            <input id="beneficiaryBranchName" name="beneficiaryBranchName" type="text" class="sitx-input sitx-input--wide" />
+            <button class="sitx-btn-lookup" type="button" data-lookup="beneficiaryBranchId" aria-label="Lookup Beneficiary Branch">🔍</button>
+          </div>
+
+          <div class="sitx-row">
+            <label class="sitx-label" for="beneficiaryAccountType">Account Type</label>
+            <select id="beneficiaryAccountType" name="beneficiaryAccountType" class="sitx-select sitx-select--medium">
+              <option value="customer">Customer</option>
+              <option value="gl">GL</option>
+            </select>
+          </div>
+
+          <div class="sitx-row">
+            <label class="sitx-label" for="beneficiaryAccountId">Account ID</label>
+            <input id="beneficiaryAccountId" name="beneficiaryAccountId" type="text" class="sitx-input sitx-input--xxl" />
+            <button class="sitx-btn-lookup" type="button" data-lookup="beneficiaryAccountId" aria-label="Lookup Beneficiary Account">🔍</button>
+          </div>
+
+          <div class="sitx-section-header">Behind The Scene</div>
+
+          <div class="sitx-bts-grid">
+            <div class="sitx-bts-left">
+              <div class="sitx-row">
+                <label class="sitx-label" for="nextExecutionDate">Next Execution Date</label>
+                <input id="nextExecutionDate" name="nextExecutionDate" type="text" class="sitx-input sitx-input--medium" />
+              </div>
+              <div class="sitx-row">
+                <label class="sitx-label" for="lastRunDate">Last Run Date</label>
+                <input id="lastRunDate" name="lastRunDate" type="text" class="sitx-input sitx-input--medium" />
+              </div>
+              <div class="sitx-row">
+                <label class="sitx-label" for="noOfTimesFailed">No Of Times Failed</label>
+                <input id="noOfTimesFailed" name="noOfTimesFailed" type="text" class="sitx-input sitx-input--medium" />
+              </div>
+              <div class="sitx-row">
+                <label class="sitx-label" for="stoppedReason">Stopped Reason</label>
+                <input id="stoppedReason" name="stoppedReason" type="text" class="sitx-input sitx-input--xxl" />
+              </div>
+            </div>
+
+            <div class="sitx-bts-right">
+              <div class="sitx-row sitx-row--inline-status">
+                <label class="sitx-label" for="standingInstructionStatus">Standing Instruction Status</label>
+                <input id="standingInstructionStatus" name="standingInstructionStatus" type="text" class="sitx-input sitx-input--status" readonly />
+              </div>
+              <div class="sitx-row sitx-row--inline-status">
+                <label class="sitx-label" for="lastRunStatus">Last Run Status</label>
+                <input id="lastRunStatus" name="lastRunStatus" type="text" class="sitx-input sitx-input--status" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="sitx-separator" aria-hidden="true"></div>
+
+          <div class="sitx-audit-grid" role="group" aria-label="Audit fields">
+            <div class="sitx-audit-field">
+              <label class="sitx-label" for="createdBy">Created By</label>
+              <input id="createdBy" name="createdBy" type="text" class="sitx-input sitx-input--audit" readonly />
+            </div>
+            <div class="sitx-audit-field">
+              <label class="sitx-label" for="stoppedBy">Stopped By</label>
+              <input id="stoppedBy" name="stoppedBy" type="text" class="sitx-input sitx-input--audit" readonly />
+            </div>
+            <div class="sitx-audit-field">
+              <label class="sitx-label" for="supervisedBy">Supervised By</label>
+              <input id="supervisedBy" name="supervisedBy" type="text" class="sitx-input sitx-input--audit" readonly />
+            </div>
+            <div class="sitx-audit-field">
+              <label class="sitx-label" for="createdOn">Created On</label>
+              <input id="createdOn" name="createdOn" type="text" class="sitx-input sitx-input--audit" readonly />
+            </div>
+            <div class="sitx-audit-field">
+              <label class="sitx-label" for="stoppedOn">Stopped On</label>
+              <input id="stoppedOn" name="stoppedOn" type="text" class="sitx-input sitx-input--audit" readonly />
+            </div>
+            <div class="sitx-audit-field">
+              <label class="sitx-label" for="supervisedOn">Supervised On</label>
+              <input id="supervisedOn" name="supervisedOn" type="text" class="sitx-input sitx-input--audit" readonly />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="sitx-action-panel" aria-label="Actions">
+        <div class="sitx-action-nav" aria-label="Record navigation">
+          <button class="sitx-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
+          <button class="sitx-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+        </div>
+
+        <div class="sitx-action-top" role="group" aria-label="Top actions">
+          <button class="sitx-btn-action" type="button" data-action="stop">Stop</button>
+          <button class="sitx-btn-action" type="button" data-action="print">Print</button>
+        </div>
+
+        <div class="sitx-action-buttons" role="group" aria-label="Form actions">
+          <button class="sitx-btn-action sitx-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="sitx-btn-action" type="button" data-action="add">Add</button>
+          <button class="sitx-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="sitx-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="sitx-btn-action" type="button" data-action="save">Save</button>
+          <button class="sitx-btn-action" type="button" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="sitx-status-bar" role="status">
+      <span></span>
+    </div>
+  </div>
+
+  <script src="standing-instruction-transfer.js"></script>
+</body>
+</html>

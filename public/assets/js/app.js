@@ -2,14 +2,14 @@ const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
-  accountMaintenance: "modules/accounts-suite/account-maintenance.html",
+  accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html",
-  groupInsuranceType: "modules/group-insurance-type/group-insurance-type.html",
-  groupInsuranceApplication: "modules/group-insurance-application/group-insurance-application.html",
-  bankAccountMaintenance: "modules/bank-account-maintenance/bank-account-maintenance.html",
-  bankStatementUploading: "modules/bank-statement-uploading/bank-statement-uploading.html",
-  bankReconciliationAuto: "modules/bank-reconciliation-auto/bank-reconciliation-auto.html",
-  bankReconciliationManual: "modules/bank-reconciliation-manual/bank-reconciliation-manual.html"
+    groupInsuranceType: "modules/group-insurance-type/group-insurance-type.html",
+    groupInsuranceApplication: "modules/group-insurance-application/group-insurance-application.html",
+    bankAccountMaintenance: "modules/bank-account-maintenance/bank-account-maintenance.html",
+    bankStatementUploading: "modules/bank-statement-uploading/bank-statement-uploading.html",
+    bankReconciliationAuto: "modules/bank-reconciliation-auto/bank-reconciliation-auto.html",
+    bankReconciliationManual: "modules/bank-reconciliation-manual/bank-reconciliation-manual.html"
 };
 
 const START_MENU_REGISTRY = {
@@ -17,6 +17,7 @@ const START_MENU_REGISTRY = {
     title: "Identities",
     items: [
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
+      { label: "User Defined Fields", icon: "fas fa-tags", modalId: "userDefinedFieldsModal" },
       { label: "Client Approval", icon: "fas fa-user-check" },
       { label: "Customer Query", icon: "fas fa-magnifying-glass" },
       { label: "Client Deduplication", icon: "fas fa-clone" }
@@ -26,15 +27,15 @@ const START_MENU_REGISTRY = {
     title: "Account",
     items: [
       { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
-      { label: "Edit Card Status", icon: "fas fa-id-card" },
+      { label: "Edit Card Status", icon: "fas fa-id-card", modalId: "editCardStatusModal" },
       { type: "divider" },
-      { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar" },
+      { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar", modalId: "directDebitMaintenanceModal" },
       { type: "divider" },
-      { label: "Standing Instruction Type", icon: "fas fa-list" },
-      { label: "Standing Instruction Transfer", icon: "fas fa-right-left" },
-      { label: "Standing Instruction Loan Repayment", icon: "fas fa-building-columns" },
-      { label: "Standing Instruction Demand Draft", icon: "fas fa-file-invoice" },
-      { label: "Standing Instruction EFT", icon: "fas fa-arrow-right-arrow-left" }
+      { label: "Standing Instruction Type", icon: "fas fa-list", modalId: "standingInstructionTypeModal" },
+      { label: "Standing Instruction Transfer", icon: "fas fa-right-left", modalId: "standingInstructionTransferModal" },
+      { label: "Standing Instruction Loan Repayment", icon: "fas fa-building-columns", modalId: "standingInstructionLoanRepaymentModal" },
+      { label: "Standing Instruction Demand Draft", icon: "fas fa-file-invoice", modalId: "standingInstructionDemandDraftModal" },
+      { label: "Standing Instruction EFT", icon: "fas fa-arrow-right-arrow-left", modalId: "standingInstructionEftModal" }
     ]
   },
   deposit: {
@@ -89,7 +90,6 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Accounts Maintenance", icon: "fas fa-clipboard-list", modalId: "accountMaintenanceModal" },
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
-      { label: "Account Maintenance", icon: "fas fa-money-check-alt", modalId: "accountMaintenanceModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
   },

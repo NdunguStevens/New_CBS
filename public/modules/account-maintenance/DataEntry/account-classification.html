@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Classification</title>
+  <link rel="stylesheet" href="account-classification.css" />
+</head>
+<body>
+  <div class="acl-window" data-acl-window>
+    <div class="acl-title-bar" role="banner" aria-label="Window title bar">
+      <div class="acl-title-bar__left">
+        <span class="acl-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="acl-title-bar__text">1010 ::</span>
+      </div>
+      <div class="acl-title-bar__right" aria-label="Window controls">
+        <button class="acl-title-btn" type="button" data-acl-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="acl-title-btn" type="button" data-acl-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="acl-title-btn close" type="button" data-acl-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="acl-main">
+      <div class="acl-content" role="region" aria-label="Account Classification">
+        <div class="acl-scroll">
+          <div class="acl-top-box" role="group" aria-label="Classification selection">
+            <div class="acl-row">
+              <label class="acl-label acl-label--blue" for="classificationCode">Classification CodeID</label>
+              <select id="classificationCode" class="acl-select">
+                <option>--Select--</option>
+              </select>
+            </div>
+
+            <div class="acl-row">
+              <label class="acl-label acl-label--blue" for="classificationSubCode">Classification Sub CodeID</label>
+              <select id="classificationSubCode" class="acl-select">
+                <option></option>
+              </select>
+            </div>
+          </div>
+
+          <div class="acl-grid" role="region" aria-label="Classification list">
+            <div class="acl-grid-head">
+              <div>Class</div>
+              <div>Sub Class</div>
+            </div>
+            <div class="acl-grid-body">
+              <div class="acl-empty">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="acl-section-header">Behind The Scene</div>
+          <div class="acl-bts" role="group" aria-label="Behind the scene">
+            <div class="acl-bts-grid">
+              <div class="acl-bts-cell">
+                <label class="acl-label" for="createdBy">Created By</label>
+                <input id="createdBy" type="text" class="acl-input" readonly />
+              </div>
+              <div class="acl-bts-cell">
+                <label class="acl-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" type="text" class="acl-input" readonly />
+              </div>
+              <div class="acl-bts-cell">
+                <label class="acl-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" type="text" class="acl-input" readonly />
+              </div>
+
+              <div class="acl-bts-cell">
+                <label class="acl-label" for="createdOn">Created On</label>
+                <input id="createdOn" type="text" class="acl-input" readonly />
+              </div>
+              <div class="acl-bts-cell">
+                <label class="acl-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" type="text" class="acl-input" readonly />
+              </div>
+              <div class="acl-bts-cell">
+                <label class="acl-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" type="text" class="acl-input" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="acl-message" role="status"><span></span></div>
+        </div>
+
+        <div class="acl-status-bar" aria-hidden="true"></div>
+      </div>
+
+      <aside class="acl-action-panel" aria-label="Actions">
+        <div class="acl-preview" aria-label="Preview area"></div>
+        <div class="acl-actions" role="group" aria-label="Action buttons">
+          <button class="acl-action-btn acl-action-btn--primary" type="button" data-acl-add>Add</button>
+          <button class="acl-action-btn" type="button" data-acl-edit>Edit</button>
+          <button class="acl-action-btn" type="button" data-acl-save>Save</button>
+          <button class="acl-action-btn" type="button" data-acl-delete>Delete</button>
+          <button class="acl-action-btn" type="button" data-acl-cancel>Cancel</button>
+          <button class="acl-action-btn" type="button" data-acl-back>Back</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-classification.js"></script>
+</body>
+</html>
