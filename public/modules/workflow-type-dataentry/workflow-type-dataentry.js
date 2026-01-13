@@ -89,6 +89,10 @@ function loadWorkflowType(type) {
         currentWorkflow = null;
     } else if (type === 'stage-checklist') {
         if (stageChecklistSection) stageChecklistSection.style.display = 'block';
+    } else if (type === 'stage-setting') {
+        // Open modal for stage-setting
+        openWorkflowStageSettingModal();
+        return;
     } else {
         // Other sections - show under development message
         if (otherSections) otherSections.style.display = 'block';
@@ -323,6 +327,24 @@ function openWorkflowStageChecklistModal() {
         }, '*');
     } else {
         // Standalone - open in new window or show message
+        window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
+    }
+}
+
+// Open Workflow Stage Setting Modal
+function openWorkflowStageSettingModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'workflowStageSettingModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('workflow-stage-setting.html', 'Workflow Stage Setting', 'width=1200,height=800');
+    }
+}
         window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
     }
 }
