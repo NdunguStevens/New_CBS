@@ -383,7 +383,7 @@ const START_MENU_REGISTRY = {
       { label: "Change Password", icon: "fas fa-key", modalId: "changePasswordModal" },
       { label: "Dash Board Items", icon: "fas fa-chart-line", modalId: "dashboardItemsModal" },
       { label: "System Audit Trail", icon: "fas fa-history", modalId: "systemAuditTrailModal" },
-      { label: "Language Setup", icon: "fas fa-language" },
+      { label: "Language Setup", icon: "fas fa-language", modalId: "languageSetupModal" },
       { label: "Application Cache Details", icon: "fas fa-database", modalId: "applicationCacheDetailsModal" },
       { label: "Data Cache Details", icon: "fas fa-database", modalId: "dataCacheDetailsModal" },
       { label: "Identity Settings", icon: "fas fa-id-card", modalId: "identitySettingsModal" },
