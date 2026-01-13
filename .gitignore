@@ -2,14 +2,19 @@ node_modules/
 .temp/
 .env
 .idea/
-.vscode
+.vscode/
 .DS_Store
-dist
-build
-coverage
+dist/
+build/
+coverage/
 *.log
 *.tmp
 *.bak
 *.swp
 *.swo
 *.db
+
+# Visual Studio - CORRECT FORMAT (no quotes!)
+.vs/
+*.user
+*.suo
