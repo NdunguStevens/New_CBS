@@ -6,6 +6,10 @@
     "dev": "live-server public --no-browser --watch=public --port=8080"
   },
   "devDependencies": {
+<<<<<<< HEAD
     "live-server": "^1.2.0"
+=======
+    "live-server": "^1.2.2"
+>>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
   }
 }

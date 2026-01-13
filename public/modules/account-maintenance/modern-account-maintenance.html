@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Maintenance</title>
+    <link rel="stylesheet" href="modern-account-maintenance.css">
+</head>
+<body>
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon">☰</span>
+                <span class="title-text">Account Maintenance</span>
+            </div>
+            <div class="title-bar-right">
+                <button class="title-btn">🔄</button>
+                <button class="title-btn">─</button>
+                <button class="title-btn">☐</button>
+                <button class="title-btn close">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-item dropdown">
+                    <select>
+                        <option>DataEntry</option>
+                    </select>
+                </div>
+                <div class="sidebar-item">Documents</div>
+                <div class="sidebar-item">Signatories</div>
+                <div class="sidebar-item">Account Sweeping</div>
+                <div class="sidebar-item">Nomination</div>
+                <div class="sidebar-item">Closing</div>
+                <div class="sidebar-item">Charge Rates</div>
+                <div class="sidebar-item">Blocking / Unblocking</div>
+                <div class="sidebar-item">User Defined fields</div>
+                <div class="sidebar-item">Account Classification</div>
+                <div class="sidebar-item">Account Notification</div>
+                <div class="sidebar-item">Special Conditions</div>
+                <div class="sidebar-item">Interest Rates</div>
+                <div class="sidebar-item">Card Maintenance</div>
+                <div class="sidebar-item">Account Notes</div>
+                <div class="sidebar-item">Freeze/Release</div>
+                <div class="sidebar-item">Cheque Book</div>
+                <div class="sidebar-item">Stop Payment/Void</div>
+                <div class="sidebar-item">Cancel Stop Payment</div>
+                <div class="sidebar-item">Activate Dormant</div>
+                <div class="sidebar-item">Reminders</div>
+                <div class="sidebar-item">Account Activation</div>
+                <div class="sidebar-item">Account Transfer</div>
+                <div class="sidebar-item dropdown">
+                    <select>
+                        <option>View</option>
+                    </select>
+                </div>
+                <div class="sidebar-item">Recent Activities</div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Header Fields -->
+                <div class="form-row">
+                    <label class="label-blue">Branch ID</label>
+                    <input type="text" value="0101" class="input-small">
+                    <input type="text" value="Head Office" class="input-large">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Client ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Product ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label>Exempt PassBook</label>
+                    <input type="checkbox" class="checkbox">
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Passbook Serial ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Account ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <!-- Account Details Section -->
+                <div class="section-header">Account Details</div>
+
+                <div class="form-row">
+                    <label>Short Name</label>
+                    <input type="text" class="input-full">
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="label-blue">Address 1</label>
+                        <input type="text">
+                    </div>
+                    <div class="col">
+                        <label>Address 2</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>City</label>
+                        <select>
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label>Country</label>
+                        <select>
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Phone(Home)</label>
+                        <input type="text">
+                    </div>
+                    <div class="col">
+                        <label>Phone(Work)</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Fax No</label>
+                        <input type="text">
+                    </div>
+                    <div class="col">
+                        <label>Mobile</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Email ID</label>
+                        <input type="text">
+                    </div>
+                    <div class="col">
+                        <label>Contact Person</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="label-blue">Operating Mode</label>
+                        <select>
+                            <option>--Select--</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label>Operating Instructions</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="label-blue">Account Class</label>
+                        <select>
+                            <option></option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label class="label-blue">Account Officer</label>
+                        <select>
+                            <option></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>Liquidation AccountID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label>Sales Officer</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <!-- Behind The Scene Section -->
+                <div class="section-header">Behind The Scene</div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Clear Balance</label>
+                        <input type="text">
+                    </div>
+                    <div class="col">
+                        <label>Currency ID</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Unclear Balance</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Available Balance</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Un Supervised Credits</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Total Balance</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Un Supervised Debits</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Credit Interest</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Drawing Power</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Debit Interest</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Freezed Amount</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Minimum Balance</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Credit Rate</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Deposit Balance</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Debit Rate</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>Open Date</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Penalty Rate</label>
+                        <input type="text">
+                    </div>
+                    <div class="col">
+                        <label>Status</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Pending Charges</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                    <div class="col">
+                        <label>System Lien</label>
+                        <input type="text">
+                        <button class="btn-plus">+</button>
+                    </div>
+                </div>
+
+                <!-- Audit Trail -->
+                <div class="audit-section">
+                    <div class="audit-row">
+                        <div class="audit-item">
+                            <label>Created By</label>
+                            <input type="text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Modified By</label>
+                            <input type="text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Supervised By</label>
+                            <input type="text" readonly>
+                        </div>
+                    </div>
+                    <div class="audit-row">
+                        <div class="audit-item">
+                            <label>Created On</label>
+                            <input type="text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Modified On</label>
+                            <input type="text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Supervised On</label>
+                            <input type="text" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="nav-group">
+                    <button class="btn-nav green">◀</button>
+                    <span>Client</span>
+                    <button class="btn-nav green">▶</button>
+                </div>
+
+                <div class="nav-group">
+                    <button class="btn-nav green">◀</button>
+                    <span>Account</span>
+                    <button class="btn-nav green">▶</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action underline">View</button>
+                    <button class="btn-action underline">Add</button>
+                    <button class="btn-action">Edit</button>
+                    <button class="btn-action">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="modern-account-maintenance.js"></script>
+</body>
+</html>
