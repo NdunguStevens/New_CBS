@@ -35,6 +35,9 @@ npm run dev
 ```
 The dev script simply serves the `public/` directory via `live-server`. You can also open the HTML files directly in a browser if CDN access is available.
 "# V8-NIMBLE-1.0-BR" 
+<<<<<<< HEAD
+=======
 "# PROJECT-KAIRO-NIMBLE-1.0-FRONTEND" 
 "# kairo" 
 # kairo
+>>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
