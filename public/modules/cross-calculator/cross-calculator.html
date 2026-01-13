@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross Currency Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="cross-calculator.css">
+</head>
+<body>
+    <!-- Cross Calculator Container -->
+    <div class="calculator-container">
+        <!-- Action Buttons Top -->
+        <div class="action-bar">
+            <button class="btn-action btn-primary" id="calculateBtn">
+                <i class="bi bi-calculator-fill"></i> Calculate
+            </button>
+            <button class="btn-action btn-secondary" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> Cancel
+            </button>
+        </div>
+
+        <div class="calculator-content">
+            <!-- Rate Type Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-chart-line"></i> Exchange Rate Information</h3>
+                </div>
+                
+                <div class="form-grid-1col">
+                    <div class="form-group">
+                        <label for="rateType"><i class="bi bi-graph-up"></i> Rate Type <span class="required">*</span></label>
+                        <select id="rateType" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Bills - Purchase (Foreign)">Bills - Purchase (Foreign)</option>
+                            <option value="Cheque Rate">Cheque Rate</option>
+                            <option value="Cash - Currency Purchase / Sell">Cash - Currency Purchase / Sell</option>
+                            <option value="Forward Rate">Forward Rate</option>
+                            <option value="Revaluation Rate">Revaluation Rate</option>
+                            <option value="Spot Rate">Spot Rate</option>
+                            <option value="Travellers Cheque">Travellers Cheque</option>
+                            <option value="Telephonic Transfer">Telephonic Transfer</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Currency Conversion Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-exchange-alt"></i> Currency Conversion Details</h3>
+                </div>
+                
+                <div class="form-grid-conversion">
+                    <!-- From Currency Row -->
+                    <div class="form-group">
+                        <label for="fromCurrency"><i class="bi bi-arrow-right-circle"></i> From Currency <span class="required">*</span></label>
+                        <select id="fromCurrency" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="AED" data-symbol="د.إ">AED - UAE Dirham</option>
+                            <option value="AUD" data-symbol="A$">AUD - Australian Dollar</option>
+                            <option value="CAD" data-symbol="C$">CAD - Canadian Dollar</option>
+                            <option value="CHF" data-symbol="Fr">CHF - Swiss Franc</option>
+                            <option value="CNY" data-symbol="¥">CNY - Chinese Yuan</option>
+                            <option value="DJF" data-symbol="Fdj">DJF - Djiboutian Franc</option>
+                            <option value="DKK" data-symbol="kr">DKK - Danish Krone</option>
+                            <option value="ETB" data-symbol="Br">ETB - Ethiopian Birr</option>
+                            <option value="EUR" data-symbol="€">EUR - Euro</option>
+                            <option value="GBP" data-symbol="£">GBP - British Pound</option>
+                            <option value="INR" data-symbol="₹">INR - Indian Rupee</option>
+                            <option value="JPY" data-symbol="¥">JPY - Japanese Yen</option>
+                            <option value="KES" data-symbol="KSh">KES - Kenyan Shilling</option>
+                            <option value="KWD" data-symbol="د.ك">KWD - Kuwaiti Dinar</option>
+                            <option value="NOK" data-symbol="kr">NOK - Norwegian Krone</option>
+                            <option value="SAR" data-symbol="﷼">SAR - Saudi Riyal</option>
+                            <option value="SDR" data-symbol="SDR">SDR - Special Drawing Rights</option>
+                            <option value="SEK" data-symbol="kr">SEK - Swedish Krona</option>
+                            <option value="USD" data-symbol="$">USD - US Dollar</option>
+                            <option value="ZAR" data-symbol="R">ZAR - South African Rand</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fromCurrencyCode"><i class="bi bi-code"></i> Currency Code</label>
+                        <input type="text" id="fromCurrencyCode" class="form-input" placeholder="Code" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fromCurrencySymbol"><i class="bi bi-currency-exchange"></i> Symbol</label>
+                        <input type="text" id="fromCurrencySymbol" class="form-input" placeholder="Symbol" readonly>
+                    </div>
+
+                    <!-- To Currency Row -->
+                    <div class="form-group">
+                        <label for="toCurrency"><i class="bi bi-arrow-left-circle"></i> To Currency <span class="required">*</span></label>
+                        <select id="toCurrency" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="AED" data-symbol="د.إ">AED - UAE Dirham</option>
+                            <option value="AUD" data-symbol="A$">AUD - Australian Dollar</option>
+                            <option value="CAD" data-symbol="C$">CAD - Canadian Dollar</option>
+                            <option value="CHF" data-symbol="Fr">CHF - Swiss Franc</option>
+                            <option value="CNY" data-symbol="¥">CNY - Chinese Yuan</option>
+                            <option value="DJF" data-symbol="Fdj">DJF - Djiboutian Franc</option>
+                            <option value="DKK" data-symbol="kr">DKK - Danish Krone</option>
+                            <option value="ETB" data-symbol="Br">ETB - Ethiopian Birr</option>
+                            <option value="EUR" data-symbol="€">EUR - Euro</option>
+                            <option value="GBP" data-symbol="£">GBP - British Pound</option>
+                            <option value="INR" data-symbol="₹">INR - Indian Rupee</option>
+                            <option value="JPY" data-symbol="¥">JPY - Japanese Yen</option>
+                            <option value="KES" data-symbol="KSh">KES - Kenyan Shilling</option>
+                            <option value="KWD" data-symbol="د.ك">KWD - Kuwaiti Dinar</option>
+                            <option value="NOK" data-symbol="kr">NOK - Norwegian Krone</option>
+                            <option value="SAR" data-symbol="﷼">SAR - Saudi Riyal</option>
+                            <option value="SDR" data-symbol="SDR">SDR - Special Drawing Rights</option>
+                            <option value="SEK" data-symbol="kr">SEK - Swedish Krona</option>
+                            <option value="USD" data-symbol="$">USD - US Dollar</option>
+                            <option value="ZAR" data-symbol="R">ZAR - South African Rand</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toCurrencyCode"><i class="bi bi-code"></i> Currency Code</label>
+                        <input type="text" id="toCurrencyCode" class="form-input" placeholder="Code" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toCurrencySymbol"><i class="bi bi-currency-exchange"></i> Symbol</label>
+                        <input type="text" id="toCurrencySymbol" class="form-input" placeholder="Symbol" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amount & Result Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-money-bill-wave"></i> Conversion Amount</h3>
+                </div>
+                
+                <div class="form-grid-2col">
+                    <div class="form-group">
+                        <label for="fixedAmount"><i class="bi bi-cash-stack"></i> Fixed Amount <span class="required">*</span></label>
+                        <input type="number" id="fixedAmount" class="form-input" placeholder="Enter amount to convert" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="exchangeRate"><i class="bi bi-percent"></i> Exchange Rate</label>
+                        <input type="number" id="exchangeRate" class="form-input" placeholder="Enter rate" step="0.0001">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-card">
+                <div class="card-header">
+                    <h3>Conversion Result</h3>
+                </div>
+                <div class="results-grid-single">
+                    <div class="result-box-large">
+                        <label>CONVERTED AMOUNT</label>
+                        <div class="result-amount-large" id="resultAmount">0.00</div>
+                        <div class="result-subtitle" id="resultCurrency">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversion Summary Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h3>Conversion Summary</h3>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody">
+                            <tr>
+                                <td>Rate Type</td>
+                                <td id="summaryRateType">--</td>
+                            </tr>
+                            <tr>
+                                <td>From Currency</td>
+                                <td id="summaryFromCurrency">--</td>
+                            </tr>
+                            <tr>
+                                <td>To Currency</td>
+                                <td id="summaryToCurrency">--</td>
+                            </tr>
+                            <tr>
+                                <td>Original Amount</td>
+                                <td id="summaryOriginalAmount">--</td>
+                            </tr>
+                            <tr>
+                                <td>Exchange Rate</td>
+                                <td id="summaryExchangeRate">--</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>Converted Amount</strong></td>
+                                <td id="summaryConvertedAmount"><strong>--</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="cross-calculator.js"></script>
+</body>
+</html>
