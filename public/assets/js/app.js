@@ -248,13 +248,13 @@ const START_MENU_REGISTRY = {
       { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "glMaintenanceModal" },
       { label: "GL Branch Details", icon: "fas fa-code-branch", modalId: "glBranchDetailsModal" },
       { label: "GL Parameters", icon: "fas fa-sliders", modalId: "glParametersModal" },
-      { label: "GL Financial Format", icon: "fas fa-file-lines" },
-      { label: "GL Budget", icon: "fas fa-chart-pie" },
-      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin" },
-      { label: "Nostro Account Maintenance", icon: "fas fa-account-book" },
+      { label: "GL Financial Format", icon: "fas fa-file-lines", modalId: "glFinancialFormatModal" },
+      { label: "GL Budget", icon: "fas fa-chart-pie", modalId: "glBudgetModal" },
+      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin", modalId: "interBranchGLParametersModal" },
+      { label: "Nostro Account Maintenance", icon: "fas fa-account-book", modalId: "nostroAccountMaintenanceModal" },
       { label: "Cost Center", icon: "fas fa-sitemap", modalId: "costCenterModal" },
-      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode" },
-      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag" }
+      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode", modalId: "glAccountTypePrefixCodesModal" },
+      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag", modalId: "glCategoryPrefixCodesModal" }
     ]
   },
   product: {
