@@ -195,7 +195,7 @@ const START_MENU_REGISTRY = {
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-invoice-dollar", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines", modalId: "billInOutDocumentaryApplicationModal" },
-      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
+      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice", modalId: "billContractMaintenanceModal" },
       { type: "divider" },
       { label: "LG Account Application", icon: "fas fa-file-circle-plus", modalId: "lgApplicationModal" },
       { label: "LG Facility Application", icon: "fas fa-file-signature", modalId: "lgFacilityApplicationModal" },
