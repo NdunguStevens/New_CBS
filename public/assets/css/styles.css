@@ -2728,6 +2728,10 @@ body[data-page="close-lg"] .cm-shell-form {
   grid-template-columns: 85fr 15fr;
 }
 
+body[data-page="availment-settlement"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+}
+
 body[data-page="lg-portfolio"] .cm-shell-form {
   grid-template-columns: 85fr 15fr;
   grid-template-rows: 1fr auto;
