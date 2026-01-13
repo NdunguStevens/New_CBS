@@ -1,6 +1,6 @@
-<<<<<<< HEAD
 node_modules/
 .temp/
+temp/
 .env
 .idea/
 .vscode
@@ -14,7 +14,4 @@ coverage
 *.swp
 *.swo
 *.db
-=======
-.env
-/node_modules/
->>>>>>> 7f3634f (Sys Security, process complete, microfinance partial)
+

@@ -387,24 +387,24 @@ const START_MENU_REGISTRY = {
   "system-utilities": {
     title: "System Utilities",
     items: [
-      { label: "Change Password", icon: "fas fa-key" },
-      { label: "Dash Board Items", icon: "fas fa-chart-line" },
-      { label: "System Audit Trail", icon: "fas fa-history" },
-      { label: "Language Setup", icon: "fas fa-language" },
-      { label: "Application Cache Details", icon: "fas fa-database" },
-      { label: "Data Cache Details", icon: "fas fa-database" },
-      { label: "Identity Settings", icon: "fas fa-id-card" },
+      { label: "Change Password", icon: "fas fa-key", modalId: "changePasswordModal" },
+      { label: "Dash Board Items", icon: "fas fa-chart-line", modalId: "dashboardItemsModal" },
+      { label: "System Audit Trail", icon: "fas fa-history", modalId: "systemAuditTrailModal" },
+      { label: "Language Setup", icon: "fas fa-language", modalId: "languageSetupModal" },
+      { label: "Application Cache Details", icon: "fas fa-database", modalId: "applicationCacheDetailsModal" },
+      { label: "Data Cache Details", icon: "fas fa-database", modalId: "dataCacheDetailsModal" },
+      { label: "Identity Settings", icon: "fas fa-id-card", modalId: "identitySettingsModal" },
       { label: "System Code Details", icon: "fas fa-barcode" },
       { label: "User Codes", icon: "fas fa-code" },
       { label: "Maintain Documents", icon: "fas fa-file-lines" },
       { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
       { label: "Special Condition Class", icon: "fas fa-layer-group", modalId: "specialConditionClassModal" },
       { label: "Maintain Institutions", icon: "fas fa-bank" },
-      { label: "User Definable Fields", icon: "fas fa-field-plus" },
-      { label: "User Definable Module", icon: "fas fa-cube" },
-      { label: "Branch Holidays", icon: "fas fa-calendar-days" },
-      { label: "Country Holidays", icon: "fas fa-calendar-alt" },
-      { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag" }
+      { label: "User Definable Fields", icon: "fas fa-field-plus", modalId: "userDefinableFieldsModal" },
+      { label: "User Definable Module", icon: "fas fa-cube", modalId: "userDefinableModuleModal" },
+      { label: "Branch Holidays", icon: "fas fa-calendar-days", modalId: "branchHolidaysModal" },
+      { label: "Country Holidays", icon: "fas fa-calendar-alt", modalId: "countryHolidaysModal" },
+      { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag", modalId: "idDefinitionModal" }
     ]
   },
   "system-brnet": {
