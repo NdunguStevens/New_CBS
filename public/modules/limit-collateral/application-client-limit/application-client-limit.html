@@ -250,45 +250,28 @@
       </form>
     </main>
 
-    <!-- Right Action Panel -->
-    <aside class="kairo-action-panel">
-      <!-- Navigation Arrows -->
-      <div class="nav-arrows">
-        <button type="button" class="nav-arrow" onclick="navigatePrevious()">
-          <i class="bi bi-arrow-left-circle"></i>
-        </button>
-        <button type="button" class="nav-arrow" onclick="navigateNext()">
-          <i class="bi bi-arrow-right-circle"></i>
-        </button>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="action-buttons">
-        <button type="button" class="action-btn" onclick="handleView()">
-          <i class="bi bi-eye"></i>
-          <span>View</span>
-        </button>
-
-        <button type="button" class="action-btn" onclick="handleAdd()">
-          <i class="bi bi-plus-circle"></i>
-          <span>Add</span>
-        </button>
-
-        <button type="button" class="action-btn" onclick="handleEdit()">
-          <i class="bi bi-pencil"></i>
-          <span>Edit</span>
-        </button>
-
-        <button type="button" class="action-btn" onclick="handleSave()">
-          <i class="bi bi-save"></i>
-          <span>Save</span>
-        </button>
-
-        <button type="button" class="action-btn" onclick="handleCancel()">
-          <i class="bi bi-x-circle"></i>
-          <span>Cancel</span>
-        </button>
-      </div>
+    <!-- Right Action Sidebar -->
+    <aside class="kairo-actions">
+      <button type="button" class="btn-action btn-view" onclick="handleView()">
+        <i class="bi bi-eye-fill"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="btn-action btn-add" onclick="handleAdd()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="btn-action btn-edit" onclick="handleEdit()">
+        <i class="bi bi-pencil-fill"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="btn-action btn-save" onclick="handleSave()">
+        <i class="bi bi-save-fill"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="btn-action btn-cancel" onclick="handleCancel()">
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
     </aside>
   </div>
 
