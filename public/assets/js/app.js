@@ -72,7 +72,7 @@ const START_MENU_REGISTRY = {
       { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
       { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
       { label: "Application Status - Individual", icon: "fas fa-user" },
-      { label: "Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
+      { label: "Loan Application Rejection", icon: "fas fa-file-circle-xmark", modalId: "loanRejectionModal" },
       { type: "divider" },
       { label: "Group Loan Application Projection", icon: "fas fa-users", modalId: "groupLoanProjectionModal" },
       { label: "Group Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "groupLoanAppraisalModal" },

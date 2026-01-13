@@ -162,6 +162,13 @@ window.addEventListener('message', function(event) {
             manualScheduleModal.hide();
         }
         sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeRepaymentAccountsModal') {
+        const repaymentAccountsModalElement = document.getElementById('repaymentAccountsModal');
+        const repaymentAccountsModal = bootstrap.Modal.getInstance(repaymentAccountsModalElement);
+        if (repaymentAccountsModal) {
+            repaymentAccountsModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
     }
 });
 
@@ -176,6 +183,22 @@ function loadSection(section) {
             break;
         case 'loan-utilization':
             openLoanUtilizationModal();
+            break;
+        case 'collateral':
+            openCollateralModal();
+            break;
+        case 'document':
+            openDocumentModal();
+            break;
+        case 'user-defined':
+        case 'user-defined-loan':
+            openUserDefinedFieldsModal();
+            break;
+        case 'manual-schedule':
+            openManualScheduleModal();
+            break;
+        case 'repayment-accounts':
+            openRepaymentAccountsModal();
             break;
         default:
             // For dataentry and other sections, stay on main form
@@ -263,6 +286,18 @@ function openManualScheduleModal() {
     
     // Reset dropdown when modal is hidden
     manualScheduleModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open Repayment Accounts Modal
+function openRepaymentAccountsModal() {
+    const repaymentAccountsModalElement = document.getElementById('repaymentAccountsModal');
+    const repaymentAccountsModal = new bootstrap.Modal(repaymentAccountsModalElement);
+    repaymentAccountsModal.show();
+    
+    // Reset dropdown when modal is hidden
+    repaymentAccountsModalElement.addEventListener('hidden.bs.modal', function () {
         sectionDropdown.value = 'dataentry';
     });
 }
