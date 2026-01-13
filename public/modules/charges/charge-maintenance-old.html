@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charge Maintenance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="charge-maintenance.css">
+</head>
+<body>
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon">☰</span>
+                <span class="title-text">Charge Maintenance</span>
+            </div>
+            <div class="title-bar-right">
+                <button class="title-btn">🔄</button>
+                <button class="title-btn">─</button>
+                <button class="title-btn">☐</button>
+                <button class="title-btn close">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-item dropdown">
+                    <select id="dataEntryDropdown">
+                        <option>DataEntry</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Charge Detail Section -->
+                <div class="section-header">Charge Detail</div>
+
+                <div class="form-row">
+                    <label class="label-blue">Charge ID</label>
+                    <input type="text" id="ChargeID" value="CBC" class="input-medium">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Description</label>
+                    <input type="text" id="Description" value="Cheque Book Price" class="input-full">
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Currency ID</label>
+                    <input type="text" id="CurrencyID" value="ETB" class="input-small">
+                    <label style="margin-left: 20px;">BIRR</label>
+                    <input type="text" id="BIRR" class="input-medium">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Product Types</label>
+                    <select id="ProductTypes" class="input-medium">
+                        <option>Savings Bank, Overdraft...</option>
+                    </select>
+                    <label class="label-blue" style="margin-left: 40px;">Rounding</label>
+                    <select id="Rounding" class="input-medium">
+                        <option>Nearest 0.01</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Charging Method</label>
+                    <select id="ChargingMethod" class="input-medium">
+                        <option>Block Transaction if not h</option>
+                    </select>
+                    <label class="label-blue" style="margin-left: 40px;">Apply Charge</label>
+                    <select id="ApplyCharge" class="input-medium">
+                        <option>Immediately</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Charge Type</label>
+                    <select id="ChargeType" class="input-medium">
+                        <option>Event Charge</option>
+                    </select>
+                    <label class="label-blue" style="margin-left: 40px;">Calculation Method</label>
+                    <select id="CalculationMethod" class="input-medium">
+                        <option>Formula</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Charge On</label>
+                    <select id="ChargeOn" class="input-medium">
+                        <option>Cheque Book Charges at a</option>
+                    </select>
+                    <label class="label-blue" style="margin-left: 40px;">Share Income</label>
+                    <select id="ShareIncome" class="input-medium">
+                        <option>None</option>
+                    </select>
+                </div>
+
+                <!-- Checkboxes Row 1 -->
+                <div class="form-row checkbox-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="ChargeInLocalCurrency" checked> Charge In Local Currency
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="HolidayApplicable"> Holiday Applicable
+                    </label>
+                </div>
+
+                <div class="form-row checkbox-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="ScheduleBased"> Schedule Based
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="InsuranceCharge"> Insurance Charge
+                    </label>
+                </div>
+
+                <div class="form-row checkbox-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="DeferIncome"> Defer Income
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="ApplyToNonCustomer"> Apply To Non Customer
+                    </label>
+                </div>
+
+                <div class="form-row checkbox-row">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="Taxable" checked> Taxable
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="ChargeIncludeTax"> Charge Include Tax
+                    </label>
+                </div>
+
+                <!-- Tax and Charge Recovery -->
+                <div class="form-row">
+                    <label class="label-blue">Tax ID</label>
+                    <select id="TaxID" class="input-medium">
+                        <option>VAT Payable</option>
+                    </select>
+                    <label class="label-blue" style="margin-left: 40px;">Charge Recovery Mode</label>
+                    <select id="ChargeRecoveryMode" class="input-medium">
+                        <option>--Select--</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Customer Description ID</label>
+                    <input type="text" id="CustomerDescriptionID" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Customer Narration</label>
+                    <input type="text" id="CustomerNarration" class="input-full">
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Deferred Income GL</label>
+                    <input type="text" id="DeferredIncomeGL" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Charge Receivable GL</label>
+                    <input type="text" id="ChargeReceivableGL" class="input-full">
+                    <button class="btn-lookup">🔍</button>
+                </div>
+
+                <!-- Effective and Expiry Date -->
+                <div class="form-row">
+                    <label class="label-blue">Effective Date</label>
+                    <select id="EffectiveDate" class="input-medium">
+                        <option>--Select--</option>
+                    </select>
+                    <label style="margin-left: 40px;">Expiry Date</label>
+                    <select id="ExpiryDate" class="input-medium">
+                        <option>--Select--</option>
+                    </select>
+                </div>
+
+                <!-- Grid Buttons -->
+                <div class="grid-button-row">
+                    <button class="btn-grid">New</button>
+                    <button class="btn-grid">Alter</button>
+                    <button class="btn-grid">Remove</button>
+                    <button class="btn-grid">Update</button>
+                    <button class="btn-grid">Clear</button>
+                </div>
+
+                <!-- Data Grid -->
+                <div class="data-grid">
+                    <table id="chargeDataTable">
+                        <thead>
+                            <tr>
+                                <th>Effective Date</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>25/Jun/2023</td>
+                                <td></td>
+                                <td>Active</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Navigation Arrows -->
+                <div class="nav-arrows">
+                    <button class="arrow-btn">◀</button>
+                    <button class="arrow-btn">▶</button>
+                </div>
+
+                <!-- Behind The Scene Section -->
+                <div class="section-header">Behind The Scene</div>
+
+                <div class="audit-section">
+                    <div class="audit-row">
+                        <label>Created By</label>
+                        <input type="text" id="CreatedBy" value="MY1201020869" readonly>
+                        <label>Modified By</label>
+                        <input type="text" id="ModifiedBy" value="TW1201020861" readonly>
+                        <label>Supervised By</label>
+                        <input type="text" id="SupervisedBy" readonly>
+                    </div>
+                    <div class="audit-row">
+                        <label>Created On</label>
+                        <input type="text" id="CreatedOn" value="24/Jun/2023" readonly>
+                        <label>Modified On</label>
+                        <input type="text" id="ModifiedOn" value="14/Apr/2025" readonly>
+                        <label>Supervised On</label>
+                        <input type="text" id="SupervisedOn" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <button class="btn-action">
+                    <span class="btn-icon">👁</span>
+                    <span class="btn-text">View</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">➕</span>
+                    <span class="btn-text">Add</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">✏️</span>
+                    <span class="btn-text">Edit</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">🗑️</span>
+                    <span class="btn-text">Delete</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">💾</span>
+                    <span class="btn-text">Save</span>
+                </button>
+                <button class="btn-action">
+                    <span class="btn-icon">❌</span>
+                    <span class="btn-text">Cancel</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BR.Net Web Banking Footer -->
+        <div class="footer-bar">
+            <span>BR.Net Web Banking</span>
+        </div>
+    </div>
+    <script src="charge-maintenance.js"></script>
+</body>
+</html>

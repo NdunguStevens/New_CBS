@@ -1,0 +1,578 @@
+/* Kairo Banking Application - Interest Rate Menu Styles */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  background: #F5F7FA;
+  overflow: hidden;
+}
+
+/* Container */
+.kairo-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #FFFFFF;
+}
+
+/* Header */
+.kairo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  padding: 0 20px;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  color: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.kairo-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kairo-header-left i {
+  font-size: 20px;
+}
+
+.kairo-header h1 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.kairo-header-right {
+  display: flex;
+  gap: 8px;
+}
+
+.kairo-header-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.kairo-header-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Layout */
+.kairo-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.kairo-sidebar {
+  width: 200px;
+  background: #F5F7FA;
+  border-right: 1px solid #DDE6ED;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.kairo-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.2s;
+  color: #2C3E50;
+  font-size: 11px;
+}
+
+.kairo-sidebar-item:hover {
+  background: #E8EFF5;
+}
+
+.kairo-sidebar-item.active {
+  background: #E3F2FD;
+  border-left-color: #4A90E2;
+  color: #4A90E2;
+  font-weight: 600;
+}
+
+.kairo-sidebar-item i {
+  font-size: 14px;
+  width: 16px;
+}
+
+.kairo-submenu-icon {
+  margin-left: auto;
+  font-size: 12px;
+  transition: transform 0.3s;
+}
+
+.kairo-sidebar-item.expanded .kairo-submenu-icon {
+  transform: rotate(180deg);
+}
+
+.kairo-submenu {
+  display: none;
+  background: #FFFFFF;
+  border-left: 3px solid #4A90E2;
+  margin-left: 16px;
+  animation: slideDown 0.3s ease-out;
+}
+
+.kairo-submenu.active {
+  display: block;
+}
+
+.kairo-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #546E7A;
+  font-size: 10px;
+}
+
+.kairo-submenu-item:hover {
+  background: #F0F4F8;
+  color: #4A90E2;
+}
+
+.kairo-submenu-item i {
+  font-size: 12px;
+}
+
+/* Content Area */
+.kairo-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: #FFFFFF;
+}
+
+/* Form Styling */
+.kairo-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.kairo-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 12px;
+}
+
+.kairo-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kairo-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #2C3E50;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.kairo-label.required::after {
+  content: " *";
+  color: #E74C3C;
+}
+
+.kairo-input,
+.kairo-select {
+  height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #DDE6ED;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #2C3E50;
+  background: #FFFFFF;
+  transition: all 0.2s;
+}
+
+.kairo-input:focus,
+.kairo-select:focus {
+  outline: none;
+  border-color: #4A90E2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+.kairo-input:disabled,
+.kairo-select:disabled {
+  background: #F5F7FA;
+  color: #95A5A6;
+  cursor: not-allowed;
+}
+
+.kairo-input-group {
+  display: flex;
+  gap: 4px;
+}
+
+.kairo-input-group .kairo-input {
+  flex: 1;
+}
+
+.kairo-input-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #DDE6ED;
+  background: #F5F7FA;
+  color: #546E7A;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.kairo-input-btn:hover {
+  background: #E8EFF5;
+  border-color: #4A90E2;
+  color: #4A90E2;
+}
+
+.kairo-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 20px;
+}
+
+.kairo-checkbox {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #4A90E2;
+}
+
+.kairo-checkbox-label {
+  font-size: 11px;
+  color: #2C3E50;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* Section Styling */
+.kairo-section {
+  margin-bottom: 16px;
+  border: 1px solid #DDE6ED;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.kairo-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(to bottom, #F8FAFB, #F0F4F8);
+  border-bottom: 1px solid #DDE6ED;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.kairo-section-header:hover {
+  background: linear-gradient(to bottom, #F0F4F8, #E8EFF5);
+}
+
+.kairo-section-header.collapsed {
+  border-bottom: none;
+}
+
+.kairo-section-header i {
+  font-size: 12px;
+  color: #4A90E2;
+  transition: transform 0.3s;
+}
+
+.kairo-section-header.collapsed i {
+  transform: rotate(-90deg);
+}
+
+.kairo-section-header span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2C3E50;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.kairo-section-content {
+  padding: 16px;
+  animation: slideDown 0.3s ease-out;
+}
+
+.kairo-section-content.collapsed {
+  display: none;
+}
+
+/* Audit Grid */
+.kairo-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+}
+
+/* Action Buttons */
+.kairo-actions {
+  width: 100px;
+  background: #F5F7FA;
+  border-left: 1px solid #DDE6ED;
+  padding: 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.kairo-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.kairo-btn i {
+  font-size: 18px;
+}
+
+.kairo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.kairo-btn-view {
+  background: #607D8B;
+  color: #FFFFFF;
+}
+
+.kairo-btn-view:hover:not(:disabled) {
+  background: #546E7A;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(96, 125, 139, 0.3);
+}
+
+.kairo-btn-add {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+.kairo-btn-add:hover:not(:disabled) {
+  background: #229954;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+}
+
+.kairo-btn-edit {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+.kairo-btn-edit:hover:not(:disabled) {
+  background: #E67E22;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(243, 156, 18, 0.3);
+}
+
+.kairo-btn-delete {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+.kairo-btn-delete:hover:not(:disabled) {
+  background: #C0392B;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(231, 76, 60, 0.3);
+}
+
+.kairo-btn-save {
+  background: #3498DB;
+  color: #FFFFFF;
+}
+
+.kairo-btn-save:hover:not(:disabled) {
+  background: #2980B9;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+
+.kairo-btn-cancel {
+  background: #95A5A6;
+  color: #FFFFFF;
+}
+
+.kairo-btn-cancel:hover:not(:disabled) {
+  background: #7F8C8D;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(149, 165, 166, 0.3);
+}
+
+.kairo-btn-back {
+  background: #34495E;
+  color: #FFFFFF;
+  margin-top: auto;
+}
+
+.kairo-btn-back:hover:not(:disabled) {
+  background: #2C3E50;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(52, 73, 94, 0.3);
+}
+
+/* Modal Styling */
+.kairo-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.kairo-modal.active {
+  display: flex;
+}
+
+.kairo-modal-content {
+  width: 92%;
+  max-width: 1200px;
+  height: 92vh;
+  background: #FFFFFF;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  animation: slideDown 0.3s ease-out;
+}
+
+.kairo-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  color: #FFFFFF;
+  border-radius: 8px 8px 0 0;
+}
+
+.kairo-modal-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.kairo-modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.kairo-modal-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.kairo-modal-body {
+  flex: 1;
+  overflow: hidden;
+}
+
+.kairo-modal-body iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scrollbar Styling */
+.kairo-sidebar::-webkit-scrollbar,
+.kairo-content::-webkit-scrollbar,
+.kairo-actions::-webkit-scrollbar {
+  width: 6px;
+}
+
+.kairo-sidebar::-webkit-scrollbar-track,
+.kairo-content::-webkit-scrollbar-track,
+.kairo-actions::-webkit-scrollbar-track {
+  background: #F5F7FA;
+}
+
+.kairo-sidebar::-webkit-scrollbar-thumb,
+.kairo-content::-webkit-scrollbar-thumb,
+.kairo-actions::-webkit-scrollbar-thumb {
+  background: #BDC3C7;
+  border-radius: 3px;
+}
+
+.kairo-sidebar::-webkit-scrollbar-thumb:hover,
+.kairo-content::-webkit-scrollbar-thumb:hover,
+.kairo-actions::-webkit-scrollbar-thumb:hover {
+  background: #95A5A6;
+}
