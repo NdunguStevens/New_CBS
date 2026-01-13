@@ -746,6 +746,7 @@ function initLegacyModuleDashboard() {
   const startToggle = document.querySelector("[data-start-toggle]");
   const startMenu = document.querySelector("[data-start-menu]");
   const startOverlay = document.querySelector("[data-start-overlay]");
+  const startMenuLayout = document.querySelector(".start-menu__layout");
   const navPanel = document.querySelector("[data-nav-panel]");
   const shell = document.querySelector("[data-shell]");
   const bootstrapLib = window.bootstrap;
@@ -839,12 +840,15 @@ function initLegacyModuleDashboard() {
   }
 
   const startModules = document.querySelectorAll(".start-module[data-module]");
+  const startModulesPanel = document.querySelector(".start-menu__modules");
+  const submenuPanel = document.querySelector("[data-submenu-panel]");
   const submenuTitle = document.querySelector("[data-submenu-title]");
   const submenuList = document.querySelector("[data-submenu-list]");
   const navModuleButtons = document.querySelectorAll(".nav-item[data-module]");
   const navSubTitle = document.querySelector("[data-nav-subtitle]");
   const navSubList = document.querySelector("[data-nav-sub-list]");
   const taskbarContainer = document.querySelector("[data-taskbar]");
+  let activeStartModuleButton = null;
 
   const renderSubmenu = (moduleKey) => {
     if (!submenuList) return;
@@ -891,6 +895,33 @@ function initLegacyModuleDashboard() {
     });
   };
 
+  const setStartSubmenuPosition = (targetButton) => {
+    if (!submenuPanel || !startMenuLayout || !targetButton) return;
+    const layoutRect = startMenuLayout.getBoundingClientRect();
+    const buttonRect = targetButton.getBoundingClientRect();
+
+    // Align the submenu panel with the hovered button, clamped to the layout bounds.
+    let top = buttonRect.top - layoutRect.top;
+
+    // After render, submenuPanel has a height; clamp so it doesn't overflow below the menu.
+    const panelHeight = submenuPanel.offsetHeight || 0;
+    const maxTop = Math.max(0, startMenuLayout.clientHeight - panelHeight);
+    top = Math.min(Math.max(0, top), maxTop);
+
+    submenuPanel.style.setProperty("--start-menu-submenu-top", `${Math.round(top)}px`);
+  };
+
+  const openStartSubmenu = (targetButton) => {
+    if (!submenuPanel) return;
+    submenuPanel.classList.add("is-open");
+    // Ensure position is computed after DOM updates.
+    requestAnimationFrame(() => setStartSubmenuPosition(targetButton));
+  };
+
+  const closeStartSubmenu = () => {
+    submenuPanel?.classList.remove("is-open");
+  };
+
   const activateStartModule = (targetButton) => {
     startModules.forEach((button) => {
       const isActive = button === targetButton;
@@ -902,8 +933,10 @@ function initLegacyModuleDashboard() {
   startModules.forEach((button) => {
     const moduleKey = button.dataset.module;
     const selectModule = () => {
+      activeStartModuleButton = button;
       activateStartModule(button);
       renderSubmenu(moduleKey);
+      openStartSubmenu(button);
     };
     button.addEventListener("mouseenter", selectModule);
     button.addEventListener("focus", selectModule);
@@ -915,9 +948,35 @@ function initLegacyModuleDashboard() {
 
   const defaultModuleButton = document.querySelector(".start-module[data-default]") || startModules[0];
   if (defaultModuleButton) {
+    activeStartModuleButton = defaultModuleButton;
     activateStartModule(defaultModuleButton);
     renderSubmenu(defaultModuleButton.dataset.module);
+    openStartSubmenu(defaultModuleButton);
   }
+
+  // Keep flyout aligned during scroll/resize.
+  startModulesPanel?.addEventListener("scroll", () => {
+    if (activeStartModuleButton) {
+      setStartSubmenuPosition(activeStartModuleButton);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeStartModuleButton) {
+      setStartSubmenuPosition(activeStartModuleButton);
+    }
+  });
+
+  // If the user moves outside the start menu, hide the flyout until the next hover.
+  startMenu?.addEventListener("mouseleave", () => {
+    closeStartSubmenu();
+  });
+
+  startMenu?.addEventListener("mouseenter", () => {
+    if (activeStartModuleButton) {
+      openStartSubmenu(activeStartModuleButton);
+    }
+  });
 
   const renderNavSubmenu = (moduleKey) => {
     if (!navSubList) return;
