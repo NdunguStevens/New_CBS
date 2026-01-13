@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Rule Setting · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="client-rule-setting.css">
+  <style>
+    .rules-grid {
+      margin-top: 16px;
+      border: 1px solid #DDE6ED;
+      border-radius: 4px;
+      background: white;
+      min-height: 300px;
+    }
+
+    .grid-header {
+      background: #4A90E2;
+      color: white;
+      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: 40px 1fr 200px;
+      gap: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      border-bottom: 1px solid #357ABD;
+    }
+
+    .grid-body {
+      padding: 12px;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7F8C8D;
+      font-size: 11px;
+    }
+
+    .grid-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 200px;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #F5F7FA;
+      font-size: 11px;
+      align-items: center;
+    }
+
+    .grid-row:hover {
+      background: #F5F7FA;
+    }
+
+    .grid-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #95A5A6;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="kairo-container">
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="clientRuleForm" autocomplete="off" novalidate>
+        <!-- Client Rule Setting Section -->
+        <div class="kairo-card">
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="clientType">
+                  <i class="bi bi-person"></i>
+                  <span>Client Type</span>
+                </label>
+                <select id="clientType" name="clientType" onchange="loadRules()">
+                  <option value="">--Select--</option>
+                  <option value="individual" selected>Individual Client</option>
+                  <option value="corporate">Corporate Client</option>
+                  <option value="group">Group Client</option>
+                  <option value="sme">SME Client</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="ruleType">
+                  <i class="bi bi-gear"></i>
+                  <span>Rule Type</span>
+                </label>
+                <select id="ruleType" name="ruleType" onchange="loadRules()">
+                  <option value="">--Select--</option>
+                  <option value="system" selected>System Rules</option>
+                  <option value="custom">Custom Rules</option>
+                  <option value="validation">Validation Rules</option>
+                  <option value="approval">Approval Rules</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Rules Grid -->
+            <div class="rules-grid">
+              <div class="grid-header">
+                <div style="text-align: center;">
+                  <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                </div>
+                <div>Description</div>
+                <div>ModuleName</div>
+              </div>
+              <div class="grid-body" id="rulesGridBody">
+                <div class="empty-state">No records to display.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-caret-down-fill"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-plus"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedBy">
+                  <i class="bi bi-person-badge"></i>
+                  <span>Supervised By</span>
+                </label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedOn">
+                  <i class="bi bi-calendar-plus"></i>
+                  <span>Supervised On</span>
+                </label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Panel -->
+    <aside class="kairo-actions">
+      <button type="button" class="action-btn" onclick="handleView()">
+        <i class="bi bi-eye"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="action-btn" onclick="handleEdit()">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="action-btn action-save" id="saveBtn" onclick="handleSave()" disabled>
+        <i class="bi bi-floppy"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="action-btn action-cancel" id="cancelBtn" onclick="handleCancel()" disabled>
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+    </aside>
+  </div>
+
+  <script src="client-rule-setting.js"></script>
+</body>
+</html>
