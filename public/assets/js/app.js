@@ -34,7 +34,7 @@ const START_MENU_REGISTRY = {
   deposit: {
     title: "Deposit",
     items: [
-      { label: "Deposit Maintenance", icon: "fas fa-money-bill-wave" }
+      { label: "Deposit Maintenance", icon: "fas fa-money-bill-wave", modalId: "depositMaintenanceModal" }
     ]
   },
   "limits-collateral": {
@@ -175,14 +175,14 @@ const START_MENU_REGISTRY = {
   treasury: {
     title: "Treasury",
     items: [
-      { label: "Money Market - Front Office", icon: "fas fa-coins" },
-      { label: "Money Market Approval", icon: "fas fa-user-check" },
-      { label: "Money Market - Back Office", icon: "fas fa-building-columns" },
+      { label: "Money Market - Front Office", icon: "fas fa-coins", modalId: "moneyMarketFrontOfficeModal" },
+      { label: "Money Market Approval", icon: "fas fa-user-check", modalId: "moneyMarketApprovalModal" },
+      { label: "Money Market - Back Office", icon: "fas fa-building-columns", modalId: "moneyMarketBackOfficeModal" },
       { type: "divider" },
-      { label: "Forex Deal - Front Office", icon: "fas fa-globe" },
-      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns" },
-      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Security Booking", icon: "fas fa-book" },
+      { label: "Forex Deal - Front Office", icon: "fas fa-globe", modalId: "forexDealFrontOfficeModal" },
+      { label: "Forex Deal - Back Office", icon: "fas fa-building-columns", modalId: "forexDealBackOfficeModal" },
+      { label: "Security Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "securityMaintenanceModal" },
+        { label: "Security Booking", icon: "fas fa-book", modalId: "securityBookingModal" },
       { type: "divider" }
     ]
   },
@@ -258,9 +258,9 @@ const START_MENU_REGISTRY = {
       { label: "Product Bill Contract", icon: "fas fa-file-contract" },
       { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
       { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
-      { label: "Product (LG,LC)", icon: "fas fa-file-lines" },
+      { label: "Product (LG,LC)", icon: "fas fa-file-lines", modalId: "productLgLcModal" },
       { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
-      { label: "Product Branch Details", icon: "fas fa-code-branch" },
+      { label: "Product Branch Details", icon: "fas fa-code-branch", modalId: "productBranchDetailsModal" },
       { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
     ]
   },
