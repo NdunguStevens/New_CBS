@@ -3,7 +3,13 @@ const routeMap = {
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/accounts-suite/account-maintenance.html",
-  customerModuleDashboard: "modules/customer-management/dashboard.html"
+  customerModuleDashboard: "modules/customer-management/dashboard.html",
+  groupInsuranceType: "modules/group-insurance-type/group-insurance-type.html",
+  groupInsuranceApplication: "modules/group-insurance-application/group-insurance-application.html",
+  bankAccountMaintenance: "modules/bank-account-maintenance/bank-account-maintenance.html",
+  bankStatementUploading: "modules/bank-statement-uploading/bank-statement-uploading.html",
+  bankReconciliationAuto: "modules/bank-reconciliation-auto/bank-reconciliation-auto.html",
+  bankReconciliationManual: "modules/bank-reconciliation-manual/bank-reconciliation-manual.html"
 };
 
 const START_MENU_REGISTRY = {
@@ -120,25 +126,25 @@ const START_MENU_REGISTRY = {
     title: "Transaction",
     items: [
       { label: "Cash Transactions", icon: "fas fa-money-bill-wave" },
-      { label: "Prompted Supervision", icon: "fas fa-user-check" },
       { type: "divider" },
-      { label: "Transfer Transactions", icon: "fas fa-right-left" },
+      { label: "Transfer Transactions", icon: "fas fa-right-left", modalId: "transferTransactionsModal" },
       { label: "Money Transfer", icon: "fas fa-money-bill-transfer" },
       { label: "Forex - Bureau De Change", icon: "fas fa-globe" },
       { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar" },
       { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check" },
-      { label: "Group Collection", icon: "fas fa-users" },
-      { label: "Group Collection Allocation", icon: "fas fa-layer-group" },
-      { label: "Cash Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "JV Maintenance", icon: "fas fa-book" },
+      { label: "Group Collection", icon: "fas fa-users", modalId: "groupCollectionModal" },
+      { label: "Group Collection Allocation", icon: "fas fa-layer-group", modalId: "groupCollectionAllocationModal" },
+      { label: "JV Maintenance", icon: "fas fa-book", modalId: "jvMaintenanceModal" },
       { label: "Charge Collection", icon: "fas fa-percent" },
-      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch" },
+      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch", modalId: "jvMaintenanceInterbranch​Modal" },
       { type: "divider" },
-      { label: "Transaction Supervision", icon: "fas fa-clipboard-check" },
-      { label: "Teller Declarations", icon: "fas fa-cash-register" },
-      { label: "Group Collection Reversal", icon: "fas fa-rotate-left" },
+      { label: "Transaction Supervision", icon: "fas fa-clipboard-check", modalId: "transactionSupervisionModal" },
+      { label: "Teller Declarations", icon: "fas fa-cash-register", modalId: "tellerDeclarationsModal" },
+      { label: "Prompted Supervision", icon: "fas fa-check-circle", modalId: "supervisionTransactionsModal" },
+      { label: "Group Collection Reversal", icon: "fas fa-rotate-left", modalId: "groupCollectionReversalModal" },
       { label: "Charge Exemption", icon: "fas fa-ban" },
-      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt" }
+      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt" },
+      { label: "Cash Maintenance", icon: "fas fa-cash-coin", modalId: "cashMaintenanceModal" }
     ]
   },
   microfinance: {
@@ -220,19 +226,19 @@ const START_MENU_REGISTRY = {
     title: "Other Modules",
     items: [
       { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave", modalId: "fundSourceMaintenanceModal" },
-      { label: "Group Insurance Type", icon: "fas fa-tags" },
-      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus" },
-      { label: "Group Insurance Application Process", icon: "fas fa-diagram-project" },
-      { label: "Bank Account Maintenance", icon: "fas fa-bank" },
-      { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up" },
-      { label: "Bank Reconciliation - Auto", icon: "fas fa-robot" },
-      { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check" },
-      { label: "Purge Reconciliation Data", icon: "fas fa-trash" },
+      { label: "Group Insurance Type", icon: "fas fa-tags", modalId: "groupInsuranceTypeModal" },
+      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus", route: routeMap.groupInsuranceApplication },
+      { label: "Group Insurance Application Process", icon: "fas fa-diagram-project", modalId: "groupInsuranceApplicationProcessModal" },
+      { label: "Bank Account Maintenance", icon: "fas fa-bank", modalId: "bankAccountMaintenanceModal" },
+      { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up", modalId: "bankStatementUploadingModal" },
+      { label: "Bank Reconciliation - Auto", icon: "fas fa-robot", modalId: "bankReconciliationAutoModal" },
+      { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check", modalId: "bankReconciliationManualModal" },
+      { label: "Purge Reconciliation Data", icon: "fas fa-trash", modalId: "purgeReconciliationDataModal" },
       { label: "BR Gateway Formats", icon: "fas fa-file-lines", modalId: "brGatewayFormatsModal" },
       { label: "BR Gateway Incoming Files", icon: "fas fa-inbox", modalId: "brGatewayIncomingFilesModal" },
       { label: "Maintain Locker", icon: "fas fa-lock", modalId: "maintainLockerModal" },
       { label: "Notification Settings", icon: "fas fa-bell", modalId: "notificationFormatsModal" },
-      { label: "Report Mapping", icon: "fas fa-map" },
+      { label: "Report Mapping", icon: "fas fa-map", modalId: "reportMappingModal" },
       { label: "SPM Risk Acceptance Level", icon: "fas fa-clipboard-check", modalId: "spmRiskAcceptanceLevelModal" },
       { label: "SPM Questions", icon: "fas fa-circle-question", modalId: "spmQuestionsModal" },
       { label: "SPM Questionnaires", icon: "fas fa-rectangle-list", modalId: "spmQuestionnairesModal" }
@@ -241,17 +247,17 @@ const START_MENU_REGISTRY = {
   "general-ledger": {
     title: "General Ledger",
     items: [
-      { label: "GL Sub Type Group", icon: "fas fa-layer-group" },
-      { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "GL Branch Details", icon: "fas fa-code-branch" },
-      { label: "GL Parameters", icon: "fas fa-sliders" },
-      { label: "GL Financial Format", icon: "fas fa-file-lines" },
-      { label: "GL Budget", icon: "fas fa-chart-pie" },
-      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin" },
-      { label: "Nostro Account Maintenance", icon: "fas fa-account-book" },
-      { label: "Cost Center", icon: "fas fa-sitemap" },
-      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode" },
-      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag" }
+      { label: "GL Sub Type Group", icon: "fas fa-layer-group", modalId: "glSubTypeGroupModal" },
+      { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "glMaintenanceModal" },
+      { label: "GL Branch Details", icon: "fas fa-code-branch", modalId: "glBranchDetailsModal" },
+      { label: "GL Parameters", icon: "fas fa-sliders", modalId: "glParametersModal" },
+      { label: "GL Financial Format", icon: "fas fa-file-lines", modalId: "glFinancialFormatModal" },
+      { label: "GL Budget", icon: "fas fa-chart-pie", modalId: "glBudgetModal" },
+      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin", modalId: "interBranchGLParametersModal" },
+      { label: "Nostro Account Maintenance", icon: "fas fa-account-book", modalId: "nostroAccountMaintenanceModal" },
+      { label: "Cost Center", icon: "fas fa-sitemap", modalId: "costCenterModal" },
+      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode", modalId: "glAccountTypePrefixCodesModal" },
+      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag", modalId: "glCategoryPrefixCodesModal" }
     ]
   },
   product: {
