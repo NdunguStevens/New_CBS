@@ -197,10 +197,10 @@ const START_MENU_REGISTRY = {
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
       { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
       { type: "divider" },
-      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
-      { label: "LG Facility Application", icon: "fas fa-file-signature" },
-      { label: "LG Facility Approval", icon: "fas fa-user-check" },
-      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
+      { label: "LG Account Application", icon: "fas fa-file-circle-plus", modalId: "lgApplicationModal" },
+      { label: "LG Facility Application", icon: "fas fa-file-signature", modalId: "lgFacilityApplicationModal" },
+      { label: "LG Facility Approval", icon: "fas fa-user-check", modalId: "lgFacilityApprovalModal" },
+      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "lgMaintenanceModal" }
     ]
   },
   "fixed-asset": {
@@ -285,15 +285,16 @@ const START_MENU_REGISTRY = {
   "static-data": {
     title: "Static Data",
     items: [
+      { label: "Transaction Charges", icon: "fas fa-money-bill-transfer", modalId: "transactionChargesModal" },
       { label: "Officers Maintenance", icon: "fas fa-user-tie" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "bankRegionMaintenanceModal" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
-      { label: "Branch Settings", icon: "fas fa-sliders" },
-      { label: "Bank User Code", icon: "fas fa-user-secret" },
+      { label: "Branch Settings", icon: "fas fa-sliders", modalId: "bankSettingsModal" },
+      { label: "Bank User Code", icon: "fas fa-user-secret", modalId: "bankUserCodeModal" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
-      { label: "Insurance companies", icon: "fas fa-shield" },
-      { label: "Loan Classification", icon: "fas fa-layer-group" },
+      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompaniesModal" },
+      { label: "Loan Classification", icon: "fas fa-layer-group", modalId: "loanClassificationsModal" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
       { label: "NGO Maintenance", icon: "fas fa-handshake" },
@@ -335,6 +336,7 @@ const START_MENU_REGISTRY = {
       { label: "Voucher Printing Format", icon: "fas fa-print" },
       { label: "Foreign-Local GL Mapping", icon: "fas fa-map" },
       { label: "Registration", icon: "fas fa-file-signature" },
+      { label: "Bank Parameters", icon: "fas fa-sliders", modalId: "bankParametersModal" },
       { label: "Premature Clear Effect", icon: "fas fa-circle-xmark" }
     ]
   },
@@ -363,16 +365,16 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle" },
       { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check" },
-      { label: "Outgoing Cheques", icon: "fas fa-file-invoice" },
+      { label: "Outgoing Cheques", icon: "fas fa-file-invoice", modalId: "outgoingChequesModal" },
       { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right" }
     ]
   },
   "swift-rtgs": {
     title: "SWIFT & RTGS",
     items: [
-      { label: "Swift Outgoing", icon: "fas fa-arrow-up" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check" }
+      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
     ]
   },
   "system-utilities": {
@@ -389,7 +391,7 @@ const START_MENU_REGISTRY = {
       { label: "User Codes", icon: "fas fa-code" },
       { label: "Maintain Documents", icon: "fas fa-file-lines" },
       { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
-      { label: "Special Condition Class", icon: "fas fa-layer-group" },
+      { label: "Special Condition Class", icon: "fas fa-layer-group", modalId: "specialConditionClassModal" },
       { label: "Maintain Institutions", icon: "fas fa-bank" },
       { label: "User Definable Fields", icon: "fas fa-field-plus" },
       { label: "User Definable Module", icon: "fas fa-cube" },
@@ -405,6 +407,7 @@ const START_MENU_REGISTRY = {
       { label: "Switch Branch", icon: "fas fa-code-branch" },
       { label: "Log Off", icon: "fas fa-sign-out-alt" },
       { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
+
     ]
   },
   workflow: {
@@ -953,9 +956,15 @@ function initLegacyModuleDashboard() {
         if (item.modalId) {
           openModal(item.modalId);
           closeStartMenu();
+          // Close the nav panel after selection
+          navPinned = false;
+          hideNavPanel(true);
         } else if (item.route) {
           window.location.href = item.route;
           closeStartMenu();
+          // Close the nav panel after selection
+          navPinned = false;
+          hideNavPanel(true);
         }
       });
       navSubList.appendChild(button);
@@ -1091,6 +1100,9 @@ function initLegacyModuleDashboard() {
       event.stopPropagation();
       openModal(trigger.dataset.launchModal);
       closeStartMenu();
+      // Close the nav panel after opening a modal
+      navPinned = false;
+      hideNavPanel(true);
     });
   });
 
