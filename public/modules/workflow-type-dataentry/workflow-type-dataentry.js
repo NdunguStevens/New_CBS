@@ -54,6 +54,13 @@ menuItems.forEach(item => {
         item.classList.add('active');
         
         activeWorkflowType = item.dataset.workflowType;
+        
+        // Open modal for stage-checklist
+        if (activeWorkflowType === 'stage-checklist') {
+            openWorkflowStageChecklistModal();
+            return;
+        }
+        
         loadWorkflowType(activeWorkflowType);
     });
 });
@@ -289,6 +296,26 @@ function showMessage(message, type) {
     const icon = {
         success: '✓',
         error: '✗',
+        info: 'ℹ'
+    }[type] || 'ℹ';
+    
+    console.log(`${icon} ${message}`);
+}
+
+// Open Workflow Stage Checklist Modal
+function openWorkflowStageChecklistModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'workflowStageChecklistModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
+    }
+}
         warning: '⚠',
         info: 'ℹ'
     };

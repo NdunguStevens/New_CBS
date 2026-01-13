@@ -1322,6 +1322,32 @@ function initApp() {
 
 document.addEventListener("DOMContentLoaded", initApp);
 
+// Handle postMessage from iframes to open modals
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.action === 'openModal' && event.data.modalId) {
+    const modalId = event.data.modalId;
+    const bootstrapLib = window.bootstrap;
+    
+    if (!bootstrapLib?.Modal) {
+      console.error("Bootstrap Modal not available");
+      return;
+    }
+    
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) {
+      console.error("Modal not found:", modalId);
+      return;
+    }
+    
+    const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
+      backdrop: true,
+      focus: true,
+      keyboard: true
+    });
+    modalInstance.show();
+  }
+});
+
 /**
  * Global function to launch a submodule modal from a parent menu modal
  * @param {string} targetModalId - The ID of the modal to open
