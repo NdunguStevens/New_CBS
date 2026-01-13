@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="deposit-calculator.css">
+</head>
+<body>
+    <!-- Deposit Calculator Container -->
+    <div class="calculator-container">
+        <!-- Action Buttons Top -->
+        <div class="action-bar">
+            <button class="btn-action btn-primary" id="calculateBtn">
+                <i class="fas fa-calculator"></i> Calculate
+            </button>
+            <button class="btn-action btn-secondary" id="cancelBtn">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </div>
+
+        <div class="calculator-content">
+            <!-- Basic Deposit Information Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-info-circle"></i> Basic Deposit Information</h3>
+                </div>
+                
+                <div class="form-grid-2col">
+                    <div class="form-group">
+                        <label for="depositType">Deposit Type <span class="required">*</span></label>
+                        <select id="depositType" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Fixed Deposit">Fixed Deposit</option>
+                            <option value="Cumulative Deposit">Cumulative Deposit</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fixedAmount">Fixed Amount <span class="required">*</span></label>
+                        <input type="number" id="fixedAmount" class="form-input" placeholder="Enter amount" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestRate">Interest Rate (%) <span class="required">*</span></label>
+                        <input type="number" id="interestRate" class="form-input" placeholder="Enter rate" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="compoundingFrequency">Compounding Frequency</label>
+                        <select id="compoundingFrequency" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Half Yearly">Half Yearly</option>
+                            <option value="Yearly">Yearly</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Term & Date Information Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-alt"></i> Term & Date Information</h3>
+                </div>
+                
+                <div class="form-grid-3col">
+                    <div class="form-group">
+                        <label for="termType">Term Type</label>
+                        <select id="termType" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Half Yearly">Half Yearly</option>
+                            <option value="Yearly">Yearly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="noOfTerms">No. Of Terms <span class="required">*</span></label>
+                        <input type="number" id="noOfTerms" class="form-input" placeholder="Number of terms" step="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date <span class="required">*</span></label>
+                        <input type="date" id="startDate" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maturityDate">Maturity Date</label>
+                        <input type="date" id="maturityDate" class="form-input" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="numberOfDays">Number Of Days</label>
+                        <input type="number" id="numberOfDays" class="form-input" placeholder="Auto-calculated" readonly>
+                    </div>
+
+                    <div class="form-group"></div>
+                </div>
+            </div>
+
+            <!-- Interest Payment Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-money-bill-wave"></i> Interest Payment Details</h3>
+                </div>
+                
+                <div class="form-grid-2col">
+                    <div class="form-group">
+                        <label for="interestPaymentFrequency">Interest Payment Frequency</label>
+                        <select id="interestPaymentFrequency" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Half Yearly">Half Yearly</option>
+                            <option value="Yearly">Yearly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestPayment">Interest Payment</label>
+                        <input type="number" id="interestPayment" class="form-input" placeholder="Auto-calculated" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tax Information Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-receipt"></i> Tax Information</h3>
+                </div>
+                
+                <div class="form-grid-2col">
+                    <div class="form-group checkbox-wrapper">
+                        <input type="checkbox" id="isInterestTaxable" class="form-checkbox">
+                        <label for="isInterestTaxable">Is Interest Taxable</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taxRate">Tax Rate (%)</label>
+                        <input type="number" id="taxRate" class="form-input" placeholder="Tax rate" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-card">
+                <div class="card-header">
+                    <h3>Calculation Results</h3>
+                </div>
+                <div class="results-grid">
+                    <div class="result-box">
+                        <label>TOTAL INTEREST</label>
+                        <div class="result-amount" id="resultTotalInterest">0.00</div>
+                    </div>
+                    <div class="result-box">
+                        <label>TAX</label>
+                        <div class="result-amount" id="resultTax">0.00</div>
+                    </div>
+                    <div class="result-box">
+                        <label>NET INTEREST</label>
+                        <div class="result-amount" id="resultNetInterest">0.00</div>
+                    </div>
+                    <div class="result-box">
+                        <label>MATURITY AMOUNT</label>
+                        <div class="result-amount" id="resultMaturityAmount">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interest Schedule Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h3>Interest Payment Schedule</h3>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Payment Date</th>
+                                <th>Principal</th>
+                                <th>Interest</th>
+                                <th>Tax</th>
+                                <th>Net Interest</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody">
+                            <tr class="empty-row">
+                                <td colspan="7">No records to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="deposit-calculator.js"></script>
+</body>
+</html>

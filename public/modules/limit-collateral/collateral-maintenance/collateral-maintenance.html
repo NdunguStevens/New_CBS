@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collateral Maintenance · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="collateral-maintenance.css">
+  <style>
+    /* Modal Overlay Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-container {
+      width: 92%;
+      max-width: 1200px;
+      height: 92vh;
+      background: white;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-container iframe {
+      flex: 1;
+      border: none;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="kairo-container">
+    <!-- Left Sidebar -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-header">
+        <i class="bi bi-shield-check"></i>
+        <span>Limit & Collateral</span>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="sidebar-item active" onclick="toggleSubmenu(this)">
+          <i class="bi bi-database"></i>
+          <span>DataEntry</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="sidebar-submenu">
+          <a href="#" class="submenu-item">Collateral Details</a>
+          <a href="#" class="submenu-item">Insurance Info</a>
+        </div>
+
+        <button class="sidebar-item collapsed" onclick="toggleSubmenu(this)">
+          <i class="bi bi-info-circle"></i>
+          <span>More Details</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="sidebar-submenu collapsed">
+          <a href="#" class="submenu-item" onclick="openMoreDetailsModal(event)">More Details</a>
+          <a href="#" class="submenu-item">Valuation History</a>
+          <a href="#" class="submenu-item">Ownership Details</a>
+        </div>
+
+        <button class="sidebar-item collapsed" onclick="toggleSubmenu(this)">
+          <i class="bi bi-shield-fill-check"></i>
+          <span>Collateral Insurance</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="sidebar-submenu collapsed">
+          <a href="#" class="submenu-item">Insurance Policies</a>
+          <a href="#" class="submenu-item">Coverage Details</a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="collateralForm" autocomplete="off" novalidate>
+        <!-- Collateral Details Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-shield-check"></i>
+            <span>Collateral Details</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="branchId">
+                  <i class="bi bi-building"></i>
+                  <span>Branch ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="branchId" name="branchId" value="0101" required>
+                  <span class="input-label">Head Office</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="collateralId">
+                  <i class="bi bi-hash"></i>
+                  <span>Collateral ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="collateralId" name="collateralId" required>
+                  <button type="button" class="btn-search" onclick="searchCollateral()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="description">
+                  <i class="bi bi-file-text"></i>
+                  <span>Description</span>
+                </label>
+                <input type="text" id="description" name="description" required>
+              </div>
+
+              <div class="form-group">
+                <label for="collateralType">
+                  <i class="bi bi-tag"></i>
+                  <span>Collateral Type</span>
+                </label>
+                <select id="collateralType" name="collateralType">
+                  <option value="">--Select--</option>
+                  <option value="property">Property</option>
+                  <option value="vehicle">Vehicle</option>
+                  <option value="equipment">Equipment</option>
+                  <option value="securities">Securities</option>
+                  <option value="cash">Cash</option>
+                  <option value="inventory">Inventory</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="ownerId">
+                  <i class="bi bi-person"></i>
+                  <span>Owner ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="ownerId" name="ownerId">
+                  <button type="button" class="btn-search" onclick="searchOwner()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="lodgedDate">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Lodged Date</span>
+                </label>
+                <input type="date" id="lodgedDate" name="lodgedDate">
+              </div>
+
+              <div class="form-group">
+                <label for="buyingDate">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Buying Date</span>
+                </label>
+                <input type="date" id="buyingDate" name="buyingDate">
+              </div>
+
+              <div class="form-group">
+                <div class="checkbox-group">
+                  <input type="checkbox" id="insured" name="insured">
+                  <label for="insured">Insured</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="collateralAge">
+                  <i class="bi bi-hourglass-split"></i>
+                  <span>Collateral Age</span>
+                </label>
+                <input type="number" id="collateralAge" name="collateralAge" min="0">
+              </div>
+
+              <div class="form-group">
+                <label for="natureOfCharge">
+                  <i class="bi bi-bookmark"></i>
+                  <span>Nature Of Charge</span>
+                </label>
+                <select id="natureOfCharge" name="natureOfCharge">
+                  <option value="">--Select--</option>
+                  <option value="fixed">Fixed Charge</option>
+                  <option value="floating">Floating Charge</option>
+                  <option value="pledge">Pledge</option>
+                  <option value="mortgage">Mortgage</option>
+                  <option value="lien">Lien</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="remarks">
+                  <i class="bi bi-chat-text"></i>
+                  <span>Remarks</span>
+                </label>
+                <textarea id="remarks" name="remarks" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header collapsed" onclick="toggleCard(this)">
+            <i class="bi bi-caret-down-fill"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body collapsed">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="collateralValue">
+                  <i class="bi bi-currency-dollar"></i>
+                  <span>Collateral Value</span>
+                </label>
+                <input type="number" id="collateralValue" name="collateralValue" step="0.01" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="currencyId">
+                  <i class="bi bi-cash"></i>
+                  <span>Currency ID</span>
+                </label>
+                <input type="text" id="currencyId" name="currencyId" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="usedCollateralValue">
+                  <i class="bi bi-piggy-bank"></i>
+                  <span>Used Collateral Value</span>
+                </label>
+                <input type="number" id="usedCollateralValue" name="usedCollateralValue" step="0.01" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="valueType">
+                  <i class="bi bi-tag"></i>
+                  <span>Value Type</span>
+                </label>
+                <input type="text" id="valueType" name="valueType" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="withdrawnDate">
+                  <i class="bi bi-calendar-x"></i>
+                  <span>Withdrawn Date</span>
+                </label>
+                <input type="date" id="withdrawnDate" name="withdrawnDate" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="status">
+                  <i class="bi bi-circle-fill"></i>
+                  <span>Status</span>
+                </label>
+                <input type="text" id="status" name="status" readonly>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="withdrawnReason">
+                  <i class="bi bi-info-circle"></i>
+                  <span>Withdrawn Reason</span>
+                </label>
+                <textarea id="withdrawnReason" name="withdrawnReason" rows="2" readonly></textarea>
+              </div>
+            </div>
+
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-plus"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedBy">
+                  <i class="bi bi-person-badge"></i>
+                  <span>Supervised By</span>
+                </label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedOn">
+                  <i class="bi bi-calendar-plus"></i>
+                  <span>Supervised On</span>
+                </label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Panel -->
+    <aside class="kairo-actions">
+      <button type="button" class="action-btn action-special" onclick="handleWithdraw()">
+        <i class="bi bi-arrow-down-circle"></i>
+        <span>Withdraw</span>
+      </button>
+      <button type="button" class="action-btn" onclick="handleView()">
+        <i class="bi bi-eye"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="action-btn" onclick="handleAdd()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="action-btn" onclick="handleEdit()">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="action-btn" onclick="handleDelete()">
+        <i class="bi bi-trash"></i>
+        <span>Delete</span>
+      </button>
+      <button type="button" class="action-btn action-save" id="saveBtn" onclick="handleSave()" disabled>
+        <i class="bi bi-floppy"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="action-btn action-cancel" id="cancelBtn" onclick="handleCancel()" disabled>
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- More Details Modal -->
+  <div id="moreDetailsModal" class="modal-overlay">
+    <div class="modal-container">
+      <iframe src="collateral-more-detail.html"></iframe>
+    </div>
+  </div>
+
+  <script src="collateral-maintenance.js"></script>
+</body>
+</html>

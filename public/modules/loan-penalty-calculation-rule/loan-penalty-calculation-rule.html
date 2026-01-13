@@ -1,194 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loan Penalty Calculation Rule</title>
-    <link rel="stylesheet" href="loan-penalty-calculation-rule.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Penalty Calculation Rule · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="loan-penalty-calculation-rule.css">
 </head>
 <body>
-    <div class="window">
-        <!-- Title Bar -->
-        <div class="title-bar">
-            <div class="title-bar-left">
-                <span class="title-icon">☰</span>
-                <span class="title-text">Loan Penalty Calculation Rule</span>
+  <div class="kairo-container">
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="loanPenaltyCalcForm" autocomplete="off" novalidate>
+        <!-- Loan Interest Calculation Detail Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Loan Penalty Calculation Detail</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="penaltyRuleId">
+                  <i class="bi bi-hash"></i>
+                  <span>Penalty Rule ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="penaltyRuleId" name="penaltyRuleId" required>
+                  <button type="button" class="btn-search" onclick="searchPenaltyRule()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="ruleName">
+                  <i class="bi bi-file-text"></i>
+                  <span>Rule Name</span>
+                </label>
+                <input type="text" id="ruleName" name="ruleName" required>
+              </div>
+
+              <div class="form-group">
+                <label for="penaltyType">
+                  <i class="bi bi-tag"></i>
+                  <span>Penalty Type</span>
+                </label>
+                <select id="penaltyType" name="penaltyType">
+                  <option value="">--Select--</option>
+                  <option value="late_payment">Late Payment Penalty</option>
+                  <option value="default">Default Penalty</option>
+                  <option value="early_settlement">Early Settlement Penalty</option>
+                  <option value="missed_payment">Missed Payment Penalty</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="penaltyMethod">
+                  <i class="bi bi-percent"></i>
+                  <span>Penalty Calculation Method</span>
+                </label>
+                <select id="penaltyMethod" name="penaltyMethod">
+                  <option value="">--Select--</option>
+                  <option value="percentage">Percentage of Outstanding</option>
+                  <option value="flat_fee">Flat Fee</option>
+                  <option value="daily_rate">Daily Penalty Rate</option>
+                  <option value="tiered">Tiered Penalty</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="penaltyBasis">
+                  <i class="bi bi-calendar-range"></i>
+                  <span>Penalty Basis</span>
+                </label>
+                <select id="penaltyBasis" name="penaltyBasis">
+                  <option value="">--Select--</option>
+                  <option value="overdue_amount">Overdue Amount</option>
+                  <option value="installment_amount">Installment Amount</option>
+                  <option value="outstanding_balance">Outstanding Balance</option>
+                  <option value="original_principal">Original Principal</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="balanceType">
+                  <i class="bi bi-cash-stack"></i>
+                  <span>Balance Type</span>
+                </label>
+                <select id="balanceType" name="balanceType">
+                  <option value="">--Select--</option>
+                  <option value="available">Available Balance</option>
+                  <option value="ledger">Ledger Balance</option>
+                  <option value="cleared">Cleared Balance</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="triggerCondition">
+                  <i class="bi bi-clock"></i>
+                  <span>Trigger Condition</span>
+                </label>
+                <select id="triggerCondition" name="triggerCondition">
+                  <option value="">--Select--</option>
+                  <option value="days_overdue">Days Overdue</option>
+                  <option value="missed_payment">Missed Payment</option>
+                  <option value="default_status">Default Status</option>
+                  <option value="early_settlement">Early Settlement</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="dayCountBasis">
+                  <i class="bi bi-calendar-week"></i>
+                  <span>Day Count Basis</span>
+                </label>
+                <select id="dayCountBasis" name="dayCountBasis">
+                  <option value="">--Select--</option>
+                  <option value="actual360">Actual/360</option>
+                  <option value="actual365">Actual/365</option>
+                  <option value="30360">30/360</option>
+                  <option value="actualactual">Actual/Actual</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="daysThreshold">
+                  <i class="bi bi-hourglass-split"></i>
+                  <span>Days Overdue Threshold</span>
+                </label>
+                <input type="number" id="daysThreshold" name="daysThreshold" min="0">
+              </div>
+
+              <div class="form-group">
+                <label for="penaltyRateAmount">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <span>Penalty Rate/Amount</span>
+                </label>
+                <input type="number" id="penaltyRateAmount" name="penaltyRateAmount" step="0.01" min="0">
+              </div>
+
+              <div class="form-group">
+                <label for="effectiveDate">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Effective Date</span>
+                </label>
+                <input type="date" id="effectiveDate" name="effectiveDate">
+              </div>
+
+              <div class="form-group">
+                <label for="expiryDate">
+                  <i class="bi bi-calendar-x"></i>
+                  <span>Expiry Date</span>
+                </label>
+                <input type="date" id="expiryDate" name="expiryDate">
+              </div>
             </div>
-            <div class="title-bar-right">
-                <button class="title-btn">🔄</button>
-                <button class="title-btn">─</button>
-                <button class="title-btn">☐</button>
-                <button class="title-btn close">✕</button>
+
+            <!-- Checkboxes Section -->
+            <div class="checkbox-grid">
+              <div class="checkbox-group">
+                <input type="checkbox" id="waivePenalty" name="waivePenalty">
+                <label for="waivePenalty">Allow Penalty Waiver</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="cappedPenalty" name="cappedPenalty">
+                <label for="cappedPenalty">Capped Penalty</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="compoundPenalty" name="compoundPenalty">
+                <label for="compoundPenalty">Compound Penalty</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="checkbox" id="autoApply" name="autoApply">
+                <label for="autoApply">Auto-Apply Penalty</label>
+              </div>
             </div>
+          </div>
         </div>
 
-        <!-- Main Container -->
-        <div class="main-container">
-            <!-- Form Content -->
-            <div class="form-content">
-                <!-- Top Navigation Arrows -->
-                <div class="top-nav-arrows">
-                    <button class="nav-arrow-btn prev">←</button>
-                    <button class="nav-arrow-btn next">→</button>
-                </div>
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header collapsed" onclick="toggleCard(this)">
+            <i class="bi bi-caret-down-fill"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body collapsed">
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-plus"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
 
-                <!-- Main Form Section -->
-                <div class="form-section">
-                    <div class="form-row">
-                        <label class="label-blue">Penalty Code</label>
-                        <input type="text" id="PenaltyCode" class="input-medium">
-                        <button class="btn-lookup">🔍</button>
-                    </div>
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
 
-                    <div class="form-row">
-                        <label class="label-blue">Description</label>
-                        <input type="text" id="Description" class="input-full">
-                    </div>
+              <div class="form-group">
+                <label for="createdTime">
+                  <i class="bi bi-clock"></i>
+                  <span>Created Time</span>
+                </label>
+                <input type="text" id="createdTime" name="createdTime" readonly>
+              </div>
 
-                    <div class="form-row">
-                        <label class="label-blue">Currency ID</label>
-                        <input type="text" id="CurrencyID" class="input-full">
-                        <button class="btn-lookup">🔍</button>
-                    </div>
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
+              </div>
 
-                    <div class="form-row">
-                        <label class="label-blue">Loan Type</label>
-                        <select id="LoanType" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
 
-                    <div class="form-row">
-                        <label class="label-blue">Penalty Type</label>
-                        <select id="PenaltyType" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Calculation Method</label>
-                        <select id="CalculationMethod" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-black">Day Count Basis</label>
-                        <select id="DayCountBasis" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Calculation Component</label>
-                        <select id="CalculationComponent" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Penalty</label>
-                        <input type="text" id="Penalty" class="input-medium">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-black">Min Charge</label>
-                        <input type="text" id="MinCharge" class="input-medium">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Rounding</label>
-                        <select id="Rounding" class="input-medium">
-                            <option>Nearest 0.01</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-black">Is Penalty Int. Accrual</label>
-                        <input type="checkbox" id="IsPenaltyIntAccrual" class="input-checkbox">
-                        <label class="label-black-right">Is Bad Debt Pen. Interest Accrual</label>
-                        <input type="checkbox" id="IsBadDebtPenInterestAccrual" class="input-checkbox">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-black">Is Penalty Int. Accrual On NPA</label>
-                        <input type="checkbox" id="IsPenaltyIntAccrualOnNPA" class="input-checkbox">
-                        <label class="label-black-right">Is Cat. 3 Pen. Interest Accrual</label>
-                        <input type="checkbox" id="IsCat3PenInterestAccrual" class="input-checkbox">
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-black">Penalty Accrl. Frequency</label>
-                        <select id="PenaltyAccrlFrequency" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Penalty Appl. Frequency</label>
-                        <select id="PenaltyApplFrequency" class="input-medium">
-                            <option>--Select--</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Behind The Scene Section -->
-                <div class="section-header">Behind The Scene</div>
-
-                <div class="audit-section">
-                    <div class="audit-row">
-                        <label>Created By</label>
-                        <input type="text" id="CreatedBy" readonly>
-                        <label>Modified By</label>
-                        <input type="text" id="ModifiedBy" readonly>
-                        <label>Supervised By</label>
-                        <input type="text" id="SupervisedBy" readonly>
-                    </div>
-                    <div class="audit-row">
-                        <label>Created On</label>
-                        <input type="text" id="CreatedOn" readonly>
-                        <label>Modified On</label>
-                        <input type="text" id="ModifiedOn" readonly>
-                        <label>Supervised On</label>
-                        <input type="text" id="SupervisedOn" readonly>
-                    </div>
-                </div>
+              <div class="form-group">
+                <label for="modifiedTime">
+                  <i class="bi bi-clock-history"></i>
+                  <span>Modified Time</span>
+                </label>
+                <input type="text" id="modifiedTime" name="modifiedTime" readonly>
+              </div>
             </div>
-
-            <!-- Right Action Panel -->
-            <div class="action-panel">
-                <button class="btn-action">
-                    <span class="btn-icon">👁</span>
-                    <span class="btn-text">View</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">➕</span>
-                    <span class="btn-text">Add</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">✏️</span>
-                    <span class="btn-text">Edit</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">🗑️</span>
-                    <span class="btn-text">Delete</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">💾</span>
-                    <span class="btn-text">Save</span>
-                </button>
-                <button class="btn-action">
-                    <span class="btn-icon">❌</span>
-                    <span class="btn-text">Cancel</span>
-                </button>
-            </div>
+          </div>
         </div>
+      </form>
+    </main>
 
-        <!-- BR.Net Web Banking Footer -->
-        <div class="footer-bar">
-            <span>BR.Net Web Banking</span>
-        </div>
-    </div>
-    <script src="loan-penalty-calculation-rule.js"></script>
+    <!-- Right Action Panel -->
+    <aside class="kairo-actions">
+      <button type="button" class="action-btn" onclick="viewPenaltyRule()">
+        <i class="bi bi-eye"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="action-btn" onclick="addPenaltyRule()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="action-btn" onclick="editPenaltyRule()">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="action-btn" onclick="deletePenaltyRule()">
+        <i class="bi bi-trash"></i>
+        <span>Delete</span>
+      </button>
+      <button type="button" class="action-btn action-save" id="saveBtn" onclick="savePenaltyRule()" disabled>
+        <i class="bi bi-floppy"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="action-btn action-cancel" id="cancelBtn" onclick="cancelPenaltyRule()" disabled>
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="action-btn" onclick="goBack()">
+        <i class="bi bi-arrow-left-circle"></i>
+        <span>Back</span>
+      </button>
+    </aside>
+  </div>
+
+  <script src="loan-penalty-calculation-rule.js"></script>
 </body>
 </html>
