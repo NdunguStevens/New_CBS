@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forex - Bureau De Change</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+
+<body class="forex-bureau-de-change copilot-theme" data-page="forex-bureau-de-change">
+  <div class="cm-workspace">
+    <form class="cm-shell-form" aria-label="Forex - Bureau De Change" autocomplete="off" novalidate>
+      <main class="cm-legacy-content" aria-label="Forex - Bureau De Change workspace" data-ui-region="main">
+        <section class="card-surface forex-main-card" data-section="header">
+          <header class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <h2 class="h6 mb-0 fw-semibold">Forex - Bureau De Change</h2>
+          </header>
+          <div class="row g-2 align-items-center">
+            <div class="col-12 col-md-6">
+              <label for="transaction" class="form-label cbs-label">Transaction</label>
+              <select id="transaction" class="form-select">
+                <option selected>Buying</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="serialId" class="form-label cbs-label">Serial ID</label>
+              <input id="serialId" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="cashOrTc" class="form-label cbs-label">Cash Or TC</label>
+              <select id="cashOrTc" class="form-select">
+                <option selected>Cash</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="agentTx" class="form-label cbs-label">Agent Tx</label>
+              <input id="agentTx" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12">
+              <label for="currencyId" class="form-label cbs-label">Currency ID</label>
+              <div class="input-group">
+                <input id="currencyId" type="text" class="form-control" />
+                <button class="btn btn-outline-primary" type="button" aria-label="Lookup Currency ID">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="glAccountId" class="form-label cbs-label">GL Account ID</label>
+              <div class="input-group">
+                <input id="glAccountId" type="text" class="form-control" />
+                <button class="btn btn-outline-primary" type="button" aria-label="Lookup GL Account ID">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-8">
+              <label for="amount" class="form-label cbs-label">Amount</label>
+              <input id="amount" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="rate" class="form-label cbs-label">Rate</label>
+              <input id="rate" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12">
+              <label for="localAmount" class="form-label cbs-label">Local Amount</label>
+              <input id="localAmount" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="waiveCharges" />
+                <label class="form-check-label cbs-label" for="waiveCharges">Waive Charges</label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="charges" class="form-label cbs-label">Charges</label>
+              <div class="input-group">
+                <input id="charges" type="text" class="form-control" />
+                <span class="input-group-text">USD</span>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="netAmount" class="form-label cbs-label">Net Amount</label>
+              <input id="netAmount" type="text" class="form-control" />
+            </div>
+          </div>
+        </section>
+
+
+        <section class="card-surface forex-main-card" data-section="transfer-to-ticket-ref">
+          <header class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <h3 class="h6 mb-0 fw-semibold">By Transfer</h3>
+          </header>
+
+          <div class="row g-2 align-items-center">
+            <div class="col-12">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="byTransfer" />
+                <label class="form-check-label cbs-label" for="byTransfer">By Transfer</label>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="accountType" class="form-label cbs-label">Account Type</label>
+              <select id="accountType" class="form-select">
+                <option selected>Customer</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="tillId" class="form-label cbs-label">Till ID</label>
+              <div class="input-group">
+                <input id="tillId" type="text" class="form-control" />
+                <button class="btn btn-outline-primary" type="button" aria-label="Lookup Till ID">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="transferBranchId" class="form-label cbs-label">Transfer BranchID</label>
+              <div class="input-group">
+                <input id="transferBranchId" type="text" class="form-control" />
+                <button class="btn btn-outline-primary" type="button" aria-label="Lookup Transfer BranchID">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="transferAccountId" class="form-label cbs-label">Transfer AccountID</label>
+              <div class="input-group">
+                <input id="transferAccountId" type="text" class="form-control" />
+                <button class="btn btn-outline-primary" type="button" aria-label="Lookup Transfer AccountID">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="transferCurrencyId" class="form-label cbs-label">Transfer CurrencyID</label>
+              <input id="transferCurrencyId" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="chequeId" class="form-label cbs-label">Cheque ID</label>
+              <input id="chequeId" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="bank" class="form-label cbs-label">Bank</label>
+              <input id="bank" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12">
+              <label for="narration" class="form-label cbs-label">Narration</label>
+              <input id="narration" type="text" class="form-control" />
+            </div>
+          </div>
+
+          <div class="row g-2 align-items-center mt-3">
+            <div class="col-12 col-md-6">
+              <label for="identificationType" class="form-label cbs-label">Identification Type</label>
+              <select id="identificationType" class="form-select">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="mobile" class="form-label cbs-label">Mobile</label>
+              <input id="mobile" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="passportId" class="form-label cbs-label">Passport/ ID</label>
+              <input id="passportId" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="nationality" class="form-label cbs-label">Nationality</label>
+              <input id="nationality" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="name" class="form-label cbs-label">Name</label>
+              <input id="name" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="permitDeclarationRef" class="form-label cbs-label">Permit/Declaration Ref</label>
+              <input id="permitDeclarationRef" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12">
+              <label for="address" class="form-label cbs-label">Address</label>
+              <input id="address" type="text" class="form-control" />
+            </div>
+          </div>
+
+          <div class="row g-2 align-items-center mt-3">
+            <div class="col-12 col-md-8">
+              <label for="ticketReferenceNo" class="form-label cbs-label">Ticket / Reference No</label>
+              <input id="ticketReferenceNo" type="text" class="form-control" />
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label for="travelDate" class="form-label cbs-label">Travel Date</label>
+              <input id="travelDate" type="date" class="form-control" />
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <aside class="cm-legacy-actions card-surface forex-actions forex-actions--utility" aria-label="Actions (Account)" data-ui-region="right-rail-utility">
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action">Account Info</button>
+          <button type="button" class="cm-shell__action">View All</button>
+          <button type="button" class="cm-shell__action">Denomination</button>
+          <button type="button" class="cm-shell__action">Print</button>
+        </div>
+      </aside>
+
+      <aside class="cm-legacy-actions card-surface forex-actions forex-actions--workflow" aria-label="Actions (Workflow)">
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action">Add</button>
+          <button type="button" class="cm-shell__action">Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

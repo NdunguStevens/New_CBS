@@ -2,347 +2,197 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bill Account Application</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-    <link rel="stylesheet" href="../../../assets/css/styles.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bill Account Application · Trade Finance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
 </head>
 
-<body class="client-maintenance copilot-theme" data-page="client-maintenance">
-    <div class="cm-react-orbs" aria-hidden="true">
-        <span class="cm-react-orb cm-react-orb--primary"></span>
-        <span class="cm-react-orb cm-react-orb--secondary"></span>
-        <span class="cm-react-orb cm-react-orb--accent"></span>
-    </div>
+<body class="bill-account-application copilot-theme" data-page="bill-account-application">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
 
-    <div class="cm-workspace">
-        <form id="bill-form" class="cm-shell-form" autocomplete="off" novalidate>
+  <div class="cm-workspace">
+    <form id="bill-account-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface d-flex flex-column" aria-label="Options menu">
+        <button type="button" class="cm-dataentry-toggle"
+          onclick="const list=this.parentElement.querySelector('[data-view-list]'); const icon=this.querySelector('.bi'); list.classList.toggle('is-collapsed'); icon.classList.toggle('bi-chevron-up'); icon.classList.toggle('bi-chevron-down');">
+          <span>View</span>
+          <i class="bi bi-chevron-up" aria-hidden="true"></i>
+        </button>
 
-            <!-- Left Sidebar -->
-            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-                <div class="cm-nav-section">
-                    <button type="button" class="cm-nav-toggle">
-                        <span class="cm-nav-toggle__label">View</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </button>
-                    <div class="cm-nav-items" hidden>
-                        <button type="button" class="cm-legacy-nav__item is-active"
-                            data-open-parent-modal="billSanctionDetailsModal">
-                            <span>Account Sanction Details</span>
-                        </button>
-                    </div>
-                </div>
-            </aside>
-            <script>
-                document.addEventListener('DOMContentLoaded', () => {
-                    // Toggle handling
-                    document.querySelectorAll('.cm-nav-toggle').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            const container = btn.closest('.cm-nav-section');
-                            const items = container.querySelector('.cm-nav-items');
-                            if (items) {
-                                items.hidden = !items.hidden;
-                                const icon = btn.querySelector('.bi');
-                                if (items.hidden) {
-                                    icon?.classList.replace('bi-chevron-down', 'bi-chevron-right');
-                                } else {
-                                    icon?.classList.replace('bi-chevron-right', 'bi-chevron-down');
-                                }
-                            }
-                        });
-                    });
-
-                    // Modal Trigger handling (if needed for this specific item, ensuring compatibility)
-                    const openParentModal = (modalId) => {
-                        if (window.parent && window.parent.bootstrap && window.parent.document.getElementById(modalId)) {
-                            const el = window.parent.document.getElementById(modalId);
-                            const modal = window.parent.bootstrap.Modal.getOrCreateInstance(el);
-                            modal.show();
-                        } else {
-                            console.warn('Parent modal not found:', modalId);
-                        }
-                    };
-
-                    document.querySelectorAll('[data-open-parent-modal]').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            openParentModal(btn.dataset.openParentModal);
-                        });
-                    });
-                });
-            </script>
-
-            <!-- Main Content -->
-            <section class="cm-legacy-content">
-                <section class="cm-top-identifiers card-surface mb-1">
-                    <div class="px-3 py-2">
-                        <h6 class="mb-2 text-primary fw-bold">Bill Account Application</h6>
-
-                        <div class="row g-1">
-
-                            <!-- Branch ID -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="branchId">Branch ID</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="branchId" value="0101" readonly
-                                                style="max-width: 100px;">
-                                            <span class="input-group-text bg-light border-0 fw-bold">Head Office</span>
-                                            <button class="btn btn-outline-secondary border-0" type="button"><i
-                                                    class="bi bi-search"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Application ID -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="appId">Application ID</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="appId"
-                                                style="max-width: 150px;">
-                                            <button class="btn btn-outline-secondary" type="button"><i
-                                                    class="bi bi-search"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Client ID -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="clientId">Client ID</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="clientId"
-                                                style="max-width: 120px;">
-                                            <input type="text" class="form-control" id="clientDesc" readonly>
-                                            <button class="btn btn-outline-secondary" type="button"><i
-                                                    class="bi bi-search"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Product ID -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="productId">Product ID</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="productId"
-                                                style="max-width: 120px;">
-                                            <input type="text" class="form-control" id="productDesc" readonly>
-                                            <button class="btn btn-outline-secondary" type="button"><i
-                                                    class="bi bi-search"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Application Date -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="appDate">Application Date</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="appDate" value="29/Aug/2025">
-                                            <button class="btn btn-outline-secondary" type="button"><i
-                                                    class="bi bi-calendar"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Account ID -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="accountId">Account ID</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="accountId"
-                                                style="max-width: 150px;">
-                                            <input type="text" class="form-control" id="accountName"
-                                                placeholder="Account Name" readonly>
-                                            <button class="btn btn-outline-secondary" type="button"><i
-                                                    class="bi bi-search"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Remarks -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="remarks">Remarks</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <input type="text" class="form-control" id="remarks">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Application Status -->
-                            <div class="col-12">
-                                <div class="row align-items-center mb-1">
-                                    <div class="col-sm-3 text-end">
-                                        <label class="cbs-label" for="appStatus">Application Status</label>
-                                    </div>
-                                    <div class="col-sm-9">
-                                        <input type="text" class="form-control" id="appStatus"
-                                            style="max-width: 200px;">
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Behind The Scene -->
-                <section class="card-surface mt-auto">
-                    <div class="px-2 py-1 border-bottom bg-light text-primary fw-bold small">Behind The Scene</div>
-                    <div class="px-2 py-1">
-                        <div class="row g-2">
-                            <div class="col-md-4">
-                                <div class="d-flex align-items-center mb-1">
-                                    <label class="small text-muted me-2 text-end text-nowrap"
-                                        style="min-width: 110px;">Created
-                                        By</label>
-                                    <input type="text" class="form-control form-control-sm" disabled>
-                                </div>
-                                <div class="d-flex align-items-center">
-                                    <label class="small text-muted me-2 text-end text-nowrap"
-                                        style="min-width: 110px;">Created
-                                        On</label>
-                                    <input type="text" class="form-control form-control-sm" disabled>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="d-flex align-items-center mb-1">
-                                    <label class="small text-muted me-2 text-end text-nowrap"
-                                        style="min-width: 110px;">Modified
-                                        By</label>
-                                    <input type="text" class="form-control form-control-sm" disabled>
-                                </div>
-                                <div class="d-flex align-items-center">
-                                    <label class="small text-muted me-2 text-end text-nowrap"
-                                        style="min-width: 110px;">Modified
-                                        On</label>
-                                    <input type="text" class="form-control form-control-sm" disabled>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="d-flex align-items-center mb-1">
-                                    <label class="small text-muted me-2 text-end text-nowrap"
-                                        style="min-width: 110px;">Supervised
-                                        By</label>
-                                    <input type="text" class="form-control form-control-sm" disabled>
-                                </div>
-                                <div class="d-flex align-items-center">
-                                    <label class="small text-muted me-2 text-end text-nowrap"
-                                        style="min-width: 110px;">Supervised
-                                        On</label>
-                                    <input type="text" class="form-control form-control-sm" disabled>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </section>
-
-            <!-- Right Action Sidebar -->
-            <aside class="cm-legacy-actions card-surface d-flex flex-column gap-2 p-2">
-                <div class="d-flex justify-content-between mb-2">
-                    <button class="btn btn-sm btn-outline-success border-0"><i
-                            class="bi bi-arrow-left-square-fill fs-4"></i></button>
-                    <button class="btn btn-sm btn-outline-success border-0"><i
-                            class="bi bi-arrow-right-square-fill fs-4"></i></button>
-                </div>
-
-                <div class="mt-auto d-flex flex-column gap-2">
-                    <button type="button" class="cm-shell__action">View</button>
-                    <button type="button" class="cm-shell__action">Add</button>
-                    <button type="button" class="cm-shell__action">Edit</button>
-                    <button type="button" class="cm-shell__action">Delete</button>
-                    <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
-                    <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
-                </div>
-            </aside>
-
-        </form>
-    </div>
-
-    <!-- Sanction Details Modal -->
-    <div class="modal fade" id="sanctionDetailsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Account Sanction Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-striped table-hover mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Application ID</th>
-                                    <th>Amount</th>
-                                    <th>Interest Rate</th>
-                                    <th>Sanctioner ID</th>
-                                    <th>Sanctioner Name</th>
-                                    <th>Sanction Date</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted py-4">No records to display.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
-                </div>
-            </div>
+        <div class="cm-legacy-nav__list" data-view-list>
+          <a class="cm-legacy-nav__item" href="bill-sanction-details.html" role="button"
+            data-open-parent-modal="billSanctionDetailsModal">
+            <span>Account Sanction Details</span>
+          </a>
         </div>
-    </div>
+      </aside>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const sidebarItems = document.querySelectorAll('.cm-legacy-nav__item');
-            const sanctionModalEl = document.getElementById('sanctionDetailsModal');
-            const sanctionModal = new bootstrap.Modal(sanctionModalEl);
+      <section class="cm-legacy-content">
+        <section class="card-surface mb-3" id="view" data-section>
+          <header class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Bill Account Application</h5>
+            <small class="text-muted">Trade Finance</small>
+          </header>
 
-            sidebarItems.forEach(item => {
-                if (item.innerText.trim() === 'Account Sanction Details') {
-                    item.addEventListener('dblclick', function (e) {
-                        e.preventDefault();
-                        sanctionModal.show();
-                    });
-                }
-            });
-        });
-    </script>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+              <label class="form-label">Branch ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="BranchID" placeholder="0101" />
+                <button class="btn btn-outline-secondary" type="button" aria-label="Search branch" data-branch-search>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Branch Name</label>
+              <input type="text" class="form-control" name="BranchName" placeholder="Head Office" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Application ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="ApplicationID" placeholder="" />
+                <button class="btn btn-outline-secondary" type="button" aria-label="Search application" data-application-search>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Application Date</label>
+              <input type="date" class="form-control" name="ApplicationDate" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Client ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="ClientID" placeholder="" />
+                <button class="btn btn-outline-secondary" type="button" aria-label="Search client" data-client-search>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Client Name</label>
+              <input type="text" class="form-control" name="ClientName" placeholder="" readonly />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Product ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="ProductID" placeholder="" />
+                <button class="btn btn-outline-secondary" type="button" aria-label="Search product" data-product-search>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Product Name</label>
+              <input type="text" class="form-control" name="ProductName" placeholder="" readonly />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Account ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" name="AccountID" placeholder="" />
+                <button class="btn btn-outline-secondary" type="button" aria-label="Search account" data-account-search>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Account Name</label>
+              <input type="text" class="form-control" name="AccountName" placeholder="" readonly />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Application Status</label>
+              <input type="text" class="form-control" name="ApplicationStatus" placeholder="" readonly />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Remarks</label>
+              <input type="text" class="form-control" name="Remarks" placeholder="" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card-surface" id="behind-the-scene" data-section>
+          <header class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Behind The Scene</h5>
+          </header>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Created By</label>
+              <input type="text" class="form-control" name="CreatedBy" readonly />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Modified By</label>
+              <input type="text" class="form-control" name="ModifiedBy" readonly />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Supervised By</label>
+              <input type="text" class="form-control" name="SupervisedBy" readonly />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Created On</label>
+              <input type="date" class="form-control" name="CreatedOn" readonly />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Modified On</label>
+              <input type="date" class="form-control" name="ModifiedOn" readonly />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Supervised On</label>
+              <input type="date" class="form-control" name="SupervisedOn" readonly />
+            </div>
+          </div>
+
+          <div id="billAccountToast" class="alert alert-success mt-3 d-none" role="alert"></div>
+        </section>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Mode switch</p>
+          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+        </div>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Navigation</p>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev">&lt;&lt; Previous</button>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next">&gt;&gt; Next</button>
+        </div>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Workflow</p>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="delete">Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save">Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="clear" data-visible-when="add">Clear</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/services/lookupService.js"></script>
+  <script src="../../../assets/js/ui/lookupField.js"></script>
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  <script src="../js/bill-account-application.js"></script>
 </body>
 
 </html>

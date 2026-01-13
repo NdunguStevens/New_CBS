@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statement View</title>
+  <link rel="stylesheet" href="statement-view.css" />
+</head>
+<body>
+  <div class="sv-window" data-sv-window>
+    <div class="sv-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sv-title-bar__left">
+        <span class="sv-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sv-title-bar__text">1010 ::</span>
+      </div>
+      <div class="sv-title-bar__right" aria-label="Window controls">
+        <button class="sv-title-btn" type="button" data-sv-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="sv-title-btn" type="button" data-sv-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="sv-title-btn close" type="button" data-sv-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="sv-main">
+      <div class="sv-content" role="region" aria-label="Statement View">
+        <div class="sv-scroll">
+          <div class="sv-filters" role="group" aria-label="Filters">
+            <div class="sv-filter-row">
+              <label class="sv-label sv-label--blue" for="statementFor">Statement For</label>
+              <select id="statementFor" class="sv-select">
+                <option>Current Month</option>
+              </select>
+            </div>
+
+            <div class="sv-filter-row">
+              <label class="sv-label sv-label--blue" for="fromDate">From Date</label>
+              <div class="sv-input-group">
+                <input id="fromDate" class="sv-input sv-input--date" type="text" value="13/Jan/2026" />
+                <button class="sv-drop" type="button" aria-label="Pick from date" data-sv-from-picker>▾</button>
+              </div>
+
+              <label class="sv-label sv-label--blue sv-label--to" for="toDate">To Date</label>
+              <div class="sv-input-group">
+                <input id="toDate" class="sv-input sv-input--date" type="text" value="29/Aug/2025" />
+                <button class="sv-drop" type="button" aria-label="Pick to date" data-sv-to-picker>▾</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sv-grid" role="group" aria-label="Statement grid">
+            <div class="sv-grid-header">
+              <div class="sv-col sv-col--select">Select</div>
+              <div class="sv-col sv-col--date">Date</div>
+              <div class="sv-col sv-col--value-date">Value Date</div>
+              <div class="sv-col sv-col--particulars">Particulars</div>
+              <div class="sv-col sv-col--debit">Debit</div>
+              <div class="sv-col sv-col--credit">Credit</div>
+              <div class="sv-col sv-col--closing">Closi</div>
+            </div>
+            <div class="sv-grid-body" aria-label="Rows">
+              <div class="sv-no-records">No records to display.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sv-actions" aria-label="Actions">
+        <div class="sv-actions-spacer" aria-hidden="true"></div>
+
+        <div class="sv-actions-top" role="group" aria-label="View and print">
+          <button class="sv-btn sv-btn--blue" type="button" data-sv-view><span class="sv-underline">View</span></button>
+          <button class="sv-btn" type="button" data-sv-print disabled><span class="sv-underline">Print</span></button>
+        </div>
+
+        <div class="sv-actions-bottom" role="group" aria-label="More actions">
+          <button class="sv-btn" type="button" data-sv-reverse disabled><span class="sv-underline">Reverse</span></button>
+          <button class="sv-btn" type="button" data-sv-cancel disabled><span class="sv-underline">Cancel</span></button>
+          <button class="sv-btn sv-btn--blue" type="button" data-sv-back><span class="sv-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="statement-view.js"></script>
+</body>
+</html>
