@@ -1,0 +1,337 @@
+// Collateral More Detail - Kairo Banking Application
+
+// ========== STATE MANAGEMENT ==========
+let isEditMode = false;
+let currentDetailRecord = null;
+
+// ========== INITIALIZATION ==========
+document.addEventListener('DOMContentLoaded', function() {
+  initializeDetailForm();
+  setupDetailEventListeners();
+  disableDetailEdit();
+});
+
+function initializeDetailForm() {
+  // Set default values
+  document.getElementById('collateralStatus').value = 'Active';
+  document.getElementById('recordStatus').value = 'Active';
+  
+  // Set default coordinates
+  document.getElementById('latitude').placeholder = '-1.304804';
+  document.getElementById('longitude').placeholder = '36.847397';
+}
+
+// ========== EVENT LISTENERS ==========
+function setupDetailEventListeners() {
+  // Form submit prevention
+  document.getElementById('moreDetailsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+  });
+
+  // Leased checkbox dependency
+  document.getElementById('leased').addEventListener('change', function() {
+    const leaseExpiryDate = document.getElementById('leaseExpiryDate');
+    const leaseLoanAmount = document.getElementById('leaseLoanAmount');
+    
+    if (this.checked) {
+      leaseExpiryDate.disabled = false;
+      leaseLoanAmount.disabled = false;
+    } else {
+      leaseExpiryDate.disabled = true;
+      leaseLoanAmount.disabled = true;
+      leaseExpiryDate.value = '';
+      leaseLoanAmount.value = '';
+    }
+  });
+
+  // Initialize leased field state
+  const leased = document.getElementById('leased');
+  document.getElementById('leaseExpiryDate').disabled = !leased.checked;
+  document.getElementById('leaseLoanAmount').disabled = !leased.checked;
+}
+
+// ========== MODAL FUNCTIONS ==========
+function closeModal() {
+  if (window.parent && window.parent.closeModal) {
+    window.parent.closeModal('moreDetailsModal');
+  }
+}
+
+// ========== CRUD OPERATIONS ==========
+function addDetail() {
+  isEditMode = true;
+  currentDetailRecord = null;
+  
+  clearDetailForm();
+  enableDetailFormFields();
+  
+  document.getElementById('documentNo').focus();
+  showDetailStatusMessage('Add new detail - fill in required fields', 'info');
+}
+
+function editDetail() {
+  if (!currentDetailRecord) {
+    showDetailStatusMessage('Please select a record to edit', 'warning');
+    return;
+  }
+
+  isEditMode = true;
+  enableDetailFormFields();
+  
+  showDetailStatusMessage('Edit mode enabled - modify fields and save', 'info');
+}
+
+function saveDetail() {
+  if (!validateDetailForm()) {
+    return;
+  }
+
+  const formData = collectDetailFormData();
+  
+  if (currentDetailRecord) {
+    updateDetailRecord(formData);
+  } else {
+    createDetailRecord(formData);
+  }
+}
+
+function deleteDetail() {
+  if (!currentDetailRecord) {
+    showDetailStatusMessage('Please select a record to delete', 'warning');
+    return;
+  }
+
+  if (confirm('Are you sure you want to delete this detail record?')) {
+    deleteDetailRecord(currentDetailRecord);
+  }
+}
+
+function cancelDetail() {
+  if (isEditMode) {
+    if (confirm('Discard all changes?')) {
+      isEditMode = false;
+      
+      if (currentDetailRecord) {
+        loadDetailRecordData(currentDetailRecord);
+      } else {
+        clearDetailForm();
+      }
+      
+      disableDetailEdit();
+      showDetailStatusMessage('Changes discarded', 'info');
+    }
+  } else {
+    clearDetailForm();
+    currentDetailRecord = null;
+    showDetailStatusMessage('Form cleared', 'info');
+  }
+}
+
+function goBackToMain() {
+  closeModal();
+}
+
+// ========== VIEW MAP ==========
+function viewMap() {
+  const latitude = document.getElementById('latitude').value || '-1.304804';
+  const longitude = document.getElementById('longitude').value || '36.847397';
+  
+  const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+  window.open(mapUrl, '_blank');
+}
+
+// ========== FORM MANAGEMENT ==========
+function enableDetailFormFields() {
+  const form = document.getElementById('moreDetailsForm');
+  const inputs = form.querySelectorAll('input:not([readonly]), select, textarea');
+  
+  inputs.forEach(input => {
+    if (!input.id.includes('Detail') || 
+        input.id === 'remarksDetail') {
+      if (!input.id.startsWith('created') && 
+          !input.id.startsWith('supervised') &&
+          !input.id.includes('Status') &&
+          input.id !== 'collateralValueDetail' &&
+          input.id !== 'currencyIdDetail' &&
+          input.id !== 'usedCollateralValueDetail' &&
+          input.id !== 'withdrawnDateDetail') {
+        input.disabled = false;
+      }
+    }
+  });
+  
+  document.getElementById('saveDetailBtn').disabled = false;
+  document.getElementById('cancelDetailBtn').disabled = false;
+}
+
+function disableDetailEdit() {
+  const form = document.getElementById('moreDetailsForm');
+  const inputs = form.querySelectorAll('input, select, textarea');
+  
+  inputs.forEach(input => {
+    input.disabled = true;
+  });
+  
+  document.getElementById('saveDetailBtn').disabled = true;
+  document.getElementById('cancelDetailBtn').disabled = true;
+  
+  isEditMode = false;
+}
+
+function clearDetailForm() {
+  const form = document.getElementById('moreDetailsForm');
+  
+  // Clear all text inputs
+  form.querySelectorAll('input[type="text"], input[type="date"], input[type="number"]').forEach(input => {
+    if (!input.readOnly) {
+      input.value = '';
+    }
+  });
+  
+  // Clear textareas
+  form.querySelectorAll('textarea').forEach(textarea => {
+    textarea.value = '';
+  });
+  
+  // Reset selects to first option
+  form.querySelectorAll('select').forEach(select => {
+    select.selectedIndex = 0;
+  });
+  
+  // Uncheck all checkboxes
+  form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+    checkbox.checked = false;
+  });
+  
+  // Clear readonly fields
+  document.getElementById('collateralValueDetail').value = '';
+  document.getElementById('currencyIdDetail').value = '';
+  document.getElementById('usedCollateralValueDetail').value = '';
+  document.getElementById('withdrawnDateDetail').value = '';
+  document.getElementById('createdByDetail').value = '';
+  document.getElementById('createdOnDetail').value = '';
+  document.getElementById('supervisedByDetail').value = '';
+  document.getElementById('supervisedOnDetail').value = '';
+  
+  initializeDetailForm();
+}
+
+function loadDetailRecordData(record) {
+  console.log('Loading detail record:', record);
+  // Backend integration required
+}
+
+function collectDetailFormData() {
+  const form = document.getElementById('moreDetailsForm');
+  const formData = {};
+  
+  form.querySelectorAll('input, select, textarea').forEach(field => {
+    if (field.type === 'checkbox') {
+      formData[field.id] = field.checked;
+    } else {
+      formData[field.id] = field.value;
+    }
+  });
+  
+  return formData;
+}
+
+// ========== VALIDATION ==========
+function validateDetailForm() {
+  const requiredFields = [
+    { id: 'documentNo', label: 'Document No' }
+  ];
+  
+  for (const field of requiredFields) {
+    const input = document.getElementById(field.id);
+    
+    if (!input.value.trim()) {
+      showDetailStatusMessage(`${field.label} is required`, 'error');
+      input.focus();
+      input.style.borderColor = '#E74C3C';
+      
+      setTimeout(() => {
+        input.style.borderColor = '';
+      }, 3000);
+      
+      return false;
+    }
+  }
+  
+  return true;
+}
+
+// ========== DATA OPERATIONS ==========
+function createDetailRecord(formData) {
+  console.log('Creating detail record:', formData);
+  
+  const currentUser = 'System User';
+  const currentDateTime = new Date().toLocaleString();
+  
+  document.getElementById('createdByDetail').value = currentUser;
+  document.getElementById('createdOnDetail').value = currentDateTime;
+  document.getElementById('collateralStatus').value = 'Active';
+  document.getElementById('recordStatus').value = 'Active';
+  
+  currentDetailRecord = { ...formData, id: Date.now() };
+  isEditMode = false;
+  disableDetailEdit();
+  
+  showDetailStatusMessage('Detail record created successfully', 'success');
+}
+
+function updateDetailRecord(formData) {
+  console.log('Updating detail record:', formData);
+  
+  const currentUser = 'System User';
+  const currentDateTime = new Date().toLocaleString();
+  
+  document.getElementById('supervisedByDetail').value = currentUser;
+  document.getElementById('supervisedOnDetail').value = currentDateTime;
+  
+  currentDetailRecord = { ...currentDetailRecord, ...formData };
+  isEditMode = false;
+  disableDetailEdit();
+  
+  showDetailStatusMessage('Detail record updated successfully', 'success');
+}
+
+function deleteDetailRecord(record) {
+  console.log('Deleting detail record:', record);
+  
+  currentDetailRecord = null;
+  clearDetailForm();
+  disableDetailEdit();
+  
+  showDetailStatusMessage('Detail record deleted successfully', 'success');
+}
+
+// ========== STATUS MESSAGING ==========
+function showDetailStatusMessage(message, type = 'info') {
+  // Try to show message in parent window if available
+  if (window.parent && window.parent.showStatusMessage) {
+    window.parent.showStatusMessage(message, type);
+  } else {
+    console.log(`[${type.toUpperCase()}] ${message}`);
+  }
+}
+
+// ========== KEYBOARD NAVIGATION ==========
+document.addEventListener('keydown', function(e) {
+  // Ctrl+S to save
+  if (e.ctrlKey && e.key === 's') {
+    e.preventDefault();
+    if (isEditMode) {
+      saveDetail();
+    }
+  }
+  
+  // Escape to cancel or close
+  if (e.key === 'Escape') {
+    if (isEditMode) {
+      cancelDetail();
+    } else {
+      closeModal();
+    }
+  }
+});

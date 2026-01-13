@@ -41,7 +41,7 @@ const START_MENU_REGISTRY = {
     title: "Limits & Collateral",
     items: [
       { label: "Collateral Types", icon: "fas fa-layer-group" },
-      { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench" },
+      { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "collateralMaintenanceModal" },
       { label: "Client Limit Verification", icon: "fas fa-circle-check" },
       { type: "divider" },
       { label: "Client Limit", icon: "fas fa-scale-balanced" },
@@ -53,7 +53,7 @@ const START_MENU_REGISTRY = {
     title: "Workflow Setting",
     items: [
       { label: "Workflow Type", icon: "fas fa-diagram-project" },
-      { label: "Advance Document Rules", icon: "fas fa-file-signature" },
+      { label: "Advance Document Rules", icon: "fas fa-file-signature", modalId: "advanceDocumentRulesModal" },
       { label: "Rule Settings", icon: "fas fa-sliders" },
       { label: "Client Rule Setting", icon: "fas fa-user-gear" }
     ]
