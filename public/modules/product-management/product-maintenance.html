@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Product (SB,CA,CS,SH) · Product</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+  <div class="cm-workspace">
+    <form id="product-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">DataEntry</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item"><span>Product GL Interface</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Product Documents</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Dormant Account</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Settings</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>User Defined Fields</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Product Charges</span></button>
+            <button type="button" class="cm-legacy-nav__item"><span>Product Notification</span></button>
+          </div>
+        </div>
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Recent Activities</span>
+            <i class="bi bi-chevron-right"></i>
+          </button>
+          <div class="cm-nav-items is-collapsed">
+          </div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface">
+          <div class="cm-top-identifiers__grid">
+            <div class="cbs-field">
+              <label class="cbs-label required" for="ProductID">Product</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="ProductID" name="ProductID" required />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search product">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label required" for="ProductTypes">Product Types</label>
+              <select class="form-select" id="ProductTypes" name="ProductTypes" required>
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label required" for="Currency">Currency</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="Currency" name="Currency" required />
+                <button class="btn btn-outline-primary" type="button" aria-label="Search currency">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="ValidFrom">Valid From</label>
+              <input type="text" class="form-control" id="ValidFrom" name="ValidFrom" value="01/Jan/0001" />
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="ProductCode">Product Code</label>
+              <input type="text" class="form-control" id="ProductCode" name="ProductCode" />
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="AccountingRule">Accounting Rule</label>
+              <select class="form-select" id="AccountingRule" name="AccountingRule">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="ProductCategory">Product Category</label>
+              <select class="form-select" id="ProductCategory" name="ProductCategory">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="ValidTo">Valid To</label>
+              <input type="text" class="form-control" id="ValidTo" name="ValidTo" value="01/Jan/0001" />
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="CustomerRestriction">Customer Restriction</label>
+              <select class="form-select" id="CustomerRestriction" name="CustomerRestriction">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="cbs-field">
+              <label class="cbs-label" for="AccountClassID">Account Class ID</label>
+              <select class="form-select" id="AccountClassID" name="AccountClassID">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="cbs-field cbs-inline">
+              <div class="form-check mt-4">
+                <input class="form-check-input" type="checkbox" id="isCardAllowed" name="IsCardAllowed" />
+                <label class="form-check-label" for="isCardAllowed">Is Card Allowed</label>
+              </div>
+            </div>
+            <div class="cbs-field cm-top-identifiers__full">
+              <label class="cbs-label" for="FormName">Form</label>
+              <input type="text" class="form-control" id="FormName" value="Product (SB,CA,CS,SH)" readonly />
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface">
+            <div class="p-3">
+
+            <!-- Credit Interest -->
+            <div class="card mt-3">
+              <div class="card-header" id="headingOne">
+                <h5 class="mb-0">
+                  <input type="checkbox" checked> Is Credit Interest Procedure Applicable
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Type</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Calculation Rule</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Int. Appl. Frequency</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <div class="col-sm-7 offset-sm-5">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="isInterestTaxableCredit">
+                          <label class="form-check-label" for="isInterestTaxableCredit">
+                            Is Interest Taxable
+                          </label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="accrueInterestCredit">
+                          <label class="form-check-label" for="accrueInterestCredit">
+                            Accrue Interest
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Rate ID</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Rounding</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>Nearest 0.01</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Start Month</label>
+                      <div class="col-sm-7">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Tax Rule</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Int. Accrual Frequency</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Debit Interest -->
+            <div class="card mt-3">
+              <div class="card-header" id="headingTwo">
+                <h5 class="mb-0">
+                  <input type="checkbox" checked> Is Debit Interest Procedure Applicable
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Type</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Calculation Rule</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Int. Appl. Frequency</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <div class="col-sm-7 offset-sm-5">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="isInterestTaxableDebit">
+                          <label class="form-check-label" for="isInterestTaxableDebit">
+                            Is Interest Taxable
+                          </label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="accrueInterestDebit">
+                          <label class="form-check-label" for="accrueInterestDebit">
+                            Accrue Interest
+                          </label>
+                        </div>
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="chargePenalty">
+                          <label class="form-check-label" for="chargePenalty">
+                            Charge Penalty
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Rate ID</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Rounding</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>Nearest 0.01</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Interest Start Month</label>
+                      <div class="col-sm-7">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Tax Rule</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Int. Accrual Frequency</label>
+                      <div class="col-sm-7">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Penalty Rule</label>
+                      <div class="col-sm-7">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-5 col-form-label">Penalty Grace Days</label>
+                      <div class="col-sm-7">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Allow Swapping -->
+            <div class="card mt-3">
+              <div class="card-header" id="headingThree">
+                <h5 class="mb-0">
+                  <input type="checkbox"> Allow Swapping
+                </h5>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Swap Product ID</label>
+                      <div class="col-sm-8">
+                        <div class="input-group">
+                          <input type="text" class="form-control">
+                          <button class="btn btn-outline-primary" type="button" aria-label="Search swap product">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Multiplier</label>
+                      <div class="col-sm-8">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Swap Order</label>
+                      <div class="col-sm-8">
+                        <select class="form-control">
+                          <option>First In First Out</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Ceiling Amount</label>
+                      <div class="col-sm-8">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Min. Period</label>
+                      <div class="col-sm-8">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <div class="col-sm-8 offset-sm-4">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="autoSwapping">
+                          <label class="form-check-label" for="autoSwapping">
+                            Auto Swapping
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <div class="col-sm-8 offset-sm-4">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="allowTOD">
+                          <label class="form-check-label" for="allowTOD">
+                            Allow TOD
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Max. No. Of TOD</label>
+                      <div class="col-sm-8">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">TOD Rate ID</label>
+                      <div class="col-sm-8">
+                        <select class="form-control">
+                          <option>--Select--</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-sm-4 col-form-label">Max. TOD Limit</label>
+                      <div class="col-sm-8">
+                        <input type="text" class="form-control">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Mode switch</p>
+          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+        </div>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Navigation</p>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev">
+            &lt;&lt; Previous
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next">
+            &gt;&gt; Next
+          </button>
+        </div>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Workflow</p>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save">
+            Save
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--accent" data-submit-action="approve" hidden>
+            Approve
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="clear"
+            data-visible-when="add">
+            Clear
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel">
+            Cancel
+          </button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get all Data Entry nav items
+      const navItems = document.querySelectorAll('.cm-legacy-nav__item');
+      
+      // Find and handle Product GL Interface button (first one in DataEntry)
+      if (navItems.length > 0) {
+        const productGLButton = navItems[0]; // First item is Product GL Interface
+        if (productGLButton && productGLButton.textContent.includes('Product GL Interface')) {
+          productGLButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('productGLInterfaceModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+
+      // Find and handle Product Documents button (second one in DataEntry)
+      if (navItems.length > 1) {
+        const productDocsButton = navItems[1]; // Second item is Product Documents
+        if (productDocsButton && productDocsButton.textContent.includes('Product Documents')) {
+          productDocsButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('productDocumentsModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+
+      // Find and handle Dormant Account button (third one in DataEntry)
+      if (navItems.length > 2) {
+        const dormantButton = navItems[2]; // Third item is Dormant Account
+        if (dormantButton && dormantButton.textContent.includes('Dormant Account')) {
+          dormantButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('dormantAccountModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+
+      // Find and handle Settings button (fourth one in DataEntry)
+      if (navItems.length > 3) {
+        const settingsButton = navItems[3]; // Fourth item is Settings
+        if (settingsButton && settingsButton.textContent.includes('Settings')) {
+          settingsButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('settingsModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+
+      // Find and handle User Defined Fields button (fifth one in DataEntry)
+      if (navItems.length > 4) {
+        const udfButton = navItems[4]; // Fifth item is User Defined Fields
+        if (udfButton && udfButton.textContent.includes('User Defined Fields')) {
+          udfButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('userDefinedFieldsModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+
+      // Find and handle Product Charges button (sixth one in DataEntry)
+      if (navItems.length > 5) {
+        const chargesButton = navItems[5]; // Sixth item is Product Charges
+        if (chargesButton && chargesButton.textContent.includes('Product Charges')) {
+          chargesButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('productChargesModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+
+      // Find and handle Product Notification button (seventh one in DataEntry)
+      if (navItems.length > 6) {
+        const notificationButton = navItems[6]; // Seventh item is Product Notification
+        if (notificationButton && notificationButton.textContent.includes('Product Notification')) {
+          notificationButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            try {
+              if (window.parent && typeof window.parent.openModal === 'function') {
+                window.parent.openModal('productNotificationModal');
+              } else {
+                console.error('openModal function not available in parent window');
+              }
+            } catch (err) {
+              console.error('Error opening modal:', err);
+            }
+          });
+        }
+      }
+    });
+  </script>
+

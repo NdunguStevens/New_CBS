@@ -1,6 +1,7 @@
 const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
+  productMaintenance: "modules/product-management/product-maintenance.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/accounts-suite/account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html"
@@ -253,14 +254,21 @@ const START_MENU_REGISTRY = {
   product: {
     title: "Product",
     items: [
-      { label: "Product (SB,CA,CS,SH)", icon: "fas fa-coins" },
-      { label: "Product Bill Contract", icon: "fas fa-file-contract" },
-      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
-      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
+      { 
+        label: "Product (SB,CA,CS,SH)", 
+        icon: "fas fa-coins", 
+        modalId: "productModal",
+        submenu: [
+          { label: "Product GL Interface", icon: "fas fa-link", modalId: "productGLInterfaceModal" }
+        ]
+      },
+      { label: "Product Bill Contract", icon: "fas fa-file-contract", modalId: "productBillContractModal" },
+      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench", modalId: "productMaintenanceLoanModal" },
+      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank", modalId: "productFDRDSCModal" },
       { label: "Product (LG,LC)", icon: "fas fa-file-lines" },
-      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
+      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns", modalId: "productMaintenanceTreasuryModal" },
       { label: "Product Branch Details", icon: "fas fa-code-branch" },
-      { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
+      { label: "Accounting Rule", icon: "fas fa-scale-balanced", modalId: "accountingRuleModal" }
     ]
   },
   "charges-rates": {
@@ -760,6 +768,8 @@ function initLegacyModuleDashboard() {
     minimizeOtherWindows(modalEl.id);
     const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
     instance.show();
+    // Store the current open modal for child modals to detect
+    window.currentOpenModal = modalId;
   };
 
   const closeStartMenu = () => {
@@ -915,7 +925,21 @@ function initLegacyModuleDashboard() {
     renderSubmenu(defaultModuleButton.dataset.module);
   }
 
-  const renderNavSubmenu = (moduleKey) => {
+  const loadContent = async (url, container) => {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const html = await response.text();
+    container.innerHTML = html;
+  } catch (error) {
+    console.error("Failed to load content:", error);
+    container.innerHTML = "<p>Error loading content. Please try again later.</p>";
+  }
+};
+
+const renderNavSubmenu = (moduleKey) => {
     if (!navSubList) return;
     navSubList.innerHTML = "";
     const moduleConfig = START_MENU_REGISTRY[moduleKey];
@@ -953,7 +977,10 @@ function initLegacyModuleDashboard() {
           openModal(item.modalId);
           closeStartMenu();
         } else if (item.route) {
-          window.location.href = item.route;
+          const workspace = document.querySelector("[data-workspace]");
+          if (workspace) {
+            loadContent(item.route, workspace);
+          }
           closeStartMenu();
         }
       });
@@ -1093,6 +1120,10 @@ function initLegacyModuleDashboard() {
     });
   });
 
+  // Expose openModal globally for use from iframes
+  window.openModal = openModal;
+  window.closeModalWindow = closeModalWindow;
+
   document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
@@ -1120,6 +1151,10 @@ function initLegacyModuleDashboard() {
       }
       setTaskbarState(modalEl.id, false);
       delete modalEl.dataset.windowState;
+      // Clear the stored modal if this is the current one
+      if (window.currentOpenModal === modalEl.id) {
+        window.currentOpenModal = null;
+      }
     });
   });
 }
