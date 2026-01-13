@@ -1,0 +1,292 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.ad-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #888;
+}
+
+.ad-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ad-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-title-bar__icon {
+  font-size: 14px;
+}
+
+.ad-title-bar__text {
+  font-size: 12px;
+}
+
+.ad-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.ad-title-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.ad-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ad-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.ad-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.ad-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.ad-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-label {
+  text-align: right;
+  color: #000;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.ad-label--blue {
+  color: #0066cc;
+}
+
+.ad-input,
+.ad-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: #fff;
+}
+
+.ad-input:focus,
+.ad-select:focus,
+.ad-textarea:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.ad-textarea {
+  min-height: 46px;
+  resize: vertical;
+  padding: 4px;
+  border: 1px solid #7f9db9;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: #fff;
+}
+
+.ad-header {
+  padding: 4px 2px;
+}
+
+.ad-field {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.ad-input-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.ad-input--short {
+  width: 60px;
+  flex: 0 0 auto;
+}
+
+.ad-input--wide {
+  width: 240px;
+}
+
+.ad-input--fixed {
+  width: 180px;
+}
+
+.ad-lookup {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #0a56a8;
+  font-size: 12px;
+}
+
+.ad-panel {
+  background: #f6fbff;
+  border: 1px solid #7f9db9;
+}
+
+.ad-panel__chrome {
+  height: 16px;
+  background: linear-gradient(180deg, #2a70b9 0%, #4a90d9 100%);
+}
+
+.ad-panel__body {
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.ad-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.ad-row--comments .ad-label {
+  align-self: start;
+  padding-top: 2px;
+}
+
+.ad-section {
+  border: 1px solid #7f9db9;
+  background: #f6fbff;
+}
+
+.ad-section-title {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #2a70b9 0%, #4a90d9 100%);
+  color: #fff;
+  font-weight: 700;
+}
+
+.ad-section-body {
+  padding: 10px;
+}
+
+.ad-bts-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 14px;
+  align-items: start;
+}
+
+.ad-bts-left {
+  display: grid;
+  gap: 6px;
+}
+
+.ad-bts-right {
+  display: grid;
+  gap: 6px;
+}
+
+.ad-actions {
+  width: 140px;
+  background: #f6fbff;
+  border: 1px solid #7f9db9;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 10px;
+}
+
+.ad-actions-spacer {
+  flex: 1;
+  min-height: 0;
+}
+
+.ad-actions-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ad-btn {
+  height: 30px;
+  border: 1px solid #8a8a8a;
+  background: #e0e0e0;
+  color: #000;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ad-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ad-btn:hover:not(:disabled) {
+  background: #d7d7d7;
+}
+
+.ad-underline {
+  text-decoration: underline;
+}
+
+.ad-window--minimized .ad-main {
+  display: none;
+}

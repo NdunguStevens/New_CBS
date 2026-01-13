@@ -2,8 +2,14 @@ const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
-  accountMaintenance: "modules/accounts-suite/account-maintenance.html",
-  customerModuleDashboard: "modules/customer-management/dashboard.html"
+  accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
+  customerModuleDashboard: "modules/customer-management/dashboard.html",
+    groupInsuranceType: "modules/group-insurance-type/group-insurance-type.html",
+    groupInsuranceApplication: "modules/group-insurance-application/group-insurance-application.html",
+    bankAccountMaintenance: "modules/bank-account-maintenance/bank-account-maintenance.html",
+    bankStatementUploading: "modules/bank-statement-uploading/bank-statement-uploading.html",
+    bankReconciliationAuto: "modules/bank-reconciliation-auto/bank-reconciliation-auto.html",
+    bankReconciliationManual: "modules/bank-reconciliation-manual/bank-reconciliation-manual.html"
 };
 
 const START_MENU_REGISTRY = {
@@ -11,6 +17,7 @@ const START_MENU_REGISTRY = {
     title: "Identities",
     items: [
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
+      { label: "User Defined Fields", icon: "fas fa-tags", modalId: "userDefinedFieldsModal" },
       { label: "Client Approval", icon: "fas fa-user-check" },
       { label: "Customer Query", icon: "fas fa-magnifying-glass" },
       { label: "Client Deduplication", icon: "fas fa-clone" }
@@ -20,15 +27,15 @@ const START_MENU_REGISTRY = {
     title: "Account",
     items: [
       { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
-      { label: "Edit Card Status", icon: "fas fa-id-card" },
+      { label: "Edit Card Status", icon: "fas fa-id-card", modalId: "editCardStatusModal" },
       { type: "divider" },
-      { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar" },
+      { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar", modalId: "directDebitMaintenanceModal" },
       { type: "divider" },
-      { label: "Standing Instruction Type", icon: "fas fa-list" },
-      { label: "Standing Instruction Transfer", icon: "fas fa-right-left" },
-      { label: "Standing Instruction Loan Repayment", icon: "fas fa-building-columns" },
-      { label: "Standing Instruction Demand Draft", icon: "fas fa-file-invoice" },
-      { label: "Standing Instruction EFT", icon: "fas fa-arrow-right-arrow-left" }
+      { label: "Standing Instruction Type", icon: "fas fa-list", modalId: "standingInstructionTypeModal" },
+      { label: "Standing Instruction Transfer", icon: "fas fa-right-left", modalId: "standingInstructionTransferModal" },
+      { label: "Standing Instruction Loan Repayment", icon: "fas fa-building-columns", modalId: "standingInstructionLoanRepaymentModal" },
+      { label: "Standing Instruction Demand Draft", icon: "fas fa-file-invoice", modalId: "standingInstructionDemandDraftModal" },
+      { label: "Standing Instruction EFT", icon: "fas fa-arrow-right-arrow-left", modalId: "standingInstructionEftModal" }
     ]
   },
   deposit: {
@@ -40,20 +47,20 @@ const START_MENU_REGISTRY = {
   "limits-collateral": {
     title: "Limits & Collateral",
     items: [
-      { label: "Collateral Types", icon: "fas fa-layer-group" },
+      { label: "Collateral Types", icon: "fas fa-layer-group", modalId: "collateralTypesModal" },
       { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "collateralMaintenanceModal" },
       { label: "Client Limit Verification", icon: "fas fa-circle-check" },
       { type: "divider" },
-      { label: "Client Limit", icon: "fas fa-scale-balanced" },
+      { label: "Client Limit", icon: "fas fa-scale-balanced", modalId: "clientLimitModal" },
       { label: "Application Client Limit", icon: "fas fa-file-circle-plus" },
-      { label: "Sanction Client Limit", icon: "fas fa-stamp" }
+      { label: "Sanction Client Limit", icon: "fas fa-stamp", modalId: "sanctionClientLimitModal" }
     ]
   },
   "workflow-setting": {
     title: "Workflow Setting",
     items: [
-      { label: "Workflow Type", icon: "fas fa-diagram-project" },
-      { label: "Advance Document Rules", icon: "fas fa-file-signature", modalId: "advanceDocumentRulesModal" },
+      { label: "Workflow Type", icon: "fas fa-diagram-project", modalId: "workflowTypeModal" },
+      { label: "Advance Document Rules", icon: "fas fa-file-signature" },
       { label: "Rule Settings", icon: "fas fa-sliders" },
       { label: "Client Rule Setting", icon: "fas fa-user-gear" }
     ]
@@ -61,21 +68,21 @@ const START_MENU_REGISTRY = {
   "workflow-loan": {
     title: "Workflow Loan",
     items: [
-      { label: "Loan Application", icon: "fas fa-file-circle-plus" },
-      { label: "Loan Appraisal", icon: "fas fa-clipboard-check" },
-      { label: "Loan Sanction", icon: "fas fa-stamp" },
-      { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar" },
+      { label: "Loan Application", icon: "fas fa-file-circle-plus", modalId: "loanApplicationModal" },
+      { label: "Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "loanAppraisalModal" },
+      { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
+      { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
       { label: "Application Status - Individual", icon: "fas fa-user" },
-      { label: "Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
+      { label: "Loan Application Rejection", icon: "fas fa-file-circle-xmark", modalId: "loanRejectionModal" },
       { type: "divider" },
-      { label: "Group Loan Application Projection", icon: "fas fa-users" },
-      { label: "Group Loan Appraisal", icon: "fas fa-clipboard-check" },
-      { label: "Group Loan Sanction", icon: "fas fa-stamp" },
-      { label: "Group Loan Disbursement", icon: "fas fa-hand-holding-dollar" },
+      { label: "Group Loan Application Projection", icon: "fas fa-users", modalId: "groupLoanProjectionModal" },
+      { label: "Group Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "groupLoanAppraisalModal" },
+      { label: "Group Loan Sanction", icon: "fas fa-stamp", modalId: "groupLoanSanctionModal" },
+      { label: "Group Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "groupLoanDisbursementModal" },
       { label: "Group Loan Pending Application", icon: "fas fa-hourglass-half" },
-      { label: "Group Loan Application Rejection", icon: "fas fa-file-circle-xmark" },
+      { label: "Group Loan Application Rejection", icon: "fas fa-x-circle", modalId: "groupLoanRejectionModal" },
       { type: "divider" },
-      { label: "Refinance - Initiation", icon: "fas fa-rotate" }
+      { label: "Refinance - Initiation", icon: "fas fa-rotate", modalId: "refinanceInitiationModal" }
     ]
   },
   accounts: {
@@ -83,7 +90,6 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Accounts Maintenance", icon: "fas fa-clipboard-list", modalId: "accountMaintenanceModal" },
       { label: "Product Factory", icon: "fas fa-piggy-bank", modalId: "accountsModal" },
-      { label: "Account Maintenance", icon: "fas fa-money-check-alt", modalId: "accountMaintenanceModal" },
       { label: "Templates Library", icon: "fas fa-table-list", modalId: "accountsModal" }
     ]
   },
@@ -100,7 +106,7 @@ const START_MENU_REGISTRY = {
     ]
   },
   overdrafts: {
-    title: "OVERDRAFTS",
+    title: "Overdrafts",
     items: [
       { label: "Overdraft Application", icon: "fas fa-file-alt", modalId: "overdraftApplicationModal" },
       { label: "Overdraft Sanction", icon: "fas fa-user-check", modalId: "overdraftSanctionModal" },
@@ -119,57 +125,57 @@ const START_MENU_REGISTRY = {
   transaction: {
     title: "Transaction",
     items: [
-      { label: "Cash Transactions", icon: "fas fa-money-bill-wave" },
-      { label: "Prompted Supervision", icon: "fas fa-user-check" },
+      { label: "Cash Transactions", icon: "fas fa-money-bill-wave", modalId: "cashTransactionsModal" },
       { type: "divider" },
-      { label: "Transfer Transactions", icon: "fas fa-right-left" },
-      { label: "Money Transfer", icon: "fas fa-money-bill-transfer" },
-      { label: "Forex - Bureau De Change", icon: "fas fa-globe" },
-      { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar" },
-      { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check" },
-      { label: "Group Collection", icon: "fas fa-users" },
-      { label: "Group Collection Allocation", icon: "fas fa-layer-group" },
-      { label: "Cash Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "JV Maintenance", icon: "fas fa-book" },
-      { label: "Charge Collection", icon: "fas fa-percent" },
-      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch" },
+      { label: "Transfer Transactions", icon: "fas fa-right-left", modalId: "transferTransactionsModal" },
+      { label: "Money Transfer", icon: "fas fa-money-bill-transfer", modalId: "moneyTransferModal" },
+      { label: "Forex - Bureau De Change", icon: "fas fa-globe", route: "modules/transaction/forex-bureau-de-change.html" },
+      { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar", modalId: "cashPaymentOrderModal" },
+      { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check", modalId: "cashPaymentOrderRealizationCancellationModal" },
+      { label: "Group Collection", icon: "fas fa-users", modalId: "groupCollectionModal" },
+      { label: "Group Collection Allocation", icon: "fas fa-layer-group", modalId: "groupCollectionAllocationModal" },
+      { label: "JV Maintenance", icon: "fas fa-book", modalId: "jvMaintenanceModal" },
+      { label: "Charge Collection", icon: "fas fa-percent", modalId: "chargeCollectionModal" },
+      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch", modalId: "jvMaintenanceInterbranch​Modal" },
       { type: "divider" },
-      { label: "Transaction Supervision", icon: "fas fa-clipboard-check" },
-      { label: "Teller Declarations", icon: "fas fa-cash-register" },
-      { label: "Group Collection Reversal", icon: "fas fa-rotate-left" },
-      { label: "Charge Exemption", icon: "fas fa-ban" },
-      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt" }
+      { label: "Transaction Supervision", icon: "fas fa-clipboard-check", modalId: "transactionSupervisionModal" },
+      { label: "Teller Declarations", icon: "fas fa-cash-register", modalId: "tellerDeclarationsModal" },
+      { label: "Prompted Supervision", icon: "fas fa-check-circle", modalId: "supervisionTransactionsModal" },
+      { label: "Group Collection Reversal", icon: "fas fa-rotate-left", modalId: "groupCollectionReversalModal" },
+      { label: "Charge Exemption", icon: "fas fa-ban", modalId: "chargeExemptionModal" },
+      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt", modalId: "onDemandAdhocChargesModal" },
+      { label: "Cash Maintenance", icon: "fas fa-cash-coin", modalId: "cashMaintenanceModal" }
     ]
   },
   microfinance: {
     title: "MicroFinance",
     items: [
-      { label: "Center Loan Scheme", icon: "fas fa-list" },
-      { label: "Center Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Center Member Maintenance", icon: "fas fa-users" },
-      { label: "Center Attendance", icon: "fas fa-user-check" },
+      { label: "Center Loan Scheme", icon: "fas fa-list", modalId: "centerLoanSchemeModal" },
+      { label: "Center Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "centerMaintenanceModal" },
+      { label: "Center Member Maintenance", icon: "fas fa-users", modalId: "centerMemberMaintenanceModal" },
+      { label: "Center Attendance", icon: "fas fa-user-check", modalId: "centerAttendanceModal" },
       { type: "divider" },
-      { label: "Change Center/Group", icon: "fas fa-right-left" },
+      { label: "Change Center/Group", icon: "fas fa-right-left", modalId: "changeCenterGroupModal" },
       { type: "divider" },
-      { label: "Change Installment Date", icon: "fas fa-calendar-days" },
+      { label: "Change Installment Date", icon: "fas fa-calendar-days", modalId: "changeInstallmentDateModal" },
       { type: "divider" },
-      { label: "Exit Types", icon: "fas fa-door-open" },
-      { label: "Exit Process", icon: "fas fa-diagram-project" },
-      { label: "Savings Refund", icon: "fas fa-money-bill-wave" },
-      { label: "Forfeit Recovery", icon: "fas fa-hand-holding-dollar" },
-      { label: "Center Loan / Disbursement - Reversal", icon: "fas fa-rotate-left" },
-      { label: "Center Penalty Interest Waive Off", icon: "fas fa-ban" }
+      { label: "Exit Types", icon: "fas fa-door-open", modalId: "exitTypesModal" },
+      { label: "Exit Process", icon: "fas fa-diagram-project", modalId: "exitProcessModal" },
+      { label: "Savings Refund", icon: "fas fa-money-bill-wave", modalId: "savingsRefundModal" },
+      { label: "Forfeit Recovery", icon: "fas fa-hand-holding-dollar", modalId: "forfeitRecoveryModal" },
+      { label: "Center Loan / Disbursement - Reversal", icon: "fas fa-rotate-left", modalId: "centerLoanDisbursementReversalModal" },
+      { label: "Center Penalty Interest Waive Off", icon: "fas fa-ban", modalId: "centerPenaltyInterestWaiveOffModal" }
     ]
   },
   process: {
     title: "Process",
     items: [
-      { label: "Process Manager", icon: "fas fa-diagram-project" },
-      { label: "Process Manager - Batch", icon: "fas fa-layer-group" },
-      { label: "Loan Balancing", icon: "fas fa-scale-balanced" },
-      { label: "Bank Process Setting", icon: "fas fa-sliders" },
-      { label: "System Exception Overriding", icon: "fas fa-triangle-exclamation" },
-      { label: "Other Processes", icon: "fas fa-ellipsis" }
+      { label: "Process Manager", icon: "fas fa-diagram-project", modalId: "processManagerModal" },
+      { label: "Process Manager - Batch", icon: "fas fa-layer-group", modalId: "processManagerBatchModal" },
+      { label: "Loan Balancing", icon: "fas fa-scale-balanced", modalId: "loanBalancingModal" },
+      { label: "Bank Process Setting", icon: "fas fa-sliders", modalId: "bankProcessSettingModal" },
+      { label: "System Exception Overriding", icon: "fas fa-triangle-exclamation", modalId: "systemExceptionOverridingModal" },
+      { label: "Other Processes", icon: "fas fa-ellipsis", modalId: "otherProcessesModal" }
     ]
   },
   treasury: {
@@ -196,11 +202,12 @@ const START_MENU_REGISTRY = {
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
       { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
+      { label: "Bill Contract Messages", icon: "fas fa-envelope", modalId: "billContractMessagesModal" },
       { type: "divider" },
-      { label: "LG Account Application", icon: "fas fa-file-circle-plus", modalId: "lgApplicationModal" },
-      { label: "LG Facility Application", icon: "fas fa-file-signature", modalId: "lgFacilityApplicationModal" },
-      { label: "LG Facility Approval", icon: "fas fa-user-check", modalId: "lgFacilityApprovalModal" },
-      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "lgMaintenanceModal" }
+      { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LG Facility Application", icon: "fas fa-file-signature" },
+      { label: "LG Facility Approval", icon: "fas fa-user-check" },
+      { label: "LG Maintenance", icon: "fas fa-screwdriver-wrench" }
     ]
   },
   "fixed-asset": {
@@ -209,46 +216,49 @@ const START_MENU_REGISTRY = {
       { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
       { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
       { label: "Fixed Asset Type", icon: "fas fa-tags" },
-      { label: "Fixed Asset Sub Type", icon: "fas fa-tag" },
-      { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Fixed Asset Disposal", icon: "fas fa-trash" },
-      { label: "Asset Movement", icon: "fas fa-right-left" },
-      { label: "Asset Revaluation", icon: "fas fa-arrow-trend-up" }
+      { label: "Fixed Asset Sub Type", icon: "fas fa-tag", modalId: "fixedAssetSubTypeModal" },
+      { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "fixedAssetMaintenanceModal" },
+      { label: "Fixed Asset Disposal", icon: "fas fa-trash", modalId: "fixedAssetDisposalModal" },
+      { label: "Asset Movement", icon: "fas fa-right-left", modalId: "assetMovementModal" },
+      { label: "Asset Reevaluation", icon: "fas fa-arrow-trend-up", modalId: "assetReevaluationModal" }
     ]
   },
   "other-modules": {
     title: "Other Modules",
     items: [
-      { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave" },
-      { label: "Group Insurance Type", icon: "fas fa-tags" },
-      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus" },
-      { label: "Group Insurance Application Process", icon: "fas fa-diagram-project" },
-      { label: "Bank Account Maintenance", icon: "fas fa-bank" },
-      { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up" },
-      { label: "Bank Reconciliation - Auto", icon: "fas fa-robot" },
-      { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check" },
-      { label: "Purge Reconciliation Data", icon: "fas fa-trash" },
-      { label: "BR Gateway Formats", icon: "fas fa-file-lines" },
-      { label: "BR Gateway Incoming Files", icon: "fas fa-inbox" },
-      { label: "Maintain Locker", icon: "fas fa-lock" },
-      { label: "Notification Settings", icon: "fas fa-bell" },
-      { label: "Report Mapping", icon: "fas fa-map" }
+      { label: "Fund Source Maintenance", icon: "fas fa-money-bill-wave", modalId: "fundSourceMaintenanceModal" },
+      { label: "Group Insurance Type", icon: "fas fa-tags", modalId: "groupInsuranceTypeModal" },
+      { label: "Group Insurance Application", icon: "fas fa-file-circle-plus", route: routeMap.groupInsuranceApplication },
+      { label: "Group Insurance Application Process", icon: "fas fa-diagram-project", modalId: "groupInsuranceApplicationProcessModal" },
+      { label: "Bank Account Maintenance", icon: "fas fa-bank", modalId: "bankAccountMaintenanceModal" },
+      { label: "Bank Statement Uploading", icon: "fas fa-cloud-arrow-up", modalId: "bankStatementUploadingModal" },
+      { label: "Bank Reconciliation - Auto", icon: "fas fa-robot", modalId: "bankReconciliationAutoModal" },
+      { label: "Bank Reconciliation - Manual", icon: "fas fa-user-check", modalId: "bankReconciliationManualModal" },
+      { label: "Purge Reconciliation Data", icon: "fas fa-trash", modalId: "purgeReconciliationDataModal" },
+      { label: "BR Gateway Formats", icon: "fas fa-file-lines", modalId: "brGatewayFormatsModal" },
+      { label: "BR Gateway Incoming Files", icon: "fas fa-inbox", modalId: "brGatewayIncomingFilesModal" },
+      { label: "Maintain Locker", icon: "fas fa-lock", modalId: "maintainLockerModal" },
+      { label: "Notification Settings", icon: "fas fa-bell", modalId: "notificationFormatsModal" },
+      { label: "Report Mapping", icon: "fas fa-map", modalId: "reportMappingModal" },
+      { label: "SPM Risk Acceptance Level", icon: "fas fa-clipboard-check", modalId: "spmRiskAcceptanceLevelModal" },
+      { label: "SPM Questions", icon: "fas fa-circle-question", modalId: "spmQuestionsModal" },
+      { label: "SPM Questionnaires", icon: "fas fa-rectangle-list", modalId: "spmQuestionnairesModal" }
     ]
   },
   "general-ledger": {
     title: "General Ledger",
     items: [
-      { label: "GL Sub Type Group", icon: "fas fa-layer-group" },
-      { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "GL Branch Details", icon: "fas fa-code-branch" },
-      { label: "GL Parameters", icon: "fas fa-sliders" },
-      { label: "GL Financial Format", icon: "fas fa-file-lines" },
-      { label: "GL Budget", icon: "fas fa-chart-pie" },
-      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin" },
-      { label: "Nostro Account Maintenance", icon: "fas fa-account-book" },
-      { label: "Cost Center", icon: "fas fa-sitemap" },
-      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode" },
-      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag" }
+      { label: "GL Sub Type Group", icon: "fas fa-layer-group", modalId: "glSubTypeGroupModal" },
+      { label: "GL Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "glMaintenanceModal" },
+      { label: "GL Branch Details", icon: "fas fa-code-branch", modalId: "glBranchDetailsModal" },
+      { label: "GL Parameters", icon: "fas fa-sliders", modalId: "glParametersModal" },
+      { label: "GL Financial Format", icon: "fas fa-file-lines", modalId: "glFinancialFormatModal" },
+      { label: "GL Budget", icon: "fas fa-chart-pie", modalId: "glBudgetModal" },
+      { label: "InterBranch GL Parameters", icon: "fas fa-arrows-spin", modalId: "interBranchGLParametersModal" },
+      { label: "Nostro Account Maintenance", icon: "fas fa-account-book", modalId: "nostroAccountMaintenanceModal" },
+      { label: "Cost Center", icon: "fas fa-sitemap", modalId: "costCenterModal" },
+      { label: "GL AccountType Prefix Codes", icon: "fas fa-barcode", modalId: "glAccountTypePrefixCodesModal" },
+      { label: "GL Category Prefix Codes", icon: "fas fa-hashtag", modalId: "glCategoryPrefixCodesModal" }
     ]
   },
   product: {
@@ -285,16 +295,15 @@ const START_MENU_REGISTRY = {
   "static-data": {
     title: "Static Data",
     items: [
-      { label: "Transaction Charges", icon: "fas fa-money-bill-transfer", modalId: "transactionChargesModal" },
       { label: "Officers Maintenance", icon: "fas fa-user-tie" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "bankRegionMaintenanceModal" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
-      { label: "Branch Settings", icon: "fas fa-sliders", modalId: "bankSettingsModal" },
-      { label: "Bank User Code", icon: "fas fa-user-secret", modalId: "bankUserCodeModal" },
+      { label: "Branch Settings", icon: "fas fa-sliders" },
+      { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
-      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompaniesModal" },
-      { label: "Loan Classification", icon: "fas fa-layer-group", modalId: "loanClassificationsModal" },
+      { label: "Insurance companies", icon: "fas fa-shield" },
+      { label: "Loan Classification", icon: "fas fa-layer-group" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
       { label: "NGO Maintenance", icon: "fas fa-handshake" },
@@ -316,9 +325,9 @@ const START_MENU_REGISTRY = {
   "system-security": {
     title: "System Security",
     items: [
-      { label: "Role Maintenance", icon: "fas fa-user-lock" },
-      { label: "User Maintenance", icon: "fas fa-user-gear" },
-      { label: "Unlock Users", icon: "fas fa-lock-open" }
+      { label: "Role Maintenance", icon: "fas fa-user-shield", modalId: "roleMaintenanceModal" },
+      { label: "User Maintenance", icon: "fas fa-user-gear", modalId: "userMaintenanceModal" },
+      { label: "Unlock Users", icon: "fas fa-lock-open", modalId: "unlockUsersModal" }
     ]
   },
   utilities: {
@@ -364,39 +373,39 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle" },
       { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check" },
-      { label: "Outgoing Cheques", icon: "fas fa-file-invoice", modalId: "outgoingChequesModal" },
+      { label: "Outgoing Cheques", icon: "fas fa-file-invoice" },
       { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right" }
     ]
   },
   "swift-rtgs": {
     title: "SWIFT & RTGS",
     items: [
-      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
+      { label: "Swift Outgoing", icon: "fas fa-arrow-up" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down" },
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check" }
     ]
   },
   "system-utilities": {
     title: "System Utilities",
     items: [
-      { label: "Change Password", icon: "fas fa-key" },
-      { label: "Dash Board Items", icon: "fas fa-chart-line" },
-      { label: "System Audit Trail", icon: "fas fa-history" },
-      { label: "Language Setup", icon: "fas fa-language" },
-      { label: "Application Cache Details", icon: "fas fa-database" },
-      { label: "Data Cache Details", icon: "fas fa-database" },
-      { label: "Identity Settings", icon: "fas fa-id-card" },
+      { label: "Change Password", icon: "fas fa-key", modalId: "changePasswordModal" },
+      { label: "Dash Board Items", icon: "fas fa-chart-line", modalId: "dashboardItemsModal" },
+      { label: "System Audit Trail", icon: "fas fa-history", modalId: "systemAuditTrailModal" },
+      { label: "Language Setup", icon: "fas fa-language", modalId: "languageSetupModal" },
+      { label: "Application Cache Details", icon: "fas fa-database", modalId: "applicationCacheDetailsModal" },
+      { label: "Data Cache Details", icon: "fas fa-database", modalId: "dataCacheDetailsModal" },
+      { label: "Identity Settings", icon: "fas fa-id-card", modalId: "identitySettingsModal" },
       { label: "System Code Details", icon: "fas fa-barcode" },
       { label: "User Codes", icon: "fas fa-code" },
       { label: "Maintain Documents", icon: "fas fa-file-lines" },
       { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
       { label: "Special Condition Class", icon: "fas fa-layer-group", modalId: "specialConditionClassModal" },
       { label: "Maintain Institutions", icon: "fas fa-bank" },
-      { label: "User Definable Fields", icon: "fas fa-field-plus" },
-      { label: "User Definable Module", icon: "fas fa-cube" },
-      { label: "Branch Holidays", icon: "fas fa-calendar-days" },
-      { label: "Country Holidays", icon: "fas fa-calendar-alt" },
-      { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag" }
+      { label: "User Definable Fields", icon: "fas fa-field-plus", modalId: "userDefinableFieldsModal" },
+      { label: "User Definable Module", icon: "fas fa-cube", modalId: "userDefinableModuleModal" },
+      { label: "Branch Holidays", icon: "fas fa-calendar-days", modalId: "branchHolidaysModal" },
+      { label: "Country Holidays", icon: "fas fa-calendar-alt", modalId: "countryHolidaysModal" },
+      { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag", modalId: "idDefinitionModal" }
     ]
   },
   "system-brnet": {
@@ -406,7 +415,6 @@ const START_MENU_REGISTRY = {
       { label: "Switch Branch", icon: "fas fa-code-branch" },
       { label: "Log Off", icon: "fas fa-sign-out-alt" },
       { label: "Close Bankers Realm.Net", icon: "fas fa-times-circle" }
-
     ]
   },
   workflow: {
@@ -745,9 +753,11 @@ function initLegacyModuleDashboard() {
   const startToggle = document.querySelector("[data-start-toggle]");
   const startMenu = document.querySelector("[data-start-menu]");
   const startOverlay = document.querySelector("[data-start-overlay]");
+  const startMenuLayout = document.querySelector(".start-menu__layout");
   const navPanel = document.querySelector("[data-nav-panel]");
   const shell = document.querySelector("[data-shell]");
   const bootstrapLib = window.bootstrap;
+  const guardedWindowModals = new WeakSet();
   let navHoverTimeout = null;
   let navPinned = false;
   const modalOptions = {
@@ -756,17 +766,54 @@ function initLegacyModuleDashboard() {
     keyboard: true
   };
 
-  const openModal = (modalId) => {
-    console.log('Attempting to open modal:', modalId);
-    if (!modalId || !bootstrapLib?.Modal) {
-      console.error('Missing modalId or Bootstrap', { modalId, bootstrapLib });
-      return;
-    }
+  const ensureWindowModalGuard = (modalEl) => {
+    if (!modalEl || guardedWindowModals.has(modalEl)) return;
+    guardedWindowModals.add(modalEl);
+
+    modalEl.addEventListener("hide.bs.modal", (event) => {
+      if (modalEl.dataset.childLock === "true") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    });
+  };
+
+  window.addEventListener("message", (event) => {
+    const data = event?.data;
+    if (!data || data.type !== "kairo-modal-lock") return;
+    const modalId = data.modalId;
+    if (!modalId) return;
     const modalEl = document.getElementById(modalId);
-    if (!modalEl) {
-      console.error('Modal element not found in DOM:', modalId);
-      return;
-    }
+    if (!modalEl) return;
+
+    ensureWindowModalGuard(modalEl);
+
+    const current = Number(modalEl.dataset.childLockCount || "0");
+    const next = Math.max(0, current + (data.locked ? 1 : -1));
+    modalEl.dataset.childLockCount = String(next);
+    modalEl.dataset.childLock = next > 0 ? "true" : "false";
+  });
+
+  const openModal = (modalId) => {
+    if (!modalId || !bootstrapLib?.Modal) return;
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) return;
+
+    const refreshIframeOnOpen = () => {
+      const iframe = modalEl.querySelector("iframe[data-refresh-on-open]");
+      if (!iframe) return;
+      const src = iframe.getAttribute("src");
+      if (!src) return;
+      try {
+        const url = new URL(src, window.location.href);
+        url.searchParams.set("_ts", String(Date.now()));
+        iframe.setAttribute("src", url.toString());
+      } catch {
+        iframe.setAttribute("src", `${src}${src.includes("?") ? "&" : "?"}_ts=${Date.now()}`);
+      }
+    };
+
+    refreshIframeOnOpen();
     minimizeOtherWindows(modalEl.id);
     const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
     instance.show();
@@ -845,12 +892,15 @@ function initLegacyModuleDashboard() {
   }
 
   const startModules = document.querySelectorAll(".start-module[data-module]");
+  const startModulesPanel = document.querySelector(".start-menu__modules");
+  const submenuPanel = document.querySelector("[data-submenu-panel]");
   const submenuTitle = document.querySelector("[data-submenu-title]");
   const submenuList = document.querySelector("[data-submenu-list]");
   const navModuleButtons = document.querySelectorAll(".nav-item[data-module]");
   const navSubTitle = document.querySelector("[data-nav-subtitle]");
   const navSubList = document.querySelector("[data-nav-sub-list]");
   const taskbarContainer = document.querySelector("[data-taskbar]");
+  let activeStartModuleButton = null;
 
   const renderSubmenu = (moduleKey) => {
     if (!submenuList) return;
@@ -867,7 +917,7 @@ function initLegacyModuleDashboard() {
       submenuTitle.textContent = moduleConfig.title;
     }
 
-    moduleConfig.items.forEach((item) => {
+    const appendStartItem = (item, depth = 0) => {
       if (item?.type === "divider") {
         const divider = document.createElement("div");
         divider.className = "submenu-divider";
@@ -878,7 +928,8 @@ function initLegacyModuleDashboard() {
 
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "start-tile";
+      button.className = depth > 0 ? "start-tile start-tile--child" : "start-tile";
+      button.dataset.depth = String(depth);
       if (item.modalId) {
         button.dataset.launchModal = item.modalId;
       }
@@ -894,7 +945,40 @@ function initLegacyModuleDashboard() {
         }
       });
       submenuList.appendChild(button);
-    });
+
+      if (Array.isArray(item.children)) {
+        item.children.forEach((child) => appendStartItem(child, depth + 1));
+      }
+    };
+
+    moduleConfig.items.forEach((item) => appendStartItem(item, 0));
+  };
+
+  const setStartSubmenuPosition = (targetButton) => {
+    if (!submenuPanel || !startMenuLayout || !targetButton) return;
+    const layoutRect = startMenuLayout.getBoundingClientRect();
+    const buttonRect = targetButton.getBoundingClientRect();
+
+    // Align the submenu panel with the hovered button, clamped to the layout bounds.
+    let top = buttonRect.top - layoutRect.top;
+
+    // After render, submenuPanel has a height; clamp so it doesn't overflow below the menu.
+    const panelHeight = submenuPanel.offsetHeight || 0;
+    const maxTop = Math.max(0, startMenuLayout.clientHeight - panelHeight);
+    top = Math.min(Math.max(0, top), maxTop);
+
+    submenuPanel.style.setProperty("--start-menu-submenu-top", `${Math.round(top)}px`);
+  };
+
+  const openStartSubmenu = (targetButton) => {
+    if (!submenuPanel) return;
+    submenuPanel.classList.add("is-open");
+    // Ensure position is computed after DOM updates.
+    requestAnimationFrame(() => setStartSubmenuPosition(targetButton));
+  };
+
+  const closeStartSubmenu = () => {
+    submenuPanel?.classList.remove("is-open");
   };
 
   const activateStartModule = (targetButton) => {
@@ -908,8 +992,10 @@ function initLegacyModuleDashboard() {
   startModules.forEach((button) => {
     const moduleKey = button.dataset.module;
     const selectModule = () => {
+      activeStartModuleButton = button;
       activateStartModule(button);
       renderSubmenu(moduleKey);
+      openStartSubmenu(button);
     };
     button.addEventListener("mouseenter", selectModule);
     button.addEventListener("focus", selectModule);
@@ -921,9 +1007,35 @@ function initLegacyModuleDashboard() {
 
   const defaultModuleButton = document.querySelector(".start-module[data-default]") || startModules[0];
   if (defaultModuleButton) {
+    activeStartModuleButton = defaultModuleButton;
     activateStartModule(defaultModuleButton);
     renderSubmenu(defaultModuleButton.dataset.module);
+    openStartSubmenu(defaultModuleButton);
   }
+
+  // Keep flyout aligned during scroll/resize.
+  startModulesPanel?.addEventListener("scroll", () => {
+    if (activeStartModuleButton) {
+      setStartSubmenuPosition(activeStartModuleButton);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeStartModuleButton) {
+      setStartSubmenuPosition(activeStartModuleButton);
+    }
+  });
+
+  // If the user moves outside the start menu, hide the flyout until the next hover.
+  startMenu?.addEventListener("mouseleave", () => {
+    closeStartSubmenu();
+  });
+
+  startMenu?.addEventListener("mouseenter", () => {
+    if (activeStartModuleButton) {
+      openStartSubmenu(activeStartModuleButton);
+    }
+  });
 
   const renderNavSubmenu = (moduleKey) => {
     if (!navSubList) return;
@@ -944,7 +1056,7 @@ function initLegacyModuleDashboard() {
       navSubTitle.textContent = moduleConfig.title;
     }
 
-    moduleConfig.items.forEach((item) => {
+    const appendNavItem = (item, depth = 0) => {
       if (item?.type === "divider") {
         const divider = document.createElement("div");
         divider.className = "nav-sub-divider";
@@ -955,26 +1067,27 @@ function initLegacyModuleDashboard() {
 
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "nav-sub-item";
+      button.className = depth > 0 ? "nav-sub-item nav-sub-item--child" : "nav-sub-item";
+      button.dataset.depth = String(depth);
       button.innerHTML = `<i class="${item.icon}"></i><span>${item.label}</span>`;
       button.addEventListener("click", (event) => {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
           closeStartMenu();
-          // Close the nav panel after selection
-          navPinned = false;
-          hideNavPanel(true);
         } else if (item.route) {
           window.location.href = item.route;
           closeStartMenu();
-          // Close the nav panel after selection
-          navPinned = false;
-          hideNavPanel(true);
         }
       });
       navSubList.appendChild(button);
-    });
+
+      if (Array.isArray(item.children)) {
+        item.children.forEach((child) => appendNavItem(child, depth + 1));
+      }
+    };
+
+    moduleConfig.items.forEach((item) => appendNavItem(item, 0));
   };
 
   const highlightNavModule = (targetButton) => {
@@ -992,6 +1105,16 @@ function initLegacyModuleDashboard() {
     };
     button.addEventListener("mouseenter", showSubmodules);
     button.addEventListener("focus", showSubmodules);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      const modalId = button.dataset.launchModal;
+      if (modalId) {
+        openModal(modalId);
+        closeStartMenu();
+        return;
+      }
+      showSubmodules();
+    });
   });
 
   const defaultNavButton = document.querySelector(".nav-item[data-nav-default]") || navModuleButtons[0];
@@ -1159,6 +1282,21 @@ function initLegacyModuleDashboard() {
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
       modalEl.dataset.windowState = "active";
+
+      // Some iframe-based legacy screens can retain stale state (scroll/tab position)
+      // across modal opens because the iframe isn't destroyed when the modal hides.
+      // For Availment (Settlement), always refresh the iframe on open.
+      if (modalEl.id === "availmentSettlementModal") {
+        const iframe = modalEl.querySelector("iframe.legacy-modal__iframe");
+        if (iframe) {
+          const baseSrc = iframe.dataset.baseSrc || iframe.getAttribute("src") || "";
+          if (baseSrc) {
+            iframe.dataset.baseSrc = baseSrc;
+            const cleanSrc = baseSrc.split("?")[0];
+            iframe.src = `${cleanSrc}?ts=${Date.now()}`;
+          }
+        }
+      }
     });
 
     modalEl.addEventListener("shown.bs.modal", () => {

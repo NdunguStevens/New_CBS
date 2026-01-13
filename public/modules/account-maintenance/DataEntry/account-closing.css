@@ -1,0 +1,399 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.acl-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #888;
+}
+
+.acl-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: white;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.acl-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acl-title-bar__icon {
+  font-size: 14px;
+}
+
+.acl-title-bar__text {
+  font-weight: normal;
+  font-size: 12px;
+}
+
+.acl-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.acl-title-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.acl-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.acl-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.acl-main {
+  display: flex;
+  flex: 1;
+  padding: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.acl-form-shell {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #4a90d9;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.acl-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px 0;
+}
+
+.acl-tab {
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.acl-tab.is-active {
+  background: #ffffff;
+  border-bottom-color: #ffffff;
+  position: relative;
+  top: 1px;
+}
+
+.acl-panel {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.acl-tab:focus {
+  outline: none;
+}
+
+.acl-section {
+  border: 1px solid #4a90d9;
+  background: #eaf6ff;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.acl-section-header {
+  background: linear-gradient(180deg, #4a90d9 0%, #2a70b9 100%);
+  color: white;
+  padding: 4px 12px;
+  font-weight: bold;
+  font-size: 11px;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.acl-section-body {
+  padding: 10px 12px;
+  min-height: 0;
+}
+
+.acl-section-body--empty {
+  flex: 1;
+}
+
+.acl-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  margin-bottom: 6px;
+}
+
+.acl-row--lookup {
+  grid-template-columns: 140px minmax(0, 1fr) 22px;
+}
+
+.acl-label {
+  text-align: right;
+  padding-right: 8px;
+  color: #000;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.acl-label--blue {
+  color: #0066cc;
+  font-weight: bold;
+}
+
+.acl-input,
+.acl-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.acl-btn-lookup {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #999;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acl-btn-lookup:hover {
+  background: #e5e5e5;
+}
+
+/* Transaction tab layout */
+.acl-txn-grid {
+  border: 1px solid #4a90d9;
+  background: #eaf6ff;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+}
+
+.acl-txn-left,
+.acl-txn-right {
+  display: grid;
+  grid-auto-rows: min-content;
+  row-gap: 4px;
+}
+
+.acl-toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0 2px;
+}
+
+.acl-toolbar-btn {
+  height: 24px;
+  padding: 0 14px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #333;
+}
+
+.acl-toolbar-btn:hover {
+  background: #dcdcdc;
+}
+
+.acl-subsection {
+  margin: 0;
+  border: 1px solid #4a90d9;
+  border-top: none;
+  background: #eaf6ff;
+}
+
+.acl-subsection-header {
+  background: linear-gradient(180deg, #4a90d9 0%, #2a70b9 100%);
+  color: white;
+  padding: 4px 12px;
+  font-weight: bold;
+  font-size: 11px;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.acl-subsection-body {
+  flex: 1;
+  min-height: 90px;
+}
+
+/* Transaction tab: show both Transaction Information + Transaction Details */
+.acl-panel[data-panel="txn"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.acl-panel[data-panel="txn"] .acl-section {
+  flex: 0 0 auto;
+}
+
+.acl-panel[data-panel="txn"] .acl-subsection {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.acl-message-bar {
+  padding: 6px 12px;
+}
+
+.acl-message {
+  color: #c00000;
+}
+
+.acl-input--wide {
+  width: 100%;
+}
+
+.acl-sep {
+  border-top: 2px solid #6b6b6b;
+  margin: 10px 0;
+}
+
+.acl-amounts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  padding: 0 8px;
+  align-items: start;
+}
+
+.acl-amounts-left,
+.acl-amounts-right {
+  display: grid;
+  row-gap: 6px;
+}
+
+.acl-amounts-left .acl-row,
+.acl-amounts-right .acl-row {
+  margin-bottom: 0;
+  grid-template-columns: 210px 180px;
+}
+
+.acl-input--amt {
+  width: 180px;
+}
+
+.acl-row--net {
+  padding: 0 8px;
+  grid-template-columns: 210px 180px;
+}
+
+.acl-status-bar {
+  height: 18px;
+  background: #f0f0f0;
+  border-top: 1px solid #c9c9c9;
+}
+
+.acl-action-panel {
+  width: 150px;
+  margin-left: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.acl-preview {
+  flex: 1;
+  border: 1px solid #4a90d9;
+  background: #ffffff;
+}
+
+.acl-action-buttons {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.acl-btn-action {
+  height: 28px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #333;
+}
+
+.acl-btn-action:hover {
+  background: #dcdcdc;
+}
+
+.acl-btn-action--back {
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+/* Minimized state */
+.acl-window.acl-window--minimized .acl-main {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .acl-amounts {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+  }
+
+  .acl-txn-grid {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+}

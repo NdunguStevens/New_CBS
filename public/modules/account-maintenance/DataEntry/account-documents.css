@@ -1,0 +1,372 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.acd-window {
+  background: #e8f4fc;
+  border: 1px solid #888;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.acd-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: white;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.acd-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acd-title-bar__icon {
+  font-size: 14px;
+}
+
+.acd-title-bar__text {
+  font-weight: normal;
+  font-size: 12px;
+}
+
+.acd-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.acd-title-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.acd-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.acd-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.acd-main {
+  display: flex;
+  flex: 1;
+  padding: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Minimized state: keep title bar, collapse the rest */
+.acd-window.acd-window--minimized .acd-main,
+.acd-window.acd-window--minimized .acd-status-bar {
+  display: none;
+}
+
+.acd-form-shell {
+  flex: 1;
+  padding: 6px 10px;
+  background: #e8f4fc;
+  border: 1px solid #4a90d9;
+  margin-right: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.acd-section-header {
+  background: linear-gradient(180deg, #4a90d9 0%, #2a70b9 100%);
+  color: white;
+  padding: 4px 12px;
+  font-weight: bold;
+  font-size: 11px;
+  margin: 4px 0 8px 0;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.acd-form {
+  min-width: 0;
+}
+
+.acd-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  gap: 4px;
+  min-width: 0;
+}
+
+.acd-label {
+  min-width: 150px;
+  text-align: right;
+  padding-right: 8px;
+  color: #000;
+}
+
+.acd-label--blue {
+  color: #0066cc;
+}
+
+.acd-input,
+.acd-select {
+  height: 22px;
+  padding: 1px 8px;
+  border: 1px solid #7f9db9;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.acd-input:focus,
+.acd-select:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.acd-input--docid {
+  width: 140px;
+  flex: 0 0 140px;
+}
+
+.acd-input--docid2 {
+  flex: 1 1 auto;
+}
+
+.acd-input--xxl {
+  flex: 1 1 auto;
+}
+
+.acd-input--image {
+  flex: 1 1 auto;
+}
+
+.acd-select {
+  width: 100%;
+}
+
+.acd-select--date {
+  width: 200px;
+  flex: 0 0 200px;
+}
+
+.acd-select--location {
+  width: 220px;
+  flex: 0 0 220px;
+}
+
+.acd-row--split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  column-gap: 18px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.acd-split {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 4px;
+  min-width: 0;
+}
+
+.acd-split .acd-label {
+  min-width: 0;
+}
+
+.acd-btn-lookup {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #999;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acd-btn-lookup:hover {
+  background: #e5e5e5;
+}
+
+.acd-btn-browse {
+  height: 22px;
+  padding: 0 12px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  color: #333;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.acd-btn-browse:hover {
+  background: #dcdcdc;
+}
+
+.acd-row--docid .acd-label {
+  min-width: 150px;
+}
+
+.acd-row--image .acd-label {
+  min-width: 150px;
+}
+
+.acd-spacer {
+  height: 220px;
+}
+
+.acd-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 30px;
+  row-gap: 4px;
+  padding-top: 4px;
+}
+
+.acd-audit-row {
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  align-items: center;
+  column-gap: 6px;
+  margin-bottom: 4px;
+}
+
+.acd-audit-row .acd-label {
+  min-width: 0;
+  padding-right: 6px;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.acd-input--audit {
+  width: 100px;
+  flex: 0 0 100px;
+  border-radius: 0;
+}
+
+/* Action panel */
+.acd-action-panel {
+  width: 150px;
+  flex: 0 0 150px;
+  padding: 10px 8px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.acd-action-nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.acd-btn-nav {
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, rgba(74, 144, 217, 0.85) 0%, rgba(42, 112, 185, 0.85) 100%);
+  color: white;
+  cursor: pointer;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.acd-btn-nav:hover {
+  background: linear-gradient(180deg, rgba(46, 204, 113, 0.9) 0%, rgba(39, 174, 96, 0.9) 100%);
+}
+
+.acd-action-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.acd-action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+}
+
+.acd-btn-action {
+  padding: 8px 14px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  color: #333;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  min-width: 110px;
+  text-align: center;
+}
+
+.acd-btn-action--primary {
+  text-decoration: underline;
+}
+
+.acd-btn-action--back {
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.acd-btn-action:hover {
+  background: #dcdcdc;
+}
+
+.acd-btn-action:disabled,
+.acd-btn-nav:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.acd-status-bar {
+  background: #e0f0ff;
+  border-top: 1px solid #b0c4de;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #333;
+}
+
+@media (max-width: 980px) {
+  .acd-audit-grid {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .acd-spacer {
+    height: 80px;
+  }
+}
