@@ -395,7 +395,7 @@ const START_MENU_REGISTRY = {
       { label: "Maintain Institutions", icon: "fas fa-bank" },
       { label: "User Definable Fields", icon: "fas fa-field-plus", modalId: "userDefinableFieldsModal" },
       { label: "User Definable Module", icon: "fas fa-cube", modalId: "userDefinableModuleModal" },
-      { label: "Branch Holidays", icon: "fas fa-calendar-days" },
+      { label: "Branch Holidays", icon: "fas fa-calendar-days", modalId: "branchHolidaysModal" },
       { label: "Country Holidays", icon: "fas fa-calendar-alt" },
       { label: "Auto Gen. ID Definition", icon: "fas fa-hashtag" }
     ]
