@@ -93,6 +93,10 @@ function loadWorkflowType(type) {
         // Open modal for stage-setting
         openWorkflowStageSettingModal();
         return;
+    } else if (type === 'verification') {
+        // Open modal for verification fields
+        openVerificationFieldsModal();
+        return;
     } else {
         // Other sections - show under development message
         if (otherSections) otherSections.style.display = 'block';
@@ -343,6 +347,21 @@ function openWorkflowStageSettingModal() {
     } else {
         // Standalone - open in new window or show message
         window.open('workflow-stage-setting.html', 'Workflow Stage Setting', 'width=1200,height=800');
+    }
+}
+
+// Open Verification Fields Modal
+function openVerificationFieldsModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'verificationFieldsModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('verification-fields.html', 'Verification Fields', 'width=1200,height=800');
     }
 }
         window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
