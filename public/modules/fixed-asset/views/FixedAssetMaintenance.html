@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fixed Asset Maintenance · Fixed Asset</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance copilot-theme fixed-asset-maintenance" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Maintenance views">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">View</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item" data-fam-nav="asset-cost-history">
+              <span>Asset Cost History</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-fam-nav="depreciation-schedule">
+              <span>Depreciation Schedule</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content" aria-label="Fixed Asset Maintenance content">
+        <div class="cm-scroll-region">
+          <section class="card-surface fam-panel" aria-label="Fixed Asset Maintenance form">
+            <div class="fam-panel__header">Fixed Asset Maintenance</div>
+            <div class="fam-panel__body">
+              <div class="fam-form" role="group" aria-label="Asset details">
+                <div class="fam-row fam-row--branch">
+                  <div class="fam-label">Branch ID</div>
+                  <div class="fam-branch">
+                    <input id="branchId" type="text" class="form-control fam-branch__id" value="0101" />
+                    <input id="branchName" type="text" class="form-control fam-branch__name" value="Head Office" />
+                    <button type="button" class="fam-lookup" aria-label="Lookup branch" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fam-row">
+                  <div class="fam-label">Asset Type</div>
+                  <div class="fam-field">
+                    <select id="assetType" class="form-select fam-select">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="fam-row">
+                  <div class="fam-label">Asset ID</div>
+                  <div class="fam-field fam-field--lookup">
+                    <input id="assetId" type="text" class="form-control fam-short" />
+                    <button type="button" class="fam-lookup" aria-label="Lookup asset" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fam-row">
+                  <div class="fam-label">Description</div>
+                  <div class="fam-field">
+                    <input id="description" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="fam-divider" aria-hidden="true"></div>
+
+                <div class="fam-grid2" aria-label="Acquisition and classification">
+                  <div class="fam-row">
+                    <div class="fam-label">Asset Sub Type</div>
+                    <div class="fam-field">
+                      <select id="assetSubType" class="form-select fam-select">
+                        <option>--Select--</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Acquisition Date</div>
+                    <div class="fam-field fam-field--lookup">
+                      <input id="acquisitionDate" type="text" class="form-control fam-date" value="29/Aug/2025" />
+                      <button type="button" class="fam-lookup" aria-label="Pick acquisition date" title="Pick date">
+                        <i class="bi bi-calendar3"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Acquisition By</div>
+                    <div class="fam-field">
+                      <select id="acquisitionBy" class="form-select fam-select">
+                        <option>Transfer</option>
+                        <option>Purchase</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Acquisition No</div>
+                    <div class="fam-field">
+                      <input id="acquisitionNo" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+
+                  <div class="fam-row fam-row--lookup-right">
+                    <div class="fam-label">From Branch ID</div>
+                    <div class="fam-field fam-field--lookup-right">
+                      <input id="fromBranchId" type="text" class="form-control" />
+                      <button type="button" class="fam-lookup" aria-label="Lookup from branch" title="Lookup">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="fam-row fam-row--lookup-right">
+                    <div class="fam-label">Vendor ID</div>
+                    <div class="fam-field fam-field--lookup-right">
+                      <input id="vendorId" type="text" class="form-control" />
+                      <button type="button" class="fam-lookup" aria-label="Lookup vendor" title="Lookup">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="fam-row fam-row--lookup-right">
+                    <div class="fam-label">Asset Location ID</div>
+                    <div class="fam-field fam-field--lookup-right">
+                      <input id="assetLocationId" type="text" class="form-control" />
+                      <button type="button" class="fam-lookup" aria-label="Lookup asset location" title="Lookup">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="fam-row fam-row--lookup-right">
+                    <div class="fam-label">Location</div>
+                    <div class="fam-field fam-field--lookup-right">
+                      <input id="location" type="text" class="form-control" />
+                      <button type="button" class="fam-lookup" aria-label="Lookup location" title="Lookup">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Label</div>
+                    <div class="fam-field">
+                      <input id="label" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Brand Name</div>
+                    <div class="fam-field">
+                      <input id="brandName" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">No Of Items</div>
+                    <div class="fam-field">
+                      <input id="noOfItems" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Model</div>
+                    <div class="fam-field">
+                      <input id="model" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Asset Value</div>
+                    <div class="fam-field">
+                      <input id="assetValue" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+
+                  <div class="fam-row fam-row--life">
+                    <div class="fam-label">Expected Asset Life</div>
+                    <div class="fam-field fam-field--life">
+                      <input id="expectedAssetLife" type="text" class="form-control fam-short" />
+                      <span class="fam-suffix">Year(S)</span>
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Appr / Depr Start Date</div>
+                    <div class="fam-field fam-field--lookup">
+                      <input id="apprDeprStartDate" type="text" class="form-control fam-date" placeholder="--Select--" />
+                      <button type="button" class="fam-lookup" aria-label="Pick start date" title="Pick date">
+                        <i class="bi bi-calendar3"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="fam-row">
+                    <div class="fam-label">Salvage Value</div>
+                    <div class="fam-field">
+                      <input id="salvageValue" type="text" class="form-control fam-short" />
+                    </div>
+                  </div>
+                </div>
+
+                <fieldset class="fam-acqdep" aria-label="Acquired Depreciation">
+                  <legend>Acquired Depreciation-</legend>
+                  <div class="fam-acqdep__grid">
+                    <div class="fam-row">
+                      <div class="fam-label fam-label--inline">Fixed Amount</div>
+                      <div class="fam-field">
+                        <input id="fixedAmount" type="text" class="form-control fam-short" />
+                      </div>
+                    </div>
+                    <div class="fam-row">
+                      <div class="fam-label fam-label--inline">Upto Date</div>
+                      <div class="fam-field fam-field--lookup">
+                        <input id="uptoDate" type="text" class="form-control fam-date" placeholder="--Select--" />
+                        <button type="button" class="fam-lookup" aria-label="Pick upto date" title="Pick date">
+                          <i class="bi bi-calendar3"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <div class="fam-row fam-row--remarks">
+                  <div class="fam-label">Remarks</div>
+                  <div class="fam-field">
+                    <textarea id="remarks" class="form-control" rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface fam-bts" aria-label="Behind The Scene">
+            <div class="fam-bts__header">Behind The Scene</div>
+            <div class="fam-bts__body">
+              <div class="fam-bts-metrics" aria-label="Depreciation metrics">
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Accumulated Depreciation</div>
+                  <div class="fam-field"><input id="accDep" type="text" class="form-control fam-short" /></div>
+                </div>
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Depreciation Rate</div>
+                  <div class="fam-field"><input id="depRate" type="text" class="form-control fam-short" /></div>
+                </div>
+
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Total Disposed Value</div>
+                  <div class="fam-field"><input id="disposedValue" type="text" class="form-control fam-short" /></div>
+                </div>
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Depreciation Applied Upto</div>
+                  <div class="fam-field"><input id="depAppliedUpto" type="text" class="form-control fam-short" /></div>
+                </div>
+
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Book Value</div>
+                  <div class="fam-field"><input id="bookValue" type="text" class="form-control fam-short" /></div>
+                </div>
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Next Depreciation Date</div>
+                  <div class="fam-field"><input id="nextDepDate" type="text" class="form-control fam-short" /></div>
+                </div>
+
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">Status</div>
+                  <div class="fam-field"><input id="status" type="text" class="form-control fam-short" /></div>
+                </div>
+                <div class="fam-row fam-row--metric">
+                  <div class="fam-label">No. Of Items On Hand</div>
+                  <div class="fam-field"><input id="itemsOnHand" type="text" class="form-control fam-short" /></div>
+                </div>
+              </div>
+
+              <div class="row g-2 mt-1">
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="createdBy">Created By</label>
+                        <input id="createdBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="createdOn">Created On</label>
+                        <input id="createdOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="modifiedBy">Modified By</label>
+                        <input id="modifiedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="modifiedOn">Modified On</label>
+                        <input id="modifiedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="supervisedBy">Supervised By</label>
+                        <input id="supervisedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="supervisedOn">Supervised On</label>
+                        <input id="supervisedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action">Add</button>
+          <button type="button" class="cm-shell__action" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" disabled>Delete</button>
+          <button type="button" class="cm-shell__action" disabled>Save</button>
+          <button type="button" class="cm-shell__action" disabled>Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('[data-fam-nav]'));
+
+      const navigateTo = (fileName) => {
+        const url = new URL(fileName, window.location.href);
+        url.searchParams.set('t', String(Date.now()));
+        window.location.href = url.toString();
+      };
+
+      const setActive = (activeBtn) => {
+        buttons.forEach((b) => {
+          const isActive = b === activeBtn;
+          b.classList.toggle('is-active', isActive);
+          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.famNav;
+          if (target === 'asset-cost-history') {
+            navigateTo('../data-entry/AssetCostHistory.html');
+          } else if (target === 'depreciation-schedule') {
+            navigateTo('../data-entry/DepreciationSchedule.html');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

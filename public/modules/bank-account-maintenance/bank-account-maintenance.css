@@ -1,0 +1,296 @@
+/* Bank Account Maintenance Page Styling */
+
+/* Match Client Maintenance Styling */
+body[data-page="client-maintenance"].bank-account-maintenance {
+  background: radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
+    radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
+    radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
+    linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
+}
+
+.bank-account-maintenance .cm-shell-form {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  gap: 0.4rem;
+  padding: 0.45rem;
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(16px);
+  display: grid;
+  grid-template-columns: 1fr 85px;
+  height: calc(100vh - 120px);
+  max-height: calc(100vh - 120px);
+}
+
+.bank-account-maintenance .cm-legacy-content {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bank-account-maintenance .cm-scroll-region {
+  overflow-y: auto;
+  flex: 1;
+  padding: 0;
+}
+
+.bank-account-maintenance .card-surface {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
+  margin-bottom: 12px;
+}
+
+.bam-main-form {
+  padding: 1.5rem;
+}
+
+.bam-main-form .cbs-grid {
+  margin-bottom: 1.5rem;
+}
+
+/* Reconciliation Keys Section */
+.bam-reconciliation-section {
+  padding: 1rem;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+.bam-section-label {
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.bam-reconciliation-options {
+  display: flex;
+  gap: 2rem;
+}
+
+.bam-reconciliation-options .form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bam-reconciliation-options .form-check-input {
+  margin-top: 0;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+.bam-reconciliation-options .form-check-label {
+  margin-bottom: 0;
+  cursor: pointer;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+/* Section Titles */
+.bam-section-title {
+  background: #5b9fd9;
+  color: white;
+  padding: 0.75rem 1rem;
+  margin: -1.5rem -1.5rem 1rem -1.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 6px 6px 0 0;
+}
+
+.bam-behind-scene-section,
+.bam-web-banking-section {
+  padding: 1.5rem;
+}
+
+.bam-behind-scene-section .cbs-grid,
+.bam-web-banking-section .cbs-grid {
+  margin-bottom: 0;
+}
+
+/* Form Control Styling */
+.bank-account-maintenance .form-control,
+.bank-account-maintenance .form-select {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.875rem;
+  color: #1f2937;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.bank-account-maintenance .form-control:focus,
+.bank-account-maintenance .form-select:focus {
+  border-color: #5b9fd9;
+  box-shadow: 0 0 0 3px rgba(91, 159, 217, 0.1);
+  background-color: #ffffff;
+}
+
+/* Input Group */
+.bank-account-maintenance .input-group {
+  gap: 0;
+}
+
+.bank-account-maintenance .input-group .form-control {
+  border-radius: 4px 0 0 4px;
+}
+
+.bank-account-maintenance .input-group .btn {
+  border-radius: 0 4px 4px 0;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #5b9fd9;
+  font-weight: 500;
+  padding: 0.6rem 0.8rem;
+}
+
+.bank-account-maintenance .input-group .btn:hover {
+  background-color: #f9fafb;
+  border-color: #9ca3af;
+}
+
+/* Labels */
+.bank-account-maintenance .cbs-label {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.8rem;
+  text-transform: none;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+/* Action Buttons */
+.bank-account-maintenance .cm-legacy-actions {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 0.5rem 0.35rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 85px;
+}
+
+.bank-account-maintenance .cm-legacy-actions__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0;
+}
+
+.bank-account-maintenance .cm-legacy-actions__group.bam-actions-left {
+  flex: 1;
+}
+
+.bank-account-maintenance .cm-legacy-actions__group.bam-actions-right {
+  gap: 0.1rem;
+  margin-top: 0.2rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid #e5e7eb;
+  flex-direction: row;
+}
+
+.bank-account-maintenance .cm-legacy-actions__group.bam-actions-right .cm-shell__action {
+  padding: 0.3rem 0.25rem;
+  font-size: 0.6rem;
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.bank-account-maintenance .cm-shell__action {
+  border-radius: 2px;
+  border: 1px solid #5b9fd9;
+  background: #5b9fd9;
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.bank-account-maintenance .cm-shell__action:hover {
+  background: #4a8cc4;
+  border-color: #4a8cc4;
+}
+
+.bank-account-maintenance .cm-shell__action--success {
+  background: #5b9fd9;
+  border-color: #5b9fd9;
+}
+
+.bank-account-maintenance .cm-shell__action--success:hover {
+  background: #4a8cc4;
+  border-color: #4a8cc4;
+}
+
+/* Grid Layouts */
+.bank-account-maintenance .cbs-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.bank-account-maintenance .cbs-grid--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.bank-account-maintenance .cbs-grid--tight {
+  gap: 0.75rem;
+}
+
+.bank-account-maintenance .cbs-full {
+  grid-column: 1 / -1;
+}
+
+.bank-account-maintenance .cbs-field {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .bank-account-maintenance .cm-shell-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .bank-account-maintenance .cm-shell-form {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-account-maintenance .cbs-grid--two {
+    grid-template-columns: 1fr;
+  }
+
+  .bam-reconciliation-options {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .bam-main-form,
+  .bam-behind-scene-section,
+  .bam-web-banking-section {
+    padding: 1rem;
+  }
+
+  .bam-section-title {
+    margin: -1rem -1rem 1rem -1rem;
+  }
+
+  .bank-account-maintenance .cm-shell__action {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.75rem;
+  }
+}
