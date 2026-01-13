@@ -319,13 +319,13 @@ body {
     background: rgba(255, 255, 255, 0.25);
 }
 form-grid-2col {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .results-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    grid-template-columns: repeat(2, 1fr);
 }
+
+.results-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
 
 @media (max-width: 768px) {
     .form-grid-3col,

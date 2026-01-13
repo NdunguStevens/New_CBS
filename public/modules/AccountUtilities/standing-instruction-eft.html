@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standing Instruction EFT</title>
+  <link rel="stylesheet" href="standing-instruction-eft.css" />
+</head>
+<body>
+  <div class="sief-window">
+    <div class="sief-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sief-title-bar__left">
+        <span class="sief-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sief-title-bar__text">Standing Instruction EFT</span>
+      </div>
+      <div class="sief-title-bar__right" aria-label="Window controls">
+        <button class="sief-title-btn" type="button" data-action="refresh" title="Refresh">🔄</button>
+      </div>
+    </div>
+
+    <div class="sief-main">
+      <div class="sief-form-shell" role="region" aria-label="Standing Instruction EFT form">
+        <div class="sief-section-header">Standing Instruction Details</div>
+
+        <form class="sief-form" autocomplete="off">
+          <div class="sief-row">
+            <label class="sief-label" for="branchId">Branch ID</label>
+            <input id="branchId" name="branchId" type="text" class="sief-input sief-input--tiny" value="1010" />
+            <input id="branchName" name="branchName" type="text" class="sief-input sief-input--wide" value="Aela" />
+          </div>
+
+          <div class="sief-row sief-row--split">
+            <div class="sief-split sief-split--with-lookup">
+              <label class="sief-label sief-label--blue" for="standingInstructionId">Standing Instruction ID</label>
+              <input id="standingInstructionId" name="standingInstructionId" type="text" class="sief-input" />
+              <button class="sief-btn-lookup" type="button" data-lookup="standingInstructionId" aria-label="Lookup Standing Instruction ID">🔍</button>
+            </div>
+            <div class="sief-split">
+              <label class="sief-label" for="referenceNo">Reference No.</label>
+              <input id="referenceNo" name="referenceNo" type="text" class="sief-input" />
+            </div>
+          </div>
+
+          <div class="sief-row">
+            <label class="sief-label sief-label--blue" for="accountId">Account ID</label>
+            <input id="accountId" name="accountId" type="text" class="sief-input sief-input--xxl" />
+            <button class="sief-btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account ID">🔍</button>
+          </div>
+
+          <div class="sief-row sief-row--split">
+            <div class="sief-split">
+              <label class="sief-label sief-label--blue" for="siType">SI Type</label>
+              <select id="siType" name="siType" class="sief-select">
+                <option value="">--Select--</option>
+                <option value="eft">EFT</option>
+              </select>
+            </div>
+            <div class="sief-split">
+              <label class="sief-label sief-label--blue" for="effectiveDate">Effective Date</label>
+              <select id="effectiveDate" name="effectiveDate" class="sief-select">
+                <option value="">29/Aug/2025</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sief-row sief-row--split">
+            <div class="sief-split sief-split--with-lookup">
+              <label class="sief-label sief-label--blue" for="transactionCurrencyId">Transaction Currency ID</label>
+              <input id="transactionCurrencyId" name="transactionCurrencyId" type="text" class="sief-input" />
+              <button class="sief-btn-lookup" type="button" data-lookup="transactionCurrencyId" aria-label="Lookup Transaction Currency ID">🔍</button>
+            </div>
+            <div class="sief-split">
+              <label class="sief-label" for="fixedAmount">Fixed Amount</label>
+              <input id="fixedAmount" name="fixedAmount" type="text" class="sief-input" />
+            </div>
+          </div>
+
+          <div class="sief-row">
+            <label class="sief-label" for="amountIn">Amount In</label>
+            <select id="amountIn" name="amountIn" class="sief-select">
+              <option value="">TransactionCurrencyID</option>
+              <option value="transfer">TransferCurrencyID</option>
+            </select>
+          </div>
+
+          <div class="sief-row sief-row--split">
+            <div class="sief-split">
+              <label class="sief-label" for="transferFrequency">Transfer Frequency</label>
+              <select id="transferFrequency" name="transferFrequency" class="sief-select">
+                <option value="">--Select--</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="sief-split">
+              <label class="sief-label" for="noOfExecution">No Of Execution</label>
+              <input id="noOfExecution" name="noOfExecution" type="text" class="sief-input" />
+            </div>
+          </div>
+
+          <div class="sief-row sief-row--split">
+            <div class="sief-split">
+              <label class="sief-label" for="regularExecutionDay">Regular Execution Day</label>
+              <input id="regularExecutionDay" name="regularExecutionDay" type="text" class="sief-input" />
+            </div>
+            <div class="sief-split">
+              <label class="sief-label" for="lastExecutionDate">Last Execution Date</label>
+              <input id="lastExecutionDate" name="lastExecutionDate" type="text" class="sief-input" />
+            </div>
+          </div>
+
+          <div class="sief-row">
+            <label class="sief-label sief-label--blue" for="firstExecutionDate">First Execution Date</label>
+            <select id="firstExecutionDate" name="firstExecutionDate" class="sief-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+
+          <div class="sief-row">
+            <label class="sief-label" for="chargeRecovery">Charge Recovery</label>
+            <select id="chargeRecovery" name="chargeRecovery" class="sief-select">
+              <option value="">--Select--</option>
+              <option value="none">None</option>
+              <option value="immediate">Immediate</option>
+              <option value="deferred">Deferred</option>
+            </select>
+          </div>
+
+          <div class="sief-subpanel" role="group" aria-label="EFT details">
+            <div class="sief-row sief-row--sub">
+              <label class="sief-label sief-label--blue" for="bankId">Bank ID</label>
+              <input id="bankId" name="bankId" type="text" class="sief-input sief-input--xxl" />
+              <button class="sief-btn-lookup" type="button" data-lookup="bankId" aria-label="Lookup Bank ID">🔍</button>
+            </div>
+
+            <div class="sief-row sief-row--sub">
+              <label class="sief-label sief-label--blue" for="eftBranchId">Branch ID</label>
+              <input id="eftBranchId" name="eftBranchId" type="text" class="sief-input sief-input--xxl" />
+              <button class="sief-btn-lookup" type="button" data-lookup="eftBranchId" aria-label="Lookup EFT Branch ID">🔍</button>
+            </div>
+
+            <div class="sief-row sief-row--sub">
+              <label class="sief-label sief-label--blue" for="eftAccountId">Account ID</label>
+              <input id="eftAccountId" name="eftAccountId" type="text" class="sief-input sief-input--xxl" />
+              <button class="sief-btn-lookup" type="button" data-lookup="eftAccountId" aria-label="Lookup EFT Account ID">🔍</button>
+            </div>
+
+            <div class="sief-row sief-row--split">
+              <div class="sief-split">
+                <label class="sief-label" for="voucherCode">Voucher Code</label>
+                <input id="voucherCode" name="voucherCode" type="text" class="sief-input" />
+              </div>
+              <div class="sief-split">
+                <label class="sief-label" for="returnCode">Return Code</label>
+                <input id="returnCode" name="returnCode" type="text" class="sief-input" />
+              </div>
+            </div>
+
+            <div class="sief-row">
+              <label class="sief-label" for="eftReference">Reference</label>
+              <input id="eftReference" name="eftReference" type="text" class="sief-input sief-input--xxl" />
+            </div>
+          </div>
+
+          <div class="sief-section-header">Behind The Scene</div>
+
+          <div class="sief-bts-grid" role="group" aria-label="Behind the scene details">
+            <div class="sief-bts-field sief-bts-field--next sief-split">
+              <label class="sief-label" for="nextExecutionDate">Next Execution Date</label>
+              <input id="nextExecutionDate" name="nextExecutionDate" type="text" class="sief-input" />
+            </div>
+
+            <div class="sief-bts-field sief-bts-field--si-status sief-split sief-bts-field--status">
+              <label class="sief-label" for="standingInstructionStatus">Standing Instruction Status</label>
+              <input id="standingInstructionStatus" name="standingInstructionStatus" type="text" class="sief-input sief-input--status" disabled />
+            </div>
+
+            <div class="sief-bts-field sief-bts-field--last-run sief-split">
+              <label class="sief-label" for="lastRunDate">Last Run Date</label>
+              <input id="lastRunDate" name="lastRunDate" type="text" class="sief-input" />
+            </div>
+
+            <div class="sief-bts-field sief-bts-field--last-status sief-split sief-bts-field--status">
+              <label class="sief-label" for="lastRunStatus">Last Run Status</label>
+              <input id="lastRunStatus" name="lastRunStatus" type="text" class="sief-input sief-input--status" disabled />
+            </div>
+
+            <div class="sief-bts-field sief-bts-field--no-failed sief-split">
+              <label class="sief-label" for="noOfTimesFailed">No Of Times Failed</label>
+              <input id="noOfTimesFailed" name="noOfTimesFailed" type="text" class="sief-input" />
+            </div>
+
+            <div class="sief-bts-field sief-bts-field--stopped sief-split">
+              <label class="sief-label" for="stoppedReason">Stopped Reason</label>
+              <input id="stoppedReason" name="stoppedReason" type="text" class="sief-input" />
+            </div>
+          </div>
+
+          <div class="sief-separator" aria-hidden="true"></div>
+
+          <div class="sief-audit-grid" role="group" aria-label="Audit fields">
+            <div class="sief-audit-field">
+              <label class="sief-label" for="createdBy">Created By</label>
+              <input id="createdBy" name="createdBy" type="text" class="sief-input sief-input--audit" readonly />
+            </div>
+            <div class="sief-audit-field">
+              <label class="sief-label" for="stoppedBy">Stopped By</label>
+              <input id="stoppedBy" name="stoppedBy" type="text" class="sief-input sief-input--audit" readonly />
+            </div>
+            <div class="sief-audit-field">
+              <label class="sief-label" for="supervisedBy">Supervised By</label>
+              <input id="supervisedBy" name="supervisedBy" type="text" class="sief-input sief-input--audit" readonly />
+            </div>
+            <div class="sief-audit-field">
+              <label class="sief-label" for="createdOn">Created On</label>
+              <input id="createdOn" name="createdOn" type="text" class="sief-input sief-input--audit" readonly />
+            </div>
+            <div class="sief-audit-field">
+              <label class="sief-label" for="stoppedOn">Stopped On</label>
+              <input id="stoppedOn" name="stoppedOn" type="text" class="sief-input sief-input--audit" readonly />
+            </div>
+            <div class="sief-audit-field">
+              <label class="sief-label" for="supervisedOn">Supervised On</label>
+              <input id="supervisedOn" name="supervisedOn" type="text" class="sief-input sief-input--audit" readonly />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="sief-action-panel" aria-label="Actions">
+        <div class="sief-action-nav" aria-label="Record navigation">
+          <button class="sief-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
+          <button class="sief-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+        </div>
+
+        <div class="sief-action-top" role="group" aria-label="Top actions">
+          <button class="sief-btn-action" type="button" data-action="stop">Stop</button>
+        </div>
+
+        <div class="sief-action-buttons" role="group" aria-label="Form actions">
+          <button class="sief-btn-action sief-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="sief-btn-action" type="button" data-action="add">Add</button>
+          <button class="sief-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="sief-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="sief-btn-action" type="button" data-action="save">Save</button>
+          <button class="sief-btn-action" type="button" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="sief-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="standing-instruction-eft.js"></script>
+</body>
+</html>

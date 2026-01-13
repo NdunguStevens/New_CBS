@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Documents</title>
+  <link rel="stylesheet" href="account-documents.css" />
+</head>
+<body>
+  <div class="acd-window">
+    <div class="acd-title-bar" role="banner" aria-label="Window title bar">
+      <div class="acd-title-bar__left">
+        <span class="acd-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="acd-title-bar__text">1010 ::</span>
+      </div>
+      <div class="acd-title-bar__right" aria-label="Window controls">
+        <button class="acd-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="acd-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
+        <button class="acd-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="acd-main">
+      <div class="acd-form-shell" role="region" aria-label="Account Documents form">
+        <div class="acd-section-header">Account Documents</div>
+
+        <form class="acd-form" autocomplete="off">
+          <div class="acd-row acd-row--docid">
+            <label class="acd-label acd-label--blue" for="documentId">Document ID</label>
+            <input id="documentId" name="documentId" type="text" class="acd-input acd-input--docid" />
+            <input id="documentId2" name="documentId2" type="text" class="acd-input acd-input--docid2" />
+            <button class="acd-btn-lookup" type="button" data-lookup="documentId2" aria-label="Lookup Document ID">🔍</button>
+          </div>
+
+          <div class="acd-row acd-row--split">
+            <div class="acd-split">
+              <label class="acd-label acd-label--blue" for="documentType">Document Type</label>
+              <select id="documentType" name="documentType" class="acd-select">
+                <option>Original</option>
+                <option>Copy</option>
+              </select>
+            </div>
+            <div class="acd-split">
+              <label class="acd-label acd-label--blue" for="documentClass">Document Class</label>
+              <select id="documentClass" name="documentClass" class="acd-select">
+                <option>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="acd-row">
+            <label class="acd-label acd-label--blue" for="receivedBy">Received By</label>
+            <input id="receivedBy" name="receivedBy" type="text" class="acd-input acd-input--xxl" />
+          </div>
+
+          <div class="acd-row">
+            <label class="acd-label" for="receivedDate">Received Date</label>
+            <select id="receivedDate" name="receivedDate" class="acd-select acd-select--date">
+              <option>--Select--</option>
+            </select>
+          </div>
+
+          <div class="acd-row">
+            <label class="acd-label" for="location">Location</label>
+            <select id="location" name="location" class="acd-select acd-select--location">
+              <option>--Select--</option>
+            </select>
+          </div>
+
+          <div class="acd-row acd-row--image">
+            <label class="acd-label" for="documentImage">Document Image</label>
+            <input id="documentImage" name="documentImage" type="text" class="acd-input acd-input--image" />
+            <button class="acd-btn-browse" type="button" data-action="browse">Browse</button>
+          </div>
+
+          <div class="acd-row">
+            <label class="acd-label" for="remarks">Remarks</label>
+            <input id="remarks" name="remarks" type="text" class="acd-input acd-input--xxl" />
+          </div>
+
+          <div class="acd-spacer"></div>
+
+          <div class="acd-section-header">Behind The Scene</div>
+
+          <div class="acd-audit-grid" role="group" aria-label="Behind the scene audit">
+            <div class="acd-audit-block">
+              <div class="acd-audit-row">
+                <label class="acd-label" for="createdBy">Created By</label>
+                <input id="createdBy" name="createdBy" type="text" class="acd-input acd-input--audit" readonly />
+              </div>
+              <div class="acd-audit-row">
+                <label class="acd-label" for="createdOn">Created On</label>
+                <input id="createdOn" name="createdOn" type="text" class="acd-input acd-input--audit" readonly />
+              </div>
+            </div>
+
+            <div class="acd-audit-block">
+              <div class="acd-audit-row">
+                <label class="acd-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" name="modifiedBy" type="text" class="acd-input acd-input--audit" readonly />
+              </div>
+              <div class="acd-audit-row">
+                <label class="acd-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" name="modifiedOn" type="text" class="acd-input acd-input--audit" readonly />
+              </div>
+            </div>
+
+            <div class="acd-audit-block">
+              <div class="acd-audit-row">
+                <label class="acd-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" name="supervisedBy" type="text" class="acd-input acd-input--audit" readonly />
+              </div>
+              <div class="acd-audit-row">
+                <label class="acd-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" name="supervisedOn" type="text" class="acd-input acd-input--audit" readonly />
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="acd-action-panel" aria-label="Actions">
+        <div class="acd-action-nav" aria-label="Record navigation">
+          <button class="acd-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
+          <button class="acd-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+        </div>
+
+        <div class="acd-action-top" role="group" aria-label="Top actions">
+          <button class="acd-btn-action" type="button" data-action="showImage">ShowImage</button>
+        </div>
+
+        <div class="acd-action-buttons" role="group" aria-label="Form actions">
+          <button class="acd-btn-action acd-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="acd-btn-action" type="button" data-action="add">Add</button>
+          <button class="acd-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="acd-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="acd-btn-action" type="button" data-action="save">Save</button>
+          <button class="acd-btn-action" type="button" data-action="cancel">Cancel</button>
+          <button class="acd-btn-action acd-btn-action--back" type="button" data-action="back">Back</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="acd-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="account-documents.js"></script>
+</body>
+</html>

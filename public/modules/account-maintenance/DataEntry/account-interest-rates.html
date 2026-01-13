@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interest Rates</title>
+  <link rel="stylesheet" href="account-interest-rates.css" />
+</head>
+<body>
+  <div class="ir-window" data-ir-window>
+    <div class="ir-title-bar" role="banner" aria-label="Window title bar">
+      <div class="ir-title-bar__left">
+        <span class="ir-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="ir-title-bar__text">1010 ::</span>
+      </div>
+      <div class="ir-title-bar__right" aria-label="Window controls">
+        <button class="ir-title-btn" type="button" data-ir-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="ir-title-btn" type="button" data-ir-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="ir-title-btn close" type="button" data-ir-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="ir-main">
+      <div class="ir-content" role="region" aria-label="Interest Rates">
+        <div class="ir-scroll">
+          <div class="ir-top" role="group" aria-label="Rate settings">
+            <div class="ir-top-grid">
+              <div class="ir-top-left" aria-label="Rate type and expiry">
+                <label class="ir-label ir-label--blue" for="rateType">Rate Type</label>
+                <select id="rateType" class="ir-select">
+                  <option></option>
+                </select>
+
+                <label class="ir-label ir-label--blue" for="advanceType">Advance Type</label>
+                <select id="advanceType" class="ir-select">
+                  <option></option>
+                </select>
+
+                <label class="ir-label" for="baseRate">Base Rate</label>
+                <input id="baseRate" class="ir-input ir-input--small ir-input--bold" type="text" value="0.0000" />
+
+                <div></div>
+                <div></div>
+
+                <label class="ir-label ir-label--blue" for="expiryDate">Expiry Date</label>
+                <select id="expiryDate" class="ir-select">
+                  <option>--Select--</option>
+                </select>
+
+                <div></div>
+                <div></div>
+              </div>
+
+              <div class="ir-top-right" aria-label="Effective date and reference">
+                <label class="ir-label ir-label--blue" for="effectiveDate">Effective Date</label>
+                <div class="ir-effective">
+                  <select id="effectiveDate" class="ir-select ir-select--wide">
+                    <option>--Select--</option>
+                  </select>
+                  <button class="ir-btn-lookup" type="button" data-ir-effective-lookup aria-label="Lookup effective date">🔍</button>
+                </div>
+
+                <label class="ir-label ir-label--blue" for="refId">Ref ID</label>
+                <input id="refId" class="ir-input ir-input--ref" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="ir-section" role="group" aria-label="Amount slab wise rate of interest">
+            <div class="ir-section-header">
+              <span>Amount Slab Wise Rate Of Interest</span>
+              <div class="ir-arrows" aria-label="Navigate">
+                <button class="ir-arrow" type="button" data-ir-prev aria-label="Previous">⬅</button>
+                <button class="ir-arrow" type="button" data-ir-next aria-label="Next">➡</button>
+              </div>
+            </div>
+
+            <div class="ir-slab">
+              <div class="ir-slab-head">
+                <div></div>
+                <div class="ir-head-center">From</div>
+                <div class="ir-head-center">To</div>
+                <div></div>
+                <div class="ir-head-center">Mark Up / Down</div>
+                <div class="ir-head-center">Effective Rate</div>
+              </div>
+
+              <div class="ir-slab-rows">
+                <div class="ir-slab-row">
+                  <label class="ir-slab-label" for="amountFrom1">Amount</label>
+                  <input id="amountFrom1" class="ir-input" type="text" />
+                  <input id="amountTo1" class="ir-input" type="text" />
+                  <select class="ir-select ir-select--slim"><option>--Select--</option></select>
+                  <input class="ir-input ir-input--mu" type="text" />
+                  <input class="ir-input ir-input--rate" type="text" />
+                </div>
+
+                <div class="ir-slab-row">
+                  <div class="ir-slab-num">2.</div>
+                  <input class="ir-input" type="text" />
+                  <input class="ir-input" type="text" />
+                  <select class="ir-select ir-select--slim"><option>--Select--</option></select>
+                  <input class="ir-input ir-input--mu" type="text" />
+                  <input class="ir-input ir-input--rate" type="text" />
+                </div>
+
+                <div class="ir-slab-row">
+                  <div class="ir-slab-num">3.</div>
+                  <input class="ir-input" type="text" />
+                  <input class="ir-input" type="text" />
+                  <select class="ir-select ir-select--slim"><option>--Select--</option></select>
+                  <input class="ir-input ir-input--mu" type="text" />
+                  <input class="ir-input ir-input--rate" type="text" />
+                </div>
+
+                <div class="ir-slab-row">
+                  <div class="ir-slab-num">4.</div>
+                  <input class="ir-input" type="text" />
+                  <input class="ir-input" type="text" />
+                  <select class="ir-select ir-select--slim"><option>--Select--</option></select>
+                  <input class="ir-input ir-input--mu" type="text" />
+                  <input class="ir-input ir-input--rate" type="text" />
+                </div>
+
+                <div class="ir-slab-row">
+                  <div class="ir-slab-num">5.</div>
+                  <input class="ir-input" type="text" />
+                  <input class="ir-input" type="text" />
+                  <select class="ir-select ir-select--slim"><option>--Select--</option></select>
+                  <input class="ir-input ir-input--mu" type="text" />
+                  <input class="ir-input ir-input--rate" type="text" />
+                </div>
+
+                <div class="ir-slab-row ir-slab-row--penalty">
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                  <label class="ir-slab-label" for="penaltyRate">Penalty Rate</label>
+                  <input id="penaltyRate" class="ir-input" type="text" />
+                  <div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ir-grid" role="region" aria-label="Interest rates list">
+            <div class="ir-grid-head">
+              <div>Reference No.</div>
+              <div>Amount 1</div>
+              <div>Rate 1</div>
+              <div>Amount 2</div>
+              <div>Rate 2</div>
+              <div>Amount 3</div>
+              <div>Rate 3</div>
+              <div>Amount 4</div>
+              <div>Rate 4</div>
+              <div>Amount 5</div>
+              <div>Rate 5</div>
+            </div>
+            <div class="ir-grid-body">
+              <div class="ir-empty">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="ir-section-header ir-section-header--bts">Behind The Scene</div>
+          <div class="ir-bts" role="group" aria-label="Behind the scene">
+            <div class="ir-bts-grid">
+              <div class="ir-bts-cell">
+                <label class="ir-label" for="createdBy">Created By</label>
+                <input id="createdBy" type="text" class="ir-input" readonly />
+              </div>
+              <div class="ir-bts-cell">
+                <label class="ir-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" type="text" class="ir-input" readonly />
+              </div>
+              <div class="ir-bts-cell">
+                <label class="ir-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" type="text" class="ir-input" readonly />
+              </div>
+
+              <div class="ir-bts-cell">
+                <label class="ir-label" for="createdOn">Created On</label>
+                <input id="createdOn" type="text" class="ir-input" readonly />
+              </div>
+              <div class="ir-bts-cell">
+                <label class="ir-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" type="text" class="ir-input" readonly />
+              </div>
+              <div class="ir-bts-cell">
+                <label class="ir-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" type="text" class="ir-input" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="ir-message" role="status"><span></span></div>
+        </div>
+
+        <div class="ir-status-bar" aria-hidden="true"></div>
+      </div>
+
+      <aside class="ir-action-panel" aria-label="Actions">
+        <div class="ir-preview" aria-label="Preview area"></div>
+        <div class="ir-actions" role="group" aria-label="Action buttons">
+          <button class="ir-action-btn" type="button" data-ir-view>View</button>
+          <button class="ir-action-btn" type="button" data-ir-add>Add</button>
+          <button class="ir-action-btn" type="button" data-ir-edit>Edit</button>
+          <button class="ir-action-btn" type="button" data-ir-delete>Delete</button>
+          <button class="ir-action-btn" type="button" data-ir-save>Save</button>
+          <button class="ir-action-btn" type="button" data-ir-cancel>Cancel</button>
+          <button class="ir-action-btn ir-action-btn--primary" type="button" data-ir-back>Back</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-interest-rates.js"></script>
+</body>
+</html>
