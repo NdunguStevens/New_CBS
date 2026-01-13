@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interest Rate Menu · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="interest-rate-menu.css">
+</head>
+<body>
+  <div class="kairo-container">
+    <!-- Left Sidebar Navigation -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-section">
+        <button type="button" class="sidebar-toggle" onclick="toggleSubmenu(this)">
+          <i class="bi bi-caret-down-fill"></i>
+          <span>DataEntry</span>
+        </button>
+        <div class="sidebar-submenu">
+          <button type="button" class="sidebar-subitem" onclick="openModal('slabDetailsModal')">
+            <i class="bi bi-table"></i>
+            <span>Slab Details</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <div id="statusMessage" class="status-message"></div>
+      
+      <form id="interestRateMenuForm" autocomplete="off" novalidate>
+        <!-- Rate Menu Detail Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-percent"></i>
+            <span>Rate Menu Detail</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-2col">
+              <div class="form-group">
+                <label for="rateMenuId">
+                  <i class="bi bi-hash"></i>
+                  <span>Rate Menu ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="rateMenuId" name="rateMenuId" required>
+                  <button type="button" class="btn-search" onclick="searchRateMenu()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="description">
+                  <i class="bi bi-file-text"></i>
+                  <span>Description</span>
+                </label>
+                <input type="text" id="description" name="description" required>
+              </div>
+
+              <div class="form-group">
+                <label for="interestType">
+                  <i class="bi bi-calculator"></i>
+                  <span>Interest Type</span>
+                </label>
+                <select id="interestType" name="interestType">
+                  <option value="">--Select--</option>
+                  <option value="simple">Simple Interest</option>
+                  <option value="compound">Compound Interest</option>
+                  <option value="reducing">Reducing Balance</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="rateType">
+                  <i class="bi bi-gear"></i>
+                  <span>Rate Type</span>
+                </label>
+                <select id="rateType" name="rateType">
+                  <option value="">--Select--</option>
+                  <option value="advance">Advance Type</option>
+                  <option value="arrear">Arrear Type</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="currencyId">
+                  <i class="bi bi-cash-stack"></i>
+                  <span>Currency ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="currencyId" name="currencyId" required>
+                  <button type="button" class="btn-search" onclick="searchCurrency()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="baseRateId">
+                  <i class="bi bi-percent"></i>
+                  <span>Base Rate ID</span>
+                </label>
+                <div class="input-with-search">
+                  <input type="text" id="baseRateId" name="baseRateId">
+                  <button type="button" class="btn-search" onclick="searchBaseRate()">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="lowerVariance">
+                  <i class="bi bi-arrow-down-circle"></i>
+                  <span>Lower Variance</span>
+                </label>
+                <input type="number" id="lowerVariance" name="lowerVariance" step="0.01">
+              </div>
+
+              <div class="form-group">
+                <label for="upperVariance">
+                  <i class="bi bi-arrow-up-circle"></i>
+                  <span>Upper Variance</span>
+                </label>
+                <input type="number" id="upperVariance" name="upperVariance" step="0.01">
+              </div>
+
+              <div class="form-group">
+                <label for="termPeriod">
+                  <i class="bi bi-calendar-range"></i>
+                  <span>Term Period</span>
+                </label>
+                <select id="termPeriod" name="termPeriod">
+                  <option value="">--Select--</option>
+                  <option value="daily">Daily</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Checkboxes Section -->
+            <div class="checkbox-grid">
+              <div class="checkbox-group">
+                <input type="checkbox" id="tierBased" name="tierBased">
+                <label for="tierBased">Tier Based</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="kairo-card">
+          <div class="card-header collapsed" onclick="toggleCard(this)">
+            <i class="bi bi-caret-down-fill"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body collapsed">
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-plus"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdTime">
+                  <i class="bi bi-clock"></i>
+                  <span>Created Time</span>
+                </label>
+                <input type="text" id="createdTime" name="createdTime" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedTime">
+                  <i class="bi bi-clock-history"></i>
+                  <span>Modified Time</span>
+                </label>
+                <input type="text" id="modifiedTime" name="modifiedTime" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Panel -->
+    <aside class="kairo-actions">
+      <button type="button" class="action-btn" onclick="viewInterestRateMenu()">
+        <i class="bi bi-eye"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="action-btn" onclick="addInterestRateMenu()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="action-btn" onclick="editInterestRateMenu()">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="action-btn" onclick="deleteInterestRateMenu()">
+        <i class="bi bi-trash"></i>
+        <span>Delete</span>
+      </button>
+      <button type="button" class="action-btn action-save" id="saveBtn" onclick="saveInterestRateMenu()" disabled>
+        <i class="bi bi-floppy"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="action-btn action-cancel" id="cancelBtn" onclick="cancelInterestRateMenu()" disabled>
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+      <button type="button" class="action-btn" onclick="goBack()">
+        <i class="bi bi-arrow-left-circle"></i>
+        <span>Back</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Modal for Slab Details -->
+  <div id="slabDetailsModal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>
+          <i class="bi bi-table"></i>
+          Slab Details
+        </h3>
+        <button type="button" class="modal-close" onclick="closeModal('slabDetailsModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <iframe src="slab-details.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="interest-rate-menu.js"></script>
+</body>
+</html>

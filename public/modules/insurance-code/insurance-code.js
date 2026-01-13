@@ -1,173 +1,109 @@
-// Insurance Code Form JavaScript
+// Insurance Code Form Service
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Get all buttons
-    const viewBtn = document.querySelector('.btn-action.underline');
-    const addBtn = document.querySelectorAll('.btn-action')[1];
-    const editBtn = document.querySelectorAll('.btn-action')[2];
-    const deleteBtn = document.querySelectorAll('.btn-action')[3];
-    const saveBtn = document.querySelectorAll('.btn-action')[4];
-    const cancelBtn = document.querySelectorAll('.btn-action')[5];
+    // Buttons
+    const buttons = document.querySelectorAll('.cm-shell__action');
+    const viewBtn = buttons[0];
+    const addBtn = buttons[1];
+    const editBtn = buttons[2];
+    const deleteBtn = buttons[3];
+    const saveBtn = buttons[4];
+    const cancelBtn = buttons[5];
 
-    // Get form inputs
-    const insuranceCodeInput = document.querySelector('input.input-full');
-    const descriptionInput = document.querySelector('input.input-extra-wide');
-    const isActiveCheckbox = document.querySelector('.checkbox');
-    const lookupBtn = document.querySelector('.btn-lookup');
+    // Form Fields
+    const form = document.getElementById('insuranceForm');
+    const fields = {
+        insuranceId: document.getElementById('insuranceId'),
+        company: document.getElementById('company'),
+        address1: document.getElementById('address1'),
+        address2: document.getElementById('address2'),
+        city: document.getElementById('city'),
+        country: document.getElementById('country'),
+        zipCode: document.getElementById('zipCode'),
+        emailId: document.getElementById('emailId'),
+        phone1: document.getElementById('phone1'),
+        phone2: document.getElementById('phone2'),
+        mobile: document.getElementById('mobile'),
+        faxNo: document.getElementById('faxNo'),
+        contactPerson: document.getElementById('contactPerson')
+    };
 
-    // Audit fields
-    const createdByInput = document.querySelectorAll('.audit-input')[0];
-    const modifiedByInput = document.querySelectorAll('.audit-input')[1];
-    const createdOnInput = document.querySelectorAll('.audit-input')[2];
-    const modifiedOnInput = document.querySelectorAll('.audit-input')[3];
-
-    // Form state
+    // State
     let isEditMode = false;
-    let currentRecord = null;
 
-    // Initialize form state
-    function initForm() {
-        setReadOnlyMode(true);
-        clearForm();
+    // Initialize
+    function init() {
+        // Initial state similar to screenshot (some data populated)
+        // Set fields to readonly initially? Screenshot shows "Edit" is underlined/active or it's in View mode (Save is disabled usually in View mode but here Save is enabled in screenshot? Actually Edit is underlined in screenshot description/my HTML).
+        // Wait, in my HTML I underlined "Edit".
+        // If Edit is underlined, it might mean we are in View Mode and "Edit" is the action to take? Or Edit is selected?
+        // Typically: View Mode -> Fields Readonly. Edit -> Fields Editable.
+
+        // Let's assume default is View Mode.
+        toggleEdit(false);
     }
 
-    // Set form to read-only or edit mode
-    function setReadOnlyMode(readOnly) {
-        insuranceCodeInput.readOnly = readOnly;
-        descriptionInput.readOnly = readOnly;
-        isActiveCheckbox.disabled = readOnly;
-        isEditMode = !readOnly;
-    }
-
-    // Clear form fields
-    function clearForm() {
-        insuranceCodeInput.value = '';
-        descriptionInput.value = '';
-        isActiveCheckbox.checked = true;
-        createdByInput.value = '';
-        modifiedByInput.value = '';
-        createdOnInput.value = '';
-        modifiedOnInput.value = '';
-        currentRecord = null;
-    }
-
-    // Get current date/time string
-    function getCurrentDateTime() {
-        const now = new Date();
-        return now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
-    }
-
-    // View button click handler
-    viewBtn.addEventListener('click', function() {
-        setReadOnlyMode(true);
-        if (currentRecord) {
-            loadRecord(currentRecord);
-        }
-        console.log('View mode activated');
-    });
-
-    // Add button click handler
-    addBtn.addEventListener('click', function() {
-        clearForm();
-        setReadOnlyMode(false);
-        insuranceCodeInput.focus();
-        console.log('Add mode activated');
-    });
-
-    // Edit button click handler
-    editBtn.addEventListener('click', function() {
-        if (insuranceCodeInput.value) {
-            setReadOnlyMode(false);
-            descriptionInput.focus();
-            console.log('Edit mode activated');
-        } else {
-            alert('Please select a record to edit');
-        }
-    });
-
-    // Delete button click handler
-    deleteBtn.addEventListener('click', function() {
-        if (insuranceCodeInput.value) {
-            if (confirm('Are you sure you want to delete this insurance code?')) {
-                clearForm();
-                console.log('Record deleted');
-            }
-        } else {
-            alert('Please select a record to delete');
-        }
-    });
-
-    // Save button click handler
-    saveBtn.addEventListener('click', function() {
-        if (!insuranceCodeInput.value.trim()) {
-            alert('Insurance Code is required');
-            insuranceCodeInput.focus();
-            return;
-        }
-
-        if (!descriptionInput.value.trim()) {
-            alert('Description is required');
-            descriptionInput.focus();
-            return;
-        }
-
-        // Save the record
-        currentRecord = {
-            insuranceCode: insuranceCodeInput.value,
-            description: descriptionInput.value,
-            isActive: isActiveCheckbox.checked
-        };
-
-        // Update audit fields
-        const now = getCurrentDateTime();
-        if (!createdByInput.value) {
-            createdByInput.value = 'ADMIN';
-            createdOnInput.value = now;
-        }
-        modifiedByInput.value = 'ADMIN';
-        modifiedOnInput.value = now;
-
-        setReadOnlyMode(true);
-        console.log('Record saved:', currentRecord);
-        alert('Record saved successfully');
-    });
-
-    // Cancel button click handler
-    cancelBtn.addEventListener('click', function() {
-        if (isEditMode) {
-            if (currentRecord) {
-                loadRecord(currentRecord);
-            } else {
-                clearForm();
-            }
-            setReadOnlyMode(true);
-            console.log('Edit cancelled');
-        }
-    });
-
-    // Load record into form
-    function loadRecord(record) {
-        insuranceCodeInput.value = record.insuranceCode || '';
-        descriptionInput.value = record.description || '';
-        isActiveCheckbox.checked = record.isActive !== false;
-    }
-
-    // Lookup button click handler
-    lookupBtn.addEventListener('click', function() {
-        console.log('Lookup clicked - would open search dialog');
-        // Here you would typically open a search/lookup modal
-    });
-
-    // Title bar button handlers
-    const closeBtns = document.querySelectorAll('.title-btn.close');
-    closeBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            if (confirm('Are you sure you want to close this window?')) {
-                window.close();
+    function toggleEdit(editable) {
+        isEditMode = editable;
+        Object.values(fields).forEach(field => {
+            if (field) {
+                field.readOnly = !editable;
+                if (field.tagName === 'SELECT') {
+                    field.disabled = !editable;
+                }
             }
         });
-    });
+    }
 
-    // Initialize the form
-    initForm();
+    // Event Listeners
+    if (editBtn) {
+        editBtn.addEventListener('click', () => {
+            toggleEdit(true);
+            // Highlight Edit button?
+        });
+    }
+
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+            toggleEdit(false);
+            // Reset form or reload data
+        });
+    }
+
+    if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+            console.log('Saving data...');
+            toggleEdit(false);
+        });
+    }
+
+    if (viewBtn) {
+        viewBtn.addEventListener('click', () => {
+             console.log('View clicked');
+             toggleEdit(false);
+        });
+    }
+
+    if (addBtn) {
+        addBtn.addEventListener('click', () => {
+             console.log('Add clicked');
+             // clear fields
+             // toggleEdit(true);
+        });
+    }
+
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', () => {
+             console.log('Delete clicked');
+        });
+    }
+
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            console.log('Form submitted');
+        });
+    }
+
+    init();
 });
