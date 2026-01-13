@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 
 <head>
@@ -15,127 +15,128 @@
   <!-- Auth Scripts -->
   <script src="assets/js/auth/auth.config.js"></script>
   <script src="assets/js/auth/auth.service.js"></script>
-  <!-- Nested Modal Z-Index Override -->
-  <style>
-    #glAccountSubTypeNestedModal {
-      z-index: 99999 !important;
-    }
-    #glAccountSubTypeNestedModal.show {
-      z-index: 99999 !important;
-    }
-    #glAccountSubTypeNestedModal .modal-dialog {
-      z-index: 99999 !important;
-    }
-    #glAccountSubTypeNestedModal .modal-content {
-      z-index: 99999 !important;
-    }
-    #glAccountSubTypeNestedModal.modal.show {
-      display: flex !important;
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsBlockingUnblockingModal {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsBlockingUnblockingModal.show {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsBlockingUnblockingModal .modal-dialog {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsBlockingUnblockingModal .modal-content {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsBlockingUnblockingModal.modal.show {
-      display: flex !important;
-      z-index: 99999 !important;
-    }
-    .modal-backdrop.show {
-      opacity: 0.5;
-    }
-    #glAccountSubTypeNestedModal ~ .modal-backdrop {
-      z-index: 99998 !important;
-    }
-    #glBranchDetailsBlockingUnblockingModal ~ .modal-backdrop {
-      z-index: 99998 !important;
-    }
-    #glBranchDetailsChequeBookModal {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsChequeBookModal.show {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsChequeBookModal .modal-dialog {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsChequeBookModal .modal-content {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsChequeBookModal.modal.show {
-      display: flex !important;
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsChequeBookModal ~ .modal-backdrop {
-      z-index: 99998 !important;
-    }
-    #glBranchDetailsStopPaymentModal {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsStopPaymentModal.show {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsStopPaymentModal .modal-dialog {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsStopPaymentModal .modal-content {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsStopPaymentModal.modal.show {
-      display: flex !important;
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsStopPaymentModal ~ .modal-backdrop {
-      z-index: 99998 !important;
-    }
-    #glBranchDetailsCancelStopModal {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsCancelStopModal.show {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsCancelStopModal .modal-dialog {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsCancelStopModal .modal-content {
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsCancelStopModal.modal.show {
-      display: flex !important;
-      z-index: 99999 !important;
-    }
-    #glBranchDetailsCancelStopModal ~ .modal-backdrop {
-      z-index: 99998 !important;
-    }
+  <!-- Nested Modal Z-Index Override -->
+  <style>
+    #glAccountSubTypeNestedModal {
+      z-index: 99999 !important;
+    }
+    #glAccountSubTypeNestedModal.show {
+      z-index: 99999 !important;
+    }
+    #glAccountSubTypeNestedModal .modal-dialog {
+      z-index: 99999 !important;
+    }
+    #glAccountSubTypeNestedModal .modal-content {
+      z-index: 99999 !important;
+    }
+    #glAccountSubTypeNestedModal.modal.show {
+      display: flex !important;
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsBlockingUnblockingModal {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsBlockingUnblockingModal.show {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsBlockingUnblockingModal .modal-dialog {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsBlockingUnblockingModal .modal-content {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsBlockingUnblockingModal.modal.show {
+      display: flex !important;
+      z-index: 99999 !important;
+    }
+    .modal-backdrop.show {
+      opacity: 0.5;
+    }
+    #glAccountSubTypeNestedModal ~ .modal-backdrop {
+      z-index: 99998 !important;
+    }
+    #glBranchDetailsBlockingUnblockingModal ~ .modal-backdrop {
+      z-index: 99998 !important;
+    }
+    #glBranchDetailsChequeBookModal {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsChequeBookModal.show {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsChequeBookModal .modal-dialog {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsChequeBookModal .modal-content {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsChequeBookModal.modal.show {
+      display: flex !important;
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsChequeBookModal ~ .modal-backdrop {
+      z-index: 99998 !important;
+    }
+    #glBranchDetailsStopPaymentModal {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsStopPaymentModal.show {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsStopPaymentModal .modal-dialog {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsStopPaymentModal .modal-content {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsStopPaymentModal.modal.show {
+      display: flex !important;
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsStopPaymentModal ~ .modal-backdrop {
+      z-index: 99998 !important;
+    }
+    #glBranchDetailsCancelStopModal {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsCancelStopModal.show {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsCancelStopModal .modal-dialog {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsCancelStopModal .modal-content {
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsCancelStopModal.modal.show {
+      display: flex !important;
+      z-index: 99999 !important;
+    }
+    #glBranchDetailsCancelStopModal ~ .modal-backdrop {
+      z-index: 99998 !important;
+    }
   </style>
 </head>
 
 <body class="copilot-theme" data-page="module-dashboard">
   <header class="legacy-status-bar glass-effect border-0">
     <div class="status-pill">Date: 08-May-2025</div>
-    <div class="status-pill">Bank Name: 032 · DEMO BANK</div>
-    <div class="status-pill">Branch: 000 · HEAD OFFICE-ADMIN</div>
+    <div class="status-pill">Bank Name: 032 ┬╖ DEMO BANK</div>
+    <div class="status-pill">Branch: 000 ┬╖ HEAD OFFICE-ADMIN</div>
     <div class="status-pill">User: <span data-user-name>CSADM</span></div>
   </header>
 
   <div class="legacy-shell" data-shell>
     <aside class="legacy-nav glass-effect" data-nav-panel>
-      <div class="nav-header">000-<span data-user-name>CSADM</span> · 8/5/2025</div>
+      <div class="nav-header">000-<span data-user-name>CSADM</span> ┬╖ 8/5/2025</div>
       <div class="legacy-nav__layout">
         <div class="nav-tree" data-nav-tree>
           <button class="nav-item" data-launch-modal="reportsModal">Reports</button>
           <button class="nav-item" data-launch-modal="reportsModal">Report Writer</button>
           <div class="nav-divider" aria-hidden="true"></div>
           <div class="nav-divider" aria-hidden="true"></div>
-          <button class="nav-item" data-launch-modal="clientModal" data-module="customer" data-nav-default>Identities</button>
+          <button class="nav-item" data-launch-modal="clientModal" data-module="customer"
+            data-nav-default>Identities</button>
           <button class="nav-item" data-module="account">Account</button>
           <button class="nav-item" data-module="deposit">Deposit</button>
           <button class="nav-item" data-module="limits-collateral">Limits &amp; Collateral</button>
@@ -214,7 +215,7 @@
             <div>
               <p class="stat-label">Transactions Today</p>
               <p class="stat-value">482</p>
-              <p class="stat-hint text-info">Peak · 11:00 AM</p>
+              <p class="stat-hint text-info">Peak ┬╖ 11:00 AM</p>
             </div>
           </article>
         </div>
@@ -245,21 +246,21 @@
                 <div class="pulse-dot bg-success"></div>
                 <div>
                   <p class="pulse-title">Maker-checker queue cleared</p>
-                  <small>08:45 AM · Treasury Desk · 9 approvals processed</small>
+                  <small>08:45 AM ┬╖ Treasury Desk ┬╖ 9 approvals processed</small>
                 </div>
               </li>
               <li>
                 <div class="pulse-dot bg-primary"></div>
                 <div>
                   <p class="pulse-title">New group onboarding</p>
-                  <small>10:12 AM · Sunrise Sacco · 38 members imported</small>
+                  <small>10:12 AM ┬╖ Sunrise Sacco ┬╖ 38 members imported</small>
                 </div>
               </li>
               <li>
                 <div class="pulse-dot bg-warning"></div>
                 <div>
                   <p class="pulse-title">Limit review pending</p>
-                  <small>11:03 AM · Wholesale credit · SLAs at 78%</small>
+                  <small>11:03 AM ┬╖ Wholesale credit ┬╖ SLAs at 78%</small>
                 </div>
               </li>
             </ul>
@@ -339,7 +340,8 @@
             <i class="fas fa-pen-to-square"></i>
             <span>Report Writer</span>
           </button>
-          <button class="start-module is-active" data-module="customer" data-default="true" data-launch-modal="clientModal">
+          <button class="start-module is-active" data-module="customer" data-default="true"
+            data-launch-modal="clientModal">
             <i class="fas fa-address-card"></i>
             <span>Identities</span>
           </button>
@@ -485,12 +487,142 @@
     </div>
   </div>
 
+  <div class="modal fade legacy-modal" id="transactionChargesModal" data-window-title="Static Data"
+    data-window-icon="fas fa-database" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Transaction Charges</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/static-data/transaction-charges.html"
+            title="Transaction Charges Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="insuranceCompaniesModal" data-window-title="Static Data"
+    data-window-icon="fas fa-shield" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Maintain Insurance Companies</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/insurance-code/insurance-code.html"
+            title="Insurance Companies Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade legacy-modal" id="overdraftModal" data-window-title="Overdraft"
     data-window-icon="fas fa-wave-square" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title"><i class="fas fa-wave-square me-2"></i>OVERDRAFTS</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-3">
+          <div class="list-group list-group-flush">
+            <button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3" 
+              data-launch-modal="overdraftApplicationModal">
+              <i class="fas fa-file-alt text-primary fs-5"></i>
+              <span class="fw-semibold">Overdraft Application</span>
+            </button>
+            <button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+              data-launch-modal="overdraftSanctionModal">
+              <i class="fas fa-user-check text-success fs-5"></i>
+              <span class="fw-semibold">Overdraft Sanction</span>
+            </button>
+            <button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+              data-launch-modal="overdraftDisbursementModal">
+              <i class="fas fa-money-bill-wave text-info fs-5"></i>
+              <span class="fw-semibold">Overdraft Disbursement</span>
+            </button>
+            <button type="button" class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-3"
+              data-launch-modal="overdraftMaintenanceModal">
+              <i class="fas fa-tools text-warning fs-5"></i>
+              <span class="fw-semibold">Overdraft Maintenance</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overdraft Application Modal (Full Form) -->
+  <div class="modal fade legacy-modal" id="overdraftApplicationModal" data-window-title="Overdraft Application"
+    data-window-icon="fas fa-file-alt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title"><i class="fas fa-file-alt me-2"></i>Overdraft Application</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0">
+          <iframe class="legacy-modal__iframe" src="modules/overdraft-application/overdraft-application.html"
+            title="Overdraft Application Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overdraft Sanction Modal (Placeholder) -->
+  <div class="modal fade legacy-modal" id="overdraftSanctionModal" data-window-title="Overdraft Sanction"
+    data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title">Overdraft Setup</h4>
+          <h4 class="modal-title"><i class="fas fa-user-check me-2"></i>Overdraft Sanction</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -505,40 +637,62 @@
           </div>
         </div>
         <div class="modal-body">
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label">Account Number</label>
-              <input type="text" class="form-control" placeholder="00123456789" />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Limit</label>
-              <input type="number" class="form-control" placeholder="250000" />
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Currency</label>
-              <select class="form-select">
-                <option>KES</option>
-                <option>USD</option>
-                <option>UGX</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Tenor (months)</label>
-              <input type="number" class="form-control" placeholder="12" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Effective Date</label>
-              <input type="date" class="form-control" />
-            </div>
-            <div class="col-12">
-              <label class="form-label">Remarks</label>
-              <textarea class="form-control" rows="3" placeholder="Notes for credit approver..."></textarea>
-            </div>
+          <p class="text-muted text-center py-5">Overdraft Sanction module coming soon...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overdraft Disbursement Modal (Full Form) -->
+  <div class="modal fade legacy-modal" id="overdraftDisbursementModal" data-window-title="Overdraft Disbursement"
+    data-window-icon="fas fa-money-bill-wave" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title"><i class="fas fa-money-bill-wave me-2"></i>Overdraft Disbursement</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
           </div>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-          <button class="btn btn-primary">Submit for Approval</button>
+        <div class="modal-body p-0">
+          <iframe class="legacy-modal__iframe" src="modules/overdraft-disbursement/overdraft-disbursement.html"
+            title="Overdraft Disbursement Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overdraft Maintenance Modal (Placeholder) -->
+  <div class="modal fade legacy-modal" id="overdraftMaintenanceModal" data-window-title="Overdraft Maintenance"
+    data-window-icon="fas fa-tools" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title"><i class="fas fa-tools me-2"></i>Overdraft Maintenance</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted text-center py-5">Overdraft Maintenance module coming soon...</p>
         </div>
       </div>
     </div>
@@ -564,9 +718,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/account-maintenance/modern-account-maintenance.html" 
-                  style="width: 100%; height: 100%; border: none;"
-                  title="Account Maintenance">
+          <iframe src="modules/account-maintenance/modern-account-maintenance.html"
+            style="width: 100%; height: 100%; border: none;" title="Account Maintenance">
           </iframe>
         </div>
         <div class="modal-footer">
@@ -575,6 +728,8 @@
       </div>
     </div>
   </div>
+
+
 
   <div class="modal fade legacy-modal" id="accountsModal" data-window-title="Accounts"
     data-window-icon="fas fa-piggy-bank" tabindex="-1" aria-hidden="true">
@@ -619,6 +774,33 @@
         <div class="modal-footer">
           <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
           <button class="btn btn-primary">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="bankParametersModal" data-window-title="Bank Parameters"
+    data-window-icon="fas fa-sliders" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Bank Parameters</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/utilities/bank-parameters.html"
+            title="Bank Parameters Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -676,12 +858,12 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="workflowModal" data-window-title="Workflow" data-window-icon="fas fa-route"
-    tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-md modal-dialog-centered">
+  <div class="modal fade legacy-modal" id="moneyMarketFrontOfficeModal" data-window-title="Treasury"
+    data-window-icon="fas fa-coins" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title">Workflow Desk</h4>
+          <h4 class="modal-title mb-0">Money Market - Front Office</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -695,8 +877,9 @@
             </button>
           </div>
         </div>
-        <div class="modal-body">
-          <p>Coordinate maker-checker streams, monitor SLAs, and unblock escalations.</p>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/treasury/money-market-front-office.html"
+            title="Money Market - Front Office Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -789,93 +972,12 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="bankAccountMaintenanceModal" data-window-title="Bank Account Maintenance"
-    data-window-icon="fas fa-bank" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bank Account Maintenance</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/bank-account-maintenance/bank-account-maintenance.html"
-            title="Bank Account Maintenance Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade legacy-modal" id="bankStatementUploadingModal" data-window-title="Bank Statement Uploading"
-    data-window-icon="fas fa-cloud-arrow-up" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bank Statement Uploading</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/bank-statement-uploading/bank-statement-uploading.html"
-            title="Bank Statement Uploading Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade legacy-modal" id="bankReconciliationAutoModal" data-window-title="Bank Reconciliation - Auto"
-    data-window-icon="fas fa-robot" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bank Reconciliation - Auto</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/bank-reconciliation-auto/bank-reconciliation-auto.html"
-            title="Bank Reconciliation - Auto Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade legacy-modal" id="bankReconciliationManualModal" data-window-title="Bank Reconciliation - Manual"
+<div class="modal fade legacy-modal" id="moneyMarketApprovalModal" data-window-title="Treasury"
     data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0">Bank Reconciliation - Manual</h4>
+          <h4 class="modal-title mb-0">Money Market Approval</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -890,19 +992,19 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/bank-reconciliation-manual/bank-reconciliation-manual.html"
-            title="Bank Reconciliation - Manual Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/treasury/money-market-approval.html"
+            title="Money Market Approval Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="purgeReconciliationDataModal" data-window-title="Purge Reconciliation Data"
-    data-window-icon="fas fa-trash" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="moneyMarketBackOfficeModal" data-window-title="Treasury"
+    data-window-icon="fas fa-building-columns" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0">Purge Reconciliation Data</h4>
+          <h4 class="modal-title mb-0">Money Market - Back Office</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -917,20 +1019,571 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/purge-reconciliation-data/purge-reconciliation-data.html"
-            title="Purge Reconciliation Data Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/treasury/money-market-back-office.html"
+            title="Money Market - Back Office Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Report Mapping Modal -->
-  <div class="modal fade legacy-modal" id="reportMappingModal" data-window-title="Report Mapping"
+  <div class="modal fade legacy-modal" id="forexDealFrontOfficeModal" data-window-title="Treasury"
+    data-window-icon="fas fa-globe" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Forex Deal - Front Office</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/treasury/forex-deal-front-office.html"
+            title="Forex Deal - Front Office Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="forexDealBackOfficeModal" data-window-title="Treasury"
+    data-window-icon="fas fa-building-columns" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Forex Deal - Back Office</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/treasury/forex-deal-back-office.html"
+            title="Forex Deal - Back Office Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="securityMaintenanceModal" data-window-title="Treasury"
+    data-window-icon="fas fa-screwdriver-wrench" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Security Maintenance</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/treasury/security-maintenance.html"
+            title="Security Maintenance Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="securityBookingModal" data-window-title="Treasury"
+    data-window-icon="fas fa-book" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Security Booking</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/treasury/security-booking.html"
+            title="Security Booking Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="depositMaintenanceModal" data-window-title="Deposit"
+    data-window-icon="fas fa-money-bill-wave" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Deposit Maintenance</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/deposit/deposit-maintenance.html"
+            title="Deposit Maintenance Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="billAccountApplicationModal" data-window-title="Bill Account Application"
+    data-window-icon="fas fa-file-circle-plus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Bill Account Application</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/BillDiscounting/form/bill-account-application.html"
+            title="Bill Account Application Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="billSanctionDetailsModal" data-window-title="Account Sanction Details"
+    data-window-icon="fas fa-table" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">Account Sanction Details</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/BillDiscounting/form/bill-sanction-details.html"
+            title="Account Sanction Details Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="lgApplicationModal" data-window-title="LG Application"
+    data-window-icon="fas fa-file-signature" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0">LG Application</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/customer-management/lg-application.html"
+            title="LG Application Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="loanCalculatorModal" data-window-title="Loan Calculator"
+    data-window-icon="fas fa-calculator" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Loan Calculator</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/loan-calculator/loan-calculator.html" 
+                  title="Loan Calculator Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deposit Calculator Modal -->
+  <div class="modal legacy-modal" id="depositCalculatorModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-piggy-bank" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Deposit Calculator</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/deposit-calculator/deposit-calculator.html" 
+                  title="Deposit Calculator Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Entry Supervision Modal -->
+  <div class="modal legacy-modal" id="dataEntrySupervisionModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Data Entry Supervision</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/data-entry-supervision/data-entry-supervision.html" 
+                  title="Data Entry Supervision Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cross Calculator Modal -->
+  <div class="modal legacy-modal" id="crossCalculatorModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-exchange-alt" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Cross Currency Calculator</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/cross-calculator/cross-calculator.html" 
+                  title="Cross Calculator Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Branch Creation Modal -->
+  <div class="modal legacy-modal" id="newBranchCreationModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-code-branch" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">New Branch Creation</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/new-branch-creation/new-branch-creation.html" 
+                  title="New Branch Creation Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Report Grouping Modal -->
+  <div class="modal legacy-modal" id="userReportGroupingModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-layer-group" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">User Report Grouping</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/user-report-grouping/user-report-grouping.html" 
+                  title="User Report Grouping Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock System Record Locks Modal -->
+  <div class="modal legacy-modal" id="unlockSystemRecordLocksModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-unlock" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Unlock System Record Locks</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/unlock-system-record-locks/unlock-system-record-locks.html" 
+                  title="Unlock System Record Locks Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unsupervised Data View Modal -->
+  <div class="modal legacy-modal" id="unsupervisedDataViewModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-eye" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Unsupervised Data View</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/unsupervised-data-view/unsupervised-data-view.html" 
+                  title="Unsupervised Data View Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Premature Clear Effect Modal -->
+  <div class="modal legacy-modal" id="prematureClearEffectModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-circle-xmark" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Premature Clear Effect</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/premature-clear-effect/premature-clear-effect.html" 
+                  title="Premature Clear Effect Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration Modal -->
+  <div class="modal legacy-modal" id="registrationModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-file-signature" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Registration</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/registration/registration.html" 
+                  title="Registration Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voucher Printing Format Modal -->
+  <div class="modal legacy-modal" id="voucherPrintingFormatModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-print" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Voucher Printing Format</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/voucher-printing-format/voucher-printing-format.html" 
+                  title="Voucher Printing Format Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Treasury Calculator Modal -->
+  <div class="modal legacy-modal" id="treasuryCalculatorModal" data-bs-backdrop="static" data-bs-keyboard="false"
+    data-window-icon="fas fa-calculator" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Treasury Calculator</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body modal-body--iframe">
+          <iframe class="legacy-modal__iframe" src="modules/treasury-calculator/treasury-calculator.html" 
+                  title="Treasury Calculator Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foreign-Local GL Mapping Modal -->
+  <div class="modal legacy-modal" id="foreignLocalGLMappingModal" data-bs-backdrop="static" data-bs-keyboard="false"
     data-window-icon="fas fa-map" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0">Report Mapping</h4>
+          <h4 class="modal-title">Foreign-Local GL Mapping</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -938,195 +1591,26 @@
             <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
               <i class="far fa-square"></i>
             </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
+            <button type="button" class="window-control window-control--close" data-bs-dismiss="modal"
               aria-label="Close window">
               <i class="far fa-times-circle"></i>
             </button>
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/report-mapping/report-mapping.html"
-            title="Report Mapping Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/foreign-local-gl-mapping/foreign-local-gl-mapping.html" 
+                  title="Foreign-Local GL Mapping Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Group Collection Modal -->
-  <div class="modal fade legacy-modal" id="groupCollectionModal" data-window-title="Group Collection"
-    data-window-icon="fas fa-users" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Group Collection</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/group-collection/group-collection.html"
-            title="Group Collection Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Group Collection Allocation Modal -->
-  <div class="modal fade legacy-modal" id="groupCollectionAllocationModal" data-window-title="Group Collection Allocation"
-    data-window-icon="fas fa-layer-group" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Group Collection Allocation</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/group-collection-allocation/group-collection-allocation.html"
-            title="Group Collection Allocation Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Group Collection Reversal Modal -->
-  <div class="modal fade legacy-modal" id="groupCollectionReversalModal" data-window-title="Group Collection Reversal"
-    data-window-icon="fas fa-rotate-left" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Group Collection Reversal</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/group-collection-reversal/group-collection-reversal.html"
-            title="Group Collection Reversal Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Transfer Transactions Modal -->
-  <div class="modal fade legacy-modal" id="transferTransactionsModal" data-window-title="Transfer Transactions"
-    data-window-icon="fas fa-right-left" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Transfer Transactions</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transfer-transactions/transfer-transactions.html"
-            title="Transfer Transactions Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Transaction Supervision Modal -->
-  <div class="modal fade legacy-modal" id="transactionSupervisionModal" data-window-title="Transaction Supervision"
-    data-window-icon="fas fa-clipboard-check" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Transaction Supervision</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction-supervision/transaction-supervision.html"
-            title="Transaction Supervision Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- JV Maintenance Modal -->
-  <div class="modal fade legacy-modal" id="jvMaintenanceModal" data-window-title="JV Maintenance"
-    data-window-icon="fas fa-book" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">JV Maintenance</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/jv-maintenance/jv-maintenance.html"
-            title="JV Maintenance Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- JV Maintenance-Interbranch Modal -->
-  <div class="modal fade legacy-modal" id="jvMaintenanceInterbranch​Modal" data-window-title="JV Maintenance-Interbranch"
+  <div class="modal fade legacy-modal" id="productBranchDetailsModal" data-window-title="Product"
     data-window-icon="fas fa-code-branch" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0">JV Maintenance-Interbranch</h4>
+          <h4 class="modal-title mb-0">Product Branch Details</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -1141,524 +1625,19 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/jv-maintenance-interbranch/jv-maintenance-interbranch.html"
-            title="JV Maintenance-Interbranch Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/product/product-branch-details.html"
+            title="Product Branch Details Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Supervision Transactions Modal -->
-  <div class="modal fade legacy-modal" id="supervisionTransactionsModal" data-window-title="Supervision Transactions"
-    data-window-icon="fas fa-check-circle" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Supervision Transactions</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/supervision-transactions/supervision-transactions.html"
-            title="Supervision Transactions Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Teller Declarations Modal -->
-  <div class="modal fade legacy-modal" id="tellerDeclarationsModal" data-window-title="Teller Declarations"
-    data-window-icon="fas fa-cash-register" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Teller Declarations</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/teller-declarations/teller-declarations.html"
-            title="Teller Declarations Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cash Maintenance Modal -->
-  <div class="modal fade legacy-modal" id="cashMaintenanceModal" data-window-title="Cash Maintenance"
-    data-window-icon="fas fa-cash-coin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Cash Maintenance</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/cash-maintenance/cash-maintenance.html"
-            title="Cash Maintenance Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Account Sub Type Nested Modal -->
-  <div class="modal fade legacy-modal" id="glAccountSubTypeNestedModal" data-window-title="GL Account Sub Type"
-    data-window-icon="fas fa-list" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Account Sub Type</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-account-sub-type-form/gl-account-sub-type-form.html"
-            title="GL Account Sub Type Nested Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Account Sub Type Modal -->
-  <div class="modal fade legacy-modal" id="glAccountSubTypeModal" data-window-title="GL Account Sub Type"
-    data-window-icon="fas fa-list" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Account Sub Type</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-account-sub-type/gl-account-sub-type.html"
-            title="GL Account Sub Type Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Maintenance Modal -->
-  <div class="modal fade legacy-modal" id="glMaintenanceModal" data-window-title="GL Maintenance"
-    data-window-icon="fas fa-screwdriver-wrench" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Maintenance</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-maintenance/gl-maintenance.html"
-            title="GL Maintenance Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Branch Details Modal -->
-  <div class="modal fade legacy-modal" id="glBranchDetailsModal" data-window-title="GL Branch Details"
-    data-window-icon="fas fa-code-branch" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Branch Details</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-branch-details/gl-branch-details.html"
-            title="GL Branch Details Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Branch Details - Blocking/Unblocking Nested Modal -->
-  <div class="modal fade legacy-modal" id="glBranchDetailsBlockingUnblockingModal" data-window-title="Blocking/unblocking"
-    data-window-icon="fas fa-ban" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Blocking/unblocking</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-branch-details-blocking-unblocking/blocking-unblocking.html"
-            title="Blocking/unblocking Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Branch Details - Cheque Book Nested Modal -->
-  <div class="modal fade legacy-modal" id="glBranchDetailsChequeBookModal" data-window-title="GL - Cheque Book"
-    data-window-icon="fas fa-book" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL - Cheque Book</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-branch-details-cheque-book/cheque-book.html"
-            title="GL - Cheque Book Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Branch Details - Stop Payment/Void Book Nested Modal -->
-  <div class="modal fade legacy-modal" id="glBranchDetailsStopPaymentModal" data-window-title="GL - Stop Payment/Void Book"
-    data-window-icon="fas fa-ban" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL - Stop Payment/Void Book</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-branch-details-stop-payment/stop-payment.html"
-            title="GL - Stop Payment/Void Book Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Branch Details - Cancel Stop Nested Modal -->
-  <div class="modal fade legacy-modal" id="glBranchDetailsCancelStopModal" data-window-title="GL - Cancel Stop"
-    data-window-icon="fas fa-times-circle" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL - Cancel Stop</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-branch-details-cancel-stop/cancel-stop.html"
-            title="GL - Cancel Stop Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Nostro Account Maintenance Modal -->
-  <div class="modal fade legacy-modal" id="nostroAccountMaintenanceModal" data-window-title="Nostro Account Maintenance"
-    data-window-icon="fas fa-account-book" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Nostro Account Maintenance</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/nostro-account-maintenance/nostro-account-maintenance.html"
-            title="Nostro Account Maintenance Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Sub Type Group Modal -->
-  <div class="modal fade legacy-modal" id="glSubTypeGroupModal" data-window-title="GL Sub Type Group"
-    data-window-icon="fas fa-layer-group" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Sub Type Group</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-sub-type-group/gl-sub-type-group.html"
-            title="GL Sub Type Group Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL AccountType Prefix Codes Modal -->
-  <div class="modal fade legacy-modal" id="glAccountTypePrefixCodesModal" data-window-title="GL AccountType Prefix Codes"
-    data-window-icon="fas fa-barcode" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL AccountType Prefix Codes</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-accounttype-prefix-codes/gl-accounttype-prefix-codes.html"
-            title="GL AccountType Prefix Codes Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Category Prefix Codes Modal -->
-  <div class="modal fade legacy-modal" id="glCategoryPrefixCodesModal" data-window-title="GL Category Prefix Codes"
-    data-window-icon="fas fa-hashtag" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Category Prefix Codes</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-category-prefix-codes/gl-category-prefix-codes.html"
-            title="GL Category Prefix Codes Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Parameters Modal -->
-  <div class="modal fade legacy-modal" id="glParametersModal" data-window-title="GL Parameters"
-    data-window-icon="fas fa-sliders" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Parameters</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-parameters/gl-parameters.html"
-            title="GL Parameters Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- InterBranch GL Parameters Modal -->
-  <div class="modal fade legacy-modal" id="interBranchGLParametersModal" data-window-title="InterBranch GL Parameters"
-    data-window-icon="fas fa-arrows-spin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">InterBranch GL Parameters</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/interbranch-gl-parameters/interbranch-gl-parameters.html"
-            title="InterBranch GL Parameters Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Budget Modal -->
-  <div class="modal fade legacy-modal" id="glBudgetModal" data-window-title="GL Budget"
-    data-window-icon="fas fa-chart-pie" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Budget</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-budget/gl-budget.html"
-            title="GL Budget Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Financial Format Modal -->
-  <div class="modal fade legacy-modal" id="glFinancialFormatModal" data-window-title="GL Financial Format"
+  <div class="modal fade legacy-modal" id="productLgLcModal" data-window-title="Product"
     data-window-icon="fas fa-file-lines" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Financial Format</h4>
+          <h4 class="modal-title mb-0">Product (LG,LC)</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -1673,64 +1652,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-financial-format/gl-financial-format.html"
-            title="GL Financial Format Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cost Center Modal -->
-  <div class="modal fade legacy-modal" id="costCenterModal" data-window-title="Cost Center"
-    data-window-icon="fas fa-diagram-project" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Cost Center</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/cost-center/cost-center.html"
-            title="Cost Center Workspace" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GL Maintenance Modal -->
-  <div class="modal fade legacy-modal" id="glMaintenanceModal" data-window-title="GL Maintenance"
-    data-window-icon="fas fa-screwdriver-wrench" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">GL Maintenance</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/gl-maintenance/gl-maintenance.html"
-            title="GL Maintenance Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/product/product-lg-lc.html" title="Product (LG,LC) Workspace"
+            loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -1738,18 +1661,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="assets/js/app.js"></script>
-  <script>
-    /**
-     * Open Cost Center modal from child iframe (general-ledger.html)
-     */
-    function openCostCenterFromChild() {
-      const costCenterModal = document.getElementById('costCenterModal');
-      if (costCenterModal) {
-        const modal = new bootstrap.Modal(costCenterModal);
-        modal.show();
-      }
-    }
-  </script>
 </body>
 
-</html>
+

@@ -1,0 +1,125 @@
+/* Currency Maintenance intentionally reuses the Client Maintenance theme.
+    Only apply small, local overrides here. */
+
+.currency-maintenance .cm-shell__action {
+   padding: 0.42rem 0.7rem;
+   font-size: 0.72rem;
+   border-radius: 0.35rem;
+}
+
+/* Match legacy light sidebar (avoid the dark gradient used in client maintenance).
+    Use higher specificity than `body[data-page="client-maintenance"] .cm-legacy-actions` */
+body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-actions,
+body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
+   background: #ffffff;
+   border: 1px solid #e5e7eb;
+   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Reduce sidebar visual height: don't stretch with the main content */
+body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-actions,
+body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
+   align-self: start;
+   height: fit-content;
+   max-height: unset;
+   overflow: visible;
+   padding: 0.75rem;
+}
+
+body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-actions__title {
+   color: #5b9fd9;
+}
+
+/* Left nav header buttons: shrink text so it fits */
+body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle {
+   padding: 0.65rem 0.75rem;
+   font-size: 0.82rem;
+}
+
+body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle__label {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+}
+
+body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle .bi {
+   font-size: 1rem;
+}
+
+/* Screen switching */
+.currency-maintenance .is-hidden {
+   display: none !important;
+}
+
+body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle.is-active {
+   filter: brightness(0.98);
+   box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Denomination table (legacy look) */
+.currency-maintenance .cm-denomination {
+   padding: 0.85rem;
+}
+
+.currency-maintenance .cm-denomination__frame {
+   border: 1px solid #2b7ecb;
+   background: #eef6ff;
+   padding: 0.75rem;
+}
+
+.currency-maintenance .cm-denomination__bar {
+   height: 28px;
+   background: #2b7ecb;
+   margin-bottom: 0.65rem;
+}
+
+.currency-maintenance .cm-denomination__tablewrap {
+   background: #ffffff;
+   border: 1px solid #8bb9e6;
+}
+
+.currency-maintenance .cm-denomination__table th {
+   font-weight: 600;
+   color: #1f2937;
+   background: #f7fbff;
+   border-bottom: 1px solid #c9dff5;
+}
+
+.currency-maintenance .cm-denomination__table td {
+   border-top: 1px solid #e5edf7;
+}
+
+.currency-maintenance .cm-denomination__empty {
+   padding: 0.9rem;
+   color: #111827;
+}
+
+.currency-maintenance .cm-legacy-actions__title {
+   font-size: 0.65rem;
+}
+
+/* Smaller icon buttons (lookup/search, nav arrows) */
+.currency-maintenance .input-group .btn,
+.currency-maintenance .cm-shell__action i {
+   font-size: 0.72rem;
+}
+
+/* Search input groups: keep input & button same height */
+.currency-maintenance .input-group > .form-control,
+.currency-maintenance .input-group > .form-select,
+.currency-maintenance .input-group > .btn {
+   height: 2.15rem;
+}
+
+.currency-maintenance .input-group > .btn {
+   padding: 0 0.65rem;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+}
+
+.currency-maintenance .form-control,
+.currency-maintenance .form-select,
+.currency-maintenance textarea {
+   min-height: 2.15rem;
+}

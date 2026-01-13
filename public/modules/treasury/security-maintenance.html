@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security Maintenance · Treasury</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="security-maintenance copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="security-maintenance-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item is-active"><span>View</span></button>
+            <button type="button" class="cm-legacy-nav__item" id="smCouponScheduleBtn"><span>Coupon Schedule</span></button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <div>
+              <h5 class="mb-0">Security Maintenance</h5>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Security maintenance details">
+            <div class="tr-panel__body">
+              <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="IssueNo">Issue No.</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="IssueNo" name="IssueNo" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search issue"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="TenderDate">Tender Date</label>
+                  <select class="form-select" id="TenderDate" name="TenderDate"><option value="">01/Jan/0001</option></select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SecurityType">Security Type</label>
+                  <select class="form-select" id="SecurityType" name="SecurityType"><option value="">--Select--</option></select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ValueDate">Value Date</label>
+                  <select class="form-select" id="ValueDate" name="ValueDate"><option value="">01/Jan/0001</option></select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SecurityCategory">Security Category</label>
+                  <select class="form-select" id="SecurityCategory" name="SecurityCategory"><option value="">--Select--</option></select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="TenorDays">Tenor Days</label>
+                  <input type="text" class="form-control" id="TenorDays" name="TenorDays" />
+                </div>
+
+                <div class="cbs-field cbs-full">
+                  <label class="cbs-label" for="Name">Name</label>
+                  <input type="text" class="form-control" id="Name" name="Name" />
+                </div>
+
+                <div class="cbs-field cbs-full">
+                  <label class="cbs-label" for="CurrencyId">Currency ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="CurrencyId" name="CurrencyId" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search currency"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MinAmount">Min Amount</label>
+                  <input type="text" class="form-control" id="MinAmount" name="MinAmount" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="Rate">Rate</label>
+                  <input type="text" class="form-control" id="Rate" name="Rate" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MaxAmount">Max Amount</label>
+                  <input type="text" class="form-control" id="MaxAmount" name="MaxAmount" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="TaxRate">Tax Rate</label>
+                  <input type="text" class="form-control" id="TaxRate" name="TaxRate" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="IsSuspended">Is Suspended</label>
+                  <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" id="IsSuspended" name="IsSuspended" />
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MaturityDate">Maturity Date</label>
+                  <select class="form-select" id="MaturityDate" name="MaturityDate"><option value="">01/Jan/0001</option></select>
+                </div>
+
+                <div class="cbs-field cbs-full">
+                  <label class="cbs-label" for="Remarks">Remarks</label>
+                  <input type="text" class="form-control" id="Remarks" name="Remarks" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="RedemptionType">Redeemption Type</label>
+                  <select class="form-select" id="RedemptionType" name="RedemptionType"><option value="">Single</option></select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Behind the scene">
+            <div class="tr-panel__header">Behind The Scene</div>
+            <div class="tr-panel__body">
+              <div class="row g-2">
+                <div class="col-lg-4">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="CreatedBy">Created By</label></div>
+                    <div class="col"><input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
+                  </div>
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="CreatedOn">Created On</label></div>
+                    <div class="col"><input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="ModifiedBy">Modified By</label></div>
+                    <div class="col"><input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly /></div>
+                  </div>
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="ModifiedOn">Modified On</label></div>
+                    <div class="col"><input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly /></div>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="SupervisedBy">Supervised By</label></div>
+                    <div class="col"><input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
+                  </div>
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="SupervisedOn">Supervised On</label></div>
+                    <div class="col"><input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action">Add</button>
+          <button type="button" class="cm-shell__action">Edit</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action">Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+
+  <!-- Coupon Schedule Popup -->
+  <div class="modal fade" id="smCouponScheduleModal" tabindex="-1" aria-labelledby="smCouponScheduleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content card-surface p-0 overflow-hidden">
+        <div class="modal-header tr-panel__header border-0" style="border-radius: 0;">
+          <h5 class="modal-title mb-0" id="smCouponScheduleModalLabel">Coupon Schedule</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <iframe
+            id="smCouponScheduleFrame"
+            title="Coupon Schedule"
+            loading="lazy"
+            style="width: 100%; height: 72vh; min-height: 560px; border: 0; display: block;"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const couponBtn = document.getElementById('smCouponScheduleBtn');
+      const modalEl = document.getElementById('smCouponScheduleModal');
+      const frameEl = document.getElementById('smCouponScheduleFrame');
+
+      if (!couponBtn || !modalEl || !frameEl) return;
+
+      const modal = new bootstrap.Modal(modalEl, {
+        backdrop: 'static',
+        keyboard: true
+      });
+
+      couponBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!frameEl.getAttribute('src')) {
+          frameEl.setAttribute('src', '../data-entry/security-maintenance-coupon-schedule.html');
+        }
+        modal.show();
+      });
+
+      modalEl.addEventListener('hidden.bs.modal', () => {
+        frameEl.removeAttribute('src');
+      });
+    });
+  </script>
+</body>
+
+</html>
