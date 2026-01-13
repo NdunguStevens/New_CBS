@@ -53,6 +53,14 @@
           ? 'close-lg.html'
           : modalId === 'availmentSettlementModal'
             ? 'availment-settlement.html'
+            : modalId === 'lgAccountStatementModal'
+              ? 'lg-account-statement.html'
+              : modalId === 'guaranteeClaimModal'
+                ? 'guarantee-claim.html'
+                : modalId === 'lgTransferModal'
+                  ? 'lg-transfer.html'
+                  : modalId === 'discrepanciesModal'
+                    ? 'discrepancies.html'
             : undefined;
       openParentModal(modalId, fallbackUrl);
     },
