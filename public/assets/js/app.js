@@ -3,7 +3,15 @@ const routeMap = {
   dashboard: "dashboard.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/accounts-suite/account-maintenance.html",
-  customerModuleDashboard: "modules/customer-management/dashboard.html"
+  customerModuleDashboard: "modules/customer-management/dashboard.html",
+  loanMaintenance: "modules/loans/loan-maintenance/loan-maintenance.html",
+  loanRescheduleInitiation: "modules/loans/loan-reschedule-initiation/loan-reschedule-initiation.html",
+  rescheduleTrxPosting: "modules/loans/reschedule-trx-posting/reschedule-trx-posting.html",
+  loanWriteOff: "modules/loans/loan-write-off/loan-write-off.html",
+  loanWaiver: "modules/loans/loan-waiver/loan-waiver.html",
+  loanPayoff: "modules/loans/loan-payoff/loan-payoff.html",
+  loanDisbursementReversal: "modules/loans/loan-disbursement-reversal/loan-disbursement-reversal.html",
+  loanRateChange: "modules/loans/loan-rate-change/loan-rate-change.html"
 };
 
 const START_MENU_REGISTRY = {
@@ -89,13 +97,14 @@ const START_MENU_REGISTRY = {
   loans: {
     title: "Loans",
     items: [
-      { label: "Loan Waiver", icon: "fas fa-hand-holding-dollar" },
-      { label: "Loan Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Loan / Disbursement - Reversal", icon: "fas fa-rotate-left" },
-      { label: "Loan Pay-off", icon: "fas fa-money-bill-wave" },
-      { label: "Loan Reschedule - Initiation", icon: "fas fa-calendar-plus" },
-      { label: "Reschedule - Trx Posting", icon: "fas fa-arrow-right-arrow-left" },
-      { label: "Loan Write Off", icon: "fas fa-file-circle-xmark" }
+      { label: "Loan Waiver", icon: "fas fa-hand-holding-dollar", modalId: "loanWaiverModal" },
+      { label: "Loan Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "loansModal" },
+      { label: "Loan / Disbursement - Reversal", icon: "fas fa-rotate-left", modalId: "loanDisbursementReversalModal" },
+      { label: "Loan Rate Change", icon: "fas fa-percent", modalId: "loanRateChangeModal" },
+      { label: "Loan Pay-off", icon: "fas fa-money-bill-wave", modalId: "loanPayoffModal" },
+      { label: "Loan Reschedule - Initiation", icon: "fas fa-calendar-plus", modalId: "loanRescheduleInitiationModal" },
+      { label: "Reschedule - Trx Posting", icon: "fas fa-arrow-right-arrow-left", modalId: "rescheduleTrxPostingModal" },
+      { label: "Loan Write Off", icon: "fas fa-file-circle-xmark", modalId: "loanWriteOffModal" }
     ]
   },
   overdrafts: {
