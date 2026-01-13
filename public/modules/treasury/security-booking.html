@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Security Booking · Treasury</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="security-booking copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="security-booking-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item is-active"><span>DataEntry</span></button>
+            <button type="button" class="cm-legacy-nav__item" id="sbAmortizationBtn"><span>Amortization Schedule</span></button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <div>
+              <h5 class="mb-0">Security Booking</h5>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Security booking details">
+            <div class="tr-panel__body">
+              <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BuySell">Buy / Sell</label>
+                  <select class="form-select" id="BuySell" name="BuySell">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SerialId">Serial ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="SerialId" name="SerialId" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search serial"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="IssueNo">Issue No.</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="IssueNo" name="IssueNo" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search issue"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ValueDate">Value Date</label>
+                  <select class="form-select" id="ValueDate" name="ValueDate">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SecurityType">Security Type</label>
+                  <select class="form-select" id="SecurityType" name="SecurityType">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="TenorDays">Tenor Days</label>
+                  <input type="text" class="form-control" id="TenorDays" name="TenorDays" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SecurityCategory">Security Category</label>
+                  <select class="form-select" id="SecurityCategory" name="SecurityCategory">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" aria-hidden="true">&nbsp;</label>
+                  <div class="d-flex align-items-center" style="min-height: 1.85rem;">
+                    <span class="tr-label sb-parens" aria-hidden="true">( )</span>
+                  </div>
+                </div>
+
+                <div class="cbs-field cbs-full">
+                  <label class="cbs-label" for="Name">Name</label>
+                  <input type="text" class="form-control" id="Name" name="Name" />
+                </div>
+
+                <div class="cbs-field cbs-full">
+                  <label class="cbs-label" for="CurrencyId">Currency ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="CurrencyId" name="CurrencyId" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search currency"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MinAmount">Min Amount</label>
+                  <input type="text" class="form-control" id="MinAmount" name="MinAmount" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="Rate">Rate</label>
+                  <input type="text" class="form-control" id="Rate" name="Rate" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MaxAmount">Max Amount</label>
+                  <input type="text" class="form-control" id="MaxAmount" name="MaxAmount" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="TaxRate">Tax Rate</label>
+                  <input type="text" class="form-control" id="TaxRate" name="TaxRate" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MarketType">Market Type</label>
+                  <select class="form-select" id="MarketType" name="MarketType"><option value="">--Select--</option></select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MaturityDate">Maturity Date</label>
+                  <select class="form-select" id="MaturityDate" name="MaturityDate"><option value="">--Select--</option></select>
+                </div>
+
+                <div class="cbs-field cbs-full">
+                  <label class="cbs-label" for="Remarks">Remarks</label>
+                  <input type="text" class="form-control" id="Remarks" name="Remarks" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Security booking details tabs">
+            <div class="tr-panel__header">&nbsp;</div>
+            <div class="tr-panel__body">
+              <ul class="nav nav-tabs sb-tabs" id="securityBookingTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="sb-purchase-tab" data-bs-toggle="tab" data-bs-target="#sb-purchase"
+                    type="button" role="tab" aria-controls="sb-purchase" aria-selected="true">Purchase Details</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="sb-selling-tab" data-bs-toggle="tab" data-bs-target="#sb-selling" type="button"
+                    role="tab" aria-controls="sb-selling" aria-selected="false">Selling Details</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="sb-multiple-tab" data-bs-toggle="tab" data-bs-target="#sb-multiple" type="button"
+                    role="tab" aria-controls="sb-multiple" aria-selected="false">Multiple Redemption Details</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="sb-revaluation-tab" data-bs-toggle="tab" data-bs-target="#sb-revaluation"
+                    type="button" role="tab" aria-controls="sb-revaluation" aria-selected="false">Revaluation</button>
+                </li>
+              </ul>
+
+              <div class="tab-content sb-tab-body" id="securityBookingTabsContent">
+                <div class="tab-pane fade show active" id="sb-purchase" role="tabpanel" aria-labelledby="sb-purchase-tab"
+                  tabindex="0">
+                  <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Purchase details">
+                    <div class="tr-panel__header">Purchase Details</div>
+                    <div class="tr-panel__body">
+                      <div class="row g-2 align-items-center">
+                        <div class="col-12 col-lg-2 text-lg-end"><label class="tr-label" for="PurchaseAccountId">Account ID</label></div>
+                        <div class="col-12 col-lg-10">
+                          <div class="input-group">
+                            <input type="text" class="form-control" id="PurchaseAccountId" name="PurchaseAccountId" />
+                            <button class="btn btn-outline-primary" type="button" aria-label="Search account">
+                              <i class="bi bi-search"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row g-2 align-items-center mt-1">
+                        <div class="col-12 col-lg-2 text-lg-end"><label class="tr-label" for="SettlementAccount">Settlement Account</label></div>
+                        <div class="col-12 col-lg-10">
+                          <div class="input-group">
+                            <input type="text" class="form-control" id="SettlementAccount" name="SettlementAccount" />
+                            <button class="btn btn-outline-primary" type="button" aria-label="Search settlement account">
+                              <i class="bi bi-search"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row g-2 align-items-center mt-2">
+                        <div class="col-lg-6">
+                          <div class="row g-2 align-items-center">
+                            <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="SettlementDate">Date</label></div>
+                            <div class="col"><select class="form-select" id="SettlementDate" name="SettlementDate"><option value="">29/Aug/2025</option></select></div>
+                          </div>
+                        </div>
+                        <div class="col-lg-6">
+                          <div class="row g-2 align-items-center">
+                            <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label" for="TransactionInterest">Transaction Interest</label></div>
+                            <div class="col"><select class="form-select" id="TransactionInterest" name="TransactionInterest"><option value="">--Select--</option></select></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row g-2 align-items-center mt-1">
+                        <div class="col-lg-6">
+                          <div class="row g-2 align-items-center">
+                            <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="BidType">Bid Type</label></div>
+                            <div class="col"><select class="form-select" id="BidType" name="BidType"><option value="">--Select--</option></select></div>
+                          </div>
+                        </div>
+                        <div class="col-lg-6">
+                          <div class="row g-2 align-items-center">
+                            <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label" for="ModeOfPayment">Mode Of Payment</label></div>
+                            <div class="col"><select class="form-select" id="ModeOfPayment" name="ModeOfPayment"><option value="">--Select--</option></select></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="row g-3 mt-3">
+                        <div class="col-lg-6">
+                          <div class="row g-2 align-items-center">
+                            <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label tr-label--strong" for="PurchaseFaceValue">Face Value</label></div>
+                            <div class="col">
+                              <div class="d-flex align-items-center gap-2">
+                                <input type="text" class="form-control" id="PurchaseFaceValue" name="PurchaseFaceValue" />
+                                <button type="button" class="btn btn-outline-secondary" aria-label="Add face value" disabled>
+                                  <i class="bi bi-plus-lg"></i>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="row g-2 align-items-center mt-1">
+                            <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label tr-label--strong" for="PurchaseYieldToMaturity">Yield To Maturity</label></div>
+                            <div class="col"><input type="text" class="form-control" id="PurchaseYieldToMaturity" name="PurchaseYieldToMaturity" /></div>
+                          </div>
+
+                          <div class="row g-2 align-items-center mt-1">
+                            <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label tr-label--strong" for="PurchaseOfferAmount">Offer Amount</label></div>
+                            <div class="col"><input type="text" class="form-control" id="PurchaseOfferAmount" name="PurchaseOfferAmount" /></div>
+                          </div>
+
+                          <div class="row g-2 align-items-center mt-1">
+                            <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label tr-label--strong" for="PurchaseNetPayable">Net Payable</label></div>
+                            <div class="col"><input type="text" class="form-control" id="PurchaseNetPayable" name="PurchaseNetPayable" /></div>
+                          </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                          <div class="row g-2 align-items-center">
+                            <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label" for="PortfolioCategory">Portfolio Category</label></div>
+                            <div class="col"><select class="form-select" id="PortfolioCategory" name="PortfolioCategory"><option value="">--Select--</option></select></div>
+                          </div>
+
+                          <div class="row g-2 align-items-center mt-1">
+                            <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label" for="QuoteType">Quote Type</label></div>
+                            <div class="col"><select class="form-select" id="QuoteType" name="QuoteType"><option value="">--Select--</option></select></div>
+                          </div>
+
+                          <div class="row g-2 align-items-center mt-1">
+                            <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label tr-label--strong" for="PurchaseDiscount">Discount</label></div>
+                            <div class="col d-flex align-items-center gap-2">
+                              <input type="text" class="form-control" id="PurchaseDiscount" name="PurchaseDiscount" />
+                              <span class="text-muted sb-inline-note">(NaN%)</span>
+                            </div>
+                          </div>
+
+                          <div class="row g-2 align-items-center mt-1">
+                            <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label tr-label--strong" for="PurchasePremium">Premium</label></div>
+                            <div class="col d-flex align-items-center gap-2">
+                              <input type="text" class="form-control" id="PurchasePremium" name="PurchasePremium" />
+                              <span class="text-muted sb-inline-note">(NaN%)</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="tab-pane fade" id="sb-selling" role="tabpanel" aria-labelledby="sb-selling-tab" tabindex="0">
+                  <div class="sb-tab-body__inner">
+                    <div class="row g-3 align-items-center">
+                      <div class="col-lg-6">
+                        <div class="row g-2 align-items-center">
+                          <div class="col-12 col-sm-4 text-sm-end"><label class="sb-kpi-label" for="SellDate">Sell Date</label></div>
+                          <div class="col"><select class="form-select" id="SellDate" name="SellDate"><option value="">29/Aug/2025</option></select></div>
+                        </div>
+
+                        <div class="row g-2 align-items-center mt-1">
+                          <div class="col-12 col-sm-4 text-sm-end"><label class="sb-kpi-label" for="FaceValue">Face Value</label></div>
+                          <div class="col"><input type="text" class="form-control" id="FaceValue" name="FaceValue" /></div>
+                        </div>
+
+                        <div class="row g-2 align-items-center mt-1">
+                          <div class="col-12 col-sm-4 text-sm-end"><label class="sb-kpi-label" for="OfferAmount">Offer Amount</label></div>
+                          <div class="col d-flex align-items-center gap-2">
+                            <input type="text" class="form-control" id="OfferAmount" name="OfferAmount" />
+                            <span class="text-muted sb-inline-note">(Per 100)</span>
+                          </div>
+                        </div>
+
+                        <div class="row g-2 align-items-center mt-1">
+                          <div class="col-12 col-sm-4 text-sm-end"><label class="sb-kpi-label" for="NetPayable">Net Payable</label></div>
+                          <div class="col"><input type="text" class="form-control" id="NetPayable" name="NetPayable" /></div>
+                        </div>
+                      </div>
+
+                      <div class="col-lg-6">
+                        <div class="row g-2 align-items-center">
+                          <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="YieldToMaturity">Yield To Maturity</label></div>
+                          <div class="col"><input type="text" class="form-control" id="YieldToMaturity" name="YieldToMaturity" /></div>
+                        </div>
+
+                        <div class="row g-2 align-items-center mt-1">
+                          <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="Discount">Discount</label></div>
+                          <div class="col d-flex align-items-center gap-2">
+                            <input type="text" class="form-control" id="Discount" name="Discount" />
+                            <span class="text-muted sb-inline-note">(NaN%)</span>
+                          </div>
+                        </div>
+
+                        <div class="row g-2 align-items-center mt-1">
+                          <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="Premium">Premium</label></div>
+                          <div class="col d-flex align-items-center gap-2">
+                            <input type="text" class="form-control" id="Premium" name="Premium" />
+                            <span class="text-muted sb-inline-note">(NaN%)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="sb-multiple" role="tabpanel" aria-labelledby="sb-multiple-tab" tabindex="0">
+                  <div class="sb-tab-body__inner" aria-label="Multiple redemption details content">
+                    <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Multiple Redemption Details">
+                      <div class="tr-panel__header">Multiple Redemption Details</div>
+                      <div class="tr-panel__body p-0">
+                        <div class="table-responsive">
+                          <table class="table tr-table mb-0" aria-label="Multiple redemption table">
+                            <thead>
+                              <tr>
+                                <th scope="col">RedemptionDate</th>
+                                <th scope="col">RedemptionPercentage</th>
+                                <th scope="col">RedemptionAmount</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td colspan="3" class="py-2">No records to display.</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="sb-revaluation" role="tabpanel" aria-labelledby="sb-revaluation-tab" tabindex="0">
+                  <div class="sb-tab-body__inner" aria-label="Revaluation content">
+                    <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Revaluation">
+                      <div class="tr-panel__header">Revaluation</div>
+                      <div class="tr-panel__body p-0">
+                        <div class="p-3">
+                          <div class="row g-3 align-items-start">
+                            <div class="col-lg-6">
+                              <div class="row g-2 align-items-center">
+                                <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationDate">Revaluation Date</label></div>
+                                <div class="col"><select class="form-select" id="RevaluationDate" name="RevaluationDate"><option value="">29/Aug/2025</option></select></div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-1">
+                                <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationFaceValue">Face Value</label></div>
+                                <div class="col"><input type="text" class="form-control" id="RevaluationFaceValue" name="RevaluationFaceValue" /></div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-1">
+                                <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationOfferAmount">Offer Amount</label></div>
+                                <div class="col d-flex align-items-center gap-2">
+                                  <input type="text" class="form-control" id="RevaluationOfferAmount" name="RevaluationOfferAmount" />
+                                  <span class="text-muted sb-inline-note">(Per 100)</span>
+                                </div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-1">
+                                <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationNetPayable">Net Payable</label></div>
+                                <div class="col"><input type="text" class="form-control" id="RevaluationNetPayable" name="RevaluationNetPayable" /></div>
+                              </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                              <div class="row g-2 align-items-center">
+                                <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationYTM">Yield To Maturity</label></div>
+                                <div class="col"><input type="text" class="form-control" id="RevaluationYTM" name="RevaluationYTM" /></div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-1">
+                                <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationDiscount">Discount</label></div>
+                                <div class="col d-flex align-items-center gap-2">
+                                  <input type="text" class="form-control" id="RevaluationDiscount" name="RevaluationDiscount" />
+                                  <span class="text-muted sb-inline-note">()</span>
+                                </div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-1">
+                                <div class="col-12 col-sm-6 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationPremium">Premium</label></div>
+                                <div class="col d-flex align-items-center gap-2">
+                                  <input type="text" class="form-control" id="RevaluationPremium" name="RevaluationPremium" />
+                                  <span class="text-muted sb-inline-note">()</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="table-responsive border-top">
+                          <table class="table tr-table mb-0" aria-label="Revaluation records table">
+                            <thead>
+                              <tr>
+                                <th scope="col">RevaluationDate</th>
+                                <th scope="col">YTM</th>
+                                <th scope="col">OfferAmount</th>
+                                <th scope="col">Discount</th>
+                                <th scope="col">Premium</th>
+                                <th scope="col">NetPayable</th>
+                                <th scope="col">CreatedBy</th>
+                                <th scope="col">SupervisedBy</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td colspan="8" class="py-2">No records to display.</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="sbBehindTheScene" class="card-surface p-0 overflow-hidden tr-panel" aria-label="Behind the scene">
+            <div class="tr-panel__header sb-bts-header">
+              <span>Behind The Scene</span>
+              <div class="sb-bts-status">
+                <span class="sb-bts-status__label">Status</span>
+                <input type="text" class="form-control form-control-sm sb-bts-status__input" id="Status" name="Status" readonly />
+              </div>
+            </div>
+            <div class="tr-panel__body">
+              <div class="row g-3">
+                <div class="col-lg-4">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="SettlementAmount">Settlement Amount</label></div>
+                    <div class="col"><input type="text" class="form-control" id="SettlementAmount" name="SettlementAmount" /></div>
+                  </div>
+
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="CreatedBy">Created By</label></div>
+                    <div class="col"><input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
+                  </div>
+
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="CreatedOn">Created On</label></div>
+                    <div class="col"><input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="AmortizedDiscountPremium">Amortized Discount/Premium</label></div>
+                    <div class="col"><input type="text" class="form-control sb-value-strong" id="AmortizedDiscountPremium" name="AmortizedDiscountPremium" value="0.00" readonly /></div>
+                  </div>
+
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="ModifiedBy">Modified By</label></div>
+                    <div class="col"><input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly /></div>
+                  </div>
+
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="ModifiedOn">Modified On</label></div>
+                    <div class="col"><input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly /></div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="AccruedInterest">Accrued Interest</label></div>
+                    <div class="col"><input type="text" class="form-control sb-value-strong" id="AccruedInterest" name="AccruedInterest" value="0.00" readonly /></div>
+                  </div>
+
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="SupervisedBy">Supervised By</label></div>
+                    <div class="col"><input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
+                  </div>
+
+                  <div class="row g-2 align-items-center mt-1">
+                    <div class="col-12 col-sm-6 text-sm-end"><label class="sb-kpi-label" for="SupervisedOn">Supervised On</label></div>
+                    <div class="col"><input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action">Add</button>
+          <button type="button" class="cm-shell__action">Edit</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action">Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+
+  <!-- Amortization Schedule Popup -->
+  <div class="modal fade" id="sbAmortizationModal" tabindex="-1" aria-labelledby="sbAmortizationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content card-surface p-0 overflow-hidden">
+        <div class="modal-header tr-panel__header border-0" style="border-radius: 0;">
+          <h5 class="modal-title mb-0" id="sbAmortizationModalLabel">Amortization Schedule</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body p-0">
+          <iframe
+            id="sbAmortizationFrame"
+            title="Amortization Schedule"
+            loading="lazy"
+            style="width: 100%; height: 72vh; min-height: 560px; border: 0; display: block;"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabsEl = document.getElementById('securityBookingTabs');
+      const behindTheSceneEl = document.getElementById('sbBehindTheScene');
+
+      const amortizationBtn = document.getElementById('sbAmortizationBtn');
+      const amortizationModalEl = document.getElementById('sbAmortizationModal');
+      const amortizationFrameEl = document.getElementById('sbAmortizationFrame');
+
+      if (amortizationBtn && amortizationModalEl) {
+        const amortizationModal = new bootstrap.Modal(amortizationModalEl, {
+          backdrop: 'static',
+          keyboard: true
+        });
+
+        amortizationBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (amortizationFrameEl && !amortizationFrameEl.getAttribute('src')) {
+            amortizationFrameEl.setAttribute('src', '../data-entry/security-booking-amortization.html');
+          }
+          amortizationModal.show();
+        });
+
+        amortizationModalEl.addEventListener('hidden.bs.modal', () => {
+          if (amortizationFrameEl) amortizationFrameEl.removeAttribute('src');
+        });
+      }
+
+      if (!tabsEl || !behindTheSceneEl) return;
+
+      const syncBehindTheSceneVisibility = (targetSelector) => {
+        const shouldHide = targetSelector === '#sb-revaluation';
+        behindTheSceneEl.classList.toggle('d-none', shouldHide);
+      };
+
+      const activeTab = tabsEl.querySelector('.nav-link.active[data-bs-target]');
+      if (activeTab) syncBehindTheSceneVisibility(activeTab.getAttribute('data-bs-target'));
+
+      tabsEl.addEventListener('shown.bs.tab', (event) => {
+        syncBehindTheSceneVisibility(event.target.getAttribute('data-bs-target'));
+      });
+    });
+  </script>
+</body>
+
+</html>
