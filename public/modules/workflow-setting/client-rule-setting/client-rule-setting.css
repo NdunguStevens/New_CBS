@@ -37,6 +37,33 @@ body {
   padding: 10px;
 }
 
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2C3E50;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s ease;
+}
+
+.section-header i {
+  font-size: 10px;
+  color: #4A90E2;
+}
+
+.section-header:hover {
+  background: #F5F7FA;
+}
+
+.sidebar-section.active .section-header {
+  background: #E3F2FD;
+  color: #4A90E2;
+}
+
 .sidebar-item {
   width: 100%;
   display: flex;
@@ -161,6 +188,56 @@ body {
   gap: 6px;
 }
 
+.nav-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid #DDE6ED;
+  border-radius: 4px;
+  background: #F5F7FA;
+  margin-bottom: 4px;
+}
+
+.nav-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: white;
+  border-radius: 50%;
+  color: #4A90E2;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  border: 1px solid #DDE6ED;
+}
+
+.nav-btn:hover {
+  background: #4A90E2;
+  color: white;
+  transform: scale(1.05);
+}
+
+.nav-btn i {
+  font-size: 16px;
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #2C3E50;
+  text-align: center;
+}
+
+.divider {
+  height: 1px;
+  background: #DDE6ED;
+  margin: 8px 0;
+}
+
 /* ========== CARDS ========== */
 .kairo-card {
   background: #FFFFFF;
@@ -272,7 +349,46 @@ textarea {
   min-height: 45px;
 }
 
-/* ========== INPUT WITH SEARCH ========== */
+/* ========== INPUT WITH ICON/SEARCH ========== */
+.input-with-icon {
+  display: flex;
+  gap: 4px;
+  position: relative;
+}
+
+.input-with-icon input {
+  flex: 1;
+}
+
+.search-btn {
+  background: #4A90E2;
+  color: #FFFFFF;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-btn:disabled {
+  background: #BDC3C7;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.search-btn i {
+  font-size: 13px;
+}
+
+.search-btn:hover:not(:disabled) {
+  background: #357ABD;
+  transform: scale(1.05);
+}
+
 .input-with-search {
   display: flex;
   gap: 4px;
@@ -300,6 +416,41 @@ textarea {
 .btn-search:hover {
   background: #357ABD;
   transform: scale(1.05);
+}
+
+/* ========== FORM ACTIONS ========== */
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px solid #DDE6ED;
+  border-bottom: 1px solid #DDE6ED;
+}
+
+.form-btn {
+  padding: 6px 16px;
+  border: 1px solid #4A90E2;
+  background: white;
+  color: #4A90E2;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.form-btn:hover:not(:disabled) {
+  background: #4A90E2;
+  color: white;
+  transform: translateY(-1px);
+}
+
+.form-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: #BDC3C7;
+  color: #BDC3C7;
 }
 
 /* ========== CHECKBOXES ========== */
@@ -708,6 +859,67 @@ textarea {
   width: 100%;
   height: 100%;
   border: none;
+}
+
+/* ========== DATA GRID STYLES ========== */
+.data-grid {
+  margin-top: 16px;
+  border: 1px solid #DDE6ED;
+  border-radius: 4px;
+  background: white;
+  overflow: hidden;
+}
+
+.grid-header {
+  display: grid;
+  grid-template-columns: 100px 1fr 120px 150px 140px;
+  gap: 12px;
+  background: #4A90E2;
+  color: white;
+  padding: 10px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border-bottom: 2px solid #357ABD;
+}
+
+.grid-col {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grid-body {
+  max-height: 200px;
+  overflow-y: auto;
+  min-height: 100px;
+}
+
+.grid-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 120px 150px 140px;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #F5F7FA;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.grid-row:hover {
+  background: #F5F7FA;
+}
+
+.grid-row.selected {
+  background: #E3F2FD;
+  border-left: 3px solid #4A90E2;
+}
+
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  color: #95A5A6;
+  font-style: italic;
+  font-size: 11px;
 }
 
 @media (max-width: 768px) {
