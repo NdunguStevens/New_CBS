@@ -47,7 +47,13 @@
       event.stopPropagation();
 
       const modalId = modalOpener.getAttribute('data-open-parent-modal');
-      const fallbackUrl = modalId === 'lgPortfolioModal' ? 'lg-portfolio.html' : 'close-lg.html';
+      const fallbackUrl = modalId === 'lgPortfolioModal'
+        ? 'lg-portfolio.html'
+        : modalId === 'closeLgModal'
+          ? 'close-lg.html'
+          : modalId === 'availmentSettlementModal'
+            ? 'availment-settlement.html'
+            : undefined;
       openParentModal(modalId, fallbackUrl);
     },
     true

@@ -33,6 +33,15 @@
             <button type="button" class="cm-legacy-nav__item" data-scroll-target="#lg-maintenance-main">
               <span>LG Extension</span>
             </button>
+            <button type="button" class="cm-legacy-nav__item" data-open-parent-modal="availmentSettlementModal">
+              <span>Availment (Settlement)</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-scroll-target="#lg-maintenance-messages">
+              <span>Messages</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-scroll-target="#lg-maintenance-discrepancies">
+              <span>Discrepancies</span>
+            </button>
           </div>
         </div>
 
@@ -264,6 +273,46 @@
                 </div>
               </div>
               <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
+            </div>
+
+            <div id="lg-maintenance-messages" class="card-surface p-3 mt-3">
+              <h3 class="section-title mb-3">Messages</h3>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="cbs-label" for="MessageType">Message Type</label>
+                  <select class="form-select" id="MessageType" name="MessageType" data-editable="true">
+                    <option value="">--Select--</option>
+                    <option value="swift">SWIFT</option>
+                    <option value="internal">Internal</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="cbs-label" for="MessageReference">Message Reference</label>
+                  <input type="text" class="form-control" id="MessageReference" name="MessageReference" data-editable="true" />
+                </div>
+                <div class="col-12">
+                  <label class="cbs-label" for="MessageBody">Message</label>
+                  <textarea class="form-control" id="MessageBody" name="MessageBody" rows="4" data-editable="true"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div id="lg-maintenance-discrepancies" class="card-surface p-3 mt-3">
+              <h3 class="section-title mb-3">Discrepancies</h3>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="cbs-label" for="DiscrepancyNotes">Discrepancy Notes</label>
+                  <textarea class="form-control" id="DiscrepancyNotes" name="DiscrepancyNotes" rows="4" data-editable="true"></textarea>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label class="cbs-label" for="DiscrepancyRaisedBy">Raised By</label>
+                  <input type="text" class="form-control" id="DiscrepancyRaisedBy" name="DiscrepancyRaisedBy" data-editable="true" />
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label class="cbs-label" for="DiscrepancyRaisedOn">Raised On</label>
+                  <input type="date" class="form-control" id="DiscrepancyRaisedOn" name="DiscrepancyRaisedOn" data-editable="true" />
+                </div>
+              </div>
             </div>
           </section>
         </div>
