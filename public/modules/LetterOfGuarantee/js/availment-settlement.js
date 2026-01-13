@@ -38,6 +38,12 @@
   };
 
   document.addEventListener("click", (event) => {
+    // Don't interfere with tab buttons - let the tab handler (registered in capture phase) handle them.
+    const isTabButton = event.target?.closest?.('[data-bs-toggle="tab"]');
+    if (isTabButton) {
+      return;
+    }
+
     const docActionEl = event.target.closest("[data-availment-doc-action]");
     if (docActionEl) {
       event.preventDefault();
@@ -109,7 +115,21 @@
 
     const resetTabScroll = () => {
       // When users scroll deep in the Settlement tab, switching tabs can appear blank
-      // because the scroll container keeps its scrollTop. Reset to top.
+      // because the scroll position is retained. Reset both the page scroll and any
+      // internal scroll container.
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch {
+        window.scrollTo(0, 0);
+      }
+
+      if (document.documentElement) {
+        document.documentElement.scrollTop = 0;
+      }
+      if (document.body) {
+        document.body.scrollTop = 0;
+      }
+
       const scrollContainer = document.querySelector('.cm-content-scroll');
       if (scrollContainer && 'scrollTop' in scrollContainer) {
         scrollContainer.scrollTop = 0;
@@ -150,4 +170,34 @@
       nameField.value = file ? file.name : "";
     }
   });
+
+  const documentsTable = document.getElementById("availmentDocumentsTable");
+  const documentsTableBody = document.getElementById("availmentDocumentsTableBody");
+
+  const setSelectedDocumentRow = (row) => {
+    if (!documentsTableBody) return;
+    documentsTableBody.querySelectorAll("tr.is-selected").forEach((tr) => tr.classList.remove("is-selected"));
+    row?.classList?.add?.("is-selected");
+  };
+
+  const isEmptyStateRow = (row) => {
+    if (!row) return true;
+    const onlyCell = row.querySelector("td[colspan]");
+    return Boolean(onlyCell);
+  };
+
+  if (documentsTable) {
+    documentsTable.addEventListener("click", (event) => {
+      const row = event.target?.closest?.("tbody tr");
+      if (!row) return;
+
+      if (isEmptyStateRow(row)) {
+        showToast("No documents to select.", "info");
+        return;
+      }
+
+      setSelectedDocumentRow(row);
+      showToast("Document row selected (prototype).", "info");
+    });
+  }
 })();

@@ -1111,6 +1111,21 @@ function initLegacyModuleDashboard() {
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
       modalEl.dataset.windowState = "active";
+
+      // Some iframe-based legacy screens can retain stale state (scroll/tab position)
+      // across modal opens because the iframe isn't destroyed when the modal hides.
+      // For Availment (Settlement), always refresh the iframe on open.
+      if (modalEl.id === "availmentSettlementModal") {
+        const iframe = modalEl.querySelector("iframe.legacy-modal__iframe");
+        if (iframe) {
+          const baseSrc = iframe.dataset.baseSrc || iframe.getAttribute("src") || "";
+          if (baseSrc) {
+            iframe.dataset.baseSrc = baseSrc;
+            const cleanSrc = baseSrc.split("?")[0];
+            iframe.src = `${cleanSrc}?ts=${Date.now()}`;
+          }
+        }
+      }
     });
 
     modalEl.addEventListener("shown.bs.modal", () => {

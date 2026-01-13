@@ -2643,6 +2643,11 @@ body[data-page="client-maintenance"] .cm-react-orbs,
 body[data-page="account-maintenance"] .cm-react-orbs,
 body[data-page="lg-application"] .cm-react-orbs,
 body[data-page="lg-maintenance"] .cm-react-orbs,
+body[data-page="availment-settlement"] .cm-react-orbs,
+body[data-page="lg-messages"] .cm-react-orbs,
+body[data-page="lg-discrepancies"] .cm-react-orbs,
+body[data-page="lg-documents"] .cm-react-orbs,
+body[data-page="lg-guarantors"] .cm-react-orbs,
 body[data-page="lg-portfolio"] .cm-react-orbs,
 body[data-page="bank-parameters"] .cm-react-orbs,
 body[data-page="bill-account-application"] .cm-react-orbs,
@@ -2730,6 +2735,34 @@ body[data-page="close-lg"] .cm-shell-form {
 
 body[data-page="availment-settlement"] .cm-shell-form {
   grid-template-columns: 90fr 10fr;
+}
+
+body[data-page="availment-settlement"],
+body[data-page="availment-settlement"] .cm-workspace {
+  height: 100%;
+}
+
+body[data-page="availment-settlement"] .cm-shell-form {
+  height: 100%;
+  max-height: 100%;
+}
+
+body[data-page="availment-settlement"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="availment-settlement"] .cm-content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+body[data-page="availment-settlement"] .availment-documents-table tbody tr {
+  cursor: pointer;
+}
+
+body[data-page="availment-settlement"] .availment-documents-table tbody tr.is-selected {
+  background: rgba(37, 99, 235, 0.12);
 }
 
 body[data-page="lg-messages"] .cm-shell-form {
@@ -3203,6 +3236,41 @@ body[data-page="lg-facility-application"] .form-select,
 body[data-page="lg-facility-application"] .input-group-text,
 body[data-page="lg-facility-application"] .btn.btn-outline-secondary,
 body[data-page="lg-facility-application"] .btn.btn-outline-primary {
+  border-radius: 0.5rem;
+  border: 1.5px solid rgba(15, 23, 42, 0.25);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: all 0.15s ease;
+  min-height: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+body[data-page="lg-maintenance"] .form-control,
+body[data-page="lg-maintenance"] .form-select,
+body[data-page="lg-maintenance"] .input-group-text,
+body[data-page="lg-maintenance"] .btn.btn-outline-secondary,
+body[data-page="lg-maintenance"] .btn.btn-outline-primary {
+  border-radius: 0.5rem;
+  border: 1.5px solid rgba(15, 23, 42, 0.25);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: all 0.15s ease;
+  min-height: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+body[data-page="availment-settlement"] .form-control,
+body[data-page="availment-settlement"] .form-select,
+body[data-page="availment-settlement"] .input-group-text,
+body[data-page="availment-settlement"] .btn.btn-outline-secondary,
+body[data-page="availment-settlement"] .btn.btn-outline-primary {
+  border-radius: 0.5rem;
+  border: 1.5px solid rgba(15, 23, 42, 0.25);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: all 0.15s ease;
   min-height: 1.65rem;
   display: inline-flex;
   align-items: center;

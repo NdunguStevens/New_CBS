@@ -272,7 +272,7 @@
                     </div>
 
                     <div class="table-responsive">
-                      <table class="table table-sm table-bordered mb-0">
+                      <table id="availmentDocumentsTable" class="table table-sm table-bordered mb-0 availment-documents-table" data-availment-documents-table>
                         <thead>
                           <tr>
                             <th>DocumentID</th>
@@ -283,7 +283,7 @@
                             <th>Received Date</th>
                           </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="availmentDocumentsTableBody">
                           <tr>
                             <td colspan="6">No records to display.</td>
                           </tr>
@@ -294,25 +294,23 @@
                     <div class="card-surface p-3 mt-3">
                       <h3 class="section-title section-title--full mb-3">Behind The Scene</h3>
                       <div class="row g-3">
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-6 col-lg-3">
                           <label class="cbs-label" for="BehindAmount">Amount</label>
                           <input type="number" class="form-control" id="BehindAmount" name="BehindAmount" readonly />
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-6 col-lg-3">
                           <label class="cbs-label" for="BehindSettledAmount">Settled Amount</label>
                           <input type="number" class="form-control" id="BehindSettledAmount" name="BehindSettledAmount" readonly />
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-6 col-lg-3">
                           <label class="cbs-label" for="OutstandingSettlementAmount">Outstanding Settlement Amount</label>
                           <input type="number" class="form-control" id="OutstandingSettlementAmount" name="OutstandingSettlementAmount" readonly />
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-6 col-lg-3">
                           <label class="cbs-label" for="BehindMarginAmountPercentage">Margin Amount/Percentage</label>
                           <input type="text" class="form-control" id="BehindMarginAmountPercentage" name="BehindMarginAmountPercentage" readonly />
                         </div>
                       </div>
-
-                      <div class="text-danger fw-semibold small mt-2">No Permission[No:1697]</div>
                     </div>
                   </div>
                 </div>
