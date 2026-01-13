@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Center Loan Scheme · MicroFinance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="center-loan-scheme copilot-theme" data-page="center-loan-scheme">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="center-loan-scheme-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">DataEntry</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry="center-loan-menu">
+              <span>Center Loan Menu</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item is-active" data-dataentry="center-loan-scheme">
+              <span>Center Loan Scheme</span>
+            </button>
+            <button type="button" class="cm-legacy-nav__item" data-dataentry="products">
+              <span>Products</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Recent Activities</span>
+            <i class="bi bi-chevron-right"></i>
+          </button>
+          <div class="cm-nav-items is-collapsed"></div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface" aria-label="Center loan scheme">
+          <div class="mcs-form-band" aria-hidden="true"></div>
+
+          <div class="row g-3 align-items-start">
+            <div class="col-12">
+              <div class="row g-2">
+                <div class="col-12">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-4">
+                      <div class="cbs-field">
+                        <label class="cbs-label text-primary" for="SchemeId">Scheme ID</label>
+                        <div class="input-group">
+                          <input class="form-control" id="SchemeId" name="SchemeId" />
+                          <button type="button" class="btn btn-outline-primary" data-mcs-lookup="scheme"
+                            aria-label="Lookup scheme">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-12 col-lg-8">
+                      <div class="cbs-field">
+                        <label class="cbs-label text-primary" for="Description">Description</label>
+                        <input class="form-control" id="Description" name="Description" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12">
+                      <div class="cbs-field">
+                        <label class="cbs-label text-primary" for="LoanProductId">Loan Product ID</label>
+                        <div class="input-group">
+                          <input class="form-control" id="LoanProductId" name="LoanProductId" placeholder="Loan Product ID" />
+                          <input class="form-control" id="LoanProductName" name="LoanProductName" placeholder="Loan Product Name" />
+                          <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-product"
+                            aria-label="Lookup loan product">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-6">
+                      <div class="cbs-field">
+                        <label class="cbs-label text-primary" for="GroupCycleTypeId">Group Cycle Type ID</label>
+                        <select class="form-select" id="GroupCycleTypeId" name="GroupCycleTypeId">
+                          <option value="group" selected>Group</option>
+                          <option value="cycle">Cycle</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                      <div class="d-flex gap-3 align-items-center pt-4">
+                        <div class="form-check">
+                          <input class="form-check-input" type="checkbox" id="CycleWiseGroupLoanMenu" />
+                          <label class="form-check-label" for="CycleWiseGroupLoanMenu">Cycle Wise Group Loan Menu</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12 col-lg-6">
+                      <div class="cbs-field">
+                        <label class="cbs-label" for="InstallmentFrequency">Installment Frequency</label>
+                        <input class="form-control" id="InstallmentFrequency" name="InstallmentFrequency" />
+                      </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                      <div class="form-check pt-4">
+                        <input class="form-check-input" type="checkbox" id="LoanAmountRestricted" />
+                        <label class="form-check-label" for="LoanAmountRestricted">Loan Amount Restricted</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12">
+                      <div class="cbs-field">
+                        <label class="cbs-label text-primary" for="AdvanceTypeId">Advance Type ID</label>
+                        <div class="input-group">
+                          <input class="form-control" id="AdvanceTypeId" name="AdvanceTypeId" placeholder="Advance Type ID" />
+                          <input class="form-control" id="AdvanceTypeName" name="AdvanceTypeName" placeholder="Advance Type Name" />
+                          <button type="button" class="btn btn-outline-primary" data-mcs-lookup="advance-type"
+                            aria-label="Lookup advance type">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="row g-2 align-items-end">
+                    <div class="col-12">
+                      <div class="cbs-field">
+                        <label class="cbs-label text-primary" for="CenterCollectionProductId">Center Collection Product ID</label>
+                        <div class="input-group">
+                          <input class="form-control" id="CenterCollectionProductId" name="CenterCollectionProductId" placeholder="Center Collection Product ID" />
+                          <input class="form-control" id="CenterCollectionProductName"
+                            name="CenterCollectionProductName" placeholder="Center Collection Product Name" />
+                          <button type="button" class="btn btn-outline-primary" data-mcs-lookup="collection-product"
+                            aria-label="Lookup center collection product">
+                            <i class="bi bi-search"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface" aria-label="Required collateral">
+            <div class="mcs-section-band">Required Collateral</div>
+            <div class="row g-3 align-items-center px-2 pb-2">
+              <div class="col-12 col-lg-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="PrimaryCollateralRequired" />
+                  <label class="form-check-label" for="PrimaryCollateralRequired">Primary Collateral</label>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="SecondaryCollateralRequired" />
+                  <label class="form-check-label" for="SecondaryCollateralRequired">Secondary Collateral</label>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="AdditionalCollateralRequired" />
+                  <label class="form-check-label" for="AdditionalCollateralRequired">Additional Collateral</label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface" aria-label="Primary collateral details">
+            <div class="mcs-section-band">Primary Collateral Details</div>
+            <div class="row g-3 px-2 pb-3">
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="PrimaryCollateral">Primary Collateral</label>
+                  <select class="form-select" id="PrimaryCollateral" name="PrimaryCollateral">
+                    <option selected>--Select--</option>
+                    <option>Guarantee</option>
+                    <option>Cash Collateral</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="DepositProductIdPrimary">Deposit Product ID</label>
+                  <div class="input-group">
+                    <input class="form-control" id="DepositProductIdPrimary" name="DepositProductIdPrimary" />
+                    <button type="button" class="btn btn-outline-primary" data-mcs-lookup="deposit-product-primary"
+                      aria-label="Lookup deposit product">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SavingToLoanRatio">Saving To Loan Ratio</label>
+                  <input class="form-control" id="SavingToLoanRatio" name="SavingToLoanRatio" />
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SLRecoveryType">S/L Recovery Type</label>
+                  <select class="form-select" id="SLRecoveryType" name="SLRecoveryType">
+                    <option selected>--Select--</option>
+                    <option>Installment</option>
+                    <option>Lump Sum</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="form-check pt-4">
+                  <input class="form-check-input" type="checkbox" id="CollectSavingWithInstallment" />
+                  <label class="form-check-label" for="CollectSavingWithInstallment">Collect Saving With Installment</label>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6"></div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SavingsCollectionType">Savings Collection Type</label>
+                  <select class="form-select" id="SavingsCollectionType" name="SavingsCollectionType">
+                    <option selected>--Select--</option>
+                    <option>Fixed</option>
+                    <option>Percentage</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SavingsValue">Savings Value</label>
+                  <input class="form-control" id="SavingsValue" name="SavingsValue" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface" aria-label="Secondary collateral details">
+            <div class="mcs-section-band">Secondary Collateral Details</div>
+            <div class="row g-3 px-2 pb-3">
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SecondaryCollateral">Secondary Collateral</label>
+                  <select class="form-select" id="SecondaryCollateral" name="SecondaryCollateral">
+                    <option selected>--Select--</option>
+                    <option>Guarantee</option>
+                    <option>Cash Collateral</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="DepositProductIdSecondary">Deposit Product ID</label>
+                  <div class="input-group">
+                    <input class="form-control" id="DepositProductIdSecondary" name="DepositProductIdSecondary" />
+                    <button type="button" class="btn btn-outline-primary" data-mcs-lookup="deposit-product-secondary"
+                      aria-label="Lookup deposit product">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface" aria-label="Additional collateral details">
+            <div class="mcs-section-band">Additional Collateral Details</div>
+            <div class="row g-3 px-2 pb-3">
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="AdditionalCollateral">Additional Collateral</label>
+                  <select class="form-select" id="AdditionalCollateral" name="AdditionalCollateral">
+                    <option selected>--Select--</option>
+                    <option>Guarantee</option>
+                    <option>Cash Collateral</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-6">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="DepositProductIdAdditional">Deposit Product ID</label>
+                  <div class="input-group">
+                    <input class="form-control" id="DepositProductIdAdditional" name="DepositProductIdAdditional" />
+                    <button type="button" class="btn btn-outline-primary" data-mcs-lookup="deposit-product-additional"
+                      aria-label="Lookup deposit product">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface" aria-label="Behind the scene">
+            <div class="mcs-section-band">Behind The Scene</div>
+            <div class="row g-3 px-2 pb-3">
+              <div class="col-12 col-lg-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CreatedBy">Created By</label>
+                  <input class="form-control" id="CreatedBy" name="CreatedBy" disabled />
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ModifiedBy">Modified By</label>
+                  <input class="form-control" id="ModifiedBy" name="ModifiedBy" disabled />
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
+                  <input class="form-control" id="SupervisedBy" name="SupervisedBy" disabled />
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CreatedOn">Created On</label>
+                  <input class="form-control" id="CreatedOn" name="CreatedOn" disabled />
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ModifiedOn">Modified On</label>
+                  <input class="form-control" id="ModifiedOn" name="ModifiedOn" disabled />
+                </div>
+              </div>
+              <div class="col-12 col-lg-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
+                  <input class="form-control" id="SupervisedOn" name="SupervisedOn" disabled />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <section class="mcs-ref-nav d-flex flex-column" aria-label="Record navigation">
+          <button type="button" class="btn btn-outline-primary mcs-ref-nav__btn w-100 mb-1" data-mcs-nav="prev"
+            aria-label="Previous Record">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <div class="mcs-ref-nav__label text-center py-1">Record</div>
+          <button type="button" class="btn btn-outline-primary mcs-ref-nav__btn w-100 mt-1" data-mcs-nav="next"
+            aria-label="Next Record">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </section>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Mode switch</p>
+          <button type="button" class="cm-shell__action" data-mcs-action="view">View</button>
+          <button type="button" class="cm-shell__action" data-mcs-action="add" disabled>Add</button>
+          <button type="button" class="cm-shell__action" data-mcs-action="edit" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" data-mcs-action="delete" disabled>Delete</button>
+        </div>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Workflow</p>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-mcs-action="save" disabled>Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-mcs-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('center-loan-scheme-form');
+      if (!form) return;
+
+      // Handle data entry navigation items
+      form.querySelectorAll('[data-dataentry]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-dataentry');
+          openDataEntryModal(type);
+        });
+      });
+
+      form.querySelectorAll('[data-mcs-lookup]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const which = btn.getAttribute('data-mcs-lookup');
+          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
+        });
+      });
+
+      form.querySelectorAll('[data-mcs-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const which = btn.getAttribute('data-mcs-nav');
+          window.alert('Navigate (' + which + ') is a UI stub in this prototype.');
+        });
+      });
+
+      form.querySelectorAll('[data-mcs-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-mcs-action');
+          if (type === 'cancel') {
+            const modalEl = window.frameElement?.closest?.('.modal');
+            const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
+            modal?.hide?.();
+            return;
+          }
+
+          if (type === 'view') {
+            window.alert('View is a UI stub in this prototype.');
+            return;
+          }
+
+          window.alert(type + ' is disabled in this prototype.');
+        });
+      });
+
+      // Function to open data entry modals
+      function openDataEntryModal(type) {
+        const modalMap = {
+          'center-loan-menu': 'dataEntry/center-loan-menu.html',
+          'center-loan-scheme': 'dataEntry/center-loan-scheme.html',
+          'products': 'dataEntry/products.html'
+        };
+
+        const url = modalMap[type];
+        if (!url) {
+          window.alert('Data entry for ' + type + ' is not available.');
+          return;
+        }
+
+        // Create modal backdrop
+        const modalBackdrop = document.createElement('div');
+        modalBackdrop.className = 'modal fade show d-block';
+        modalBackdrop.style.backgroundColor = 'rgba(0,0,0,0.5)';
+        modalBackdrop.style.zIndex = '1050';
+        
+        // Create modal dialog
+        const modalDialog = document.createElement('div');
+        modalDialog.className = 'modal-dialog modal-xl modal-fullscreen-lg-down';
+        modalDialog.style.maxWidth = '95vw';
+        modalDialog.style.height = '90vh';
+        
+        // Create modal content
+        const modalContent = document.createElement('div');
+        modalContent.className = 'modal-content';
+        modalContent.style.height = '100%';
+        
+        // Create iframe
+        const iframe = document.createElement('iframe');
+        iframe.src = url;
+        iframe.style.width = '100%';
+        iframe.style.height = '100%';
+        iframe.style.border = 'none';
+        
+        // Assemble modal
+        modalContent.appendChild(iframe);
+        modalDialog.appendChild(modalContent);
+        modalBackdrop.appendChild(modalDialog);
+        document.body.appendChild(modalBackdrop);
+        
+        // Handle modal close
+        const closeModal = () => {
+          document.body.removeChild(modalBackdrop);
+          document.body.classList.remove('modal-open');
+          document.body.style.paddingRight = '';
+        };
+        
+        // Close on backdrop click
+        modalBackdrop.addEventListener('click', (e) => {
+          if (e.target === modalBackdrop) {
+            closeModal();
+          }
+        });
+        
+        // Close on ESC key
+        const handleKeyDown = (e) => {
+          if (e.key === 'Escape') {
+            closeModal();
+            document.removeEventListener('keydown', handleKeyDown);
+          }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+        
+        // Listen for close messages from iframe
+        const handleMessage = (event) => {
+          if (event.data && event.data.type === 'kairo-dataentry-close') {
+            closeModal();
+            window.removeEventListener('message', handleMessage);
+          }
+        };
+        window.addEventListener('message', handleMessage);
+        
+        // Add modal-open class to body
+        document.body.classList.add('modal-open');
+        document.body.style.paddingRight = '17px'; // Simulate scrollbar compensation
+      }
+    })();
+  </script>
+</body>
+
+</html>

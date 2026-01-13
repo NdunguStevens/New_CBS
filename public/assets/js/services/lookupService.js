@@ -153,7 +153,7 @@
       return getSystemCodeOptions("DocumentTypeID");
     }
 
-    async performLookup(term, module) {
+    async searchClients(term) {
       if (!term || term.length < 3) {
         return [];
       }
@@ -165,7 +165,7 @@
       const payload = {
         RequestData: {
           SearchTerm: term,
-          Module: module
+          Module: "CLIENT_MAINTENANCE"
         }
       };
 
@@ -173,17 +173,9 @@
         const response = await searchService.searchClients(payload);
         return response?.Details || response?.data || [];
       } catch (error) {
-        console.error(`${module} search failed`, error);
+        console.error("Client search failed", error);
         return [];
       }
-    }
-
-    async searchClients(term) {
-      return this.performLookup(term, "CLIENT_MAINTENANCE");
-    }
-
-    async searchAccounts(term) {
-      return this.performLookup(term, "ACCOUNT_MAINTENANCE");
     }
   }
 

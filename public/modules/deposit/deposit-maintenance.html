@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Deposit Maintenance · Deposit</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="deposit-maintenance copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="deposit-maintenance-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <button
+            type="button"
+            class="cm-dataentry-toggle"
+            aria-expanded="true"
+            aria-controls="dm-nav-dataentry"
+          >
+            <span>Data Entry</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+
+          <div class="cm-legacy-nav__list" id="dm-nav-dataentry">
+            <button type="button" class="cm-legacy-nav__item is-active" data-deposit-dataentry="special-interest-rates"><span>Special Interest Rates</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-deposit-dataentry="interest-payment"><span>Interest Payment</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-deposit-dataentry="receipt-lost-marking"><span>Receipt Lost Marking</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-deposit-dataentry="renew-receipt"><span>Renew Receipt</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-deposit-dataentry="close-receipt"><span>Close Receipt</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-deposit-dataentry="lien-marking"><span>Lien Marking</span></button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button
+            type="button"
+            class="cm-dataentry-toggle"
+            aria-expanded="false"
+            aria-controls="dm-nav-view"
+          >
+            <span>View</span>
+            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+          </button>
+
+          <div class="cm-legacy-nav__list is-collapsed" id="dm-nav-view">
+            <button type="button" class="cm-legacy-nav__item" data-deposit-view="deposit-portfolio"><span>Deposit Portfolio</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-deposit-view="receipt-statement"><span>Receipt Statement</span></button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-dataentry-toggle">
+            <span>Recent Activities</span>
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface">
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+            <div>
+              <h5 class="mb-0">Deposit Maintenance</h5>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Deposit maintenance details">
+            <div class="tr-panel__header">&nbsp;</div>
+            <div class="tr-panel__body">
+              <ul class="nav nav-tabs sb-tabs" id="depositMaintenanceTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link active" id="dm-receipt-tab" data-bs-toggle="tab" data-bs-target="#dm-receipt"
+                    type="button" role="tab" aria-controls="dm-receipt" aria-selected="true">Receipt Details</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                  <button class="nav-link" id="dm-instruction-tab" data-bs-toggle="tab" data-bs-target="#dm-instruction"
+                    type="button" role="tab" aria-controls="dm-instruction" aria-selected="false">Instruction</button>
+                </li>
+              </ul>
+
+              <div class="tab-content sb-tab-body" id="depositMaintenanceTabsContent">
+                <div class="tab-pane fade show active" id="dm-receipt" role="tabpanel" aria-labelledby="dm-receipt-tab" tabindex="0">
+                  <div class="sb-tab-body__inner">
+                    <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Receipt details">
+                      <div class="tr-panel__header">Receipt Details</div>
+                      <div class="tr-panel__body">
+                        <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="BranchId">Branch ID</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="BranchId" name="BranchId" value="" style="max-width: 6.5rem;" />
+                              <input type="text" class="form-control" id="BranchName" name="BranchName" value="" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search branch"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="ClientId">Client ID</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="ClientId" name="ClientId" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search client"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="ProductId">Product ID</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="ProductId" name="ProductId" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search product"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="AccountId">Account ID</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="AccountId" name="AccountId" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search account"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="OperationalAcBranch">Operational A/C Branch</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="OperationalAcBranch" name="OperationalAcBranch" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search branch"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="OperationalAcId">Operational A/C ID</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="OperationalAcId" name="OperationalAcId" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search account"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="ReceiptId">Receipt ID</label>
+                            <div class="input-group">
+                              <input type="text" class="form-control" id="ReceiptId" name="ReceiptId" />
+                              <button class="btn btn-outline-primary" type="button" aria-label="Search receipt"><i class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="Series">Series</label>
+                            <input type="text" class="form-control" id="Series" name="Series" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="ValueDate">Value Date</label>
+                            <select class="form-select" id="ValueDate" name="ValueDate">
+                              <option value="">--Select--</option>
+                            </select>
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="ReceiptDate">Receipt Date</label>
+                            <input type="text" class="form-control" id="ReceiptDate" name="ReceiptDate" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="ReceiptAmount">Receipt Amount</label>
+                            <input type="text" class="form-control" id="ReceiptAmount" name="ReceiptAmount" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="CurrencyId">Currency ID</label>
+                            <input type="text" class="form-control" id="CurrencyId" name="CurrencyId" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="Term">Term</label>
+                            <input type="text" class="form-control" id="Term" name="Term" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="InterestRate">Interest Rate</label>
+                            <input type="text" class="form-control" id="InterestRate" name="InterestRate" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="FundPoolId">FundPool ID</label>
+                            <input type="text" class="form-control" id="FundPoolId" name="FundPoolId" />
+                          </div>
+
+                          <div class="cbs-field cbs-full">
+                            <label class="cbs-label" for="Remarks">Remarks</label>
+                            <textarea class="form-control" id="Remarks" name="Remarks" rows="2"></textarea>
+                          </div>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="MaturityDate">Maturity Date</label>
+                            <input type="text" class="form-control" id="MaturityDate" name="MaturityDate" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="CalculationMethod">Calculation Method</label>
+                            <input type="text" class="form-control" id="CalculationMethod" name="CalculationMethod" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="MaturityAmount">Maturity Amount</label>
+                            <input type="text" class="form-control" id="MaturityAmount" name="MaturityAmount" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="CompoundingFrequency">Compounding Frequency</label>
+                            <input type="text" class="form-control" id="CompoundingFrequency" name="CompoundingFrequency" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="Tax">Tax</label>
+                            <input type="text" class="form-control" id="Tax" name="Tax" />
+                          </div>
+
+                          <div class="cbs-field">
+                            <label class="cbs-label" for="DayCountBasis">Day Count Basis</label>
+                            <input type="text" class="form-control" id="DayCountBasis" name="DayCountBasis" />
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+
+                <div class="tab-pane fade" id="dm-instruction" role="tabpanel" aria-labelledby="dm-instruction-tab" tabindex="0">
+                  <div class="sb-tab-body__inner">
+                    <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Transfer instruction">
+                      <div class="tr-panel__header">Transfer Instruction</div>
+                      <div class="tr-panel__body">
+                        <div class="row g-3">
+                          <div class="col-lg-4">
+                            <div class="form-check">
+                              <input class="form-check-input" type="checkbox" id="InterestCreditInstruction" name="InterestCreditInstruction" />
+                              <label class="form-check-label" for="InterestCreditInstruction">Interest Credit Instruction</label>
+                            </div>
+                            <div class="form-check mt-2">
+                              <input class="form-check-input" type="checkbox" id="RenewalInstruction" name="RenewalInstruction" />
+                              <label class="form-check-label" for="RenewalInstruction">Renewal Instruction</label>
+                            </div>
+                          </div>
+
+                          <div class="col-lg-8">
+                            <div class="border rounded p-3">
+                              <div class="row g-2 align-items-center">
+                                <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="Frequency">Frequency</label></div>
+                                <div class="col">
+                                  <select class="form-select" id="Frequency" name="Frequency">
+                                    <option value="">--Select--</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-2">
+                                <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="RenewalMode">Renewal Mode</label></div>
+                                <div class="col">
+                                  <select class="form-select" id="RenewalMode" name="RenewalMode">
+                                    <option value="">No Instruction</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-2">
+                                <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label tr-label--strong" for="RenewalReceiptAmount">Receipt Amount</label></div>
+                                <div class="col"><input type="text" class="form-control" id="RenewalReceiptAmount" name="RenewalReceiptAmount" /></div>
+                                <div class="col-12 col-sm-2 text-sm-end"><label class="tr-label tr-label--strong" for="RenewalTerm">Term</label></div>
+                                <div class="col">
+                                  <div class="d-flex align-items-center gap-2">
+                                    <input type="text" class="form-control" id="RenewalTerm" name="RenewalTerm" />
+                                    <span class="tr-label" aria-hidden="true">( )</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div class="row g-2 align-items-center mt-2">
+                                <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="NoOfRenewals">No Of Renewals</label></div>
+                                <div class="col"><input type="text" class="form-control" id="NoOfRenewals" name="NoOfRenewals" /></div>
+                                <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="RenewalsRateType">Renewals Rate Type</label></div>
+                                <div class="col">
+                                  <select class="form-select" id="RenewalsRateType" name="RenewalsRateType">
+                                    <option value="">--Select--</option>
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+
+              <section class="card-surface p-0 overflow-hidden tr-panel mt-3" aria-label="Behind the scene">
+                <div class="tr-panel__header">Behind The Scene</div>
+                <div class="tr-panel__body">
+                  <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="BtsProductId">Product ID</label>
+                      <input type="text" class="form-control" id="BtsProductId" name="BtsProductId" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="Status">Status</label>
+                      <input type="text" class="form-control" id="Status" name="Status" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="AccruedInterest">Accrued Interest</label>
+                      <input type="text" class="form-control" id="AccruedInterest" name="AccruedInterest" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="AccruedUpto">Accrued Upto</label>
+                      <input type="text" class="form-control" id="AccruedUpto" name="AccruedUpto" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="AccruedTax">Accrued Tax</label>
+                      <input type="text" class="form-control" id="AccruedTax" name="AccruedTax" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="ReceiptDays">Receipt Days</label>
+                      <input type="text" class="form-control" id="ReceiptDays" name="ReceiptDays" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="TotalInterestPaid">Total Interest Paid</label>
+                      <input type="text" class="form-control" id="TotalInterestPaid" name="TotalInterestPaid" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="TaxCollected">Tax Collected</label>
+                      <input type="text" class="form-control" id="TaxCollected" name="TaxCollected" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="InterestPaidUpto">Interest Paid Upto</label>
+                      <input type="text" class="form-control" id="InterestPaidUpto" name="InterestPaidUpto" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="NextInterestPaymentDate">Next Int. Payment Date</label>
+                      <input type="text" class="form-control" id="NextInterestPaymentDate" name="NextInterestPaymentDate" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="ClearBalance">Clear Balance</label>
+                      <input type="text" class="form-control" id="ClearBalance" name="ClearBalance" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="TotalLien">Total Lien</label>
+                      <input type="text" class="form-control" id="TotalLien" name="TotalLien" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="ClosedDate">Closed Date</label>
+                      <input type="text" class="form-control" id="ClosedDate" name="ClosedDate" readonly />
+                    </div>
+
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="AnnualizedInterestRate">Annualized Interest Rate</label>
+                      <input type="text" class="form-control" id="AnnualizedInterestRate" name="AnnualizedInterestRate" readonly />
+                    </div>
+                  </div>
+
+                  <hr class="my-3" />
+
+                  <div class="row g-2">
+                    <div class="col-lg-4">
+                      <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="CreatedBy">Created By</label></div>
+                        <div class="col"><input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
+                      </div>
+                      <div class="row g-2 align-items-center mt-1">
+                        <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="CreatedOn">Created On</label></div>
+                        <div class="col"><input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                      <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="ModifiedBy">Modified By</label></div>
+                        <div class="col"><input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly /></div>
+                      </div>
+                      <div class="row g-2 align-items-center mt-1">
+                        <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="ModifiedOn">Modified On</label></div>
+                        <div class="col"><input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly /></div>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                      <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="SupervisedBy">Supervised By</label></div>
+                        <div class="col"><input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
+                      </div>
+                      <div class="row g-2 align-items-center mt-1">
+                        <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="SupervisedOn">Supervised On</label></div>
+                        <div class="col"><input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
+        <div data-dm-actions="main">
+          <div class="cm-legacy-actions__group">
+            <p class="cm-legacy-actions__title">Navigation</p>
+            <div class="dm-nav-grid">
+              <div class="dm-nav-row">
+                <button type="button" class="cm-shell__action dm-icon-btn" aria-label="Previous account" disabled><i class="bi bi-arrow-left"></i></button>
+                <span class="dm-nav-label">Account</span>
+                <button type="button" class="cm-shell__action dm-icon-btn" aria-label="Next account" disabled><i class="bi bi-arrow-right"></i></button>
+              </div>
+
+              <div class="dm-nav-row">
+                <button type="button" class="cm-shell__action dm-icon-btn" aria-label="Previous receipt" disabled><i class="bi bi-arrow-left"></i></button>
+                <span class="dm-nav-label">Receipt</span>
+                <button type="button" class="cm-shell__action dm-icon-btn" aria-label="Next receipt" disabled><i class="bi bi-arrow-right"></i></button>
+              </div>
+
+              <div class="dm-nav-row">
+                <button type="button" class="cm-shell__action dm-icon-btn" aria-label="Previous series" disabled><i class="bi bi-arrow-left"></i></button>
+                <span class="dm-nav-label">Series</span>
+                <button type="button" class="cm-shell__action dm-icon-btn" aria-label="Next series" disabled><i class="bi bi-arrow-right"></i></button>
+              </div>
+            </div>
+            <button type="button" class="cm-shell__action" disabled>Print</button>
+          </div>
+
+          <div class="cm-legacy-actions__group">
+            <p class="cm-legacy-actions__title">Mode switch</p>
+            <button type="button" class="cm-shell__action">View</button>
+            <button type="button" class="cm-shell__action" disabled>Add</button>
+            <button type="button" class="cm-shell__action" disabled>Edit</button>
+          </div>
+
+          <div class="cm-legacy-actions__group">
+            <p class="cm-legacy-actions__title">Workflow</p>
+            <button type="button" class="cm-shell__action" disabled>Close</button>
+            <button type="button" class="cm-shell__action cm-shell__action--danger" disabled>Delete</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
+            <button type="button" class="cm-shell__action cm-shell__action--danger" disabled>Cancel</button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <div class="modal fade legacy-modal" id="depositDataEntryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 d-flex align-items-center">
+          <h5 class="modal-title mb-0" id="depositDataEntryModalTitle">DataEntry</h5>
+          <button type="button" class="btn btn-sm btn-link text-white text-decoration-none p-0 ms-auto" data-bs-dismiss="modal" aria-label="Close">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="modal-body modal-body--iframe p-0">
+          <iframe class="legacy-modal__iframe" id="depositDataEntryIframe" title="Deposit DataEntry" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+
+  <script>
+    (function () {
+      const pages = {
+        "special-interest-rates": {
+          title: "Special Interest Rates",
+          src: "../data-entry/special-interest-rates.html",
+        },
+        "interest-payment": {
+          title: "Interest Payment",
+          src: "../data-entry/interest-payment.html",
+        },
+        "receipt-lost-marking": {
+          title: "Receipt Lost Marking",
+          src: "../data-entry/receipt-lost-marking.html",
+        },
+        "renew-receipt": {
+          title: "Renew Receipt",
+          src: "../data-entry/renew-receipt.html",
+        },
+        "close-receipt": {
+          title: "Close Receipt",
+          src: "../data-entry/close-receipt.html",
+        },
+        "lien-marking": {
+          title: "Lien Marking",
+          src: "../data-entry/lien-marking.html",
+        },
+      };
+
+      const viewPages = {
+        "deposit-portfolio": {
+          title: "Deposit Portfolio",
+          src: "../view/deposit-portfolio.html",
+        },
+        "receipt-statement": {
+          title: "Receipt Statement",
+          src: "../view/receipt-statement.html",
+        },
+      };
+
+      const modalEl = document.getElementById("depositDataEntryModal");
+      const titleEl = document.getElementById("depositDataEntryModalTitle");
+      const iframeEl = document.getElementById("depositDataEntryIframe");
+      if (!modalEl || !iframeEl) return;
+
+      const bsModal = new bootstrap.Modal(modalEl);
+      modalEl.addEventListener("hidden.bs.modal", () => {
+        iframeEl.src = "about:blank";
+      });
+
+      document.querySelectorAll("[data-deposit-dataentry]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-deposit-dataentry");
+          const page = pages[key];
+          if (!page) return;
+
+          document
+            .querySelectorAll("[data-deposit-dataentry].cm-legacy-nav__item")
+            .forEach((el) => el.classList.remove("is-active"));
+          btn.classList.add("is-active");
+
+          if (titleEl) titleEl.textContent = page.title;
+          iframeEl.title = page.title;
+          iframeEl.src = page.src;
+          bsModal.show();
+        });
+      });
+
+      document.querySelectorAll("[data-deposit-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.getAttribute("data-deposit-view");
+          const page = viewPages[key];
+          if (!page) return;
+
+          document
+            .querySelectorAll(".cm-legacy-nav__item.is-active")
+            .forEach((el) => el.classList.remove("is-active"));
+          btn.classList.add("is-active");
+
+          if (titleEl) titleEl.textContent = page.title;
+          iframeEl.title = page.title;
+          iframeEl.src = page.src;
+          bsModal.show();
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      document.querySelectorAll(".cm-dataentry-toggle[aria-controls]").forEach((toggle) => {
+        toggle.addEventListener("click", () => {
+          const targetId = toggle.getAttribute("aria-controls");
+          if (!targetId) return;
+
+          const list = document.getElementById(targetId);
+          if (!list) return;
+
+          const isExpanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!isExpanded));
+          list.classList.toggle("is-collapsed", isExpanded);
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
