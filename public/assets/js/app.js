@@ -201,6 +201,7 @@ const START_MENU_REGISTRY = {
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
       { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice" },
+      { label: "Bill Contract Messages", icon: "fas fa-envelope", modalId: "billContractMessagesModal" },
       { type: "divider" },
       { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
       { label: "LG Facility Application", icon: "fas fa-file-signature" },
@@ -1264,6 +1265,21 @@ function initLegacyModuleDashboard() {
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
       modalEl.dataset.windowState = "active";
+
+      // Some iframe-based legacy screens can retain stale state (scroll/tab position)
+      // across modal opens because the iframe isn't destroyed when the modal hides.
+      // For Availment (Settlement), always refresh the iframe on open.
+      if (modalEl.id === "availmentSettlementModal") {
+        const iframe = modalEl.querySelector("iframe.legacy-modal__iframe");
+        if (iframe) {
+          const baseSrc = iframe.dataset.baseSrc || iframe.getAttribute("src") || "";
+          if (baseSrc) {
+            iframe.dataset.baseSrc = baseSrc;
+            const cleanSrc = baseSrc.split("?")[0];
+            iframe.src = `${cleanSrc}?ts=${Date.now()}`;
+          }
+        }
+      }
     });
 
     modalEl.addEventListener("shown.bs.modal", () => {

@@ -5822,10 +5822,16 @@ body[data-page="client-maintenance"] .cm-react-orbs,
 body[data-page="account-maintenance"] .cm-react-orbs,
 body[data-page="lg-application"] .cm-react-orbs,
 body[data-page="lg-maintenance"] .cm-react-orbs,
+body[data-page="availment-settlement"] .cm-react-orbs,
+body[data-page="lg-messages"] .cm-react-orbs,
+body[data-page="lg-discrepancies"] .cm-react-orbs,
+body[data-page="lg-documents"] .cm-react-orbs,
+body[data-page="lg-guarantors"] .cm-react-orbs,
 body[data-page="lg-portfolio"] .cm-react-orbs,
 body[data-page="bank-parameters"] .cm-react-orbs,
 body[data-page="bill-account-application"] .cm-react-orbs,
 body[data-page="bill-sanction-details"] .cm-react-orbs,
+body[data-page="bill-contract-messages"] .cm-react-orbs,
 body[data-page="close-lg"] .cm-react-orbs {
   position: fixed;
   inset: 0;
@@ -5883,7 +5889,8 @@ body[data-page="lg-maintenance"] .cm-workspace,
 body[data-page="lg-portfolio"] .cm-workspace,
 body[data-page="bank-parameters"] .cm-workspace,
 body[data-page="bill-account-application"] .cm-workspace,
-body[data-page="bill-sanction-details"] .cm-workspace {
+body[data-page="bill-sanction-details"] .cm-workspace,
+body[data-page="bill-contract-messages"] .cm-workspace {
   max-width: min(1880px, 100%);
   width: 100%;
   margin: 0 auto;
@@ -5903,11 +5910,84 @@ body[data-page="bill-sanction-details"] .cm-workspace {
   height: 100%;
 }
 
+body[data-page="bill-contract-messages"],
+body[data-page="bill-contract-messages"] .cm-workspace {
+  height: 100%;
+}
+
+body[data-page="bill-contract-messages"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+  height: 100%;
+  max-height: 100%;
+}
+
+body[data-page="bill-contract-messages"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="bill-contract-messages"] .cm-content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+body[data-page="bill-contract-messages"] .bill-contract-messages-table tbody tr {
+  cursor: pointer;
+}
+
+body[data-page="bill-contract-messages"] .bill-contract-messages-table tbody tr.is-selected {
+  background: rgba(37, 99, 235, 0.12);
+}
+
 body[data-page="close-lg"] .cm-shell-form {
   grid-template-columns: 85fr 15fr;
 }
 
 body[data-page="availment-settlement"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+}
+
+body[data-page="availment-settlement"],
+body[data-page="availment-settlement"] .cm-workspace {
+  height: 100%;
+}
+
+body[data-page="availment-settlement"] .cm-shell-form {
+  height: 100%;
+  max-height: 100%;
+}
+
+body[data-page="availment-settlement"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="availment-settlement"] .cm-content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+body[data-page="availment-settlement"] .availment-documents-table tbody tr {
+  cursor: pointer;
+}
+
+body[data-page="availment-settlement"] .availment-documents-table tbody tr.is-selected {
+  background: rgba(37, 99, 235, 0.12);
+}
+
+body[data-page="lg-messages"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+}
+
+body[data-page="lg-discrepancies"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+}
+
+body[data-page="lg-documents"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+}
+
+body[data-page="lg-guarantors"] .cm-shell-form {
   grid-template-columns: 90fr 10fr;
 }
 
@@ -8986,6 +9066,11 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
 
 .section-title {
   margin-bottom: 0.5rem;
+}
+
+.section-title--full {
+  display: flex;
+  width: 100%;
 }
 
 .cbs-label.required::after {

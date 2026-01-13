@@ -53,6 +53,10 @@
           ? 'close-lg.html'
           : modalId === 'availmentSettlementModal'
             ? 'availment-settlement.html'
+            : modalId === 'lgMessagesModal'
+              ? 'lg-messages.html'
+              : modalId === 'lgDiscrepanciesModal'
+                ? 'lg-discrepancies.html'
             : undefined;
       openParentModal(modalId, fallbackUrl);
     },
