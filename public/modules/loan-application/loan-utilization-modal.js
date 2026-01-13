@@ -24,6 +24,18 @@ let currentUtilization = null;
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
+    // Top bar button handlers
+    const btnClose = document.getElementById('btnClose');
+    const btnResize = document.getElementById('btnResize');
+
+    if (btnClose) {
+        btnClose.addEventListener('click', closeModal);
+    }
+
+    if (btnResize) {
+        btnResize.addEventListener('click', toggleWidth);
+    }
+
     // Get data from parent window if available
     if (window.parent && window.parent.getLoanApplicationData) {
         const loanData = window.parent.getLoanApplicationData();
@@ -214,6 +226,21 @@ function validateForm() {
     }
     
     return true;
+}
+
+// Close modal function
+function closeModal() {
+    // Send message to parent to close modal
+    if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ action: 'closeLoanUtilizationModal' }, '*');
+    } else {
+        window.close();
+    }
+}
+
+// Toggle width function
+function toggleWidth() {
+    document.body.classList.toggle('wide-mode');
 }
 
 function showMessage(message, type) {

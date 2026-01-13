@@ -111,6 +111,162 @@ sectionDropdown.addEventListener('change', (e) => {
     loadSection(activeSection);
 });
 
+// Listen for messages from iframe modals
+window.addEventListener('message', function(event) {
+    if (event.data.action === 'closeGuarantorModal') {
+        const guarantorModalElement = document.getElementById('guarantorModal');
+        const guarantorModal = bootstrap.Modal.getInstance(guarantorModalElement);
+        if (guarantorModal) {
+            guarantorModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeChargeRatesModal') {
+        const chargeRatesModalElement = document.getElementById('chargeRatesModal');
+        const chargeRatesModal = bootstrap.Modal.getInstance(chargeRatesModalElement);
+        if (chargeRatesModal) {
+            chargeRatesModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeLoanUtilizationModal') {
+        const loanUtilModalElement = document.getElementById('loanUtilizationModal');
+        const loanUtilModal = bootstrap.Modal.getInstance(loanUtilModalElement);
+        if (loanUtilModal) {
+            loanUtilModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeCollateralModal') {
+        const collateralModalElement = document.getElementById('collateralModal');
+        const collateralModal = bootstrap.Modal.getInstance(collateralModalElement);
+        if (collateralModal) {
+            collateralModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeDocumentModal') {
+        const documentModalElement = document.getElementById('documentModal');
+        const documentModal = bootstrap.Modal.getInstance(documentModalElement);
+        if (documentModal) {
+            documentModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeUserDefinedFieldsModal') {
+        const userFieldsModalElement = document.getElementById('userDefinedFieldsModal');
+        const userFieldsModal = bootstrap.Modal.getInstance(userFieldsModalElement);
+        if (userFieldsModal) {
+            userFieldsModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    } else if (event.data.action === 'closeManualScheduleModal') {
+        const manualScheduleModalElement = document.getElementById('manualScheduleModal');
+        const manualScheduleModal = bootstrap.Modal.getInstance(manualScheduleModalElement);
+        if (manualScheduleModal) {
+            manualScheduleModal.hide();
+        }
+        sectionDropdown.value = 'dataentry';
+    }
+});
+
+// Load section based on selection
+function loadSection(section) {
+    switch(section) {
+        case 'guarantor':
+            openGuarantorModal();
+            break;
+        case 'charge-rates':
+            openChargeRatesModal();
+            break;
+        case 'loan-utilization':
+            openLoanUtilizationModal();
+            break;
+        default:
+            // For dataentry and other sections, stay on main form
+            break;
+    }
+}
+
+// Open Guarantor Modal
+function openGuarantorModal() {
+    const guarantorModalElement = document.getElementById('guarantorModal');
+    const guarantorModal = new bootstrap.Modal(guarantorModalElement);
+    guarantorModal.show();
+    
+    // Reset dropdown when modal is hidden
+    guarantorModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open Charge Rates Modal
+function openChargeRatesModal() {
+    const chargeRatesModalElement = document.getElementById('chargeRatesModal');
+    const chargeRatesModal = new bootstrap.Modal(chargeRatesModalElement);
+    chargeRatesModal.show();
+    
+    // Reset dropdown when modal is hidden
+    chargeRatesModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open Loan Utilization Modal
+function openLoanUtilizationModal() {
+    const loanUtilModalElement = document.getElementById('loanUtilizationModal');
+    const loanUtilModal = new bootstrap.Modal(loanUtilModalElement);
+    loanUtilModal.show();
+    
+    // Reset dropdown when modal is hidden
+    loanUtilModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open Collateral Modal
+function openCollateralModal() {
+    const collateralModalElement = document.getElementById('collateralModal');
+    const collateralModal = new bootstrap.Modal(collateralModalElement);
+    collateralModal.show();
+    
+    // Reset dropdown when modal is hidden
+    collateralModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open Document Modal
+function openDocumentModal() {
+    const documentModalElement = document.getElementById('documentModal');
+    const documentModal = new bootstrap.Modal(documentModalElement);
+    documentModal.show();
+    
+    // Reset dropdown when modal is hidden
+    documentModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open User Defined Fields Modal
+function openUserDefinedFieldsModal() {
+    const userFieldsModalElement = document.getElementById('userDefinedFieldsModal');
+    const userFieldsModal = new bootstrap.Modal(userFieldsModalElement);
+    userFieldsModal.show();
+    
+    // Reset dropdown when modal is hidden
+    userFieldsModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
+// Open Manual Schedule Modal
+function openManualScheduleModal() {
+    const manualScheduleModalElement = document.getElementById('manualScheduleModal');
+    const manualScheduleModal = new bootstrap.Modal(manualScheduleModalElement);
+    manualScheduleModal.show();
+    
+    // Reset dropdown when modal is hidden
+    manualScheduleModalElement.addEventListener('hidden.bs.modal', function () {
+        sectionDropdown.value = 'dataentry';
+    });
+}
+
 // Calculate Effective Rate when rates change
 interestRate.addEventListener('input', calculateEffectiveRate);
 commissionRate.addEventListener('input', calculateEffectiveRate);
@@ -331,10 +487,20 @@ function calculateEffectiveRate() {
 function loadSection(section) {
     console.log('Loading section:', section);
     
-    if (section === 'charge-rates') {
+    if (section === 'guarantor') {
+        openGuarantorModal();
+    } else if (section === 'charge-rates') {
         openChargeRatesModal();
     } else if (section === 'loan-utilization') {
         openLoanUtilizationModal();
+    } else if (section === 'collateral') {
+        openCollateralModal();
+    } else if (section === 'document') {
+        openDocumentModal();
+    } else if (section === 'user-defined-fields' || section === 'user-defined-fields-loan') {
+        openUserDefinedFieldsModal();
+    } else if (section === 'manual-schedule') {
+        openManualScheduleModal();
     } else if (section === 'dataentry') {
         // Close any open modals
         closeAllModals();
@@ -348,6 +514,13 @@ function loadSection(section) {
 }
 
 function closeAllModals() {
+    // Close Guarantor Modal
+    const guarantorModalElement = document.getElementById('guarantorModal');
+    const guarantorModal = bootstrap.Modal.getInstance(guarantorModalElement);
+    if (guarantorModal) {
+        guarantorModal.hide();
+    }
+    
     // Close Charge Rates Modal
     const chargeRatesModalElement = document.getElementById('chargeRatesModal');
     const chargeRatesModal = bootstrap.Modal.getInstance(chargeRatesModalElement);
@@ -360,6 +533,34 @@ function closeAllModals() {
     const loanUtilModal = bootstrap.Modal.getInstance(loanUtilModalElement);
     if (loanUtilModal) {
         loanUtilModal.hide();
+    }
+    
+    // Close Collateral Modal
+    const collateralModalElement = document.getElementById('collateralModal');
+    const collateralModal = bootstrap.Modal.getInstance(collateralModalElement);
+    if (collateralModal) {
+        collateralModal.hide();
+    }
+    
+    // Close Document Modal
+    const documentModalElement = document.getElementById('documentModal');
+    const documentModal = bootstrap.Modal.getInstance(documentModalElement);
+    if (documentModal) {
+        documentModal.hide();
+    }
+    
+    // Close User Defined Fields Modal
+    const userFieldsModalElement = document.getElementById('userDefinedFieldsModal');
+    const userFieldsModal = bootstrap.Modal.getInstance(userFieldsModalElement);
+    if (userFieldsModal) {
+        userFieldsModal.hide();
+    }
+    
+    // Close Manual Schedule Modal
+    const manualScheduleModalElement = document.getElementById('manualScheduleModal');
+    const manualScheduleModal = bootstrap.Modal.getInstance(manualScheduleModalElement);
+    if (manualScheduleModal) {
+        manualScheduleModal.hide();
     }
 }
 

@@ -4,77 +4,130 @@
     box-sizing: border-box;
 }
 
+:root {
+    --primary-blue: #4A90E2;
+    --primary-dark: #357ABD;
+    --secondary-gray: #F5F7FA;
+    --border-color: #DDE6ED;
+    --text-dark: #2C3E50;
+    --white: #FFFFFF;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --info: #3498DB;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f5f7fa;
-    padding: 10px;
+    background: var(--secondary-gray);
+    color: var(--text-dark);
+    font-size: 13px;
+    line-height: 1.5;
     overflow: hidden;
 }
 
-.modal-container {
-    display: flex;
-    height: 92vh;
-    max-width: 1200px;
+body.wide-mode .loan-utilization-content {
+    max-width: 1100px;
     margin: 0 auto;
-    gap: 10px;
 }
 
-.modal-card {
-    flex: 1;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
+.loan-utilization-container {
     display: flex;
     flex-direction: column;
+    height: 100vh;
+    background: var(--white);
 }
 
-/* Card Header */
-.card-header {
-    background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+/* Top Bar */
+.modal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
     color: white;
-    padding: 8px 12px;
-    border-bottom: 1px solid #357ABD;
+    border-bottom: 1px solid var(--border-color);
 }
 
-.card-header h6 {
-    font-size: 13px;
+.topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
     font-weight: 600;
 }
 
-.window-controls {
-    display: flex;
-    gap: 4px;
+.topbar-title i {
+    font-size: 16px;
 }
 
-.btn-window {
-    background: transparent;
-    border: none;
-    color: white;
-    width: 24px;
-    height: 24px;
-    border-radius: 3px;
+.topbar-actions {
     display: flex;
+    gap: 6px;
+}
+
+.topbar-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background-color 0.2s;
-    padding: 0;
-    font-size: 11px;
+    transition: all 0.2s ease;
 }
 
-.btn-window:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+.topbar-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
 }
 
-/* Card Body */
-.card-body {
+/* Modal Body Flex */
+.modal-body-flex {
     flex: 1;
-    padding: 12px;
-    overflow-y: auto;
+    display: flex;
+    gap: 0;
+    min-height: 0;
+    background: var(--white);
+}
+
+.modal-body-flex .loan-utilization-content {
+    flex: 1;
+    background: var(--secondary-gray);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    min-width: 0;
+}
+
+.loan-utilization-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+}
+
+/* Form Card */
+.form-card {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    padding: 10px;
 }
 
 /* Form Section */
