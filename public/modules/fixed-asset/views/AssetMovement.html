@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asset Movement · Fixed Asset</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance copilot-theme asset-movement" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form class="cm-shell-form" autocomplete="off" novalidate>
+      <section class="cm-legacy-content" aria-label="Asset Movement content">
+        <div class="cm-scroll-region">
+          <section class="card-surface am-panel" aria-label="Asset Movement form">
+            <div class="am-panel__header">Asset Movement</div>
+            <div class="am-panel__body">
+              <div class="am-form" role="group" aria-label="Movement details">
+                <div class="am-row">
+                  <div class="am-label">Movement No</div>
+                  <div class="am-field am-field--lookup">
+                    <input id="movementNo" type="text" class="form-control am-short" />
+                    <button type="button" class="am-lookup" aria-label="Lookup movement" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row am-row--branch">
+                  <div class="am-label">From Branch ID</div>
+                  <div class="am-branch">
+                    <input id="fromBranchId" type="text" class="form-control am-branch__id" value="0101" />
+                    <input id="fromBranchName" type="text" class="form-control am-branch__name" value="Head Office" />
+                    <button type="button" class="am-lookup" aria-label="Lookup from branch" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row am-row--branch">
+                  <div class="am-label">To Branch ID</div>
+                  <div class="am-branch">
+                    <input id="toBranchId" type="text" class="form-control am-branch__id" />
+                    <input id="toBranchName" type="text" class="form-control am-branch__name" />
+                    <button type="button" class="am-lookup" aria-label="Lookup to branch" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row">
+                  <div class="am-label">Asset ID</div>
+                  <div class="am-field am-field--lookup">
+                    <input id="assetId" type="text" class="form-control am-short" />
+                    <button type="button" class="am-lookup" aria-label="Lookup asset" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row">
+                  <div class="am-label">New Asset ID</div>
+                  <div class="am-field">
+                    <input id="newAssetId" type="text" class="form-control am-short" />
+                  </div>
+                </div>
+
+                <div class="am-row">
+                  <div class="am-label">Location ID</div>
+                  <div class="am-field am-field--lookup">
+                    <input id="locationId" type="text" class="form-control am-short" />
+                    <button type="button" class="am-lookup" aria-label="Lookup location" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row">
+                  <div class="am-label">Custodian ID</div>
+                  <div class="am-field am-field--lookup">
+                    <input id="custodianId" type="text" class="form-control am-short" />
+                    <button type="button" class="am-lookup" aria-label="Lookup custodian" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row">
+                  <div class="am-label">Movement Date</div>
+                  <div class="am-field am-field--lookup">
+                    <input id="movementDate" type="text" class="form-control am-date" value="29/Aug/2025" />
+                    <button type="button" class="am-lookup" aria-label="Pick movement date" title="Pick date">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="am-row am-row--remarks">
+                  <div class="am-label">Remarks</div>
+                  <div class="am-field">
+                    <textarea id="remarks" class="form-control" rows="3"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface am-bts" aria-label="Behind The Scene">
+            <div class="am-bts__header">Behind The Scene</div>
+            <div class="am-bts__body">
+              <div class="row g-2">
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="createdBy">Created By</label>
+                        <input id="createdBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="createdOn">Created On</label>
+                        <input id="createdOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="modifiedBy">Modified By</label>
+                        <input id="modifiedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="modifiedOn">Modified On</label>
+                        <input id="modifiedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="supervisedBy">Supervised By</label>
+                        <input id="supervisedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="supervisedOn">Supervised On</label>
+                        <input id="supervisedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="am-actions-top" aria-label="Record navigation">
+          <button type="button" class="am-nav-green" aria-label="Previous record" title="Previous">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="am-nav-green" aria-label="Next record" title="Next">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action" disabled>Add</button>
+          <button type="button" class="cm-shell__action" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" disabled>Delete</button>
+          <button type="button" class="cm-shell__action" disabled>Save</button>
+          <button type="button" class="cm-shell__action" disabled>Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

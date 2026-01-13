@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fixed Asset Disposal · Fixed Asset</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance copilot-theme fixed-asset-disposal" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form class="cm-shell-form" autocomplete="off" novalidate>
+      <section class="cm-legacy-content" aria-label="Fixed Asset Disposal content">
+        <div class="cm-scroll-region">
+          <section class="card-surface fad-panel" aria-label="Fixed Asset Disposal">
+            <div class="fad-panel__header">Fixed Asset Disposal</div>
+            <div class="fad-panel__body">
+              <div class="fad-form" role="group" aria-label="Disposal entry">
+                <div class="fad-row fad-row--branch">
+                  <div class="fad-label">Branch ID</div>
+                  <div class="fad-branch">
+                    <input id="branchId" type="text" class="form-control fad-branch__id" value="0101" />
+                    <input id="branchName" type="text" class="form-control fad-branch__name" value="Head Office" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup branch" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Asset ID</div>
+                  <div class="fad-field fad-field--lookup-wide">
+                    <input id="assetId" type="text" class="form-control fad-short" />
+                    <input id="assetDesc" type="text" class="form-control" aria-label="Asset description" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup asset" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Serial No</div>
+                  <div class="fad-field">
+                    <input id="serialNo" type="text" class="form-control" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface fad-panel" aria-label="Disposal Details">
+            <div class="fad-panel__header">Disposal Details</div>
+            <div class="fad-panel__body">
+              <div class="fad-form fad-form--wide" role="group" aria-label="Disposal details">
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">Disposal Type</div>
+                  <div class="fad-field">
+                    <select id="disposalType" class="form-select fad-select">
+                      <option selected>--Select--</option>
+                      <option>Sale</option>
+                      <option>Write Off</option>
+                      <option>Transfer</option>
+                    </select>
+                  </div>
+
+                  <div class="fad-label">No Of Items</div>
+                  <div class="fad-field">
+                    <input id="noOfItems" type="text" class="form-control fad-short" />
+                  </div>
+                </div>
+
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">Disposal Value</div>
+                  <div class="fad-field">
+                    <input id="disposalValue" type="text" class="form-control fad-short" />
+                  </div>
+
+                  <div class="fad-label">Profit/Loss</div>
+                  <div class="fad-field">
+                    <input id="profitLoss" type="text" class="form-control fad-short" />
+                  </div>
+                </div>
+
+                <div class="fad-divider" aria-hidden="true"></div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Value Date</div>
+                  <div class="fad-field fad-field--lookup">
+                    <input id="valueDate" type="text" class="form-control fad-date" placeholder="--Select--" />
+                    <button type="button" class="fad-lookup" aria-label="Pick value date" title="Pick date">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Transferring Branch ID</div>
+                  <div class="fad-field fad-field--lookup-wide">
+                    <input id="transferringBranchId" type="text" class="form-control fad-short" />
+                    <input id="transferringBranchName" type="text" class="form-control" aria-label="Transferring branch name" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup transferring branch" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Contra GL Account ID</div>
+                  <div class="fad-field fad-field--lookup-wide">
+                    <input id="contraGlId" type="text" class="form-control fad-short" />
+                    <input id="contraGlName" type="text" class="form-control" aria-label="Contra GL account name" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup contra GL" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">Exchange Rate</div>
+                  <div class="fad-field">
+                    <input id="exchangeRate" type="text" class="form-control fad-short" />
+                  </div>
+
+                  <div class="fad-label">Currency ID</div>
+                  <div class="fad-field">
+                    <input id="currencyId" type="text" class="form-control fad-short" />
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Narration</div>
+                  <div class="fad-field">
+                    <input id="narration" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Reference No.</div>
+                  <div class="fad-field">
+                    <input id="referenceNo" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">Order No</div>
+                  <div class="fad-field">
+                    <input id="orderNo" type="text" class="form-control fad-short" />
+                  </div>
+
+                  <div class="fad-label">Order Date</div>
+                  <div class="fad-field fad-field--lookup">
+                    <input id="orderDate" type="text" class="form-control fad-date" placeholder="--Select--" />
+                    <button type="button" class="fad-lookup" aria-label="Pick order date" title="Pick date">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">Cheque No</div>
+                  <div class="fad-field">
+                    <input id="chequeNo" type="text" class="form-control fad-short" />
+                  </div>
+
+                  <div class="fad-label">Cheque Date</div>
+                  <div class="fad-field fad-field--lookup">
+                    <input id="chequeDate" type="text" class="form-control fad-date" placeholder="--Select--" />
+                    <button type="button" class="fad-lookup" aria-label="Pick cheque date" title="Pick date">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Bank Details</div>
+                  <div class="fad-field">
+                    <input id="bankDetails" type="text" class="form-control" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface fad-panel" aria-label="Disposal Details (GL)">
+            <div class="fad-panel__header">Disposal Details</div>
+            <div class="fad-panel__body">
+              <div class="fad-form fad-form--wide" role="group" aria-label="GL details">
+                <div class="fad-row">
+                  <div class="fad-label">Control GL Account ID</div>
+                  <div class="fad-field fad-field--lookup-wide">
+                    <input id="controlGlId" type="text" class="form-control fad-short" />
+                    <input id="controlGlName" type="text" class="form-control" aria-label="Control GL account name" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup control GL" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Profit GL Account ID</div>
+                  <div class="fad-field fad-field--lookup-wide">
+                    <input id="profitGlId" type="text" class="form-control fad-short" />
+                    <input id="profitGlName" type="text" class="form-control" aria-label="Profit GL account name" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup profit GL" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row">
+                  <div class="fad-label">Loss GL Account ID</div>
+                  <div class="fad-field fad-field--lookup-wide">
+                    <input id="lossGlId" type="text" class="form-control fad-short" />
+                    <input id="lossGlName" type="text" class="form-control" aria-label="Loss GL account name" />
+                    <button type="button" class="fad-lookup" aria-label="Lookup loss GL" title="Lookup">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">Book Value</div>
+                  <div class="fad-field">
+                    <input id="bookValue" type="text" class="form-control fad-short" />
+                  </div>
+
+                  <div class="fad-label">Depreciation Applied Upto</div>
+                  <div class="fad-field">
+                    <input id="depAppliedUpto" type="text" class="form-control fad-short" />
+                  </div>
+                </div>
+
+                <div class="fad-row fad-row--two">
+                  <div class="fad-label">No. Of Items On Hand</div>
+                  <div class="fad-field">
+                    <input id="itemsOnHand" type="text" class="form-control fad-short" />
+                  </div>
+
+                  <div class="fad-label">Asset Type</div>
+                  <div class="fad-field">
+                    <input id="assetType" type="text" class="form-control fad-short" />
+                  </div>
+                </div>
+
+                <div class="fad-divider" aria-hidden="true"></div>
+
+                <div class="row g-2">
+                  <div class="col-12 col-lg-4">
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="createdBy">Created By</label>
+                          <input id="createdBy" type="text" class="form-control" />
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="createdOn">Created On</label>
+                          <input id="createdOn" type="text" class="form-control" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="modifiedBy">Modified By</label>
+                          <input id="modifiedBy" type="text" class="form-control" />
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="modifiedOn">Modified On</label>
+                          <input id="modifiedOn" type="text" class="form-control" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="supervisedBy">Supervised By</label>
+                          <input id="supervisedBy" type="text" class="form-control" />
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="cbs-label" for="supervisedOn">Supervised On</label>
+                          <input id="supervisedOn" type="text" class="form-control" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="fad-actions-top" aria-label="Record navigation">
+          <button type="button" class="fad-nav" aria-label="Previous record" title="Previous">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="fad-nav" aria-label="Next record" title="Next">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action" disabled>Add</button>
+          <button type="button" class="cm-shell__action" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" disabled>Save</button>
+          <button type="button" class="cm-shell__action" disabled>Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

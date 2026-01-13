@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SPM &amp; Credit Scoring Questions</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance copilot-theme spm-questions" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <div class="cm-nav-items">
+          </div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content" aria-label="SPM Questions content">
+        <div class="cm-scroll-region">
+          <section class="card-surface spmq__group" aria-label="Social Performance Monitoring And Credit Scoring Questions">
+            <div class="spmq__group-header">Social Performance Monitoring And Credit Scoring Questions</div>
+            <div class="spmq__group-body">
+              <div class="row g-2" role="group" aria-label="Question details">
+                <div class="col-12">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label required" for="questionId">Question ID</label>
+                    <div class="input-group">
+                      <input id="questionId" type="text" class="form-control" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Search Question ID">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="sourceOfInformation">Source Of Information</label>
+                    <select id="sourceOfInformation" class="form-select">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="questionTypeId">QuestionType ID</label>
+                    <select id="questionTypeId" class="form-select">
+                      <option value="Credit Score">Credit Score</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="functionName">Function Name</label>
+                    <input id="functionName" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="answer">Answer</label>
+                    <input id="answer" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <div class="cbs-field cm-compact-field">
+                    <label class="cbs-label" for="weight">Weight</label>
+                    <input id="weight" type="text" class="form-control" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="spmq__toolbar" aria-label="Question toolbar">
+                <button type="button" class="spmq__toolbar-btn">New</button>
+                <button type="button" class="spmq__toolbar-btn" disabled>Alter</button>
+                <button type="button" class="spmq__toolbar-btn" disabled>Remove</button>
+                <button type="button" class="spmq__toolbar-btn" disabled>Update</button>
+                <button type="button" class="spmq__toolbar-btn" disabled>Clear</button>
+              </div>
+
+              <div class="spmq__grid" role="region" aria-label="Answer list">
+                <table class="table table-sm mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Answer</th>
+                      <th scope="col" style="width: 160px">Weight</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="2" class="text-muted">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-surface spmq__group mt-3" aria-label="Behind The Scene">
+            <div class="spmq__group-header">Behind The Scene</div>
+            <div class="spmq__group-body">
+              <div class="row g-2">
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-12">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="createdBy">Created By</label>
+                        <input id="createdBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="createdOn">Created On</label>
+                        <input id="createdOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-12">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="modifiedBy">Modified By</label>
+                        <input id="modifiedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="modifiedOn">Modified On</label>
+                        <input id="modifiedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <div class="row g-2">
+                    <div class="col-12">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="supervisedBy">Supervised By</label>
+                        <input id="supervisedBy" type="text" class="form-control" />
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="supervisedOn">Supervised On</label>
+                        <input id="supervisedOn" type="text" class="form-control" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <div class="spmq__nav-arrows" aria-label="Record navigation">
+            <button type="button" class="spmq__arrow-btn" aria-label="Previous record">
+              <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="spmq__arrow-btn" aria-label="Next record">
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action" disabled>Add</button>
+          <button type="button" class="cm-shell__action" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" disabled>Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
