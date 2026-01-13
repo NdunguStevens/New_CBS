@@ -153,7 +153,11 @@
       return getSystemCodeOptions("DocumentTypeID");
     }
 
+<<<<<<< HEAD
+    async performLookup(term, module) {
+=======
     async searchClients(term) {
+>>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
       if (!term || term.length < 3) {
         return [];
       }
@@ -165,7 +169,11 @@
       const payload = {
         RequestData: {
           SearchTerm: term,
+<<<<<<< HEAD
+          Module: module
+=======
           Module: "CLIENT_MAINTENANCE"
+>>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
         }
       };
 
@@ -173,10 +181,25 @@
         const response = await searchService.searchClients(payload);
         return response?.Details || response?.data || [];
       } catch (error) {
+<<<<<<< HEAD
+        console.error(`${module} search failed`, error);
+        return [];
+      }
+    }
+
+    async searchClients(term) {
+      return this.performLookup(term, "CLIENT_MAINTENANCE");
+    }
+
+    async searchAccounts(term) {
+      return this.performLookup(term, "ACCOUNT_MAINTENANCE");
+    }
+=======
         console.error("Client search failed", error);
         return [];
       }
     }
+>>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
   }
 
   global.LookupService = new LookupService();

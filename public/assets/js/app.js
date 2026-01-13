@@ -47,13 +47,13 @@ const START_MENU_REGISTRY = {
   "limits-collateral": {
     title: "Limits & Collateral",
     items: [
-      { label: "Collateral Types", icon: "fas fa-layer-group" },
+      { label: "Collateral Types", icon: "fas fa-layer-group", modalId: "collateralTypesModal" },
       { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "collateralMaintenanceModal" },
       { label: "Client Limit Verification", icon: "fas fa-circle-check" },
       { type: "divider" },
-      { label: "Client Limit", icon: "fas fa-scale-balanced" },
+      { label: "Client Limit", icon: "fas fa-scale-balanced", modalId: "clientLimitModal" },
       { label: "Application Client Limit", icon: "fas fa-file-circle-plus" },
-      { label: "Sanction Client Limit", icon: "fas fa-stamp" }
+      { label: "Sanction Client Limit", icon: "fas fa-stamp", modalId: "sanctionClientLimitModal" }
     ]
   },
   "workflow-setting": {
@@ -125,25 +125,25 @@ const START_MENU_REGISTRY = {
   transaction: {
     title: "Transaction",
     items: [
-      { label: "Cash Transactions", icon: "fas fa-money-bill-wave" },
+      { label: "Cash Transactions", icon: "fas fa-money-bill-wave", modalId: "cashTransactionsModal" },
       { type: "divider" },
       { label: "Transfer Transactions", icon: "fas fa-right-left", modalId: "transferTransactionsModal" },
-      { label: "Money Transfer", icon: "fas fa-money-bill-transfer" },
-      { label: "Forex - Bureau De Change", icon: "fas fa-globe" },
-      { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar" },
-      { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check" },
+      { label: "Money Transfer", icon: "fas fa-money-bill-transfer", modalId: "moneyTransferModal" },
+      { label: "Forex - Bureau De Change", icon: "fas fa-globe", route: "modules/transaction/forex-bureau-de-change.html" },
+      { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar", modalId: "cashPaymentOrderModal" },
+      { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check", modalId: "cashPaymentOrderRealizationCancellationModal" },
       { label: "Group Collection", icon: "fas fa-users", modalId: "groupCollectionModal" },
       { label: "Group Collection Allocation", icon: "fas fa-layer-group", modalId: "groupCollectionAllocationModal" },
       { label: "JV Maintenance", icon: "fas fa-book", modalId: "jvMaintenanceModal" },
-      { label: "Charge Collection", icon: "fas fa-percent" },
+      { label: "Charge Collection", icon: "fas fa-percent", modalId: "chargeCollectionModal" },
       { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch", modalId: "jvMaintenanceInterbranch​Modal" },
       { type: "divider" },
       { label: "Transaction Supervision", icon: "fas fa-clipboard-check", modalId: "transactionSupervisionModal" },
       { label: "Teller Declarations", icon: "fas fa-cash-register", modalId: "tellerDeclarationsModal" },
       { label: "Prompted Supervision", icon: "fas fa-check-circle", modalId: "supervisionTransactionsModal" },
       { label: "Group Collection Reversal", icon: "fas fa-rotate-left", modalId: "groupCollectionReversalModal" },
-      { label: "Charge Exemption", icon: "fas fa-ban" },
-      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt" },
+      { label: "Charge Exemption", icon: "fas fa-ban", modalId: "chargeExemptionModal" },
+      { label: "On Demand (Adhoc) Charges", icon: "fas fa-bolt", modalId: "onDemandAdhocChargesModal" },
       { label: "Cash Maintenance", icon: "fas fa-cash-coin", modalId: "cashMaintenanceModal" }
     ]
   },
@@ -316,7 +316,7 @@ const START_MENU_REGISTRY = {
       { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
       { label: "Custodian", icon: "fas fa-person-hiking" },
       { label: "Bin Maintenance", icon: "fas fa-dumpster" },
-      { label: "Insurance Code", icon: "fas fa-barcode" },
+      { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
       { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
       { label: "Insurance Policy", icon: "fas fa-file-contract" },
       { label: "Third Party Service Providers", icon: "fas fa-building" }
@@ -798,6 +798,22 @@ function initLegacyModuleDashboard() {
     if (!modalId || !bootstrapLib?.Modal) return;
     const modalEl = document.getElementById(modalId);
     if (!modalEl) return;
+
+    const refreshIframeOnOpen = () => {
+      const iframe = modalEl.querySelector("iframe[data-refresh-on-open]");
+      if (!iframe) return;
+      const src = iframe.getAttribute("src");
+      if (!src) return;
+      try {
+        const url = new URL(src, window.location.href);
+        url.searchParams.set("_ts", String(Date.now()));
+        iframe.setAttribute("src", url.toString());
+      } catch {
+        iframe.setAttribute("src", `${src}${src.includes("?") ? "&" : "?"}_ts=${Date.now()}`);
+      }
+    };
+
+    refreshIframeOnOpen();
     minimizeOtherWindows(modalEl.id);
     const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
     instance.show();
@@ -1040,7 +1056,7 @@ function initLegacyModuleDashboard() {
       navSubTitle.textContent = moduleConfig.title;
     }
 
-    moduleConfig.items.forEach((item) => {
+    const appendNavItem = (item, depth = 0) => {
       if (item?.type === "divider") {
         const divider = document.createElement("div");
         divider.className = "nav-sub-divider";
@@ -1222,16 +1238,16 @@ function initLegacyModuleDashboard() {
   // Handle submenu modal launches (e.g., Overdraft submenu items)
   const submenuTriggers = document.querySelectorAll("[data-submenu-launch]");
   console.log("Found submenu triggers:", submenuTriggers.length);
-
+  
   submenuTriggers.forEach((trigger) => {
     trigger.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       const targetModalId = trigger.dataset.submenuLaunch;
       console.log("Submenu clicked, target modal:", targetModalId);
-
+      
       const parentModal = trigger.closest(".modal");
-
+      
       if (parentModal && bootstrapLib?.Modal) {
         console.log("Parent modal found, closing it first");
         // Close the parent submenu modal first
@@ -1357,21 +1373,21 @@ document.addEventListener("DOMContentLoaded", initApp);
  */
 window.launchSubmodule = function(targetModalId, parentModalId) {
   console.log("launchSubmodule called:", targetModalId, parentModalId);
-
+  
   const bootstrapLib = window.bootstrap;
   if (!bootstrapLib?.Modal) {
     console.error("Bootstrap Modal not available");
     return;
   }
-
+  
   const parentModalEl = document.getElementById(parentModalId);
   const targetModalEl = document.getElementById(targetModalId);
-
+  
   if (!targetModalEl) {
     console.error("Target modal not found:", targetModalId);
     return;
   }
-
+  
   const openTargetModal = () => {
     console.log("Opening target modal:", targetModalId);
     const targetInstance = bootstrapLib.Modal.getOrCreateInstance(targetModalEl, {
@@ -1381,7 +1397,7 @@ window.launchSubmodule = function(targetModalId, parentModalId) {
     });
     targetInstance.show();
   };
-
+  
   if (parentModalEl) {
     const parentInstance = bootstrapLib.Modal.getInstance(parentModalEl);
     if (parentInstance) {

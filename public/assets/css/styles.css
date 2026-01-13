@@ -3264,12 +3264,12 @@ body.copilot-theme .legacy-taskbar {
 
 /* Fix Z-Index Hierarchy - Start Menu Always on Top When Visible */
 .modal-backdrop {
-  z-index: 1040 !important;
+  z-index: 10990 !important;
   /* Bootstrap default */
 }
 
 .legacy-modal.modal {
-  z-index: 1050 !important;
+  z-index: 11000 !important;
   /* Bootstrap default for modals */
 }
 
@@ -4561,6 +4561,83 @@ body[data-page="client"] {
   max-height: none;
 }
 
+/* Money Transfer – this module has NO left navigation column.
+   Override the 3-column shell grid (nav/content/actions) to a 2-column layout (content/actions)
+   so the main form doesn't collapse to the narrow nav width. */
+body.money-transfer[data-page="money-transfer"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 20vw, 300px);
+}
+
+body.money-transfer[data-page="money-transfer"] .cm-legacy-content {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body.money-transfer[data-page="money-transfer"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: start;
+  position: sticky;
+  top: 0.6rem;
+}
+
+body.money-transfer[data-page="money-transfer"] {
+  --mt-bar-bg: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
+  --mt-bar-shadow: 0 10px 24px rgba(12, 20, 52, 0.16);
+}
+
+/* Money Transfer – section headers should look like the main blue title bar */
+body.money-transfer[data-page="money-transfer"] .mt-card-titlebar {
+  background: var(--mt-bar-bg);
+  color: #ffffff;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.6rem;
+  box-shadow: var(--mt-bar-shadow);
+  margin: -0.55rem -0.6rem 0.75rem;
+}
+
+body.money-transfer[data-page="money-transfer"] .mt-card-titlebar h2,
+body.money-transfer[data-page="money-transfer"] .mt-card-titlebar h3 {
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+body.money-transfer[data-page="money-transfer"] .mt-card-titlebar .cm-blue-field {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+body.money-transfer[data-page="money-transfer"] .mt-audit {
+  margin-top: 0.8rem;
+}
+
+/* Money Transfer – action rail density (match Client Maintenance spacing) */
+body.money-transfer[data-page="money-transfer"] .cm-legacy-actions {
+  padding: 0.65rem 0.75rem;
+}
+
+body.money-transfer[data-page="money-transfer"] .cm-legacy-actions__group {
+  gap: 0.25rem;
+}
+
+body.money-transfer[data-page="money-transfer"] .cm-shell__action {
+  padding: 0.22rem 0.4rem;
+  font-size: 0.72rem;
+}
+
+body.money-transfer[data-page="money-transfer"] .mt-actions-spacer {
+  height: 0;
+}
+
+body.money-transfer[data-page="money-transfer"] .cm-blue-field {
+  display: inline-block;
+  border: 1px solid #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.35rem;
+}
+
 .cm-legacy-content {
   display: flex;
   flex-direction: column;
@@ -4740,6 +4817,560 @@ body[data-page="client"] {
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
   background: #f8fafc;
   border-color: rgba(15, 23, 42, 0.15);
+}
+
+/* ------------------------------------------------------------
+   Charge Collection – Nimble-style spacing refinements (UI only)
+   Scope: charge-collection pages only (no impact to other modules)
+   Notes: Do NOT change fields/actions; this is layout + spacing only.
+------------------------------------------------------------ */
+body.charge-collection[data-page="charge-collection"],
+body.charge-collection[data-page="charge-collection-ui"] {
+  /* Nimble-like page backdrop (override global gradient) */
+  background: #f3f6fb;
+  --cc-bar-bg: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
+  --cc-bar-shadow: 0 10px 24px rgba(12, 20, 52, 0.16);
+  --cc-card-shadow: 0 10px 26px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  padding: 0.6rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-workspace,
+body.charge-collection[data-page="charge-collection-ui"] .cm-workspace {
+  max-width: min(1820px, 100%);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(0.4rem, 1.0vw, 1.1rem);
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-shell-form,
+body.charge-collection[data-page="charge-collection-ui"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(160px, 12vw, 200px);
+  gap: clamp(0.6rem, 0.95vw, 1rem);
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-legacy-content,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-content {
+  grid-column: 1;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-legacy-actions,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: stretch;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-legacy-content,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-content {
+  gap: 0.85rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .card-surface,
+body.charge-collection[data-page="charge-collection-ui"] .card-surface {
+  border-radius: 1.15rem;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--cc-card-shadow);
+}
+
+body.charge-collection[data-page="charge-collection"] [data-section] > header,
+body.charge-collection[data-page="charge-collection-ui"] [data-section] > header {
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Left nav refinements */
+body.charge-collection[data-page="charge-collection"] .cm-legacy-nav,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-nav {
+  padding: 0.85rem;
+  border-radius: 1.15rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-nav-section + .cm-nav-section,
+body.charge-collection[data-page="charge-collection-ui"] .cm-nav-section + .cm-nav-section {
+  margin-top: 0.8rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-nav-toggle,
+body.charge-collection[data-page="charge-collection-ui"] .cm-nav-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.95rem;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  color: #0f172a;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-nav-toggle:hover,
+body.charge-collection[data-page="charge-collection-ui"] .cm-nav-toggle:hover {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.22);
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-nav-items,
+body.charge-collection[data-page="charge-collection-ui"] .cm-nav-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-nav-items.is-collapsed,
+body.charge-collection[data-page="charge-collection-ui"] .cm-nav-items.is-collapsed {
+  display: none;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-legacy-nav__item,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-nav__item {
+  border-radius: 0.95rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+/* Right rail refinements */
+body.charge-collection[data-page="charge-collection"] .cm-legacy-actions,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-actions {
+  padding: 1.05rem 0.8rem 0.9rem;
+  border-radius: 1.15rem;
+  gap: 0.75rem;
+  /* Light rail (no dark gradient) */
+  background: #ffffff;
+  color: var(--copilot-text-main);
+  border: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-legacy-actions__group,
+body.charge-collection[data-page="charge-collection-ui"] .cm-legacy-actions__group {
+  gap: 0.5rem;
+}
+
+/* ------------------------------------------------------------
+   On Demand (Adhoc) Charges – compact 2-column layout
+   Matches legacy structure: main form + right actions rail
+------------------------------------------------------------ */
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] {
+  background: #eaf4ff;
+  min-height: 100vh;
+  padding: 0.4rem;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .cm-react-orbs {
+  display: none;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .cm-workspace {
+  max-width: min(1500px, 100%);
+  width: 100%;
+  margin: 0.25rem auto;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 11vw, 190px);
+  gap: 0.6rem;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .cm-legacy-nav {
+  display: none;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .cm-legacy-content {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: start;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .card-surface {
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-panel {
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.45rem 0.6rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-strip {
+  background: #0b4fb3;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.6rem;
+  margin: -0.45rem -0.6rem 0.5rem;
+  border-radius: 0.3rem 0.3rem 0 0;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.3rem;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-row:last-child {
+  margin-bottom: 0;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-row--serial {
+  justify-content: flex-end;
+  margin-bottom: 0.45rem;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-label {
+  width: 190px;
+  text-align: right;
+  font-weight: 700;
+  color: #0b4fb3;
+  margin: 0;
+  white-space: nowrap;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-label--mid {
+  width: 190px;
+  margin-left: auto;
+}
+
+body.on-demand-adhoc-charges[data-page="on-demand-adhoc-charges"] .odc-bts-label {
+  width: 150px;
+  text-align: right;
+  font-weight: 700;
+  color: #0b4fb3;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------
+   Sanction Client Limit – use Client Maintenance look & feel
+------------------------------------------------------------ */
+body.sanction-client-limit[data-page="sanction-client-limit"] {
+  background: #ffffff;
+  padding: 0.5rem;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-react-orbs {
+  display: none;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-workspace {
+  max-width: min(1820px, 100%);
+  width: 100%;
+  margin: 0 auto;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-top-identifiers .cbs-label,
+body.sanction-client-limit[data-page="sanction-client-limit"] section[aria-label="Collateral details"] .cbs-label {
+  color: #1d4ed8;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] section[aria-label="Behind the scene"] .cbs-label {
+  color: #374151;
+}
+
+/* Match the legacy screen structure: main area + right actions rail */
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 10vw, 180px);
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-legacy-nav {
+  display: none;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-legacy-content {
+  grid-column: 1;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: stretch;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: -0.6rem -0.6rem 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  background: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
+  box-shadow: 0 8px 18px rgba(12, 20, 52, 0.16);
+  border: 1px solid rgba(15, 64, 131, 0.25);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  font-size: 0.82rem;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-header-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 0.35rem;
+  align-items: end;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-span-3 {
+  grid-column: span 3;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-span-2 {
+  grid-column: span 2;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-span-4 {
+  grid-column: 1 / -1;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-branch-group input#BranchId {
+  max-width: 110px;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-branch-group input#BranchName {
+  min-width: 180px;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-collateral-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  align-items: start;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-collateral-span-all {
+  grid-column: 1 / -1;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-behind-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: start;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-actions-spacer {
+  flex: 1 1 auto;
+  min-height: 3.25rem;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.35rem;
+  align-items: end;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .table.scl-table {
+  font-size: 0.75rem;
+}
+
+body.sanction-client-limit[data-page="sanction-client-limit"] .scl-table thead th {
+  background: rgba(37, 99, 235, 0.08);
+  color: #0f1d40;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+  font-weight: 700;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-shell__action,
+body.charge-collection[data-page="charge-collection-ui"] .cm-shell__action {
+  border-radius: 0.95rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-shell__action:disabled,
+body.charge-collection[data-page="charge-collection-ui"] .cm-shell__action:disabled {
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Blue textbox-style header fields (matches legacy "blue field" look) */
+body.charge-collection[data-page="charge-collection"] .cm-blue-field,
+body.charge-collection[data-page="charge-collection-ui"] .cm-blue-field {
+  display: inline-block;
+  border: 1px solid #1d4ed8;
+  background: rgba(29, 78, 216, 0.08);
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.35rem;
+}
+
+/* Charge Collection: legacy-like window title bar (screenshot parity) */
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar__inner,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 0;
+  background: var(--cc-bar-bg);
+  color: #ffffff;
+  box-shadow: var(--cc-bar-shadow);
+}
+
+/* Charge Collection: section title bars (Charge List / Recommendation Details)
+   Match the legacy title bar fill + typography, but stay inside the card. */
+body.charge-collection[data-page="charge-collection"] #charge-list > header,
+body.charge-collection[data-page="charge-collection-ui"] #charge-list > header,
+body.charge-collection[data-page="charge-collection"] #recommendation > header,
+body.charge-collection[data-page="charge-collection-ui"] #recommendation > header {
+  background: var(--cc-bar-bg);
+  color: #ffffff;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.9rem;
+  border-bottom: 0;
+  box-shadow: var(--cc-bar-shadow);
+}
+
+/* Override the generic section header divider for these two bars */
+body.charge-collection[data-page="charge-collection"] #charge-list > header,
+body.charge-collection[data-page="charge-collection-ui"] #charge-list > header {
+  margin-bottom: 0.9rem !important;
+}
+
+body.charge-collection[data-page="charge-collection"] #recommendation > header,
+body.charge-collection[data-page="charge-collection-ui"] #recommendation > header {
+  margin-bottom: 1rem !important;
+}
+
+/* Make the existing title element render like a titlebar caption */
+body.charge-collection[data-page="charge-collection"] #charge-list > header .cm-blue-field,
+body.charge-collection[data-page="charge-collection-ui"] #charge-list > header .cm-blue-field,
+body.charge-collection[data-page="charge-collection"] #recommendation > header .cm-blue-field,
+body.charge-collection[data-page="charge-collection-ui"] #recommendation > header .cm-blue-field {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar__title,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar__title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar__controls,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar__controls {
+  display: flex;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar__btn,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar__btn {
+  width: 34px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar__btn i,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar__btn i {
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+
+body.charge-collection[data-page="charge-collection"] .cm-cc-titlebar__btn--close,
+body.charge-collection[data-page="charge-collection-ui"] .cm-cc-titlebar__btn--close {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Form controls – more Nimble-like density + alignment */
+body.charge-collection.copilot-theme .form-label.cbs-label {
+  margin-bottom: 0.35rem;
+}
+
+body.charge-collection.copilot-theme .form-control,
+body.charge-collection.copilot-theme .form-select {
+  background-color: rgba(248, 250, 252, 0.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.62rem 0.9rem;
+  min-height: 44px;
+}
+
+body.charge-collection.copilot-theme .form-control:focus,
+body.charge-collection.copilot-theme .form-select:focus {
+  background-color: #ffffff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.10);
+}
+
+/* Lookup icon buttons – align to target (square-ish, primary) */
+body.charge-collection.copilot-theme .input-group .btn,
+body.charge-collection.copilot-theme .input-group button {
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0 0.95rem;
+  background: #2563eb !important;
+  border: 1px solid #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+body.charge-collection.copilot-theme .input-group .btn:hover,
+body.charge-collection.copilot-theme .input-group button:hover {
+  background: #1d4ed8 !important;
+  border-color: #1e40af !important;
+}
+
+/* Table container – softer borders + rounded clipping */
+body.charge-collection[data-page="charge-collection"] #charge-list .table-responsive,
+body.charge-collection[data-page="charge-collection-ui"] #charge-list .table-responsive {
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+body.charge-collection[data-page="charge-collection"] #charge-list table.table,
+body.charge-collection[data-page="charge-collection-ui"] #charge-list table.table {
+  margin-bottom: 0;
+}
+
+body.charge-collection[data-page="charge-collection"] #charge-list thead th,
+body.charge-collection[data-page="charge-collection-ui"] #charge-list thead th {
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: #0f172a;
+  background: #f8fafc;
 }
 
 .cm-shell__action--ghost {
@@ -5697,13 +6328,13 @@ body[data-page="client-maintenance"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
-  --cm-primary-500: #5b9fd9;
+  --cm-primary-500: #3b82f6;
   --cm-secondary-500: #8b5cf6;
   --cm-accent-500: #10b981;
   --cm-surface: rgba(255, 255, 255, 0.92);
-  --cm-border: rgba(91, 159, 217, 0.18);
+  --cm-border: rgba(59, 130, 246, 0.18);
   --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
-  background: radial-gradient(1200px 800px at 10% -10%, rgba(91, 159, 217, 0.15), transparent),
+  background: radial-gradient(1200px 800px at 10% -10%, rgba(59, 130, 246, 0.15), transparent),
     radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
     radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
     linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
@@ -6148,6 +6779,60 @@ body[data-page="client-maintenance"] .card-surface {
 
 
 body[data-page="client-maintenance"] .cm-legacy-nav,
+body[data-page="client-maintenance"] .cm-legacy-actions {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--cm-border);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+  border-radius: 1rem;
+}
+
+body[data-page="client-maintenance"] .cm-legacy-nav__item {
+  border: 1px solid transparent;
+  background: rgba(59, 130, 246, 0.08);
+  color: var(--cm-primary-900);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+body[data-page="client-maintenance"] .cm-legacy-nav__item:hover {
+  transform: translateX(2px);
+  box-shadow: 0 12px 25px rgba(59, 130, 246, 0.18);
+}
+
+body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active {
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+  box-shadow: 0 18px 32px rgba(79, 70, 229, 0.3);
+}
+
+body[data-page="client-maintenance"] .cm-legacy-actions {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.75));
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 1.5rem;
+  margin-top: 0.9rem;
+}
+
+body[data-page="client-maintenance"] .cm-legacy-actions__title {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+body[data-page="client-maintenance"] .cm-shell__action {
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--ghost {
+  background: rgba(255, 255, 255, 0.15);
+  color: #0f172a;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--success {
+  background: #10b981;
+  border-color: #10b981;
+}
+
 body[data-page="account-maintenance"] .cm-legacy-nav,
 body[data-page="lg-application"] .cm-legacy-nav,
 body[data-page="lg-facility-application"] .cm-legacy-nav,
@@ -9468,6 +10153,427 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   }
 }
 
+/* Cash Payment Order (CPO) – Realization / Cancellation
+   Scoped to the module page only.
+ */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] {
+  background: #f3f6fb;
+  --cpo-bar-bg: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
+  --cpo-bar-shadow: 0 10px 24px rgba(12, 20, 52, 0.16);
+  --cpo-card-shadow: 0 10px 26px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  padding: 0.6rem;
+}
+
+/* ------------------------------------------------------------
+   Collateral Types – reuse client maintenance look & feel
+------------------------------------------------------------ */
+body.collateral-types[data-page="collateral-types"] {
+  background: linear-gradient(180deg, #e7edfb 0%, #f3f6ff 65%, #ffffff 100%);
+  min-height: 100vh;
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-react-orbs {
+  display: none;
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell-form {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  border-radius: 1rem;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+  max-width: min(1820px, 100%);
+  width: 100%;
+  margin: 0 auto;
+  padding: clamp(0.3rem, 0.5vw, 0.6rem);
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 10vw, 180px);
+}
+
+body.collateral-types[data-page="collateral-types"] .card-surface {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(59, 130, 246, 0.12);
+  border-radius: 0.9rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  padding: 0.85rem 1rem;
+}
+
+/* Hide unused left nav to remove blank column */
+body.collateral-types[data-page="collateral-types"] .cm-legacy-nav {
+  display: none;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-section-title {
+  background: #006fb5;
+  border: 1px solid #0a6aa7;
+  margin: -0.75rem -0.9rem 0.85rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-form-grid {
+  grid-template-columns: 150px minmax(0, 700px);
+  gap: 0.55rem 0.65rem;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-control {
+  max-width: 700px;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-control--sm {
+  max-width: 220px;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-currency-group input:first-child {
+  max-width: 160px;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-behind-grid {
+  grid-template-columns: repeat(3, minmax(260px, 1fr));
+  gap: 0.5rem 0.9rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Audit labels: uppercase black like legacy */
+body.collateral-types[data-page="collateral-types"] .ct-behind-grid .cbs-label {
+  text-transform: uppercase;
+  color: #111827;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.01em;
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-legacy-actions {
+  width: clamp(150px, 11vw, 180px);
+  border-radius: 1rem;
+  margin-top: 1.25rem;
+}
+
+/* Blue, bold labels and slightly bolder field text */
+body.collateral-types[data-page="collateral-types"] .ct-label,
+body.collateral-types[data-page="collateral-types"] .ct-label--primary,
+body.collateral-types[data-page="collateral-types"] .ct-section-title {
+  color: #0b51d6;
+  font-weight: 700;
+}
+
+/* Ensure these specific labels stay blue */
+body.collateral-types[data-page="collateral-types"] label[for="RevaluationType"],
+body.collateral-types[data-page="collateral-types"] label[for="RevaluationRate"],
+body.collateral-types[data-page="collateral-types"] label[for="InsuranceRequired"] {
+  color: #111827;
+  font-weight: 700;
+}
+
+body.collateral-types[data-page="collateral-types"] .form-control,
+body.collateral-types[data-page="collateral-types"] .form-select {
+  font-weight: 600;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-workspace {
+  max-width: min(1820px, 100%);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(0.4rem, 1.0vw, 1.1rem);
+}
+
+/* 2-column shell: main content + right actions (no nav column) */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-shell-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 18vw, 340px);
+  gap: clamp(0.6rem, 0.95vw, 1rem);
+  align-items: start;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-legacy-content {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overflow: visible;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: start;
+  padding: 1.05rem 0.8rem 0.9rem;
+  border-radius: 1.15rem;
+  gap: 0.75rem;
+  position: sticky;
+  top: 0.9rem;
+  max-height: calc(100vh - 1.8rem);
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-actions-spacer {
+  flex: 0 0 auto;
+  height: var(--cpo-actions-spacer, 1.75rem);
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .card-surface {
+  border-radius: 1.15rem;
+  padding: 1.15rem 1.25rem;
+  box-shadow: var(--cpo-card-shadow);
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] [data-section] > header {
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Section header bars */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] #cpo-details > header,
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] #payment-details > header {
+  background: var(--cpo-bar-bg);
+  color: #ffffff;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.9rem;
+  border-bottom: 0;
+  box-shadow: var(--cpo-bar-shadow);
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] #cpo-details > header .cm-blue-field,
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] #payment-details > header .cm-blue-field {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.02rem;
+}
+
+/* Small field shown in the section bar */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-bar-field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 1.8rem;
+  padding: 0 0.75rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Labels + controls: compact and legacy-aligned */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cbs-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #1f2a44;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .form-control,
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .form-select {
+  border-radius: 0.4rem;
+  padding: 0.26rem 0.55rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background-color: #fff;
+  min-height: 1.75rem;
+  font-size: 0.78rem;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .form-control:focus,
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .form-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.12rem rgba(37, 99, 235, 0.18);
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.75rem;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-divider {
+  border: 0;
+  height: 1px;
+  background: rgba(15, 23, 42, 0.12);
+  margin: 0.15rem 0 0.85rem;
+}
+
+/* Blue title + emphasis */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-title-blue {
+  color: #0066cc;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-label-blue {
+  color: #0066cc;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-control-blue {
+  color: #0066cc;
+}
+
+/* Identifier grid (top card) */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-label-end {
+  text-align: right;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-identifiers-grid {
+  display: grid;
+  grid-template-columns: 140px minmax(320px, 1fr) 140px minmax(320px, 1fr);
+  gap: 0.45rem 0.85rem;
+  align-items: center;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--action {
+  grid-column: 2;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--serial {
+  grid-column: 4;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--branch {
+  grid-column: 2 / span 3;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--account {
+  grid-column: 2 / span 3;
+}
+
+/* Current layout: CPO Serial on left, Cheque Date on right */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--cpo {
+  grid-column: 2;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--cheque {
+  grid-column: 4;
+}
+
+/* Header composites */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-branch-combo {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 36px;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-branch-combo .btn {
+  padding: 0;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-cpo-combo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 52px;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-cpo-combo.cpo-cpo-combo--no-pill {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 992px) {
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-shell-form {
+    grid-template-columns: 1fr;
+  }
+
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-legacy-actions {
+    grid-column: 1;
+    position: static;
+    max-height: none;
+  }
+
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-identifiers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-label-end {
+    text-align: left;
+  }
+
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--action,
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--serial,
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--branch,
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--account,
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--cpo,
+  body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo-field--cheque {
+    grid-column: 1;
+  }
+}
+
+/* -------------------------------------------------------
+   Client Limit – Limits & Collateral Module
+   Main screen for managing client limits
+------------------------------------------------------- */
+body.client-limit[data-page="client-limit"] {
+  background: #ffffff;
+  padding: 0.5rem;
+}
+
+body.client-limit[data-page="client-limit"] .cm-react-orbs {
+  display: none;
+}
+
+body.client-limit[data-page="client-limit"] .cm-workspace {
+  max-width: min(1820px, 100%);
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Header and behind-scene labels in blue */
+body.client-limit[data-page="client-limit"] .cm-top-identifiers .cbs-label {
+  color: #1d4ed8;
+}
+
+body.client-limit[data-page="client-limit"] section[aria-label="Behind the scene"] .cbs-label {
+  color: #374151;
+}
+
+/* Match the legacy screen structure: main area + right actions rail */
+body.client-limit[data-page="client-limit"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 10vw, 180px);
+}
+
+body.client-limit[data-page="client-limit"] .cm-legacy-nav {
+  display: none;
+}
+
+body.client-limit[data-page="client-limit"] .cm-legacy-content {
+  grid-column: 1;
+}
+
+body.client-limit[data-page="client-limit"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Section title styling */
+body.client-limit[data-page="client-limit"] .cl-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: -0.6rem -0.6rem 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.55rem;
+  background: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
+  box-shadow: 0 8px 18px rgba(12, 20, 52, 0.16);
+  border: 1px solid rgba(15, 64, 131, 0.25);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  font-size: 0.82rem;
+}
+
+/* Header grid - two-column layout for left and right fields */
+body.client-limit[data-page="client-limit"] .cl-header-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
 /* Center loan scheme (microfinance module) */
 body[data-page="center-loan-scheme"] {
   --cm-primary-900: #0f172a;
@@ -11489,6 +12595,126 @@ body[data-page="change-installment-date"] .cid-inline-grid {
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
+}
+
+body.client-limit[data-page="client-limit"] .cl-column-left,
+body.client-limit[data-page="client-limit"] .cl-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Behind the scene grid - 3 columns layout */
+body.client-limit[data-page="client-limit"] .cl-behind-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: start;
+}
+
+body.client-limit[data-page="client-limit"] .cbs-field--span-2 {
+  grid-column: span 2;
+}
+
+/* Action buttons container */
+body.client-limit[data-page="client-limit"] .cl-actions-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+/* Action buttons styling */
+body.client-limit[data-page="client-limit"] .cl-action-btn {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 0.35rem;
+  text-align: center;
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+body.client-limit[data-page="client-limit"] .cl-action-btn:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.3);
+}
+
+body.client-limit[data-page="client-limit"] .cl-action-btn.btn-secondary {
+  background: #6b7280;
+  border-color: #6b7280;
+}
+
+body.client-limit[data-page="client-limit"] .cl-action-btn.btn-secondary:hover {
+  background: #4b5563;
+  border-color: #4b5563;
+}
+
+/* Form field styling for proper spacing */
+body.client-limit[data-page="client-limit"] .cbs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+body.client-limit[data-page="client-limit"] .cbs-label {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+body.client-limit[data-page="client-limit"] .form-control,
+body.client-limit[data-page="client-limit"] .form-select,
+body.client-limit[data-page="client-limit"] .input-group {
+  font-size: 0.875rem;
+}
+
+body.client-limit[data-page="client-limit"] .form-control,
+body.client-limit[data-page="client-limit"] .form-select {
+  border: 1px solid #d1d5db;
+  border-radius: 0.35rem;
+  padding: 0.5rem 0.75rem;
+}
+
+body.client-limit[data-page="client-limit"] textarea.form-control {
+  resize: vertical;
+  min-height: 3rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  body.client-limit[data-page="client-limit"] .cl-header-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.client-limit[data-page="client-limit"] .cl-behind-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.client-limit[data-page="client-limit"] .cbs-field--span-2 {
+    grid-column: span 2;
+  }
+
+  body.client-limit[data-page="client-limit"] .cm-shell-form {
+    grid-template-columns: 1fr;
+  }
+
+  body.client-limit[data-page="client-limit"] .cm-legacy-actions {
+    grid-column: 1;
+    flex-direction: row;
+    margin-top: 1rem;
+    gap: 0.5rem;
+  }
+
+  body.client-limit[data-page="client-limit"] .cl-action-btn {
+    flex: 1;
+  }
 }
 
 @media (min-width: 992px) {
