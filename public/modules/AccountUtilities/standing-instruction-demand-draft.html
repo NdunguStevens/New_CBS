@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standing Instruction Demand Draft</title>
+  <link rel="stylesheet" href="standing-instruction-demand-draft.css" />
+</head>
+<body>
+  <div class="sidd-window">
+    <div class="sidd-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sidd-title-bar__left">
+        <span class="sidd-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sidd-title-bar__text">Standing Instruction Demand Draft</span>
+      </div>
+      <div class="sidd-title-bar__right" aria-label="Window controls">
+        <button class="sidd-title-btn" type="button" data-action="refresh" title="Refresh">🔄</button>
+      </div>
+    </div>
+
+    <div class="sidd-main">
+      <div class="sidd-form-shell" role="region" aria-label="Standing Instruction Demand Draft form">
+        <div class="sidd-section-header">Standing Instruction Details</div>
+
+        <form class="sidd-form" autocomplete="off">
+          <div class="sidd-row">
+            <label class="sidd-label" for="branchId">Branch ID</label>
+            <input id="branchId" name="branchId" type="text" class="sidd-input sidd-input--tiny" />
+            <input id="branchName" name="branchName" type="text" class="sidd-input sidd-input--wide" />
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split sidd-split--with-lookup">
+              <label class="sidd-label sidd-label--blue" for="standingInstructionId">Standing Instruction ID</label>
+              <input id="standingInstructionId" name="standingInstructionId" type="text" class="sidd-input" />
+              <button class="sidd-btn-lookup" type="button" data-lookup="standingInstructionId" aria-label="Lookup Standing Instruction ID">🔍</button>
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="referenceNo">Reference No.</label>
+              <input id="referenceNo" name="referenceNo" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row">
+            <label class="sidd-label sidd-label--blue" for="accountId">Account ID</label>
+            <input id="accountId" name="accountId" type="text" class="sidd-input sidd-input--xxl" />
+            <button class="sidd-btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account ID">🔍</button>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label sidd-label--blue" for="siTransferType">SI Transfer Type</label>
+              <select id="siTransferType" name="siTransferType" class="sidd-select">
+                <option value="">--Select--</option>
+                <option value="internal">Internal</option>
+                <option value="external">External</option>
+              </select>
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label sidd-label--blue" for="effectiveDate">Effective Date</label>
+              <select id="effectiveDate" name="effectiveDate" class="sidd-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split sidd-split--with-lookup">
+              <label class="sidd-label sidd-label--blue" for="transferCurrencyId">Transfer Currency ID</label>
+              <input id="transferCurrencyId" name="transferCurrencyId" type="text" class="sidd-input" />
+              <button class="sidd-btn-lookup" type="button" data-lookup="transferCurrencyId" aria-label="Lookup Transfer Currency ID">🔍</button>
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="fixedAmount">Fixed Amount</label>
+              <input id="fixedAmount" name="fixedAmount" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row">
+            <label class="sidd-label" for="amountIn">Amount In</label>
+            <select id="amountIn" name="amountIn" class="sidd-select">
+              <option value="">Transaction CurrencyID</option>
+              <option value="transfer">Transfer CurrencyID</option>
+            </select>
+          </div>
+
+          <div class="sidd-row">
+            <label class="sidd-label" for="beneficiaryName">Beneficiary Name</label>
+            <input id="beneficiaryName" name="beneficiaryName" type="text" class="sidd-input sidd-input--xxl" />
+          </div>
+
+          <div class="sidd-row sidd-row--grid-three">
+            <div class="sidd-triple">
+              <label class="sidd-label" for="accountPayee">Account Payee</label>
+              <input id="accountPayee" name="accountPayee" type="text" class="sidd-input sidd-input--small" value="0" />
+            </div>
+            <div class="sidd-triple sidd-triple--with-lookup">
+              <label class="sidd-label sidd-label--blue" for="payeeAccountId">Account ID</label>
+              <input id="payeeAccountId" name="payeeAccountId" type="text" class="sidd-input" />
+              <button class="sidd-btn-lookup" type="button" data-lookup="payeeAccountId" aria-label="Lookup Payee Account ID">🔍</button>
+            </div>
+            <div class="sidd-triple">
+              <label class="sidd-label" for="payableAt">Payable At</label>
+              <input id="payableAt" name="payableAt" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label" for="transferFrequency">Transfer Frequency</label>
+              <select id="transferFrequency" name="transferFrequency" class="sidd-select">
+                <option value="">--Select--</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="noOfExecution">No Of Execution</label>
+              <input id="noOfExecution" name="noOfExecution" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label" for="regularExecutionDay">Regular Execution Day</label>
+              <input id="regularExecutionDay" name="regularExecutionDay" type="text" class="sidd-input" />
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="lastExecutionDate">Last Execution Date</label>
+              <input id="lastExecutionDate" name="lastExecutionDate" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label" for="firstExecutionDate">First Execution Date</label>
+              <select id="firstExecutionDate" name="firstExecutionDate" class="sidd-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="mailingAddress">Mailing Address</label>
+              <select id="mailingAddress" name="mailingAddress" class="sidd-select">
+                <option value="residential">Residential Address</option>
+                <option value="postal">Postal Address</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sidd-row">
+            <label class="sidd-label" for="chargeRecovery">Charge Recovery</label>
+            <select id="chargeRecovery" name="chargeRecovery" class="sidd-select">
+              <option value="">--Select--</option>
+              <option value="none">None</option>
+              <option value="immediate">Immediate</option>
+              <option value="deferred">Deferred</option>
+            </select>
+          </div>
+
+          <div class="sidd-section-header">Address Details</div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label" for="address1">Address 1</label>
+              <input id="address1" name="address1" type="text" class="sidd-input" />
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="address2">Address 2</label>
+              <input id="address2" name="address2" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label" for="city">City</label>
+              <select id="city" name="city" class="sidd-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="zipCode">Zip Code</label>
+              <input id="zipCode" name="zipCode" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-row sidd-row--split">
+            <div class="sidd-split">
+              <label class="sidd-label" for="phone">Phone</label>
+              <input id="phone" name="phone" type="text" class="sidd-input" />
+            </div>
+            <div class="sidd-split">
+              <label class="sidd-label" for="landMark">Land Mark</label>
+              <input id="landMark" name="landMark" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-section-header">Behind The Scene</div>
+
+          <div class="sidd-bts-grid" role="group" aria-label="Behind the scene details">
+            <div class="sidd-bts-field sidd-bts-field--next sidd-split">
+              <label class="sidd-label" for="nextExecutionDate">Next Execution Date</label>
+              <input id="nextExecutionDate" name="nextExecutionDate" type="text" class="sidd-input" />
+            </div>
+
+            <div class="sidd-bts-field sidd-bts-field--si-status sidd-split sidd-bts-field--status">
+              <label class="sidd-label" for="standingInstructionStatus">Standing Instruction Status</label>
+              <input id="standingInstructionStatus" name="standingInstructionStatus" type="text" class="sidd-input sidd-input--status" readonly />
+            </div>
+
+            <div class="sidd-bts-field sidd-bts-field--last-run sidd-split">
+              <label class="sidd-label" for="lastRunDate">Last Run Date</label>
+              <input id="lastRunDate" name="lastRunDate" type="text" class="sidd-input" />
+            </div>
+
+            <div class="sidd-bts-field sidd-bts-field--last-status sidd-split sidd-bts-field--status">
+              <label class="sidd-label" for="lastRunStatus">Last Run Status</label>
+              <input id="lastRunStatus" name="lastRunStatus" type="text" class="sidd-input sidd-input--status" readonly />
+            </div>
+
+            <div class="sidd-bts-field sidd-bts-field--no-failed sidd-split">
+              <label class="sidd-label" for="noOfTimesFailed">No Of Times Failed</label>
+              <input id="noOfTimesFailed" name="noOfTimesFailed" type="text" class="sidd-input" />
+            </div>
+
+            <div class="sidd-bts-field sidd-bts-field--stopped sidd-split">
+              <label class="sidd-label" for="stoppedReason">Stopped Reason</label>
+              <input id="stoppedReason" name="stoppedReason" type="text" class="sidd-input" />
+            </div>
+          </div>
+
+          <div class="sidd-separator" aria-hidden="true"></div>
+
+          <div class="sidd-audit-grid" role="group" aria-label="Audit fields">
+            <div class="sidd-audit-field">
+              <label class="sidd-label" for="createdBy">Created By</label>
+              <input id="createdBy" name="createdBy" type="text" class="sidd-input sidd-input--audit" readonly />
+            </div>
+            <div class="sidd-audit-field">
+              <label class="sidd-label" for="stoppedBy">Stopped By</label>
+              <input id="stoppedBy" name="stoppedBy" type="text" class="sidd-input sidd-input--audit" readonly />
+            </div>
+            <div class="sidd-audit-field">
+              <label class="sidd-label" for="supervisedBy">Supervised By</label>
+              <input id="supervisedBy" name="supervisedBy" type="text" class="sidd-input sidd-input--audit" readonly />
+            </div>
+            <div class="sidd-audit-field">
+              <label class="sidd-label" for="createdOn">Created On</label>
+              <input id="createdOn" name="createdOn" type="text" class="sidd-input sidd-input--audit" readonly />
+            </div>
+            <div class="sidd-audit-field">
+              <label class="sidd-label" for="stoppedOn">Stopped On</label>
+              <input id="stoppedOn" name="stoppedOn" type="text" class="sidd-input sidd-input--audit" readonly />
+            </div>
+            <div class="sidd-audit-field">
+              <label class="sidd-label" for="supervisedOn">Supervised On</label>
+              <input id="supervisedOn" name="supervisedOn" type="text" class="sidd-input sidd-input--audit" readonly />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="sidd-action-panel" aria-label="Actions">
+        <div class="sidd-action-nav" aria-label="Record navigation">
+          <button class="sidd-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
+          <button class="sidd-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+        </div>
+
+        <div class="sidd-action-top" role="group" aria-label="Top actions">
+          <button class="sidd-btn-action" type="button" data-action="stop">Stop</button>
+          <button class="sidd-btn-action" type="button" data-action="print">Print</button>
+        </div>
+
+        <div class="sidd-action-buttons" role="group" aria-label="Form actions">
+          <button class="sidd-btn-action sidd-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="sidd-btn-action" type="button" data-action="add">Add</button>
+          <button class="sidd-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="sidd-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="sidd-btn-action" type="button" data-action="save">Save</button>
+          <button class="sidd-btn-action" type="button" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="sidd-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="standing-instruction-demand-draft.js"></script>
+</body>
+</html>

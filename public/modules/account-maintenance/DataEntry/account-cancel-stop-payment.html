@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cancel Stop Payment</title>
+  <link rel="stylesheet" href="account-cancel-stop-payment.css" />
+</head>
+<body>
+  <div class="csp-window" data-csp-window>
+    <div class="csp-title-bar" role="banner" aria-label="Window title bar">
+      <div class="csp-title-bar__left">
+        <span class="csp-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="csp-title-bar__text">1010 ::</span>
+      </div>
+      <div class="csp-title-bar__right" aria-label="Window controls">
+        <button class="csp-title-btn" type="button" data-csp-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="csp-title-btn" type="button" data-csp-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="csp-title-btn close" type="button" data-csp-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="csp-main">
+      <div class="csp-content" role="region" aria-label="Cancel Stop Payment">
+        <div class="csp-scroll">
+          <div class="csp-header" role="group" aria-label="Identifiers">
+            <div class="csp-field">
+              <label class="csp-label csp-label--blue" for="branchId">Branch ID</label>
+              <div class="csp-input-group">
+                <input id="branchId" class="csp-input csp-input--short" type="text" value="1010" />
+                <input class="csp-input" type="text" value="Aela" />
+                <button class="csp-lookup" type="button" data-csp-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="csp-field">
+              <label class="csp-label csp-label--blue" for="accountId">Account ID</label>
+              <div class="csp-input-group">
+                <input id="accountId" class="csp-input" type="text" />
+                <button class="csp-lookup" type="button" data-csp-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+
+            <div class="csp-field">
+              <label class="csp-label" for="requestRef">Request Ref No</label>
+              <div class="csp-input-group">
+                <input id="requestRef" class="csp-input csp-input--ref" type="text" />
+                <button class="csp-lookup" type="button" data-csp-ref-lookup aria-label="Lookup request reference">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="csp-panel" role="group" aria-label="Cancel stop payment details">
+            <div class="csp-panel__chrome" aria-hidden="true"></div>
+            <div class="csp-panel__body">
+              <div class="csp-two-col">
+                <div class="csp-col">
+                  <div class="csp-row">
+                    <label class="csp-label csp-label--blue" for="chequeNoStart">Cheque No Start</label>
+                    <input id="chequeNoStart" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="chequeDate">Cheque Date</label>
+                    <select id="chequeDate" class="csp-select">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label csp-label--blue" for="reasonId">Reason ID</label>
+                    <select id="reasonId" class="csp-select">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="cancellationDate">Cancellation Date</label>
+                    <input id="cancellationDate" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="csp-col">
+                  <div class="csp-row">
+                    <label class="csp-label csp-label--blue" for="chequeNoEnd">Cheque No End</label>
+                    <input id="chequeNoEnd" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="chequeAmount">Cheque Amount</label>
+                    <input id="chequeAmount" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="reasonText">Reason</label>
+                    <input id="reasonText" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="instructionGivenBy">Instruction Given By</label>
+                    <input id="instructionGivenBy" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="csp-gridbox" role="region" aria-label="Cancel stop payment list">
+            <div class="csp-gridbox__header">
+              <div>Prefix</div>
+              <div>Start</div>
+              <div>End</div>
+              <div>Cheque Date</div>
+              <div>Reason</div>
+              <div>Cancel Date</div>
+              <div>Amount</div>
+              <div>InstructionGivenBy</div>
+            </div>
+            <div class="csp-gridbox__body">
+              <div class="csp-gridbox__empty">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="csp-section" role="group" aria-label="Account details">
+            <div class="csp-section-title">Account Details</div>
+            <div class="csp-section-body">
+              <div class="csp-section-grid">
+                <div class="csp-col">
+                  <div class="csp-row">
+                    <label class="csp-label" for="clientId">Client ID</label>
+                    <input id="clientId" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="address1">Address 1</label>
+                    <input id="address1" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="city">City</label>
+                    <input id="city" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="phoneHome">Phone(Home)</label>
+                    <input id="phoneHome" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="faxNo">Fax No</label>
+                    <input id="faxNo" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="csp-col">
+                  <div class="csp-row">
+                    <label class="csp-label" for="productId">Product ID</label>
+                    <input id="productId" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="address2">Address 2</label>
+                    <input id="address2" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="country">Country</label>
+                    <input id="country" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="phoneWork">Phone(Work)</label>
+                    <input id="phoneWork" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                  <div class="csp-row">
+                    <label class="csp-label" for="mobile">Mobile</label>
+                    <input id="mobile" class="csp-input csp-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="csp-section" role="group" aria-label="Behind the scene">
+            <div class="csp-section-title">Behind The Scene</div>
+            <div class="csp-section-body">
+              <div class="csp-bts-grid">
+                <div class="csp-row">
+                  <label class="csp-label" for="currencyId">Currency ID</label>
+                  <input id="currencyId" class="csp-input csp-input--small" type="text" />
+                </div>
+                <div class="csp-row">
+                  <label class="csp-label" for="createdBy">Created By</label>
+                  <input id="createdBy" class="csp-input csp-input--small" type="text" readonly />
+                </div>
+                <div class="csp-row">
+                  <label class="csp-label" for="supervisedBy">Supervised By</label>
+                  <input id="supervisedBy" class="csp-input csp-input--small" type="text" readonly />
+                </div>
+                <div class="csp-row">
+                  <label class="csp-label" for="createdOn">Created On</label>
+                  <input id="createdOn" class="csp-input csp-input--small" type="text" readonly />
+                </div>
+                <div class="csp-row">
+                  <label class="csp-label" for="supervisedOn">Supervised On</label>
+                  <input id="supervisedOn" class="csp-input csp-input--small" type="text" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="csp-actions" aria-label="Actions">
+        <div class="csp-actions-spacer" aria-hidden="true"></div>
+        <div class="csp-actions-bottom" role="group" aria-label="Form actions">
+          <button class="csp-btn csp-btn--blue" type="button" data-csp-view><span class="csp-underline">View</span></button>
+          <button class="csp-btn" type="button" data-csp-add disabled><span class="csp-underline">Add</span></button>
+          <button class="csp-btn" type="button" data-csp-edit disabled><span class="csp-underline">Edit</span></button>
+          <button class="csp-btn" type="button" data-csp-delete disabled><span class="csp-underline">Delete</span></button>
+          <button class="csp-btn" type="button" data-csp-save disabled><span class="csp-underline">Save</span></button>
+          <button class="csp-btn" type="button" data-csp-cancel disabled><span class="csp-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-cancel-stop-payment.js"></script>
+</body>
+</html>
