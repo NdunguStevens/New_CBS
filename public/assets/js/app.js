@@ -11,9 +11,9 @@ const START_MENU_REGISTRY = {
     title: "Identities",
     items: [
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
-      { label: "Client Approval", icon: "fas fa-user-check" },
-      { label: "Customer Query", icon: "fas fa-magnifying-glass" },
-      { label: "Client Deduplication", icon: "fas fa-clone" }
+      { label: "Client Approval", icon: "fas fa-user-check", modalId: "clientApprovalModal" },
+      { label: "Customer Query", icon: "fas fa-magnifying-glass", modalId: "customerQueryModal" },
+      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" }
     ]
   },
   account: {
@@ -341,30 +341,30 @@ const START_MENU_REGISTRY = {
   "system-audit": {
     title: "System Audit",
     items: [
-      { label: "System Auditing: GL Vs SubLedger( Interest Recv)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: GL Vs SubLedger( Withold Prepayments)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: GL Vs SubLedger( Unearned Interest)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: GL Vs SubLedger (Interest Payable)", icon: "fas fa-file-lines" },
-      { label: "System Auditing: Customer Balance", icon: "fas fa-scale-balanced" },
-      { label: "System Auditing: General Ledger Balance", icon: "fas fa-scale-balanced" },
-      { label: "System Auditing: Trial Balance", icon: "fas fa-scale-balanced" },
-      { label: "System Auditing: Unclear Balance", icon: "fas fa-question-circle" },
-      { label: "System Auditing: Unposted Transfer Transactions", icon: "fas fa-exchange-alt" },
-      { label: "System Auditing: Fixed Deposit", icon: "fas fa-piggy-bank" },
-      { label: "System Auditing: Reconcilable Items", icon: "fas fa-check-double" },
-      { label: "System Auditing: Clearing Transactions", icon: "fas fa-check" },
-      { label: "System Auditing: Interest Suspended", icon: "fas fa-pause" },
-      { label: "System Auditing: Currency Position Trx", icon: "fas fa-money-bill" },
-      { label: "System Auditing: GL Vs Sub Ledger", icon: "fas fa-file-lines" }
+      { label: "System Auditing: GL Vs SubLedger( Interest Recv)", icon: "fas fa-file-lines", modalId: "glVsSubledgerInterestRecvModal" },
+      { label: "System Auditing: GL Vs SubLedger( Withold Prepayments)", icon: "fas fa-file-lines", modalId: "glVsSubledgerWithholdPrepaymentsModal" },
+      { label: "System Auditing: GL Vs SubLedger( Unearned Interest)", icon: "fas fa-file-lines", modalId: "glVsSubledgerUnearnedsInterestModal" },
+      { label: "System Auditing: GL Vs SubLedger (Interest Payable)", icon: "fas fa-file-lines", modalId: "glVsSubledgerInterestPayableModal" },
+      { label: "System Auditing: Customer Balance", icon: "fas fa-scale-balanced", modalId: "customerBalanceModal" },
+      { label: "System Auditing: General Ledger Balance", icon: "fas fa-scale-balanced", modalId: "generalLedgerBalanceModal" },
+      { label: "System Auditing: Trial Balance", icon: "fas fa-scale-balanced", modalId: "trialBalanceModal" },
+      { label: "System Auditing: Unclear Balance", icon: "fas fa-question-circle", modalId: "unclearBalanceModal" },
+      { label: "System Auditing: Unposted Transfer Transactions", icon: "fas fa-exchange-alt", modalId: "unpostedTransferTransactionsModal" },
+      { label: "System Auditing: Fixed Deposit", icon: "fas fa-piggy-bank", modalId: "fixedDepositModal" },
+      { label: "System Auditing: Reconcilable Items", icon: "fas fa-check-double", modalId: "reconcilableItemsModal" },
+      { label: "System Auditing: Clearing Transactions", icon: "fas fa-check", modalId: "clearingTransactionsModal" },
+      { label: "System Auditing: Interest Suspended", icon: "fas fa-pause", modalId: "interestSuspendedModal" },
+      { label: "System Auditing: Currency Position Trx", icon: "fas fa-money-bill", modalId: "currencyPositionTrxModal" },
+      { label: "System Auditing: GL Vs Sub Ledger", icon: "fas fa-file-lines", modalId: "glVsSubLedgerModal" }
     ]
   },
   clearing: {
     title: "Clearing",
     items: [
-      { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle" },
-      { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check" },
+      { label: "Incoming Transactions - Branch Verification", icon: "fas fa-check-circle", modalId: "incomingTransactionsBVModal" },
+      { label: "Incoming Transactions - Authorization", icon: "fas fa-user-check", modalId: "incomingTransactionsAuthModal" },
       { label: "Outgoing Cheques", icon: "fas fa-file-invoice", modalId: "outgoingChequesModal" },
-      { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right" }
+      { label: "Outgoing Credit Transfer", icon: "fas fa-arrow-right", modalId: "outgoingCreditTransferModal" }
     ]
   },
   "swift-rtgs": {
