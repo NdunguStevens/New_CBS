@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GRT Details · Data Entry</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+</head>
+
+<body class="center-maintenance copilot-theme" data-page="center-maintenance">
+  <div class="mcs-dataentry-shell" aria-label="GRT Details">
+    <div class="cm-lookup">
+      <div class="de-topbar cm-lookup__header" role="banner">
+        <div class="de-topbar__title">GRT Details</div>
+        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="cm-lookup__body">
+        <div class="clm-layout">
+          <div class="clm-main">
+            <section class="card-surface" aria-label="GRT details">
+              <div class="mcn-section-band">GRT Details</div>
+              <div class="p-2">
+                <div class="de-grid-4" style="--de-label-col: 220px; --de-control-max: 100%;">
+                  <label class="cbs-label de-label required" for="SchemeId">Scheme ID</label>
+                  <div class="de-control" style="--de-control-max: 240px;">
+                    <div class="input-group">
+                      <input class="form-control" id="SchemeId" name="SchemeId" autocomplete="off" />
+                      <button class="btn btn-outline-secondary" type="button" data-mcn-lookup="schemeId" aria-label="Lookup Scheme ID">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="visually-hidden" for="SchemeName">Scheme Name</label>
+                  <div class="de-control" style="grid-column: 3 / -1; --de-control-max: 100%;">
+                    <input class="form-control" id="SchemeName" name="SchemeName" readonly />
+                  </div>
+
+                  <label class="cbs-label de-label" for="LoanCycleNo">Loan Cycle No.</label>
+                  <div class="de-control"><input class="form-control" id="LoanCycleNo" name="LoanCycleNo" /></div>
+
+                  <label class="cbs-label de-label" for="ReferenceNo">Reference No.</label>
+                  <div class="de-control"><input class="form-control" id="ReferenceNo" name="ReferenceNo" /></div>
+
+                  <label class="cbs-label de-label required" for="GroupDisbursementDate">Group Disbursement Date</label>
+                  <div class="de-control">
+                    <select class="form-select" id="GroupDisbursementDate" name="GroupDisbursementDate">
+                      <option selected>--Select--</option>
+                      <option>2026-01-01</option>
+                      <option>2026-02-01</option>
+                    </select>
+                  </div>
+
+                  <label class="cbs-label de-label required" for="ValueDate">Value Date</label>
+                  <div class="de-control">
+                    <select class="form-select" id="ValueDate" name="ValueDate">
+                      <option selected>--Select--</option>
+                      <option>2026-01-01</option>
+                      <option>2026-02-01</option>
+                    </select>
+                  </div>
+
+                  <label class="cbs-label de-label required" for="InstallmentStartDate">Installment Start Date</label>
+                  <div class="de-control">
+                    <select class="form-select" id="InstallmentStartDate" name="InstallmentStartDate">
+                      <option selected>--Select--</option>
+                      <option>2026-01-01</option>
+                      <option>2026-02-01</option>
+                    </select>
+                  </div>
+
+                  <label class="cbs-label de-label required" for="GroupDisbursementTime">Group Disbursement Time</label>
+                  <div class="de-control"><input class="form-control" id="GroupDisbursementTime" name="GroupDisbursementTime" /></div>
+
+                  <label class="cbs-label de-label required" for="GrtExpiryDate">GRT Expiry Date</label>
+                  <div class="de-control">
+                    <select class="form-select" id="GrtExpiryDate" name="GrtExpiryDate">
+                      <option selected>--Select--</option>
+                      <option>2026-06-01</option>
+                      <option>2026-12-01</option>
+                    </select>
+                  </div>
+
+                  <label class="cbs-label de-label" for="GrtDate">GRT Date</label>
+                  <div class="de-control"><input class="form-control" id="GrtDate" name="GrtDate" /></div>
+
+                  <label class="cbs-label de-label" for="MinLoanAmount">Min. Loan Amount</label>
+                  <div class="de-control"><input class="form-control" id="MinLoanAmount" name="MinLoanAmount" /></div>
+
+                  <label class="cbs-label de-label" for="MaxLoanAmount">Max. Loan Amount</label>
+                  <div class="de-control"><input class="form-control" id="MaxLoanAmount" name="MaxLoanAmount" /></div>
+
+                  <label class="cbs-label de-label" for="LoanAmount">Loan Amount</label>
+                  <div class="de-control"><input class="form-control" id="LoanAmount" name="LoanAmount" /></div>
+
+                  <label class="cbs-label de-label" for="LoanTerm">Loan Term</label>
+                  <div class="de-control"><input class="form-control" id="LoanTerm" name="LoanTerm" /></div>
+                </div>
+
+                <div class="mt-2 de-grid-2">
+                  <label class="cbs-label de-label" for="InstallmentGracePeriod">Installment Grace Period</label>
+                  <div class="de-control"><input class="form-control" id="InstallmentGracePeriod" name="InstallmentGracePeriod" /></div>
+                </div>
+
+                <div class="mt-2 de-grid-2" style="--de-label-col: 220px; --de-control-max: 100%;">
+                  <label class="cbs-label de-label" for="Remarks">Remarks</label>
+                  <div class="de-control">
+                    <textarea class="form-control" id="Remarks" name="Remarks" rows="2"></textarea>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card-surface mt-3" aria-label="Behind the scene">
+              <div class="mcn-section-band">Behind The Scene</div>
+              <div class="p-2">
+                <div class="de-grid-2" style="--de-control-max: 240px;">
+                  <label class="cbs-label de-label" for="GrtStatus">GRT Status</label>
+                  <div class="de-control"><input class="form-control" id="GrtStatus" name="GrtStatus" readonly /></div>
+                </div>
+
+                <div class="mt-2 de-grid-6" style="--de-control-max: 220px;">
+                  <label class="cbs-label de-label" for="CreatedBy">Created By</label>
+                  <div class="de-control"><input class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
+
+                  <label class="cbs-label de-label" for="ModifiedBy">Modified By</label>
+                  <div class="de-control"><input class="form-control" id="ModifiedBy" name="ModifiedBy" readonly /></div>
+
+                  <label class="cbs-label de-label" for="SupervisedBy">Supervised By</label>
+                  <div class="de-control"><input class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
+
+                  <label class="cbs-label de-label" for="CreatedOn">Created On</label>
+                  <div class="de-control"><input class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
+
+                  <label class="cbs-label de-label" for="ModifiedOn">Modified On</label>
+                  <div class="de-control"><input class="form-control" id="ModifiedOn" name="ModifiedOn" readonly /></div>
+
+                  <label class="cbs-label de-label" for="SupervisedOn">Supervised On</label>
+                  <div class="de-control"><input class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="clm-actions" aria-label="Actions">
+            <div class="card-surface p-2" aria-label="Navigation">
+              <div class="d-grid gap-2" style="grid-template-columns: 42px 1fr 42px; align-items: center;">
+                <button type="button" class="btn btn-outline-secondary" data-mcn-nav="cycle-prev" aria-label="Previous cycle">
+                  <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </button>
+                <div class="text-center" style="font-weight: 700; color: #0f172a;">Cycle No</div>
+                <button type="button" class="btn btn-outline-secondary" data-mcn-nav="cycle-next" aria-label="Next cycle">
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+
+                <button type="button" class="btn btn-outline-secondary" data-mcn-nav="ref-prev" aria-label="Previous reference">
+                  <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                </button>
+                <div class="text-center" style="font-weight: 700; color: #0f172a;">Ref No.</div>
+                <button type="button" class="btn btn-outline-secondary" data-mcn-nav="ref-next" aria-label="Next reference">
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-surface p-2 mt-2" aria-label="Actions">
+              <button type="button" class="cm-shell__action" data-mcn-de-action="view">View</button>
+              <button type="button" class="cm-shell__action" data-mcn-de-action="add">Add</button>
+              <button type="button" class="cm-shell__action" data-mcn-de-action="edit" disabled>Edit</button>
+              <button type="button" class="cm-shell__action" data-mcn-de-action="delete" disabled>Delete</button>
+              <hr class="my-2" />
+              <button type="button" class="cm-shell__action cm-shell__action--success" data-mcn-de-action="save" disabled>Save</button>
+              <button type="button" class="cm-shell__action cm-shell__action--danger" data-dataentry-close>Cancel</button>
+              <hr class="my-2" />
+              <button type="button" class="cm-shell__action" data-dataentry-close>Back</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+
+      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
+        btn.addEventListener('click', () => close());
+      });
+
+      document.querySelectorAll('[data-mcn-de-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-mcn-de-action');
+          if (type === 'view') {
+            window.alert('View is a UI stub in this prototype.');
+            return;
+          }
+          if (type === 'add') {
+            window.alert('Add is a UI stub in this prototype.');
+            return;
+          }
+          window.alert(type + ' is disabled in this prototype.');
+        });
+      });
+
+      const lookupSchemeBtn = document.querySelector('[data-mcn-lookup="schemeId"]');
+      lookupSchemeBtn?.addEventListener('click', () => {
+        window.alert('Scheme ID lookup is a UI stub in this prototype.');
+      });
+
+      document.querySelectorAll('[data-mcn-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          window.alert('Navigation is a UI stub in this prototype.');
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

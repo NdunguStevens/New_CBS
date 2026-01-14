@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Blocking / Unblocking</title>
+  <link rel="stylesheet" href="account-blocking-unblocking.css" />
+</head>
+<body>
+  <div class="abu-window" data-abu-window>
+    <div class="abu-title-bar" role="banner" aria-label="Window title bar">
+      <div class="abu-title-bar__left">
+        <span class="abu-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="abu-title-bar__text">1010 ::</span>
+      </div>
+      <div class="abu-title-bar__right" aria-label="Window controls">
+        <button class="abu-title-btn" type="button" data-abu-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="abu-title-btn" type="button" data-abu-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="abu-title-btn close" type="button" data-abu-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="abu-main">
+      <div class="abu-content-shell" role="region" aria-label="Blocking / Unblocking">
+        <div class="abu-scroll">
+          <div class="abu-top-box" role="group" aria-label="Blocking / Unblocking details">
+            <div class="abu-row abu-row--reason">
+              <label class="abu-label abu-label--blue" for="reason">Reason</label>
+              <select id="reason" class="abu-select">
+                <option></option>
+              </select>
+            </div>
+
+            <div class="abu-row abu-row--text">
+              <label class="abu-label" for="description">Description</label>
+              <input id="description" type="text" class="abu-input" />
+            </div>
+
+            <div class="abu-row abu-row--text">
+              <label class="abu-label abu-label--blue" for="instructionGivenBy">Instruction Given By</label>
+              <input id="instructionGivenBy" type="text" class="abu-input" />
+            </div>
+          </div>
+
+          <div class="abu-section-header">Behind The Scene</div>
+
+          <div class="abu-bts" role="group" aria-label="Behind the scene">
+            <div class="abu-bts-grid">
+              <div class="abu-bts-row">
+                <label class="abu-label" for="previousStatus">Previous Status</label>
+                <input id="previousStatus" type="text" class="abu-input abu-input--short" readonly />
+              </div>
+
+              <div class="abu-bts-row">
+                <label class="abu-label" for="btsDate">Date</label>
+                <input id="btsDate" type="text" class="abu-input abu-input--short" readonly />
+              </div>
+
+              <div class="abu-bts-row abu-bts-row--wide">
+                <label class="abu-label" for="reasonId">Reason ID</label>
+                <input id="reasonId" type="text" class="abu-input" readonly />
+              </div>
+
+              <div class="abu-bts-row abu-bts-row--wide">
+                <label class="abu-label" for="btsDescription">Description</label>
+                <input id="btsDescription" type="text" class="abu-input" readonly />
+              </div>
+
+              <div class="abu-bts-row abu-bts-row--wide">
+                <label class="abu-label" for="btsInstruction">Instruction Given By</label>
+                <input id="btsInstruction" type="text" class="abu-input" readonly />
+              </div>
+            </div>
+
+            <div class="abu-divider" aria-hidden="true"></div>
+
+            <div class="abu-audit">
+              <div class="abu-audit-col">
+                <div class="abu-audit-row">
+                  <label class="abu-label" for="createdBy">Created By</label>
+                  <input id="createdBy" type="text" class="abu-input abu-input--short" readonly />
+                </div>
+                <div class="abu-audit-row">
+                  <label class="abu-label" for="createdOn">Created On</label>
+                  <input id="createdOn" type="text" class="abu-input abu-input--short" readonly />
+                </div>
+              </div>
+
+              <div class="abu-audit-col abu-audit-col--right">
+                <div class="abu-audit-row">
+                  <label class="abu-label" for="supervisedBy">Supervised By</label>
+                  <input id="supervisedBy" type="text" class="abu-input abu-input--short" readonly />
+                </div>
+                <div class="abu-audit-row">
+                  <label class="abu-label" for="supervisedOn">Supervised On</label>
+                  <input id="supervisedOn" type="text" class="abu-input abu-input--short" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="abu-message" role="status"><span></span></div>
+        </div>
+
+        <div class="abu-status-bar" aria-hidden="true"></div>
+      </div>
+
+      <aside class="abu-action-panel" aria-label="Actions">
+        <div class="abu-preview" aria-label="Preview area"></div>
+
+        <div class="abu-actions" role="group" aria-label="Action buttons">
+          <button class="abu-action-btn" type="button" data-abu-history>History</button>
+          <button class="abu-action-btn" type="button" data-abu-edit>Edit</button>
+          <button class="abu-action-btn" type="button" data-abu-save>Save</button>
+          <button class="abu-action-btn" type="button" data-abu-cancel>Cancel</button>
+          <button class="abu-action-btn" type="button" data-abu-back>Back</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-blocking-unblocking.js"></script>
+</body>
+</html>

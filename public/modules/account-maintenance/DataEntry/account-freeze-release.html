@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freeze/Release</title>
+  <link rel="stylesheet" href="account-freeze-release.css" />
+</head>
+<body>
+  <div class="fr-window" data-fr-window>
+    <div class="fr-title-bar" role="banner" aria-label="Window title bar">
+      <div class="fr-title-bar__left">
+        <span class="fr-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="fr-title-bar__text">1010 ::</span>
+      </div>
+      <div class="fr-title-bar__right" aria-label="Window controls">
+        <button class="fr-title-btn" type="button" data-fr-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="fr-title-btn" type="button" data-fr-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="fr-title-btn close" type="button" data-fr-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="fr-main">
+      <div class="fr-content" role="region" aria-label="Freeze/Release">
+        <div class="fr-scroll">
+          <div class="fr-header" role="group" aria-label="Identifiers">
+            <div class="fr-field">
+              <label class="fr-label fr-label--blue" for="branchId">Branch ID</label>
+              <div class="fr-input-group">
+                <input id="branchId" class="fr-input fr-input--short" type="text" value="1010" />
+                <input class="fr-input" type="text" value="Aela" />
+                <button class="fr-lookup" type="button" data-fr-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="fr-field">
+              <label class="fr-label fr-label--blue" for="accountId">Account ID</label>
+              <div class="fr-input-group">
+                <input id="accountId" class="fr-input" type="text" />
+                <button class="fr-lookup" type="button" data-fr-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+
+            <div class="fr-field">
+              <label class="fr-label" for="referenceId">Reference ID</label>
+              <div class="fr-input-group">
+                <input id="referenceId" class="fr-input fr-input--ref" type="text" />
+                <button class="fr-lookup" type="button" data-fr-ref-lookup aria-label="Lookup reference">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fr-panel" role="group" aria-label="Freeze details">
+            <div class="fr-panel__chrome" aria-hidden="true"></div>
+            <div class="fr-panel__body">
+              <div class="fr-form-row">
+                <label class="fr-label fr-label--blue" for="effectiveDate">Effective Date</label>
+                <select id="effectiveDate" class="fr-select">
+                  <option>--Select--</option>
+                </select>
+              </div>
+              <div class="fr-form-row">
+                <label class="fr-label fr-label--blue" for="fixedAmount">Fixed Amount</label>
+                <input id="fixedAmount" class="fr-input fr-input--fixed" type="text" />
+              </div>
+              <div class="fr-form-row fr-form-row--reason">
+                <label class="fr-label" for="reason">Reason</label>
+                <textarea id="reason" class="fr-textarea"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="fr-bts" role="group" aria-label="Behind the scene">
+            <div class="fr-section-title">Behind The Scene</div>
+
+            <div class="fr-bts-grid">
+              <div class="fr-bts-col">
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="releasedReason">Released Reason</label>
+                  <input id="releasedReason" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="releasedDate">Released Date</label>
+                  <input id="releasedDate" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="loanBranchId">Loan Branch ID</label>
+                  <input id="loanBranchId" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="clearBalance">Clear Balance</label>
+                  <input id="clearBalance" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="unclearBalance">Unclear Balance</label>
+                  <input id="unclearBalance" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="drawingPower">Drawing Power</label>
+                  <input id="drawingPower" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="freezedAmount">Freezed Amount</label>
+                  <input id="freezedAmount" class="fr-input" type="text" />
+                </div>
+              </div>
+
+              <div class="fr-bts-col">
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="productId">Product ID</label>
+                  <input id="productId" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="loanAccountId">Loan Account ID</label>
+                  <input id="loanAccountId" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="currencyId">Currency ID</label>
+                  <input id="currencyId" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="availableBalance">Available Balance</label>
+                  <input id="availableBalance" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="totalBalance">Total Balance</label>
+                  <input id="totalBalance" class="fr-input" type="text" />
+                </div>
+                <div class="fr-bts-row">
+                  <label class="fr-label" for="minimumBalance">Minimum Balance</label>
+                  <input id="minimumBalance" class="fr-input" type="text" />
+                </div>
+              </div>
+            </div>
+
+            <div class="fr-audit" role="group" aria-label="Audit">
+              <div class="fr-audit-row">
+                <div class="fr-audit-item">
+                  <label class="fr-label" for="createdBy">Created By</label>
+                  <input id="createdBy" class="fr-input" type="text" readonly />
+                </div>
+                <div class="fr-audit-item">
+                  <label class="fr-label" for="modifiedBy">Modified By</label>
+                  <input id="modifiedBy" class="fr-input" type="text" readonly />
+                </div>
+                <div class="fr-audit-item">
+                  <label class="fr-label" for="supervisedBy">Supervised By</label>
+                  <input id="supervisedBy" class="fr-input" type="text" readonly />
+                </div>
+              </div>
+              <div class="fr-audit-row">
+                <div class="fr-audit-item">
+                  <label class="fr-label" for="createdOn">Created On</label>
+                  <input id="createdOn" class="fr-input" type="text" readonly />
+                </div>
+                <div class="fr-audit-item">
+                  <label class="fr-label" for="modifiedOn">Modified On</label>
+                  <input id="modifiedOn" class="fr-input" type="text" readonly />
+                </div>
+                <div class="fr-audit-item">
+                  <label class="fr-label" for="supervisedOn">Supervised On</label>
+                  <input id="supervisedOn" class="fr-input" type="text" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="fr-actions" aria-label="Actions">
+        <div class="fr-actions-top" role="group" aria-label="Top actions">
+          <button class="fr-btn" type="button" data-fr-history><span class="fr-underline">History</span></button>
+          <button class="fr-btn" type="button" data-fr-release disabled><span class="fr-underline">Release</span></button>
+        </div>
+
+        <div class="fr-actions-spacer" aria-hidden="true"></div>
+
+        <div class="fr-actions-bottom" role="group" aria-label="Action buttons">
+          <button class="fr-btn" type="button" data-fr-view><span class="fr-underline">View</span></button>
+          <button class="fr-btn" type="button" data-fr-add><span class="fr-underline">Add</span></button>
+          <button class="fr-btn" type="button" data-fr-save disabled>Save</button>
+          <button class="fr-btn" type="button" data-fr-cancel disabled>Cancel</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-freeze-release.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Copy Role · Data Entry</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+</head>
+
+<body class="role-maintenance copilot-theme" data-page="role-maintenance">
+  <div class="mcs-dataentry-shell" aria-label="Copy Role">
+    <div class="cm-lookup">
+      <div class="de-topbar cm-lookup__header" role="banner">
+        <div class="de-topbar__title">Copy Role</div>
+        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="cm-lookup__body">
+        <div class="clm-layout">
+          <div class="clm-main">
+            <section class="card-surface" aria-label="Copy role">
+              <div class="p-2" style="min-height: 62vh; display: flex; align-items: center; justify-content: center;">
+                <div class="border rounded" style="width: 100%; max-width: 980px; background: rgba(255,255,255,0.4);">
+                  <div class="p-4" style="min-height: 26vh; display: grid; align-content: center; gap: 22px;">
+                    <div class="row g-3 align-items-center justify-content-center">
+                      <div class="col-12 col-md-4 text-md-end">
+                        <label class="cbs-label required" for="NewRoleId">New Role ID</label>
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <input class="form-control" id="NewRoleId" name="NewRoleId" autocomplete="off" />
+                      </div>
+                    </div>
+
+                    <div class="row g-3 align-items-center justify-content-center">
+                      <div class="col-12 col-md-4 text-md-end">
+                        <label class="cbs-label" for="NewRoleName">New Role Name</label>
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <input class="form-control" id="NewRoleName" name="NewRoleName" autocomplete="off" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="clm-actions" aria-label="Actions">
+            <div class="card-surface p-2">
+              <button type="button" class="cm-shell__action cm-shell__action--success" data-rm-de-action="save" disabled>Save</button>
+              <button type="button" class="cm-shell__action cm-shell__action--danger" data-rm-de-action="cancel" disabled>Cancel</button>
+              <hr class="my-2" />
+              <button type="button" class="cm-shell__action cm-shell__action--danger" data-dataentry-close>Back</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+
+      const newRoleIdEl = document.getElementById('NewRoleId');
+      const newRoleNameEl = document.getElementById('NewRoleName');
+      const saveBtn = document.querySelector('[data-rm-de-action="save"]');
+      const cancelBtn = document.querySelector('[data-rm-de-action="cancel"]');
+
+      const updateButtons = () => {
+        const hasRoleId = Boolean(newRoleIdEl?.value?.trim());
+        if (saveBtn) saveBtn.disabled = !hasRoleId;
+        if (cancelBtn) cancelBtn.disabled = !(newRoleIdEl?.value || newRoleNameEl?.value);
+      };
+
+      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
+        btn.addEventListener('click', () => close());
+      });
+
+      if (newRoleIdEl) newRoleIdEl.addEventListener('input', updateButtons);
+      if (newRoleNameEl) newRoleNameEl.addEventListener('input', updateButtons);
+
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          if (saveBtn.disabled) return;
+          window.alert('Save is a UI stub in this prototype.');
+        });
+      }
+
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          if (cancelBtn.disabled) return;
+          if (newRoleIdEl) newRoleIdEl.value = '';
+          if (newRoleNameEl) newRoleNameEl.value = '';
+          updateButtons();
+        });
+      }
+
+      updateButtons();
+    })();
+  </script>
+</body>
+
+</html>

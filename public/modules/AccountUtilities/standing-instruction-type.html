@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standing Instruction Type</title>
+  <link rel="stylesheet" href="standing-instruction-type.css" />
+</head>
+<body>
+  <div class="sit-window">
+    <div class="sit-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sit-title-bar__left">
+        <span class="sit-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sit-title-bar__text">Standing Instruction Type</span>
+      </div>
+      <div class="sit-title-bar__right" aria-label="Window controls">
+        <button class="sit-title-btn" type="button" data-action="refresh" title="Refresh">🔄</button>
+      </div>
+    </div>
+
+    <div class="sit-main">
+      <div class="sit-form-shell" role="region" aria-label="Standing Instruction Type form">
+        <div class="sit-section-bar" aria-hidden="true"></div>
+
+        <form class="sit-form" autocomplete="off">
+          <div class="sit-row">
+            <label class="sit-label sit-label--blue" for="instructionTypeId">Instruction Type ID</label>
+            <input id="instructionTypeId" name="instructionTypeId" type="text" class="sit-input sit-input--medium" />
+            <button class="sit-btn-lookup" type="button" data-lookup="instructionTypeId" aria-label="Lookup Instruction Type ID">🔍</button>
+          </div>
+
+          <div class="sit-row">
+            <label class="sit-label sit-label--blue" for="description">Description</label>
+            <input id="description" name="description" type="text" class="sit-input sit-input--wide" />
+          </div>
+
+          <div class="sit-row">
+            <label class="sit-label sit-label--blue" for="siTransferType">SI Transfer Type</label>
+            <select id="siTransferType" name="siTransferType" class="sit-select sit-select--wide">
+              <option value="">--Select--</option>
+              <option value="internal">Internal Transfer</option>
+              <option value="external">External Transfer</option>
+            </select>
+          </div>
+
+          <div class="sit-section-header">Settings</div>
+
+          <div class="sit-row sit-row--two-col">
+            <div class="sit-col">
+              <label class="sit-label" for="noOfRetries">No Of Retries</label>
+              <input id="noOfRetries" name="noOfRetries" type="text" class="sit-input sit-input--small" />
+            </div>
+            <div class="sit-col">
+              <label class="sit-label" for="retryAfterDays">Retry After Day(s)</label>
+              <input id="retryAfterDays" name="retryAfterDays" type="text" class="sit-input sit-input--small" />
+            </div>
+          </div>
+
+          <div class="sit-row sit-row--two-col">
+            <div class="sit-col">
+              <label class="sit-label" for="failedChargeType">Failed Charge Type</label>
+              <select id="failedChargeType" name="failedChargeType" class="sit-select sit-select--small">
+                <option value="">--Select--</option>
+                <option value="none">None</option>
+                <option value="fixed">Fixed</option>
+                <option value="percentage">Percentage</option>
+              </select>
+            </div>
+            <div class="sit-col sit-col--checkbox">
+              <label class="sit-label" for="freezeAmountOnFailure">Freeze Amount On Failure</label>
+              <input id="freezeAmountOnFailure" name="freezeAmountOnFailure" type="checkbox" class="sit-checkbox" />
+            </div>
+          </div>
+
+          <div class="sit-section-header">Transaction Details</div>
+
+          <div class="sit-row">
+            <label class="sit-label sit-label--blue" for="successfulTrxId">Successful Trx. ID</label>
+            <input id="successfulTrxId" name="successfulTrxId" type="text" class="sit-input sit-input--small" />
+            <input id="successfulTrxName" name="successfulTrxName" type="text" class="sit-input sit-input--xl" />
+            <button class="sit-btn-lookup" type="button" data-lookup="successfulTrxId" aria-label="Lookup Successful Transaction ID">🔍</button>
+          </div>
+
+          <div class="sit-row">
+            <label class="sit-label" for="successfulNarration">Narration</label>
+            <input id="successfulNarration" name="successfulNarration" type="text" class="sit-input sit-input--xxl" />
+          </div>
+
+          <div class="sit-row">
+            <label class="sit-label sit-label--blue" for="failureTrxId">Failure Trx. ID</label>
+            <input id="failureTrxId" name="failureTrxId" type="text" class="sit-input sit-input--small" />
+            <input id="failureTrxName" name="failureTrxName" type="text" class="sit-input sit-input--xl" />
+            <button class="sit-btn-lookup" type="button" data-lookup="failureTrxId" aria-label="Lookup Failure Transaction ID">🔍</button>
+          </div>
+
+          <div class="sit-row">
+            <label class="sit-label" for="failureNarration">Narration</label>
+            <input id="failureNarration" name="failureNarration" type="text" class="sit-input sit-input--xxl" />
+          </div>
+
+          <div class="sit-section-header">Behind The Scene</div>
+
+          <div class="sit-audit-grid" role="group" aria-label="Audit fields">
+            <div class="sit-audit-field">
+              <label class="sit-label" for="createdBy">Created By</label>
+              <input id="createdBy" name="createdBy" type="text" class="sit-input sit-input--audit" readonly />
+            </div>
+            <div class="sit-audit-field">
+              <label class="sit-label" for="modifiedBy">Modified By</label>
+              <input id="modifiedBy" name="modifiedBy" type="text" class="sit-input sit-input--audit" readonly />
+            </div>
+            <div class="sit-audit-field">
+              <label class="sit-label" for="supervisedBy">Supervised By</label>
+              <input id="supervisedBy" name="supervisedBy" type="text" class="sit-input sit-input--audit" readonly />
+            </div>
+            <div class="sit-audit-field">
+              <label class="sit-label" for="createdOn">Created On</label>
+              <input id="createdOn" name="createdOn" type="text" class="sit-input sit-input--audit" readonly />
+            </div>
+            <div class="sit-audit-field">
+              <label class="sit-label" for="modifiedOn">Modified On</label>
+              <input id="modifiedOn" name="modifiedOn" type="text" class="sit-input sit-input--audit" readonly />
+            </div>
+            <div class="sit-audit-field">
+              <label class="sit-label" for="supervisedOn">Supervised On</label>
+              <input id="supervisedOn" name="supervisedOn" type="text" class="sit-input sit-input--audit" readonly />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="sit-action-panel" aria-label="Actions">
+        <div class="sit-action-nav" aria-label="Record navigation">
+          <button class="sit-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
+          <button class="sit-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+        </div>
+
+        <div class="sit-action-buttons" role="group" aria-label="Form actions">
+          <button class="sit-btn-action sit-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="sit-btn-action" type="button" data-action="add">Add</button>
+          <button class="sit-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="sit-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="sit-btn-action" type="button" data-action="save">Save</button>
+          <button class="sit-btn-action" type="button" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="sit-status-bar" role="status">
+      <span></span>
+    </div>
+  </div>
+
+  <script src="standing-instruction-type.js"></script>
+</body>
+</html>

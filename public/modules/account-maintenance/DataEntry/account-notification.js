@@ -1,0 +1,57 @@
+(function () {
+  function postClose() {
+    try {
+      window.parent.postMessage({ type: 'accountMaintenanceChildClose' }, '*');
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function setMinimized(isMinimized) {
+    var root = document.querySelector('[data-an-window]');
+    if (!root) return;
+    root.classList.toggle('an-window--minimized', Boolean(isMinimized));
+  }
+
+  function doRefresh() {
+    try {
+      window.location.reload();
+    } catch (_) {
+      // ignore
+    }
+  }
+
+  function wireTitleBar() {
+    var btnClose = document.querySelector('[data-an-close]');
+    var btnMin = document.querySelector('[data-an-minimize]');
+    var btnRefresh = document.querySelector('[data-an-refresh]');
+
+    if (btnClose) btnClose.addEventListener('click', postClose);
+
+    if (btnMin) {
+      btnMin.addEventListener('click', function () {
+        var root = document.querySelector('[data-an-window]');
+        var minimized = root && root.classList.contains('an-window--minimized');
+        setMinimized(!minimized);
+      });
+    }
+
+    if (btnRefresh) btnRefresh.addEventListener('click', doRefresh);
+  }
+
+  function wireActionButtons() {
+    var noopSelectors = ['[data-an-edit]', '[data-an-save]', '[data-an-cancel]'];
+    noopSelectors.forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      el.addEventListener('click', function (e) {
+        e.preventDefault();
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    wireTitleBar();
+    wireActionButtons();
+  });
+})();

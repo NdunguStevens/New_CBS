@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debit Interest Worksheet</title>
+  <link rel="stylesheet" href="debit-interest-worksheet.css" />
+</head>
+<body>
+  <div class="diw-window" data-diw-window>
+    <div class="diw-title-bar" role="banner" aria-label="Window title bar">
+      <div class="diw-title-bar__left">
+        <span class="diw-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="diw-title-bar__text">1010 ::</span>
+      </div>
+      <div class="diw-title-bar__right" aria-label="Window controls">
+        <button class="diw-title-btn" type="button" data-diw-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="diw-title-btn" type="button" data-diw-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="diw-title-btn close" type="button" data-diw-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="diw-main">
+      <div class="diw-content" role="region" aria-label="Debit Interest Worksheet">
+        <div class="diw-scroll">
+          <div class="diw-filters" role="group" aria-label="Filters">
+            <div class="diw-filter-row">
+              <label class="diw-label diw-label--blue" for="fromDate">From Date</label>
+              <div class="diw-input-group">
+                <input id="fromDate" class="diw-input diw-input--date" type="text" value="01/Aug/2025" />
+                <button class="diw-drop" type="button" aria-label="Pick from date" data-diw-from-picker>▾</button>
+              </div>
+
+              <label class="diw-label diw-label--blue diw-label--to" for="toDate">To Date</label>
+              <div class="diw-input-group">
+                <input id="toDate" class="diw-input diw-input--date" type="text" value="29/Aug/2025" />
+                <button class="diw-drop" type="button" aria-label="Pick to date" data-diw-to-picker>▾</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="diw-grid" role="group" aria-label="Worksheet grid">
+            <div class="diw-grid-header">
+              <div class="diw-col diw-col--date">Date</div>
+              <div class="diw-col diw-col--balance">Balance</div>
+              <div class="diw-col diw-col--interest">Interest</div>
+              <div class="diw-col diw-col--excess">Excess Amount</div>
+              <div class="diw-col diw-col--cumulative">Cumulative</div>
+            </div>
+            <div class="diw-grid-body">
+              <div class="diw-no-records">No records to display.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="diw-actions" aria-label="Actions">
+        <div class="diw-actions-spacer" aria-hidden="true"></div>
+
+        <div class="diw-actions-top" role="group" aria-label="View and print">
+          <button class="diw-btn diw-btn--blue" type="button" data-diw-view><span class="diw-underline">View</span></button>
+          <button class="diw-btn" type="button" data-diw-print disabled><span class="diw-underline">Print</span></button>
+        </div>
+
+        <div class="diw-actions-bottom" role="group" aria-label="More actions">
+          <button class="diw-btn" type="button" data-diw-reverse disabled><span class="diw-underline">Reverse</span></button>
+          <button class="diw-btn" type="button" data-diw-cancel disabled><span class="diw-underline">Cancel</span></button>
+          <button class="diw-btn diw-btn--blue" type="button" data-diw-back><span class="diw-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="debit-interest-worksheet.js"></script>
+</body>
+</html>

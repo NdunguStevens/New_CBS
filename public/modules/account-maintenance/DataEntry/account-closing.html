@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Closing</title>
+  <link rel="stylesheet" href="account-closing.css" />
+</head>
+<body>
+  <div class="acl-window">
+    <div class="acl-title-bar" role="banner" aria-label="Window title bar">
+      <div class="acl-title-bar__left">
+        <span class="acl-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="acl-title-bar__text">1010 ::</span>
+      </div>
+      <div class="acl-title-bar__right" aria-label="Window controls">
+        <button class="acl-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="acl-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
+        <button class="acl-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="acl-main">
+      <div class="acl-form-shell" role="region" aria-label="Closing form">
+        <div class="acl-tabs" role="tablist" aria-label="Closing tabs">
+          <button class="acl-tab is-active" type="button" role="tab" aria-selected="true" data-tab="close">Close Details</button>
+          <button class="acl-tab" type="button" role="tab" aria-selected="false" data-tab="txn">Transaction Details</button>
+        </div>
+
+        <div class="acl-panel" data-panel="close">
+          <div class="acl-section">
+            <div class="acl-section-header">Cheque Details</div>
+
+            <div class="acl-section-body">
+              <div class="acl-row">
+                <label class="acl-label acl-label--blue" for="reason">Reason</label>
+                <select id="reason" name="reason" class="acl-select">
+                  <option></option>
+                </select>
+              </div>
+
+              <div class="acl-row">
+                <label class="acl-label acl-label--blue" for="remarks">Remarks</label>
+                <input id="remarks" name="remarks" type="text" class="acl-input acl-input--wide" />
+              </div>
+            </div>
+
+            <div class="acl-sep" aria-hidden="true"></div>
+
+            <div class="acl-amounts">
+              <div class="acl-amounts-left">
+                <div class="acl-row">
+                  <label class="acl-label" for="balance">Balance</label>
+                  <input id="balance" name="balance" type="text" class="acl-input acl-input--amt" />
+                </div>
+                <div class="acl-row">
+                  <label class="acl-label" for="creditInterestPayable">Credit Interest Payable</label>
+                  <input id="creditInterestPayable" name="creditInterestPayable" type="text" class="acl-input acl-input--amt" />
+                </div>
+                <div class="acl-row">
+                  <label class="acl-label" for="taxAmount">Tax Amount</label>
+                  <input id="taxAmount" name="taxAmount" type="text" class="acl-input acl-input--amt" />
+                </div>
+                <div class="acl-row">
+                  <label class="acl-label" for="debitInterestReceivable">Debit Interest Receivable</label>
+                  <input id="debitInterestReceivable" name="debitInterestReceivable" type="text" class="acl-input acl-input--amt" />
+                </div>
+                <div class="acl-row">
+                  <label class="acl-label" for="closingCharges">Closing Charges</label>
+                  <input id="closingCharges" name="closingCharges" type="text" class="acl-input acl-input--amt" />
+                </div>
+              </div>
+
+              <div class="acl-amounts-right">
+                <div class="acl-row">
+                  <label class="acl-label" for="penalInterestReceivable">Penal Interest Receivable</label>
+                  <input id="penalInterestReceivable" name="penalInterestReceivable" type="text" class="acl-input acl-input--amt" />
+                </div>
+              </div>
+            </div>
+
+            <div class="acl-sep" aria-hidden="true"></div>
+
+            <div class="acl-row acl-row--net">
+              <label class="acl-label" for="netPayable">Net Payable</label>
+              <input id="netPayable" name="netPayable" type="text" class="acl-input acl-input--amt" />
+            </div>
+          </div>
+        </div>
+
+        <div class="acl-panel" data-panel="txn" hidden>
+          <div class="acl-section">
+            <div class="acl-section-header">Transaction Information</div>
+
+            <div class="acl-section-body">
+              <div class="acl-txn-grid" role="group" aria-label="Transaction information">
+                <div class="acl-txn-left">
+                  <div class="acl-row">
+                    <label class="acl-label acl-label--blue" for="transactionType">Transaction Type</label>
+                    <select id="transactionType" name="transactionType" class="acl-select">
+                      <option></option>
+                    </select>
+                  </div>
+                  <div class="acl-row">
+                    <label class="acl-label" for="till">Till</label>
+                    <select id="till" name="till" class="acl-select">
+                      <option></option>
+                    </select>
+                  </div>
+                  <div class="acl-row">
+                    <label class="acl-label" for="typeOfService">Type Of Service</label>
+                    <select id="typeOfService" name="typeOfService" class="acl-select">
+                      <option></option>
+                    </select>
+                  </div>
+                  <div class="acl-row">
+                    <label class="acl-label" for="accountType">Account Type</label>
+                    <select id="accountType" name="accountType" class="acl-select">
+                      <option></option>
+                    </select>
+                  </div>
+
+                  <div class="acl-row acl-row--lookup">
+                    <label class="acl-label" for="accountId">Account ID</label>
+                    <input id="accountId" name="accountId" type="text" class="acl-input" />
+                    <button class="acl-btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account ID">🔍</button>
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label" for="chequeId">Cheque ID</label>
+                    <input id="chequeId" name="chequeId" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row acl-row--lookup">
+                    <label class="acl-label" for="payableAt">Payable At</label>
+                    <input id="payableAt" name="payableAt" type="text" class="acl-input" />
+                    <button class="acl-btn-lookup" type="button" data-lookup="payableAt" aria-label="Lookup Payable At">🔍</button>
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label" for="beneficiaryName">Beneficiary Name</label>
+                    <input id="beneficiaryName" name="beneficiaryName" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row acl-row--lookup">
+                    <label class="acl-label acl-label--blue" for="transactionId">Transaction ID</label>
+                    <input id="transactionId" name="transactionId" type="text" class="acl-input" />
+                    <button class="acl-btn-lookup" type="button" data-lookup="transactionId" aria-label="Lookup Transaction ID">🔍</button>
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label acl-label--blue" for="narration">Narration</label>
+                    <input id="narration" name="narration" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label acl-label--blue" for="transactionAmount">Transaction Amount</label>
+                    <input id="transactionAmount" name="transactionAmount" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label" for="localAmount">Local Amount</label>
+                    <input id="localAmount" name="localAmount" type="text" class="acl-input" />
+                  </div>
+                </div>
+
+                <div class="acl-txn-right">
+                  <div class="acl-row">
+                    <label class="acl-label" for="unpostedAmount">Unposted Amount</label>
+                    <input id="unpostedAmount" name="unpostedAmount" type="text" class="acl-input" />
+                  </div>
+                  <div class="acl-row">
+                    <label class="acl-label" for="balanceAmount">Balance Amount</label>
+                    <input id="balanceAmount" name="balanceAmount" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label" for="referenceNo">Reference No</label>
+                    <input id="referenceNo" name="referenceNo" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label" for="currencyId">Currency ID</label>
+                    <input id="currencyId" name="currencyId" type="text" class="acl-input" />
+                  </div>
+                  <div class="acl-row">
+                    <label class="acl-label" for="productId">Product ID</label>
+                    <input id="productId" name="productId" type="text" class="acl-input" />
+                  </div>
+
+                  <div class="acl-row">
+                    <label class="acl-label acl-label--blue" for="exchangeRate">Exchange Rate</label>
+                    <input id="exchangeRate" name="exchangeRate" type="text" class="acl-input" />
+                  </div>
+                  <div class="acl-row">
+                    <label class="acl-label" for="forexGainLoss">Forex Gain/Loss</label>
+                    <input id="forexGainLoss" name="forexGainLoss" type="text" class="acl-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="acl-toolbar" role="group" aria-label="Transaction actions">
+                <button class="acl-toolbar-btn" type="button" data-action="txnNew">New</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnAlter">Alter</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnRemove">Remove</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnUpdate">Update</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnClear">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="acl-subsection">
+            <div class="acl-subsection-header">Transaction Details</div>
+            <div class="acl-subsection-body"></div>
+          </div>
+
+          <div class="acl-message-bar" role="status" aria-live="polite">
+            <span class="acl-message"></span>
+          </div>
+        </div>
+
+        <div class="acl-status-bar" role="status"><span></span></div>
+      </div>
+
+      <aside class="acl-action-panel" aria-label="Actions">
+        <div class="acl-preview" aria-label="Preview area"></div>
+
+        <div class="acl-action-buttons" role="group" aria-label="Form actions">
+          <button class="acl-btn-action" type="button" data-action="add">Add</button>
+          <button class="acl-btn-action" type="button" data-action="save">Save</button>
+          <button class="acl-btn-action" type="button" data-action="cancel">Cancel</button>
+          <button class="acl-btn-action acl-btn-action--back" type="button" data-action="back">Back</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-closing.js"></script>
+</body>
+</html>
