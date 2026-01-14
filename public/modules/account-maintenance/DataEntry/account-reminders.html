@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reminders</title>
+  <link rel="stylesheet" href="account-reminders.css" />
+</head>
+<body>
+  <div class="rd-window" data-rd-window>
+    <div class="rd-title-bar" role="banner" aria-label="Window title bar">
+      <div class="rd-title-bar__left">
+        <span class="rd-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="rd-title-bar__text">1010 ::</span>
+      </div>
+      <div class="rd-title-bar__right" aria-label="Window controls">
+        <button class="rd-title-btn" type="button" data-rd-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="rd-title-btn" type="button" data-rd-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="rd-title-btn close" type="button" data-rd-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="rd-main">
+      <div class="rd-content" role="region" aria-label="Reminders">
+        <div class="rd-scroll">
+          <div class="rd-header" role="group" aria-label="Identifiers">
+            <div class="rd-field">
+              <label class="rd-label rd-label--blue" for="branchId">Branch ID</label>
+              <div class="rd-input-group">
+                <input id="branchId" class="rd-input rd-input--short" type="text" value="1010" />
+                <input class="rd-input" type="text" value="Aela" />
+                <button class="rd-lookup" type="button" data-rd-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="rd-field">
+              <label class="rd-label rd-label--blue" for="accountId">Account ID</label>
+              <div class="rd-input-group">
+                <input id="accountId" class="rd-input" type="text" />
+                <button class="rd-lookup" type="button" data-rd-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+
+            <div class="rd-field">
+              <label class="rd-label" for="reminderId">Reminder ID</label>
+              <div class="rd-input-group">
+                <input id="reminderId" class="rd-input rd-input--ref" type="text" />
+                <button class="rd-lookup" type="button" data-rd-reminder-lookup aria-label="Lookup reminder">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rd-section" role="group" aria-label="Recommendation details">
+            <div class="rd-section-title">Recommendation Details</div>
+            <div class="rd-section-body">
+              <div class="rd-rec-grid">
+                <div class="rd-row rd-row--reminder">
+                  <label class="rd-label rd-label--blue" for="reminder">Reminder</label>
+                  <textarea id="reminder" class="rd-textarea"></textarea>
+                </div>
+                <div class="rd-row">
+                  <label class="rd-label rd-label--blue" for="reminderColor">Reminder Color</label>
+                  <select id="reminderColor" class="rd-select">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="rd-row">
+                  <label class="rd-label" for="fromDate">From Date</label>
+                  <select id="fromDate" class="rd-select">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="rd-row">
+                  <label class="rd-label" for="toDate">To Date</label>
+                  <select id="toDate" class="rd-select">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rd-section" role="group" aria-label="Behind the scene">
+            <div class="rd-section-title">Behind The Scene</div>
+            <div class="rd-section-body">
+              <div class="rd-bts-grid">
+                <div class="rd-bts-col">
+                  <div class="rd-row">
+                    <label class="rd-label" for="clientId">Client ID</label>
+                    <input id="clientId" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="address2">Address 2</label>
+                    <input id="address2" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="country">Country</label>
+                    <input id="country" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="phoneWork">Phone(Work)</label>
+                    <input id="phoneWork" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="mobile">Mobile</label>
+                    <input id="mobile" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="rd-bts-col">
+                  <div class="rd-row">
+                    <label class="rd-label" for="address1">Address 1</label>
+                    <input id="address1" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="city">City</label>
+                    <input id="city" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="phoneHome">Phone(Home)</label>
+                    <input id="phoneHome" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="faxNo">Fax No</label>
+                    <input id="faxNo" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                  <div class="rd-row">
+                    <label class="rd-label" for="emailId">Email ID</label>
+                    <input id="emailId" class="rd-input rd-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="rd-audit" role="group" aria-label="Audit">
+                <div class="rd-audit-row">
+                  <div class="rd-audit-item">
+                    <label class="rd-label" for="createdBy">Created By</label>
+                    <input id="createdBy" class="rd-input rd-input--small" type="text" readonly />
+                  </div>
+                  <div class="rd-audit-item">
+                    <label class="rd-label" for="modifiedBy">Modified By</label>
+                    <input id="modifiedBy" class="rd-input rd-input--small" type="text" readonly />
+                  </div>
+                  <div class="rd-audit-item">
+                    <label class="rd-label" for="supervisedBy">Supervised By</label>
+                    <input id="supervisedBy" class="rd-input rd-input--small" type="text" readonly />
+                  </div>
+                </div>
+                <div class="rd-audit-row">
+                  <div class="rd-audit-item">
+                    <label class="rd-label" for="createdOn">Created On</label>
+                    <input id="createdOn" class="rd-input rd-input--small" type="text" readonly />
+                  </div>
+                  <div class="rd-audit-item">
+                    <label class="rd-label" for="modifiedOn">Modified On</label>
+                    <input id="modifiedOn" class="rd-input rd-input--small" type="text" readonly />
+                  </div>
+                  <div class="rd-audit-item">
+                    <label class="rd-label" for="supervisedOn">Supervised On</label>
+                    <input id="supervisedOn" class="rd-input rd-input--small" type="text" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="rd-actions" aria-label="Actions">
+        <div class="rd-actions-spacer" aria-hidden="true"></div>
+        <div class="rd-actions-bottom" role="group" aria-label="Form actions">
+          <button class="rd-btn rd-btn--blue" type="button" data-rd-view><span class="rd-underline">View</span></button>
+          <button class="rd-btn" type="button" data-rd-add disabled><span class="rd-underline">Add</span></button>
+          <button class="rd-btn" type="button" data-rd-edit disabled><span class="rd-underline">Edit</span></button>
+          <button class="rd-btn" type="button" data-rd-delete disabled><span class="rd-underline">Delete</span></button>
+          <button class="rd-btn" type="button" data-rd-save disabled><span class="rd-underline">Save</span></button>
+          <button class="rd-btn" type="button" data-rd-cancel disabled><span class="rd-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-reminders.js"></script>
+</body>
+</html>

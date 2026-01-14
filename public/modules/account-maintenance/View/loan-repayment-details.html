@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Repayment Details</title>
+  <link rel="stylesheet" href="loan-repayment-details.css" />
+</head>
+<body>
+  <div class="lrd-window" data-lrd-window>
+    <div class="lrd-title-bar" role="banner" aria-label="Window title bar">
+      <div class="lrd-title-bar__left">
+        <span class="lrd-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="lrd-title-bar__text">1010 ::</span>
+      </div>
+      <div class="lrd-title-bar__right" aria-label="Window controls">
+        <button class="lrd-title-btn" type="button" data-lrd-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="lrd-title-btn" type="button" data-lrd-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="lrd-title-btn close" type="button" data-lrd-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="lrd-main">
+      <div class="lrd-content" role="region" aria-label="Loan Repayment Details">
+        <div class="lrd-scroll">
+          <div class="lrd-filters" role="group" aria-label="Filters">
+            <div class="lrd-filter-row">
+              <select class="lrd-select" aria-label="Filter 1">
+                <option>--Select--</option>
+              </select>
+              <select class="lrd-select" aria-label="Filter 2">
+                <option>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lrd-grid" role="group" aria-label="Repayment grid">
+            <div class="lrd-grid-header">
+              <div class="lrd-col lrd-col--date">Date</div>
+              <div class="lrd-col lrd-col--value-date">Value Date</div>
+              <div class="lrd-col lrd-col--particulars">Particulars</div>
+              <div class="lrd-col lrd-col--debit">Debit</div>
+              <div class="lrd-col lrd-col--credit">Credit</div>
+              <div class="lrd-col lrd-col--closing">Closing</div>
+              <div class="lrd-col lrd-col--open">Ope</div>
+            </div>
+            <div class="lrd-grid-body">
+              <div class="lrd-no-records">No records to display.</div>
+            </div>
+            <div class="lrd-grid-footer" aria-hidden="true">
+              <div class="lrd-scrollbar"></div>
+            </div>
+          </div>
+
+          <div class="lrd-status" aria-label="Status message">
+            <span class="lrd-status__text">No Details Found [No:1011]</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lrd-actions" aria-label="Actions">
+        <div class="lrd-actions-spacer" aria-hidden="true"></div>
+
+        <div class="lrd-actions-bottom" role="group" aria-label="Form actions">
+          <button class="lrd-btn" type="button" data-lrd-print disabled><span class="lrd-underline">Print</span></button>
+          <button class="lrd-btn" type="button" data-lrd-reverse disabled><span class="lrd-underline">Reverse</span></button>
+          <button class="lrd-btn lrd-btn--blue" type="button" data-lrd-back><span class="lrd-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="loan-repayment-details.js"></script>
+</body>
+</html>
