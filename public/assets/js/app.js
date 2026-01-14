@@ -196,9 +196,16 @@ const START_MENU_REGISTRY = {
   "trade-finance": {
     title: "Trade Finance",
     items: [
-      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus" },
+      { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus", modalId: "lcpoAccountApplicationModal" },
+      { label: "Purchase Order Application (PO)", icon: "fas fa-file-circle-plus", modalId: "purchaseOrderApplicationModal" },
+      { label: "LC/PO Amendment/Extension Application", icon: "fas fa-file-pen", modalId: "lcpoAmendmentExtensionApplicationModal" },
+      { label: "Export Letter Of Credit", icon: "fas fa-file-lines", modalId: "exportLetterOfCreditModal" },
+      { label: "Forex Permit Request", icon: "fas fa-file-circle-plus", modalId: "forexPermitRequestModal" },
+      { label: "Advance Payment Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "advancePaymentMaintenanceModal" },
+      { label: "Sales Contract Registration", icon: "fas fa-file-signature", modalId: "salesContractRegistrationModal" },
       { label: "LC Facility Application", icon: "fas fa-file-signature" },
-      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar" },
+      { label: "LC/PO Amendment/Extension/View/Approve", icon: "fas fa-file-pen", modalId: "lcpoAmendmentExtensionModal" },
+      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar", modalId: "lcpoMaintenanceSettlementCancellationModal" },
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines" },
@@ -795,29 +802,51 @@ function initLegacyModuleDashboard() {
     modalEl.dataset.childLock = next > 0 ? "true" : "false";
   });
 
-  const openModal = (modalId) => {
-    if (!modalId || !bootstrapLib?.Modal) return;
-    const modalEl = document.getElementById(modalId);
+  const refreshModalIframes = (modalEl) => {
     if (!modalEl) return;
+    const iframes = modalEl.querySelectorAll("iframe[data-refresh-on-open='true']");
+    if (!iframes.length) return;
 
-    const refreshIframeOnOpen = () => {
-      const iframe = modalEl.querySelector("iframe[data-refresh-on-open]");
-      if (!iframe) return;
-      const src = iframe.getAttribute("src");
-      if (!src) return;
-      try {
-        const url = new URL(src, window.location.href);
-        url.searchParams.set("_ts", String(Date.now()));
-        iframe.setAttribute("src", url.toString());
-      } catch {
-        iframe.setAttribute("src", `${src}${src.includes("?") ? "&" : "?"}_ts=${Date.now()}`);
+    const cacheBust = Date.now();
+    iframes.forEach((iframe) => {
+      const currentSrc = iframe.getAttribute("src") || "";
+      const baseSrc = iframe.dataset.src || currentSrc;
+      if (!baseSrc) return;
+      if (!iframe.dataset.src) {
+        iframe.dataset.src = baseSrc;
       }
+
+      const [urlPart, hashPart] = iframe.dataset.src.split("#");
+      const joiner = urlPart.includes("?") ? "&" : "?";
+      iframe.src = `${urlPart}${joiner}v=${cacheBust}${hashPart ? `#${hashPart}` : ""}`;
+    });
+  };
+
+  const openModal = (modalId) => {
+    if (!modalId) return;
+
+    const tryOpenInWindow = (targetWindow) => {
+      if (!targetWindow) return false;
+      const targetBootstrap = targetWindow.bootstrap;
+      if (!targetBootstrap?.Modal) return false;
+      const targetModalEl = targetWindow.document?.getElementById(modalId);
+      if (!targetModalEl) return false;
+
+      refreshModalIframes(targetModalEl);
+
+      if (typeof targetWindow.minimizeOtherWindows === "function") {
+        targetWindow.minimizeOtherWindows(targetModalEl.id);
+      }
+      const instance = targetBootstrap.Modal.getOrCreateInstance(targetModalEl, modalOptions);
+      instance.show();
+      return true;
     };
 
-    refreshIframeOnOpen();
-    minimizeOtherWindows(modalEl.id);
-    const instance = bootstrapLib.Modal.getOrCreateInstance(modalEl, modalOptions);
-    instance.show();
+    if (tryOpenInWindow(window)) return;
+    if (window.parent && window.parent !== window && tryOpenInWindow(window.parent)) return;
+    if (window.top && window.top !== window && tryOpenInWindow(window.top)) return;
+
+    console.warn(`[StartMenu] Modal not found: ${modalId}`);
   };
 
   const closeStartMenu = () => {
