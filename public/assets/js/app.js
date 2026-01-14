@@ -49,20 +49,20 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Collateral Types", icon: "fas fa-layer-group", modalId: "collateralTypesModal" },
       { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "collateralMaintenanceModal" },
-      { label: "Client Limit Verification", icon: "fas fa-circle-check" },
+      { label: "Client Limit Verification", icon: "fas fa-circle-check", modalId: "clientLimitVerificationModal" },
       { type: "divider" },
-      { label: "Client Limit", icon: "fas fa-scale-balanced", modalId: "clientLimitModal" },
-      { label: "Application Client Limit", icon: "fas fa-file-circle-plus" },
-      { label: "Sanction Client Limit", icon: "fas fa-stamp", modalId: "sanctionClientLimitModal" }
+      { label: "Client Limit", icon: "fas fa-scale-balanced" },
+      { label: "Application Client Limit", icon: "fas fa-file-circle-plus", modalId: "applicationClientLimitModal" },
+      { label: "Sanction Client Limit", icon: "fas fa-stamp" }
     ]
   },
   "workflow-setting": {
     title: "Workflow Setting",
     items: [
       { label: "Workflow Type", icon: "fas fa-diagram-project", modalId: "workflowTypeModal" },
-      { label: "Advance Document Rules", icon: "fas fa-file-signature" },
-      { label: "Rule Settings", icon: "fas fa-sliders" },
-      { label: "Client Rule Setting", icon: "fas fa-user-gear" }
+      { label: "Advance Document Rules", icon: "fas fa-file-signature", modalId: "advanceDocumentRulesModal" },
+      { label: "Rule Settings", icon: "fas fa-sliders", modalId: "ruleSettingsModal" },
+      { label: "Client Rule Setting", icon: "fas fa-user-gear", modalId: "clientRuleSettingModal" }
     ]
   },
   "workflow-loan": {
@@ -1395,6 +1395,32 @@ function initApp() {
 }
 
 document.addEventListener("DOMContentLoaded", initApp);
+
+// Handle postMessage from iframes to open modals
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.action === 'openModal' && event.data.modalId) {
+    const modalId = event.data.modalId;
+    const bootstrapLib = window.bootstrap;
+    
+    if (!bootstrapLib?.Modal) {
+      console.error("Bootstrap Modal not available");
+      return;
+    }
+    
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) {
+      console.error("Modal not found:", modalId);
+      return;
+    }
+    
+    const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
+      backdrop: true,
+      focus: true,
+      keyboard: true
+    });
+    modalInstance.show();
+  }
+});
 
 /**
  * Global function to launch a submodule modal from a parent menu modal
