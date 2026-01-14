@@ -37,6 +37,7 @@
     const viewRoutes = new Map([
       ["installment-schedule", "view/installment-schedule.html"],
       ["loan-statement", "view/loan-statement.html"],
+      ["penalty-interest-waive-off-history", "view/penalty-interest-waive-off-history.html"],
       ["loan-history", "view/loan-history.html"],
       ["guarantors", "view/guarantors.html"],
       ["loan-interest-worksheet", "view/loan-interest-worksheet.html"],
@@ -118,6 +119,7 @@
           key === "loan-closing-opening" ||
           key === "loan-utilization" ||
           key === "loan-statement" ||
+          key === "penalty-interest-waive-off-history" ||
           key === "loan-interest-worksheet" ||
           key === "insurance" ||
           key === "legal-expense" ||
