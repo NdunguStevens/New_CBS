@@ -24,17 +24,10 @@ function initializeForm() {
 
 // ========== SIDEBAR TOGGLE ==========
 function toggleSubmenu(button) {
-  const icon = button.querySelector('.bi-chevron-down');
   const submenu = button.nextElementSibling;
   
   button.classList.toggle('collapsed');
   submenu.classList.toggle('collapsed');
-  
-  if (button.classList.contains('collapsed')) {
-    icon.style.transform = 'rotate(-90deg)';
-  } else {
-    icon.style.transform = 'rotate(0deg)';
-  }
 }
 
 // ========== CARD TOGGLE ==========

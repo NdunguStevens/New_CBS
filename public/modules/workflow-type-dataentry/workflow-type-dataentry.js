@@ -65,17 +65,50 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadWorkflowType(type) {
-    // Clear form
-    workflowTypeId.value = '';
-    description.value = '';
-    validFrom.value = '';
-    validTo.value = '';
-    module.value = '';
-    noOfGuarantors.value = '';
-    enforceMakerChecker.checked = false;
-    clearAuditFields();
+    // Hide all sections first
+    const dataentrySection = document.getElementById('dataentrySection');
+    const stageChecklistSection = document.getElementById('stageChecklistSection');
+    const otherSections = document.getElementById('otherSections');
     
-    currentWorkflow = null;
+    if (dataentrySection) dataentrySection.style.display = 'none';
+    if (stageChecklistSection) stageChecklistSection.style.display = 'none';
+    if (otherSections) otherSections.style.display = 'none';
+    
+    // Show the appropriate section based on type
+    if (type === 'dataentry') {
+        if (dataentrySection) dataentrySection.style.display = 'block';
+        // Clear form
+        workflowTypeId.value = '';
+        description.value = '';
+        validFrom.value = '';
+        validTo.value = '';
+        module.value = '';
+        noOfGuarantors.value = '';
+        enforceMakerChecker.checked = false;
+        clearAuditFields();
+        currentWorkflow = null;
+    } else if (type === 'stage-checklist') {
+        if (stageChecklistSection) stageChecklistSection.style.display = 'block';
+    } else if (type === 'stage-setting') {
+        // Open modal for stage-setting
+        openWorkflowStageSettingModal();
+        return;
+    } else if (type === 'verification') {
+        // Open modal for verification fields
+        openVerificationFieldsModal();
+        return;
+    } else if (type === 'contract-doc') {
+        // Open modal for contract doc setting
+        openContractDocSettingModal();
+        return;
+    } else if (type === 'workflow-fees') {
+        // Open modal for workflow fees
+        openWorkflowFeesModal();
+        return;
+    } else {
+        // Other sections - show under development message
+        if (otherSections) otherSections.style.display = 'block';
+    }
     
     // Load data based on workflow type
     // In a real application, this would fetch data from backend
@@ -289,6 +322,89 @@ function showMessage(message, type) {
     const icon = {
         success: '✓',
         error: '✗',
+        info: 'ℹ'
+    }[type] || 'ℹ';
+    
+    console.log(`${icon} ${message}`);
+}
+
+// Open Workflow Stage Checklist Modal
+function openWorkflowStageChecklistModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'workflowStageChecklistModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
+    }
+}
+
+// Open Workflow Stage Setting Modal
+function openWorkflowStageSettingModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'workflowStageSettingModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('workflow-stage-setting.html', 'Workflow Stage Setting', 'width=1200,height=800');
+    }
+}
+
+// Open Verification Fields Modal
+function openVerificationFieldsModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'verificationFieldsModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('verification-fields.html', 'Verification Fields', 'width=1200,height=800');
+    }
+}
+
+// Open Contract Doc Setting Modal
+function openContractDocSettingModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'contractDocSettingModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('contract-doc-setting.html', 'Contract Document Setting', 'width=1200,height=800');
+    }
+}
+
+// Open Workflow Fees Modal
+function openWorkflowFeesModal() {
+    // Check if we're in an iframe (inside dashboard modal)
+    if (window.parent && window.parent !== window) {
+        // We're inside dashboard, trigger modal from parent
+        window.parent.postMessage({
+            action: 'openModal',
+            modalId: 'workflowFeesModal'
+        }, '*');
+    } else {
+        // Standalone - open in new window or show message
+        window.open('workflow-fees.html', 'Workflow Fees', 'width=1200,height=800');
+    }
+}
+        window.open('workflow-stage-checklist.html', 'Workflow Stage Checklist', 'width=1200,height=800');
+    }
+}
         warning: '⚠',
         info: 'ℹ'
     };
