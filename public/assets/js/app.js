@@ -9,7 +9,15 @@ const routeMap = {
   bankAccountMaintenance: "modules/bank-account-maintenance/bank-account-maintenance.html",
   bankStatementUploading: "modules/bank-statement-uploading/bank-statement-uploading.html",
   bankReconciliationAuto: "modules/bank-reconciliation-auto/bank-reconciliation-auto.html",
-  bankReconciliationManual: "modules/bank-reconciliation-manual/bank-reconciliation-manual.html"
+  bankReconciliationManual: "modules/bank-reconciliation-manual/bank-reconciliation-manual.html",
+  loanMaintenance: "modules/loans/loan-maintenance/loan-maintenance.html",
+  loanRescheduleInitiation: "modules/loans/loan-reschedule-initiation/loan-reschedule-initiation.html",
+  rescheduleTrxPosting: "modules/loans/reschedule-trx-posting/reschedule-trx-posting.html",
+  loanWriteOff: "modules/loans/loan-write-off/loan-write-off.html",
+  loanWaiver: "modules/loans/loan-waiver/loan-waiver.html",
+  loanPayoff: "modules/loans/loan-payoff/loan-payoff.html",
+  loanDisbursementReversal: "modules/loans/loan-disbursement-reversal/loan-disbursement-reversal.html",
+  loanRateChange: "modules/loans/loan-rate-change/loan-rate-change.html"
 };
 
 const START_MENU_REGISTRY = {
