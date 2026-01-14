@@ -11,36 +11,44 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <style>
-    .cheque-container {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
+    body {
+      background: #f8f9fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cheque-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 16px;
+      height: 100vh;
       overflow: hidden;
+      padding: 16px;
       background: #f8f9fa;
     }
 
-    .cheque-form {
+    .cheque-main {
       display: flex;
       flex-direction: column;
-      height: 100%;
       overflow: hidden;
-    }
-
-    .cheque-scroll-region {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-    }
-
-    .cheque-section {
       background: white;
       border: 1px solid #e0e0e0;
       border-radius: 4px;
-      margin-bottom: 20px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .cheque-section-header {
+    .cheque-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0;
+    }
+
+    .cheque-form {
+      width: 100%;
+    }
+
+    .section-header {
       background: #e8f1ff;
       color: #003d82;
       padding: 12px 16px;
@@ -50,112 +58,86 @@
       border-bottom: 1px solid #d0e0f5;
     }
 
-    .cheque-section-body {
+    .section-body {
       padding: 16px;
     }
 
-    .cheque-field {
-      display: flex;
-      flex-direction: column;
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 12px;
     }
 
-    .cheque-field label {
+    .field-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
       font-weight: 600;
       color: #0066cc;
       font-size: 13px;
-      margin-bottom: 6px;
     }
 
-    .cheque-field input,
-    .cheque-field select,
-    .cheque-field textarea {
+    .field-input {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .field-input input,
+    .field-input select {
       padding: 8px 10px;
       border-radius: 0.5rem;
       border: 1.5px solid rgba(15, 23, 42, 0.25);
       font-size: 13px;
-      font-family: inherit;
-      background: #ffffff;
+      background: white;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      flex: 1;
       transition: all 0.15s ease;
     }
 
-    .cheque-field input:focus,
-    .cheque-field select:focus,
-    .cheque-field textarea:focus {
+    .field-input input:focus,
+    .field-input select:focus {
       outline: none;
       border-color: #3b82f6;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1), 0 1px 2px rgba(15, 23, 42, 0.05);
-      background: #ffffff;
     }
 
-    .cheque-field input[readonly] {
+    .field-input input[readonly] {
       background-color: #f5f5f5;
       cursor: not-allowed;
     }
 
-    .input-group-cheque {
-      display: flex;
-      gap: 6px;
-    }
-
-    .input-group-cheque input {
-      flex: 1;
-    }
-
-    .input-group-cheque button {
-      padding: 6px 12px;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1.5px solid rgba(59, 130, 246, 0.3);
+    .search-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      background: white;
+      border: 1.5px solid rgba(15, 23, 42, 0.25);
       border-radius: 0.5rem;
       cursor: pointer;
-      font-size: 13px;
-      transition: all 0.15s ease;
-    }
-
-    .input-group-cheque button:hover {
-      background: rgba(59, 130, 246, 0.08);
-    }
-
-    .three-col-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-
-    .inline-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      align-items: flex-start;
-    }
-
-    .inline-label-value {
       display: flex;
-      gap: 12px;
       align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #666;
+      flex-shrink: 0;
+      transition: all 0.15s;
     }
 
-    .inline-label-value label {
-      font-weight: 600;
-      color: #0066cc;
-      font-size: 13px;
-      min-width: 100px;
+    .search-btn:hover {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.05);
     }
 
-    .inline-label-value input {
-      padding: 6px 10px;
-      border-radius: 0.5rem;
-      border: 1.5px solid rgba(15, 23, 42, 0.25);
-      font-size: 13px;
-      background: #ffffff;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-      width: 100px;
+    .three-col-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 12px;
     }
 
     .data-table {
@@ -193,253 +175,281 @@
       font-size: 13px;
     }
 
-    .table-actions {
+    .action-buttons {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
+      padding: 12px 16px;
+      background: #e8f1ff;
+      border-top: 1px solid #d0e0f5;
+      flex-wrap: wrap;
     }
 
-    .table-action-btn {
+    .action-btn {
       padding: 6px 12px;
       background: rgba(255, 255, 255, 0.9);
-      color: #003d82;
       border: 1.5px solid rgba(59, 130, 246, 0.3);
       border-radius: 0.5rem;
-      cursor: pointer;
       font-size: 12px;
       font-weight: 600;
-      transition: all 0.15s ease;
+      cursor: pointer;
+      color: #003d82;
+      transition: all 0.15s;
     }
 
-    .table-action-btn:hover {
+    .action-btn:hover {
       background: rgba(59, 130, 246, 0.08);
     }
 
-    .cheque-total-row {
+    .totals-section {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 16px;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid #e0e0e0;
+      padding: 12px 16px;
+      background: #e8f1ff;
+      border-top: 1px solid #d0e0f5;
     }
 
-    .cheque-total-field {
+    .total-field {
       display: flex;
-      gap: 12px;
-      align-items: center;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .cheque-total-field label {
+    .total-label {
       font-weight: 600;
       color: #0066cc;
       font-size: 13px;
-      min-width: 100px;
     }
 
-    .cheque-total-field input {
+    .total-input {
       padding: 8px 10px;
       border-radius: 0.5rem;
       border: 1.5px solid rgba(15, 23, 42, 0.25);
       font-size: 13px;
       background: #ffffff;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-      flex: 1;
     }
 
-    .cheque-actions {
+    .sidebar {
       display: flex;
+      flex-direction: column;
       gap: 8px;
-      padding: 16px;
+      padding: 16px 8px;
       background: white;
-      border-top: 1px solid #e0e0e0;
-      justify-content: flex-end;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      overflow-y: auto;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    .btn-cheque {
-      padding: 8px 20px;
-      border: none;
-      border-radius: 0.65rem;
-      font-size: 13px;
+    .sidebar-btn {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(59, 130, 246, 0.3);
+      border-radius: 0.5rem;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-cheque-primary {
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      color: white;
-      box-shadow: 0 15px 30px rgba(59, 130, 246, 0.35);
-    }
-
-    .btn-cheque-primary:hover {
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-    }
-
-    .btn-cheque-secondary {
-      background: rgba(255, 255, 255, 0.9);
       color: #003d82;
-      border: 1.5px solid rgba(59, 130, 246, 0.3);
+      text-align: center;
+      transition: all 0.15s;
     }
 
-    .btn-cheque-secondary:hover {
+    .sidebar-btn:hover {
       background: rgba(59, 130, 246, 0.08);
+    }
+
+    .sidebar-btn.disabled {
+      background: #f5f5f5;
+      color: #999;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Action buttons styling */
+    .sidebar-btn:nth-child(4),
+    .sidebar-btn:nth-child(5),
+    .sidebar-btn:nth-child(6) {
+      background: #4f9cff;
+      color: white;
+      border: 1.5px solid #2563eb;
+    }
+
+    .sidebar-btn:nth-child(4):hover,
+    .sidebar-btn:nth-child(5):hover,
+    .sidebar-btn:nth-child(6):hover {
+      background: #2563eb;
+      border-color: #1d4ed8;
     }
   </style>
 </head>
 
 <body class="copilot-theme" data-page="outgoing-cheques">
-  <div class="cheque-container">
-    <form class="cheque-form" autocomplete="off" novalidate>
-      <div class="cheque-scroll-region">
-        <!-- Beneficiary Details Section -->
-        <div class="cheque-section">
-          <div class="cheque-section-header">Beneficiary Details</div>
-          <div class="cheque-section-body">
-            <div class="three-col-grid">
-              <div class="cheque-field">
-                <label>Branch ID</label>
-                <input type="text" />
-              </div>
-              <div class="cheque-field">
-                <label>Account Type</label>
-                <select>
-                  <option>Customer</option>
-                  <option>Bank</option>
-                </select>
-              </div>
-              <div class="cheque-field">
-                <label>Serial ID</label>
-                <input type="text" />
-              </div>
-              <div class="cheque-field" style="grid-column: 1 / 3;">
-                <label>Account ID</label>
-                <div class="input-group-cheque">
-                  <input type="text" />
-                  <button type="button" aria-label="Search">🔍</button>
+  <div class="cheque-wrapper">
+    <!-- Main Form Area -->
+    <div class="cheque-main">
+      <div class="cheque-scroll">
+        <form class="cheque-form" autocomplete="off" novalidate>
+          <!-- Beneficiary Details Section -->
+          <div>
+            <div class="section-header">Beneficiary Details</div>
+            <div class="section-body">
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Branch ID</label>
+                  <div class="field-input">
+                    <input type="text" />
+                    <button type="button" class="search-btn">🔍</button>
+                  </div>
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Serial ID</label>
+                  <input type="text" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
                 </div>
               </div>
-              <div class="cheque-field">
-                <label>Currency ID</label>
-                <div class="input-group-cheque">
-                  <input type="text" />
-                  <button type="button" aria-label="Search">🔍</button>
+
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Account Type</label>
+                  <select style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);">
+                    <option>Customer</option>
+                  </select>
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Currency ID</label>
+                  <div class="field-input">
+                    <input type="text" />
+                    <button type="button" class="search-btn">🔍</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-col" style="grid-column: 1 / 3;">
+                  <label class="field-label">Account ID</label>
+                  <div class="field-input">
+                    <input type="text" />
+                    <button type="button" class="search-btn">🔍</button>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Drawer's Details Section -->
-        <div class="cheque-section">
-          <div class="cheque-section-header">Drawer's Details</div>
-          <div class="cheque-section-body">
-            <div class="three-col-grid">
-              <div class="cheque-field" style="grid-column: 1 / 3;">
-                <label>Presenting Bank ID</label>
-                <div class="input-group-cheque">
-                  <input type="text" />
-                  <button type="button" aria-label="Search">🔍</button>
+          <!-- Drawer's Details Section -->
+          <div>
+            <div class="section-header">Drawer's Details</div>
+            <div class="section-body">
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Presenting Bank ID</label>
+                  <div class="field-input">
+                    <input type="text" />
+                    <button type="button" class="search-btn">🔍</button>
+                  </div>
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Presenting Branch ID</label>
+                  <div class="field-input">
+                    <input type="text" />
+                    <button type="button" class="search-btn">🔍</button>
+                  </div>
                 </div>
               </div>
-              <div class="cheque-field">
-                <label>Presenting Branch ID</label>
-                <div class="input-group-cheque">
-                  <input type="text" />
-                  <button type="button" aria-label="Search">🔍</button>
+
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Cheque ID</label>
+                  <input type="text" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Cheque Date</label>
+                  <select style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);">
+                    <option>--Select--</option>
+                  </select>
                 </div>
               </div>
-            </div>
 
-            <div class="two-col-grid">
-              <div class="cheque-field">
-                <label>Cheque ID</label>
-                <input type="text" />
-              </div>
-              <div class="cheque-field">
-                <label>Cheque Date</label>
-                <select>
-                  <option>--Select--</option>
-                </select>
-              </div>
-              <div class="cheque-field">
-                <label>Reference No.</label>
-                <input type="text" />
-              </div>
-              <div class="cheque-field">
-                <label>Value Date</label>
-                <select>
-                  <option>--Select--</option>
-                </select>
-              </div>
-              <div class="cheque-field">
-                <label>Drawer AccountID</label>
-                <input type="text" />
-              </div>
-              <div class="cheque-field">
-                <label>Drawer Name</label>
-                <input type="text" />
-              </div>
-            </div>
-
-            <div style="margin-top: 12px;">
-              <div class="inline-row">
-                <div class="inline-label-value">
-                  <label>Cheque Digit</label>
-                  <input type="text" value="00" readonly />
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Reference No.</label>
+                  <input type="text" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
                 </div>
-                <div class="inline-label-value">
-                  <label>Voucher Code</label>
-                  <input type="text" value="01" readonly />
+                <div class="field-col">
+                  <label class="field-label">Value Date</label>
+                  <select style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);">
+                    <option>--Select--</option>
+                  </select>
                 </div>
               </div>
-              <div class="inline-label-value" style="margin-top: 12px;">
-                <label>Return Code</label>
-                <input type="text" value="00" readonly />
-              </div>
-            </div>
 
-            <div class="three-col-grid" style="margin-top: 12px;">
-              <div class="cheque-field" style="grid-column: 1 / 2;">
-                <label>Remarks</label>
-                <input type="text" value="Outgoing Cheque:" />
-              </div>
-              <div class="cheque-field" style="grid-column: 2 / 3;">
-                <label>Transaction ID</label>
-                <div class="input-group-cheque">
-                  <input type="text" value="005" />
-                  <button type="button" aria-label="Search">🔍</button>
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Drawer AccountID</label>
+                  <input type="text" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Drawer Name</label>
+                  <input type="text" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
                 </div>
               </div>
-              <div class="cheque-field" style="grid-column: 3 / 4;">
-              </div>
-            </div>
 
-            <div class="two-col-grid" style="margin-top: 12px;">
-              <div class="cheque-field">
-                <label>Narration</label>
-                <input type="text" value="OUTWARD CREDIT" />
+              <div class="three-col-row">
+                <div class="field-col">
+                  <label class="field-label">Cheque Digit</label>
+                  <input type="text" value="00" readonly style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: #f5f5f5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Voucher Code</label>
+                  <input type="text" value="01" readonly style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: #f5f5f5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Return Code</label>
+                  <input type="text" value="00" readonly style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: #f5f5f5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
               </div>
-              <div class="cheque-field">
-                <label>Transaction Amount</label>
-                <input type="text" />
+
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Remarks</label>
+                  <select style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);">
+                    <option>Outgoing Cheque:</option>
+                  </select>
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Transaction ID</label>
+                  <div class="field-input">
+                    <input type="text" value="005" />
+                    <button type="button" class="search-btn">🔍</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field-col">
+                  <label class="field-label">Narration</label>
+                  <input type="text" value="OUTWARD CREDIT" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
+                <div class="field-col">
+                  <label class="field-label">Transaction Amount</label>
+                  <input type="text" style="padding: 8px 10px; border-radius: 0.5rem; border: 1.5px solid rgba(15, 23, 42, 0.25); font-size: 13px; background: white; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);" />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Cheques Table Section -->
-        <div class="cheque-section">
-          <div class="cheque-section-body">
-            <div class="table-actions">
-              <button type="button" class="table-action-btn">New</button>
-              <button type="button" class="table-action-btn">Alter</button>
-              <button type="button" class="table-action-btn">Remove</button>
-              <button type="button" class="table-action-btn">Update</button>
-              <button type="button" class="table-action-btn">Clear</button>
-              <button type="button" class="table-action-btn">Scan</button>
-            </div>
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button type="button" class="action-btn">New</button>
+            <button type="button" class="action-btn">Alter</button>
+            <button type="button" class="action-btn">Remove</button>
+            <button type="button" class="action-btn">Update</button>
+            <button type="button" class="action-btn">Clear</button>
+            <button type="button" class="action-btn">Scan</button>
+          </div>
 
+          <!-- Data Table -->
+          <div style="padding: 0 16px;">
             <table class="data-table">
               <thead>
                 <tr>
@@ -460,34 +470,35 @@
                 </tr>
               </tbody>
             </table>
+          </div>
 
-            <div class="cheque-total-row">
-              <div class="cheque-total-field">
-                <label>Cheque Total</label>
-                <input type="text" readonly />
-              </div>
-              <div class="cheque-total-field">
-                <label>Voucher Total</label>
-                <input type="text" readonly />
-              </div>
+          <!-- Totals -->
+          <div class="totals-section">
+            <div class="total-field">
+              <label class="total-label">Cheque Total</label>
+              <input type="text" class="total-input" readonly />
+            </div>
+            <div class="total-field">
+              <label class="total-label">Voucher Total</label>
+              <input type="text" class="total-input" readonly />
             </div>
           </div>
-        </div>
+        </form>
       </div>
+    </div>
 
-      <!-- Action Buttons -->
-      <div class="cheque-actions">
-        <button type="button" class="btn-cheque btn-cheque-secondary">View All</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Print</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Image</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">View</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Add</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Edit</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Delete</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Save</button>
-        <button type="button" class="btn-cheque btn-cheque-secondary">Cancel</button>
-      </div>
-    </form>
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <button type="button" class="sidebar-btn">View All</button>
+      <button type="button" class="sidebar-btn">Print</button>
+      <button type="button" class="sidebar-btn">Image</button>
+      <button type="button" class="sidebar-btn">View</button>
+      <button type="button" class="sidebar-btn">Add</button>
+      <button type="button" class="sidebar-btn">Edit</button>
+      <button type="button" class="sidebar-btn">Delete</button>
+      <button type="button" class="sidebar-btn">Save</button>
+      <button type="button" class="sidebar-btn">Cancel</button>
+    </div>
   </div>
 </body>
 
