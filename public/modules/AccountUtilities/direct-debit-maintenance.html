@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Debit Maintenance</title>
+  <link rel="stylesheet" href="direct-debit-maintenance.css" />
+</head>
+<body>
+  <div class="ddm-window">
+    <div class="ddm-title-bar" role="banner" aria-label="Window title bar">
+      <div class="ddm-title-bar__left">
+        <span class="ddm-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="ddm-title-bar__text">Direct Debit Maintenance</span>
+      </div>
+      <div class="ddm-title-bar__right" aria-label="Window controls">
+        <button class="ddm-title-btn" type="button" data-action="refresh" title="Refresh">🔄</button>
+      </div>
+    </div>
+
+    <div class="ddm-main">
+      <div class="ddm-form-shell" role="region" aria-label="Direct Debit Maintenance form">
+        <div class="ddm-panel">
+          <form class="ddm-form" autocomplete="off">
+            <div class="ddm-row ddm-row--top">
+              <label class="ddm-label ddm-label--blue" for="directDebitType">Direct Debit Type</label>
+              <select id="directDebitType" name="directDebitType" class="ddm-select ddm-select--wide">
+                <option>Outgoing Direct Debit</option>
+                <option>Incoming Direct Debit</option>
+              </select>
+            </div>
+
+            <div class="ddm-row">
+              <label class="ddm-label" for="branchId">Branch ID</label>
+              <input id="branchId" name="branchId" type="text" class="ddm-input ddm-input--tiny" value="1010" />
+              <input id="branchName" name="branchName" type="text" class="ddm-input ddm-input--wide" value="Aela" />
+            </div>
+
+            <div class="ddm-row">
+              <label class="ddm-label ddm-label--blue" for="accountId">Account ID</label>
+              <input id="accountId" name="accountId" type="text" class="ddm-input ddm-input--xxl" />
+              <button class="ddm-btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account ID">🔍</button>
+            </div>
+
+            <div class="ddm-row ddm-row--split">
+              <div class="ddm-split ddm-split--with-lookup">
+                <label class="ddm-label ddm-label--blue" for="directDebitInstructionId">Direct Debit Instruction ID</label>
+                <input id="directDebitInstructionId" name="directDebitInstructionId" type="text" class="ddm-input" />
+                <button class="ddm-btn-lookup" type="button" data-lookup="directDebitInstructionId" aria-label="Lookup Direct Debit Instruction ID">🔍</button>
+              </div>
+              <div class="ddm-split">
+                <label class="ddm-label" for="referenceNo">Reference No.</label>
+                <input id="referenceNo" name="referenceNo" type="text" class="ddm-input" />
+              </div>
+            </div>
+
+            <div class="ddm-row ddm-row--split">
+              <div class="ddm-split ddm-split--with-lookup">
+                <label class="ddm-label ddm-label--blue" for="transactionCurrencyId">Transaction Currency ID</label>
+                <input id="transactionCurrencyId" name="transactionCurrencyId" type="text" class="ddm-input" />
+                <button class="ddm-btn-lookup" type="button" data-lookup="transactionCurrencyId" aria-label="Lookup Transaction Currency ID">🔍</button>
+              </div>
+              <div class="ddm-split">
+                <label class="ddm-label ddm-label--blue" for="effectiveDate">Effective Date</label>
+                <select id="effectiveDate" name="effectiveDate" class="ddm-select">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ddm-row ddm-row--split">
+              <div class="ddm-split">
+                <label class="ddm-label" for="amountIn">Amount In</label>
+                <select id="amountIn" name="amountIn" class="ddm-select">
+                  <option>Transaction CurrencyID</option>
+                </select>
+              </div>
+              <div class="ddm-split">
+                <label class="ddm-label" for="fixedAmount">Fixed Amount</label>
+                <input id="fixedAmount" name="fixedAmount" type="text" class="ddm-input" />
+              </div>
+            </div>
+
+            <div class="ddm-row ddm-row--split">
+              <div class="ddm-split">
+                <label class="ddm-label" for="transferFrequency">Transfer Frequency</label>
+                <select id="transferFrequency" name="transferFrequency" class="ddm-select">
+                  <option>--Select--</option>
+                  <option>Daily</option>
+                  <option>Weekly</option>
+                  <option>Monthly</option>
+                </select>
+              </div>
+              <div class="ddm-split">
+                <label class="ddm-label" for="noOfExecution">No Of Execution</label>
+                <input id="noOfExecution" name="noOfExecution" type="text" class="ddm-input" value="1" />
+              </div>
+            </div>
+
+            <div class="ddm-row ddm-row--split">
+              <div class="ddm-split">
+                <label class="ddm-label" for="firstExecutionDate">First Execution Date</label>
+                <select id="firstExecutionDate" name="firstExecutionDate" class="ddm-select">
+                  <option>--Select--</option>
+                </select>
+              </div>
+              <div class="ddm-split">
+                <label class="ddm-label" for="lastExecutionDate">Last Execution Date</label>
+                <select id="lastExecutionDate" name="lastExecutionDate" class="ddm-select">
+                  <option>01/Jan/0001</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ddm-row ddm-row--split">
+              <div class="ddm-split">
+                <label class="ddm-label ddm-label--blue" for="valueDate">Value Date</label>
+                <select id="valueDate" name="valueDate" class="ddm-select">
+                  <option>01/Jan/0001</option>
+                </select>
+              </div>
+              <div class="ddm-split">
+                <label class="ddm-label ddm-label--blue" for="chargeRecovery">Charge Recovery</label>
+                <select id="chargeRecovery" name="chargeRecovery" class="ddm-select">
+                  <option>--Select--</option>
+                  <option>None</option>
+                  <option>Immediate</option>
+                  <option>Deferred</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ddm-section-header">Contra Details</div>
+
+            <div class="ddm-contrapanel" role="group" aria-label="Contra details">
+              <div class="ddm-row ddm-row--contra">
+                <label class="ddm-label ddm-label--blue" for="contraAccountId">Account ID</label>
+                <input id="contraAccountId" name="contraAccountId" type="text" class="ddm-input ddm-input--contra" />
+              </div>
+
+              <div class="ddm-row ddm-row--contra ddm-row--contra-lookup">
+                <label class="ddm-label ddm-label--blue" for="bankId">Bank ID</label>
+                <input id="bankId" name="bankId" type="text" class="ddm-input ddm-input--contra" />
+                <button class="ddm-btn-lookup" type="button" data-lookup="bankId" aria-label="Lookup Bank ID">🔍</button>
+              </div>
+
+              <div class="ddm-row ddm-row--contra ddm-row--contra-lookup">
+                <label class="ddm-label ddm-label--blue" for="contraBranchId">Branch ID</label>
+                <input id="contraBranchId" name="contraBranchId" type="text" class="ddm-input ddm-input--contra" />
+                <button class="ddm-btn-lookup" type="button" data-lookup="contraBranchId" aria-label="Lookup Contra Branch ID">🔍</button>
+              </div>
+
+              <div class="ddm-row ddm-row--split">
+                <div class="ddm-split">
+                  <label class="ddm-label ddm-label--blue" for="originatorCode">Originator Code</label>
+                  <input id="originatorCode" name="originatorCode" type="text" class="ddm-input" />
+                </div>
+                <div class="ddm-split">
+                  <label class="ddm-label ddm-label--blue" for="originatorRef">Originator Ref</label>
+                  <input id="originatorRef" name="originatorRef" type="text" class="ddm-input" />
+                </div>
+              </div>
+
+              <div class="ddm-row ddm-row--split">
+                <div class="ddm-split">
+                  <label class="ddm-label" for="policyNumber1">Policy Number 1</label>
+                  <input id="policyNumber1" name="policyNumber1" type="text" class="ddm-input" />
+                </div>
+                <div class="ddm-split">
+                  <label class="ddm-label" for="policyNumber2">Policy Number 2</label>
+                  <input id="policyNumber2" name="policyNumber2" type="text" class="ddm-input" />
+                </div>
+              </div>
+
+              <div class="ddm-row ddm-row--split">
+                <div class="ddm-split">
+                  <label class="ddm-label" for="voucherCode">Voucher Code</label>
+                  <input id="voucherCode" name="voucherCode" type="text" class="ddm-input" value="40" />
+                </div>
+                <div class="ddm-split">
+                  <label class="ddm-label" for="returnCode">Return Code</label>
+                  <input id="returnCode" name="returnCode" type="text" class="ddm-input" value="00" />
+                </div>
+              </div>
+
+              <div class="ddm-row">
+                <label class="ddm-label" for="remarks">Remarks</label>
+                <input id="remarks" name="remarks" type="text" class="ddm-input ddm-input--xxl" />
+              </div>
+            </div>
+
+            <div class="ddm-section-header">Behind The Scene</div>
+
+            <div class="ddm-bts-grid" role="group" aria-label="Behind the scene details">
+              <div class="ddm-bts-field ddm-bts-field--next ddm-split">
+                <label class="ddm-label" for="nextExecutionDate">Next Execution Date</label>
+                <input id="nextExecutionDate" name="nextExecutionDate" type="text" class="ddm-input" />
+              </div>
+
+              <div class="ddm-bts-field ddm-bts-field--si-status ddm-split ddm-bts-field--status">
+                <label class="ddm-label" for="standingInstructionStatus">Standing Instruction Status</label>
+                <input id="standingInstructionStatus" name="standingInstructionStatus" type="text" class="ddm-input ddm-input--status" disabled />
+              </div>
+
+              <div class="ddm-bts-field ddm-bts-field--last-run ddm-split">
+                <label class="ddm-label" for="lastRunDate">Last Run Date</label>
+                <input id="lastRunDate" name="lastRunDate" type="text" class="ddm-input" />
+              </div>
+
+              <div class="ddm-bts-field ddm-bts-field--last-status ddm-split ddm-bts-field--status">
+                <label class="ddm-label" for="lastRunStatus">Last Run Status</label>
+                <input id="lastRunStatus" name="lastRunStatus" type="text" class="ddm-input ddm-input--status" disabled />
+              </div>
+
+              <div class="ddm-bts-field ddm-bts-field--no-failed ddm-split">
+                <label class="ddm-label" for="noOfTimesFailed">No Of Times Failed</label>
+                <input id="noOfTimesFailed" name="noOfTimesFailed" type="text" class="ddm-input" />
+              </div>
+
+              <div class="ddm-bts-field ddm-bts-field--stopped ddm-split">
+                <label class="ddm-label" for="stoppedReason">Stopped Reason</label>
+                <input id="stoppedReason" name="stoppedReason" type="text" class="ddm-input" />
+              </div>
+            </div>
+
+            <div class="ddm-separator" aria-hidden="true"></div>
+
+            <div class="ddm-audit-grid" role="group" aria-label="Audit fields">
+              <div class="ddm-audit-field">
+                <label class="ddm-label" for="createdBy">Created By</label>
+                <input id="createdBy" name="createdBy" type="text" class="ddm-input ddm-input--audit" readonly />
+              </div>
+              <div class="ddm-audit-field">
+                <label class="ddm-label" for="stoppedBy">Stopped By</label>
+                <input id="stoppedBy" name="stoppedBy" type="text" class="ddm-input ddm-input--audit" readonly />
+              </div>
+              <div class="ddm-audit-field">
+                <label class="ddm-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" name="supervisedBy" type="text" class="ddm-input ddm-input--audit" readonly />
+              </div>
+              <div class="ddm-audit-field">
+                <label class="ddm-label" for="createdOn">Created On</label>
+                <input id="createdOn" name="createdOn" type="text" class="ddm-input ddm-input--audit" readonly />
+              </div>
+              <div class="ddm-audit-field">
+                <label class="ddm-label" for="stoppedOn">Stopped On</label>
+                <input id="stoppedOn" name="stoppedOn" type="text" class="ddm-input ddm-input--audit" readonly />
+              </div>
+              <div class="ddm-audit-field">
+                <label class="ddm-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" name="supervisedOn" type="text" class="ddm-input ddm-input--audit" readonly />
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <aside class="ddm-action-panel" aria-label="Actions">
+        <div class="ddm-action-nav" aria-label="Record navigation">
+          <button class="ddm-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
+          <button class="ddm-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+        </div>
+
+        <div class="ddm-action-top" role="group" aria-label="Top actions">
+          <button class="ddm-btn-action" type="button" data-action="stop">Stop</button>
+          <button class="ddm-btn-action" type="button" data-action="print">Print</button>
+        </div>
+
+        <div class="ddm-action-buttons" role="group" aria-label="Form actions">
+          <button class="ddm-btn-action ddm-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="ddm-btn-action" type="button" data-action="add">Add</button>
+          <button class="ddm-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="ddm-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="ddm-btn-action" type="button" data-action="save">Save</button>
+          <button class="ddm-btn-action" type="button" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="ddm-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="direct-debit-maintenance.js"></script>
+</body>
+</html>

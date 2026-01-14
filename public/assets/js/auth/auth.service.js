@@ -121,5 +121,3 @@ class AuthService {
         return response;
     }
 }
-
-

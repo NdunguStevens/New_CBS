@@ -1,0 +1,283 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.cp-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #888;
+}
+
+.cp-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cp-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cp-title-bar__icon {
+  font-size: 14px;
+}
+
+.cp-title-bar__text {
+  font-size: 12px;
+}
+
+.cp-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.cp-title-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.cp-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.cp-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.cp-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.cp-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.cp-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cp-label {
+  color: #000;
+  white-space: nowrap;
+}
+
+.cp-input,
+.cp-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: #fff;
+}
+
+.cp-input:focus,
+.cp-select:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.cp-select {
+  width: 260px;
+}
+
+.cp-input--short {
+  width: 120px;
+}
+
+.cp-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-right: 14px;
+}
+
+.cp-grid {
+  border: 1px solid #b9cde3;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.cp-grid-header {
+  display: grid;
+  grid-template-columns: 110px 110px 100px 100px 120px 120px 120px 70px;
+  background: #f6fbff;
+  border-bottom: 1px solid #c9d8ea;
+  color: #1a3d6e;
+}
+
+.cp-col {
+  padding: 6px 8px;
+  border-right: 1px solid #e1edf9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-col:last-child {
+  border-right: none;
+}
+
+.cp-grid-body {
+  flex: 1;
+  min-height: 220px;
+}
+
+.cp-no-records {
+  padding: 8px;
+}
+
+.cp-grid-footer {
+  height: 16px;
+  border-top: 1px solid #e1edf9;
+  background: #fff;
+}
+
+.cp-scrollbar {
+  height: 100%;
+  width: 320px;
+  border-top: 1px solid transparent;
+}
+
+.cp-section {
+  border: 1px solid #7f9db9;
+  background: #f6fbff;
+}
+
+.cp-section-title {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #2a70b9 0%, #4a90d9 100%);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cp-section-body {
+  padding: 10px;
+}
+
+.cp-cons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.cp-cons-col {
+  display: grid;
+  gap: 6px;
+}
+
+.cp-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.cp-row--account {
+  margin-top: 18px;
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+
+.cp-actions {
+  width: 140px;
+  background: #f6fbff;
+  border: 1px solid #7f9db9;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 10px;
+}
+
+.cp-actions-spacer {
+  flex: 1;
+  min-height: 0;
+}
+
+.cp-actions-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cp-btn {
+  height: 30px;
+  border: 1px solid #8a8a8a;
+  background: #e0e0e0;
+  color: #000;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cp-btn--blue {
+  border-color: #1b5fa8;
+  box-shadow: inset 0 0 0 1px #1b5fa8;
+}
+
+.cp-btn:hover {
+  background: #d7d7d7;
+}
+
+.cp-underline {
+  text-decoration: underline;
+}
+
+.cp-window--minimized .cp-main {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .cp-cons {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
