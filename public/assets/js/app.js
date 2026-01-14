@@ -311,31 +311,31 @@ const START_MENU_REGISTRY = {
   "static-data": {
     title: "Static Data",
     items: [
-      { label: "Officers Maintenance", icon: "fas fa-user-tie" },
+      { label: "Officers Maintenance", icon: "fas fa-user-tie", modalId: "officersMaintenanceModal" },
       { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
-      { label: "Change Officer Portfolio", icon: "fas fa-person-hiking" },
+      { label: "Change Officer Portfolio", icon: "fas fa-person-hiking", modalId: "changeOfficerPortfolioModal" },
       { label: "Branch Settings", icon: "fas fa-sliders" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank" },
       { label: "Insurance companies", icon: "fas fa-shield" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
-      { label: "Loan Analysis", icon: "fas fa-chart-bar" },
-      { label: "Maintain Guarantors", icon: "fas fa-user-shield" },
-      { label: "NGO Maintenance", icon: "fas fa-handshake" },
-      { label: "Maintain Vendors", icon: "fas fa-handshake-angle" },
+      { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
+      { label: "Maintain Guarantors", icon: "fas fa-user-shield", modalId: "maintainGuarantorsModal" },
+      { label: "NGO Maintenance", icon: "fas fa-handshake", modalId: "ngoMaintenanceModal" },
+      { label: "Maintain Vendors", icon: "fas fa-handshake-angle", modalId: "maintainVendorsModal" },
       { label: "Client Type WorkFlow", icon: "fas fa-diagram-project" },
-      { label: "Transaction Description", icon: "fas fa-file-lines" },
-      { label: "Maintain Identity Types", icon: "fas fa-id-card" },
-      { label: "Location", icon: "fas fa-location-dot" },
-      { label: "Contact Person", icon: "fas fa-address-book" },
-      { label: "Channels Transaction Settings", icon: "fas fa-sliders" },
-      { label: "Custodian", icon: "fas fa-person-hiking" },
-      { label: "Bin Maintenance", icon: "fas fa-dumpster" },
+      { label: "Transaction Description", icon: "fas fa-file-lines", modalId: "transactionDescriptionModal" },
+      { label: "Maintain Identity Types", icon: "fas fa-id-card", modalId: "maintainIdentityTypesModal" },
+      { label: "Location", icon: "fas fa-location-dot", modalId: "locationModal" },
+      { label: "Contact Person", icon: "fas fa-address-book", modalId: "contactPersonModal" },
+      { label: "Channels Transaction Settings", icon: "fas fa-sliders", modalId: "channelsTransactionSettingsModal" },
+      { label: "Custodian", icon: "fas fa-person-hiking", modalId: "custodianModal" },
+      { label: "Bin Maintenance", icon: "fas fa-dumpster", modalId: "binMaintenanceModal" },
       { label: "Insurance Code", icon: "fas fa-barcode", modalId: "insuranceCodeModal" },
-      { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench" },
-      { label: "Insurance Policy", icon: "fas fa-file-contract" },
-      { label: "Third Party Service Providers", icon: "fas fa-building" }
+      { label: "Device Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "deviceMaintenanceModal" },
+      { label: "Insurance Policy", icon: "fas fa-file-contract", modalId: "insurancePolicyModal" },
+      { label: "Third Party Service Providers", icon: "fas fa-building", modalId: "thirdPartyServiceProvidersModal" }
     ]
   },
   "system-security": {
@@ -396,9 +396,9 @@ const START_MENU_REGISTRY = {
   "swift-rtgs": {
     title: "SWIFT & RTGS",
     items: [
-      { label: "Swift Outgoing", icon: "fas fa-arrow-up" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check" }
+      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
     ]
   },
   "system-utilities": {
@@ -411,10 +411,10 @@ const START_MENU_REGISTRY = {
       { label: "Application Cache Details", icon: "fas fa-database", modalId: "applicationCacheDetailsModal" },
       { label: "Data Cache Details", icon: "fas fa-database", modalId: "dataCacheDetailsModal" },
       { label: "Identity Settings", icon: "fas fa-id-card", modalId: "identitySettingsModal" },
-      { label: "System Code Details", icon: "fas fa-barcode" },
-      { label: "User Codes", icon: "fas fa-code" },
-      { label: "Maintain Documents", icon: "fas fa-file-lines" },
-      { label: "Duplicate Search Setting", icon: "fas fa-search-minus" },
+      { label: "System Code Details", icon: "fas fa-barcode", modalId: "systemCodesModal" },
+      { label: "User Codes", icon: "fas fa-code", modalId: "userCodesModal" },
+      { label: "Maintain Documents", icon: "fas fa-file-lines", modalId: "maintainDocumentsModal" },
+      { label: "Duplicate Search Setting", icon: "fas fa-search-minus", modalId: "duplicateSearchSettingModal" },
       { label: "Special Condition Class", icon: "fas fa-layer-group", modalId: "specialConditionClassModal" },
       { label: "Maintain Institutions", icon: "fas fa-bank" },
       { label: "User Definable Fields", icon: "fas fa-field-plus", modalId: "userDefinableFieldsModal" },
