@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="user-maintenance-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <div class="sidebar-title">System Security</div>
+                <button class="nav-toggle" onclick="toggleNav(this)">☰ Menu</button>
+                <div class="nav-items">
+                    <div class="nav-item" onclick="navigateTo('user-blocking')">User Blocking</div>
+                    <div class="nav-item" onclick="navigateTo('user-role')">User Role</div>
+                    <div class="nav-item" onclick="navigateTo('copy-user')">Copy User</div>
+                    <div class="nav-item" onclick="navigateTo('time-restrictions')">Time Restrictions</div>
+                    <div class="nav-item" onclick="navigateTo('terminal-restrictions')">Terminal Restrictions</div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <!-- Login Details Card -->
+                <div class="card">
+                    <div class="card-header">Login Details</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label" for="loginId">Login ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="loginId" placeholder="Enter Login ID">
+                                    <span class="input-group-icon" onclick="handleLoginSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="password">Password</label>
+                                <div class="field-control">
+                                    <input type="password" id="password" placeholder="Enter Password">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label"></label>
+                                <div class="field-control">
+                                    <!-- Empty cell for alignment -->
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="confirmPassword">Confirm Password</label>
+                                <div class="field-control">
+                                    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Details Card -->
+                <div class="card">
+                    <div class="card-header">Personal Details</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label" for="userId">User ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="userId" placeholder="Enter User ID">
+                                    <span class="input-group-icon" onclick="handleUserIdSearch()"><i class="bi bi-search"></i></span>
+                                    <span class="input-group-icon" onclick="handleAddUserId()"><i class="bi bi-plus"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="title">Title</label>
+                                <div class="field-control">
+                                    <select id="title">
+                                        <option>--Select--</option>
+                                        <option>Mr</option>
+                                        <option>Mrs</option>
+                                        <option>Ms</option>
+                                        <option>Dr</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="employeeId">Employee ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="employeeId" placeholder="Enter Employee ID">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="fullName">Full Name</label>
+                                <div class="field-control">
+                                    <input type="text" id="fullName" placeholder="Enter Full Name">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="address">Address</label>
+                                <div class="field-control">
+                                    <input type="text" id="address" placeholder="Enter Address">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="city">City</label>
+                                <div class="field-control">
+                                    <input type="text" id="city" placeholder="Enter City">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="country">Country</label>
+                                <div class="field-control">
+                                    <input type="text" id="country" placeholder="Enter Country">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="phone">Phone</label>
+                                <div class="field-control">
+                                    <input type="text" id="phone" placeholder="Enter Phone">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="mobile">Mobile</label>
+                                <div class="field-control">
+                                    <input type="text" id="mobile" placeholder="Enter Mobile">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="email">Email ID</label>
+                                <div class="field-control">
+                                    <input type="email" id="email" placeholder="Enter Email ID">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="gender">Gender</label>
+                                <div class="field-control">
+                                    <select id="gender">
+                                        <option>--Select--</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="dateOfBirth">Date of Birth</label>
+                                <div class="field-control">
+                                    <input type="date" id="dateOfBirth">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advance Settings Card -->
+                <div class="card">
+                    <div class="card-header">Advance Settings</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-fullwidth">
+                            <div class="field-row">
+                                <label class="field-label">Password Options</label>
+                                <div class="field-control" style="padding-top: 0;">
+                                    <label class="form-check">
+                                        <input type="checkbox" id="cannotChangePassword" class="form-check-input">
+                                        <span class="form-check-label">Cannot Change Password</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label"></label>
+                                <div class="field-control">
+                                    <label class="form-check">
+                                        <input type="checkbox" id="mustChangeNextLogin" class="form-check-input">
+                                        <span class="form-check-label">Must Change Password Next Login</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label"></label>
+                                <div class="field-control">
+                                    <label class="form-check">
+                                        <input type="checkbox" id="allowPopupAlerts" class="form-check-input">
+                                        <span class="form-check-label">Allow Popup Alerts</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="accountStatus">Account Status</label>
+                                <div class="field-control">
+                                    <select id="accountStatus">
+                                        <option>--Select--</option>
+                                        <option>Active</option>
+                                        <option>Inactive</option>
+                                        <option>Locked</option>
+                                        <option>Expired</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="lockReason">Lock Reason</label>
+                                <div class="field-control">
+                                    <input type="text" id="lockReason" placeholder="Enter Lock Reason">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remarks Card -->
+                <div class="card">
+                    <div class="card-header">Remarks</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-fullwidth">
+                            <div class="field-row">
+                                <label class="field-label" for="remarks" style="align-self: flex-start;">Remarks</label>
+                                <div class="field-control">
+                                    <textarea id="remarks" placeholder="Enter Remarks"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene Card -->
+                <div class="card behind-the-scene">
+                    <div class="card-header">Behind The Scene</div>
+                    <div class="card-body">
+                        <div class="audit-grid">
+                            <div class="audit-field">
+                                <label>Created By</label>
+                                <input type="text" id="createdBy" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Modified By</label>
+                                <input type="text" id="modifiedBy" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Supervised By</label>
+                                <input type="text" id="supervisedBy" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Created On</label>
+                                <input type="text" id="createdOn" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Modified On</label>
+                                <input type="text" id="modifiedOn" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Supervised On</label>
+                                <input type="text" id="supervisedOn" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()" title="View">View</button>
+                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit">Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete">Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save">Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="user-maintenance-new.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Role Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="role-maintenance-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <div class="sidebar-title">System Security</div>
+                <button class="nav-toggle" onclick="toggleNav(this)">☰ Menu</button>
+                <div class="nav-items">
+                    <div class="nav-item" onclick="navigateTo('dashboard')">Dashboard</div>
+                    <div class="nav-item" onclick="navigateTo('role-maintenance')">Role Maintenance</div>
+                    <div class="nav-item" onclick="navigateTo('user-maintenance')">User Maintenance</div>
+                    <div class="nav-item" onclick="navigateTo('unlock-users')">Unlock Users</div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <!-- Role ID Selection Card -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label" for="roleId">Role ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="roleId" placeholder="Enter Role ID">
+                                    <span class="input-group-icon" onclick="handleRoleSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="roleName">Role Name</label>
+                                <div class="field-control">
+                                    <input type="text" id="roleName">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Role Details Card -->
+                <div class="card">
+                    <div class="card-header">Role Details</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label" for="accessLevel">Access Level</label>
+                                <div class="field-control">
+                                    <select id="accessLevel">
+                                        <option>--Select--</option>
+                                        <option>Low</option>
+                                        <option>Medium</option>
+                                        <option>High</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label">Cashier Role</label>
+                                <div class="field-control" style="padding-top: 6px;">
+                                    <label class="form-check">
+                                        <input type="checkbox" id="cashierRole" class="form-check-input">
+                                        <span class="form-check-label">Yes</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene Card -->
+                <div class="card behind-the-scene">
+                    <div class="card-header">Behind The Scene</div>
+                    <div class="card-body">
+                        <div class="audit-grid">
+                            <div class="audit-field">
+                                <label>Created By</label>
+                                <input type="text" id="createdBy" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Modified By</label>
+                                <input type="text" id="modifiedBy" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Supervised By</label>
+                                <input type="text" id="supervisedBy" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Created On</label>
+                                <input type="text" id="createdOn" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Modified On</label>
+                                <input type="text" id="modifiedOn" readonly>
+                            </div>
+                            <div class="audit-field">
+                                <label>Supervised On</label>
+                                <input type="text" id="supervisedOn" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()" title="View">View</button>
+                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit">Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete">Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save">Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="role-maintenance-new.js"></script>
+</body>
+</html>
