@@ -6458,6 +6458,8 @@ body[data-page="lg-documents"] .cm-react-orbs,
 body[data-page="lg-guarantors"] .cm-react-orbs,
 body[data-page="lg-portfolio"] .cm-react-orbs,
 body[data-page="bank-parameters"] .cm-react-orbs,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-react-orbs,
+body[data-page="lc-portfolio"] .cm-react-orbs,
 body[data-page="bill-account-application"] .cm-react-orbs,
 body[data-page="bill-sanction-details"] .cm-react-orbs,
 body[data-page="bill-contract-messages"] .cm-react-orbs,
@@ -6900,7 +6902,8 @@ body[data-page="bank-parameters"] .cm-nav-toggle .bi {
   font-size: 1.1rem;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle__label {
+body[data-page="client-maintenance"] .cm-nav-toggle__label,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-nav-toggle__label {
   margin: 0;
   font-weight: 600;
 }
@@ -6917,14 +6920,16 @@ body[data-page="client-maintenance"] .cm-nav-items {
 }
 
 body[data-page="client-maintenance"] .cm-nav-items.is-collapsed,
-body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed {
+body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-nav-items.is-collapsed {
   max-height: 0;
   opacity: 0;
   padding: 0;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-nav__item,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item {
+body[data-page="lg-maintenance"] .cm-legacy-nav__item,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-legacy-nav__item {
   border: 1px solid #e5e7eb;
   background: #f9fafb;
   color: #4b5563;
