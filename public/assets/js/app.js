@@ -198,18 +198,18 @@ const START_MENU_REGISTRY = {
       { label: "LC/PO Account Application", icon: "fas fa-file-circle-plus", modalId: "lcpoAccountApplicationModal" },
       { label: "Purchase Order Application (PO)", icon: "fas fa-file-circle-plus", modalId: "purchaseOrderApplicationModal" },
       { label: "LC/PO Amendment/Extension Application", icon: "fas fa-file-pen", modalId: "lcpoAmendmentExtensionApplicationModal" },
-      { label: "Export Letter Of Credit", icon: "fas fa-file-lines", modalId: "exportLetterOfCreditModal" },
+      { label: "Export Letter of Credit", icon: "fas fa-file-export", modalId: "exportLcFacilityApplicationModal" },
       { label: "Forex Permit Request", icon: "fas fa-file-circle-plus", modalId: "forexPermitRequestModal" },
       { label: "Advance Payment Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "advancePaymentMaintenanceModal" },
       { label: "Sales Contract Registration", icon: "fas fa-file-signature", modalId: "salesContractRegistrationModal" },
-      { label: "LC Facility Application", icon: "fas fa-file-signature" },
+      { label: "LC Facility Application", icon: "fas fa-file-signature", modalId: "lcFacilityApplicationModal" },
       { label: "LC/PO Amendment/Extension/View/Approve", icon: "fas fa-file-pen", modalId: "lcpoAmendmentExtensionModal" },
       { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar", modalId: "lcpoMaintenanceSettlementCancellationModal" },
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
-    { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines", modalId: "billInOutDocumentaryApplicationModal" },
-    { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice", modalId: "billContractMaintenanceModal" },
-    { label: "Bill Contract Messages", icon: "fas fa-envelope", route: "modules/BillDiscounting/form/bill-contract-messages.html" },
+      { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines", modalId: "billInOutDocumentaryApplicationModal" },
+      { label: "Bill Contract Maintenance/Liquidation/Cancellation", icon: "fas fa-file-invoice", modalId: "billContractMaintenanceModal" },
+      { label: "Bill Contract Messages", icon: "fas fa-envelope", route: "modules/BillDiscounting/form/bill-contract-messages.html" },
       { type: "divider" },
       { label: "LG Account Application", icon: "fas fa-file-circle-plus" },
       { label: "LG Facility Application", icon: "fas fa-file-signature" },
@@ -1396,22 +1396,22 @@ function initApp() {
 document.addEventListener("DOMContentLoaded", initApp);
 
 // Handle postMessage from iframes to open modals
-window.addEventListener('message', function(event) {
+window.addEventListener('message', function (event) {
   if (event.data && event.data.action === 'openModal' && event.data.modalId) {
     const modalId = event.data.modalId;
     const bootstrapLib = window.bootstrap;
-    
+
     if (!bootstrapLib?.Modal) {
       console.error("Bootstrap Modal not available");
       return;
     }
-    
+
     const modalEl = document.getElementById(modalId);
     if (!modalEl) {
       console.error("Modal not found:", modalId);
       return;
     }
-    
+
     const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
       backdrop: true,
       focus: true,
