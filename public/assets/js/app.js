@@ -382,7 +382,7 @@ const START_MENU_REGISTRY = {
     title: "SWIFT & RTGS",
     items: [
       { label: "Swift Outgoing", icon: "fas fa-arrow-up" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
       { label: "Swift Outgoing Approval", icon: "fas fa-user-check" }
     ]
   },
