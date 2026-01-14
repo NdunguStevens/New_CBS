@@ -24,11 +24,11 @@
   const cache = new Map();
 
   const mapCountries = () =>
-    countries.map((country) => ({ value: country.code, label: country.name }));
+      countries.map((country) => ({ value: country.code, label: country.name }));
 
   const mapSystemCodeDetails = (details = []) =>
-    details.map((row) => ({ value: row.SubCodeID, label: row.CodeDescription, order: row.DisplayOrder ?? 0 }))
-      .sort((a, b) => a.order - b.order);
+      details.map((row) => ({ value: row.SubCodeID, label: row.CodeDescription, order: row.DisplayOrder ?? 0 }))
+          .sort((a, b) => a.order - b.order);
 
   async function getSystemCodeOptions(codeId) {
     if (!clientService) {
@@ -153,11 +153,7 @@
       return getSystemCodeOptions("DocumentTypeID");
     }
 
-<<<<<<< HEAD
     async performLookup(term, module) {
-=======
-    async searchClients(term) {
->>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
       if (!term || term.length < 3) {
         return [];
       }
@@ -169,11 +165,7 @@
       const payload = {
         RequestData: {
           SearchTerm: term,
-<<<<<<< HEAD
           Module: module
-=======
-          Module: "CLIENT_MAINTENANCE"
->>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
         }
       };
 
@@ -181,7 +173,6 @@
         const response = await searchService.searchClients(payload);
         return response?.Details || response?.data || [];
       } catch (error) {
-<<<<<<< HEAD
         console.error(`${module} search failed`, error);
         return [];
       }
@@ -194,12 +185,6 @@
     async searchAccounts(term) {
       return this.performLookup(term, "ACCOUNT_MAINTENANCE");
     }
-=======
-        console.error("Client search failed", error);
-        return [];
-      }
-    }
->>>>>>> 13950b032005ba39c43b88a2602c1b012b73aa95
   }
 
   global.LookupService = new LookupService();
