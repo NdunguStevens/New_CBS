@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan Reschedule - Initiation · Loans</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+</head>
+
+<body class="loan-reschedule-initiation copilot-theme" data-page="loan-reschedule-initiation">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="loanRescheduleInitiationForm" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Navigation">
+        <div class="cm-legacy-nav__header">
+          <p class="cm-legacy-nav__eyebrow">Loans</p>
+          <h2 class="mb-0">Reschedule</h2>
+          <p class="cm-legacy-nav__meta">Initiation workspace</p>
+        </div>
+        <div class="cm-legacy-nav__list">
+          <button type="button" class="cm-legacy-nav__item is-active" aria-current="page">
+            <span>Loan Reschedule</span>
+            <small>Initiation</small>
+          </button>
+          <button type="button" class="cm-legacy-nav__item" disabled>
+            <span>New Schedule</span>
+            <small>Coming soon</small>
+          </button>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface" aria-label="Identifiers">
+          <div class="cm-top-identifiers__grid lri-top-grid">
+            <div class="cbs-field">
+              <label class="cbs-label required" for="BranchID">Branch ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="BranchID" name="BranchID" value="0101" readonly />
+                <button class="btn btn-outline-primary" type="button" data-lookup="branch" aria-label="Lookup branch">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="BranchName">Branch Name</label>
+              <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly />
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="ClientID">Client ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="ClientID" name="ClientID" />
+                <button class="btn btn-outline-primary" type="button" data-lookup="client" aria-label="Lookup client">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="AccountID">Account ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="AccountID" name="AccountID" />
+                <button class="btn btn-outline-primary" type="button" data-lookup="account" aria-label="Lookup account">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="LoanSeries">Loan Series</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="LoanSeries" name="LoanSeries" />
+                <button class="btn btn-outline-primary" type="button" data-lookup="loan-series" aria-label="Lookup loan series">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface" aria-label="Loan Reschedule - Initiation">
+            <div class="lri-card-head">
+              <h6 class="lri-card-title mb-0">Loan Reschedule - Initiation</h6>
+              <span class="badge text-bg-secondary" data-form-mode>View</span>
+            </div>
+
+            <div class="lri-bar">Reschedule Setup</div>
+
+            <div class="lri-reschedule-by">
+              <div class="lri-reschedule-by__label">Reschedule By</div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="ChangeTerm" name="ChangeTerm" />
+                <label class="form-check-label" for="ChangeTerm">Change Term</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="ChangeRate" name="ChangeRate" />
+                <label class="form-check-label" for="ChangeRate">Change Rate</label>
+              </div>
+              <div class="lri-reschedule-by__rate">
+                <label class="cbs-label mb-0" for="ProposedInterestRate">Proposed Interest Rate</label>
+                <input type="number" class="form-control" id="ProposedInterestRate" name="ProposedInterestRate" placeholder="0" step="0.01" />
+              </div>
+            </div>
+
+            <div class="lri-section-grid">
+              <div class="lri-main-grid">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="FromInstallmentNo">From Installment No</label>
+                  <input type="number" class="form-control" id="FromInstallmentNo" name="FromInstallmentNo" min="1" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="PostponeOverdueInstallments">Postpone Overdue Installments</label>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="PostponeOverdueInstallments" name="PostponeOverdueInstallments" />
+                    <label class="form-check-label" for="PostponeOverdueInstallments">Yes</label>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="RescheduleStartDate">Reschedule Start Date</label>
+                  <select class="form-select" id="RescheduleStartDate" name="RescheduleStartDate">
+                    <option value="">-Select-</option>
+                    <option value="value-date">Value Date</option>
+                    <option value="next-installment">Next Installment Date</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="WithBreakPeriod">With Break Period</label>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="WithBreakPeriod" name="WithBreakPeriod" />
+                    <label class="form-check-label" for="WithBreakPeriod">Yes</label>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="TermBreak">Term</label>
+                  <input type="number" class="form-control" id="TermBreak" name="TermBreak" min="0" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CollectInterestDuringBreakPeriod">Collect Interest During Break Period</label>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="CollectInterestDuringBreakPeriod" name="CollectInterestDuringBreakPeriod" />
+                    <label class="form-check-label" for="CollectInterestDuringBreakPeriod">Yes</label>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="RescheduleTermType">Reschedule Term Type</label>
+                  <select class="form-select" id="RescheduleTermType" name="RescheduleTermType">
+                    <option value="">--Select--</option>
+                    <option value="extend">Extend</option>
+                    <option value="reduce">Reduce</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="Term">Term</label>
+                  <input type="number" class="form-control" id="Term" name="Term" min="0" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ProposedTerm">Proposed Term</label>
+                  <input type="number" class="form-control" id="ProposedTerm" name="ProposedTerm" min="0" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="RepaymentFrequency">Repayment Frequency</label>
+                  <select class="form-select" id="RepaymentFrequency" name="RepaymentFrequency">
+                    <option value="">--Select--</option>
+                    <option value="yearly" selected>Yearly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="weekly">Weekly</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label">Pay Interest</label>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="PayInterest" name="PayInterest" />
+                    <label class="form-check-label" for="PayInterest">Yes</label>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label">Pay Penalty</label>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="PayPenalty" name="PayPenalty" />
+                    <label class="form-check-label" for="PayPenalty">Yes</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lri-proceed">
+                <button type="button" class="btn btn-outline-secondary w-100" data-action="proceed">Proceed</button>
+              </div>
+            </div>
+
+            <div class="lri-bar">Components</div>
+
+            <div class="lri-component-editor">
+              <div class="cbs-field lri-span-2">
+                <label class="cbs-label" for="Component">Component</label>
+                <input type="text" class="form-control" id="Component" name="Component" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="ActualAmount">Actual Amount</label>
+                <input type="number" class="form-control" id="ActualAmount" name="ActualAmount" step="0.01" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="ProposedAmount">Proposed Amount</label>
+                <input type="number" class="form-control" id="ProposedAmount" name="ProposedAmount" step="0.01" />
+              </div>
+              <div class="lri-component-actions">
+                <button type="button" class="btn btn-outline-secondary" data-action="alter">Alter</button>
+                <button type="button" class="btn btn-outline-secondary" data-action="update">Update</button>
+                <button type="button" class="btn btn-outline-secondary" data-action="clear">Clear</button>
+              </div>
+            </div>
+
+            <div class="table-responsive lri-table" aria-label="Components Table">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="lri-col-220">Component</th>
+                    <th class="text-end lri-col-180">Actual Amount</th>
+                    <th class="text-end lri-col-180">Proposed Amount</th>
+                  </tr>
+                </thead>
+                <tbody data-component-rows></tbody>
+              </table>
+              <div class="p-3 text-muted" data-component-empty>No records to display.</div>
+            </div>
+
+            <div class="lri-outstanding">
+              <div class="lri-outstanding__label">Outstanding Amount</div>
+              <input type="text" class="form-control" id="OutstandingActual" name="OutstandingActual" readonly title="Outstanding Actual amount" placeholder="0.00" aria-label="Outstanding Actual" />
+              <input type="text" class="form-control" id="OutstandingProposed" name="OutstandingProposed" readonly title="Outstanding Proposed amount" placeholder="0.00" aria-label="Outstanding Proposed" />
+            </div>
+          </section>
+
+          <section class="card-surface" aria-label="Behind The Scene">
+            <div class="lri-bar">Behind The Scene</div>
+            <div class="lri-bts-grid">
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSLoanAmount">Loan Amount</label>
+                <input type="text" class="form-control" id="BTSLoanAmount" name="BTSLoanAmount" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSOutstandingPrincipal">Outstanding Principal</label>
+                <input type="text" class="form-control" id="BTSOutstandingPrincipal" name="BTSOutstandingPrincipal" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSTotalTerm">Total Term</label>
+                <input type="text" class="form-control" id="BTSTotalTerm" name="BTSTotalTerm" readonly />
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSProductID">Product ID</label>
+                <input type="text" class="form-control" id="BTSProductID" name="BTSProductID" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSOverduePrincipal">Overdue Principal</label>
+                <input type="text" class="form-control" id="BTSOverduePrincipal" name="BTSOverduePrincipal" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSBalanceTerm">Balance Term</label>
+                <input type="text" class="form-control" id="BTSBalanceTerm" name="BTSBalanceTerm" readonly />
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSMaturityDate">Maturity Date</label>
+                <input type="text" class="form-control" id="BTSMaturityDate" name="BTSMaturityDate" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSOverdueInterest">Overdue Interest</label>
+                <input type="text" class="form-control" id="BTSOverdueInterest" name="BTSOverdueInterest" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BTSStatus">Status</label>
+                <input type="text" class="form-control" id="BTSStatus" name="BTSStatus" readonly />
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <p class="text-muted small mb-0">Proceed builds a draft reschedule.</p>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action lri-rail" data-action="supervise">Supervise</button>
+          <button type="button" class="cm-shell__action lri-rail" data-action="schedule">Schedule</button>
+          <button type="button" class="cm-shell__action lri-rail" data-action="payment">Payment</button>
+          <button type="button" class="cm-shell__action lri-rail" data-action="new-schedule">New Schedule</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action" data-action="view">View</button>
+          <button type="button" class="cm-shell__action" data-action="add">Add</button>
+          <button type="button" class="cm-shell__action" data-action="edit">Edit</button>
+          <button type="button" class="cm-shell__action" data-action="delete">Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-action="save">Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  <script src="../../../assets/js/pages/loans/loan-reschedule-initiation/loan-reschedule-initiation.js"></script>
+</body>
+
+</html>
