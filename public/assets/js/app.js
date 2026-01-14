@@ -110,6 +110,7 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Overdraft Application", icon: "fas fa-file-alt", modalId: "overdraftApplicationModal" },
       { label: "Overdraft Sanction", icon: "fas fa-user-check", modalId: "overdraftSanctionModal" },
+      { label: "Overdraft Disbursement", icon: "fas fa-money-bill-wave", modalId: "overdraftDisbursementModal" },
       { label: "Overdraft Maintenance", icon: "fas fa-tools", modalId: "overdraftMaintenanceModal" }
     ]
   },

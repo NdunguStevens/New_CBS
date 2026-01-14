@@ -2024,6 +2024,7 @@ body {
 .auth-page .authBackground {
   background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
   min-height: 100vh;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2298,21 +2299,23 @@ body {
 .auth-page .form-control,
 .auth-page .form-select {
   background-color: rgba(248, 250, 252, 0.8);
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   border-radius: 12px;
   padding: 12px 16px;
+  font-weight: 600;
 }
 
 .auth-page .form-control:focus,
 .auth-page .form-select:focus {
   background-color: #ffffff;
   border-color: #3b82f6;
+  border-width: 2px;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
 .auth-page .input-group-text {
   border-radius: 12px 0 0 12px;
-  border: 1px solid #e2e8f0;
+  border: 2px solid #e2e8f0;
   border-right: none;
   background-color: #f1f5f9;
   color: #64748b;
@@ -2615,7 +2618,7 @@ body.dashboard-page .arrow-box-icon {
 /* Enhanced dashboard layout */
 .dashboard-hero .hero-surface {
   background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2), transparent 55%),
-    linear-gradient(135deg, rgba(69, 116, 188, 0.95), rgba(54, 6, 196, 0.9));
+  linear-gradient(135deg, rgba(69, 116, 188, 0.95), rgba(54, 6, 196, 0.9));
   border-radius: 1.5rem;
   padding: 2rem;
   box-shadow: 0 30px 60px rgba(13, 23, 57, 0.35);
@@ -2899,10 +2902,10 @@ body.copilot-theme,
 body[data-page="module-dashboard"] {
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   background:
-    radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
-    radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
-    radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
-    linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
+          radial-gradient(1200px 800px at -10% 0%, rgba(129, 140, 248, 0.26), transparent),
+          radial-gradient(900px 700px at 110% 0%, rgba(248, 113, 113, 0.18), transparent),
+          radial-gradient(900px 650px at 50% 110%, rgba(45, 212, 191, 0.18), transparent),
+          linear-gradient(145deg, #f5f3ff 0%, #e0f2fe 35%, #fef9c3 70%, #fee2ff 100%);
   color: #020617;
 }
 
@@ -3264,12 +3267,12 @@ body.copilot-theme .legacy-taskbar {
 
 /* Fix Z-Index Hierarchy - Start Menu Always on Top When Visible */
 .modal-backdrop {
-  z-index: 10990 !important;
+  z-index: 1040 !important;
   /* Bootstrap default */
 }
 
 .legacy-modal.modal {
-  z-index: 11000 !important;
+  z-index: 1050 !important;
   /* Bootstrap default for modals */
 }
 
@@ -3804,20 +3807,6 @@ body.copilot-theme .legacy-taskbar {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding-bottom: 0.5rem;
-}
-
-/* Nested menu items (used for Other Modules → SPM Questions → SPM Questionnaires) */
-.start-tile.start-tile--child {
-  padding-left: 1.25rem;
-}
-
-.start-tile.start-tile--child span {
-  opacity: 0.96;
-}
-
-.nav-sub-item.nav-sub-item--child {
-  padding-left: 1.15rem;
 }
 
 .nav-sub-divider {
@@ -6129,11 +6118,20 @@ body.product-lg-lc .cm-gl-modal__actions .btn {
     max-height: none;
   }
 
+  body[data-page="bank-parameters"] .cm-shell-form {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
   .cm-legacy-actions {
     grid-column: span 2;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  body[data-page="bank-parameters"] .cm-legacy-actions {
+    grid-column: 1 / -1;
   }
 
   .cm-legacy-actions__group {
@@ -6907,8 +6905,7 @@ body[data-page="client-maintenance"] .cm-nav-toggle__label {
   font-weight: 600;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items,
-body[data-page="lg-maintenance"] .cm-nav-items {
+body[data-page="client-maintenance"] .cm-nav-items {
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -7029,6 +7026,15 @@ body[data-page="client-maintenance"] .cm-shell__action--danger {
 }
 
 body[data-page="client-maintenance"] .cm-shell__action--danger:hover {
+
+body.swift-rtgs .cm-legacy-actions__group:first-child {
+  padding-bottom: 0.6rem;
+}
+
+body.swift-rtgs .cm-legacy-actions__group + .cm-legacy-actions__group {
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(15, 23, 42, 0.18);
+}
   background: #fef2f2;
   color: #dc2626;
   border-color: #dc2626;
@@ -9551,6 +9557,22 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.cbs-grid--quad {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .cbs-grid--quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .cbs-grid--quad {
+    grid-template-columns: 1fr;
+  }
+}
+
 .cbs-grid--tight {
   gap: 0.5rem;
 }
@@ -9606,6 +9628,20 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   display: flex;
   flex-direction: column;
   gap: 0.12rem;
+}
+
+.cbs-lookup-id {
+  flex: 0 1 180px;
+  max-width: 220px;
+}
+
+.input-group .cbs-lookup-id {
+  flex: 0 0 220px;
+}
+
+.cbs-lookup-desc {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .cm-compact-field {
@@ -9751,11 +9787,6 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
 
 .section-title {
   margin-bottom: 0.5rem;
-}
-
-.section-title--full {
-  display: flex;
-  width: 100%;
 }
 
 .cbs-label.required::after {
