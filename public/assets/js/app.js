@@ -58,9 +58,9 @@ const START_MENU_REGISTRY = {
       { label: "Collateral Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "collateralMaintenanceModal" },
       { label: "Client Limit Verification", icon: "fas fa-circle-check", modalId: "clientLimitVerificationModal" },
       { type: "divider" },
-      { label: "Client Limit", icon: "fas fa-scale-balanced" },
+      { label: "Client Limit", icon: "fas fa-scale-balanced", modalId: "clientLimitModal" },
       { label: "Application Client Limit", icon: "fas fa-file-circle-plus", modalId: "applicationClientLimitModal" },
-      { label: "Sanction Client Limit", icon: "fas fa-stamp" }
+      { label: "Sanction Client Limit", icon: "fas fa-stamp", modalId: "sanctionClientLimitModal" }
     ]
   },
   "workflow-setting": {
@@ -145,7 +145,7 @@ const START_MENU_REGISTRY = {
       { label: "Group Collection Allocation", icon: "fas fa-layer-group", modalId: "groupCollectionAllocationModal" },
       { label: "JV Maintenance", icon: "fas fa-book", modalId: "jvMaintenanceModal" },
       { label: "Charge Collection", icon: "fas fa-percent", modalId: "chargeCollectionModal" },
-      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch", modalId: "jvMaintenanceInterbranch​Modal" },
+      { label: "JV Maintenance-Interbranch", icon: "fas fa-code-branch", modalId: "jvMaintenanceInterbranchModal" },
       { type: "divider" },
       { label: "Transaction Supervision", icon: "fas fa-clipboard-check", modalId: "transactionSupervisionModal" },
       { label: "Teller Declarations", icon: "fas fa-cash-register", modalId: "tellerDeclarationsModal" },
