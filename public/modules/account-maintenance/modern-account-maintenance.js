@@ -59,10 +59,45 @@
         setOverlayOpen(false);
     }
 
+    function setSectionOpen(sectionEl, isOpen) {
+        if (!sectionEl) return;
+        sectionEl.classList.toggle('is-open', Boolean(isOpen));
+
+        const toggle = sectionEl.querySelector('.nav-arrow');
+        const items = sectionEl.querySelector('.nav-items');
+
+        if (toggle) toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (items) items.hidden = !isOpen;
+    }
+
+    function wireNavSections() {
+        const sections = Array.from(document.querySelectorAll('[data-nav-section]'));
+        if (!sections.length) return;
+
+        sections.forEach(section => {
+            const toggle = section.querySelector('.nav-arrow');
+            if (!toggle) return;
+
+            toggle.addEventListener('click', function () {
+                const willOpen = !section.classList.contains('is-open');
+
+                // behave like a dropdown: opening one closes the other
+                sections.forEach(s => setSectionOpen(s, false));
+                setSectionOpen(section, willOpen);
+            });
+        });
+
+        // ensure initial state is consistent with markup
+        sections.forEach(section => {
+            const initiallyOpen = section.classList.contains('is-open');
+            setSectionOpen(section, initiallyOpen);
+        });
+    }
+
     function wireSidebar() {
-        document.querySelectorAll('.sidebar-item:not(.dropdown)').forEach(item => {
+        document.querySelectorAll('.sidebar-item[data-child-form]').forEach(item => {
             item.addEventListener('click', function () {
-                document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.sidebar-item[data-child-form]').forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
 
                 const childKey = this.getAttribute('data-child-form');
@@ -136,6 +171,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        wireNavSections();
         wireSidebar();
         wireOverlayClose();
         wireLookupButtons();

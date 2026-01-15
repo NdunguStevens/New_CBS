@@ -2356,6 +2356,7 @@ body {
   gap: 0.1rem;
   box-shadow: none;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  cursor: pointer;
 }
 
 .cm-stepper__trigger:hover {
@@ -6493,6 +6494,11 @@ body[data-page="purchase-order-application"] .cm-react-orbs {
   inset: 0;
   pointer-events: none;
   z-index: 0;
+}
+
+body[data-page="export-letter-of-credit"] .cm-workspace {
+  position: relative;
+  z-index: 1;
 }
 
 .cm-react-orb {
