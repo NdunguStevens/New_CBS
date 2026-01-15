@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exit Types · MicroFinance</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="exit-types.css" />
+</head>
+
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">MicroFinance</div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
+          <i class="bi" aria-hidden="true"></i>
+          <span id="statusText" class="status-text"></span>
+        </div>
+
+        <form id="exitTypesForm" class="form" novalidate>
+          <section class="form-section">
+            <!-- Exit Type Identifier -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-tag" aria-hidden="true"></i>
+                <span>Exit Type</span>
+              </div>
+              <div class="card-body">
+                <div class="form-control-group">
+                  <label for="exitTypeId" class="form-label">
+                    <i class="bi bi-hash" aria-hidden="true"></i>
+                    <span>Exit Type ID</span>
+                  </label>
+                  <div class="input-segmented">
+                    <input type="text" id="exitTypeId" name="exitTypeId" class="form-control segment-id" placeholder="Enter exit type ID" data-required="true">
+                    <button id="btnSearchExitType" type="button" class="btn-inline-search" data-action="search" aria-label="Search exit type">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Allow Reinstatement -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                <span>Allow Reinstatement</span>
+              </div>
+              <div class="card-body form-grid two-col">
+                <div class="form-control-group checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="reopenAccounts" name="reopenAccounts" class="form-checkbox">
+                    <span>Reopen Accounts</span>
+                  </label>
+                </div>
+                
+                <div class="form-control-group checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="allowMovingToOtherGroup" name="allowMovingToOtherGroup" class="form-checkbox">
+                    <span>Allow Moving To Other Group</span>
+                  </label>
+                </div>
+
+                <div class="form-control-group checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="evenIfChargeOffNotRecovered" name="evenIfChargeOffNotRecovered" class="form-checkbox">
+                    <span>Even If Charge-Off Not Recovered</span>
+                  </label>
+                </div>
+
+                <div class="form-control-group checkbox-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="evenIfForfeitNotRecovered" name="evenIfForfeitNotRecovered" class="form-checkbox">
+                    <span>Even If Forfeit Is Not Recovered</span>
+                  </label>
+                </div>
+
+                <div class="form-control-group">
+                  <label for="notAllowedAfter" class="form-label">
+                    <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                    <span>Not Allowed After (Days)</span>
+                  </label>
+                  <input type="number" id="notAllowedAfter" name="notAllowedAfter" class="form-control" placeholder="Enter days" min="0">
+                </div>
+
+                <div class="form-control-group">
+                  <label for="within" class="form-label">
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                    <span>Within (Days)</span>
+                  </label>
+                  <div class="input-with-select">
+                    <input type="number" id="within" name="within" class="form-control" placeholder="Enter days" min="0">
+                    <select id="withinLevel" name="withinLevel" class="form-control">
+                      <option value="same">Same Level</option>
+                      <option value="higher">Higher Level</option>
+                      <option value="lower">Lower Level</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-control-group">
+                  <label for="after" class="form-label">
+                    <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+                    <span>After (Days)</span>
+                  </label>
+                  <div class="input-with-select">
+                    <input type="number" id="after" name="after" class="form-control" placeholder="Enter days" min="0">
+                    <select id="afterLevel" name="afterLevel" class="form-control">
+                      <option value="same">Same Level</option>
+                      <option value="higher">Higher Level</option>
+                      <option value="lower">Lower Level</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- On Exit and On Loan Outstanding -->
+            <div class="card-row">
+              <!-- On Exit -->
+              <div class="card half-card">
+                <div class="card-header">
+                  <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                  <span>On Exit</span>
+                </div>
+                <div class="card-body">
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="forgoInterestDue" name="forgoInterestDue" class="form-checkbox">
+                      <span>Forgo Interest Due</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="forgoChargesDue" name="forgoChargesDue" class="form-checkbox">
+                      <span>Forgo Charges Due</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="forgoFutureInterest" name="forgoFutureInterest" class="form-checkbox">
+                      <span>Forgo Future Interest</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="paySavingInterest" name="paySavingInterest" class="form-checkbox">
+                      <span>Pay Saving Interest</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="forfeitSavings" name="forfeitSavings" class="form-checkbox">
+                      <span>Forfeit Savings</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="closeClient" name="closeClient" class="form-checkbox">
+                      <span>Close Client</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- On Loan Outstanding -->
+              <div class="card half-card">
+                <div class="card-header">
+                  <i class="bi bi-currency-dollar" aria-hidden="true"></i>
+                  <span>On Loan Outstanding</span>
+                </div>
+                <div class="card-body">
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="forfeitCollateral" name="forfeitCollateral" class="form-checkbox">
+                      <span>Forfeit Collateral</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="chargeOff" name="chargeOff" class="form-checkbox">
+                      <span>Charge-Off</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group checkbox-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="allowWriteOff" name="allowWriteOff" class="form-checkbox">
+                      <span>Allow Write Off</span>
+                    </label>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label for="exitChargeOffType" class="form-label">
+                      <i class="bi bi-list-ul" aria-hidden="true"></i>
+                      <span>Exit Charge-Off Type</span>
+                    </label>
+                    <select id="exitChargeOffType" name="exitChargeOffType" class="form-control">
+                      <option value="">--Select--</option>
+                      <option value="partial">Partial Charge-Off</option>
+                      <option value="full">Full Charge-Off</option>
+                      <option value="writeOff">Write-Off</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Behind The Scene -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <span>Behind The Scene</span>
+              </div>
+              <div class="card-body">
+                <div class="card-row">
+                  <!-- Current Year -->
+                  <div class="half-section">
+                    <h6 class="section-subtitle">
+                      <i class="bi bi-calendar" aria-hidden="true"></i>
+                      <span>Current Year</span>
+                    </h6>
+                    <div class="form-grid two-col">
+                      <div class="form-control-group">
+                        <label for="exitForThisTypeCurrent" class="form-label">
+                          <span>Exit For This Type</span>
+                        </label>
+                        <input type="number" id="exitForThisTypeCurrent" name="exitForThisTypeCurrent" class="form-control" readonly>
+                      </div>
+
+                      <div class="form-control-group">
+                        <label for="totalExitsCurrent" class="form-label">
+                          <span>Total Exits</span>
+                        </label>
+                        <input type="number" id="totalExitsCurrent" name="totalExitsCurrent" class="form-control" readonly>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Previous Year -->
+                  <div class="half-section">
+                    <h6 class="section-subtitle">
+                      <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                      <span>Previous Year</span>
+                    </h6>
+                    <div class="form-grid two-col">
+                      <div class="form-control-group">
+                        <label for="exitForThisTypePrevious" class="form-label">
+                          <span>Exit For This Type</span>
+                        </label>
+                        <input type="number" id="exitForThisTypePrevious" name="exitForThisTypePrevious" class="form-control" readonly>
+                      </div>
+
+                      <div class="form-control-group">
+                        <label for="totalExitsPrevious" class="form-label">
+                          <span>Total Exits</span>
+                        </label>
+                        <input type="number" id="totalExitsPrevious" name="totalExitsPrevious" class="form-control" readonly>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar" aria-label="Actions">
+        <button id="btnView" class="action-btn view" data-action="view">
+          <i class="bi bi-eye-fill" aria-hidden="true"></i>
+          <span>View</span>
+        </button>
+        <button id="btnAdd" class="action-btn add" data-action="add">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i>
+          <span>Add</span>
+        </button>
+        <button id="btnEdit" class="action-btn edit" data-action="edit">
+          <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+          <span>Edit</span>
+        </button>
+        <button id="btnDelete" class="action-btn delete" data-action="delete">
+          <i class="bi bi-trash-fill" aria-hidden="true"></i>
+          <span>Delete</span>
+        </button>
+        <button id="btnSave" class="action-btn save" data-action="save">
+          <i class="bi bi-save-fill" aria-hidden="true"></i>
+          <span>Save</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <script src="exit-types.js"></script>
+</body>
+
+</html>

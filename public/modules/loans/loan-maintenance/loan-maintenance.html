@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan Maintenance · Loans</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/loans_styles.css" />
+</head>
+
+<body class="loan-maintenance copilot-theme" data-page="loan-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+  <div class="cm-workspace">
+    <form id="loan-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">DataEntry</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items">
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-collaterals"><span>Loan Collaterals</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="writeoff-recovery"><span>Writeoff Recovery</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="insurance"><span>Insurance</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="guarantor"><span>Guarantor</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="user-defined-fields"><span>User Defined Fields</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="release-freeze"><span>Release Freeze Instruction</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-closing-opening"><span>Loan Closing/Opening</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-legal-remarks"><span>Loan Legal Remarks</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-utilization"><span>Loan Utilization</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-repayment-reversal"><span>Loan Repayment Reversal</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="legal-expense"><span>Legal Expense</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="repayment-accounts"><span>Repayment Accounts</span></button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">View</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items is-collapsed">
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="installment-schedule"><span>Installment Schedule</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-statement"><span>Loan Statement</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="penalty-interest-waive-off-history"><span>Penalty Interest Waive Off History</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-history"><span>Loan History</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="guarantors"><span>Guarantors</span></button>
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-interest-worksheet"><span>Loan Interest Worksheet</span></button>
+          </div>
+        </div>
+
+        <div class="cm-nav-section">
+          <button type="button" class="cm-nav-toggle"
+            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+            <span class="cm-nav-toggle__label">Recent Activities</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="cm-nav-items is-collapsed"></div>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <div class="lm-main-slot" aria-label="Loan Maintenance Main">
+          <main class="lm-view-root" aria-label="Loan Maintenance">
+            <section class="cm-top-identifiers card-surface" aria-label="Loan Identifiers">
+              <div class="cm-top-identifiers__grid">
+                <div class="cbs-field">
+                  <label class="cbs-label required" for="BranchID">Branch ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="BranchID" name="BranchID" value="0101" readonly title="Branch ID" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup branch" title="Lookup branch">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BranchName">Branch Name</label>
+                  <input type="text" class="form-control" id="BranchName" value="Head Office" readonly title="Branch Name" aria-label="Branch Name" />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ClientID">Client ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="ClientID" name="ClientID" title="Client ID" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search client" title="Search client">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="AccountID">Account ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="AccountID" name="AccountID" title="Account ID" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search account" title="Search account">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="LoanSeries">Loan Series</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="LoanSeries" name="LoanSeries" title="Loan Series" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search loan series" title="Search loan series">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="RepaymentAccountID">Main Repayment Account ID</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="RepaymentAccountID" name="RepaymentAccountID" title="Main Repayment Account ID" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search repayment account" title="Search repayment account">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="LoanRefNo">Loan Ref No.</label>
+                  <input type="text" class="form-control" id="LoanRefNo" name="LoanRefNo" title="Loan Ref No." />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="FileNumber">File Number</label>
+                  <input type="text" class="form-control" id="FileNumber" name="FileNumber" title="File Number" />
+                </div>
+              </div>
+            </section>
+
+            <div class="cm-scroll-region">
+              <section class="card-surface" aria-label="Loan Information">
+                <div class="lm-card-head">
+                  <h6 class="lm-card-title">Loan Information</h6>
+                </div>
+                <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LoanPurpose">Loan Purpose</label>
+                    <select class="form-select" id="LoanPurpose" name="LoanPurpose" title="Loan Purpose">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="RepaymentMethod">Repayment Method</label>
+                    <select class="form-select" id="RepaymentMethod" name="RepaymentMethod" title="Repayment Method">
+                      <option value="">Cash Payment</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LineOfBusiness">Line Of Business</label>
+                    <select class="form-select" id="LineOfBusiness" name="LineOfBusiness" title="Line Of Business">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="HealthCode">Health Code</label>
+                    <select class="form-select" id="HealthCode" name="HealthCode" title="Health Code">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LegalStatus">Legal Status</label>
+                    <select class="form-select" id="LegalStatus" name="LegalStatus" title="Legal Status">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="FundID">Fund ID</label>
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="FundID" name="FundID" title="Fund ID" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Search fund" title="Search fund">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LoanType">Loan Type</label>
+                    <input type="text" class="form-control" id="LoanType" name="LoanType" title="Loan Type" />
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="CreditOfficer">Credit Officer</label>
+                    <input type="text" class="form-control" id="CreditOfficer" name="CreditOfficer" title="Credit Officer" />
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="StopInterestAccrual">Stop Interest Accrual</label>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="StopInterestAccrual" name="StopInterestAccrual" title="Stop Interest Accrual" />
+                    </div>
+                  </div>
+
+                  <div class="cbs-field lm-span-3">
+                    <label class="cbs-label" for="LegalOfficer">Legal Officer</label>
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="LegalOfficer" name="LegalOfficer" title="Legal Officer" />
+                      <input type="text" class="form-control" id="LegalOfficerName" name="LegalOfficerName" title="Legal Officer Name" aria-label="Legal Officer Name" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Search legal officer" title="Search legal officer">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card-surface" aria-label="Behind The Scene">
+                <div class="lm-bar">Behind The Scene</div>
+                <div class="lm-bts-tabs" role="tablist" aria-label="Behind The Scene Tabs">
+                  <button type="button" class="lm-bts-tab active" role="tab" aria-selected="true" data-lm-tab="current-status">Current Status</button>
+                  <button type="button" class="lm-bts-tab" role="tab" aria-selected="false" data-lm-tab="loan-details">Loan Details</button>
+                </div>
+
+                <div role="tabpanel" data-lm-tabpanel="current-status">
+                  <div class="lm-section-header">Current Status</div>
+                  <div class="row g-2">
+                    <div class="col-lg-6">
+                      <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                        <div class="cbs-field"><label class="cbs-label">Loan Balance</label><input class="form-control" type="text" title="Loan Balance" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Loan Amount</label><input class="form-control" type="text" title="Loan Amount" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Disbursed Amount</label><input class="form-control" type="text" title="Disbursed Amount" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Disbursed Date(1st)</label><input class="form-control" type="text" title="Disbursed Date(1st)" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Unearned Interest</label><input class="form-control" type="text" title="Unearned Interest" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Outstanding Principal</label><input class="form-control" type="text" title="Outstanding Principal" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Interest Receivable</label><input class="form-control" type="text" title="Interest Receivable" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Outstanding Interest</label><input class="form-control" type="text" title="Outstanding Interest" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Int. Overdue Receivable</label><input class="form-control" type="text" title="Int. Overdue Receivable" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Penalty Receivable</label><input class="form-control" type="text" title="Penalty Receivable" /></div>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                      <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                        <div class="cbs-field"><label class="cbs-label">Loss Provision Amount</label><input class="form-control" type="text" title="Loss Provision Amount" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Interest Suspended</label><input class="form-control" type="text" title="Interest Suspended" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Loan Status</label><input class="form-control" type="text" title="Loan Status" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Arrears Amount</label><input class="form-control" type="text" title="Arrears Amount" /></div>
+                        <div class="cbs-field"><label class="cbs-label">Arrear Days</label><input class="form-control" type="text" title="Arrear Days" /></div>
+                        <div class="cbs-field lm-span-all"><label class="cbs-label">Last Rescheduled On</label><div class="input-group"><input class="form-control" type="text" title="Last Rescheduled On" /><input class="form-control" type="text" title="Last Rescheduled On (2)" /></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lm-divider-soft"></div>
+
+                  <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+                    <div class="cbs-field"><label class="cbs-label">Created By</label><input class="form-control" type="text" title="Created By" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Modified By</label><input class="form-control" type="text" title="Modified By" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Supervised By</label><input class="form-control" type="text" title="Supervised By" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Created On</label><input class="form-control" type="text" title="Created On" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Modified On</label><input class="form-control" type="text" title="Modified On" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Supervised On</label><input class="form-control" type="text" title="Supervised On" /></div>
+                  </div>
+                </div>
+
+                <div role="tabpanel" data-lm-tabpanel="loan-details" hidden>
+                  <div class="lm-section-header">Loan Details</div>
+                  <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+                    <div class="cbs-field"><label class="cbs-label">Product ID</label><input class="form-control" type="text" title="Product ID" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Currency ID</label><input class="form-control" type="text" title="Currency ID" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Sanction Amount</label><input class="form-control" type="text" title="Sanction Amount" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Sanction Date</label><input class="form-control" type="text" title="Sanction Date" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Booked Amount</label><input class="form-control" type="text" title="Booked Amount" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Term</label><input class="form-control" type="text" title="Term" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Repayment Term</label><input class="form-control" type="text" title="Repayment Term" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Repayment Frequency</label><input class="form-control" type="text" title="Repayment Frequency" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Interest Rate Type</label><input class="form-control" type="text" title="Interest Rate Type" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Interest Rate</label><input class="form-control" type="text" title="Interest Rate" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Installment Start Date</label><input class="form-control" type="text" title="Installment Start Date" /></div>
+                    <div class="cbs-field"><label class="cbs-label">Maturity Date</label><input class="form-control" type="text" title="Maturity Date" /></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </main>
+        </div>
+
+        <!-- Floating sub-window for DataEntry modules (opens on top of base screen) -->
+        <section class="lm-subwindow" id="lmSubwindow" hidden aria-label="Data Entry Window">
+          <div class="lm-subwindow__chrome">
+            <div class="lm-subwindow__title">
+              <span class="lm-subwindow__icon" aria-hidden="true"><i class="bi bi-list"></i></span>
+              <strong id="lmSubwindowTitle">Data Entry</strong>
+            </div>
+            <div class="lm-subwindow__controls">
+              <button type="button" class="lm-win-btn" id="lmSubwindowClose" aria-label="Close" title="Close"><i class="bi bi-x"></i></button>
+            </div>
+          </div>
+
+          <div class="lm-subwindow__body">
+            <div class="lm-subwindow__content">
+              <iframe id="lmSubwindowFrame" class="lm-subwindow__iframe" title="Data Entry" src="about:blank"></iframe>
+            </div>
+
+            <aside class="lm-subwindow__actions" aria-label="Data Entry Actions">
+              <div class="lm-action-top">
+                <button type="button" class="cm-shell__action cm-shell__action--ghost lm-subwindow__navbtn" aria-label="Previous" title="Previous"><i class="bi bi-arrow-left"></i></button>
+                <button type="button" class="cm-shell__action cm-shell__action--ghost lm-subwindow__navbtn" aria-label="Next" title="Next"><i class="bi bi-arrow-right"></i></button>
+              </div>
+              <div class="lm-bottom-actions">
+                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Withdraw">Withdraw</button>
+                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Add">Add</button>
+                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Edit" disabled>Edit</button>
+                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Delete" disabled>Delete</button>
+                <button type="button" class="cm-shell__action cm-shell__action--success lm-subwindow__actionbtn" title="Save" disabled>Save</button>
+                <button type="button" class="cm-shell__action cm-shell__action--danger lm-subwindow__actionbtn" title="Cancel" id="lmSubwindowCancel">Cancel</button>
+                <button type="button" class="cm-shell__action cm-shell__action--ghost lm-subwindow__actionbtn" title="Back" id="lmSubwindowBack">Back</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="lm-rail-top">
+          <div class="lm-rail-row" aria-label="Account navigation">
+            <button type="button" class="lm-rail-arrow" aria-label="Previous Account" title="Previous Account"><i class="bi bi-arrow-left"></i></button>
+            <span class="lm-rail-label">Account</span>
+            <button type="button" class="lm-rail-arrow" aria-label="Next Account" title="Next Account"><i class="bi bi-arrow-right"></i></button>
+          </div>
+          <div class="lm-rail-row" aria-label="Series navigation">
+            <button type="button" class="lm-rail-arrow" aria-label="Previous Series" title="Previous Series"><i class="bi bi-arrow-left"></i></button>
+            <span class="lm-rail-label">Series</span>
+            <button type="button" class="lm-rail-arrow" aria-label="Next Series" title="Next Series"><i class="bi bi-arrow-right"></i></button>
+          </div>
+          <div class="lm-rail-row" aria-label="Ref No navigation">
+            <button type="button" class="lm-rail-arrow" aria-label="Previous Ref No" title="Previous Ref No"><i class="bi bi-arrow-left"></i></button>
+            <span class="lm-rail-label">Ref No</span>
+            <button type="button" class="lm-rail-arrow" aria-label="Next Ref No" title="Next Ref No"><i class="bi bi-arrow-right"></i></button>
+          </div>
+
+          <button type="button" class="lm-rail-print" aria-label="Print contract" title="Print contract" disabled>Print Contract</button>
+        </div>
+
+        <div class="lm-rail-bottom" aria-label="Workflow">
+          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+          <button type="button" class="cm-shell__action" data-submit-action="save">Save</button>
+          <button type="button" class="cm-shell__action" data-submit-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <!-- Note: This lookup modal is required by search scripts, although adapted here for general use -->
+  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content cm-lookup">
+        <div class="modal-header cm-lookup__header">
+          <div>
+            <p class="cm-lookup__eyebrow">Data Search</p>
+            <h5 class="modal-title" id="clientLookupModalLabel">Find Records</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body cm-lookup__body">
+            <form class="cm-lookup__filters row g-3 align-items-end" data-lookup-form>
+                <div class="col-md-4">
+                  <label class="form-label">Client ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-lookup-mode="clientId" aria-label="Client ID Filter Type" title="Client ID Filter Type">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="clientId" placeholder="e.g. CSK00092" title="Client ID Search Term" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Name</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-lookup-mode="Name" aria-label="Name Filter Type" title="Name Filter Type">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="Name" placeholder="Client name" title="Name Search Term" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">National ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-lookup-mode="IDNumber" aria-label="National ID Filter Type" title="National ID Filter Type">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="IDNumber" placeholder="e.g. 32456789" title="National ID Search Term" />
+                  </div>
+                </div>
+                <div class="col-md-4 text-md-end cm-lookup__actions">
+                  <button type="button" class="btn btn-outline-secondary" data-lookup-reset>Reset</button>
+                  <button type="submit" class="btn btn-primary" data-lookup-submit>
+                    <i class="bi bi-search"></i>
+                    Search
+                  </button>
+                </div>
+            </form>
+            <div class="cm-lookup__results card-surface mt-3">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Client ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">National ID</th>
+                        <th scope="col">Mobile</th>
+                        <th scope="col">Legacy Account</th>
+                        <th scope="col" class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody data-lookup-results></tbody>
+                  </table>
+                </div>
+                <div class="cm-lookup__empty" data-lookup-empty>
+                  Enter at least one filter above and click Search.
+                </div>
+                <div class="cm-lookup__loading d-none" data-lookup-loading>
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer cm-lookup__footer">
+          <small class="text-muted me-auto">Results from Core Banking.</small>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/data/countries.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/clientService.js"></script> 
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/services/lookupService.js"></script>
+  <!-- <script src="../../assets/js/models/customer-management/clientFormModel.js"></script> -->
+  <script src="../../../assets/js/ui/lookupField.js"></script>
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  <script src="../../../assets/js/pages/loans/loan-maintenance/loan-maintenance-view.js"></script>
+  <script src="../../../assets/js/pages/loans/loan-maintenance/loan-maintenance.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refinance - Initiation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="refinance-initiation.css">
+</head>
+<body>
+    <div class="refinance-container">
+        <!-- Main Content -->
+        <div class="refinance-content">
+            <div class="content-scroll">
+                <!-- Account Identification -->
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="branchId"><i class="bi bi-building"></i> Branch ID</label>
+                            <div class="input-display-group">
+                                <input type="text" id="branchId" class="form-input-segment-id" value="0101" placeholder="ID" readonly>
+                                <span class="segment-divider"></span>
+                                <input type="text" id="branchName" class="form-input-segment-name" value="Head Office" readonly>
+                                <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientId"><i class="bi bi-person"></i> Client ID</label>
+                            <div class="input-display-group">
+                                <input type="text" id="clientId" class="form-input-segment-id" placeholder="ID" readonly>
+                                <span class="segment-divider"></span>
+                                <input type="text" id="clientName" class="form-input-segment-name" placeholder="Client Name" readonly>
+                                <button class="search-icon-btn-inline" id="searchClientBtn" title="Search Client">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="accountId"><i class="bi bi-file-text"></i> Account ID</label>
+                            <div class="input-display-group">
+                                <input type="text" id="accountId" class="form-input-segment-id" placeholder="ID" readonly>
+                                <span class="segment-divider"></span>
+                                <input type="text" id="accountName" class="form-input-segment-name" placeholder="Account Name" readonly>
+                                <button class="search-icon-btn-inline" id="searchAccountBtn" title="Search Account">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loanSeries"><i class="bi bi-hash"></i> Loan Series</label>
+                            <input type="text" id="loanSeries" class="form-input" placeholder="Series">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="applicationType"><i class="bi bi-tags"></i> Application Type</label>
+                            <select id="applicationType" class="form-input">
+                                <option value="">--Select--</option>
+                                <option value="refinance" selected>Refinance</option>
+                                <option value="restructure">Restructure</option>
+                                <option value="top-up">Top Up</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Existing Loans Table -->
+                <div class="form-card">
+                    <div class="table-container">
+                        <table class="data-table" id="existingLoansTable">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="selectAll" class="form-checkbox"></th>
+                                    <th>Account ID</th>
+                                    <th>Loan Amount</th>
+                                    <th>Loan Series</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="text-center">No records to display.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Refinance Details -->
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="additionalAmount"><i class="bi bi-plus-circle"></i> Additional Amount</label>
+                            <input type="number" id="additionalAmount" class="form-input" placeholder="0.00" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="newLoan"><i class="bi bi-cash-stack"></i> New Loan</label>
+                            <input type="number" id="newLoan" class="form-input" placeholder="0.00" step="0.01" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roundingAmount"><i class="bi bi-arrow-repeat"></i> Rounding Amount</label>
+                            <input type="number" id="roundingAmount" class="form-input" placeholder="0.00" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proposedTerm"><i class="bi bi-calendar-range"></i> Proposed Term</label>
+                            <input type="number" id="proposedTerm" class="form-input" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="interestRate"><i class="bi bi-percent"></i> Interest Rate</label>
+                            <input type="number" id="interestRate" class="form-input" placeholder="0.00" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loanPurpose"><i class="bi bi-clipboard"></i> Loan Purpose</label>
+                            <select id="loanPurpose" class="form-input">
+                                <option value="">--Select--</option>
+                                <option value="business">Business</option>
+                                <option value="personal">Personal</option>
+                                <option value="education">Education</option>
+                                <option value="medical">Medical</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="expectedDisbursementDate"><i class="bi bi-calendar-check"></i> Expected Disbursement Date</label>
+                            <select id="expectedDisbursementDate" class="form-input">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="installmentStartDate"><i class="bi bi-calendar-event"></i> Installment Start Date</label>
+                            <select id="installmentStartDate" class="form-input">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Component Breakdown Table -->
+                <div class="form-card">
+                    <div class="card-header-title">
+                        <i class="bi bi-list-check"></i> Component Breakdown
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="componentTable">
+                            <thead>
+                                <tr>
+                                    <th>Account ID</th>
+                                    <th>Component</th>
+                                    <th>Actual Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="3" class="text-center">No records to display.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- O/S Loan Balance -->
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="osLoanBalance"><i class="bi bi-wallet2"></i> O/S Loan Balance</label>
+                            <input type="number" id="osLoanBalance" class="form-input" placeholder="0.00" step="0.01" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene -->
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="loanAmount"><i class="bi bi-cash"></i> Loan Amount</label>
+                            <input type="number" id="loanAmount" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="outstandingPrincipal"><i class="bi bi-currency-dollar"></i> Outstanding Principal</label>
+                            <input type="number" id="outstandingPrincipal" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="totalTerm"><i class="bi bi-calendar3"></i> Total Term</label>
+                            <input type="number" id="totalTerm" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productId"><i class="bi bi-box"></i> Product ID</label>
+                            <input type="text" id="productId" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="overduePrincipal"><i class="bi bi-exclamation-triangle"></i> Overdue Principal</label>
+                            <input type="number" id="overduePrincipal" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="balanceTerm"><i class="bi bi-calendar-minus"></i> Balance Term</label>
+                            <input type="number" id="balanceTerm" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="maturityDate"><i class="bi bi-calendar-x"></i> Maturity Date</label>
+                            <input type="date" id="maturityDate" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="installmentAmount"><i class="bi bi-cash-coin"></i> Installment Amount</label>
+                            <input type="number" id="installmentAmount" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="refinanceStatus"><i class="bi bi-info-circle"></i> Refinance Status</label>
+                            <input type="text" id="refinanceStatus" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="applicationId"><i class="bi bi-file-earmark"></i> Application ID</label>
+                            <input type="text" id="applicationId" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="applicationStatus"><i class="bi bi-flag"></i> Application Status</label>
+                            <input type="text" id="applicationStatus" class="form-input" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Action Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar" id="printBtn">
+                <i class="bi bi-printer"></i> Print
+            </button>
+            <button class="btn-sidebar" id="viewBtn">
+                <i class="bi bi-eye"></i> View
+            </button>
+            <button class="btn-sidebar" id="addBtn">
+                <i class="bi bi-plus-circle"></i> Add
+            </button>
+            <button class="btn-sidebar" id="editBtn">
+                <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button class="btn-sidebar" id="deleteBtn">
+                <i class="bi bi-trash"></i> Delete
+            </button>
+            <button class="btn-sidebar" id="saveBtn">
+                <i class="bi bi-save"></i> Save
+            </button>
+            <button class="btn-sidebar" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <script src="refinance-initiation.js"></script>
+</body>
+</html>

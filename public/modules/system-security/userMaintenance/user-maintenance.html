@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>User Maintenance · System Security</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="user-maintenance.css" />
+</head>
+
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">User Maintenance</div>
+        <nav class="nav-section">
+          <button class="nav-toggle" type="button">
+            <i class="bi bi-pencil-square"></i>
+            <span class="nav-toggle-label">DataEntry</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items">
+            <button class="nav-item" type="button" data-um-open="dataEntry/user-blocking-unblocking.html">
+              <i class="bi bi-lock"></i>
+              <span>Blocking / Unblocking</span>
+            </button>
+            <button class="nav-item" type="button" data-um-open="dataEntry/user-role.html">
+              <i class="bi bi-person-badge"></i>
+              <span>User Role</span>
+            </button>
+            <button class="nav-item" type="button" data-um-open="dataEntry/copy-user.html">
+              <i class="bi bi-files"></i>
+              <span>Copy User</span>
+            </button>
+            <button class="nav-item" type="button" data-um-open="dataEntry/time-restrictions.html">
+              <i class="bi bi-clock"></i>
+              <span>Time Restrictions</span>
+            </button>
+            <button class="nav-item" type="button" data-um-open="dataEntry/terminal-restrictions.html">
+              <i class="bi bi-pc-display"></i>
+              <span>Terminal Restrictions</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <form class="form" autocomplete="off" novalidate>
+          <section class="form-section">
+            <!-- Login Details -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-key"></i>
+                <span>Login Details</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-person-circle"></i>
+                      <span>Login ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="LoginID" required />
+                      <button type="button" class="action-icon-btn">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-briefcase"></i>
+                      <span>Employee ID</span>
+                    </label>
+                    <input type="text" class="form-control" id="EmployeeID" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-shield-lock"></i>
+                      <span>Password</span>
+                    </label>
+                    <input type="password" class="form-control" id="Password" autocomplete="new-password" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-shield-check"></i>
+                      <span>Confirm Password</span>
+                    </label>
+                    <input type="password" class="form-control" id="ConfirmPassword" autocomplete="new-password" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Details -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-person"></i>
+                <span>Personal Details</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-hash"></i>
+                      <span>User ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="UserID" />
+                      <button type="button" class="action-icon-btn">
+                        <i class="bi bi-search"></i>
+                      </button>
+                      <button type="button" class="action-icon-btn">
+                        <i class="bi bi-plus-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-person-vcard"></i>
+                      <span>Title</span>
+                    </label>
+                    <select class="form-control" id="Title">
+                      <option value="">--Select--</option>
+                      <option value="Mr">Mr</option>
+                      <option value="Mrs">Mrs</option>
+                      <option value="Ms">Ms</option>
+                      <option value="Dr">Dr</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label">
+                      <i class="bi bi-person-badge"></i>
+                      <span>Name</span>
+                    </label>
+                    <input type="text" class="form-control" id="FullName" />
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label required">
+                      <i class="bi bi-geo-alt"></i>
+                      <span>Address</span>
+                    </label>
+                    <input type="text" class="form-control" id="Address" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-building"></i>
+                      <span>City</span>
+                    </label>
+                    <select class="form-control" id="City">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-globe"></i>
+                      <span>Country</span>
+                    </label>
+                    <select class="form-control" id="Country">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-telephone"></i>
+                      <span>Phone</span>
+                    </label>
+                    <input type="text" class="form-control" id="Phone" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-phone"></i>
+                      <span>Mobile</span>
+                    </label>
+                    <input type="text" class="form-control" id="Mobile" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-envelope"></i>
+                      <span>Email ID</span>
+                    </label>
+                    <input type="email" class="form-control" id="EmailID" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-gender-ambiguous"></i>
+                      <span>Gender</span>
+                    </label>
+                    <select class="form-control" id="Gender">
+                      <option value="Male" selected>Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-calendar"></i>
+                      <span>Date Of Birth</span>
+                    </label>
+                    <input type="date" class="form-control" id="DateOfBirth" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-bell"></i>
+                      <span>Allow Popup Alerts</span>
+                    </label>
+                    <div class="checkbox-wrapper">
+                      <label class="checkbox-label">
+                        <input type="checkbox" class="form-checkbox" id="AllowPopupAlerts" />
+                        <span>Enable Popup Alerts</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Advance Settings -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-gear"></i>
+                <span>Advance Settings</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-shield"></i>
+                      <span>Password Options</span>
+                    </label>
+                    <div class="checkbox-wrapper">
+                      <label class="checkbox-label">
+                        <input type="checkbox" class="form-checkbox" id="CannotChangePassword" />
+                        <span>Cannot Change Password</span>
+                      </label>
+                      <label class="checkbox-label">
+                        <input type="checkbox" class="form-checkbox" id="MustChangePasswordNextLogin" />
+                        <span>User Must Change Password At Next Login</span>
+                      </label>
+                      <label class="checkbox-label">
+                        <input type="checkbox" class="form-checkbox" id="SuperUser" />
+                        <span>Super User</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-lock"></i>
+                      <span>Account Status</span>
+                    </label>
+                    <div class="checkbox-wrapper">
+                      <label class="checkbox-label">
+                        <input type="checkbox" class="form-checkbox" id="LoginLockedOut" />
+                        <span>Login Locked Out</span>
+                      </label>
+                    </div>
+                    <label class="form-label" style="margin-top: 8px;">
+                      <i class="bi bi-translate"></i>
+                      <span>Language ID</span>
+                    </label>
+                    <select class="form-control" id="LanguageID">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Remarks -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-chat-text"></i>
+                <span>Remarks</span>
+              </div>
+              <div class="card-body">
+                <div class="form-control-group full-row">
+                  <label class="form-label">
+                    <i class="bi bi-journal-text"></i>
+                    <span>Remarks</span>
+                  </label>
+                  <textarea class="form-control" id="Remarks" rows="4"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Behind The Scene -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-info-circle"></i>
+                <span>Behind The Scene</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-x"></i>
+                      <span>Closed Date</span>
+                    </label>
+                    <input type="text" class="form-control" id="ClosedDate" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-exclamation-circle"></i>
+                      <span>Closed Reason</span>
+                    </label>
+                    <input type="text" class="form-control" id="ClosedReason" readonly />
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label">
+                      <i class="bi bi-x-circle"></i>
+                      <span>Attempt Failed At</span>
+                    </label>
+                    <input type="text" class="form-control" id="AttemptFailedAt" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-minus"></i>
+                      <span>Disabled From</span>
+                    </label>
+                    <input type="text" class="form-control" id="DisabledFrom" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-plus"></i>
+                      <span>Disabled To</span>
+                    </label>
+                    <input type="text" class="form-control" id="DisabledTo" readonly />
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label">
+                      <i class="bi bi-slash-circle"></i>
+                      <span>Disabled Reason</span>
+                    </label>
+                    <input type="text" class="form-control" id="DisabledReason" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-person-plus"></i>
+                      <span>Created By</span>
+                    </label>
+                    <input type="text" class="form-control" id="CreatedBy" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-pencil"></i>
+                      <span>Modified By</span>
+                    </label>
+                    <input type="text" class="form-control" id="ModifiedBy" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-check-circle"></i>
+                      <span>Supervised By</span>
+                    </label>
+                    <input type="text" class="form-control" id="SupervisedBy" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-event"></i>
+                      <span>Created On</span>
+                    </label>
+                    <input type="text" class="form-control" id="CreatedOn" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-check"></i>
+                      <span>Modified On</span>
+                    </label>
+                    <input type="text" class="form-control" id="ModifiedOn" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar2-check"></i>
+                      <span>Supervised On</span>
+                    </label>
+                    <input type="text" class="form-control" id="SupervisedOn" readonly />
+                  </div>
+                </div>
+
+                <div class="error-message" style="margin-top: 12px;">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  <span>Please enter Login ID [No:000235]</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar">
+        <button type="button" class="action-btn view">
+          <i class="bi bi-eye"></i>
+          <span>View</span>
+        </button>
+        <button type="button" class="action-btn add">
+          <i class="bi bi-plus-circle"></i>
+          <span>Add</span>
+        </button>
+        <button type="button" class="action-btn edit">
+          <i class="bi bi-pencil"></i>
+          <span>Edit</span>
+        </button>
+        <button type="button" class="action-btn close">
+          <i class="bi bi-door-closed"></i>
+          <span>Close</span>
+        </button>
+        <div class="action-divider"></div>
+        <button type="button" class="action-btn save">
+          <i class="bi bi-check"></i>
+          <span>Save</span>
+        </button>
+        <button type="button" class="action-btn cancel">
+          <i class="bi bi-x"></i>
+          <span>Cancel</span>
+        </button>
+        <div class="action-divider"></div>
+        <button type="button" class="action-btn nav-prev">
+          <i class="bi bi-arrow-left"></i>
+        </button>
+        <button type="button" class="action-btn nav-next">
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Nested popup (DataEntry) -->
+  <div class="modal fade" id="userMaintenanceDataEntryModal" tabindex="-1" aria-hidden="true"
+    data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
+      <div class="modal-content">
+        <div class="modal-body">
+          <iframe id="userMaintenanceDataEntryFrame" title="User Maintenance popup" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      // Navigation toggle functionality
+      const navToggles = document.querySelectorAll('.nav-toggle');
+      navToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          toggle.classList.toggle('collapsed');
+          const navItems = toggle.nextElementSibling;
+          if (navItems) {
+            navItems.classList.toggle('collapsed');
+          }
+        });
+      });
+
+      // Popup modal handling
+      const popupModalEl = document.getElementById('userMaintenanceDataEntryModal');
+      const popupFrame = document.getElementById('userMaintenanceDataEntryFrame');
+      const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
+
+      const getOuterModalId = () => window.frameElement?.closest?.('.modal')?.id || null;
+      const setOuterModalLocked = (locked) => {
+        const modalId = getOuterModalId();
+        if (!modalId) return;
+        window.parent?.postMessage?.({ type: 'kairo-modal-lock', modalId, locked }, '*');
+      };
+
+      const openPopup = (src) => {
+        if (!popupModal || !popupFrame) return;
+        popupFrame.src = src;
+        setOuterModalLocked(true);
+        popupModal.show();
+      };
+
+      const closePopup = () => {
+        if (!popupModal) return;
+        popupModal.hide();
+      };
+
+      if (popupModalEl && popupFrame) {
+        popupModalEl.addEventListener('hidden.bs.modal', () => {
+          popupFrame.src = 'about:blank';
+          setOuterModalLocked(false);
+        });
+
+        window.addEventListener('message', (event) => {
+          if (event?.data?.type !== 'kairo-dataentry-close') return;
+          if (event.source !== popupFrame.contentWindow) return;
+          closePopup();
+        });
+      }
+
+      const setActiveNavItem = (btn) => {
+        const items = btn.closest('.nav-items');
+        if (!items) return;
+        items.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+        btn.classList.add('active');
+      };
+
+      document.querySelector('.sidebar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-um-open]');
+        if (!btn) return;
+        e.preventDefault();
+        const src = btn.getAttribute('data-um-open');
+        if (!src) return;
+        setActiveNavItem(btn);
+        openPopup(src);
+      });
+    })();
+  </script>
+</body>
+
+</html>

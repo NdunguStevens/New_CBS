@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Center Loan / Disbursement - Reversal · MicroFinance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="center-loan-disbursement-reversal.css" />
+</head>
+
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <form class="form" autocomplete="off" novalidate>
+          <section class="form-section">
+            <!-- Reversal Identifiers -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-building"></i>
+                <span>Reversal Identifiers</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-hash"></i>
+                      <span>Branch ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="BranchId" value="0101" style="max-width: 120px;" />
+                      <input type="text" class="form-control" id="BranchName" value="Head Office" />
+                      <button type="button" class="action-icon-btn" data-cldr-lookup="branch">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-geo-alt"></i>
+                      <span>Center ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="CenterId" style="max-width: 120px;" />
+                      <input type="text" class="form-control" id="CenterName" />
+                      <button type="button" class="action-icon-btn" data-cldr-lookup="center">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-people"></i>
+                      <span>Group ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="GroupId" style="max-width: 120px;" />
+                      <input type="text" class="form-control" id="GroupName" />
+                      <button type="button" class="action-icon-btn" data-cldr-lookup="group">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-diagram-3"></i>
+                      <span>Scheme ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="SchemeId" style="max-width: 120px;" />
+                      <input type="text" class="form-control" id="SchemeName" />
+                      <button type="button" class="action-icon-btn" data-cldr-lookup="scheme">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Group Loan Accounts -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-cash-stack"></i>
+                <span>Group Loan Accounts</span>
+              </div>
+              <div class="card-body">
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 50px; text-align: center;">
+                          <input type="checkbox" class="table-checkbox" id="selectAll" disabled />
+                        </th>
+                        <th>Client ID</th>
+                        <th>Client Name</th>
+                        <th>Application ID</th>
+                        <th>Loan Account ID</th>
+                        <th>Loan Amount</th>
+                        <th>Disbursed Amount</th>
+                        <th>Disbursed By</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="8" style="text-align: center; color: var(--text-light); padding: 20px;">
+                          No records to display.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cancellation Reason Details -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>Cancellation Reason Details</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-list-ul"></i>
+                      <span>Reason</span>
+                    </label>
+                    <select class="form-control" id="Reason" style="max-width: 320px;">
+                      <option selected>Operational Mistake</option>
+                      <option>Wrong Center</option>
+                      <option>Duplicate Disbursement</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label">
+                      <i class="bi bi-chat-text"></i>
+                      <span>Remarks</span>
+                    </label>
+                    <input type="text" class="form-control" id="Remarks" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Behind The Scene -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-info-circle"></i>
+                <span>Behind The Scene</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-box"></i>
+                      <span>Product ID</span>
+                    </label>
+                    <input type="text" class="form-control" id="ProductId" style="max-width: 260px;" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-currency-exchange"></i>
+                      <span>Currency ID</span>
+                    </label>
+                    <input type="text" class="form-control" id="CurrencyId" style="max-width: 260px;" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-arrow-counterclockwise"></i>
+                      <span>Reversal Type</span>
+                    </label>
+                    <input type="text" class="form-control" id="ReversalType" style="max-width: 260px;" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-wallet2"></i>
+                      <span>Disbursement Type</span>
+                    </label>
+                    <input type="text" class="form-control" id="DisbursementType" style="max-width: 260px;" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar">
+        <button type="button" class="action-btn view" data-cldr-action="view">
+          <i class="bi bi-eye"></i>
+          <span>View</span>
+        </button>
+        <button type="button" class="action-btn edit" data-cldr-action="edit" disabled>
+          <i class="bi bi-pencil"></i>
+          <span>Edit</span>
+        </button>
+        <button type="button" class="action-btn save" data-cldr-action="save" disabled>
+          <i class="bi bi-check"></i>
+          <span>Save</span>
+        </button>
+        <button type="button" class="action-btn cancel" data-cldr-action="cancel">
+          <i class="bi bi-x"></i>
+          <span>Cancel</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      // Navigation toggle functionality
+      const navToggles = document.querySelectorAll('.nav-toggle');
+      navToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          toggle.classList.toggle('collapsed');
+          const navItems = toggle.nextElementSibling;
+          if (navItems) {
+            navItems.classList.toggle('collapsed');
+          }
+        });
+      });
+
+      // Lookup buttons
+      document.querySelectorAll('[data-cldr-lookup]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const which = btn.getAttribute('data-cldr-lookup');
+          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
+        });
+      });
+
+      // Action buttons
+      document.querySelectorAll('[data-cldr-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-cldr-action');
+
+          if (type === 'cancel') {
+            const modalEl = window.frameElement?.closest?.('.modal');
+            const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
+            modal?.hide?.();
+            return;
+          }
+
+          if (type === 'view') {
+            window.alert('View is a UI stub in this prototype.');
+            return;
+          }
+
+          window.alert(type + ' is disabled in this prototype.');
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

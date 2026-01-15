@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Appraisal Limit</title>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+
+<body class="cm-page">
+  <div class="cm-page__header">
+    <h1 class="cm-page__title">Loan Appraisal Limit</h1>
+  </div>
+
+  <div style="position: relative;">
+    <div class="cm-page__content" style="padding-right: 120px;">
+    <!-- Role ID Section -->
+    <div style="background: #f9f9f9; border: 1px solid #ccc; padding: 12px; margin-bottom: 12px;">
+      <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;">
+        <label style="font-weight: bold; font-size: 13px;">Role ID</label>
+        <input type="text" id="roleId" style="padding: 6px; border: 1px solid #999; font-size: 12px;">
+        <button type="button" style="width: 28px; height: 28px; padding: 0; border: 1px solid #999; background: white; cursor: pointer;">
+          <i class="fas fa-search" style="font-size: 13px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Limit Amount Headers -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px;">
+      <div style="text-align: center; font-weight: bold; font-size: 13px; color: #0066cc; border-bottom: 2px solid #0066cc; padding-bottom: 4px;">
+        Lower Limit Amount
+      </div>
+      <div style="text-align: center; font-weight: bold; font-size: 13px; color: #0066cc; border-bottom: 2px solid #0066cc; padding-bottom: 4px;">
+        Upper Limit Amount
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 8px; margin-bottom: 12px; justify-content: center;">
+      <button type="button" style="padding: 6px 16px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold;">New</button>
+      <button type="button" style="padding: 6px 16px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold;">Alter</button>
+      <button type="button" style="padding: 6px 16px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold;">Update</button>
+      <button type="button" style="padding: 6px 16px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold;">Remove</button>
+      <button type="button" style="padding: 6px 16px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold;">Clear</button>
+    </div>
+
+    <!-- Data Table -->
+    <div style="border: 1px solid #ccc; background: white; margin-bottom: 12px;">
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="background: white;">
+            <th style="padding: 8px 12px; text-align: left; font-size: 12px; font-weight: bold; color: #0066cc; border-bottom: 2px solid #ccc;">RoleID</th>
+            <th style="padding: 8px 12px; text-align: left; font-size: 12px; font-weight: bold; color: #0066cc; border-bottom: 2px solid #ccc;">Lower Limit Amount</th>
+            <th style="padding: 8px 12px; text-align: left; font-size: 12px; font-weight: bold; color: #0066cc; border-bottom: 2px solid #ccc;">Upper Limit Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="3" style="padding: 60px 12px; text-align: left; color: #d32f2f; font-size: 12px;">No records to display.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Behind The Scene Section -->
+    <div style="background: #f9f9f9; border: 1px solid #ccc; margin-top: 12px; padding: 0;">
+      <div style="background: #0066cc; color: white; padding: 8px 12px; font-weight: bold; font-size: 13px;">
+        Behind The Scene
+      </div>
+      <div style="padding: 12px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Created By</label>
+            <input type="text" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Modified By</label>
+            <input type="text" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Supervised By</label>
+            <input type="text" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 12px;">
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Created On</label>
+            <input type="text" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Modified On</label>
+            <input type="text" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Supervised On</label>
+            <input type="text" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BR.Net Web Banking Section -->
+    <div style="background: #e8e8e8; padding: 8px 12px; margin-top: 15px; font-weight: bold; font-size: 12px;">
+      BR.Net Web Banking
+    </div>
+    </div>
+
+    <!-- Right Side Button Panel -->
+    <div style="position: absolute; right: 20px; top: 80px; display: flex; flex-direction: column; gap: 4px; width: 100px;">
+      <button type="button" id="viewBtn" style="padding: 8px 12px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%;">View</button>
+      <button type="button" id="editBtn" style="padding: 8px 12px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%;">Edit</button>
+      <button type="button" id="saveRightBtn" style="padding: 8px 12px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: not-allowed; font-weight: bold; width: 100%; color: #999; opacity: 0.6;" disabled>Save</button>
+      <button type="button" id="cancelRightBtn" style="padding: 8px 12px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: not-allowed; font-weight: bold; width: 100%; color: #999; opacity: 0.6;" disabled>Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    // View/Edit/Save Mode Toggle
+    const viewBtn = document.getElementById('viewBtn');
+    const editBtn = document.getElementById('editBtn');
+    const saveRightBtn = document.getElementById('saveRightBtn');
+    const cancelRightBtn = document.getElementById('cancelRightBtn');
+    let isEditMode = false;
+
+    editBtn.addEventListener('click', function() {
+      isEditMode = true;
+      editBtn.disabled = true;
+      editBtn.style.opacity = '0.6';
+      editBtn.style.cursor = 'not-allowed';
+      viewBtn.disabled = true;
+      viewBtn.style.opacity = '0.6';
+      viewBtn.style.cursor = 'not-allowed';
+      saveRightBtn.disabled = false;
+      saveRightBtn.style.color = '#000';
+      saveRightBtn.style.opacity = '1';
+      saveRightBtn.style.cursor = 'pointer';
+      cancelRightBtn.disabled = false;
+      cancelRightBtn.style.color = '#000';
+      cancelRightBtn.style.opacity = '1';
+      cancelRightBtn.style.cursor = 'pointer';
+      // Enable form controls
+      document.querySelectorAll('input[type="text"], select').forEach(el => {
+        el.disabled = false;
+      });
+    });
+
+    cancelRightBtn.addEventListener('click', function() {
+      isEditMode = false;
+      editBtn.disabled = false;
+      editBtn.style.opacity = '1';
+      editBtn.style.cursor = 'pointer';
+      viewBtn.disabled = false;
+      viewBtn.style.opacity = '1';
+      viewBtn.style.cursor = 'pointer';
+      saveRightBtn.disabled = true;
+      saveRightBtn.style.color = '#999';
+      saveRightBtn.style.opacity = '0.6';
+      saveRightBtn.style.cursor = 'not-allowed';
+      cancelRightBtn.disabled = true;
+      cancelRightBtn.style.color = '#999';
+      cancelRightBtn.style.opacity = '0.6';
+      cancelRightBtn.style.cursor = 'not-allowed';
+      // Disable form controls
+      document.querySelectorAll('input[type="text"], select').forEach(el => {
+        el.disabled = true;
+      });
+    });
+
+    saveRightBtn.addEventListener('click', function() {
+      if (!saveRightBtn.disabled) {
+        isEditMode = false;
+        editBtn.disabled = false;
+        editBtn.style.opacity = '1';
+        editBtn.style.cursor = 'pointer';
+        viewBtn.disabled = false;
+        viewBtn.style.opacity = '1';
+        viewBtn.style.cursor = 'pointer';
+        saveRightBtn.disabled = true;
+        saveRightBtn.style.color = '#999';
+        saveRightBtn.style.opacity = '0.6';
+        saveRightBtn.style.cursor = 'not-allowed';
+        cancelRightBtn.disabled = true;
+        cancelRightBtn.style.color = '#999';
+        cancelRightBtn.style.opacity = '0.6';
+        cancelRightBtn.style.cursor = 'not-allowed';
+        // Disable form controls
+        document.querySelectorAll('input[type="text"], select').forEach(el => {
+          el.disabled = true;
+        });
+        alert('Changes saved successfully.');
+      }
+    });
+
+    // Back Navigation with Parent Modal Restoration
+    const navigateToParent = function() {
+      try {
+        if (window.parent && window.parent.closeModalWindow) {
+          const currentModal = window.parent.document.getElementById('loanAppraisalLimitModal');
+          if (currentModal) {
+            window.parent.closeModalWindow(currentModal);
+            setTimeout(function() {
+              if (window.parent.currentOpenModal) {
+                const parentModal = window.parent.document.getElementById(window.parent.currentOpenModal);
+                if (parentModal) {
+                  const instance = window.parent.bootstrap.Modal.getOrCreateInstance(parentModal);
+                  instance.show();
+                }
+              }
+            }, 100);
+          }
+        }
+      } catch (err) {
+        console.error('Error navigating to parent:', err);
+      }
+    };
+
+    // Make close buttons navigate to parent
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if this is opened in a modal (parent window exists)
+      if (window.parent !== window) {
+        // Disable form controls by default
+        document.querySelectorAll('input[type="text"], select').forEach(el => {
+          el.disabled = true;
+        });
+        
+        // Override window close function to navigate to parent
+        window.closeModalWindow = navigateToParent;
+      }
+    });
+  </script>
+</body>
+
+</html>

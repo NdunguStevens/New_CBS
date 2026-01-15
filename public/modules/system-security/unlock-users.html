@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unlock Users · System Security</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="unlock-users.css" />
+</head>
+
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">System Security</div>
+        <nav class="nav-section">
+          <button class="nav-toggle" type="button">
+            <i class="bi bi-shield-lock"></i>
+            <span class="nav-toggle-label">Security</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items">
+            <button class="nav-item" type="button">
+              <i class="bi bi-clock-history"></i>
+              <span>Recent</span>
+            </button>
+            <button class="nav-item active" type="button">
+              <i class="bi bi-list-ul"></i>
+              <span>All Activities</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <form class="form">
+          <section class="form-section">
+            <!-- Branch Selection -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-building"></i>
+                <span>Branch Selection</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-hash"></i>
+                      <span>Branch ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="BranchId" value="0101" />
+                      <button type="button" class="action-icon-btn" data-action="search-branch">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-building"></i>
+                      <span>Branch Name</span>
+                    </label>
+                    <input type="text" class="form-control" id="BranchName" value="Head Office" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Logged in Operators -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-people"></i>
+                <span>Logged in Operators</span>
+              </div>
+              <div class="card-body">
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Operator ID</th>
+                        <th>Time Logged In</th>
+                        <th>IP Address</th>
+                        <th style="width: 60px; text-align: center;">
+                          <input type="checkbox" class="table-checkbox" id="selectAll" disabled />
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody id="operatorsTableBody">
+                      <tr>
+                        <td colspan="4" style="text-align: center; color: var(--text-light); padding: 20px;">
+                          No records to display.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar">
+        <button type="button" class="action-btn view">
+          <i class="bi bi-eye"></i>
+          <span>View</span>
+        </button>
+        <button type="button" class="action-btn process" id="processBtn" disabled>
+          <i class="bi bi-check-circle"></i>
+          <span>Process</span>
+        </button>
+        <button type="button" class="action-btn cancel">
+          <i class="bi bi-x"></i>
+          <span>Cancel</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Navigation toggle
+      const navToggle = document.querySelector('.nav-toggle');
+      const navItems = document.querySelector('.nav-items');
+
+      navToggle?.addEventListener('click', () => {
+        navToggle.classList.toggle('collapsed');
+        navItems.classList.toggle('collapsed');
+      });
+
+      // Branch search
+      const branchSearchBtn = document.querySelector('[data-action="search-branch"]');
+      branchSearchBtn?.addEventListener('click', () => {
+        alert('Branch lookup is a UI stub in this prototype.');
+      });
+
+      // Action buttons
+      const processBtn = document.getElementById('processBtn');
+      const cancelBtn = document.querySelector('.action-btn.cancel');
+
+      cancelBtn?.addEventListener('click', () => {
+        try {
+          const hostModal = window.frameElement?.closest?.('.legacy-modal');
+          window.parent?.bootstrap?.Modal?.getOrCreateInstance(hostModal)?.hide();
+        } catch (e) {
+          // no-op
+        }
+      });
+
+      // Select all checkbox
+      const selectAllCheckbox = document.getElementById('selectAll');
+      selectAllCheckbox?.addEventListener('change', (e) => {
+        const checkboxes = document.querySelectorAll('.data-table tbody input[type="checkbox"]');
+        checkboxes.forEach(cb => cb.checked = e.target.checked);
+        
+        // Enable/disable process button based on selection
+        if (processBtn) {
+          processBtn.disabled = !e.target.checked;
+        }
+      });
+
+      // Keep Process button disabled initially (no data)
+      if (processBtn) processBtn.disabled = true;
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foreign-Local GL Mapping</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="foreign-local-gl-mapping.css">
+</head>
+<body>
+    <!-- Foreign-Local GL Mapping Container -->
+    <div class="gl-mapping-container">
+        <div class="gl-mapping-content">
+            <!-- Main Form Section -->
+            <div class="form-card">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="branchId"><i class="bi bi-building-fill"></i> Branch ID</label>
+                        <div class="input-display-group">
+                            <input type="text" id="branchId" class="form-input-small" placeholder="ID" value="0101">
+                            <input type="text" id="branchName" class="form-input-flex" value="Head Office" readonly>
+                            <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="foreignAccountId"><i class="bi bi-globe"></i> Foreign AccountID</label>
+                        <div class="input-display-group">
+                            <input type="text" id="foreignAccountId" class="form-input-flex" placeholder="Enter foreign account ID">
+                            <button class="search-icon-btn-inline" id="searchForeignBtn" title="Search Foreign Account">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="localAccountId"><i class="bi bi-bank"></i> Local AccountID</label>
+                        <div class="input-display-group">
+                            <input type="text" id="localAccountId" class="form-input-flex" placeholder="Enter local account ID">
+                            <button class="search-icon-btn-inline" id="searchLocalBtn" title="Search Local Account">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Behind The Scene Section -->
+            <div class="scene-card">
+                <div class="scene-header">
+                    <h3><i class="bi bi-info-circle"></i> Behind The Scene</h3>
+                </div>
+                <div class="scene-grid">
+                    <div class="form-group">
+                        <label for="createdBy"><i class="bi bi-person"></i> Created By</label>
+                        <input type="text" id="createdBy" class="form-input-readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modifiedBy"><i class="bi bi-person-gear"></i> Modified By</label>
+                        <input type="text" id="modifiedBy" class="form-input-readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="supervisedBy"><i class="bi bi-person-check"></i> Supervised By</label>
+                        <input type="text" id="supervisedBy" class="form-input-readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="createdOn"><i class="bi bi-calendar-plus"></i> Created On</label>
+                        <input type="text" id="createdOn" class="form-input-readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modifiedOn"><i class="bi bi-calendar-event"></i> Modified On</label>
+                        <input type="text" id="modifiedOn" class="form-input-readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="supervisedOn"><i class="bi bi-calendar-check"></i> Supervised On</label>
+                        <input type="text" id="supervisedOn" class="form-input-readonly" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-view" id="viewBtn">
+                <i class="bi bi-eye-fill"></i> View
+            </button>
+            <button class="btn-sidebar btn-add" id="addBtn">
+                <i class="bi bi-plus-circle"></i> Add
+            </button>
+            <button class="btn-sidebar btn-edit" id="editBtn">
+                <i class="bi bi-pencil-fill"></i> Edit
+            </button>
+            <button class="btn-sidebar btn-delete" id="deleteBtn">
+                <i class="bi bi-trash-fill"></i> Delete
+            </button>
+            <button class="btn-sidebar btn-save" id="saveBtn">
+                <i class="bi bi-save-fill"></i> Save
+            </button>
+            <button class="btn-sidebar btn-cancel" id="cancelBtn">
+                <i class="bi bi-x-circle"></i> Cancel
+            </button>
+        </div>
+    </div>
+
+    <script src="foreign-local-gl-mapping.js"></script>
+</body>
+</html>

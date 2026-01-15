@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Role Maintenance · System Security</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="role-maintenance.css" />
+</head>
+
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">Role Maintenance</div>
+        <nav class="nav-section">
+          <button class="nav-toggle" type="button">
+            <i class="bi bi-pencil-square"></i>
+            <span class="nav-toggle-label">Data Entry</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items">
+            <button class="nav-item active" type="button">
+              <i class="bi bi-shield-check"></i>
+              <span>Role Access Rights</span>
+            </button>
+            <button class="nav-item" type="button">
+              <i class="bi bi-files"></i>
+              <span>Copy Role</span>
+            </button>
+            <button class="nav-item" type="button">
+              <i class="bi bi-diagram-3"></i>
+              <span>Advance WF Rights</span>
+            </button>
+          </div>
+        </nav>
+
+        <nav class="nav-section">
+          <button class="nav-toggle collapsed" type="button">
+            <i class="bi bi-eye"></i>
+            <span class="nav-toggle-label">View</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items collapsed">
+          </div>
+        </nav>
+
+        <nav class="nav-section">
+          <button class="nav-toggle collapsed" type="button">
+            <i class="bi bi-clock-history"></i>
+            <span class="nav-toggle-label">Recent Activities</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items collapsed">
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <form class="form">
+          <section class="form-section">
+            <!-- Role Details -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-person-badge"></i>
+                <span>Role Details</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label required">
+                      <i class="bi bi-hash"></i>
+                      <span>Role ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="RoleId" />
+                      <button type="button" class="action-icon-btn">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label">
+                      <i class="bi bi-tag"></i>
+                      <span>Role Name</span>
+                    </label>
+                    <input type="text" class="form-control" id="RoleName" />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-shield-lock"></i>
+                      <span>Access Level</span>
+                    </label>
+                    <select class="form-control" id="AccessLevel">
+                      <option value="Low" selected>Low</option>
+                      <option value="Medium">Medium</option>
+                      <option value="High">High</option>
+                    </select>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-cash"></i>
+                      <span>Cashier Role</span>
+                    </label>
+                    <div class="checkbox-wrapper">
+                      <label class="checkbox-label">
+                        <input type="checkbox" class="form-checkbox" id="CashierRole" />
+                        <span>Enable Cashier Role</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Behind The Scene -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-info-circle"></i>
+                <span>Behind The Scene</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid three-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-person-plus"></i>
+                      <span>Created By</span>
+                    </label>
+                    <input type="text" class="form-control" id="CreatedBy" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-pencil"></i>
+                      <span>Modified By</span>
+                    </label>
+                    <input type="text" class="form-control" id="ModifiedBy" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-check-circle"></i>
+                      <span>Supervised By</span>
+                    </label>
+                    <input type="text" class="form-control" id="SupervisedBy" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-plus"></i>
+                      <span>Created On</span>
+                    </label>
+                    <input type="text" class="form-control" id="CreatedOn" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-check"></i>
+                      <span>Modified On</span>
+                    </label>
+                    <input type="text" class="form-control" id="ModifiedOn" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-calendar-event"></i>
+                      <span>Supervised On</span>
+                    </label>
+                    <input type="text" class="form-control" id="SupervisedOn" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar">
+        <button type="button" class="action-btn view">
+          <i class="bi bi-eye"></i>
+          <span>View</span>
+        </button>
+        <button type="button" class="action-btn add">
+          <i class="bi bi-plus-circle"></i>
+          <span>Add</span>
+        </button>
+        <button type="button" class="action-btn edit">
+          <i class="bi bi-pencil"></i>
+          <span>Edit</span>
+        </button>
+        <button type="button" class="action-btn delete">
+          <i class="bi bi-trash"></i>
+          <span>Delete</span>
+        </button>
+        <div class="action-divider"></div>
+        <button type="button" class="action-btn save">
+          <i class="bi bi-check"></i>
+          <span>Save</span>
+        </button>
+        <button type="button" class="action-btn clear">
+          <i class="bi bi-x-circle"></i>
+          <span>Clear</span>
+        </button>
+        <button type="button" class="action-btn cancel">
+          <i class="bi bi-x"></i>
+          <span>Cancel</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Navigation toggle functionality
+      const navToggles = document.querySelectorAll('.nav-toggle');
+      navToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          toggle.classList.toggle('collapsed');
+          const navItems = toggle.nextElementSibling;
+          if (navItems) {
+            navItems.classList.toggle('collapsed');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>

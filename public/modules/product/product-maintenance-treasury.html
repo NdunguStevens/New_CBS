@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Products Maintenance - Treasury · Product</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+
+<body class="client-maintenance product product-maintenance-treasury copilot-theme" data-page="client-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="pmt-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
+      <section class="cm-legacy-content">
+        <section class="card-surface p-3">
+          <header class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-3">
+              <h3 class="section-title mb-0">Products Maintenance - Treasury</h3>
+              <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+            </div>
+          </header>
+
+          <div class="pmt-layout">
+            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+              <div class="cm-nav-section">
+                <button type="button" class="cm-nav-toggle">
+                  <span class="cm-nav-toggle__label">DataEntry</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="cm-nav-items">
+                  <button type="button" class="cm-legacy-nav__item" data-pmt-left-nav="product-gl-interface">
+                    <span>Product GL Interface</span>
+                  </button>
+                  <button type="button" class="cm-legacy-nav__item" data-pmt-left-nav="product-documents">
+                    <span>Product Documents</span>
+                  </button>
+                  <button type="button" class="cm-legacy-nav__item" data-pmt-left-nav="user-defined-fields">
+                    <span>User Defined Fields</span>
+                  </button>
+                  <button type="button" class="cm-legacy-nav__item" data-pmt-left-nav="product-charges">
+                    <span>Product Charges</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="cm-nav-section">
+                <button type="button" class="cm-nav-toggle" aria-expanded="true">
+                  <span class="cm-nav-toggle__label">Recent Activities</span>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="cm-nav-items">
+                  <div class="pmt-recent" aria-label="Recent activities list">
+                    <div class="pmt-recent__list" data-pmt-recent-list></div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <div class="pmt-canvas">
+              <div class="pmt-top-grid" aria-label="Product details">
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="Product">Product</label>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="Product" name="Product" data-always-enabled />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Product" data-always-enabled data-pmt-action="search-product">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="ProductCategory">Product Category</label>
+                  <select class="form-select" id="ProductCategory" name="ProductCategory">
+                    <option value="" selected>--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="TreasuryProductType">Treasury Product Type</label>
+                  <select class="form-select" id="TreasuryProductType" name="TreasuryProductType">
+                    <option value="" selected></option>
+                    <option>Money Market</option>
+                    <option>Fixed Income</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="AccountClassId">Account Class ID</label>
+                  <select class="form-select" id="AccountClassId" name="AccountClassId">
+                    <option value="" selected>--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="Currency">Currency</label>
+                  <div class="input-group pmt-lookup">
+                    <input type="text" class="form-control" id="Currency" name="Currency" data-always-enabled />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Currency" data-always-enabled data-pmt-action="search-currency">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="ValidTo">Valid To</label>
+                  <div class="input-group pmt-date">
+                    <input type="text" class="form-control" id="ValidTo" name="ValidTo" placeholder="01/Jan/0001" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Select date">
+                      <i class="bi bi-caret-down-fill"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="ValidFrom">Valid From</label>
+                  <div class="input-group pmt-date">
+                    <input type="text" class="form-control" id="ValidFrom" name="ValidFrom" placeholder="01/Jan/0001" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Select date">
+                      <i class="bi bi-caret-down-fill"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="CustomerRestriction">Customer Restriction</label>
+                  <select class="form-select" id="CustomerRestriction" name="CustomerRestriction">
+                    <option value="" selected>--Select--</option>
+                  </select>
+                </div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="ProductCode">Product Code</label>
+                  <input type="text" class="form-control" id="ProductCode" name="ProductCode" />
+                </div>
+
+                <div class="pmt-spacer" aria-hidden="true"></div>
+
+                <div class="cbs-field pmt-field">
+                  <label class="cbs-label" for="AccountingRule">Accounting Rule</label>
+                  <select class="form-select" id="AccountingRule" name="AccountingRule">
+                    <option value="" selected>--Select--</option>
+                  </select>
+                </div>
+
+                <div class="pmt-spacer" aria-hidden="true"></div>
+              </div>
+
+              <section class="pmt-box" aria-label="Is Credit Interest Procedure Applicable">
+                <div class="pmt-box__bar">
+                  <span>Is Credit Interest Procedure Applicable</span>
+                  <div class="form-check pmt-bar-check">
+                    <input class="form-check-input" type="checkbox" id="CreditInterestApplicable" name="CreditInterestApplicable" />
+                  </div>
+                </div>
+                <div class="pmt-box__body">
+                  <div class="pmt-interest-grid">
+                    <div class="pmt-interest-col">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="CreditDayCountBasis">Day Count Basis</label>
+                        <select class="form-select" id="CreditDayCountBasis" name="CreditDayCountBasis">
+                          <option value="" selected></option>
+                          <option>Actual/365</option>
+                          <option>30/360</option>
+                        </select>
+                      </div>
+                      <div class="cbs-field cm-compact-field cbs-inline">
+                        <div class="form-check mt-3">
+                          <input class="form-check-input" type="checkbox" id="CreditInterestTaxable" name="CreditInterestTaxable" />
+                          <label class="form-check-label" for="CreditInterestTaxable">Is Interest Taxable</label>
+                        </div>
+                      </div>
+                      <div class="cbs-field cm-compact-field cbs-inline">
+                        <div class="form-check mt-1">
+                          <input class="form-check-input" type="checkbox" id="CreditAccrueInterest" name="CreditAccrueInterest" />
+                          <label class="form-check-label" for="CreditAccrueInterest">Accrue Interest</label>
+                        </div>
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="CreditIntApplFrequency">Int. Appl. Frequency</label>
+                        <select class="form-select" id="CreditIntApplFrequency" name="CreditIntApplFrequency">
+                          <option value="" selected></option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="pmt-interest-col">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="CreditInterestRounding">Interest Rounding</label>
+                        <select class="form-select" id="CreditInterestRounding" name="CreditInterestRounding">
+                          <option value="" selected></option>
+                        </select>
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="CreditTaxRule">Tax Rule</label>
+                        <select class="form-select" id="CreditTaxRule" name="CreditTaxRule">
+                          <option value="" selected>--Select--</option>
+                        </select>
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="CreditAccrualFrequency">Int. Accrual Frequency</label>
+                        <select class="form-select" id="CreditAccrualFrequency" name="CreditAccrualFrequency">
+                          <option value="" selected></option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="pmt-box" aria-label="Is Debit Interest Procedure Applicable">
+                <div class="pmt-box__bar">
+                  <span>Is Debit Interest Procedure Applicable</span>
+                  <div class="form-check pmt-bar-check">
+                    <input class="form-check-input" type="checkbox" id="DebitInterestApplicable" name="DebitInterestApplicable" />
+                  </div>
+                </div>
+                <div class="pmt-box__body">
+                  <div class="pmt-interest-grid">
+                    <div class="pmt-interest-col">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="DebitDayCountBasis">Day Count Basis</label>
+                        <select class="form-select" id="DebitDayCountBasis" name="DebitDayCountBasis">
+                          <option value="" selected></option>
+                          <option>Actual/365</option>
+                          <option>30/360</option>
+                        </select>
+                      </div>
+                      <div class="cbs-field cm-compact-field cbs-inline">
+                        <div class="form-check mt-3">
+                          <input class="form-check-input" type="checkbox" id="DebitInterestTaxable" name="DebitInterestTaxable" />
+                          <label class="form-check-label" for="DebitInterestTaxable">Is Interest Taxable</label>
+                        </div>
+                      </div>
+                      <div class="cbs-field cm-compact-field cbs-inline">
+                        <div class="form-check mt-1">
+                          <input class="form-check-input" type="checkbox" id="DebitAccrueInterest" name="DebitAccrueInterest" />
+                          <label class="form-check-label" for="DebitAccrueInterest">Accrue Interest</label>
+                        </div>
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="DebitIntApplFrequency">Int. Appl. Frequency</label>
+                        <select class="form-select" id="DebitIntApplFrequency" name="DebitIntApplFrequency">
+                          <option value="" selected></option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="pmt-interest-col">
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="DebitInterestRounding">Interest Rounding</label>
+                        <select class="form-select" id="DebitInterestRounding" name="DebitInterestRounding">
+                          <option value="" selected></option>
+                        </select>
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="DebitTaxRule">Tax Rule</label>
+                        <select class="form-select" id="DebitTaxRule" name="DebitTaxRule">
+                          <option value="" selected>--Select--</option>
+                        </select>
+                      </div>
+                      <div class="cbs-field cm-compact-field">
+                        <label class="cbs-label" for="DebitAccrualFrequency">Int. Accrual Frequency</label>
+                        <select class="form-select" id="DebitAccrualFrequency" name="DebitAccrualFrequency">
+                          <option value="" selected></option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="pmt-box" aria-label="Product Settings">
+                <div class="pmt-box__bar pmt-box__bar--compact">
+                  <span>Product Settings</span>
+                </div>
+              </section>
+
+              <div id="pmtToast" class="alert alert-info mt-3 d-none" role="alert"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="pmt-actions-wrap">
+          <div class="pmt-nav-actions" aria-label="History navigation">
+            <button type="button" class="btn btn-outline-success pmt-nav-action" aria-label="Back" data-pmt-nav-action="back">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <button type="button" class="btn btn-outline-success pmt-nav-action" aria-label="Forward" data-pmt-nav-action="forward">
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="cm-legacy-actions__group">
+            <p class="cm-legacy-actions__title">Actions</p>
+            <div class="cp-actions">
+              <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+              <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+              <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+              <button type="button" class="cm-shell__action" data-pmt-action="delete">Delete</button>
+              <button type="button" class="cm-shell__action cm-shell__action--success" data-pmt-action="save" disabled>Save</button>
+              <button type="button" class="cm-shell__action" data-pmt-action="cancel" disabled>Cancel</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/product/product-maintenance-treasury.js"></script>
+</body>
+
+</html>

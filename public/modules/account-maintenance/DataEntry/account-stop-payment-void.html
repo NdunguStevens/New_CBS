@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stop Payment/Void</title>
+  <link rel="stylesheet" href="account-stop-payment-void.css" />
+</head>
+<body>
+  <div class="spv-window" data-spv-window>
+    <div class="spv-title-bar" role="banner" aria-label="Window title bar">
+      <div class="spv-title-bar__left">
+        <span class="spv-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="spv-title-bar__text">1010 ::</span>
+      </div>
+      <div class="spv-title-bar__right" aria-label="Window controls">
+        <button class="spv-title-btn" type="button" data-spv-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="spv-title-btn" type="button" data-spv-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="spv-title-btn close" type="button" data-spv-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="spv-main">
+      <div class="spv-content" role="region" aria-label="Stop Payment/Void">
+        <div class="spv-scroll">
+          <div class="spv-header" role="group" aria-label="Identifiers">
+            <div class="spv-field">
+              <label class="spv-label spv-label--blue" for="branchId">Branch ID</label>
+              <div class="spv-input-group">
+                <input id="branchId" class="spv-input spv-input--short" type="text" value="1010" />
+                <input class="spv-input" type="text" value="Aela" />
+                <button class="spv-lookup" type="button" data-spv-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="spv-field">
+              <label class="spv-label spv-label--blue" for="accountId">Account ID</label>
+              <div class="spv-input-group">
+                <input id="accountId" class="spv-input" type="text" />
+                <button class="spv-lookup" type="button" data-spv-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+
+            <div class="spv-field">
+              <label class="spv-label" for="requestRef">Request Ref No</label>
+              <div class="spv-input-group">
+                <input id="requestRef" class="spv-input spv-input--ref" type="text" />
+                <button class="spv-lookup" type="button" data-spv-ref-lookup aria-label="Lookup request reference">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="spv-panel" role="group" aria-label="Stop payment details">
+            <div class="spv-panel__chrome" aria-hidden="true"></div>
+            <div class="spv-panel__body">
+              <div class="spv-two-col">
+                <div class="spv-col">
+                  <div class="spv-row">
+                    <label class="spv-label spv-label--blue" for="paymentType">Payment Type</label>
+                    <select id="paymentType" class="spv-select">
+                      <option>VOID</option>
+                      <option>STOP PAYMENT</option>
+                    </select>
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label spv-label--blue" for="chequeStart">Cheque Start</label>
+                    <input id="chequeStart" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="chequeDate">Cheque Date</label>
+                    <select id="chequeDate" class="spv-select">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label spv-label--blue" for="reasonId">Reason ID</label>
+                    <select id="reasonId" class="spv-select">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="stopPaymentDate">Stop Payment Date</label>
+                    <input id="stopPaymentDate" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="spv-col">
+                  <div class="spv-row">
+                    <label class="spv-label" for="chequeEnd">Cheque End</label>
+                    <input id="chequeEnd" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="chequeAmount">Cheque Amount</label>
+                    <input id="chequeAmount" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="reasonText">Reason</label>
+                    <input id="reasonText" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="instructionGivenBy">Instruction Given By</label>
+                    <input id="instructionGivenBy" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spv-gridbox" role="region" aria-label="Stop payment list">
+            <div class="spv-gridbox__header">
+              <div>Prefix</div>
+              <div>Start</div>
+              <div>End</div>
+              <div>Cheque Date</div>
+              <div>Reason</div>
+              <div>Stop Date</div>
+              <div>Amount</div>
+              <div>InstructionGivenBy</div>
+            </div>
+            <div class="spv-gridbox__body">
+              <div class="spv-gridbox__empty">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="spv-section" role="group" aria-label="Account details">
+            <div class="spv-section-title">Account Details</div>
+            <div class="spv-section-body">
+              <div class="spv-section-grid">
+                <div class="spv-col">
+                  <div class="spv-row">
+                    <label class="spv-label" for="clientId">Client ID</label>
+                    <input id="clientId" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="address1">Address 1</label>
+                    <input id="address1" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="city">City</label>
+                    <input id="city" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="phoneHome">Phone(Home)</label>
+                    <input id="phoneHome" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="faxNo">Fax No</label>
+                    <input id="faxNo" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="spv-col">
+                  <div class="spv-row">
+                    <label class="spv-label" for="productId">Product ID</label>
+                    <input id="productId" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="address2">Address 2</label>
+                    <input id="address2" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="country">Country</label>
+                    <input id="country" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="phoneWork">Phone(Work)</label>
+                    <input id="phoneWork" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                  <div class="spv-row">
+                    <label class="spv-label" for="mobile">Mobile</label>
+                    <input id="mobile" class="spv-input spv-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="spv-section" role="group" aria-label="Behind the scene">
+            <div class="spv-section-title">Behind The Scene</div>
+            <div class="spv-section-body">
+              <div class="spv-bts-grid">
+                <div class="spv-row">
+                  <label class="spv-label" for="currencyId">Currency ID</label>
+                  <input id="currencyId" class="spv-input spv-input--small" type="text" />
+                </div>
+                <div class="spv-row">
+                  <label class="spv-label" for="createdBy">Created By</label>
+                  <input id="createdBy" class="spv-input spv-input--small" type="text" readonly />
+                </div>
+                <div class="spv-row">
+                  <label class="spv-label" for="supervisedBy">Supervised By</label>
+                  <input id="supervisedBy" class="spv-input spv-input--small" type="text" readonly />
+                </div>
+                <div class="spv-row">
+                  <label class="spv-label" for="createdOn">Created On</label>
+                  <input id="createdOn" class="spv-input spv-input--small" type="text" readonly />
+                </div>
+                <div class="spv-row">
+                  <label class="spv-label" for="supervisedOn">Supervised On</label>
+                  <input id="supervisedOn" class="spv-input spv-input--small" type="text" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="spv-actions" aria-label="Actions">
+        <div class="spv-actions-spacer" aria-hidden="true"></div>
+        <div class="spv-actions-bottom" role="group" aria-label="Form actions">
+          <button class="spv-btn spv-btn--blue" type="button" data-spv-view><span class="spv-underline">View</span></button>
+          <button class="spv-btn" type="button" data-spv-add disabled><span class="spv-underline">Add</span></button>
+          <button class="spv-btn" type="button" data-spv-edit disabled><span class="spv-underline">Edit</span></button>
+          <button class="spv-btn" type="button" data-spv-delete disabled><span class="spv-underline">Delete</span></button>
+          <button class="spv-btn" type="button" data-spv-save disabled><span class="spv-underline">Save</span></button>
+          <button class="spv-btn" type="button" data-spv-cancel disabled><span class="spv-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-stop-payment-void.js"></script>
+</body>
+</html>

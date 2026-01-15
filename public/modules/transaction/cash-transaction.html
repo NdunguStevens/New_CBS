@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cash Transaction · Transaction</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body.cash-transaction {
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    body.cash-transaction .cm-cc-titlebar {
+      width: 100% !important;
+    }
+
+    body.cash-transaction .cm-workspace {
+      width: 100% !important;
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+      flex: none !important;
+    }
+
+    body.cash-transaction form.cm-shell-form {
+      width: 100% !important;
+      display: block !important;
+    }
+
+    body.cash-transaction main.cm-legacy-content {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      flex: none !important;
+      flex-direction: unset !important;
+      padding: 1.5rem !important;
+      background: transparent !important;
+      overflow: visible !important;
+    }
+
+    body.cash-transaction .card-surface {
+      width: 100% !important;
+      margin-bottom: 1rem !important;
+    }
+
+    body.cash-transaction .row {
+      width: 100% !important;
+    }
+
+    body.cash-transaction .cbs-label {
+      white-space: nowrap !important;
+      overflow: visible !important;
+      font-size: 0.85rem !important;
+    }
+
+    body.cash-transaction .col-md-4.cbs-label {
+      max-width: 42% !important;
+      flex: 0 0 42% !important;
+    }
+
+    body.cash-transaction .col-md-4.cbs-label ~ div[class*='col-md-8'] {
+      max-width: 58% !important;
+      flex: 0 0 58% !important;
+    }
+
+    body.cash-transaction .col-lg-3 .col-md-5.cbs-label {
+      max-width: 100% !important;
+      flex: 0 0 100% !important;
+      text-align: left !important;
+      margin-bottom: 0.25rem !important;
+    }
+
+    body.cash-transaction .col-lg-3 .col-md-7 {
+      max-width: 100% !important;
+      flex: 0 0 100% !important;
+      margin-bottom: 0.5rem !important;
+    }
+
+    body.cash-transaction .mt-card-titlebar {
+      border-top: none !important;
+      border-bottom: none !important;
+    }
+
+    body.cash-transaction section.card-surface {
+      border-top: none !important;
+    }
+
+    body.cash-transaction .row.g-2 > [class*='col-'] {
+      border-top: none !important;
+    }
+  </style>
+</head>
+
+<body class="cash-transaction legacy-desktop" data-page="cash-transaction">
+  <header class="cm-cc-titlebar" aria-label="Cash Transaction window header">
+    <div class="cm-cc-titlebar__inner">
+      <div class="cm-cc-titlebar__title">Cash Transaction</div>
+    </div>
+  </header>
+
+  <div class="cm-workspace">
+    <form id="cash-transaction-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <main class="cm-legacy-content" aria-label="Cash Transaction workspace" data-ui-region="main">
+
+        <!-- Transaction Details Section -->
+        <section id="ct-identifiers" class="card-surface" data-section="ct-identifiers" aria-labelledby="ct-identifiers-title">
+          <header class="mt-card-titlebar">
+            <h2 id="ct-identifiers-title" class="h6 mb-0 fw-semibold">TRANSACTION DETAILS</h2>
+          </header>
+
+          <div class="row g-2">
+            <div class="col-lg-9">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="TransactionType">Transaction Type</label>
+                <div class="col-md-8">
+                  <select id="transactionType" name="TransactionType" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="LiquidationOption">Liquidation Option</label>
+                <div class="col-md-8">
+                  <select id="liquidationOption" name="LiquidationOption" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="BranchID">Branch ID</label>
+                <div class="col-md-8">
+                  <div class="mt-branch-combo" aria-label="Branch ID and branch name">
+                    <input id="branchID" name="BranchID" type="text" class="form-control mt-required-field" value="0101" readonly required aria-required="true" />
+                    <input id="branchName" name="BranchName" type="text" class="form-control" placeholder="Head Office" readonly />
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="AccountID">Account ID</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="accountID" name="AccountID" type="text" class="form-control mt-required-field" required aria-required="true" />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Lookup account">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="InstrumentType">Instrument Type</label>
+                <div class="col-md-8">
+                  <select id="instrumentType" name="InstrumentType" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="InstrumentDate">Instrument Date (dd/mm/yyyy)</label>
+                <div class="col-md-8">
+                  <input id="instrumentDate" name="InstrumentDate" type="date" class="form-control mt-required-field" required aria-required="true" />
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="TransactionCurrency">Transaction Currency</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="transactionCurrency" name="TransactionCurrency" type="text" class="form-control mt-required-field" required aria-required="true" />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Lookup currency">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="TransactionID">Transaction ID</label>
+                <div class="col-md-8">
+                  <input id="transactionID" name="TransactionID" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="Narration">Narration</label>
+                <div class="col-md-8">
+                  <textarea id="narration" name="Narration" class="form-control" rows="3"></textarea>
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="TransactionAmount">Transaction Amount</label>
+                <div class="col-md-8">
+                  <input id="transactionAmount" name="TransactionAmount" type="number" step="0.01" class="form-control mt-required-field" required aria-required="true" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-5 cbs-label mt-blue-label text-md-end" for="SerialID">Serial ID</label>
+                <div class="col-md-7">
+                  <input id="serialID" name="SerialID" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-5 cbs-label mt-blue-label text-md-end" for="AccountType">Account Type</label>
+                <div class="col-md-7">
+                  <select id="accountType" name="AccountType" class="form-select">
+                    <option value="" selected disabled>--Select--</option>
+                    <option value="Customer">Customer</option>
+                    <option value="Internal">Internal</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charges & Exchange Section -->
+        <section id="ct-charges-section" class="card-surface" data-section="ct-charges-section" aria-labelledby="ct-charges-title">
+          <header class="mt-card-titlebar">
+            <h3 id="ct-charges-title" class="h6 mb-0 fw-semibold">CHARGES & EXCHANGE</h3>
+          </header>
+
+          <div class="row g-2">
+            <div class="col-lg-9">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-4 cbs-label text-md-end" for="CostCenterID">Cost Center ID</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="costCenterID" name="CostCenterID" type="text" class="form-control" />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Lookup cost center">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="WaiveCharges">Waive Charges</label>
+                <div class="col-md-8">
+                  <input id="waiveCharges" name="WaiveCharges" type="checkbox" class="form-check-input" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="ChargeAmount">Charge Amount</label>
+                <div class="col-md-8">
+                  <input id="chargeAmount" name="ChargeAmount" type="number" step="0.01" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="ExchangeRate">Exchange Rate</label>
+                <div class="col-md-8">
+                  <input id="exchangeRate" name="ExchangeRate" type="number" step="0.0001" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="ForexGainLoss">Forex Gain / Loss</label>
+                <div class="col-md-8">
+                  <input id="forexGainLoss" name="ForexGainLoss" type="number" step="0.01" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="LocalAmount">Local Amount</label>
+                <div class="col-md-8">
+                  <input id="localAmount" name="LocalAmount" type="number" step="0.01" class="form-control" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Behind The Scene Section -->
+        <section id="behind-the-scene" class="card-surface" data-section="behind-the-scene" aria-labelledby="bts-title">
+          <header class="mt-card-titlebar">
+            <h3 id="bts-title" class="h6 mb-0 fw-semibold">BEHIND THE SCENE</h3>
+          </header>
+
+          <div class="row g-2">
+            <div class="col-lg-9">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-4 cbs-label text-md-end" for="ClearBalance">Clear Balance</label>
+                <div class="col-md-8">
+                  <input id="clearBalance" name="ClearBalance" type="text" class="form-control" readonly />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="UnclearBalance">Unclear Balance</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="unclearBalance" name="UnclearBalance" type="text" class="form-control" readonly />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Add unclear balance">+</button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="UnsupervisedCredit">Unsupervised Credit</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="unsupervisedCredit" name="UnsupervisedCredit" type="text" class="form-control" readonly />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Add unsupervised credit">+</button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="UnsupervisedDebit">Unsupervised Debit</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="unsupervisedDebit" name="UnsupervisedDebit" type="text" class="form-control" readonly />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Add unsupervised debit">+</button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="DrawingPower">Drawing Power</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="drawingPower" name="DrawingPower" type="text" class="form-control" readonly />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Add drawing power">+</button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="FreezedAmount">Freezed Amount</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="freezedAmount" name="FreezedAmount" type="text" class="form-control" readonly />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Add freezed amount">+</button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="MinimumBalance">Minimum Balance</label>
+                <div class="col-md-8">
+                  <input id="minimumBalance" name="MinimumBalance" type="text" class="form-control" readonly />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="DepositBalance">Deposit Balance</label>
+                <div class="col-md-8">
+                  <input id="depositBalance" name="DepositBalance" type="text" class="form-control" readonly />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-3">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-5 cbs-label text-md-end" for="AvailableBalance">Available Balance</label>
+                <div class="col-md-7">
+                  <input id="availableBalance" name="AvailableBalance" type="text" class="form-control" readonly />
+                </div>
+
+                <label class="col-md-5 cbs-label text-md-end" for="AccountCurrencyID">Account Currency ID</label>
+                <div class="col-md-7">
+                  <input id="accountCurrencyID" name="AccountCurrencyID" type="text" class="form-control" readonly />
+                </div>
+
+                <label class="col-md-5 cbs-label text-md-end" for="SystemDate">System Date</label>
+                <div class="col-md-7">
+                  <input id="systemDate" name="SystemDate" type="text" class="form-control" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-audit" aria-label="Audit fields">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CreatedBy">Created By</label>
+                  <input id="createdBy" name="CreatedBy" type="text" class="form-control" readonly />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CreatedDate">Created Date</label>
+                  <input id="createdDate" name="CreatedDate" type="text" class="form-control" readonly />
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ApprovedBy">Approved By</label>
+                  <input id="approvedBy" name="ApprovedBy" type="text" class="form-control" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/data/countries.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/services/lookupService.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/transaction/cash-transaction.js"></script>
+</body>
+
+</html>

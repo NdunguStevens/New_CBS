@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Setup</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="language-selection.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <aside class="sidebar" aria-label="Section navigation">
+                <div class="sidebar-title">System Utilities</div>
+                <div class="nav-section">
+                    <button type="button" class="nav-toggle" data-current-section="language">
+                        <i class="bi bi-translate" aria-hidden="true"></i>
+                        <span class="nav-toggle-label">Language Setup</span>
+                        <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="nav-items">
+                        <button type="button" class="nav-item active" data-section="language">
+                            <i class="bi bi-translate" aria-hidden="true"></i>
+                            <span>Language Setup</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content" role="main">
+                <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
+                    <i class="bi" aria-hidden="true"></i>
+                    <span class="status-text"></span>
+                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
+                </div>
+
+                <form id="languageSetupForm" class="form" novalidate>
+                    <!-- Language Setup Section -->
+                    <div class="form-section" data-section="language">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-globe" aria-hidden="true"></i>
+                                <span>Language Preferences</span>
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label for="currentLanguage" class="form-label"><i class="bi bi-globe" aria-hidden="true"></i><span>Current Language</span></label>
+                                    <input type="text" id="currentLanguage" name="currentLanguage" class="form-control" placeholder="English" readonly>
+                                </div>
+                                <div class="form-control-group"></div>
+
+                                <div class="form-control-group">
+                                    <label for="newLanguage" class="form-label"><i class="bi bi-translate" aria-hidden="true"></i><span>Update Language</span></label>
+                                    <select id="newLanguage" name="newLanguage" class="form-control" data-required="true">
+                                        <option value="">Select language</option>
+                                        <option value="english">English</option>
+                                        <option value="french">French</option>
+                                        <option value="spanish">Spanish</option>
+                                        <option value="amharic">Amharic</option>
+                                        <option value="arabic">Arabic</option>
+                                    </select>
+                                </div>
+                                <div class="form-control-group"></div>
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </main>
+
+            <aside class="action-bar" aria-label="Actions">
+                <button class="action-btn save" data-action="save-language">
+                    <i class="bi bi-save-fill" aria-hidden="true"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn cancel" data-action="cancel-language">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <script src="language-selection.js"></script>
+</body>
+</html>
+

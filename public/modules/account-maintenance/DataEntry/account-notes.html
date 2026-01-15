@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Notes</title>
+  <link rel="stylesheet" href="account-notes.css" />
+</head>
+<body>
+  <div class="an-window" data-an-window>
+    <div class="an-title-bar" role="banner" aria-label="Window title bar">
+      <div class="an-title-bar__left">
+        <span class="an-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="an-title-bar__text">1010 ::</span>
+      </div>
+      <div class="an-title-bar__right" aria-label="Window controls">
+        <button class="an-title-btn" type="button" data-an-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="an-title-btn" type="button" data-an-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="an-title-btn close" type="button" data-an-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="an-main">
+      <div class="an-content" role="region" aria-label="Account Notes">
+        <div class="an-scroll">
+          <div class="an-panel" role="group" aria-label="Notes">
+            <div class="an-panel__chrome" aria-hidden="true"></div>
+            <textarea class="an-notes" aria-label="Account notes"></textarea>
+          </div>
+
+          <div class="an-audit" role="group" aria-label="Audit">
+            <div class="an-audit-row">
+              <div class="an-audit-item">
+                <label class="an-label" for="createdBy">Created By</label>
+                <input id="createdBy" class="an-input" type="text" readonly />
+              </div>
+              <div class="an-audit-item">
+                <label class="an-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" class="an-input" type="text" readonly />
+              </div>
+              <div class="an-audit-item">
+                <label class="an-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" class="an-input" type="text" readonly />
+              </div>
+            </div>
+            <div class="an-audit-row">
+              <div class="an-audit-item">
+                <label class="an-label" for="createdOn">Created On</label>
+                <input id="createdOn" class="an-input" type="text" readonly />
+              </div>
+              <div class="an-audit-item">
+                <label class="an-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" class="an-input" type="text" readonly />
+              </div>
+              <div class="an-audit-item">
+                <label class="an-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" class="an-input" type="text" readonly />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="an-actions" aria-label="Actions">
+        <div class="an-action-spacer" aria-hidden="true"></div>
+        <div class="an-action-buttons" role="group" aria-label="Action buttons">
+          <button class="an-btn" type="button" data-an-view><span class="an-underline">View</span></button>
+          <button class="an-btn" type="button" data-an-edit><span class="an-underline">Edit</span></button>
+          <button class="an-btn" type="button" data-an-save disabled>Save</button>
+          <button class="an-btn" type="button" data-an-cancel disabled>Cancel</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-notes.js"></script>
+</body>
+</html>
