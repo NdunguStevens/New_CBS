@@ -9,7 +9,6 @@
   --copilot-glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --copilot-text-main: #1e293b;
   --copilot-text-muted: #64748b;
-
   --dashboard-primary: var(--copilot-primary);
   --dashboard-secondary: #4f46e5;
   --dashboard-card: #ffffff;
@@ -4472,7 +4471,6 @@ body[data-page="module-dashboard"] .desktop-window {
 #productDataEntryModal .modal-body--iframe {
   height: min(72vh, 760px);
 }
-
 .modal-body--iframe {
   padding: 0;
   height: 80vh;
@@ -11662,11 +11660,535 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   }
 }
 
-/* Cash Payment Order (CPO) – Realization / Cancellation
-   Scoped to the module page only.
- */
-body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] {
+/* Product Maintenance - Treasury */
+body.product-maintenance-treasury .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(130px, 10vw, 180px);
+  column-gap: 0.95rem;
+}
+
+body.product-maintenance-treasury .cm-legacy-actions {
+  padding: 1.1rem 0.75rem 0.9rem;
+}
+
+body.product-maintenance-treasury .cm-legacy-actions__group {
+  gap: 0.5rem;
+}
+
+body.product-maintenance-treasury .cp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+body.product-maintenance-treasury .cp-actions .cm-shell__action {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.6rem;
+}
+
+body.product-maintenance-treasury .pmt-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0.55rem;
+  align-items: start;
+}
+
+body.product-maintenance-treasury .pmt-canvas {
+  min-width: 0;
+}
+
+body.product-maintenance-treasury .pmt-actions-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+body.product-maintenance-treasury .pmt-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+body.product-maintenance-treasury .pmt-nav-action {
+  min-width: 2.6rem;
+  min-height: 2.35rem;
+  padding: 0.4rem 0.45rem;
+}
+
+body.product-maintenance-treasury .pmt-top-grid {
+  display: grid;
+  /* Allow the grid to shrink without overflowing into the actions panel */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem 1.3rem;
+  align-items: end;
+  margin-top: 0.25rem;
+}
+
+body.product-maintenance-treasury .pmt-field,
+body.product-maintenance-treasury .pmt-top-grid .input-group {
+  min-width: 0;
+}
+
+body.product-maintenance-treasury .pmt-spacer {
+  min-height: 1px;
+}
+
+body.product-maintenance-treasury .pmt-date .form-control,
+body.product-maintenance-treasury .pmt-lookup .form-control {
+  /* Remove short caps; width is governed by the grid */
+  max-width: none;
+}
+
+body.product-maintenance-treasury .pmt-top-grid .form-control,
+body.product-maintenance-treasury .pmt-top-grid .form-select {
+  min-height: 2.4rem;
+}
+
+body.product-maintenance-treasury .pmt-top-grid .cbs-label {
+  /* Match Identities: small, crisp label above controls */
+  text-transform: uppercase;
+}
+
+body.product-maintenance-treasury .pmt-recent {
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.55rem;
+  min-height: 140px;
+}
+
+body.product-maintenance-treasury .pmt-recent__list {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #1f2937;
+}
+
+body.product-maintenance-treasury .pmt-recent__item {
+  padding: 0.35rem 0.45rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Product GL Interface */
+body.product-gl-interface .pgi-canvas {
+  min-width: 0;
+}
+
+body.product-gl-interface .pgi-gl-panel {
+  max-width: 100%;
+  margin: 0;
+}
+
+body.product-gl-interface .fa-gl-canvas {
+  display: grid;
+  gap: 12px;
+}
+
+body.product-gl-interface .fa-gl-topbar {
+  background: #ffffff;
+  border: 1px solid #dbe7f6;
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+body.product-gl-interface .fa-gl-topbar__bar {
+  height: 22px;
+  background: #0b78c6;
+}
+
+body.product-gl-interface .fa-gl-topbar__rows {
+  padding: 0.65rem 0.8rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+body.product-gl-interface .fa-gl-topbar .form-control,
+body.product-gl-interface .fa-gl-topbar .form-select {
+  min-height: 1.65rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.72rem;
+  border-radius: 0.4rem;
+}
+
+body.product-gl-interface .fa-gl-row {
+  display: grid;
+  grid-template-columns: clamp(130px, 16vw, 180px) minmax(0, 1fr) 34px 34px;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+body.product-gl-interface .fa-gl-row.fa-gl-row--no-btn {
+  grid-template-columns: clamp(140px, 18vw, 200px) minmax(0, 1fr);
+}
+
+body.product-gl-interface .fa-gl-row__label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: #0b78c6;
+  margin: 0;
+  text-align: right;
+}
+
+body.product-gl-interface .fa-gl-row__control {
+  min-width: 0;
+}
+
+body.product-gl-interface .fa-gl-search {
+  width: 34px;
+  min-height: 1.65rem;
+  padding: 0;
+  border-radius: 0.4rem;
+  border: 1px solid #c7d9f1;
+  background: #ffffff;
+  color: #0b78c6;
+  display: grid;
+  place-items: center;
+}
+
+body.product-gl-interface .fa-gl-toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(92px, 1fr));
+  gap: 0.55rem;
+  justify-content: center;
+  padding: 0.35rem 0 0;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+body.product-gl-interface .fa-legacy-toolbar-btn {
+  border-radius: 0.5rem;
+  border: 1px solid #c7d9f1;
+  background: #ffffff;
+  color: #0b78c6;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.6rem;
+  min-height: 2.1rem;
+}
+
+body.product-gl-interface .fa-legacy-toolbar-btn:disabled {
+  opacity: 1;
+  color: #94a3b8;
+  background: #f6f8fb;
+  border-color: #e5eef9;
+}
+
+body.product-gl-interface .fa-gl-grid {
+  border: 1px solid #e5eef9;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  min-height: clamp(320px, 42vh, 520px);
+}
+
+body.product-gl-interface .fa-gl-grid .table-responsive {
+  min-height: clamp(320px, 42vh, 520px);
+}
+
+body.product-gl-interface .fa-gl-grid thead th {
+  background: #ffffff;
+  color: #2b3b50;
+  border-bottom: 1px solid #c7d9f1;
+  font-weight: 700;
+}
+
+body.product-gl-interface .pgi-recent {
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 0.55rem;
+  min-height: 140px;
+}
+
+body.product-gl-interface .pgi-recent__list {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #1f2937;
+}
+
+body.product-gl-interface .pgi-recent__item {
+  padding: 0.35rem 0.45rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+body.product-gl-interface .fa-gl-grid .table > :not(caption) > * > * {
+  border-bottom-color: transparent;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] {
+  padding: 0;
+  overflow: hidden;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] > header {
+  background: #0b78c6;
+  padding: 0.55rem 0.9rem;
+  margin: 0;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] > header .section-title {
+  color: #ffffff;
+  font-size: 0.92rem;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
+  margin: 0;
+  padding: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1.2rem;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-col {
+  display: contents;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
+  min-height: 1.65rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.72rem;
+  border-radius: 0.4rem;
+}
+
+body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field > .cbs-label {
+  font-size: 0.68rem;
+}
+
+@media (max-width: 992px) {
+  body.product-gl-interface .pgi-layout {
+    grid-template-columns: 1fr;
+  }
+
+  body.product-gl-interface .fa-gl-row {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  body.product-gl-interface .fa-gl-row__label {
+    text-align: left;
+    margin-bottom: 4px;
+  }
+
+  body.product-gl-interface .fa-gl-search {
+    width: 44px;
+  }
+
+  body.product-gl-interface .fa-gl-toolbar {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+}
+
+/* Product Documents */
+body.product-documents {
+  background: #d7e8fb;
+}
+
+body.product-documents .cm-react-orbs {
+  display: none;
+}
+
+body.product-documents .pd-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  gap: 14px;
+  padding: 14px;
+  align-items: stretch;
+}
+
+body.product-documents .pd-main {
+  min-width: 0;
+}
+
+body.product-documents .pd-titlebar {
+  background: #1f75b8;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 10px 12px;
+  border: 1px solid #1f75b8;
+}
+
+body.product-documents .pd-grid {
+  border: 1px solid #1f75b8;
+  border-top: 0;
+  background: #ffffff;
+  min-height: clamp(320px, 55vh, 520px);
+}
+
+body.product-documents .pd-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+body.product-documents .pd-table thead th {
+  background: #2a78c7;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #1f75b8;
+  padding: 10px 10px;
+}
+
+body.product-documents .pd-col-row {
+  width: 46px;
+}
+
+body.product-documents .pd-col-desc {
+  text-align: left;
+}
+
+body.product-documents .pd-col-flag {
+  text-align: center;
+  width: 150px;
+}
+
+body.product-documents .pd-table tbody td {
+  background: #eaf3ff;
+  border-bottom: 1px solid #b9d4f3;
+  font-size: 0.82rem;
+  padding: 10px 10px;
+}
+
+body.product-documents .pd-table tbody tr:nth-child(even) td {
+  background: #deedff;
+}
+
+body.product-documents .pd-table tbody td.pd-rownum {
+  background: #2a78c7;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+body.product-documents .pd-table tbody td.pd-flag {
+  text-align: center;
+}
+
+body.product-documents .pd-actions-rail {
+  padding: 1.1rem 0.75rem 0.9rem;
+}
+
+body.product-documents .pd-actions-rail .cm-legacy-actions__title {
+  font-size: 0.85rem;
+}
+
+body.product-documents .pd-actions-rail .cp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+body.product-documents .pd-actions-rail .cp-actions .cm-shell__action {
+  min-height: 2.5rem;
+  padding: 0.55rem 0.6rem;
+}
+
+@media (max-width: 992px) {
+  body.product-documents .pd-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Product: User Defined Fields */
+body.product-user-defined-fields {
+  background: #ffffff;
+}
+
+body.product-user-defined-fields .cm-react-orbs {
+  display: none;
+}
+
+body.product-user-defined-fields .pudf-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 14px;
+  padding: 14px;
+  align-items: stretch;
+}
+
+body.product-user-defined-fields .pudf-main {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+body.product-user-defined-fields .pudf-canvas {
+  background: #ffffff;
+  border: 1px solid #1f75b8;
+  min-height: clamp(340px, 66vh, 620px);
+}
+
+body.product-user-defined-fields .pudf-topstrip {
+  height: 18px;
+  background: #1f75b8;
+}
+
+body.product-user-defined-fields .pudf-body {
+  min-height: 200px;
+}
+
+body.product-user-defined-fields .pudf-actions-rail {
+  padding: 1.1rem 0.75rem 0.9rem;
+}
+
+body.product-user-defined-fields .pudf-actions-rail .cp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+body.product-user-defined-fields .pudf-actions-rail .cp-actions .cm-shell__action {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 992px) {
+  body.product-user-defined-fields .pudf-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Product: Product Charges */
+body.product-charges {
+  background: #ffffff;
+}
+
+body.product-charges .cm-react-orbs {
+  display: none;
+}
+
+body.product-charges .pc-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 14px;
+  padding: 14px;
+  align-items: stretch;
+}
+
+body.product-charges .pc-main {
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+body.product-charges .pc-grid {
+  border: 1px solid #1f75b8;
+  background: #ffffff;
+  min-height: clamp(280px, 54vh, 520px);
+}
+
+body.product-charges .pc-table thead th {
   background: #f3f6fb;
+}
+
+/* Cash Payment Order (CPO) – Realization / Cancellation */
+body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] {
   --cpo-bar-bg: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
   --cpo-bar-shadow: 0 10px 24px rgba(12, 20, 52, 0.16);
   --cpo-card-shadow: 0 10px 26px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.05);
@@ -16590,4 +17112,27 @@ body[data-page="user-maintenance"] .mcs-dataentry-shell .clm-actions .card-surfa
   color: #78350f;
   font-weight: 600;
   box-shadow: inset 0 0 0 1px #fcd34d;
+}
+
+@media (max-width: 992px) {
+  body.system-codes .su-id-row {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+
+  body.system-codes .su-id-label {
+    text-align: left;
+  }
+
+  body.system-codes .su-bts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body.system-codes .su-bts-row {
+    grid-template-columns: 1fr;
+  }
+
+  body.system-codes .su-bts-label {
+    text-align: left;
+  }
 }
