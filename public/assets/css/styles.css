@@ -2956,8 +2956,8 @@ body.copilot-theme .legacy-taskbar {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  /* Keep below Bootstrap modals so windows appear on top. */
-  z-index: 1030 !important;
+  /* Keep above modals so Start is always clickable. */
+  z-index: 2147483647 !important;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   color: #ffffff;
 }
@@ -2965,13 +2965,13 @@ body.copilot-theme .legacy-taskbar {
 /* Start Menu - Highest Z-Index */
 .start-menu {
   /* Above Bootstrap modals when the Start menu is visible. */
-  z-index: 1061 !important;
+  z-index: 2147483646 !important;
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.25);
 }
 
 .start-overlay {
-  z-index: 1060 !important;
+  z-index: 2147483645 !important;
 }
 
 .start-menu__profile {
@@ -3278,19 +3278,23 @@ body.copilot-theme .legacy-taskbar {
 
 /* Start menu and taskbar should be highest */
 .legacy-taskbar {
-  /* Keep below modals so windows stay interactive. */
-  z-index: 1030 !important;
+  /* Keep above modals so Start/taskbar remain accessible. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483647 !important;
 }
 
 .start-menu {
   position: fixed !important;
-  z-index: 1061 !important;
-  /* Always on top */
+  z-index: 2147483646 !important;
+  /* Always above modals */
 }
 
 .start-overlay {
   position: fixed !important;
-  z-index: 1060 !important;
+  z-index: 2147483645 !important;
 }
 
 .legacy-status-bar .status-pill {
@@ -3328,8 +3332,8 @@ body.copilot-theme .legacy-taskbar {
   opacity: 0;
   pointer-events: none;
   transition: transform 0.25s ease, opacity 0.25s ease;
-  /* Keep below modals; otherwise windows can open behind the nav. */
-  z-index: 1035 !important;
+  /* Default below modals; when opened we raise it above windows for selection. */
+  z-index: 1045 !important;
 }
 
 /* SPM Risk Acceptance Level (legacy-look, match client-maintenance theme) */
@@ -3710,6 +3714,8 @@ body.copilot-theme .legacy-taskbar {
   transform: translateX(0);
   opacity: 1;
   pointer-events: auto;
+  /* Must be above module windows/modals so the menu stays clickable. */
+  z-index: 2147483644 !important;
 }
 
 .legacy-nav .nav-header {
@@ -4142,7 +4148,9 @@ body[data-page="module-dashboard"] .desktop-window {
 }
 
 .legacy-taskbar {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
   width: 100%;
   background: #0f172a;
@@ -4152,7 +4160,7 @@ body[data-page="module-dashboard"] .desktop-window {
   justify-content: space-between;
   padding: 0.5rem 1rem;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
-  z-index: 2000 !important;
+  z-index: 2147483640 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -4266,7 +4274,7 @@ body[data-page="module-dashboard"] .desktop-window {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   border: 1px solid rgba(255, 255, 255, 0.5);
   font-family: inherit;
-  z-index: 2100;
+  z-index: 2147483641;
   /* CRITICAL: Higher than modals (1055) */
 }
 
@@ -4406,7 +4414,7 @@ body[data-page="module-dashboard"] .desktop-window {
   inset: 0;
   background: transparent;
   display: none;
-  z-index: 900;
+  z-index: 2147483635;
 }
 
 .start-overlay.is-visible {
@@ -6322,17 +6330,27 @@ body[data-page="client"] .card-surface {
 }
 
 /* React desktop inspired palette */
-body[data-page="client-maintenance"] {
+body[data-page="client-maintenance"],
+body[data-page="account-maintenance"],
+body[data-page="lg-application"],
+body[data-page="lcpo-account-application"],
+body[data-page="lcpo-amendment-extension-application"],
+body[data-page="export-letter-of-credit"],
+body[data-page="forex-permit-request"],
+body[data-page="advance-payment-maintenance"],
+body[data-page="sales-contract-registration"],
+body[data-page="purchase-order-application"],
+body[data-page="bank-parameters"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
-  --cm-primary-500: #3b82f6;
+  --cm-primary-500: #5b9fd9;
   --cm-secondary-500: #8b5cf6;
   --cm-accent-500: #10b981;
   --cm-surface: rgba(255, 255, 255, 0.92);
-  --cm-border: rgba(59, 130, 246, 0.18);
+  --cm-border: rgba(91, 159, 217, 0.18);
   --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
-  background: radial-gradient(1200px 800px at 10% -10%, rgba(59, 130, 246, 0.15), transparent),
+  background: radial-gradient(1200px 800px at 10% -10%, rgba(91, 159, 217, 0.15), transparent),
     radial-gradient(900px 600px at 110% 10%, rgba(139, 92, 246, 0.12), transparent),
     radial-gradient(800px 500px at 50% 80%, rgba(16, 185, 129, 0.08), transparent),
     linear-gradient(180deg, #f3f6ff 0%, #f9fbff 60%, #ffffff 100%);
@@ -6458,10 +6476,19 @@ body[data-page="lg-documents"] .cm-react-orbs,
 body[data-page="lg-guarantors"] .cm-react-orbs,
 body[data-page="lg-portfolio"] .cm-react-orbs,
 body[data-page="bank-parameters"] .cm-react-orbs,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-react-orbs,
+body[data-page="lc-portfolio"] .cm-react-orbs,
 body[data-page="bill-account-application"] .cm-react-orbs,
 body[data-page="bill-sanction-details"] .cm-react-orbs,
 body[data-page="bill-contract-messages"] .cm-react-orbs,
-body[data-page="close-lg"] .cm-react-orbs {
+body[data-page="close-lg"] .cm-react-orbs,
+body[data-page="lcpo-account-application"] .cm-react-orbs,
+body[data-page="lcpo-amendment-extension-application"] .cm-react-orbs,
+body[data-page="export-letter-of-credit"] .cm-react-orbs,
+body[data-page="forex-permit-request"] .cm-react-orbs,
+body[data-page="advance-payment-maintenance"] .cm-react-orbs,
+body[data-page="sales-contract-registration"] .cm-react-orbs,
+body[data-page="purchase-order-application"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -6513,6 +6540,13 @@ body[data-page="close-lg"] .cm-react-orbs {
 body[data-page="client-maintenance"] .cm-workspace,
 body[data-page="account-maintenance"] .cm-workspace,
 body[data-page="lg-application"] .cm-workspace,
+body[data-page="lcpo-account-application"] .cm-workspace,
+body[data-page="lcpo-amendment-extension-application"] .cm-workspace,
+body[data-page="export-letter-of-credit"] .cm-workspace,
+body[data-page="forex-permit-request"] .cm-workspace,
+body[data-page="advance-payment-maintenance"] .cm-workspace,
+body[data-page="sales-contract-registration"] .cm-workspace,
+body[data-page="purchase-order-application"] .cm-workspace,
 body[data-page="lg-facility-application"] .cm-workspace,
 body[data-page="lg-maintenance"] .cm-workspace,
 body[data-page="lg-portfolio"] .cm-workspace,
@@ -6680,86 +6714,18 @@ body[data-page="bill-sanction-details"] .cm-section .table-responsive {
   min-height: 0;
 }
 
-body[data-page="bill-sanction-details"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-  height: 98%;
-  max-height: 98%;
-}
-
-body[data-page="bill-sanction-details"],
-body[data-page="bill-sanction-details"] .cm-workspace {
-  height: 100%;
-}
-
-body[data-page="close-lg"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-}
-
-body[data-page="availment-settlement"] .cm-shell-form {
-  grid-template-columns: 90fr 10fr;
-}
-
-body[data-page="lg-portfolio"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-  grid-template-rows: 1fr auto;
-  height: 100%;
-}
-
-body[data-page="lg-portfolio"] .lg-portfolio-footer {
-  grid-column: 1 / -1;
-}
-
-body[data-page="lg-portfolio"] .cm-legacy-content {
-  min-height: 0;
-}
-
-body[data-page="lg-portfolio"] .cm-content-scroll {
-  height: 100%;
-}
-
-body[data-page="lg-portfolio"] .cm-section {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="lg-portfolio"] .cm-section .card-surface {
-  flex: 1 1 auto;
-}
-
-body[data-page="close-lg"],
-body[data-page="close-lg"] .cm-workspace {
-  position: relative;
-  z-index: 1;
-}
-
-body[data-page="bill-sanction-details"] .cm-legacy-content {
-  min-height: 0;
-}
-
-body[data-page="bill-sanction-details"] .cm-content-scroll {
-  height: 100%;
-}
-
-body[data-page="bill-sanction-details"] .cm-section {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="bill-sanction-details"] .cm-section .card-surface {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="bill-sanction-details"] .cm-section .table-responsive {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-body[data-page="client-maintenance"] .cm-shell-form {
+body[data-page="client-maintenance"] .cm-shell-form,
+body[data-page="account-maintenance"] .cm-shell-form,
+body[data-page="lg-application"] .cm-shell-form,
+body[data-page="lcpo-account-application"] .cm-shell-form,
+body[data-page="lcpo-amendment-extension-application"] .cm-shell-form,
+body[data-page="export-letter-of-credit"] .cm-shell-form,
+body[data-page="forex-permit-request"] .cm-shell-form,
+body[data-page="advance-payment-maintenance"] .cm-shell-form,
+body[data-page="sales-contract-registration"] .cm-shell-form,
+body[data-page="purchase-order-application"] .cm-shell-form,
+body[data-page="lg-facility-application"] .cm-shell-form,
+body[data-page="bank-parameters"] .cm-shell-form {
   background: var(--cm-surface);
   border-radius: 1.5rem;
   border: 1px solid var(--cm-border);
@@ -6769,7 +6735,17 @@ body[data-page="client-maintenance"] .cm-shell-form {
   backdrop-filter: blur(16px);
 }
 
-body[data-page="client-maintenance"] .card-surface {
+body[data-page="client-maintenance"] .card-surface,
+body[data-page="account-maintenance"] .card-surface,
+body[data-page="lg-application"] .card-surface,
+body[data-page="lcpo-account-application"] .card-surface,
+body[data-page="export-letter-of-credit"] .card-surface,
+body[data-page="forex-permit-request"] .card-surface,
+body[data-page="advance-payment-maintenance"] .card-surface,
+body[data-page="sales-contract-registration"] .card-surface,
+body[data-page="purchase-order-application"] .card-surface,
+body[data-page="lg-facility-application"] .card-surface,
+body[data-page="bank-parameters"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
@@ -6833,6 +6809,9 @@ body[data-page="client-maintenance"] .cm-shell__action--success {
 
 body[data-page="account-maintenance"] .cm-legacy-nav,
 body[data-page="lg-application"] .cm-legacy-nav,
+body[data-page="lcpo-account-application"] .cm-legacy-nav,
+body[data-page="export-letter-of-credit"] .cm-legacy-nav,
+body[data-page="purchase-order-application"] .cm-legacy-nav,
 body[data-page="lg-facility-application"] .cm-legacy-nav,
 body[data-page="bank-parameters"] .cm-legacy-nav {
   background: #ffffff;
@@ -6848,6 +6827,9 @@ body[data-page="bank-parameters"] .cm-legacy-nav {
 body[data-page="client-maintenance"] .cm-nav-section,
 body[data-page="account-maintenance"] .cm-nav-section,
 body[data-page="lg-application"] .cm-nav-section,
+body[data-page="lcpo-account-application"] .cm-nav-section,
+body[data-page="export-letter-of-credit"] .cm-nav-section,
+body[data-page="purchase-order-application"] .cm-nav-section,
 body[data-page="lg-facility-application"] .cm-nav-section,
 body[data-page="bank-parameters"] .cm-nav-section {
   border-bottom: 1px solid #e5e7eb;
@@ -6856,6 +6838,9 @@ body[data-page="bank-parameters"] .cm-nav-section {
 body[data-page="client-maintenance"] .cm-nav-section:last-child,
 body[data-page="account-maintenance"] .cm-nav-section:last-child,
 body[data-page="lg-application"] .cm-nav-section:last-child,
+body[data-page="lcpo-account-application"] .cm-nav-section:last-child,
+body[data-page="export-letter-of-credit"] .cm-nav-section:last-child,
+body[data-page="purchase-order-application"] .cm-nav-section:last-child,
 body[data-page="lg-facility-application"] .cm-nav-section:last-child,
 body[data-page="bank-parameters"] .cm-nav-section:last-child {
   border-bottom: none;
@@ -6864,6 +6849,9 @@ body[data-page="bank-parameters"] .cm-nav-section:last-child {
 body[data-page="client-maintenance"] .cm-nav-toggle,
 body[data-page="account-maintenance"] .cm-nav-toggle,
 body[data-page="lg-application"] .cm-nav-toggle,
+body[data-page="lcpo-account-application"] .cm-nav-toggle,
+body[data-page="export-letter-of-credit"] .cm-nav-toggle,
+body[data-page="purchase-order-application"] .cm-nav-toggle,
 body[data-page="lg-facility-application"] .cm-nav-toggle,
 body[data-page="bank-parameters"] .cm-nav-toggle {
   background: #5b9fd9;
@@ -6886,6 +6874,9 @@ body[data-page="bank-parameters"] .cm-nav-toggle {
 body[data-page="client-maintenance"] .cm-nav-toggle:hover,
 body[data-page="account-maintenance"] .cm-nav-toggle:hover,
 body[data-page="lg-application"] .cm-nav-toggle:hover,
+body[data-page="lcpo-account-application"] .cm-nav-toggle:hover,
+body[data-page="export-letter-of-credit"] .cm-nav-toggle:hover,
+body[data-page="purchase-order-application"] .cm-nav-toggle:hover,
 body[data-page="lg-facility-application"] .cm-nav-toggle:hover,
 body[data-page="bank-parameters"] .cm-nav-toggle:hover {
   background: #4a8cc4;
@@ -6894,15 +6885,1189 @@ body[data-page="bank-parameters"] .cm-nav-toggle:hover {
 body[data-page="client-maintenance"] .cm-nav-toggle .bi,
 body[data-page="account-maintenance"] .cm-nav-toggle .bi,
 body[data-page="lg-application"] .cm-nav-toggle .bi,
+body[data-page="lcpo-account-application"] .cm-nav-toggle .bi,
+body[data-page="export-letter-of-credit"] .cm-nav-toggle .bi,
+body[data-page="purchase-order-application"] .cm-nav-toggle .bi,
 body[data-page="lg-facility-application"] .cm-nav-toggle .bi,
 body[data-page="bank-parameters"] .cm-nav-toggle .bi {
   color: #ffffff;
   font-size: 1.1rem;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle__label {
+body[data-page="client-maintenance"] .cm-nav-toggle__label,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-nav-toggle__label {
   margin: 0;
   font-weight: 600;
+}
+
+/* LC/PO Account Application (Trade Finance) */
+body[data-page="lcpo-account-application"] .lcpo-surface {
+  padding: 0.75rem;
+  min-height: 620px;
+}
+
+body[data-page="lcpo-account-application"] .cm-nav-section {
+  border: 1px solid #a9b4bf;
+}
+
+body[data-page="lcpo-account-application"] .cm-nav-toggle {
+  background: #e9edf2;
+  color: #111827;
+  border: 0;
+  padding: 0.45rem 0.55rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+body[data-page="lcpo-account-application"] .cm-nav-toggle:hover {
+  background: #dee6ee;
+}
+
+body[data-page="lcpo-account-application"] .cm-nav-toggle .bi {
+  color: #374151;
+  font-size: 0.75rem;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #a9b4bf;
+  background: rgba(255, 255, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-page="lcpo-account-application"] .cm-nav-items,
+body[data-page="lcpo-amendment-extension-application"] .cm-nav-items,
+body[data-page="purchase-order-application"] .cm-nav-items {
+  border-top: 1px solid #a9b4bf;
+  background: #ffffff;
+  max-height: 500px;
+  overflow: hidden;
+  transition: max-height 0.18s ease, opacity 0.18s ease;
+  opacity: 1;
+}
+
+body[data-page="lcpo-account-application"] .cm-nav-items.is-collapsed,
+body[data-page="lcpo-amendment-extension-application"] .cm-nav-items.is-collapsed,
+body[data-page="purchase-order-application"] .cm-nav-items.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  border-top: 0;
+}
+
+body[data-page="purchase-order-application"] .cm-nav-section {
+  border: 1px solid #a9b4bf;
+}
+
+body[data-page="purchase-order-application"] .cm-nav-toggle {
+  background: #e9edf2;
+  color: #111827;
+  border: 0;
+  padding: 0.45rem 0.55rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+body[data-page="purchase-order-application"] .cm-nav-toggle:hover {
+  background: #dee6ee;
+}
+
+body[data-page="purchase-order-application"] .cm-nav-toggle .bi {
+  color: #374151;
+  font-size: 0.75rem;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #a9b4bf;
+  background: rgba(255, 255, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-page="purchase-order-application"] .po-nav-item {
+  display: block;
+  width: calc(100% - 0.9rem);
+  margin: 0.35rem 0.45rem;
+  text-align: left;
+  border: 1px solid #c7d0da;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.55rem;
+}
+
+body[data-page="purchase-order-application"] .po-nav-item:hover {
+  background: #f6f8fb;
+}
+
+body[data-page="purchase-order-application"] .po-nav-item[aria-current="true"] {
+  background: #eef6ff;
+  border-color: #8cbdf2;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-header {
+  display: none;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-dataentry-item,
+body[data-page="lcpo-amendment-extension-application"] .lcpo-nav-item {
+  display: block;
+  width: calc(100% - 0.9rem);
+  margin: 0.35rem 0.45rem;
+  text-align: left;
+  border: 1px solid #c7d0da;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.55rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-dataentry-item:hover,
+body[data-page="lcpo-amendment-extension-application"] .lcpo-nav-item:hover {
+  background: #f6f8fb;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-dataentry-item[aria-current="true"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-nav-item[aria-current="true"] {
+  background: #eef6ff;
+  border-color: #8cbdf2;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-panel {
+  background: #eaf6ff;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  border-radius: 0.25rem;
+  padding: 0.75rem 0.9rem;
+}
+
+/* Export Letter Of Credit (Trade Finance) */
+body[data-page="export-letter-of-credit"] .cm-shell-form,
+body[data-page="forex-permit-request"] .cm-shell-form,
+body[data-page="advance-payment-maintenance"] .cm-shell-form,
+body[data-page="sales-contract-registration"] .cm-shell-form,
+body[data-page="purchase-order-application"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(140px, 9vw, 170px);
+}
+
+body[data-page="export-letter-of-credit"] .elc-surface,
+body[data-page="lcpo-amendment-extension-application"] .elc-surface,
+body[data-page="forex-permit-request"] .elc-surface,
+body[data-page="advance-payment-maintenance"] .elc-surface,
+body[data-page="sales-contract-registration"] .elc-surface,
+body[data-page="purchase-order-application"] .elc-surface {
+  padding: 0.75rem;
+  min-height: 620px;
+}
+
+body[data-page="purchase-order-application"] .po-layout {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+body[data-page="purchase-order-application"] .po-left-rail {
+  flex: 0 0 150px;
+  width: 150px;
+}
+
+body[data-page="purchase-order-application"] .po-view-select {
+  background: rgba(234, 246, 255, 0.85);
+  border-color: #a9b4bf;
+}
+
+body[data-page="purchase-order-application"] .po-history-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+body[data-page="purchase-order-application"] .po-history-dialog {
+  width: min(96vw, 1220px);
+  max-width: 1220px;
+}
+
+body[data-page="purchase-order-application"] .po-history-modal {
+  height: min(86vh, 820px);
+}
+
+body[data-page="purchase-order-application"] .po-history-modal .modal-body {
+  overflow: hidden;
+}
+
+body[data-page="purchase-order-application"] .po-history-main {
+  min-height: 0;
+}
+
+body[data-page="purchase-order-application"] .po-history-main .elc-tablewrap {
+  height: clamp(420px, 55vh, 610px);
+  overflow: auto;
+}
+
+body[data-page="purchase-order-application"] .po-history-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.25rem;
+}
+
+@media (max-width: 768px) {
+  body[data-page="purchase-order-application"] .po-layout {
+    flex-direction: column;
+  }
+
+  body[data-page="purchase-order-application"] .po-left-rail {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  body[data-page="purchase-order-application"] .po-history-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  body[data-page="export-letter-of-credit"] .cm-shell-form,
+  body[data-page="forex-permit-request"] .cm-shell-form,
+  body[data-page="advance-payment-maintenance"] .cm-shell-form,
+  body[data-page="sales-contract-registration"] .cm-shell-form,
+  body[data-page="purchase-order-application"] .cm-shell-form {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-page="export-letter-of-credit"] .cm-legacy-actions,
+  body[data-page="forex-permit-request"] .cm-legacy-actions,
+  body[data-page="advance-payment-maintenance"] .cm-legacy-actions,
+  body[data-page="sales-contract-registration"] .cm-legacy-actions,
+  body[data-page="purchase-order-application"] .cm-legacy-actions {
+    grid-column: 1 / -1;
+  }
+}
+body[data-page="export-letter-of-credit"] .elc-header-block,
+body[data-page="lcpo-amendment-extension-application"] .elc-header-block,
+body[data-page="forex-permit-request"] .elc-header-block,
+body[data-page="advance-payment-maintenance"] .elc-header-block,
+body[data-page="sales-contract-registration"] .elc-header-block,
+body[data-page="purchase-order-application"] .elc-header-block {
+  border: 1px solid #7aaee6;
+  background: rgba(234, 246, 255, 0.85);
+  padding: 0.6rem 0.65rem;
+  margin-bottom: 0.55rem;
+}
+body[data-page="export-letter-of-credit"] .elc-header-grid,
+body[data-page="lcpo-amendment-extension-application"] .elc-header-grid,
+body[data-page="forex-permit-request"] .elc-header-grid,
+body[data-page="advance-payment-maintenance"] .elc-header-grid,
+body[data-page="sales-contract-registration"] .elc-header-grid,
+body[data-page="purchase-order-application"] .elc-header-grid {
+  display: grid;
+  gap: 0.35rem;
+}
+body[data-page="export-letter-of-credit"] .elc-header-row,
+body[data-page="lcpo-amendment-extension-application"] .elc-header-row,
+body[data-page="forex-permit-request"] .elc-header-row,
+body[data-page="advance-payment-maintenance"] .elc-header-row,
+body[data-page="sales-contract-registration"] .elc-header-row,
+body[data-page="purchase-order-application"] .elc-header-row {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr) 155px minmax(0, 1fr);
+  gap: 0.55rem 0.75rem;
+  align-items: center;
+}
+body[data-page="export-letter-of-credit"] .elc-control--span-all,
+body[data-page="lcpo-amendment-extension-application"] .elc-control--span-all,
+body[data-page="forex-permit-request"] .elc-control--span-all,
+body[data-page="advance-payment-maintenance"] .elc-control--span-all,
+body[data-page="sales-contract-registration"] .elc-control--span-all,
+body[data-page="purchase-order-application"] .elc-control--span-all {
+  grid-column: 2 / -1;
+}
+body[data-page="export-letter-of-credit"] .elc-control--checkbox,
+body[data-page="lcpo-amendment-extension-application"] .elc-control--checkbox,
+body[data-page="forex-permit-request"] .elc-control--checkbox,
+body[data-page="advance-payment-maintenance"] .elc-control--checkbox,
+body[data-page="sales-contract-registration"] .elc-control--checkbox,
+body[data-page="purchase-order-application"] .elc-control--checkbox {
+  display: flex;
+  align-items: center;
+}
+body[data-page="export-letter-of-credit"] .elc-tablist,
+body[data-page="lcpo-amendment-extension-application"] .elc-tablist,
+body[data-page="forex-permit-request"] .elc-tablist,
+body[data-page="advance-payment-maintenance"] .elc-tablist,
+body[data-page="sales-contract-registration"] .elc-tablist,
+body[data-page="purchase-order-application"] .elc-tablist {
+  border-bottom: 1px solid #a9b4bf;
+  margin-bottom: 0.35rem;
+}
+body[data-page="export-letter-of-credit"] .elc-tablist .nav-link,
+body[data-page="lcpo-amendment-extension-application"] .elc-tablist .nav-link,
+body[data-page="forex-permit-request"] .elc-tablist .nav-link,
+body[data-page="advance-payment-maintenance"] .elc-tablist .nav-link,
+body[data-page="sales-contract-registration"] .elc-tablist .nav-link,
+body[data-page="purchase-order-application"] .elc-tablist .nav-link {
+  border-radius: 0;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.78rem;
+  color: #111827;
+}
+body[data-page="export-letter-of-credit"] .elc-tablist .nav-link.active,
+body[data-page="lcpo-amendment-extension-application"] .elc-tablist .nav-link.active,
+body[data-page="forex-permit-request"] .elc-tablist .nav-link.active,
+body[data-page="advance-payment-maintenance"] .elc-tablist .nav-link.active,
+body[data-page="sales-contract-registration"] .elc-tablist .nav-link.active,
+body[data-page="purchase-order-application"] .elc-tablist .nav-link.active {
+  color: #111827;
+  border-color: #a9b4bf #a9b4bf #ffffff;
+}
+body[data-page="export-letter-of-credit"] .elc-tabcontent,
+body[data-page="lcpo-amendment-extension-application"] .elc-tabcontent,
+body[data-page="forex-permit-request"] .elc-tabcontent,
+body[data-page="advance-payment-maintenance"] .elc-tabcontent,
+body[data-page="sales-contract-registration"] .elc-tabcontent,
+body[data-page="purchase-order-application"] .elc-tabcontent {
+  border: 1px solid #7aaee6;
+  background: rgba(234, 246, 255, 0.7);
+  padding: 0.5rem 0.55rem;
+}
+
+/* Trade finance pop-out modals (LC charge waiver / amend history) */
+body[data-page="lcpo-amendment-extension-application"] .tf-popout {
+  border: 1px solid #7aaee6;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__header {
+  background: #0b74b5;
+  color: #ffffff;
+  border-bottom: 1px solid #a9b4bf;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__header .btn-close {
+  filter: invert(1) grayscale(1);
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__identifiers {
+  border: 1px solid #a9b4bf;
+  background: rgba(234, 246, 255, 0.55);
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__row:last-child {
+  margin-bottom: 0;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__label {
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__tablewrap {
+  border: 1px solid #a9b4bf;
+  background: #ffffff;
+  overflow: auto;
+  max-height: 55vh;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__table thead th {
+  background: #f1f5f9;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .tf-popout__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Increase pop-out window size to match legacy screenshots */
+body[data-page="lcpo-amendment-extension-application"] #lcChargeWaiverModal .modal-dialog,
+body[data-page="lcpo-amendment-extension-application"] #amendExtendHistoryModal .modal-dialog {
+  width: min(1500px, 96vw);
+  max-width: 96vw;
+}
+
+body[data-page="lcpo-amendment-extension-application"] #lcChargeWaiverModal .modal-dialog.modal-dialog-scrollable,
+body[data-page="lcpo-amendment-extension-application"] #amendExtendHistoryModal .modal-dialog.modal-dialog-scrollable {
+  height: 86vh;
+}
+
+body[data-page="lcpo-amendment-extension-application"] #lcChargeWaiverModal .modal-content,
+body[data-page="lcpo-amendment-extension-application"] #amendExtendHistoryModal .modal-content {
+  height: 100%;
+}
+
+@media (max-width: 992px) {
+  body[data-page="lcpo-amendment-extension-application"] .tf-popout__shell {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-page="lcpo-amendment-extension-application"] .tf-popout__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+body[data-page="export-letter-of-credit"] .elc-section,
+body[data-page="lcpo-amendment-extension-application"] .elc-section,
+body[data-page="forex-permit-request"] .elc-section,
+body[data-page="advance-payment-maintenance"] .elc-section,
+body[data-page="sales-contract-registration"] .elc-section,
+body[data-page="purchase-order-application"] .elc-section {
+  background: rgba(234, 246, 255, 0.3);
+}
+body[data-page="export-letter-of-credit"] .elc-sectionbar,
+body[data-page="lcpo-amendment-extension-application"] .elc-sectionbar,
+body[data-page="forex-permit-request"] .elc-sectionbar,
+body[data-page="advance-payment-maintenance"] .elc-sectionbar,
+body[data-page="sales-contract-registration"] .elc-sectionbar,
+body[data-page="purchase-order-application"] .elc-sectionbar {
+  background: #0b74b5;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.55rem;
+  margin: 0.3rem 0;
+}
+body[data-page="export-letter-of-credit"] .elc-form-grid,
+body[data-page="lcpo-amendment-extension-application"] .elc-form-grid,
+body[data-page="forex-permit-request"] .elc-form-grid,
+body[data-page="advance-payment-maintenance"] .elc-form-grid,
+body[data-page="sales-contract-registration"] .elc-form-grid,
+body[data-page="purchase-order-application"] .elc-form-grid {
+  display: grid;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  padding: 0.35rem 0.15rem 0.55rem;
+}
+body[data-page="export-letter-of-credit"] .elc-form-grid--two,
+body[data-page="lcpo-amendment-extension-application"] .elc-form-grid--two,
+body[data-page="forex-permit-request"] .elc-form-grid--two,
+body[data-page="advance-payment-maintenance"] .elc-form-grid--two,
+body[data-page="sales-contract-registration"] .elc-form-grid--two,
+body[data-page="purchase-order-application"] .elc-form-grid--two {
+  grid-template-columns: 155px minmax(0, 1fr) 155px minmax(0, 1fr);
+}
+
+body[data-page="export-letter-of-credit"] .elc-form-grid--one,
+body[data-page="forex-permit-request"] .elc-form-grid--one,
+body[data-page="advance-payment-maintenance"] .elc-form-grid--one,
+body[data-page="sales-contract-registration"] .elc-form-grid--one,
+body[data-page="purchase-order-application"] .elc-form-grid--one {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+body[data-page="export-letter-of-credit"] .elc-form-grid--bts,
+body[data-page="forex-permit-request"] .elc-form-grid--bts,
+body[data-page="advance-payment-maintenance"] .elc-form-grid--bts,
+body[data-page="sales-contract-registration"] .elc-form-grid--bts,
+body[data-page="purchase-order-application"] .elc-form-grid--bts {
+  background: rgba(234, 246, 255, 0.35);
+}
+
+body[data-page="export-letter-of-credit"] .elc-input-group .form-control,
+body[data-page="forex-permit-request"] .elc-input-group .form-control,
+body[data-page="advance-payment-maintenance"] .elc-input-group .form-control,
+body[data-page="sales-contract-registration"] .elc-input-group .form-control,
+body[data-page="purchase-order-application"] .elc-input-group .form-control,
+body[data-page="export-letter-of-credit"] .elc-input-group .form-select,
+body[data-page="forex-permit-request"] .elc-input-group .form-select,
+body[data-page="advance-payment-maintenance"] .elc-input-group .form-select,
+body[data-page="sales-contract-registration"] .elc-input-group .form-select,
+body[data-page="purchase-order-application"] .elc-input-group .form-select,
+body[data-page="export-letter-of-credit"] .elc-textarea,
+body[data-page="forex-permit-request"] .elc-textarea,
+body[data-page="advance-payment-maintenance"] .elc-textarea,
+body[data-page="sales-contract-registration"] .elc-textarea,
+body[data-page="purchase-order-application"] .elc-textarea,
+body[data-page="export-letter-of-credit"] .elc-tabcontent .form-control,
+body[data-page="forex-permit-request"] .elc-tabcontent .form-control,
+body[data-page="advance-payment-maintenance"] .elc-tabcontent .form-control,
+body[data-page="sales-contract-registration"] .elc-tabcontent .form-control,
+body[data-page="purchase-order-application"] .elc-tabcontent .form-control,
+body[data-page="export-letter-of-credit"] .elc-tabcontent .form-select,
+body[data-page="forex-permit-request"] .elc-tabcontent .form-select,
+body[data-page="advance-payment-maintenance"] .elc-tabcontent .form-select,
+body[data-page="sales-contract-registration"] .elc-tabcontent .form-select,
+body[data-page="purchase-order-application"] .elc-tabcontent .form-select {
+  border-radius: 0;
+  min-height: 1.65rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.82rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-input-group .btn,
+body[data-page="forex-permit-request"] .elc-input-group .btn,
+body[data-page="advance-payment-maintenance"] .elc-input-group .btn,
+body[data-page="sales-contract-registration"] .elc-input-group .btn,
+body[data-page="purchase-order-application"] .elc-input-group .btn {
+  border-radius: 0;
+  padding-inline: 0.55rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-id,
+body[data-page="forex-permit-request"] .elc-id,
+body[data-page="advance-payment-maintenance"] .elc-id,
+body[data-page="sales-contract-registration"] .elc-id,
+body[data-page="purchase-order-application"] .elc-id {
+  flex: 0 0 110px;
+  max-width: 110px;
+}
+
+body[data-page="export-letter-of-credit"] .elc-code,
+body[data-page="forex-permit-request"] .elc-code,
+body[data-page="advance-payment-maintenance"] .elc-code,
+body[data-page="sales-contract-registration"] .elc-code,
+body[data-page="purchase-order-application"] .elc-code {
+  flex: 0 0 130px;
+  max-width: 130px;
+}
+
+body[data-page="export-letter-of-credit"] .elc-desc,
+body[data-page="forex-permit-request"] .elc-desc,
+body[data-page="advance-payment-maintenance"] .elc-desc,
+body[data-page="sales-contract-registration"] .elc-desc,
+body[data-page="purchase-order-application"] .elc-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body[data-page="export-letter-of-credit"] .elc-input-group--single,
+body[data-page="forex-permit-request"] .elc-input-group--single,
+body[data-page="advance-payment-maintenance"] .elc-input-group--single,
+body[data-page="sales-contract-registration"] .elc-input-group--single,
+body[data-page="purchase-order-application"] .elc-input-group--single {
+  max-width: 280px;
+}
+
+body[data-page="export-letter-of-credit"] .elc-toolbar,
+body[data-page="forex-permit-request"] .elc-toolbar,
+body[data-page="advance-payment-maintenance"] .elc-toolbar,
+body[data-page="sales-contract-registration"] .elc-toolbar,
+body[data-page="purchase-order-application"] .elc-toolbar {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.35rem 0.1rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-toolbar .btn,
+body[data-page="forex-permit-request"] .elc-toolbar .btn,
+body[data-page="advance-payment-maintenance"] .elc-toolbar .btn,
+body[data-page="sales-contract-registration"] .elc-toolbar .btn,
+body[data-page="purchase-order-application"] .elc-toolbar .btn {
+  min-width: 110px;
+  border-radius: 0;
+  font-weight: 600;
+}
+
+body[data-page="export-letter-of-credit"] .elc-tablewrap,
+body[data-page="forex-permit-request"] .elc-tablewrap,
+body[data-page="advance-payment-maintenance"] .elc-tablewrap,
+body[data-page="sales-contract-registration"] .elc-tablewrap,
+body[data-page="purchase-order-application"] .elc-tablewrap {
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  background: #ffffff;
+  max-height: 260px;
+  overflow: auto;
+}
+
+body[data-page="export-letter-of-credit"] .elc-table th,
+body[data-page="forex-permit-request"] .elc-table th,
+body[data-page="advance-payment-maintenance"] .elc-table th,
+body[data-page="sales-contract-registration"] .elc-table th,
+body[data-page="purchase-order-application"] .elc-table th,
+body[data-page="export-letter-of-credit"] .elc-table td,
+body[data-page="forex-permit-request"] .elc-table td,
+body[data-page="advance-payment-maintenance"] .elc-table td,
+body[data-page="sales-contract-registration"] .elc-table td,
+body[data-page="purchase-order-application"] .elc-table td {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+body[data-page="export-letter-of-credit"] .elc-bts,
+body[data-page="forex-permit-request"] .elc-bts,
+body[data-page="advance-payment-maintenance"] .elc-bts,
+body[data-page="sales-contract-registration"] .elc-bts,
+body[data-page="purchase-order-application"] .elc-bts {
+  margin-top: 0.55rem;
+  border: 1px solid #7aaee6;
+  background: rgba(234, 246, 255, 0.75);
+}
+
+body[data-page="export-letter-of-credit"] .cm-nav-section {
+  border: 1px solid #a9b4bf;
+}
+
+body[data-page="export-letter-of-credit"] .cm-nav-toggle {
+  background: #e9edf2;
+  color: #111827;
+  border: 0;
+  padding: 0.45rem 0.55rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+body[data-page="export-letter-of-credit"] .cm-nav-toggle:hover {
+  background: #dee6ee;
+}
+
+body[data-page="export-letter-of-credit"] .cm-nav-toggle .bi {
+  color: #374151;
+  font-size: 0.75rem;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #a9b4bf;
+  background: rgba(255, 255, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-page="export-letter-of-credit"] .cm-nav-items {
+  border-top: 1px solid #a9b4bf;
+  background: #ffffff;
+  max-height: 500px;
+  overflow: hidden;
+  transition: max-height 0.18s ease, opacity 0.18s ease;
+  opacity: 1;
+}
+
+body[data-page="export-letter-of-credit"] .cm-nav-items.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  border-top: 0;
+}
+
+body[data-page="export-letter-of-credit"] .elc-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0b49ff;
+}
+
+body[data-page="forex-permit-request"] .elc-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0b49ff;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0b49ff;
+}
+
+body[data-page="export-letter-of-credit"] .elc-panel {
+  background: #eaf6ff;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  border-radius: 0.25rem;
+  padding: 0.75rem 0.9rem;
+}
+
+body[data-page="forex-permit-request"] .elc-panel {
+  background: #eaf6ff;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  border-radius: 0.25rem;
+  padding: 0.75rem 0.9rem;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-panel {
+  background: #eaf6ff;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  border-radius: 0.25rem;
+  padding: 0.75rem 0.9rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-fields {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 980px;
+}
+
+body[data-page="export-letter-of-credit"] .elc-row {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+body[data-page="forex-permit-request"] .elc-row {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-row {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+body[data-page="export-letter-of-credit"] .elc-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  color: #0b49ff;
+  font-size: 0.88rem;
+  text-transform: none;
+}
+
+body[data-page="forex-permit-request"] .elc-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  color: #0b49ff;
+  font-size: 0.88rem;
+  text-transform: none;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  color: #0b49ff;
+  font-size: 0.88rem;
+  text-transform: none;
+}
+
+body[data-page="sales-contract-registration"] .elc-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  color: #0b49ff;
+  font-size: 0.88rem;
+  text-transform: none;
+}
+
+body[data-page="purchase-order-application"] .elc-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  color: #0b49ff;
+  font-size: 0.88rem;
+  text-transform: none;
+}
+
+body[data-page="export-letter-of-credit"] .elc-label--muted {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body[data-page="forex-permit-request"] .elc-label--muted {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-label--muted {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body[data-page="sales-contract-registration"] .elc-label--muted {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body[data-page="purchase-order-application"] .elc-label--muted {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body[data-page="export-letter-of-credit"] .elc-wide {
+  max-width: 820px;
+}
+
+body[data-page="export-letter-of-credit"] .elc-dataentry-item {
+  display: block;
+  width: calc(100% - 0.9rem);
+  margin: 0.35rem 0.45rem;
+  text-align: left;
+  border: 1px solid #c7d0da;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.55rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-dataentry-item:hover {
+  background: #f6f8fb;
+}
+
+body[data-page="export-letter-of-credit"] .elc-dataentry-item[aria-current="true"] {
+  background: #eef6ff;
+  border-color: #8cbdf2;
+}
+
+body[data-page="export-letter-of-credit"] .elc-behind {
+  margin-top: 0.85rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(15, 23, 42, 0.25);
+}
+
+body[data-page="forex-permit-request"] .elc-behind {
+  margin-top: 0.85rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(15, 23, 42, 0.25);
+}
+
+body[data-page="advance-payment-maintenance"] .elc-behind {
+  margin-top: 0.85rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(15, 23, 42, 0.25);
+}
+
+body[data-page="export-letter-of-credit"] .elc-behind__title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+body[data-page="forex-permit-request"] .elc-behind__title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-behind__title {
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-behind__row {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+body[data-page="forex-permit-request"] .elc-behind__row {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-behind__row {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-behind__row--triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body[data-page="forex-permit-request"] .elc-behind__row--triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body[data-page="advance-payment-maintenance"] .elc-behind__row--triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body[data-page="export-letter-of-credit"] .elc-bts-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 0.2rem;
+}
+
+body[data-page="forex-permit-request"] .elc-bts-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 0.2rem;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-bts-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 0.2rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-bts-input {
+  font-size: 0.85rem;
+}
+
+body[data-page="forex-permit-request"] .elc-bts-input {
+  font-size: 0.85rem;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-bts-input {
+  font-size: 0.85rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-nav-icons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+body[data-page="export-letter-of-credit"] .elc-nav-btn {
+  width: 42px;
+  height: 36px;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body[data-page="export-letter-of-credit"] .elc-legacy-action {
+  width: 100%;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  font-weight: 700;
+}
+
+body[data-page="forex-permit-request"] .elc-legacy-action {
+  width: 100%;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  font-weight: 700;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-legacy-action {
+  width: 100%;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  font-weight: 700;
+}
+
+body[data-page="export-letter-of-credit"] .elc-legacy-action:disabled {
+  opacity: 0.55;
+}
+
+body[data-page="forex-permit-request"] .elc-legacy-action:disabled {
+  opacity: 0.55;
+}
+
+body[data-page="advance-payment-maintenance"] .elc-legacy-action:disabled {
+  opacity: 0.55;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-fields {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 980px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-row {
+  display: grid;
+  grid-template-columns: 165px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  color: #0b49ff;
+  font-size: 0.88rem;
+  text-transform: none;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-label--muted {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-input-group .form-control,
+body[data-page="lcpo-account-application"] .lcpo-input-group .form-select,
+body[data-page="lcpo-account-application"] .lcpo-wide,
+body[data-page="lcpo-account-application"] .lcpo-status {
+  border-radius: 0;
+  min-height: 1.65rem;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.82rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-input-group .btn {
+  border-radius: 0;
+  padding-inline: 0.55rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-id {
+  flex: 0 0 150px;
+  max-width: 150px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-code {
+  flex: 0 0 150px;
+  max-width: 150px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-input-group--single {
+  max-width: 260px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-purpose {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-select {
+  max-width: 180px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-ref {
+  display: grid;
+  grid-template-columns: 120px 170px;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: start;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-ref__label {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 0.82rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-ref__input {
+  max-width: 170px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-wide {
+  max-width: 760px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-status {
+  max-width: 180px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-behind {
+  margin-top: 1.1rem;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  background: rgba(255, 255, 255, 0.8);
+}
+
+body[data-page="lcpo-account-application"] .lcpo-behind__title {
+  background: #0b7bbf;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.86rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-behind__body {
+  padding: 0.75rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-behind__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-behind__row:last-child {
+  margin-bottom: 0;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-behind__row--triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-bts-pair {
+  display: grid;
+  grid-template-columns: 120px 140px;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-bts-label {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 0.82rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-bts-input {
+  max-width: 140px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-bts-pair--wide {
+  grid-template-columns: 120px minmax(0, 1fr);
+}
+
+body[data-page="lcpo-account-application"] .lcpo-nav-icons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-nav-btn {
+  width: 40px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #7ccf6d;
+  background: linear-gradient(180deg, #f7fff5 0%, #d8f5d2 100%);
+  color: #1e7a1e;
+  border-radius: 0.25rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-nav-btn:hover {
+  filter: brightness(0.98);
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0;
+  border: 1px solid #8a8a8a;
+  background: linear-gradient(180deg, #eeeeee 0%, #d5d5d5 100%);
+  color: #111827;
+  font-weight: 700;
+  text-align: center;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action:disabled {
+  opacity: 0.55;
+  color: #6b7280;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action:not(:disabled):hover {
+  filter: brightness(0.98);
 }
 
 body[data-page="client-maintenance"] .cm-nav-items {
@@ -6917,14 +8082,16 @@ body[data-page="client-maintenance"] .cm-nav-items {
 }
 
 body[data-page="client-maintenance"] .cm-nav-items.is-collapsed,
-body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed {
+body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-nav-items.is-collapsed {
   max-height: 0;
   opacity: 0;
   padding: 0;
 }
 
 body[data-page="client-maintenance"] .cm-legacy-nav__item,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item {
+body[data-page="lg-maintenance"] .cm-legacy-nav__item,
+body[data-page="lcpo-maintenance-settlement-cancellation"] .cm-legacy-nav__item {
   border: 1px solid #e5e7eb;
   background: #f9fafb;
   color: #4b5563;
@@ -10152,7 +11319,7 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
     height: calc(100% - 2rem);
     width: calc(100% - 2rem);
     max-width: 520px;
-    z-index: 10002 !important;
+    z-index: 1045 !important;
   }
 
   .legacy-nav .nav-tree {
