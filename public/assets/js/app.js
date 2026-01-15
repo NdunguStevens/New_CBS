@@ -1,6 +1,7 @@
 const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
+  productMaintenance: "modules/product-management/product-maintenance.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html",
@@ -280,14 +281,21 @@ const START_MENU_REGISTRY = {
   product: {
     title: "Product",
     items: [
-      { label: "Product (SB,CA,CS,SH)", icon: "fas fa-coins" },
-      { label: "Product Bill Contract", icon: "fas fa-file-contract" },
-      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
-      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
+      { 
+        label: "Product (SB,CA,CS,SH)", 
+        icon: "fas fa-coins", 
+        modalId: "productModal",
+        submenu: [
+          { label: "Product GL Interface", icon: "fas fa-link", modalId: "productGLInterfaceModal" }
+        ]
+      },
+      { label: "Product Bill Contract", icon: "fas fa-file-contract", modalId: "productBillContractModal" },
+      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench", modalId: "productMaintenanceLoanModal" },
+      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank", modalId: "productFDRDSCModal" },
       { label: "Product (LG,LC)", icon: "fas fa-file-lines", modalId: "productLgLcModal" },
-      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
+      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns", modalId: "productMaintenanceTreasuryModal" },
       { label: "Product Branch Details", icon: "fas fa-code-branch", modalId: "productBranchDetailsModal" },
-      { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
+      { label: "Accounting Rule", icon: "fas fa-scale-balanced", modalId: "accountingRuleModal" }
     ]
   },
   "charges-rates": {
@@ -866,6 +874,14 @@ function initLegacyModuleDashboard() {
     startOverlay?.classList.remove("is-visible");
   };
 
+  const closeLaunchPanels = () => {
+    closeStartMenu();
+    if (navPanel) {
+      navPinned = false;
+      hideNavPanel(true);
+    }
+  };
+
   const revealNavPanel = () => {
     if (!navPanel) return;
     if (navHoverTimeout) {
@@ -979,10 +995,10 @@ function initLegacyModuleDashboard() {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
-          closeStartMenu();
+          closeLaunchPanels();
         } else if (item.route) {
           window.location.href = item.route;
-          closeStartMenu();
+          closeLaunchPanels();
         }
       });
       submenuList.appendChild(button);
@@ -1115,10 +1131,10 @@ function initLegacyModuleDashboard() {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
-          closeStartMenu();
+          closeLaunchPanels();
         } else if (item.route) {
           window.location.href = item.route;
-          closeStartMenu();
+          closeLaunchPanels();
         }
       });
       navSubList.appendChild(button);
@@ -1151,7 +1167,7 @@ function initLegacyModuleDashboard() {
       const modalId = button.dataset.launchModal;
       if (modalId) {
         openModal(modalId);
-        closeStartMenu();
+        closeLaunchPanels();
         return;
       }
       showSubmodules();
@@ -1196,6 +1212,7 @@ function initLegacyModuleDashboard() {
       if (isVisible) {
         minimizeModal(modalEl);
       } else {
+        minimizeOtherWindows(modalEl.id);
         modalEl.dataset.windowState = "active";
         bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions).show();
       }
@@ -1218,6 +1235,9 @@ function initLegacyModuleDashboard() {
       minimizeModal(modalEl);
     });
   };
+
+  // Expose for openModal() which can target parent/top windows.
+  window.minimizeOtherWindows = minimizeOtherWindows;
 
   const toggleMaximizeModal = (modalEl, trigger) => {
     if (!modalEl) return;
@@ -1269,10 +1289,7 @@ function initLegacyModuleDashboard() {
       event.preventDefault();
       event.stopPropagation();
       openModal(trigger.dataset.launchModal);
-      closeStartMenu();
-      // Close the nav panel after opening a modal
-      navPinned = false;
-      hideNavPanel(true);
+      closeLaunchPanels();
     });
   });
 
@@ -1318,10 +1335,15 @@ function initLegacyModuleDashboard() {
     });
   });
 
+  // Expose openModal globally for use from iframes
+  window.openModal = openModal;
+  window.closeModalWindow = closeModalWindow;
+
   document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
+      minimizeOtherWindows(modalEl.id);
       modalEl.dataset.windowState = "active";
 
       // Some iframe-based legacy screens can retain stale state (scroll/tab position)
@@ -1363,6 +1385,10 @@ function initLegacyModuleDashboard() {
       }
       setTaskbarState(modalEl.id, false);
       delete modalEl.dataset.windowState;
+      // Clear the stored modal if this is the current one
+      if (window.currentOpenModal === modalEl.id) {
+        window.currentOpenModal = null;
+      }
     });
   });
 }
@@ -1413,6 +1439,10 @@ window.addEventListener('message', function (event) {
     const modalId = event.data.modalId;
     const bootstrapLib = window.bootstrap;
 
+    if (typeof window.minimizeOtherWindows === "function") {
+      window.minimizeOtherWindows(modalId);
+    }
+
     if (!bootstrapLib?.Modal) {
       console.error("Bootstrap Modal not available");
       return;
@@ -1425,8 +1455,8 @@ window.addEventListener('message', function (event) {
     }
 
     const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
-      backdrop: true,
-      focus: true,
+      backdrop: false,
+      focus: false,
       keyboard: true
     });
     modalInstance.show();
@@ -1502,6 +1532,9 @@ window.launchSubmodule = function (targetModalId, parentModalId) {
 
   const openTargetModal = () => {
     console.log("Opening target modal:", targetModalId);
+    if (typeof window.minimizeOtherWindows === "function") {
+      window.minimizeOtherWindows(targetModalId);
+    }
     const targetInstance = bootstrapLib.Modal.getOrCreateInstance(targetModalEl, {
       backdrop: false,
       focus: false,
