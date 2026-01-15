@@ -863,6 +863,14 @@ function initLegacyModuleDashboard() {
     startOverlay?.classList.remove("is-visible");
   };
 
+  const closeLaunchPanels = () => {
+    closeStartMenu();
+    if (navPanel) {
+      navPinned = false;
+      hideNavPanel(true);
+    }
+  };
+
   const revealNavPanel = () => {
     if (!navPanel) return;
     if (navHoverTimeout) {
@@ -976,10 +984,10 @@ function initLegacyModuleDashboard() {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
-          closeStartMenu();
+          closeLaunchPanels();
         } else if (item.route) {
           window.location.href = item.route;
-          closeStartMenu();
+          closeLaunchPanels();
         }
       });
       submenuList.appendChild(button);
@@ -1112,10 +1120,10 @@ function initLegacyModuleDashboard() {
         event.preventDefault();
         if (item.modalId) {
           openModal(item.modalId);
-          closeStartMenu();
+          closeLaunchPanels();
         } else if (item.route) {
           window.location.href = item.route;
-          closeStartMenu();
+          closeLaunchPanels();
         }
       });
       navSubList.appendChild(button);
@@ -1148,7 +1156,7 @@ function initLegacyModuleDashboard() {
       const modalId = button.dataset.launchModal;
       if (modalId) {
         openModal(modalId);
-        closeStartMenu();
+        closeLaunchPanels();
         return;
       }
       showSubmodules();
@@ -1193,6 +1201,7 @@ function initLegacyModuleDashboard() {
       if (isVisible) {
         minimizeModal(modalEl);
       } else {
+        minimizeOtherWindows(modalEl.id);
         modalEl.dataset.windowState = "active";
         bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions).show();
       }
@@ -1215,6 +1224,9 @@ function initLegacyModuleDashboard() {
       minimizeModal(modalEl);
     });
   };
+
+  // Expose for openModal() which can target parent/top windows.
+  window.minimizeOtherWindows = minimizeOtherWindows;
 
   const toggleMaximizeModal = (modalEl, trigger) => {
     if (!modalEl) return;
@@ -1266,10 +1278,7 @@ function initLegacyModuleDashboard() {
       event.preventDefault();
       event.stopPropagation();
       openModal(trigger.dataset.launchModal);
-      closeStartMenu();
-      // Close the nav panel after opening a modal
-      navPinned = false;
-      hideNavPanel(true);
+      closeLaunchPanels();
     });
   });
 
@@ -1319,6 +1328,7 @@ function initLegacyModuleDashboard() {
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
+      minimizeOtherWindows(modalEl.id);
       modalEl.dataset.windowState = "active";
 
       // Some iframe-based legacy screens can retain stale state (scroll/tab position)
@@ -1410,6 +1420,10 @@ window.addEventListener('message', function (event) {
     const modalId = event.data.modalId;
     const bootstrapLib = window.bootstrap;
 
+    if (typeof window.minimizeOtherWindows === "function") {
+      window.minimizeOtherWindows(modalId);
+    }
+
     if (!bootstrapLib?.Modal) {
       console.error("Bootstrap Modal not available");
       return;
@@ -1422,8 +1436,8 @@ window.addEventListener('message', function (event) {
     }
 
     const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
-      backdrop: true,
-      focus: true,
+      backdrop: false,
+      focus: false,
       keyboard: true
     });
     modalInstance.show();
@@ -1454,6 +1468,9 @@ window.launchSubmodule = function (targetModalId, parentModalId) {
 
   const openTargetModal = () => {
     console.log("Opening target modal:", targetModalId);
+    if (typeof window.minimizeOtherWindows === "function") {
+      window.minimizeOtherWindows(targetModalId);
+    }
     const targetInstance = bootstrapLib.Modal.getOrCreateInstance(targetModalEl, {
       backdrop: false,
       focus: false,

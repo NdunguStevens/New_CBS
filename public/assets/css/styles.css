@@ -3332,7 +3332,7 @@ body.copilot-theme .legacy-taskbar {
   opacity: 0;
   pointer-events: none;
   transition: transform 0.25s ease, opacity 0.25s ease;
-  /* Keep nav below Bootstrap modals (1050) so windows remain visible. */
+  /* Default below modals; when opened we raise it above windows for selection. */
   z-index: 1045 !important;
 }
 
@@ -3714,6 +3714,8 @@ body.copilot-theme .legacy-taskbar {
   transform: translateX(0);
   opacity: 1;
   pointer-events: auto;
+  /* Must be above module windows/modals so the menu stays clickable. */
+  z-index: 2147483644 !important;
 }
 
 .legacy-nav .nav-header {
