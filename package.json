@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "description": "Static HTML/Bootstrap prototype for the core banking suite",
   "scripts": {
-    "dev": "live-server public --no-browser --watch=public --port=0"
+    "dev": "node tools/static-server.js",
+    "dev:live": "live-server public --watch=public --port=8085"
   },
   "devDependencies": {
     "live-server": "^1.2.2"
