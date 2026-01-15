@@ -212,7 +212,7 @@ const START_MENU_REGISTRY = {
       { label: "Advance Payment Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "advancePaymentMaintenanceModal" },
       { label: "Sales Contract Registration", icon: "fas fa-file-signature", modalId: "salesContractRegistrationModal" },
       { label: "LC Facility Application", icon: "fas fa-file-signature", modalId: "lcFacilityApplicationModal" },
-      { label: "LC/PO Amendment/Extension/View/Approve", icon: "fas fa-file-pen", modalId: "lcpoAmendmentExtensionModal" },
+      { label: "LC/PO Approval", icon: "fas fa-user-check", modalId: "lcpoApprovalModal" },
       { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar", modalId: "lcpoMaintenanceSettlementCancellationModal" },
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
@@ -396,9 +396,9 @@ const START_MENU_REGISTRY = {
   "swift-rtgs": {
     title: "SWIFT & RTGS",
     items: [
-      { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
-      { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
+      { label: "Swift Outgoing", icon: "fas fa-arrow-up" },
+      { label: "Swift Incoming", icon: "fas fa-arrow-down" },
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check" }
     ]
   },
   "system-utilities": {
@@ -830,6 +830,170 @@ function initLegacyModuleDashboard() {
     });
   };
 
+      if (modalEl.id === "lcpoApprovalModal") {
+        const iframe = modalEl.querySelector("iframe.legacy-modal__iframe");
+        if (iframe) {
+          const baseSrc = iframe.dataset.baseSrc || iframe.getAttribute("src") || "";
+          if (baseSrc) {
+            iframe.dataset.baseSrc = baseSrc;
+            const cleanSrc = baseSrc.split("?")[0];
+            iframe.src = `${cleanSrc}?ts=${Date.now()}`;
+          }
+        }
+      }
+
+      if (modalEl.id === "lcAmendmentChargesModal") {
+        const iframe = modalEl.querySelector("iframe.legacy-modal__iframe");
+        if (iframe) {
+          const baseSrc = iframe.dataset.baseSrc || iframe.getAttribute("src") || "";
+          if (baseSrc) {
+            iframe.dataset.baseSrc = baseSrc;
+            const cleanSrc = baseSrc.split("?")[0];
+            iframe.src = `${cleanSrc}?ts=${Date.now()}`;
+          }
+        }
+      }
+    };
+
+
+    modalEl.addEventListener("shown.bs.modal", () => {
+      modalEl.dataset.windowState = "active";
+      const button = ensureTaskbarButton(modalEl);
+      if (button) {
+        button.classList.add("is-active");
+      }
+    });
+
+    modalEl.addEventListener("hide.bs.modal", () => {
+      if (modalEl.dataset.windowState !== "minimized") {
+        modalEl.dataset.windowState = "closing";
+      }
+    });
+
+    modalEl.addEventListener("hidden.bs.modal", () => {
+      if (modalEl.dataset.windowState === "minimized") {
+        return;
+      }
+      modalEl.dataset.windowState = "closed";
+      removeTaskbarButton(modalEl.id);
+    });
+  
+
+  const wireWindowControls = (rootEl) => {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("[data-window-action]").forEach((control) => {
+      control.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const modalEl = control.closest(".legacy-modal");
+        if (!modalEl) return;
+        const action = control.dataset.windowAction;
+        if (action === "minimize") {
+          minimizeModal(modalEl);
+        } else if (action === "maximize") {
+          toggleMaximizeModal(modalEl, control);
+        } else if (action === "close") {
+          closeModalWindow(modalEl);
+        }
+      });
+    });
+  };
+
+  const ensureKnownModalExists = (modalId) => {
+    if (!modalId) return null;
+    const existing = document.getElementById(modalId);
+    if (existing) return existing;
+
+    // Only auto-create the modals we rely on for menu navigation.
+    if (modalId !== "lcpoApprovalModal" && modalId !== "lcAmendmentChargesModal") return null;
+
+    if (modalId === "lcAmendmentChargesModal") {
+      const modal = document.createElement("div");
+      modal.className = "modal fade legacy-modal";
+      modal.id = "lcAmendmentChargesModal";
+      modal.tabIndex = -1;
+      modal.setAttribute("aria-hidden", "true");
+      modal.dataset.windowTitle = "LC Amendment Charges";
+      modal.dataset.windowIcon = "fas fa-receipt";
+      modal.innerHTML = `
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title mb-0">LC Amendment Charges</h4>
+              <div class="window-controls" data-window-controls>
+                <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+                  <i class="far fa-window-minimize"></i>
+                </button>
+                <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+                  <i class="far fa-square"></i>
+                </button>
+                <button type="button" class="window-control window-control--close" data-window-action="close" aria-label="Close window">
+                  <i class="far fa-times-circle"></i>
+                </button>
+              </div>
+            </div>
+            <div class="modal-body modal-body--iframe">
+              <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-amendment-charges.html" title="LC Amendment Charges Workspace" loading="lazy"></iframe>
+            </div>
+          </div>
+        </div>
+      `.trim();
+
+      document.body.appendChild(modal);
+      wireWindowControls(modal);
+      wireLegacyModal(modal);
+      return modal;
+    }
+
+    const modal = document.createElement("div");
+    modal.className = "modal fade legacy-modal";
+    modal.id = "lcpoApprovalModal";
+    modal.tabIndex = -1;
+    modal.setAttribute("aria-hidden", "true");
+    modal.dataset.windowTitle = "LC/PO Approval";
+    modal.dataset.windowIcon = "fas fa-user-check";
+    modal.innerHTML = `
+      <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title mb-0">LC/PO Approval</h4>
+            <div class="window-controls" data-window-controls>
+              <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+                <i class="far fa-window-minimize"></i>
+              </button>
+              <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+                <i class="far fa-square"></i>
+              </button>
+              <button type="button" class="window-control window-control--close" data-window-action="close" aria-label="Close window">
+                <i class="far fa-times-circle"></i>
+              </button>
+            </div>
+          </div>
+          <div class="modal-body modal-body--iframe">
+            <iframe class="legacy-modal__iframe" src="modules/trade-finance/lcpo-approval.html" title="LC/PO Approval Workspace" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    `.trim();
+
+    document.body.appendChild(modal);
+    wireWindowControls(modal);
+    wireLegacyModal(modal);
+    return modal;
+  };
+
+  const ensureWindowModalGuard = (modalEl) => {
+    if (!modalEl || guardedWindowModals.has(modalEl)) return;
+    guardedWindowModals.add(modalEl);
+
+    modalEl.addEventListener("hide.bs.modal", (event) => {
+      if (modalEl.dataset.childLock === "true") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    });
+  };
+
   const openModal = (modalId) => {
     if (!modalId) return;
 
@@ -857,6 +1021,8 @@ function initLegacyModuleDashboard() {
     console.warn(`[StartMenu] Modal not found: ${modalId}`);
   };
 
+
+  
   const closeStartMenu = () => {
     if (!startMenu) return;
     startMenu.classList.remove("is-visible");
@@ -1194,7 +1360,7 @@ function initLegacyModuleDashboard() {
         minimizeModal(modalEl);
       } else {
         modalEl.dataset.windowState = "active";
-        bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions).show();
+        showWindowModal(modalEl);
       }
     });
     taskbarContainer.appendChild(button);
@@ -1206,7 +1372,7 @@ function initLegacyModuleDashboard() {
     modalEl.dataset.windowState = "minimized";
     ensureTaskbarButton(modalEl);
     closeStartMenu();
-    bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions)?.hide();
+    hideWindowModal(modalEl);
   };
 
   const minimizeOtherWindows = (nextModalId) => {
@@ -1231,7 +1397,7 @@ function initLegacyModuleDashboard() {
   const closeModalWindow = (modalEl) => {
     if (!modalEl) return;
     modalEl.dataset.windowState = "closing";
-    bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions)?.hide();
+    hideWindowModal(modalEl);
   };
 
   document.querySelectorAll("[data-window-action]").forEach((control) => {
@@ -1249,6 +1415,11 @@ function initLegacyModuleDashboard() {
         closeModalWindow(modalEl);
       }
     });
+  });
+
+  // Ensure any static modals on the page get the legacy wiring.
+  document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
+    wireLegacyModal(modalEl);
   });
 
   if (startToggle && navPanel) {
@@ -1289,7 +1460,7 @@ function initLegacyModuleDashboard() {
       if (parentModal && bootstrapLib?.Modal) {
         console.log("Parent modal found, closing it first");
         // Close the parent submenu modal first
-        const parentModalInstance = bootstrapLib.Modal.getInstance(parentModal);
+        const parentModalInstance = Modal.getInstance(parentModal);
         if (parentModalInstance) {
           // Listen for when parent modal is fully hidden, then open target modal
           const openTargetModal = () => {
@@ -1362,7 +1533,7 @@ function initLegacyModuleDashboard() {
       delete modalEl.dataset.windowState;
     });
   });
-}
+
 
 function initApp() {
   const page = document.body.dataset.page;
