@@ -1,5 +1,59 @@
 // Unlock System Record Locks - Main JavaScript
 
+// Status Bar (Overdraft-like)
+const statusBar = document.getElementById('statusMessage');
+const statusIcon = statusBar?.querySelector('.bi');
+const statusText = statusBar?.querySelector('.status-text');
+const statusClose = statusBar?.querySelector('.status-close');
+let statusTimer;
+
+const statusIcons = {
+    success: 'bi-check-circle',
+    error: 'bi-x-circle',
+    warning: 'bi-exclamation-triangle',
+    info: 'bi-info-circle'
+};
+
+function showStatus(message, type = 'info') {
+    if (!statusBar || !statusIcon || !statusText) return;
+
+    clearTimeout(statusTimer);
+    statusBar.classList.remove('hidden', 'success', 'error', 'warning', 'info');
+    statusBar.classList.add(type);
+    statusIcon.className = `bi ${statusIcons[type] || statusIcons.info}`;
+    statusText.textContent = message;
+    statusTimer = setTimeout(hideStatus, 4500);
+}
+
+function hideStatus() {
+    statusBar?.classList.add('hidden');
+}
+
+statusClose?.addEventListener('click', hideStatus);
+
+// Left navigation (Overdraft-like)
+const navToggle = document.querySelector('.nav-toggle');
+const navItemsWrap = document.querySelector('.nav-items');
+
+function setActiveSection(section) {
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.section === section);
+    });
+
+    const activeItem = document.querySelector(`.nav-item[data-section="${section}"]`);
+    if (activeItem && navToggle) {
+        const iconClass = activeItem.querySelector('i')?.className;
+        const text = activeItem.querySelector('span')?.textContent;
+        if (iconClass) navToggle.querySelector('i').className = iconClass;
+        if (text) navToggle.querySelector('.nav-toggle-label').textContent = text;
+        navToggle.dataset.currentSection = section;
+    }
+
+    document.querySelectorAll('.form-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.dataset.section !== section);
+    });
+}
+
 // DOM Elements
 const viewBtn = document.getElementById('viewBtn');
 const deleteBtn = document.getElementById('deleteBtn');
@@ -42,6 +96,16 @@ branchId.addEventListener('change', () => {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
+    navToggle?.addEventListener('click', () => {
+        const collapsed = navToggle.classList.toggle('collapsed');
+        navItemsWrap?.classList.toggle('collapsed', collapsed);
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => setActiveSection(btn.dataset.section));
+    });
+
+    setActiveSection('branch');
     updateStats();
 });
 
@@ -58,6 +122,8 @@ function viewLockedRecords() {
     lockedRecords = [];
     renderTable();
     updateStats();
+
+    setActiveSection('records');
 }
 
 function renderTable() {
@@ -175,11 +241,13 @@ function resetForm() {
     stats.total = 0;
     stats.oldest = '--';
     updateStats();
-    
+
+    setActiveSection('branch');
     showMessage('Form reset successfully', 'info');
 }
 
 function updateStats() {
+    calculateOldestLock();
     statTotal.textContent = stats.total;
     statOldest.textContent = stats.oldest;
     statUnlocked.textContent = stats.unlockedToday;
@@ -208,13 +276,5 @@ function calculateOldestLock() {
 }
 
 function showMessage(message, type) {
-    // Simple alert for now - can be replaced with toast notifications
-    const icon = {
-        success: '✓',
-        error: '✗',
-        warning: '⚠',
-        info: 'ℹ'
-    };
-
-    alert(`${icon[type] || ''} ${message}`);
+    showStatus(message, type);
 }

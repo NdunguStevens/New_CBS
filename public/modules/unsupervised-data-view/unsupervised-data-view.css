@@ -26,7 +26,8 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--secondary-gray);
     color: var(--text-dark);
-    line-height: 1.6;
+    font-size: 11px;
+    line-height: 1.35;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -43,13 +44,14 @@ body {
 
 /* Action Bar */
 .action-bar {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    padding: 10px 16px;
+    background: var(--secondary-gray);
+    border-bottom: 1px solid var(--border-color);
+    padding: 8px 10px;
     display: flex;
     gap: 10px;
     justify-content: flex-end;
     align-items: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: none;
     flex-shrink: 0;
 }
 
@@ -100,7 +102,7 @@ body {
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 11px;
 }
 
 .data-table thead {
@@ -111,16 +113,16 @@ body {
 }
 
 .data-table th {
-    padding: 12px 16px;
+    padding: 8px 10px;
     text-align: left;
     font-weight: 600;
     color: var(--text-dark);
     border-bottom: 2px solid var(--border-color);
-    font-size: 13px;
+    font-size: 10px;
 }
 
 .data-table td {
-    padding: 12px 16px;
+    padding: 8px 10px;
     color: var(--text-dark);
     border-bottom: 1px solid var(--border-color);
 }
@@ -158,13 +160,13 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: 11px;
     color: var(--danger);
     flex-shrink: 0;
 }
 
 .status-message i {
-    font-size: 16px;
+    font-size: 12px;
 }
 
 .status-message.info {
@@ -189,35 +191,39 @@ body {
     margin-left: auto;
     font-weight: 600;
     opacity: 0.7;
+    font-size: 10px;
 }
 
 /* Action Bar Buttons */
 .btn-action {
-    padding: 8px 20px;
-    border: none;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    background: var(--white);
+    color: var(--text-dark);
 }
 
 .btn-action i {
-    font-size: 14px;
+    font-size: 12px;
 }
 
 .btn-danger {
-    background: rgba(231, 76, 60, 0.2);
-    color: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: var(--danger);
+    border-color: var(--danger);
 }
 
 .btn-danger:hover {
-    background: rgba(231, 76, 60, 0.3);
+    background: var(--danger);
+    color: var(--white);
     transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .btn-danger:disabled {
@@ -240,10 +246,14 @@ body {
         height: auto;
     }
 
-    .data-table th,
+    .data-table th {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
     .data-table td {
-        padding: 8px 12px;
-        font-size: 12px;
+        padding: 8px 10px;
+        font-size: 11px;
     }
 }
 

@@ -1,8 +1,9 @@
 const http = require('http');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const port = Number(process.env.PORT || 8085);
+const port = Number(process.env.PORT || 8086);
 const root = path.join(process.cwd(), 'public');
 
 const mime = {
@@ -24,10 +25,30 @@ function safeJoin(rootDir, urlPath) {
   return joined;
 }
 
+function openBrowser(url) {
+  if (process.env.NO_BROWSER === '1' || process.env.NO_BROWSER === 'true') return;
+
+  const platform = process.platform;
+  const command =
+    platform === 'win32' ? `start "" "${url}"` :
+      platform === 'darwin' ? `open "${url}"` :
+        `xdg-open "${url}"`;
+
+  try {
+    spawn(command, {
+      shell: true,
+      detached: true,
+      stdio: 'ignore',
+    }).unref();
+  } catch {
+    // Ignore failures (headless environments, locked-down systems, etc.)
+  }
+}
+
 http
   .createServer((req, res) => {
     const url = (req.url || '/').split('?')[0];
-    const rawPath = url === '/' ? '/dashboard.html' : url;
+    const rawPath = url === '/' ? '/index.html' : url;
 
     let filePath = safeJoin(root, rawPath);
     if (!filePath) {
@@ -59,5 +80,7 @@ http
     });
   })
   .listen(port, () => {
-    console.log(`Serving ${root} on http://localhost:${port}`);
+    const url = `http://localhost:${port}`;
+    console.log(`Serving ${root} on ${url}`);
+    openBrowser(url);
   });

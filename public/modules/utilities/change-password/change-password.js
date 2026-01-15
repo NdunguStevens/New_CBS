@@ -2,24 +2,24 @@
 
 document.addEventListener('DOMContentLoaded', function() {
   initializeChangePassword();
+  initializeSidebar();
 });
 
 function initializeChangePassword() {
   const form = document.getElementById('changePasswordForm');
-  const okBtn = document.getElementById('okBtn');
-  const cancelBtn = document.getElementById('cancelBtn');
+  const saveBtn = document.querySelector('[data-action="save-password"]');
+  const cancelBtn = document.querySelector('[data-action="cancel-password"]');
   const oldPasswordInput = document.getElementById('oldPassword');
   const newPasswordInput = document.getElementById('newPassword');
   const confirmPasswordInput = document.getElementById('confirmPassword');
-  const passwordMessage = document.getElementById('passwordMessage');
-  const successMessage = document.getElementById('successMessage');
+  const statusMessage = document.getElementById('statusMessage');
 
   // Get current user from session or local storage
   const currentUser = localStorage.getItem('currentUser') || 'CSADM';
   document.getElementById('userName').value = currentUser;
 
-  // OK Button Click Handler
-  okBtn.addEventListener('click', function(e) {
+  // Save Button Click Handler
+  saveBtn.addEventListener('click', function(e) {
     e.preventDefault();
     handlePasswordChange();
   });
@@ -109,14 +109,12 @@ function initializeChangePassword() {
     const newPassword = newPasswordInput.value;
 
     // Show loading state
-    okBtn.disabled = true;
-    okBtn.textContent = 'Processing...';
+    saveBtn.disabled = true;
+    const originalContent = saveBtn.innerHTML;
+    saveBtn.innerHTML = '<i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Saving...</span>';
 
     // Simulate API call
     setTimeout(function() {
-      // In a real application, this would make an API call
-      // For now, we'll simulate a successful password change
-
       try {
         // Simulate password change logic
         const success = true; // Replace with actual API call result
@@ -127,16 +125,6 @@ function initializeChangePassword() {
           // Clear form after success
           setTimeout(function() {
             clearForm();
-            // Close modal if in modal context
-            if (window.parent && window.parent.bootstrap) {
-              const modal = window.parent.document.getElementById('changePasswordModal');
-              if (modal) {
-                const bsModal = window.parent.bootstrap.Modal.getInstance(modal);
-                if (bsModal) {
-                  bsModal.hide();
-                }
-              }
-            }
           }, 1500);
         } else {
           showError('Failed to change password. Please check your old password.');
@@ -144,53 +132,55 @@ function initializeChangePassword() {
       } catch (error) {
         showError('An error occurred. Please try again.');
       } finally {
-        okBtn.disabled = false;
-        okBtn.textContent = 'OK';
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalContent;
       }
     }, 1000);
   }
 
   function handleCancel() {
-    if (confirm('Are you sure you want to cancel? All changes will be lost.')) {
-      clearForm();
-
-      // Close modal if in modal context
-      if (window.parent && window.parent.bootstrap) {
-        const modal = window.parent.document.getElementById('changePasswordModal');
-        if (modal) {
-          const bsModal = window.parent.bootstrap.Modal.getInstance(modal);
-          if (bsModal) {
-            bsModal.hide();
-          }
-        }
-      }
-    }
+    // Clear all form fields
+    clearForm();
+    showInfo('Form cleared');
   }
 
   function clearForm() {
     form.reset();
-    hideMessages();
     oldPasswordInput.value = '';
     newPasswordInput.value = '';
     confirmPasswordInput.value = '';
+    hideMessages();
   }
 
   function showError(message) {
-    passwordMessage.textContent = message;
-    passwordMessage.style.display = 'block';
-    successMessage.style.display = 'none';
+    statusMessage.className = 'status error';
+    statusMessage.querySelector('.status-text').textContent = message;
+    statusMessage.querySelector('.bi').className = 'bi bi-exclamation-circle-fill';
+    statusMessage.classList.remove('hidden');
   }
 
   function showSuccess(message) {
-    successMessage.textContent = message;
-    successMessage.style.display = 'block';
-    passwordMessage.style.display = 'none';
+    statusMessage.className = 'status success';
+    statusMessage.querySelector('.status-text').textContent = message;
+    statusMessage.querySelector('.bi').className = 'bi bi-check-circle-fill';
+    statusMessage.classList.remove('hidden');
+  }
+
+  function showInfo(message) {
+    statusMessage.className = 'status info';
+    statusMessage.querySelector('.status-text').textContent = message;
+    statusMessage.querySelector('.bi').className = 'bi bi-info-circle';
+    statusMessage.classList.remove('hidden');
   }
 
   function hideMessages() {
-    passwordMessage.style.display = 'none';
-    successMessage.style.display = 'none';
+    statusMessage.classList.add('hidden');
   }
+
+  // Handle message close button
+  statusMessage.querySelector('.status-close').addEventListener('click', function() {
+    hideMessages();
+  });
 
   // Handle Enter key press
   form.addEventListener('keypress', function(e) {
@@ -198,6 +188,41 @@ function initializeChangePassword() {
       e.preventDefault();
       handlePasswordChange();
     }
+  });
+}
+
+function initializeSidebar() {
+  const navToggle = document.querySelector('.nav-toggle');
+  const navItems = document.querySelector('.nav-items');
+  const navChevron = document.querySelector('.nav-chevron');
+
+  if (navToggle) {
+    navToggle.addEventListener('click', function() {
+      navItems.classList.toggle('collapsed');
+      navToggle.classList.toggle('collapsed');
+    });
+  }
+
+  // Handle nav item clicks
+  const navItemButtons = document.querySelectorAll('.nav-item');
+  navItemButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      // Remove active class from all items
+      navItemButtons.forEach(item => item.classList.remove('active'));
+      // Add active class to clicked item
+      this.classList.add('active');
+
+      // Show/hide form sections
+      const section = this.getAttribute('data-section');
+      const formSections = document.querySelectorAll('.form-section');
+      formSections.forEach(formSection => {
+        if (formSection.getAttribute('data-section') === section) {
+          formSection.classList.remove('hidden');
+        } else {
+          formSection.classList.add('hidden');
+        }
+      });
+    });
   });
 }
 
