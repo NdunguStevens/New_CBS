@@ -13,7 +13,8 @@
       box-sizing: border-box;
     }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       height: 100%;
@@ -329,27 +330,33 @@
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
               <div>
                 <label style="font-size: 12px; font-weight: bold; color: #003366;">Created By</label>
-                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;" readonly />
+                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;"
+                  readonly />
               </div>
               <div>
                 <label style="font-size: 12px; font-weight: bold; color: #003366;">Created On</label>
-                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;" readonly />
+                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;"
+                  readonly />
               </div>
               <div>
                 <label style="font-size: 12px; font-weight: bold; color: #003366;">Modified By</label>
-                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;" readonly />
+                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;"
+                  readonly />
               </div>
               <div>
                 <label style="font-size: 12px; font-weight: bold; color: #003366;">Modified On</label>
-                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;" readonly />
+                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;"
+                  readonly />
               </div>
               <div>
                 <label style="font-size: 12px; font-weight: bold; color: #003366;">Supervised By</label>
-                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;" readonly />
+                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;"
+                  readonly />
               </div>
               <div>
                 <label style="font-size: 12px; font-weight: bold; color: #003366;">Supervised On</label>
-                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;" readonly />
+                <input type="text" class="form-control" style="font-size: 12px; height: 24px; padding: 3px 6px;"
+                  readonly />
               </div>
             </div>
           </div>
@@ -362,6 +369,7 @@
     </div>
 
     <aside class="product-gl-actions">
+      <button type="button" class="btn-close" id="closeBtn" title="Close and return to parent form">Close</button>
       <button type="button" class="btn-add">Add</button>
       <button type="button" class="btn-edit">Edit</button>
       <button type="button" class="btn-delete">Delete</button>
@@ -374,8 +382,8 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const navigateToParent = function() {
+    document.addEventListener('DOMContentLoaded', function () {
+      const navigateToParent = function () {
         try {
           // Close the child modal and restore parent
           if (window.parent && window.parent.closeModalWindow) {
@@ -383,7 +391,7 @@
             if (currentModal) {
               window.parent.closeModalWindow(currentModal);
               // After modal closes, show the parent modal that was stored
-              setTimeout(function() {
+              setTimeout(function () {
                 if (window.parent.currentOpenModal) {
                   const parentModal = window.parent.document.getElementById(window.parent.currentOpenModal);
                   if (parentModal) {
@@ -405,13 +413,55 @@
         backBtn.addEventListener('click', navigateToParent);
       }
 
+      // Handle Close button
+      const closeBtn = document.getElementById('closeBtn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', navigateToParent);
+      }
+
       // Handle Go Back link
       const goBackLink = document.getElementById('goBackLink');
       if (goBackLink) {
-        goBackLink.addEventListener('click', function(e) {
+        goBackLink.addEventListener('click', function (e) {
           e.preventDefault();
           navigateToParent();
         });
+      }
+
+      // Inline Mode Enhancements
+      if (window.location.search.includes('inline=true')) {
+        // Hide the redundant sidebar
+        const sidebar = document.querySelector('.product-gl-sidebar');
+        if (sidebar) sidebar.style.display = 'none';
+
+        // Adjust container to fit iframe better
+        const container = document.querySelector('.product-gl-container');
+        if (container) {
+          container.style.height = '100%';
+          container.style.width = '100%';
+        }
+
+        // Override back button behavior for inline
+        if (backBtn) {
+          backBtn.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.parent && window.parent.closeModalWindow) {
+              window.parent.closeModalWindow();
+            }
+          };
+        }
+
+        // Override close button behavior for inline
+        if (closeBtn) {
+          closeBtn.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.parent && window.parent.closeModalWindow) {
+              window.parent.closeModalWindow();
+            }
+          };
+        }
       }
     });
   </script>

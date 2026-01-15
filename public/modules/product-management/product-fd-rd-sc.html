@@ -46,8 +46,9 @@
         </div>
       </aside>
 
-      <section class="cm-legacy-content">
+      <section class="cm-legacy-content" style="display: flex; flex-direction: column;">
 
+        <div id="main-product-content" style="height: 100%; display: flex; flex-direction: column;">
         <div class="cm-scroll-region">
           <section class="card-surface">
             <div class="p-3">
@@ -480,21 +481,21 @@
             </div>
           </section>
         </div>
+        </div>
+
+        <div id="data-entry-container" class="d-none" style="height: 100%; border-left: 1px solid #dee2e6; flex: 1; display: flex; flex-direction: column;">
+          <iframe id="data-entry-iframe" style="width: 100%; height: 100%; min-height: 600px; border: none; flex: 1;"></iframe>
+        </div>
       </section>
 
       <aside class="cm-legacy-actions card-surface">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action">View</button>
-          <button type="button" class="cm-shell__action">Add</button>
-          <button type="button" class="cm-shell__action">Edit</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger">Delete</button>
-        </div>
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Workflow</p>
-          <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
-        </div>
+        <button type="button" class="btn-close" id="closeBtn" title="Close and return to parent form">Close</button>
+        <button type="button" class="cm-shell__action">View</button>
+        <button type="button" class="cm-shell__action">Add</button>
+        <button type="button" class="cm-shell__action">Edit</button>
+        <button type="button" class="cm-shell__action cm-shell__action--danger">Delete</button>
+        <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
+        <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
       </aside>
     </form>
   </div>
@@ -503,157 +504,58 @@
   <script src="../../assets/js/app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      // Find all nav items in DataEntry section
-      const navSections = document.querySelectorAll('.cm-nav-section');
-      let navItems = [];
+      // Helper to open inline "modal"
+      function openInlineModal(url) {
+        const mainContent = document.getElementById('main-product-content');
+        const container = document.getElementById('data-entry-container');
+        const iframe = document.getElementById('data-entry-iframe');
 
-      // Get items from DataEntry section
-      navSections.forEach(section => {
-        const label = section.querySelector('.cm-nav-toggle__label');
-        if (label && label.textContent.includes('DataEntry')) {
-          navItems = section.querySelectorAll('.cm-legacy-nav__item');
+        if (mainContent && container && iframe) {
+          mainContent.classList.add('d-none');
+          container.classList.remove('d-none');
+          // Append ?inline=true to URL
+          const separator = url.includes('?') ? '&' : '?';
+          iframe.src = url + separator + 'inline=true';
+        }
+      }
+
+      // Exposed global for child pages to call
+      window.closeModalWindow = function () {
+        const mainContent = document.getElementById('main-product-content');
+        const container = document.getElementById('data-entry-container');
+        const iframe = document.getElementById('data-entry-iframe');
+
+        if (mainContent && container && iframe) {
+          container.classList.add('d-none');
+          mainContent.classList.remove('d-none');
+          iframe.src = ''; // Clear source to stop processing
+        }
+      };
+
+      // Get all Data Entry nav items
+      const navItems = document.querySelectorAll('.cm-legacy-nav__item');
+
+      const subModules = [
+        { name: 'Product GL Interface', url: 'product-gl-interface.html', modalId: 'productGLInterfaceModal' },
+        { name: 'Product Documents', url: 'product-documents.html', modalId: 'productDocumentsModal' },
+        { name: 'Dormant Account', url: 'dormant-account.html', modalId: 'dormantAccountModal' },
+        { name: 'Settings', url: 'settings.html', modalId: 'settingsModal' },
+        { name: 'User Defined Fields', url: 'user-defined-fields.html', modalId: 'userDefinedFieldsModal' },
+        { name: 'Product Charges', url: 'product-charges.html', modalId: 'productChargesModal' },
+        { name: 'Product Notification', url: 'product-notification.html', modalId: 'productNotificationModal' }
+      ];
+
+      navItems.forEach(btn => {
+        const foundModule = subModules.find(m => btn.textContent.includes(m.name));
+        if (foundModule) {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Opening inline:', foundModule.name);
+            openInlineModal(foundModule.url);
+          });
         }
       });
-
-      // Find and handle Product GL Interface button (first one in DataEntry)
-      if (navItems.length > 0) {
-        const glButton = navItems[0]; // First item is Product GL Interface
-        if (glButton && glButton.textContent.includes('Product GL Interface')) {
-          glButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('productGLInterfaceModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
-
-      // Find and handle Product Documents button (second one in DataEntry)
-      if (navItems.length > 1) {
-        const productDocsButton = navItems[1]; // Second item is Product Documents
-        if (productDocsButton && productDocsButton.textContent.includes('Product Documents')) {
-          productDocsButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('productDocumentsModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
-
-      // Find and handle Dormant Account button (third one in DataEntry)
-      if (navItems.length > 2) {
-        const dormantButton = navItems[2]; // Third item is Dormant Account
-        if (dormantButton && dormantButton.textContent.includes('Dormant Account')) {
-          dormantButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('dormantAccountModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
-
-      // Find and handle Settings button (fourth one in DataEntry)
-      if (navItems.length > 3) {
-        const settingsButton = navItems[3]; // Fourth item is Settings
-        if (settingsButton && settingsButton.textContent.includes('Settings')) {
-          settingsButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('settingsModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
-
-      // Find and handle User Defined Fields button (fifth one in DataEntry)
-      if (navItems.length > 4) {
-        const udfButton = navItems[4]; // Fifth item is User Defined Fields
-        if (udfButton && udfButton.textContent.includes('User Defined Fields')) {
-          udfButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('userDefinedFieldsModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
-
-      // Find and handle Product Charges button (sixth one in DataEntry)
-      if (navItems.length > 5) {
-        const chargesButton = navItems[5]; // Sixth item is Product Charges
-        if (chargesButton && chargesButton.textContent.includes('Product Charges')) {
-          chargesButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('productChargesModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
-
-      // Find and handle Product Notification button (seventh one in DataEntry)
-      if (navItems.length > 6) {
-        const notificationButton = navItems[6]; // Seventh item is Product Notification
-        if (notificationButton && notificationButton.textContent.includes('Product Notification')) {
-          notificationButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            try {
-              if (window.parent && typeof window.parent.openModal === 'function') {
-                window.parent.openModal('productNotificationModal');
-              } else {
-                console.error('openModal function not available in parent window');
-              }
-            } catch (err) {
-              console.error('Error opening modal:', err);
-            }
-          });
-        }
-      }
     });
   </script>
 </body>

@@ -272,6 +272,7 @@
     </div>
 
     <aside class="product-notification-actions">
+      <button type="button" class="btn-close" id="closeBtn" title="Close and return to parent form">Close</button>
       <button type="button" class="btn-edit">Edit</button>
       <button type="button" class="btn-save">Save</button>
       <button type="button" class="btn-cancel">Cancel</button>
@@ -313,6 +314,12 @@
         backBtn.addEventListener('click', navigateToParent);
       }
 
+      // Handle Close button
+      const closeBtn = document.getElementById('closeBtn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', navigateToParent);
+      }
+
       // Handle Go Back link
       const goBackLink = document.getElementById('goBackLink');
       if (goBackLink) {
@@ -321,8 +328,42 @@
           navigateToParent();
         });
       }
-    });
-  </script>
-</body>
+      // Inline Mode Enhancements
+      if (window.location.search.includes('inline=true')) {
+        // Hide the redundant sidebar
+        const sidebar = document.querySelector('.product-notification-sidebar');
+        if (sidebar) sidebar.style.display = 'none';
 
-</html>
+        // Adjust container to fit iframe better
+        const container = document.querySelector('.product-notification-container');
+        if (container) {
+          container.style.height = '100%';
+          container.style.width = '100%';
+        }
+
+        // Override back button behavior for inline
+        if (backBtn) {
+          backBtn.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (window.parent && window.parent.closeModalWindow) {
+              window.parent.closeModalWindow();
+            }
+          };
+        }
+
+        // Override close button behavior for inline
+              if (closeBtn) {
+                closeBtn.onclick = function (e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (window.parent && window.parent.closeModalWindow) {
+                    window.parent.closeModalWindow();
+                  }
+                };
+              }
+            }
+          });
+        </script>
+      </body>
+      </html>
