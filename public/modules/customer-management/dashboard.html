@@ -128,6 +128,18 @@
             <i class="fas fa-route"></i>
             <span>Workflow Queue</span>
           </button>
+          <button class="start-tile" data-launch-modal="clientApprovalModal">
+            <i class="fas fa-user-check"></i>
+            <span>Client Approval</span>
+          </button>
+          <button class="start-tile" data-launch-modal="customerQueryModal">
+            <i class="fas fa-magnifying-glass"></i>
+            <span>Customer Query</span>
+          </button>
+          <button class="start-tile" data-launch-modal="clientDeduplicationModal">
+            <i class="fas fa-clone"></i>
+            <span>Client Deduplication</span>
+          </button>
         </div>
         <div>
           <p class="column-title">Operations Desk</p>
@@ -168,7 +180,7 @@
               <div class="row g-3">
                 <div class="col-md-3">
                   <label class="form-label">Title</label>
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Title" title="Title">
                     <option>Ms</option>
                     <option>Mr</option>
                     <option>Mrs</option>
@@ -184,14 +196,14 @@
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Gender</label>
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Gender" title="Gender">
                     <option>Female</option>
                     <option>Male</option>
                   </select>
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Identification Type</label>
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Identification Type" title="Identification Type">
                     <option>ID</option>
                     <option>Passport</option>
                     <option>Alien</option>
@@ -207,7 +219,7 @@
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Blood Group</label>
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Blood Group" title="Blood Group">
                     <option>B -ve</option>
                     <option>O +ve</option>
                     <option>A +ve</option>
@@ -215,7 +227,7 @@
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Marital Status</label>
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Marital Status" title="Marital Status">
                     <option>Single</option>
                     <option>Married</option>
                     <option>Divorced</option>
@@ -227,7 +239,7 @@
                 </div>
                 <div class="col-md-3">
                   <label class="form-label">Relationship Manager</label>
-                  <select class="form-select">
+                  <select class="form-select" aria-label="Relationship Manager" title="Relationship Manager">
                     <option>Select...</option>
                     <option>Mercy Nyawira</option>
                     <option>Daniel Kiptoo</option>
@@ -292,7 +304,7 @@
             </div>
             <div class="col-md-6">
               <label class="form-label">Purpose</label>
-              <select class="form-select">
+              <select class="form-select" aria-label="Purpose" title="Purpose">
                 <option>Working Capital</option>
                 <option>Bridging</option>
                 <option>Seasonal</option>
@@ -409,6 +421,93 @@
         </div>
         <div class="modal-body">
           <p>Launch admin level utilities and system setup panels.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="clientDeduplicationModal" tabindex="-1" aria-hidden="true"
+    data-window-icon="fas fa-clone" data-window-title="Client Deduplication">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-clone text-primary"></i>
+            <h4 class="modal-title mb-0">Client Deduplication</h4>
+          </div>
+          <div class="ms-auto d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-light btn-window-control" data-window-action="minimize">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button class="btn btn-sm btn-light btn-window-control" data-window-action="maximize">
+              <i class="far fa-square"></i>
+            </button>
+            <button class="btn btn-sm btn-danger btn-window-control" data-window-action="close">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0">
+          <iframe src="client-deduplication.html" style="width: 100%; height: 80vh; border: none;"
+            title="Client Deduplication Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="clientApprovalModal" tabindex="-1" aria-hidden="true"
+    data-window-icon="fas fa-user-check" data-window-title="Client Approval">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-user-check text-primary"></i>
+            <h4 class="modal-title mb-0">Client Approval</h4>
+          </div>
+          <div class="ms-auto d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-light btn-window-control" data-window-action="minimize">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button class="btn btn-sm btn-light btn-window-control" data-window-action="maximize">
+              <i class="far fa-square"></i>
+            </button>
+            <button class="btn btn-sm btn-danger btn-window-control" data-window-action="close">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0">
+          <iframe src="client-approval.html" style="width: 100%; height: 80vh; border: none;"
+            title="Client Approval Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade legacy-modal" id="customerQueryModal" tabindex="-1" aria-hidden="true"
+    data-window-icon="fas fa-magnifying-glass" data-window-title="Customer Query">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fas fa-magnifying-glass text-primary"></i>
+            <h4 class="modal-title mb-0">Customer Query</h4>
+          </div>
+          <div class="ms-auto d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-light btn-window-control" data-window-action="minimize">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button class="btn btn-sm btn-light btn-window-control" data-window-action="maximize">
+              <i class="far fa-square"></i>
+            </button>
+            <button class="btn btn-sm btn-danger btn-window-control" data-window-action="close">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0">
+          <iframe src="customer-query.html" style="width: 100%; height: 85vh; border: none;"
+            title="Customer Query Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>

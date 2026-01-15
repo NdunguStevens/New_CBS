@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales Contract Registration · Trade Finance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260113" />
+</head>
+
+<body class="sales-contract-registration copilot-theme" data-page="sales-contract-registration">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="scr-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <section class="cm-legacy-content" aria-label="Sales Contract Registration">
+        <section class="card-surface elc-surface">
+          <div class="elc-header-block" role="region" aria-label="Header identifiers">
+            <div class="elc-header-grid">
+              <div class="elc-header-row">
+                <label class="elc-label" for="BranchID">Branch ID</label>
+                <div class="elc-control elc-control--span-all">
+                  <div class="input-group elc-input-group" aria-label="Branch lookup">
+                    <input id="BranchID" name="BranchID" type="text" class="form-control elc-id" value="0202" required data-editable="true" />
+                    <input id="BranchName" name="BranchName" type="text" class="form-control elc-desc" value="Zenbaba" readonly aria-label="Branch name" />
+                    <button class="btn btn-outline-secondary" type="button" data-lookup="branch" aria-label="Search branch">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="elc-header-row">
+                <label class="elc-label" for="ContractNumber">Contract Number</label>
+                <div class="elc-control">
+                  <div class="input-group elc-input-group elc-input-group--single" aria-label="Contract number lookup">
+                    <input id="ContractNumber" name="ContractNumber" type="text" class="form-control" data-editable="true" />
+                    <button class="btn btn-outline-secondary" type="button" data-lookup="contract" aria-label="Search contract">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="elc-label" for="ClientID">Client ID</label>
+                <div class="elc-control">
+                  <div class="input-group elc-input-group" aria-label="Client lookup">
+                    <input id="ClientID" name="ClientID" type="text" class="form-control elc-code" data-editable="true" />
+                    <input id="ClientName" name="ClientName" type="text" class="form-control elc-desc" readonly aria-label="Client name" />
+                    <button class="btn btn-outline-secondary" type="button" data-lookup="client" aria-label="Search client">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="elc-tabs" aria-label="Sales contract tabs">
+            <ul class="nav nav-tabs elc-tablist" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="scr-tab-register" data-bs-toggle="tab" data-bs-target="#scr-pane-register" type="button" role="tab" aria-controls="scr-pane-register" aria-selected="true">Register</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="scr-tab-documents" data-bs-toggle="tab" data-bs-target="#scr-pane-documents" type="button" role="tab" aria-controls="scr-pane-documents" aria-selected="false">Documents</button>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="tab-content elc-tabcontent" id="scr-tabcontent">
+            <!-- Register -->
+            <div class="tab-pane fade show active" id="scr-pane-register" role="tabpanel" aria-labelledby="scr-tab-register" tabindex="0">
+              <div class="elc-section">
+                <div class="elc-sectionbar">Contract Registration</div>
+
+                <div class="elc-form-grid elc-form-grid--two">
+                  <label class="elc-label" for="FXPermitNumber">FX Permit Number</label>
+                  <div class="elc-control">
+                    <div class="input-group elc-input-group elc-input-group--single" aria-label="FX permit lookup">
+                      <input id="FXPermitNumber" name="FXPermitNumber" type="text" class="form-control" data-editable="true" />
+                      <button class="btn btn-outline-secondary" type="button" data-lookup="fxPermit" aria-label="Search FX permit">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="elc-label" for="Price">Price</label>
+                  <div class="elc-control">
+                    <input id="Price" name="Price" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="CurrencyID">Currency ID</label>
+                  <div class="elc-control">
+                    <div class="input-group elc-input-group" aria-label="Currency lookup">
+                      <input id="CurrencyID" name="CurrencyID" type="text" class="form-control elc-code" data-editable="true" />
+                      <input id="CurrencyName" name="CurrencyName" type="text" class="form-control elc-desc" readonly aria-label="Currency name" />
+                      <button class="btn btn-outline-secondary" type="button" data-lookup="currency" aria-label="Search currency">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="elc-label" for="ModeOfPayment">Mode Of Payment</label>
+                  <div class="elc-control">
+                    <select id="ModeOfPayment" name="ModeOfPayment" class="form-select" data-editable="true">
+                      <option value="" selected>--Select--</option>
+                    </select>
+                  </div>
+
+                  <label class="elc-label" for="QuantityOfGoods">Quantity Of Goods</label>
+                  <div class="elc-control">
+                    <input id="QuantityOfGoods" name="QuantityOfGoods" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="GoodsDescription">Goods Description</label>
+                  <div class="elc-control">
+                    <input id="GoodsDescription" name="GoodsDescription" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="ShipmentDate">Shipment Date</label>
+                  <div class="elc-control">
+                    <input id="ShipmentDate" name="ShipmentDate" type="date" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="Destination">Destination</label>
+                  <div class="elc-control">
+                    <input id="Destination" name="Destination" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="ExporterName">Exporter Name</label>
+                  <div class="elc-control">
+                    <input id="ExporterName" name="ExporterName" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="ImporterName">Importer Name</label>
+                  <div class="elc-control">
+                    <input id="ImporterName" name="ImporterName" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="Drawer">Drawer</label>
+                  <div class="elc-control">
+                    <input id="Drawer" name="Drawer" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="Drawee">Drawee</label>
+                  <div class="elc-control">
+                    <input id="Drawee" name="Drawee" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="CollectingBank1">Collecting Bank</label>
+                  <div class="elc-control">
+                    <input id="CollectingBank1" name="CollectingBank1" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="CourierAWBBLNumber1">Courier AWB/BL Number</label>
+                  <div class="elc-control">
+                    <input id="CourierAWBBLNumber1" name="CourierAWBBLNumber1" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="CollectingBank2">Collecting Bank</label>
+                  <div class="elc-control">
+                    <input id="CollectingBank2" name="CollectingBank2" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="CourierAWBBLNumber2">Courier AWB/BL Number</label>
+                  <div class="elc-control">
+                    <input id="CourierAWBBLNumber2" name="CourierAWBBLNumber2" type="text" class="form-control" data-editable="true" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Documents -->
+            <div class="tab-pane fade" id="scr-pane-documents" role="tabpanel" aria-labelledby="scr-tab-documents" tabindex="0">
+              <div class="elc-section">
+                <div class="elc-sectionbar">Document Details</div>
+                <div class="elc-form-grid elc-form-grid--two">
+                  <label class="elc-label" for="DocumentID">Document ID</label>
+                  <div class="elc-control elc-control--span-all">
+                    <div class="input-group elc-input-group" aria-label="Document lookup">
+                      <input id="DocumentID" name="DocumentID" type="text" class="form-control" data-editable="true" />
+                      <button class="btn btn-outline-secondary" type="button" data-lookup="document" aria-label="Search document">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="elc-label" for="NoOfOriginal">No. Of Original</label>
+                  <div class="elc-control">
+                    <input id="NoOfOriginal" name="NoOfOriginal" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="NoOfCopy">No. Of Copy</label>
+                  <div class="elc-control">
+                    <input id="NoOfCopy" name="NoOfCopy" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="DocumentAmount">Document Amount</label>
+                  <div class="elc-control">
+                    <input id="DocumentAmount" name="DocumentAmount" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="DocumentCurrencyID">Document CurrencyID</label>
+                  <div class="elc-control">
+                    <div class="input-group elc-input-group elc-input-group--single" aria-label="Document currency lookup">
+                      <input id="DocumentCurrencyID" name="DocumentCurrencyID" type="text" class="form-control" data-editable="true" />
+                      <button class="btn btn-outline-secondary" type="button" data-lookup="documentCurrency" aria-label="Search document currency">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="elc-label" for="DocumentLocalAmount">Document Local Amount</label>
+                  <div class="elc-control">
+                    <input id="DocumentLocalAmount" name="DocumentLocalAmount" type="text" class="form-control" data-editable="true" />
+                  </div>
+
+                  <label class="elc-label" for="Location">Location</label>
+                  <div class="elc-control">
+                    <select id="Location" name="Location" class="form-select" data-editable="true">
+                      <option value="" selected>--Select--</option>
+                    </select>
+                  </div>
+
+                  <label class="elc-label" for="DocumentImage">Document Image</label>
+                  <div class="elc-control elc-control--span-all">
+                    <div class="input-group elc-input-group">
+                      <input id="DocumentImage" name="DocumentImage" type="text" class="form-control" readonly aria-label="Document image path" />
+                      <button class="btn btn-outline-secondary" type="button" data-scr-browse-image>Browse</button>
+                    </div>
+                  </div>
+
+                  <label class="elc-label" for="Remarks">Remarks</label>
+                  <div class="elc-control elc-control--span-all">
+                    <textarea id="Remarks" name="Remarks" class="form-control elc-textarea" rows="2" data-editable="true"></textarea>
+                  </div>
+
+                  <label class="elc-label" for="RequestedBy">Requested By</label>
+                  <div class="elc-control">
+                    <div class="input-group elc-input-group" aria-label="Requested by lookup">
+                      <input id="RequestedBy" name="RequestedBy" type="text" class="form-control" data-editable="true" />
+                      <button class="btn btn-outline-secondary" type="button" data-lookup="requestedBy" aria-label="Search requested by">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label class="elc-label" for="RequestedDate">Requested Date</label>
+                  <div class="elc-control">
+                    <input id="RequestedDate" name="RequestedDate" type="date" class="form-control" data-editable="true" />
+                  </div>
+                </div>
+
+                <div class="elc-toolbar" role="toolbar" aria-label="Document actions">
+                  <button type="button" class="btn btn-sm btn-secondary" data-scr-doc-action="new" disabled>New</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-scr-doc-action="alter" disabled>Alter</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-scr-doc-action="remove" disabled>Remove</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-scr-doc-action="update" disabled>Update</button>
+                  <button type="button" class="btn btn-sm btn-secondary" data-scr-doc-action="clear" disabled>Clear</button>
+                </div>
+
+                <div class="elc-tablewrap" aria-label="Documents list">
+                  <table class="table table-sm table-bordered mb-0 elc-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">DocumentID</th>
+                        <th scope="col">Document</th>
+                        <th scope="col">DocumentType</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Remarks</th>
+                        <th scope="col">ReceivedBy</th>
+                        <th scope="col">ReceivedDate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="7" class="text-muted">No records to display.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="elc-bts" aria-label="Behind the scene">
+            <div class="elc-sectionbar">Behind The Scene</div>
+            <div class="elc-form-grid elc-form-grid--two elc-form-grid--bts">
+              <label class="elc-label" for="Status">Status</label>
+              <div class="elc-control">
+                <input id="Status" name="Status" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="CreatedOn">Created On</label>
+              <div class="elc-control">
+                <input id="CreatedOn" name="CreatedOn" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="CreatedBy">Created By</label>
+              <div class="elc-control">
+                <input id="CreatedBy" name="CreatedBy" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="ModifiedOn">Modified On</label>
+              <div class="elc-control">
+                <input id="ModifiedOn" name="ModifiedOn" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="ModifiedBy">Modified By</label>
+              <div class="elc-control">
+                <input id="ModifiedBy" name="ModifiedBy" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="ApprovedOn">Approved On</label>
+              <div class="elc-control">
+                <input id="ApprovedOn" name="ApprovedOn" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="ApprovedBy">Approved By</label>
+              <div class="elc-control">
+                <input id="ApprovedBy" name="ApprovedBy" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="RejectedOn">Rejected On</label>
+              <div class="elc-control">
+                <input id="RejectedOn" name="RejectedOn" type="text" class="form-control" readonly />
+              </div>
+
+              <label class="elc-label" for="RejectedBy">Rejected By</label>
+              <div class="elc-control">
+                <input id="RejectedBy" name="RejectedBy" type="text" class="form-control" readonly />
+              </div>
+
+              <div class="elc-label elc-label--muted" aria-hidden="true"></div>
+              <div class="elc-control" aria-hidden="true"></div>
+
+              <label class="elc-label" for="RejectReason">Reject Reason</label>
+              <div class="elc-control elc-control--span-all">
+                <input id="RejectReason" name="RejectReason" type="text" class="form-control" readonly />
+              </div>
+            </div>
+
+            <div id="scrToast" class="alert alert-info mt-2 d-none" role="status" aria-live="polite"></div>
+          </section>
+        </section>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Workflow</p>
+          <button type="button" class="elc-legacy-action" data-scr-workflow="approve" disabled>Approve</button>
+          <button type="button" class="elc-legacy-action" data-scr-workflow="reject" disabled>Reject</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="elc-legacy-action" data-scr-action="show-image" disabled>ShowImage</button>
+          <button type="button" class="elc-legacy-action" data-scr-action="view">View</button>
+          <button type="button" class="elc-legacy-action" data-scr-action="add">Add</button>
+          <button type="button" class="elc-legacy-action" data-scr-action="edit" disabled>Edit</button>
+          <button type="button" class="elc-legacy-action" data-scr-action="delete" disabled>Delete</button>
+          <button type="button" class="elc-legacy-action" data-scr-action="save" disabled>Save</button>
+          <button type="button" class="elc-legacy-action" data-scr-action="cancel" disabled>Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/sales-contract-registration.js"></script>
+</body>
+
+</html>
