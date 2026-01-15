@@ -27,37 +27,19 @@
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item is-active">
+            <button type="button" class="cm-legacy-nav__item is-active" data-rm-open="dataEntry/role-access-rights.html">
               <span>Role Access Rights</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item">
+            <button type="button" class="cm-legacy-nav__item" data-rm-open="dataEntry/copy-role.html">
               <span>Copy Role</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item">
+            <button type="button" class="cm-legacy-nav__item" data-rm-open="dataEntry/advance-wf-rights.html">
               <span>Advance WF Rights</span>
             </button>
           </div>
         </div>
 
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">View</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="cm-nav-items is-collapsed">
-          </div>
-        </div>
 
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Recent Activities</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="cm-nav-items is-collapsed">
-          </div>
-        </div>
       </aside>
 
       <section class="cm-legacy-content">
@@ -162,11 +144,82 @@
     </form>
   </div>
 
+  <!-- Nested popup (DataEntry) -->
+  <div class="modal fade" id="roleMaintenanceDataEntryModal" tabindex="-1" aria-hidden="true"
+    data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
+      <div class="modal-content">
+        <div class="modal-body">
+          <iframe id="roleMaintenanceDataEntryFrame" title="Role Maintenance popup" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/auth/auth.config.js"></script>
   <script src="../../../assets/js/auth/auth.service.js"></script>
   <script src="../../../assets/js/app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('role-form');
+      if (!form) return;
+
+      const popupModalEl = document.getElementById('roleMaintenanceDataEntryModal');
+      const popupFrame = document.getElementById('roleMaintenanceDataEntryFrame');
+      const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
+
+      const getOuterModalId = () => window.frameElement?.closest?.('.modal')?.id || null;
+      const setOuterModalLocked = (locked) => {
+        const modalId = getOuterModalId();
+        if (!modalId) return;
+        window.parent?.postMessage?.({ type: 'kairo-modal-lock', modalId, locked }, '*');
+      };
+
+      const openPopup = (src) => {
+        if (!popupModal || !popupFrame) return;
+        popupFrame.src = src;
+        setOuterModalLocked(true);
+        popupModal.show();
+      };
+
+      const closePopup = () => {
+        if (!popupModal) return;
+        popupModal.hide();
+      };
+
+      if (popupModalEl && popupFrame) {
+        popupModalEl.addEventListener('hidden.bs.modal', () => {
+          popupFrame.src = 'about:blank';
+          setOuterModalLocked(false);
+        });
+
+        window.addEventListener('message', (event) => {
+          if (event?.data?.type !== 'kairo-dataentry-close') return;
+          if (event.source !== popupFrame.contentWindow) return;
+          closePopup();
+        });
+      }
+
+      const setActiveNavItem = (btn) => {
+        const items = btn.closest('.cm-nav-items');
+        if (!items) return;
+        items.querySelectorAll('.cm-legacy-nav__item').forEach((el) => el.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      };
+
+      form.querySelector('.cm-legacy-nav')?.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('button[data-rm-open]');
+        if (!btn) return;
+        e.preventDefault();
+        const src = btn.getAttribute('data-rm-open');
+        if (!src) return;
+        setActiveNavItem(btn);
+        openPopup(src);
+      });
+    })();
+  </script>
 </body>
 
 </html>
