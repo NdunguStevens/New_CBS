@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Loan Pending Application</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="group-loan-pending-application.css">
+</head>
+<body>
+    <div class="pending-application-container">
+        <!-- Main Content -->
+        <div class="pending-application-content">
+            <div class="content-scroll">
+                <!-- Search Criteria -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-funnel"></i> Search Criteria</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="branchId"><i class="bi bi-building"></i> Branch ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="branchId" class="form-input" placeholder="Enter Branch ID">
+                                <button class="search-icon-btn" id="searchBranchBtn" title="Search Branch">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="branchName"><i class="bi bi-building"></i> Branch Name</label>
+                            <input type="text" id="branchName" class="form-input" placeholder="Branch Name" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="centerId"><i class="bi bi-geo-alt"></i> Center ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="centerId" class="form-input" placeholder="Enter Center ID">
+                                <button class="search-icon-btn" id="searchCenterBtn" title="Search Center">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="centerName"><i class="bi bi-geo-alt"></i> Center Name</label>
+                            <input type="text" id="centerName" class="form-input" placeholder="Center Name" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="groupId"><i class="bi bi-people"></i> Group ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="groupId" class="form-input" placeholder="Enter Group ID">
+                                <button class="search-icon-btn" id="searchGroupBtn" title="Search Group">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="groupName"><i class="bi bi-people"></i> Group Name</label>
+                            <input type="text" id="groupName" class="form-input" placeholder="Group Name" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeId"><i class="bi bi-diagram-3"></i> Scheme ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="schemeId" class="form-input" placeholder="Enter Scheme ID">
+                                <button class="search-icon-btn" id="searchSchemeBtn" title="Search Scheme">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="schemeName"><i class="bi bi-diagram-3"></i> Scheme Name</label>
+                            <input type="text" id="schemeName" class="form-input" placeholder="Scheme Name" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Details Table -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-table"></i> Application Details</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Client ID</th>
+                                    <th>Client Name</th>
+                                    <th>Application ID</th>
+                                    <th>Application Date</th>
+                                    <th>Loan Amount</th>
+                                    <th>Loan Term</th>
+                                    <th>Loan Period</th>
+                                    <th>Application Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationTableBody">
+                                <tr class="no-records">
+                                    <td colspan="8">No records to display.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Status Reasons Table -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-clipboard-check"></i> Status Reasons</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>RuleName</th>
+                                    <th>RuleType</th>
+                                    <th>IsPassed</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statusReasonsTableBody">
+                                <tr class="no-records">
+                                    <td colspan="4">No records to display.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Status Message -->
+                <div id="statusMessage" class="status-message" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Right Action Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-view" id="viewBtn" title="View Applications">
+                <i class="bi bi-eye-fill"></i>
+                <span>View</span>
+            </button>
+            <button class="btn-sidebar btn-cancel" id="cancelBtn" title="Cancel">
+                <i class="bi bi-x-circle-fill"></i>
+                <span>Cancel</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="group-loan-pending-application.js"></script>
+</body>
+</html>
