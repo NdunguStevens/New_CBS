@@ -3262,6 +3262,23 @@ body[data-page="lg-application"] .btn.btn-outline-primary {
   align-items: center;
 }
 
+body[data-page="lg-application"] .input-group .btn.btn-outline-primary,
+body[data-page="lg-facility-application"] .input-group .btn.btn-outline-primary,
+body[data-page="lg-facility-approval"] .input-group .btn.btn-outline-primary,
+body[data-page="lg-maintenance"] .input-group .btn.btn-outline-primary,
+body[data-page="close-lg"] .input-group .btn.btn-outline-primary,
+body[data-page="availment-settlement"] .input-group .btn.btn-outline-primary,
+body[data-page="lg-messages"] .input-group .btn.btn-outline-primary,
+body[data-page="lg-discrepancies"] .input-group .btn.btn-outline-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  min-height: 1.65rem;
+}
+
 body[data-page="lg-facility-application"] .form-control,
 body[data-page="lg-facility-application"] .form-select,
 body[data-page="lg-facility-application"] .input-group-text,
