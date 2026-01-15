@@ -1,6 +1,7 @@
 const routeMap = {
   login: "login.html",
   dashboard: "dashboard.html",
+  productMaintenance: "modules/product-management/product-maintenance.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
   customerModuleDashboard: "modules/customer-management/dashboard.html",
@@ -280,14 +281,21 @@ const START_MENU_REGISTRY = {
   product: {
     title: "Product",
     items: [
-      { label: "Product (SB,CA,CS,SH)", icon: "fas fa-coins" },
-      { label: "Product Bill Contract", icon: "fas fa-file-contract" },
-      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench" },
-      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank" },
+      { 
+        label: "Product (SB,CA,CS,SH)", 
+        icon: "fas fa-coins", 
+        modalId: "productModal",
+        submenu: [
+          { label: "Product GL Interface", icon: "fas fa-link", modalId: "productGLInterfaceModal" }
+        ]
+      },
+      { label: "Product Bill Contract", icon: "fas fa-file-contract", modalId: "productBillContractModal" },
+      { label: "Product Maintenance - Loan", icon: "fas fa-screwdriver-wrench", modalId: "productMaintenanceLoanModal" },
+      { label: "Product (FD,RD,SC)", icon: "fas fa-piggy-bank", modalId: "productFDRDSCModal" },
       { label: "Product (LG,LC)", icon: "fas fa-file-lines", modalId: "productLgLcModal" },
-      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns" },
+      { label: "Products Maintenance - Treasury", icon: "fas fa-building-columns", modalId: "productMaintenanceTreasuryModal" },
       { label: "Product Branch Details", icon: "fas fa-code-branch", modalId: "productBranchDetailsModal" },
-      { label: "Accounting Rule", icon: "fas fa-scale-balanced" }
+      { label: "Accounting Rule", icon: "fas fa-scale-balanced", modalId: "accountingRuleModal" }
     ]
   },
   "charges-rates": {
@@ -1324,6 +1332,10 @@ function initLegacyModuleDashboard() {
     });
   });
 
+  // Expose openModal globally for use from iframes
+  window.openModal = openModal;
+  window.closeModalWindow = closeModalWindow;
+
   document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
@@ -1370,6 +1382,10 @@ function initLegacyModuleDashboard() {
       }
       setTaskbarState(modalEl.id, false);
       delete modalEl.dataset.windowState;
+      // Clear the stored modal if this is the current one
+      if (window.currentOpenModal === modalEl.id) {
+        window.currentOpenModal = null;
+      }
     });
   });
 }
