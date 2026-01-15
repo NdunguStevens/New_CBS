@@ -2022,7 +2022,9 @@ body {
 }
 
 .auth-page .authBackground {
-  background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
+  background: url('../images/background/nrb3.jpg') no-repeat center center;
+  background-size: cover;
+  background-attachment: scroll;
   min-height: 100vh;
   height: 100vh;
   display: flex;
@@ -2031,6 +2033,19 @@ body {
   flex-direction: column;
   overflow: hidden;
   position: relative;
+}
+
+.auth-page .authBackground::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 10% 20%, rgba(239, 246, 255, 0.22) 0%, rgba(219, 228, 255, 0.35) 90%);
+  pointer-events: none;
+}
+
+.auth-page .authBackground > * {
+  position: relative;
+  z-index: 1;
 }
 
 
@@ -2067,7 +2082,7 @@ body {
 }
 .auth-page .form-box .brand-logo {
   margin-bottom: 0.05rem;
-  max-width: 32px;
+  max-width: 96px;
 }
 /* Copilot/Nimble theme accent for form box */
 .auth-page .form-box {
@@ -2138,7 +2153,7 @@ body {
   }
 
   .auth-page .form-box .brand-logo {
-    max-width: 14px;
+    max-width: 72px;
   }
 }
   .auth-page .brand-title {
@@ -2356,6 +2371,7 @@ body {
   gap: 0.1rem;
   box-shadow: none;
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+  cursor: pointer;
 }
 
 .cm-stepper__trigger:hover {
@@ -6493,6 +6509,11 @@ body[data-page="purchase-order-application"] .cm-react-orbs {
   inset: 0;
   pointer-events: none;
   z-index: 0;
+}
+
+body[data-page="export-letter-of-credit"] .cm-workspace {
+  position: relative;
+  z-index: 1;
 }
 
 .cm-react-orb {
