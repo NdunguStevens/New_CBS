@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center Member Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="center-member-maintenance-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Main Content Area -->
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <!-- Member Details Card -->
+                <div class="card">
+                    <div class="card-header">Center Member Maintenance</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label" for="referenceNo">Reference No.</label>
+                                <div class="field-control">
+                                    <input type="text" id="referenceNo" placeholder="Reference No.">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="series">Series</label>
+                                <div class="field-control">
+                                    <input type="text" id="series" placeholder="Series">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="clientId">Client ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="clientId" placeholder="Client ID">
+                                    <input type="text" id="clientName" placeholder="Client Name" readonly>
+                                    <span class="input-group-icon" onclick="handleClientSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="centerId">Center ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="centerId" placeholder="Center ID">
+                                    <input type="text" id="centerName" placeholder="Center Name" readonly>
+                                    <span class="input-group-icon" onclick="handleCenterSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="groupId">Group ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="groupId" placeholder="Group ID">
+                                    <input type="text" id="groupName" placeholder="Group Name" readonly>
+                                    <span class="input-group-icon" onclick="handleGroupSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="joinOn">Join On</label>
+                                <div class="field-control">
+                                    <select id="joinOn">
+                                        <option value="">--Select--</option>
+                                        <option>10-Jan-2026</option>
+                                        <option>11-Jan-2026</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="maxGroupLoans">Maximum Group Loans</label>
+                                <div class="field-control">
+                                    <input type="number" id="maxGroupLoans" placeholder="Maximum Group Loans">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="maxGroupLoanLimit">Maximum Group Loan Limit</label>
+                                <div class="field-control">
+                                    <input type="number" id="maxGroupLoanLimit" placeholder="Maximum Group Loan Limit">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="maxOtherLoans">Maximum Other Loans</label>
+                                <div class="field-control">
+                                    <input type="number" id="maxOtherLoans" placeholder="Maximum Other Loans">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="maxOtherLoanLimit">Maximum Other Loan Limit</label>
+                                <div class="field-control">
+                                    <input type="number" id="maxOtherLoanLimit" placeholder="Maximum Other Loan Limit">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="centerLeader">Center Leader</label>
+                                <div class="field-control">
+                                    <select id="centerLeader">
+                                        <option value="">--Select--</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()" title="View">View</button>
+                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled>Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled>Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save" disabled>Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="center-member-maintenance-new.js"></script>
+</body>
+</html>
