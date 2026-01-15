@@ -2956,8 +2956,8 @@ body.copilot-theme .legacy-taskbar {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  /* Keep below Bootstrap modals so windows appear on top. */
-  z-index: 1030 !important;
+  /* Keep above modals so Start is always clickable. */
+  z-index: 2147483647 !important;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
   color: #ffffff;
 }
@@ -2965,13 +2965,13 @@ body.copilot-theme .legacy-taskbar {
 /* Start Menu - Highest Z-Index */
 .start-menu {
   /* Above Bootstrap modals when the Start menu is visible. */
-  z-index: 1061 !important;
+  z-index: 2147483646 !important;
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.25);
 }
 
 .start-overlay {
-  z-index: 1060 !important;
+  z-index: 2147483645 !important;
 }
 
 .start-menu__profile {
@@ -3278,19 +3278,23 @@ body.copilot-theme .legacy-taskbar {
 
 /* Start menu and taskbar should be highest */
 .legacy-taskbar {
-  /* Keep below modals so windows stay interactive. */
-  z-index: 1030 !important;
+  /* Keep above modals so Start/taskbar remain accessible. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483647 !important;
 }
 
 .start-menu {
   position: fixed !important;
-  z-index: 1061 !important;
-  /* Always on top */
+  z-index: 2147483646 !important;
+  /* Always above modals */
 }
 
 .start-overlay {
   position: fixed !important;
-  z-index: 1060 !important;
+  z-index: 2147483645 !important;
 }
 
 .legacy-status-bar .status-pill {
@@ -4142,7 +4146,9 @@ body[data-page="module-dashboard"] .desktop-window {
 }
 
 .legacy-taskbar {
-  position: sticky;
+  position: fixed;
+  left: 0;
+  right: 0;
   bottom: 0;
   width: 100%;
   background: #0f172a;
@@ -4152,7 +4158,7 @@ body[data-page="module-dashboard"] .desktop-window {
   justify-content: space-between;
   padding: 0.5rem 1rem;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
-  z-index: 2000 !important;
+  z-index: 2147483640 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -4266,7 +4272,7 @@ body[data-page="module-dashboard"] .desktop-window {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   border: 1px solid rgba(255, 255, 255, 0.5);
   font-family: inherit;
-  z-index: 2100;
+  z-index: 2147483641;
   /* CRITICAL: Higher than modals (1055) */
 }
 
@@ -4406,7 +4412,7 @@ body[data-page="module-dashboard"] .desktop-window {
   inset: 0;
   background: transparent;
   display: none;
-  z-index: 900;
+  z-index: 2147483635;
 }
 
 .start-overlay.is-visible {
