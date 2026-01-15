@@ -685,6 +685,232 @@
         }
     });
 
+    // User Defined Fields Section Handlers
+    let udfFieldsData = [];
+    let isUdfEditMode = false;
+
+    function initializeUdfSection() {
+        const addBtn = document.querySelector('[data-action="add"]');
+        const editBtn = document.querySelector('[data-action="edit"]');
+        const deleteBtn = document.querySelector('[data-action="delete"]');
+        const saveBtn = document.querySelector('[data-action="save"]');
+        const cancelBtn = document.querySelector('[data-action="cancel"]');
+
+        if (addBtn) {
+            addBtn.addEventListener('click', () => {
+                if (activeSection === 'user-defined-fields') {
+                    handleUdfAdd();
+                }
+            });
+        }
+
+        if (editBtn) {
+            editBtn.addEventListener('click', () => {
+                if (activeSection === 'user-defined-fields') {
+                    handleUdfEdit();
+                }
+            });
+        }
+
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', () => {
+                if (activeSection === 'user-defined-fields') {
+                    handleUdfDelete();
+                }
+            });
+        }
+
+        if (saveBtn) {
+            saveBtn.addEventListener('click', () => {
+                if (activeSection === 'user-defined-fields') {
+                    handleUdfSave();
+                }
+            });
+        }
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                if (activeSection === 'user-defined-fields') {
+                    handleUdfCancel();
+                }
+            });
+        }
+    }
+
+    function handleUdfAdd() {
+        const fieldsContainer = document.getElementById('udfFieldsContainer');
+        
+        if (fieldsContainer) {
+            fieldsContainer.classList.remove('hidden');
+            renderUdfFields();
+        }
+        
+        isUdfEditMode = true;
+        showStatus('Add mode enabled. Fill in the fields and click Save', 'success');
+    }
+
+    function handleUdfEdit() {
+        if (udfFieldsData.length === 0) {
+            showStatus('No fields available to edit. Click Add to create fields', 'info');
+            return;
+        }
+        
+        isUdfEditMode = true;
+        const fieldsContainer = document.getElementById('udfFieldsContainer');
+        if (fieldsContainer) {
+            const inputs = fieldsContainer.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.removeAttribute('readonly');
+                input.removeAttribute('disabled');
+            });
+        }
+        
+        showStatus('Edit mode enabled. Modify fields and click Save', 'success');
+    }
+
+    function handleUdfDelete() {
+        if (udfFieldsData.length === 0) {
+            showStatus('No fields available to delete', 'info');
+            return;
+        }
+        
+        if (confirm('Are you sure you want to delete all user defined fields?')) {
+            udfFieldsData = [];
+            const fieldsContainer = document.getElementById('udfFieldsContainer');
+            
+            if (fieldsContainer) {
+                fieldsContainer.classList.add('hidden');
+                fieldsContainer.innerHTML = '';
+            }
+            
+            showStatus('User defined fields deleted successfully', 'success');
+        }
+    }
+
+    function handleUdfSave() {
+        if (!isUdfEditMode) {
+            showStatus('Click Add or Edit to make changes', 'info');
+            return;
+        }
+        
+        const fieldsContainer = document.getElementById('udfFieldsContainer');
+        if (fieldsContainer) {
+            const inputs = fieldsContainer.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.setAttribute('readonly', 'readonly');
+                if (input.tagName === 'SELECT') {
+                    input.setAttribute('disabled', 'disabled');
+                }
+            });
+        }
+        
+        isUdfEditMode = false;
+        showStatus('User defined fields saved successfully', 'success');
+    }
+
+    function handleUdfCancel() {
+        if (isUdfEditMode && confirm('Discard unsaved changes?')) {
+            isUdfEditMode = false;
+            
+            if (udfFieldsData.length === 0) {
+                const fieldsContainer = document.getElementById('udfFieldsContainer');
+                
+                if (fieldsContainer) {
+                    fieldsContainer.classList.add('hidden');
+                    fieldsContainer.innerHTML = '';
+                }
+            }
+            
+            showStatus('Changes cancelled', 'info');
+        } else if (!isUdfEditMode) {
+            showStatus('No changes to cancel', 'info');
+        }
+    }
+
+    function renderUdfFields() {
+        const fieldsContainer = document.getElementById('udfFieldsContainer');
+        if (!fieldsContainer) return;
+        
+        const fieldsHTML = `
+            <div class="form-grid two-col">
+                <div class="form-control-group">
+                    <label for="udfField1" class="form-label">
+                        <i class="bi bi-input-cursor-text" aria-hidden="true"></i>
+                        <span>Reference Number</span>
+                    </label>
+                    <input type="text" id="udfField1" name="referenceNumber" class="form-control" placeholder="Enter reference number">
+                </div>
+                
+                <div class="form-control-group">
+                    <label for="udfField2" class="form-label">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                        <span>Effective Date</span>
+                    </label>
+                    <input type="date" id="udfField2" name="effectiveDate" class="form-control">
+                </div>
+
+                <div class="form-control-group">
+                    <label for="udfField3" class="form-label">
+                        <i class="bi bi-list-ul" aria-hidden="true"></i>
+                        <span>Category</span>
+                    </label>
+                    <select id="udfField3" name="category" class="form-control">
+                        <option value="">Select category</option>
+                        <option value="type1">Type 1</option>
+                        <option value="type2">Type 2</option>
+                        <option value="type3">Type 3</option>
+                    </select>
+                </div>
+
+                <div class="form-control-group">
+                    <label for="udfField4" class="form-label">
+                        <i class="bi bi-cash" aria-hidden="true"></i>
+                        <span>Custom Amount</span>
+                    </label>
+                    <input type="number" id="udfField4" name="customAmount" class="form-control" placeholder="0.00" step="0.01">
+                </div>
+
+                <div class="form-control-group">
+                    <label for="udfField5" class="form-label">
+                        <i class="bi bi-toggles" aria-hidden="true"></i>
+                        <span>Status Flag</span>
+                    </label>
+                    <select id="udfField5" name="statusFlag" class="form-control">
+                        <option value="">Select status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+
+                <div class="form-control-group">
+                    <label for="udfField6" class="form-label">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i>
+                        <span>Verified</span>
+                    </label>
+                    <select id="udfField6" name="verified" class="form-control">
+                        <option value="">Select option</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+
+                <div class="form-control-group full-row">
+                    <label for="udfField7" class="form-label">
+                        <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                        <span>Additional Notes</span>
+                    </label>
+                    <textarea id="udfField7" name="additionalNotes" class="form-control" placeholder="Enter any additional notes or comments" rows="3"></textarea>
+                </div>
+            </div>
+        `;
+        
+        fieldsContainer.innerHTML = fieldsHTML;
+    }
+
+    // Initialize UDF handlers
+    initializeUdfSection();
+
     setFormEnabled(false);
     renderTable();
     showStatus('View mode. Use Add to capture a new application.', 'info');
