@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standing Instruction Loan Repayment</title>
+  <link rel="stylesheet" href="standing-instruction-loan-repayment.css" />
+</head>
+<body>
+  <div class="silr-window">
+    <div class="silr-title-bar" role="banner" aria-label="Window title bar">
+      <div class="silr-title-bar__left">
+        <span class="silr-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="silr-title-bar__text">Standing Instruction Loan Repayment</span>
+      </div>
+      <div class="silr-title-bar__right" aria-label="Window controls">
+        <button class="silr-title-btn" type="button" data-action="refresh" title="Refresh">🔄</button>
+      </div>
+    </div>
+
+    <div class="silr-main">
+      <div class="silr-form-shell" role="region" aria-label="Standing Instruction Loan Repayment form">
+        <form class="silr-form" autocomplete="off">
+          <!-- Top strip: Branch + Reference No -->
+          <div class="silr-row silr-row--grid-top">
+            <div class="silr-field silr-field--branch">
+              <label class="silr-label" for="branchId">Branch ID</label>
+              <input id="branchId" name="branchId" type="text" class="silr-input silr-input--tiny" />
+              <input id="branchName" name="branchName" type="text" class="silr-input silr-input--wide" />
+            </div>
+            <div class="silr-field silr-field--ref">
+              <label class="silr-label" for="referenceNo">Reference No.</label>
+              <input id="referenceNo" name="referenceNo" type="text" class="silr-input silr-input--medium" />
+            </div>
+          </div>
+
+          <!-- Loan Account ID -->
+          <div class="silr-row">
+            <label class="silr-label silr-label--blue" for="loanAccountId">Loan Account ID</label>
+            <input id="loanAccountId" name="loanAccountId" type="text" class="silr-input silr-input--xxl" />
+            <button class="silr-btn-lookup" type="button" data-lookup="loanAccountId" aria-label="Lookup Loan Account ID">🔍</button>
+          </div>
+
+          <!-- SI Type + Effective Date -->
+          <div class="silr-row silr-row--split">
+            <div class="silr-split">
+              <label class="silr-label silr-label--blue" for="siType">SI Type</label>
+              <select id="siType" name="siType" class="silr-select silr-select--medium">
+                <option value="">--Select--</option>
+                <option value="loan">Loan Repayment</option>
+                <option value="transfer">Transfer</option>
+              </select>
+            </div>
+            <div class="silr-split">
+              <label class="silr-label silr-label--blue" for="effectiveDate">Effective Date</label>
+              <select id="effectiveDate" name="effectiveDate" class="silr-select silr-select--medium">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="silr-section-header">Savings Account Details</div>
+
+          <div class="silr-row">
+            <label class="silr-label silr-label--blue" for="bankId">Bank ID</label>
+            <input id="bankId" name="bankId" type="text" class="silr-input silr-input--xxl" />
+            <button class="silr-btn-lookup" type="button" data-lookup="bankId" aria-label="Lookup Bank ID">🔍</button>
+          </div>
+
+          <div class="silr-row">
+            <label class="silr-label silr-label--blue" for="savingsBranchId">Branch ID</label>
+            <input id="savingsBranchId" name="savingsBranchId" type="text" class="silr-input silr-input--xxl" />
+            <button class="silr-btn-lookup" type="button" data-lookup="savingsBranchId" aria-label="Lookup Savings Branch ID">🔍</button>
+          </div>
+
+          <div class="silr-row">
+            <label class="silr-label silr-label--blue" for="savingsAccountId">Account ID</label>
+            <input id="savingsAccountId" name="savingsAccountId" type="text" class="silr-input silr-input--medium" />
+            <button class="silr-btn-lookup" type="button" data-lookup="savingsAccountId" aria-label="Lookup Savings Account ID">🔍</button>
+          </div>
+
+          <div class="silr-row">
+            <label class="silr-label" for="name">Name</label>
+            <input id="name" name="name" type="text" class="silr-input silr-input--xxl" />
+          </div>
+
+          <div class="silr-section-header">Loan Account Details</div>
+
+          <div class="silr-row silr-row--two-col">
+            <div class="silr-col">
+              <label class="silr-label" for="loanSeries">Loan Series</label>
+              <input id="loanSeries" name="loanSeries" type="text" class="silr-input silr-input--medium" />
+            </div>
+            <div class="silr-col">
+              <label class="silr-label" for="firstInstallmentDate">First Installment Date</label>
+              <input id="firstInstallmentDate" name="firstInstallmentDate" type="text" class="silr-input silr-input--medium" />
+            </div>
+          </div>
+
+          <div class="silr-row silr-row--two-col">
+            <div class="silr-col">
+              <label class="silr-label" for="currencyId">Currency ID</label>
+              <input id="currencyId" name="currencyId" type="text" class="silr-input silr-input--medium" />
+            </div>
+            <div class="silr-col">
+              <label class="silr-label" for="maturityDate">Maturity Date</label>
+              <input id="maturityDate" name="maturityDate" type="text" class="silr-input silr-input--medium" />
+            </div>
+          </div>
+
+          <div class="silr-row silr-row--two-col">
+            <div class="silr-col">
+              <label class="silr-label" for="repaymentTerm">Repayment Term</label>
+              <input id="repaymentTerm" name="repaymentTerm" type="text" class="silr-input silr-input--medium" />
+            </div>
+            <div class="silr-col">
+              <label class="silr-label" for="installmentAmount">Installment Amount</label>
+              <input id="installmentAmount" name="installmentAmount" type="text" class="silr-input silr-input--medium" />
+            </div>
+          </div>
+
+          <div class="silr-row silr-row--two-col">
+            <div class="silr-col">
+              <label class="silr-label" for="repaymentFrequency">Repayment Frequency</label>
+              <input id="repaymentFrequency" name="repaymentFrequency" type="text" class="silr-input silr-input--medium" />
+            </div>
+            <div class="silr-col">
+              <label class="silr-label" for="lastInstallmentAmount">Last Installment Amount</label>
+              <input id="lastInstallmentAmount" name="lastInstallmentAmount" type="text" class="silr-input silr-input--medium" />
+            </div>
+          </div>
+
+          <div class="silr-section-header">Behind The Scene</div>
+
+          <div class="silr-bts-grid">
+            <div class="silr-bts-left">
+              <div class="silr-row">
+                <label class="silr-label" for="nextExecutionDate">Next Execution Date</label>
+                <input id="nextExecutionDate" name="nextExecutionDate" type="text" class="silr-input silr-input--medium" />
+              </div>
+              <div class="silr-row">
+                <label class="silr-label" for="lastRunDate">Last Run Date</label>
+                <input id="lastRunDate" name="lastRunDate" type="text" class="silr-input silr-input--medium" />
+              </div>
+              <div class="silr-row">
+                <label class="silr-label" for="noOfTimesFailed">No Of Times Failed</label>
+                <input id="noOfTimesFailed" name="noOfTimesFailed" type="text" class="silr-input silr-input--medium" />
+              </div>
+              <div class="silr-row">
+                <label class="silr-label" for="stoppedReason">Stopped Reason</label>
+                <input id="stoppedReason" name="stoppedReason" type="text" class="silr-input silr-input--xxl" />
+              </div>
+            </div>
+
+            <div class="silr-bts-right">
+              <div class="silr-row silr-row--inline-status">
+                <label class="silr-label" for="standingInstructionStatus">Standing Instruction Status</label>
+                <input id="standingInstructionStatus" name="standingInstructionStatus" type="text" class="silr-input silr-input--status" readonly />
+              </div>
+              <div class="silr-row silr-row--inline-status">
+                <label class="silr-label" for="lastRunStatus">Last Run Status</label>
+                <input id="lastRunStatus" name="lastRunStatus" type="text" class="silr-input silr-input--status" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="silr-separator" aria-hidden="true"></div>
+
+          <div class="silr-audit-grid" role="group" aria-label="Audit fields">
+            <div class="silr-audit-field">
+              <label class="silr-label" for="createdBy">Created By</label>
+              <input id="createdBy" name="createdBy" type="text" class="silr-input silr-input--audit" readonly />
+            </div>
+            <div class="silr-audit-field">
+              <label class="silr-label" for="stoppedBy">Stopped By</label>
+              <input id="stoppedBy" name="stoppedBy" type="text" class="silr-input silr-input--audit" readonly />
+            </div>
+            <div class="silr-audit-field">
+              <label class="silr-label" for="supervisedBy">Supervised By</label>
+              <input id="supervisedBy" name="supervisedBy" type="text" class="silr-input silr-input--audit" readonly />
+            </div>
+            <div class="silr-audit-field">
+              <label class="silr-label" for="createdOn">Created On</label>
+              <input id="createdOn" name="createdOn" type="text" class="silr-input silr-input--audit" readonly />
+            </div>
+            <div class="silr-audit-field">
+              <label class="silr-label" for="stoppedOn">Stopped On</label>
+              <input id="stoppedOn" name="stoppedOn" type="text" class="silr-input silr-input--audit" readonly />
+            </div>
+            <div class="silr-audit-field">
+              <label class="silr-label" for="supervisedOn">Supervised On</label>
+              <input id="supervisedOn" name="supervisedOn" type="text" class="silr-input silr-input--audit" readonly />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="silr-action-panel" aria-label="Actions">
+        <div class="silr-action-nav" aria-label="Record navigation">
+          <div class="silr-nav-row">
+            <button class="silr-btn-nav" type="button" data-nav="series-prev" title="Previous Series">◀</button>
+            <span class="silr-nav-label">Series</span>
+            <button class="silr-btn-nav" type="button" data-nav="series-next" title="Next Series">▶</button>
+          </div>
+          <div class="silr-nav-row">
+            <button class="silr-btn-nav" type="button" data-nav="ref-prev" title="Previous Reference">◀</button>
+            <span class="silr-nav-label">Reference No.</span>
+            <button class="silr-btn-nav" type="button" data-nav="ref-next" title="Next Reference">▶</button>
+          </div>
+        </div>
+
+        <div class="silr-action-top" role="group" aria-label="Top actions">
+          <button class="silr-btn-action" type="button" data-action="stop">Stop</button>
+          <button class="silr-btn-action" type="button" data-action="print">Print</button>
+        </div>
+
+        <div class="silr-action-buttons" role="group" aria-label="Form actions">
+          <button class="silr-btn-action silr-btn-action--primary" type="button" data-action="view">View</button>
+          <button class="silr-btn-action" type="button" data-action="add">Add</button>
+          <button class="silr-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="silr-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="silr-btn-action" type="button" data-action="save">Save</button>
+          <button class="silr-btn-action" type="button" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="silr-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="standing-instruction-loan-repayment.js"></script>
+</body>
+</html>

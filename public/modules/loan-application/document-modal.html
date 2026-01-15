@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Documents</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="document-modal.css">
+</head>
+<body>
+    <div class="document-container">
+        <div class="modal-topbar">
+            <div class="topbar-title">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Application Documents</span>
+            </div>
+            <div class="topbar-actions">
+                <button class="topbar-btn" id="btnResize" title="Toggle width"><i class="bi bi-arrows-fullscreen"></i></button>
+                <button class="topbar-btn" id="btnClose" title="Close"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+
+        <div class="modal-body-flex">
+            <div class="document-content">
+                <div class="content-scroll">
+                    <!-- Application Documents -->
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <i class="bi bi-file-earmark-text"></i>
+                            Application Documents
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="documentId">Document ID</label>
+                                <div class="input-with-search">
+                                    <input type="text" id="documentId" class="form-control">
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div></div>
+
+                            <div class="form-group">
+                                <label for="documentType">Document Type</label>
+                                <select id="documentType" class="form-control">
+                                    <option value="">--Select--</option>
+                                    <option value="original">Original</option>
+                                    <option value="copy">Copy</option>
+                                    <option value="certified">Certified Copy</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="documentClass">Document Class</label>
+                                <select id="documentClass" class="form-control">
+                                    <option value="">--Select--</option>
+                                    <option value="identity">Identity Document</option>
+                                    <option value="financial">Financial Document</option>
+                                    <option value="legal">Legal Document</option>
+                                    <option value="property">Property Document</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="receivedBy">Received By</label>
+                                <div class="input-with-search">
+                                    <input type="text" id="receivedBy" class="form-control">
+                                    <button class="btn-search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div></div>
+
+                            <div class="form-group">
+                                <label for="receivedDate">Received Date</label>
+                                <input type="date" id="receivedDate" class="form-control">
+                            </div>
+
+                            <div></div>
+
+                            <div class="form-group">
+                                <label for="location">Location</label>
+                                <select id="location" class="form-control">
+                                    <option value="">--Select--</option>
+                                    <option value="head-office">Head Office</option>
+                                    <option value="branch">Branch</option>
+                                    <option value="archive">Archive</option>
+                                    <option value="digital">Digital Storage</option>
+                                </select>
+                            </div>
+
+                            <div></div>
+
+                            <div class="form-group full-width">
+                                <label for="documentImage">Document Image</label>
+                                <div class="file-input-group">
+                                    <input type="text" id="documentImage" class="form-control" readonly>
+                                    <button class="btn-browse" id="browseBtn">
+                                        <i class="bi bi-folder2-open"></i>
+                                        Browse
+                                    </button>
+                                    <input type="file" id="fileInput" accept="image/*,application/pdf" style="display: none;">
+                                </div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="remarks">Remarks</label>
+                                <textarea id="remarks" class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Behind The Scene -->
+                    <div class="form-card">
+                        <div class="form-card-header">
+                            <i class="bi bi-info-circle"></i>
+                            Behind The Scene
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="applicationStatus">Application Status</label>
+                                <input type="text" id="applicationStatus" class="form-control" readonly>
+                            </div>
+
+                            <div></div>
+
+                            <div class="form-group">
+                                <label for="createdBy">Created By</label>
+                                <input type="text" id="createdBy" class="form-control" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="modifiedBy">Modified By</label>
+                                <input type="text" id="modifiedBy" class="form-control" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="createdOn">Created On</label>
+                                <input type="text" id="createdOn" class="form-control" readonly>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="modifiedOn">Modified On</label>
+                                <input type="text" id="modifiedOn" class="form-control" readonly>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Sidebar -->
+            <div class="action-sidebar">
+                <button class="btn-sidebar btn-show-image" id="showImageBtn">
+                    <i class="bi bi-image"></i>
+                    ShowImage
+                </button>
+                <button class="btn-sidebar btn-view" id="viewBtn">
+                    <i class="bi bi-eye"></i>
+                    View
+                </button>
+                <button class="btn-sidebar btn-add" id="addBtn">
+                    <i class="bi bi-plus-circle"></i>
+                    Add
+                </button>
+                <button class="btn-sidebar btn-edit" id="editBtn">
+                    <i class="bi bi-pencil"></i>
+                    Edit
+                </button>
+                <button class="btn-sidebar btn-delete" id="deleteBtn">
+                    <i class="bi bi-trash"></i>
+                    Delete
+                </button>
+                <button class="btn-sidebar btn-save" id="saveBtn">
+                    <i class="bi bi-floppy"></i>
+                    Save
+                </button>
+                <button class="btn-sidebar btn-cancel" id="cancelBtn">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </button>
+                <button class="btn-sidebar btn-back" id="backBtn">
+                    <i class="bi bi-arrow-left"></i>
+                    Back
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="document-modal.js"></script>
+</body>
+</html>

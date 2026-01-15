@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GL Parameters</title>
+    <link rel="stylesheet" href="gl-parameters.css">
+</head>
+<body>
+    <div class="window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon">☰</span>
+                <span class="title-text">GL Parameters</span>
+            </div>
+            <div class="title-bar-right">
+                <button class="title-btn" type="button" aria-label="Refresh">🔄</button>
+                <button class="title-btn" type="button" aria-label="Minimize">─</button>
+                <button class="title-btn" type="button" aria-label="Maximize">☐</button>
+                <button class="title-btn close" type="button" onclick="try{window.parent.closeGLParameters();}catch(e){}" aria-label="Close">✕</button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-item dropdown">
+                    <select>
+                        <option>DataEntry</option>
+                    </select>
+                </div>
+                <div class="sidebar-item">View</div>
+                <div class="sidebar-item dropdown">
+                    <select>
+                        <option>Recent Activities</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Header Fields -->
+                <div class="form-row">
+                    <label class="label-blue">Branch ID</label>
+                    <input type="text" value="0101" class="input-small" readonly>
+                    <input type="text" value="Head Office" class="input-large" readonly>
+                    <button class="btn-lookup" type="button">🔍</button>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Description</label>
+                    <input type="text" class="input-full">
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">GL ID</label>
+                    <input type="text" class="input-medium">
+                    <button class="btn-lookup" type="button">🔍</button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-row action-row">
+                    <button class="btn-action" type="button">Alter</button>
+                    <button class="btn-action" type="button">Update</button>
+                    <button class="btn-action" type="button">Clear</button>
+                </div>
+
+                <!-- GL Parameters Table Section -->
+                <div class="section-header">GL Parameters</div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>GLParameter</th>
+                                <th>GLName</th>
+                                <th>Account ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>UnPaid_CCLR_AC</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>SYS_CASH_AC</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>SUS_LIA_AC</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>SUS_ASS_AC</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>SB_VAULTCBS</td>
+                                <td>CBS Vault</td>
+                                <td>11110000</td>
+                            </tr>
+                            <tr>
+                                <td>SB_VAULT</td>
+                                <td>IFB Vault</td>
+                                <td>10110000</td>
+                            </tr>
+                            <tr>
+                                <td>PFT_LOS_CUR_AC</td>
+                                <td></td>
+                                <td>34300000</td>
+                            </tr>
+                            <tr>
+                                <td>PFT_LOS_AC</td>
+                                <td>Profit And Loss Account</td>
+                                <td>34000000</td>
+                            </tr>
+                            <tr>
+                                <td>MTF_TRF_SUS_AC</td>
+                                <td>Money Transfer Suspense Account</td>
+                                <td>21630000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- View Button -->
+                <div class="form-row table-action-row">
+                    <button class="btn-view" type="button">View</button>
+                </div>
+
+                <!-- Audit Section (Behind The Scene) -->
+                <div class="section-header">Behind The Scene</div>
+
+                <div class="audit-section">
+                    <div class="audit-row">
+                        <div class="audit-item">
+                            <label>Created By</label>
+                            <input type="text" class="input-audit">
+                        </div>
+                        <div class="audit-item">
+                            <label>Modified By</label>
+                            <input type="text" class="input-audit">
+                        </div>
+                        <div class="audit-item">
+                            <label>Supervised By</label>
+                            <input type="text" class="input-audit">
+                        </div>
+                    </div>
+
+                    <div class="audit-row">
+                        <div class="audit-item">
+                            <label>Created On</label>
+                            <input type="text" class="input-audit">
+                        </div>
+                        <div class="audit-item">
+                            <label>Modified On</label>
+                            <input type="text" class="input-audit">
+                        </div>
+                        <div class="audit-item">
+                            <label>Supervised On</label>
+                            <input type="text" class="input-audit">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="nav-group">
+                    <button class="btn-nav green" type="button">◀</button>
+                    <span>Group</span>
+                    <button class="btn-nav green" type="button">▶</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action-panel" type="button">View</button>
+                    <button class="btn-action-panel" type="button">Edit</button>
+                    <button class="btn-action-panel" type="button">Save</button>
+                    <button class="btn-action-panel close-btn" type="button" onclick="try{window.parent.closeGLParameters();}catch(e){}">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="gl-parameters.js"></script>
+</body>
+</html>

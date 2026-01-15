@@ -1,0 +1,389 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.asg-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #888;
+}
+
+.asg-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: white;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.asg-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.asg-title-bar__icon {
+  font-size: 14px;
+}
+
+.asg-title-bar__text {
+  font-weight: normal;
+  font-size: 12px;
+}
+
+.asg-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.asg-title-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.asg-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.asg-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.asg-main {
+  display: flex;
+  flex: 1;
+  padding: 6px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.asg-form-shell {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #4a90d9;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.asg-section-header {
+  background: linear-gradient(180deg, #4a90d9 0%, #2a70b9 100%);
+  color: white;
+  padding: 4px 12px;
+  font-weight: bold;
+  font-size: 11px;
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+}
+
+.asg-form {
+  padding: 10px;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.asg-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+  row-gap: 6px;
+  align-items: center;
+}
+
+.asg-field {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) auto;
+  column-gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.asg-field--name {
+  grid-column: 1 / -1;
+  grid-template-columns: 140px minmax(0, 1fr);
+}
+
+.asg-field--mandatory {
+  grid-template-columns: 140px auto;
+}
+
+.asg-label {
+  text-align: right;
+  padding-right: 8px;
+  color: #000;
+}
+
+.asg-label--blue {
+  color: #0066cc;
+}
+
+.asg-input,
+.asg-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #ffffff;
+  min-width: 0;
+}
+
+.asg-input:focus,
+.asg-select:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.asg-input--id {
+  width: 120px;
+}
+
+.asg-input--mid {
+  width: 140px;
+}
+
+.asg-input--name {
+  width: 100%;
+}
+
+.asg-select {
+  width: 100%;
+}
+
+.asg-select--mandates {
+  max-width: 220px;
+}
+
+.asg-checkbox {
+  width: 14px;
+  height: 14px;
+}
+
+.asg-btn-lookup {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #999;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.asg-btn-lookup:hover {
+  background: #e5e5e5;
+}
+
+.asg-toolbar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(80px, 1fr));
+  gap: 8px;
+  margin: 10px 0 8px;
+  padding: 0 8px;
+}
+
+.asg-toolbar-btn {
+  height: 26px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  color: #333;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.asg-toolbar-btn:hover {
+  background: #dcdcdc;
+}
+
+.asg-gridbox {
+  border: 1px solid #b6c7db;
+  background: #fff;
+  height: 260px;
+  overflow: hidden;
+}
+
+.asg-table {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+.asg-thead {
+  display: grid;
+  grid-template-columns: 120px 1fr 140px 120px 120px 70px;
+  background: #f3f7fc;
+  border-bottom: 1px solid #cbd7e6;
+  color: #2a4f88;
+  font-size: 11px;
+}
+
+.asg-thead > div {
+  padding: 6px 8px;
+  border-right: 1px solid #d7e2f1;
+}
+
+.asg-thead > div:last-child {
+  border-right: none;
+}
+
+.asg-tbody {
+  padding: 6px 8px;
+}
+
+.asg-empty {
+  color: #000;
+}
+
+.asg-section-header--bts {
+  margin-top: 10px;
+}
+
+.asg-bts {
+  border: 1px solid #b6c7db;
+  border-top: none;
+  padding: 8px;
+  background: #e8f4fc;
+}
+
+.asg-bts-top {
+  display: grid;
+  gap: 6px;
+}
+
+.asg-bts-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+}
+
+.asg-input--bts {
+  background: #f5f5f5;
+}
+
+.asg-bts-sep {
+  margin: 8px 0;
+  border-top: 2px solid #6b6b6b;
+}
+
+.asg-bts-audit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.asg-audit-cell {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+}
+
+.asg-input--audit {
+  height: 20px;
+  background: #f5f5f5;
+}
+
+.asg-action-panel {
+  width: 120px;
+  margin-left: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.asg-action-group {
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+}
+
+.asg-action-group--bottom {
+  margin-top: auto;
+}
+
+.asg-btn-action {
+  width: 100%;
+  height: 28px;
+  border: 1px solid #a8a8a8;
+  border-left: none;
+  border-right: none;
+  background: #e6e6e6;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #333;
+}
+
+.asg-btn-action:first-child {
+  border-top: none;
+}
+
+.asg-btn-action:last-child {
+  border-bottom: none;
+}
+
+.asg-btn-action:hover {
+  background: #dcdcdc;
+}
+
+.asg-btn-action--back {
+  text-decoration: underline;
+}
+
+.asg-message-bar {
+  padding: 6px 10px;
+  background: #e8f4fc;
+  border-top: 1px solid #b6c7db;
+}
+
+.asg-message {
+  font-size: 11px;
+}
+
+.asg-message--error {
+  color: #c00000;
+}
+
+.asg-status-bar {
+  height: 18px;
+  background: #f0f0f0;
+  border-top: 1px solid #c9c9c9;
+}
+
+/* Minimized state */
+.asg-window.asg-window--minimized .asg-main,
+.asg-window.asg-window--minimized .asg-message-bar,
+.asg-window.asg-window--minimized .asg-status-bar {
+  display: none;
+}

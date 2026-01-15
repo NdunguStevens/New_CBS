@@ -1,0 +1,278 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.diw-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #e8f4fc;
+  border: 1px solid #888;
+}
+
+.diw-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.diw-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diw-title-bar__icon {
+  font-size: 14px;
+}
+
+.diw-title-bar__text {
+  font-size: 12px;
+}
+
+.diw-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.diw-title-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.diw-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.diw-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.diw-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.diw-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.diw-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.diw-label {
+  text-align: right;
+  color: #000;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.diw-label--blue {
+  color: #0066cc;
+}
+
+.diw-label--to {
+  padding-left: 18px;
+}
+
+.diw-input {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: #fff;
+}
+
+.diw-input:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.diw-input--date {
+  width: 118px;
+}
+
+.diw-input-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.diw-drop {
+  width: 18px;
+  height: 20px;
+  border: 1px solid #7f9db9;
+  border-left: none;
+  background: linear-gradient(180deg, #f2f2f2, #dcdcdc);
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 18px;
+}
+
+.diw-filters {
+  padding: 2px 2px 6px;
+}
+
+.diw-filter-row {
+  display: grid;
+  grid-template-columns: 120px auto 80px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.diw-grid {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #b9cde3;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.diw-grid-header {
+  display: grid;
+  grid-template-columns: 100px 1fr 1fr 1fr 1fr;
+  background: #f6fbff;
+  border-bottom: 1px solid #c9d8ea;
+  color: #1a3d6e;
+}
+
+.diw-col {
+  padding: 6px 8px;
+  border-right: 1px solid #e1edf9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diw-col:last-child {
+  border-right: none;
+}
+
+.diw-grid-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.diw-no-records {
+  padding: 8px;
+  color: #000;
+}
+
+.diw-actions {
+  width: 140px;
+  background: #f6fbff;
+  border: 1px solid #7f9db9;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 10px;
+}
+
+.diw-actions-spacer {
+  flex: 1;
+  min-height: 0;
+}
+
+.diw-actions-top,
+.diw-actions-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.diw-actions-bottom {
+  margin-top: 30px;
+}
+
+.diw-btn {
+  height: 30px;
+  border: 1px solid #8a8a8a;
+  background: #e0e0e0;
+  color: #000;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diw-btn--blue {
+  border-color: #1b5fa8;
+  box-shadow: inset 0 0 0 1px #1b5fa8;
+}
+
+.diw-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.diw-btn:hover:not(:disabled) {
+  background: #d7d7d7;
+}
+
+.diw-underline {
+  text-decoration: underline;
+}
+
+.diw-window--minimized .diw-main {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .diw-filter-row {
+    grid-template-columns: 120px auto;
+  }
+
+  .diw-label--to {
+    padding-left: 0;
+  }
+
+  .diw-grid-header {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .diw-col--interest,
+  .diw-col--excess,
+  .diw-col--cumulative {
+    display: none;
+  }
+}

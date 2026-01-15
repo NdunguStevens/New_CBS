@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Center Loan Menu · MicroFinance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+  <style>
+    /* Match parent form styling */
+    .clm-main .form-control,
+    .clm-main .form-select {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+    
+    .clm-main .input-group > .form-control,
+    .clm-main .input-group > .form-select {
+      min-height: 2.5rem;
+    }
+    
+    .clm-main .btn {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.75rem;
+    }
+    
+    .clm-main .cbs-field {
+      margin-bottom: 0.25rem;
+    }
+    
+    .clm-main .row {
+      margin-left: -0.375rem;
+      margin-right: -0.375rem;
+    }
+    
+    .clm-main .row > * {
+      padding-left: 0.375rem;
+      padding-right: 0.375rem;
+    }
+    
+    .clm-section-body {
+      padding: 0.625rem;
+    }
+    
+    .clm-main .row.g-3 {
+      --bs-gutter-y: 0.375rem;
+    }
+  </style>
+</head>
+
+<body class="center-loan-scheme copilot-theme" data-page="center-loan-scheme">
+  <div id="centerLoanMenuModal" class="mcs-dataentry-shell" aria-label="Center Loan Menu">
+    <div class="cm-lookup">
+      <div class="de-topbar cm-lookup__header" role="banner">
+        <div class="de-topbar__title">Center Loan Menu</div>
+        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="cm-lookup__body">
+        <div class="clm-layout">
+          <div class="clm-main">
+            <section class="card-surface clm-block" aria-label="Center loan menu header">
+              <div class="clm-section-body">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="LoanCycleNo">Loan Cycle No.</label>
+                      <div class="input-group">
+                        <input class="form-control" id="LoanCycleNo" name="LoanCycleNo" />
+                        <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-cycle" aria-label="Lookup loan cycle">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="LoanLevelNo">Loan Level No</label>
+                      <div class="input-group">
+                        <input class="form-control" id="LoanLevelNo" name="LoanLevelNo" />
+                        <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-level" aria-label="Lookup loan level">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="EffectiveDate">Effective Date</label>
+                      <div class="input-group">
+                        <select class="form-select" id="EffectiveDate" name="EffectiveDate">
+                          <option value="" selected>--Select--</option>
+                          <option>2026-01-01</option>
+                          <option>2026-02-01</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-primary" data-mcs-lookup="effective-date" aria-label="Lookup effective date">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card-surface clm-block" aria-label="Menu details">
+              <div class="mcs-section-band">Menu Details</div>
+              <div class="clm-section-body">
+                <div class="row g-3">
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="MinimumLoanAmount">Minimum Loan Amount</label>
+                      <input class="form-control" id="MinimumLoanAmount" name="MinimumLoanAmount" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="MaximumLoanAmount">Maximum Loan Amount</label>
+                      <input class="form-control" id="MaximumLoanAmount" name="MaximumLoanAmount" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="DefaultLoanAmount">Default Loan Amount</label>
+                      <input class="form-control" id="DefaultLoanAmount" name="DefaultLoanAmount" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="Term">Term</label>
+                      <input class="form-control" id="Term" name="Term" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="InterestMenuId">Interest Menu ID</label>
+                      <select class="form-select" id="InterestMenuId" name="InterestMenuId">
+                        <option value="" selected>--Select--</option>
+                        <option>Standard</option>
+                        <option>Promo</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="InstallmentGracePeriod">Installment Grace Period</label>
+                      <input class="form-control" id="InstallmentGracePeriod" name="InstallmentGracePeriod" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MaxAdjustmentDays">Max. Adjustment Days</label>
+                      <input class="form-control" id="MaxAdjustmentDays" name="MaxAdjustmentDays" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card-surface clm-block" aria-label="Collateral details">
+              <div class="mcs-section-band">Collateral Details</div>
+              <div class="clm-section-body">
+                <div class="row g-3">
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuSavingToLoanRatio">Saving To Loan Ratio</label>
+                      <input class="form-control" id="MenuSavingToLoanRatio" name="MenuSavingToLoanRatio" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuSLRecoveryType">S/L Recovery Type</label>
+                      <select class="form-select" id="MenuSLRecoveryType" name="MenuSLRecoveryType">
+                        <option value="" selected>--Select--</option>
+                        <option>Installment</option>
+                        <option>Lump Sum</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="form-check pt-2">
+                      <input class="form-check-input" type="checkbox" id="MenuCollectSavingWithInstallment" />
+                      <label class="form-check-label" for="MenuCollectSavingWithInstallment">Collect Saving With Installment</label>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuSavingsCollectionType">Savings Collection Type</label>
+                      <select class="form-select" id="MenuSavingsCollectionType" name="MenuSavingsCollectionType">
+                        <option value="" selected>--Select--</option>
+                        <option>Fixed</option>
+                        <option>Percentage</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuSavingsValue">Savings Value</label>
+                      <input class="form-control" id="MenuSavingsValue" name="MenuSavingsValue" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card-surface clm-block" aria-label="Behind the scene">
+              <div class="mcs-section-band">Behind The Scene</div>
+              <div class="clm-section-body">
+                <div class="row g-3">
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuLoanProductId">Loan Product ID</label>
+                      <input class="form-control" id="MenuLoanProductId" name="MenuLoanProductId" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuCurrencyId">Currency ID</label>
+                      <input class="form-control" id="MenuCurrencyId" name="MenuCurrencyId" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuTermExcludesGracePeriod">Term Excludes Grace Period</label>
+                      <input class="form-control" id="MenuTermExcludesGracePeriod" name="MenuTermExcludesGracePeriod" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuLoanPeriod">Loan Period</label>
+                      <input class="form-control" id="MenuLoanPeriod" name="MenuLoanPeriod" />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuCalculationMethod">Calculation Method</label>
+                      <input class="form-control" id="MenuCalculationMethod" name="MenuCalculationMethod" />
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="my-3" />
+
+                <div class="row g-3">
+                  <div class="col-12 col-lg-4">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuCreatedBy">Created By</label>
+                      <input class="form-control" id="MenuCreatedBy" name="MenuCreatedBy" disabled />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-4">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuModifiedBy">Modified By</label>
+                      <input class="form-control" id="MenuModifiedBy" name="MenuModifiedBy" disabled />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-4">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuSupervisedBy">Supervised By</label>
+                      <input class="form-control" id="MenuSupervisedBy" name="MenuSupervisedBy" disabled />
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuCreatedOn">Created On</label>
+                      <input class="form-control" id="MenuCreatedOn" name="MenuCreatedOn" disabled />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-4">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuModifiedOn">Modified On</label>
+                      <input class="form-control" id="MenuModifiedOn" name="MenuModifiedOn" disabled />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-4">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MenuSupervisedOn">Supervised On</label>
+                      <input class="form-control" id="MenuSupervisedOn" name="MenuSupervisedOn" disabled />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="clm-actions" aria-label="Center loan menu actions">
+            <div class="card-surface p-2">
+              <button type="button" class="cm-shell__action" data-clm-action="view">View</button>
+              <button type="button" class="cm-shell__action" data-clm-action="add" disabled>Add</button>
+              <button type="button" class="cm-shell__action" data-clm-action="edit" disabled>Edit</button>
+              <button type="button" class="cm-shell__action" data-clm-action="delete" disabled>Delete</button>
+              <hr class="my-2" />
+              <button type="button" class="cm-shell__action cm-shell__action--success" data-clm-action="save" disabled>Save</button>
+              <button type="button" class="cm-shell__action cm-shell__action--danger" data-clm-action="cancel" data-dataentry-close>Cancel</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+
+      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
+        btn.addEventListener('click', () => close());
+      });
+
+      document.querySelectorAll('[data-mcs-lookup]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const which = btn.getAttribute('data-mcs-lookup');
+          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
+        });
+      });
+
+      document.querySelectorAll('[data-clm-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-clm-action');
+          if (type === 'cancel') {
+            close();
+            return;
+          }
+          if (type === 'view') {
+            window.alert('View is a UI stub in this prototype.');
+            return;
+          }
+          window.alert(type + ' is disabled in this prototype.');
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
