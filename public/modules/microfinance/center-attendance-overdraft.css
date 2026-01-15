@@ -1,0 +1,274 @@
+/* Center Attendance (MicroFinance) — Overdraft-like styling (scoped)
+   Focus: compact typography + Overdraft button colors/sizing.
+   Note: no label icons requested.
+*/
+
+body.center-attendance.copilot-theme {
+  --od-primary: #4A90E2;
+  --od-primary-dark: #357ABD;
+  --od-border: #DDE6ED;
+  --od-text: #2C3E50;
+  --od-text-light: #8B98A5;
+  --od-info: #3498DB;
+  --od-success: #27AE60;
+  --od-warning: #F39C12;
+  --od-danger: #E74C3C;
+  --od-radius: 3px;
+  --od-shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+  --od-transition: all 0.18s ease;
+
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--od-text);
+}
+
+/* Remove the legacy blue strip under the header */
+body.center-attendance.copilot-theme .ca-form-band {
+  display: none !important;
+}
+
+/* Controls: compact like Overdraft */
+body.center-attendance.copilot-theme .form-control,
+body.center-attendance.copilot-theme .form-select,
+body.center-attendance.copilot-theme textarea.form-control {
+  padding: 4px 8px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius);
+  font-size: 11px;
+  color: var(--od-text);
+  background: #fff;
+  line-height: 1.35;
+  min-height: 0;
+  transition: var(--od-transition);
+}
+
+body.center-attendance.copilot-theme .cm-top-identifiers .form-control,
+body.center-attendance.copilot-theme .cm-top-identifiers .form-select,
+body.center-attendance.copilot-theme .cm-top-identifiers textarea.form-control {
+  font-size: 11px;
+  min-height: 26px !important;
+  height: auto;
+}
+
+body.center-attendance.copilot-theme textarea.form-control {
+  min-height: 60px;
+}
+
+body.center-attendance.copilot-theme .form-control::placeholder {
+  color: var(--od-text-light);
+}
+
+body.center-attendance.copilot-theme .form-control:focus,
+body.center-attendance.copilot-theme .form-select:focus,
+body.center-attendance.copilot-theme textarea.form-control:focus {
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+body.center-attendance.copilot-theme .input-group > .btn {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* Labels: keep compact; NO icon styling */
+body.center-attendance.copilot-theme .cbs-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--od-primary);
+  margin-bottom: 2px;
+}
+
+/* Buttons */
+body.center-attendance.copilot-theme .btn {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  border-radius: var(--od-radius);
+  padding: 6px 10px;
+  transition: var(--od-transition);
+}
+
+body.center-attendance.copilot-theme .btn > .bi {
+  margin-right: 6px;
+  line-height: 1;
+}
+
+body.center-attendance.copilot-theme .btn > .bi:only-child {
+  margin-right: 0;
+}
+
+body.center-attendance.copilot-theme .btn.btn-outline-primary {
+  color: var(--od-primary);
+  border-color: var(--od-primary);
+  background: transparent;
+}
+
+body.center-attendance.copilot-theme .btn.btn-outline-primary:hover,
+body.center-attendance.copilot-theme .btn.btn-outline-primary:focus {
+  color: #fff;
+  background: var(--od-primary);
+  border-color: var(--od-primary);
+  box-shadow: var(--od-shadow-sm);
+}
+
+/* Lookup buttons: filled primary like Overdraft */
+body.center-attendance.copilot-theme button.btn.btn-outline-primary[data-ca-lookup] {
+  background: var(--od-primary);
+  color: #fff;
+  border-color: var(--od-primary);
+  font-size: 11px;
+  padding: 5px 10px;
+}
+
+body.center-attendance.copilot-theme button.btn.btn-outline-primary[data-ca-lookup]:hover,
+body.center-attendance.copilot-theme button.btn.btn-outline-primary[data-ca-lookup]:focus {
+  background: var(--od-primary-dark);
+  border-color: var(--od-primary-dark);
+  transform: scale(1.02);
+}
+
+/* Cards density */
+body.center-attendance.copilot-theme .card-surface {
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+}
+
+/* Section band (simple helper you can reuse in this module) */
+body.center-attendance.copilot-theme .ca-section-band {
+  background: linear-gradient(180deg, var(--od-primary) 0%, var(--od-primary-dark) 100%);
+  color: #ffffff;
+  border: 1px solid #2d5f8d;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0.75rem 0.75rem 0;
+}
+
+body.center-attendance.copilot-theme .ca-section-band .bi {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Right rail action buttons */
+body.center-attendance.copilot-theme .cm-shell__action {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+
+  padding: 7px 8px;
+  border-radius: var(--od-radius);
+  border: 1px solid var(--od-border);
+  background: #fff;
+  color: var(--od-text);
+  transition: var(--od-transition);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action:hover,
+body.center-attendance.copilot-theme .cm-shell__action:focus {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[disabled],
+body.center-attendance.copilot-theme .cm-shell__action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[disabled]:hover,
+body.center-attendance.copilot-theme .cm-shell__action:disabled:hover {
+  transform: none;
+}
+
+/* Action semantics via data-ca-action */
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="view"] {
+  color: var(--od-info);
+  border-color: var(--od-info);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="view"]:hover,
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="view"]:focus {
+  background: var(--od-info);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="edit"] {
+  color: var(--od-warning);
+  border-color: var(--od-warning);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="edit"]:hover,
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="edit"]:focus {
+  background: var(--od-warning);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="delete"] {
+  color: var(--od-danger);
+  border-color: var(--od-danger);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="delete"]:hover,
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="delete"]:focus {
+  background: var(--od-danger);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="save"],
+body.center-attendance.copilot-theme .cm-shell__action.cm-shell__action--success {
+  color: var(--od-success);
+  border-color: var(--od-success);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="save"]:hover,
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="save"]:focus,
+body.center-attendance.copilot-theme .cm-shell__action.cm-shell__action--success:hover,
+body.center-attendance.copilot-theme .cm-shell__action.cm-shell__action--success:focus {
+  background: var(--od-success);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="cancel"],
+body.center-attendance.copilot-theme .cm-shell__action.cm-shell__action--danger {
+  color: var(--od-danger);
+  border-color: var(--od-danger);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="cancel"]:hover,
+body.center-attendance.copilot-theme .cm-shell__action[data-ca-action="cancel"]:focus,
+body.center-attendance.copilot-theme .cm-shell__action.cm-shell__action--danger:hover,
+body.center-attendance.copilot-theme .cm-shell__action.cm-shell__action--danger:focus {
+  background: var(--od-danger);
+  color: #fff;
+}
+
+/* Attendance table density */
+body.center-attendance.copilot-theme .ca-table {
+  border: 1px solid var(--od-border);
+}
+
+body.center-attendance.copilot-theme .ca-table th {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--od-text);
+  background: #F5F7FA;
+}
+
+body.center-attendance.copilot-theme .ca-table td {
+  font-size: 11px;
+  color: var(--od-text);
+}
