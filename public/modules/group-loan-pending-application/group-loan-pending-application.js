@@ -1,283 +1,252 @@
-/**
- * Group Loan Pending Application Module - JavaScript
- * Following Kairo Banking Application Standards
- */
+// Group Loan Pending Application Module JavaScript
 
 (function() {
     'use strict';
 
-    // State Management Variables
-    let applicationsData = [];
-    let statusReasonsData = [];
-    let selectedApplication = null;
-
     // DOM Elements
-    const elements = {
-        // Form Inputs
-        branchId: document.getElementById('branchId'),
-        branchName: document.getElementById('branchName'),
-        centerId: document.getElementById('centerId'),
-        centerName: document.getElementById('centerName'),
-        groupId: document.getElementById('groupId'),
-        groupName: document.getElementById('groupName'),
-        schemeId: document.getElementById('schemeId'),
-        schemeName: document.getElementById('schemeName'),
-        
-        // Buttons
-        viewBtn: document.getElementById('viewBtn'),
-        cancelBtn: document.getElementById('cancelBtn'),
-        
-        // Search Buttons
-        searchBranchBtn: document.getElementById('searchBranchBtn'),
-        searchCenterBtn: document.getElementById('searchCenterBtn'),
-        searchGroupBtn: document.getElementById('searchGroupBtn'),
-        searchSchemeBtn: document.getElementById('searchSchemeBtn'),
-        
-        // Tables
-        applicationTableBody: document.getElementById('applicationTableBody'),
-        statusReasonsTableBody: document.getElementById('statusReasonsTableBody'),
-        
-        // Status Message
-        statusMessage: document.getElementById('statusMessage')
-    };
+    const form = document.getElementById('groupLoanPendingForm');
+    const statusMessage = document.getElementById('statusMessage');
+    const applicationTableBody = document.getElementById('applicationTableBody');
+    const statusReasonsTableBody = document.getElementById('statusReasonsTableBody');
 
-    // Initialize Module
+    // Form fields
+    const branchIdField = document.getElementById('branchId');
+    const centerIdField = document.getElementById('centerId');
+    const groupIdField = document.getElementById('groupId');
+    const schemeIdField = document.getElementById('schemeId');
+
+    // Initialize the module
     function init() {
-        attachEventListeners();
+        setupEventListeners();
         loadInitialData();
     }
 
-    // Attach Event Listeners
-    function attachEventListeners() {
-        // Action Buttons
-        elements.viewBtn.addEventListener('click', handleView);
-        elements.cancelBtn.addEventListener('click', handleCancel);
-        
-        // Search Buttons
-        elements.searchBranchBtn.addEventListener('click', () => searchRecord('branch'));
-        elements.searchCenterBtn.addEventListener('click', () => searchRecord('center'));
-        elements.searchGroupBtn.addEventListener('click', () => searchRecord('group'));
-        elements.searchSchemeBtn.addEventListener('click', () => searchRecord('scheme'));
-        
-        // Enter Key Navigation
-        document.querySelectorAll('.form-input').forEach(input => {
-            input.addEventListener('keydown', handleEnterKey);
+    // Setup Event Listeners
+    function setupEventListeners() {
+        // Search buttons
+        document.querySelectorAll('[data-action="search-branch"]').forEach(btn => {
+            btn.addEventListener('click', () => searchBranch());
         });
 
-        // Table Row Selection
-        elements.applicationTableBody.addEventListener('click', handleRowSelection);
+        document.querySelectorAll('[data-action="search-center"]').forEach(btn => {
+            btn.addEventListener('click', () => searchCenter());
+        });
+
+        document.querySelectorAll('[data-action="search-group"]').forEach(btn => {
+            btn.addEventListener('click', () => searchGroup());
+        });
+
+        document.querySelectorAll('[data-action="search-scheme"]').forEach(btn => {
+            btn.addEventListener('click', () => searchScheme());
+        });
+
+        // View button
+        document.querySelectorAll('[data-action="view"]').forEach(btn => {
+            btn.addEventListener('click', () => viewApplications());
+        });
+
+        // Status message close button
+        const statusClose = statusMessage.querySelector('.status-close');
+        if (statusClose) {
+            statusClose.addEventListener('click', hideStatus);
+        }
+
+        // Field change events
+        centerIdField.addEventListener('change', () => loadApplications());
+        groupIdField.addEventListener('change', () => loadApplications());
+        schemeIdField.addEventListener('change', () => loadApplications());
     }
 
-    // Handle Enter Key
-    function handleEnterKey(event) {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            const inputs = Array.from(document.querySelectorAll('.form-input:not([readonly]):not([disabled])'));
-            const currentIndex = inputs.indexOf(event.target);
-            if (currentIndex < inputs.length - 1) {
-                inputs[currentIndex + 1].focus();
-            }
+    // Load initial data
+    function loadInitialData() {
+        // Set default branch if not already set
+        if (!branchIdField.value) {
+            branchIdField.value = '0101';
+            document.getElementById('branchDescription').value = 'Head Office';
         }
     }
 
-    // View Function
-    function handleView() {
-        if (!elements.branchId.value) {
-            showStatusMessage('Please enter a Branch ID to view applications.', 'warning');
-            elements.branchId.focus();
+    // Search Functions
+    function searchBranch() {
+        showStatus('info', 'Branch search functionality to be implemented');
+        // TODO: Implement branch search dialog
+    }
+
+    function searchCenter() {
+        showStatus('info', 'Center search functionality to be implemented');
+        // TODO: Implement center search dialog
+    }
+
+    function searchGroup() {
+        showStatus('info', 'Group search functionality to be implemented');
+        // TODO: Implement group search dialog
+    }
+
+    function searchScheme() {
+        showStatus('info', 'Scheme search functionality to be implemented');
+        // TODO: Implement scheme search dialog
+    }
+
+    // View Applications
+    function viewApplications() {
+        const branchId = branchIdField.value;
+        const centerId = centerIdField.value;
+        const groupId = groupIdField.value;
+        const schemeId = schemeIdField.value;
+
+        if (!branchId) {
+            showStatus('error', 'Please enter Branch ID');
             return;
         }
-        
-        // TODO: Fetch data from backend
-        showStatusMessage('Loading pending applications...', 'info');
-        
-        // Simulate loading data
+
+        if (!centerId && !groupId && !schemeId) {
+            showStatus('warning', 'Please enter at least one search criteria (Center ID, Group ID, or Scheme ID)');
+            return;
+        }
+
+        loadApplications();
+    }
+
+    // Load Applications
+    function loadApplications() {
+        // Clear existing data
+        clearTable(applicationTableBody);
+        clearTable(statusReasonsTableBody);
+
+        // TODO: Replace with actual API call
+        // Simulating API call
         setTimeout(() => {
-            loadPendingApplications();
+            // Demo data - replace with actual API response
+            const demoApplications = [];
+            const demoStatusReasons = [];
+
+            if (demoApplications.length > 0) {
+                populateApplicationsTable(demoApplications);
+            } else {
+                showEmptyState(applicationTableBody, 8);
+            }
+
+            if (demoStatusReasons.length > 0) {
+                populateStatusReasonsTable(demoStatusReasons);
+            } else {
+                showEmptyState(statusReasonsTableBody, 4);
+            }
+
+            showStatus('info', 'No pending applications found');
         }, 500);
     }
 
-    // Cancel Function
-    function handleCancel() {
-        clearForm();
-        clearTables();
-        showStatusMessage('Form cleared.', 'info');
-    }
-
-    // Search Record
-    function searchRecord(type) {
-        // TODO: Implement search modal or lookup functionality
-        showStatusMessage(`Search ${type} functionality to be implemented.`, 'info');
-        
-        // Simulate search result
-        switch(type) {
-            case 'branch':
-                if (elements.branchId.value === '0325') {
-                    elements.branchName.value = 'Tillil';
-                }
-                break;
-            case 'center':
-                elements.centerName.value = 'Sample Center';
-                break;
-            case 'group':
-                elements.groupName.value = 'Sample Group';
-                break;
-            case 'scheme':
-                elements.schemeName.value = 'Sample Scheme';
-                break;
-        }
-    }
-
-    // Load Initial Data
-    function loadInitialData() {
-        // Set default values if needed
-        console.log('Group Loan Pending Application module initialized');
-    }
-
-    // Load Pending Applications
-    function loadPendingApplications() {
-        // TODO: Replace with actual API call
-        // Simulated data
-        applicationsData = [];
-        
-        // Clear tables
-        clearTables();
-        
-        if (applicationsData.length === 0) {
-            showStatusMessage('No pending applications found for the selected criteria.', 'info');
-        } else {
-            populateApplicationsTable();
-            showStatusMessage(`Found ${applicationsData.length} pending application(s).`, 'success');
-        }
-    }
-
     // Populate Applications Table
-    function populateApplicationsTable() {
-        elements.applicationTableBody.innerHTML = '';
-        
-        if (applicationsData.length === 0) {
-            elements.applicationTableBody.innerHTML = `
-                <tr class="no-records">
-                    <td colspan="8">No records to display.</td>
-                </tr>
-            `;
-            return;
-        }
-        
-        applicationsData.forEach((app, index) => {
+    function populateApplicationsTable(applications) {
+        clearTable(applicationTableBody);
+
+        applications.forEach(app => {
             const row = document.createElement('tr');
-            row.dataset.index = index;
             row.innerHTML = `
-                <td>${app.clientId || ''}</td>
-                <td>${app.clientName || ''}</td>
-                <td>${app.applicationId || ''}</td>
-                <td>${app.applicationDate || ''}</td>
-                <td>${app.loanAmount || ''}</td>
-                <td>${app.loanTerm || ''}</td>
-                <td>${app.loanPeriod || ''}</td>
-                <td>${app.applicationStatus || ''}</td>
+                <td>${escapeHtml(app.clientId)}</td>
+                <td>${escapeHtml(app.clientName)}</td>
+                <td>${escapeHtml(app.applicationId)}</td>
+                <td>${formatDate(app.applicationDate)}</td>
+                <td class="text-right">${formatCurrency(app.loanAmount)}</td>
+                <td>${escapeHtml(app.loanTerm)}</td>
+                <td>${escapeHtml(app.loanPeriod)}</td>
+                <td>${escapeHtml(app.applicationStatus)}</td>
             `;
-            elements.applicationTableBody.appendChild(row);
+            applicationTableBody.appendChild(row);
         });
     }
 
     // Populate Status Reasons Table
     function populateStatusReasonsTable(reasons) {
-        elements.statusReasonsTableBody.innerHTML = '';
-        
-        if (!reasons || reasons.length === 0) {
-            elements.statusReasonsTableBody.innerHTML = `
-                <tr class="no-records">
-                    <td colspan="4">No records to display.</td>
-                </tr>
-            `;
-            return;
-        }
-        
+        clearTable(statusReasonsTableBody);
+
         reasons.forEach(reason => {
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td>${reason.ruleName || ''}</td>
-                <td>${reason.ruleType || ''}</td>
-                <td>${reason.isPassed || ''}</td>
-                <td>${reason.remarks || ''}</td>
+                <td>${escapeHtml(reason.ruleName)}</td>
+                <td>${escapeHtml(reason.ruleType)}</td>
+                <td>${reason.isPassed ? 'Yes' : 'No'}</td>
+                <td>${escapeHtml(reason.remarks)}</td>
             `;
-            elements.statusReasonsTableBody.appendChild(row);
+            statusReasonsTableBody.appendChild(row);
         });
     }
 
-    // Handle Row Selection
-    function handleRowSelection(event) {
-        const row = event.target.closest('tr');
-        if (!row || row.classList.contains('no-records')) return;
-        
-        // Remove previous selection
-        elements.applicationTableBody.querySelectorAll('tr').forEach(r => {
-            r.classList.remove('selected');
-        });
-        
-        // Select current row
-        row.classList.add('selected');
-        
-        const index = parseInt(row.dataset.index);
-        selectedApplication = applicationsData[index];
-        
-        // Load status reasons for selected application
-        loadStatusReasons(selectedApplication);
+    // Clear Table
+    function clearTable(tbody) {
+        while (tbody.firstChild) {
+            tbody.removeChild(tbody.firstChild);
+        }
     }
 
-    // Load Status Reasons
-    function loadStatusReasons(application) {
-        // TODO: Fetch status reasons from backend
-        // Simulated data
-        const reasons = [];
-        
-        populateStatusReasonsTable(reasons);
+    // Show Empty State
+    function showEmptyState(tbody, colspan) {
+        const row = document.createElement('tr');
+        row.className = 'empty-state';
+        row.innerHTML = `<td colspan="${colspan}">No records to display.</td>`;
+        tbody.appendChild(row);
     }
 
-    // Clear Form
-    function clearForm() {
-        elements.branchId.value = '';
-        elements.branchName.value = '';
-        elements.centerId.value = '';
-        elements.centerName.value = '';
-        elements.groupId.value = '';
-        elements.groupName.value = '';
-        elements.schemeId.value = '';
-        elements.schemeName.value = '';
-        
-        applicationsData = [];
-        statusReasonsData = [];
-        selectedApplication = null;
+    // Status Message Functions
+    function showStatus(type, message) {
+        const icon = statusMessage.querySelector('.bi');
+        const text = statusMessage.querySelector('.status-text');
+
+        // Remove existing type classes
+        statusMessage.classList.remove('success', 'error', 'warning', 'info', 'hidden');
+
+        // Set icon based on type
+        icon.className = 'bi';
+        switch(type) {
+            case 'success':
+                icon.classList.add('bi-check-circle-fill');
+                break;
+            case 'error':
+                icon.classList.add('bi-exclamation-circle-fill');
+                break;
+            case 'warning':
+                icon.classList.add('bi-exclamation-triangle-fill');
+                break;
+            case 'info':
+                icon.classList.add('bi-info-circle-fill');
+                break;
+        }
+
+        // Set message and show
+        text.textContent = message;
+        statusMessage.classList.add(type);
+
+        // Auto-hide after 5 seconds
+        setTimeout(hideStatus, 5000);
     }
 
-    // Clear Tables
-    function clearTables() {
-        elements.applicationTableBody.innerHTML = `
-            <tr class="no-records">
-                <td colspan="8">No records to display.</td>
-            </tr>
-        `;
-        
-        elements.statusReasonsTableBody.innerHTML = `
-            <tr class="no-records">
-                <td colspan="4">No records to display.</td>
-            </tr>
-        `;
+    function hideStatus() {
+        statusMessage.classList.add('hidden');
     }
 
-    // Show Status Message
-    function showStatusMessage(message, type = 'info') {
-        elements.statusMessage.textContent = message;
-        elements.statusMessage.className = `status-message ${type}`;
-        elements.statusMessage.style.display = 'block';
-        
-        setTimeout(() => {
-            elements.statusMessage.style.display = 'none';
-        }, 5000);
+    // Utility Functions
+    function escapeHtml(text) {
+        if (text === null || text === undefined) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
     }
 
-    // Initialize on DOM Ready
+    function formatDate(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-GB');
+    }
+
+    function formatCurrency(amount) {
+        if (amount === null || amount === undefined) return '';
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(amount);
+    }
+
+    // Initialize when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
     } else {
