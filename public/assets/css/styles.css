@@ -4607,6 +4607,70 @@ body.money-transfer[data-page="money-transfer"] .mt-card-titlebar {
   background: var(--mt-bar-bg);
   color: #ffffff;
   padding: 0.55rem 0.9rem;
+body.transaction-description .cp-panel {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+body.channels-transaction-settings .cp-panel {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+body.change-officer-portfolio .cp-panel {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+body.change-officer-portfolio .cop-panel {
+  padding: 0.25rem 0;
+}
+
+body.change-officer-portfolio .cop-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+body.change-officer-portfolio .cop-row {
+  display: grid;
+  grid-template-columns: clamp(170px, 20vw, 240px) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+}
+
+body.change-officer-portfolio .cop-label {
+  font-weight: 600;
+  text-align: right;
+  margin: 0;
+  color: var(--bs-primary);
+}
+
+body.change-officer-portfolio .cop-lookup-row {
+  display: grid;
+  grid-template-columns: clamp(160px, 18vw, 220px) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+body.change-officer-portfolio .cop-field--short {
+  max-width: 220px;
+}
+
+body.change-officer-portfolio .cop-field--medium {
+  max-width: 300px;
+}
+
+body.change-officer-portfolio .cop-sep {
+  border-top: 2px solid var(--bs-border-color);
+  opacity: 1;
+  margin: 0.35rem 0 0.15rem;
+}
+
+body.change-officer-portfolio .cop-grid-surface {
+  width: 100%;
+  height: clamp(280px, 48vh, 460px);
+  border: 1px solid var(--bs-border-color);
   border-radius: 0.6rem;
   box-shadow: var(--mt-bar-shadow);
   margin: -0.55rem -0.6rem 0.75rem;
@@ -17285,4 +17349,5 @@ body.brown-theme .form-control:focus,
 body.brown-theme .form-select:focus {
   border-color: #8d6e63 !important;
   box-shadow: 0 0 0 0.25rem rgba(141, 110, 99, 0.15) !important;
+}
 }
