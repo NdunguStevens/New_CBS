@@ -3,7 +3,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const port = Number(process.env.PORT || 8085);
+const port = Number(process.env.PORT || 8086);
 const root = path.join(process.cwd(), 'public');
 
 const mime = {

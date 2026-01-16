@@ -17,7 +17,9 @@ function initializeGLBranchDetailsHandlers() {
   submenuItems.forEach(item => {
     item.addEventListener('click', function () {
       const action = this.getAttribute('data-action');
-      if (action === 'blocking-unblocking') {
+      if (action === 'cheque-cpo-management') {
+        openChequeCpoManagement();
+      } else if (action === 'blocking-unblocking') {
         openBlockingUnblockingModal();
       } else if (action === 'cheque-book') {
         openChequeBookModal();
@@ -343,7 +345,7 @@ function openStopPaymentModal() {
 }
 
 function openCancelStopModal() {
-  console.log('Opening GL - Cancel Stop modal...');
+  console.log('Opening GL - Cancel Stop Payment modal...');
   
   try {
     // Get the parent modal element to lower its z-index
@@ -354,7 +356,7 @@ function openCancelStopModal() {
     }
     
     // Get the nested modal element
-    const nestedModalElement = window.parent.document.getElementById('glBranchDetailsCancelStopModal');
+    const nestedModalElement = window.parent.document.getElementById('glBranchDetailsCancelStopPaymentModal');
     if (nestedModalElement) {
       nestedModalElement.style.zIndex = '99999';
       nestedModalElement.style.position = 'fixed';
@@ -400,11 +402,67 @@ function openCancelStopModal() {
   }
 }
 
+function openChequeCpoManagement() {
+  console.log('Opening GL - Cheque/CPO Management section...');
+  
+  // Hide the main GL Branch Details sections
+  const querySection = document.getElementById('querySection');
+  const glBranchDetailsSection = document.getElementById('glBranchDetailsSection');
+  const behindTheSceneSection = document.getElementById('behindTheSceneSection');
+  const brNetSection = document.getElementById('brNetSection');
+  
+  if (querySection) querySection.style.display = 'none';
+  if (glBranchDetailsSection) glBranchDetailsSection.style.display = 'none';
+  if (behindTheSceneSection) behindTheSceneSection.style.display = 'none';
+  if (brNetSection) brNetSection.style.display = 'none';
+  
+  // Show the Cheque/CPO Management section
+  const chequeCpoSection = document.getElementById('chequeCpoSection');
+  if (chequeCpoSection) {
+    chequeCpoSection.style.display = 'block';
+  }
+}
+
 // Dropdown Change Handlers
 function onViewChanged() {
   const selectedOption = document.getElementById('viewSelect').value;
   console.log('View changed to:', selectedOption);
-  // Implement View logic
+  
+  if (selectedOption === 'statement-view') {
+    openStatementViewModal();
+  } else if (selectedOption === 'interest-worksheet') {
+    openInterestWorksheetModal();
+  }
+}
+
+function openStatementViewModal() {
+  console.log('Opening GL Account Statement View modal...');
+  // Open the modal in the parent window
+  if (window.parent && window.parent.openModal) {
+    window.parent.openModal('glAccountStatementViewModal');
+  } else if (window.parent) {
+    // Alternative: trigger Bootstrap modal directly
+    const modalElement = window.parent.document.getElementById('glAccountStatementViewModal');
+    if (modalElement) {
+      const modal = new window.parent.bootstrap.Modal(modalElement);
+      modal.show();
+    }
+  }
+}
+
+function openInterestWorksheetModal() {
+  console.log('Opening Interest Worksheet modal...');
+  // Open the modal in the parent window
+  if (window.parent && window.parent.openModal) {
+    window.parent.openModal('interestWorksheetModal');
+  } else if (window.parent) {
+    // Alternative: trigger Bootstrap modal directly
+    const modalElement = window.parent.document.getElementById('interestWorksheetModal');
+    if (modalElement) {
+      const modal = new window.parent.bootstrap.Modal(modalElement);
+      modal.show();
+    }
+  }
 }
 
 function onBranchIdChanged() {

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintain Banks</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="maintain-banks.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <aside class="sidebar" aria-label="Section navigation">
+                <div class="sidebar-title">Maintain Banks</div>
+                <div class="nav-section">
+                    <button type="button" class="nav-toggle" data-current-section="dataentry">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        <span class="nav-toggle-label">DataEntry</span>
+                        <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="nav-items" style="display: none;">
+                        <button type="button" class="nav-item" data-section="bank-limit">
+                            <i class="bi bi-cash-stack" aria-hidden="true"></i>
+                            <span>Bank Limit Maintenance</span>
+                        </button>
+                        <button type="button" class="nav-item" data-section="signatories">
+                            <i class="bi bi-pen-fill" aria-hidden="true"></i>
+                            <span>Signatories</span>
+                        </button>
+                        <button type="button" class="nav-item" data-section="clearing-bank">
+                            <i class="bi bi-bank" aria-hidden="true"></i>
+                            <span>Clearing Bank</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content" role="main">
+                <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
+                    <i class="bi" aria-hidden="true"></i>
+                    <span class="status-text"></span>
+                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
+                </div>
+
+                <!-- Bank Details Form (Main DataEntry Section) -->
+                <div id="bankDetailsSection" class="section-content">
+                    <form class="form" id="bankDetailsForm">
+                        <div class="form-section">
+                            <!-- Bank Details Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-building"></i>
+                                    <span>Bank Details</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="bankId" class="form-label">Bank ID</label>
+                                            <div class="input-with-button">
+                                                <input type="text" id="bankId" class="form-control" placeholder="">
+                                                <button type="button" class="btn-search" aria-label="Search Bank">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="shortName" class="form-label">Short Name</label>
+                                            <input type="text" id="shortName" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group form-group-full">
+                                            <label for="bankName" class="form-label">Bank Name</label>
+                                            <input type="text" id="bankName" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="type" class="form-label">Type</label>
+                                            <select id="type" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="clientId" class="form-label">Client ID</label>
+                                            <div class="input-with-button">
+                                                <input type="text" id="clientId" class="form-control" placeholder="">
+                                                <button type="button" class="btn-search" aria-label="Search Client">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="creditRating" class="form-label">Credit Rating</label>
+                                            <input type="text" id="creditRating" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Is Clearing Bank Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-check-square"></i>
+                                    <span>Is Clearing Bank</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <div class="checkbox-group">
+                                                <input type="checkbox" id="isLocalClearing" class="form-checkbox">
+                                                <label for="isLocalClearing" class="checkbox-label">Is Local Clearing</label>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <div class="checkbox-group">
+                                                <input type="checkbox" id="isForeignClearing" class="form-checkbox">
+                                                <label for="isForeignClearing" class="checkbox-label">Is Foreign Clearing</label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group form-group-full">
+                                            <label for="clearingThrough" class="form-label">Clearing Through</label>
+                                            <input type="text" id="clearingThrough" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Behind The Scene Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>Behind The Scene</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="bts-grid">
+                                        <div class="bts-item">
+                                            <label class="bts-label">Created By</label>
+                                            <input type="text" class="bts-input" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Created On</label>
+                                            <input type="text" class="bts-input" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Modified By</label>
+                                            <input type="text" class="bts-input" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Modified On</label>
+                                            <input type="text" class="bts-input" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Supervised By</label>
+                                            <input type="text" class="bts-input" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Supervised On</label>
+                                            <input type="text" class="bts-input" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bank Limit Maintenance Section -->
+                <div id="bankLimitSection" class="section-content" style="display: none;">
+                    <iframe src="../bank-limit-maintenance/bank-limit-maintenance.html" 
+                            style="width: 100%; height: 100vh; border: none;" 
+                            title="Bank Limit Maintenance"
+                            frameborder="0"></iframe>
+                </div>
+            </main>
+
+            <aside class="actions-panel" aria-label="Action buttons">
+                <div class="action-buttons">
+                    <button type="button" class="action-button" id="btnView" title="View">
+                        <i class="bi bi-eye"></i>
+                        <span>View</span>
+                    </button>
+                    <button type="button" class="action-button" id="btnAdd" title="Add">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Add</span>
+                    </button>
+                    <button type="button" class="action-button" id="btnEdit" title="Edit">
+                        <i class="bi bi-pencil"></i>
+                        <span>Edit</span>
+                    </button>
+                    <button type="button" class="action-button" id="btnDelete" title="Delete">
+                        <i class="bi bi-trash"></i>
+                        <span>Delete</span>
+                    </button>
+                    <button type="button" class="action-button" id="btnSave" title="Save">
+                        <i class="bi bi-floppy"></i>
+                        <span>Save</span>
+                    </button>
+                    <button type="button" class="action-button" id="btnCancel" title="Cancel">
+                        <i class="bi bi-x-circle"></i>
+                        <span>Cancel</span>
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="maintain-banks.js"></script>
+</body>
+</html>

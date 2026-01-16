@@ -7,8 +7,9 @@
 */
 
 const fs = require('fs');
+const path = require('path');
 
-const dashboardPath = 'public/dashboard.html';
+const dashboardPath = path.join(__dirname, '..', 'public', 'dashboard.html');
 const text = fs.readFileSync(dashboardPath, 'utf8');
 
 const idRegex = /\bid=\"([^\"]+)\"/g;
