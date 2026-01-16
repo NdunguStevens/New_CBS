@@ -156,7 +156,7 @@
       <div class="legacy-canvas">
         <div class="row g-0">
           <!-- Center content -->
-          <div class="col-12 col-lg-10 p-2">
+          <div class="col-12 col-lg-9 p-2">
             <div class="legacy-panel">
               <div class="p-2">
                 <div class="row g-2 align-items-center">
@@ -228,7 +228,7 @@
               <button class="btn btn-sm btn-secondary" disabled style="min-width: 88px;">Clear</button>
             </div>
 
-            <div class="legacy-panel">
+            <div class="legacy-panel" id="ruleDetailsGridPanel">
               <div class="table-responsive">
                 <table class="table table-sm mb-0 legacy-grid">
                   <thead>
@@ -250,27 +250,26 @@
             </div>
           </div>
 
-          <!-- Right Order + Actions -->
-          <div class="col-12 col-lg-2 p-2">
-            <div class="d-flex flex-column h-100" style="gap: 10px;">
-              <div class="legacy-panel p-2" style="flex: 1; min-height: 260px;">
-                <div class="legacy-order">
-                  <button class="order-btn" type="button" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
-                  <div class="order-label">Order</div>
-                  <button class="order-btn" type="button" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
-                </div>
-              </div>
+          <!-- Order (beside grid) -->
+          <div class="col-12 col-lg-1 p-2 d-flex flex-column align-items-center" id="orderSlot">
+            <div class="legacy-order" id="orderControls" aria-label="Order controls">
+              <button class="order-btn" type="button" aria-label="Move up"><i class="bi bi-arrow-up"></i></button>
+              <div class="order-label">Order</div>
+              <button class="order-btn" type="button" aria-label="Move down"><i class="bi bi-arrow-down"></i></button>
+            </div>
+          </div>
 
-              <div class="legacy-panel p-2">
-                <div class="d-grid gap-2">
-                  <button class="legacy-action" type="button">View</button>
-                  <button class="legacy-action" type="button" disabled>Add</button>
-                  <button class="legacy-action" type="button" disabled>Edit</button>
-                  <button class="legacy-action" type="button" disabled>Delete</button>
-                  <button class="legacy-action" type="button" disabled>Save</button>
-                  <button class="legacy-action" type="button" disabled>Cancel</button>
-                  <button class="legacy-action" type="button" data-back>Back</button>
-                </div>
+          <!-- Right Actions -->
+          <div class="col-12 col-lg-2 p-2">
+            <div class="legacy-panel p-2">
+              <div class="d-grid gap-2">
+                <button class="legacy-action" type="button">View</button>
+                <button class="legacy-action" type="button" disabled>Add</button>
+                <button class="legacy-action" type="button" disabled>Edit</button>
+                <button class="legacy-action" type="button" disabled>Delete</button>
+                <button class="legacy-action" type="button" disabled>Save</button>
+                <button class="legacy-action" type="button" disabled>Cancel</button>
+                <button class="legacy-action" type="button" data-back>Back</button>
               </div>
             </div>
           </div>
@@ -337,6 +336,25 @@
 
         closeParentModal();
       });
+
+      function positionOrderControls() {
+        const gridPanel = document.getElementById('ruleDetailsGridPanel');
+        const orderSlot = document.getElementById('orderSlot');
+        const orderControls = document.getElementById('orderControls');
+        if (!gridPanel || !orderSlot || !orderControls) return;
+
+        const panelRect = gridPanel.getBoundingClientRect();
+        const slotRect = orderSlot.getBoundingClientRect();
+
+        const targetCenterY = panelRect.top + panelRect.height / 2;
+        const orderHeight = orderControls.getBoundingClientRect().height || orderControls.offsetHeight || 0;
+
+        const marginTop = targetCenterY - slotRect.top - orderHeight / 2;
+        orderControls.style.marginTop = `${Math.max(0, Math.round(marginTop))}px`;
+      }
+
+      positionOrderControls();
+      window.addEventListener('resize', positionOrderControls);
     })();
   </script>
 </body>
