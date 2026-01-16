@@ -26,7 +26,8 @@
     try {
       const parent = window.parent;
       const parentBootstrap = parent?.bootstrap;
-      const modalEl = parent?.document?.getElementById("billContractMessagesModal");
+      const modalId = "billMessagesModal";
+      const modalEl = parent?.document?.getElementById(modalId);
       if (parentBootstrap?.Modal && modalEl) {
         parentBootstrap.Modal.getOrCreateInstance(modalEl).hide();
         return true;
@@ -74,7 +75,7 @@
     event.preventDefault();
 
     const action = (actionButton.dataset.billContractAction || "").trim().toLowerCase();
-    if (action === "back") {
+    if (action === "back" || action === "cancel") {
       if (!closeParentModalIfPossible()) {
         window.history.back();
       }
