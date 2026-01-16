@@ -45,6 +45,14 @@ const START_MENU_REGISTRY = {
       { label: "Deposit Maintenance", icon: "fas fa-money-bill-wave" }
     ]
   },
+  "recurring-deposit": {
+    title: "Recurring Deposit",
+    items: [
+      { label: "Recurring Deposits Application", icon: "fas fa-file-circle-plus", modalId: "recurringDepositsApplicationModal" },
+      { label: "Recurring Deposits Approval", icon: "fas fa-user-check", modalId: "recurringDepositsApprovalModal" },
+      { label: "Recurring Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "recurringMaintenanceModal" }
+    ]
+  },
   "limits-collateral": {
     title: "Limits & Collateral",
     items: [
