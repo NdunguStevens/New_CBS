@@ -2642,18 +2642,12 @@ body[data-page="bank-parameters"] {
 body[data-page="client-maintenance"] .cm-react-orbs,
 body[data-page="account-maintenance"] .cm-react-orbs,
 body[data-page="lg-application"] .cm-react-orbs,
-body[data-page="lg-maintenance"] .cm-react-orbs,
-body[data-page="availment-settlement"] .cm-react-orbs,
-body[data-page="lg-messages"] .cm-react-orbs,
-body[data-page="lg-discrepancies"] .cm-react-orbs,
 body[data-page="lg-documents"] .cm-react-orbs,
 body[data-page="lg-guarantors"] .cm-react-orbs,
-body[data-page="lg-portfolio"] .cm-react-orbs,
 body[data-page="bank-parameters"] .cm-react-orbs,
 body[data-page="bill-account-application"] .cm-react-orbs,
 body[data-page="bill-sanction-details"] .cm-react-orbs,
-body[data-page="bill-contract-messages"] .cm-react-orbs,
-body[data-page="close-lg"] .cm-react-orbs {
+body[data-page="bill-contract-messages"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -2706,8 +2700,6 @@ body[data-page="client-maintenance"] .cm-workspace,
 body[data-page="account-maintenance"] .cm-workspace,
 body[data-page="lg-application"] .cm-workspace,
 body[data-page="lg-facility-application"] .cm-workspace,
-body[data-page="lg-maintenance"] .cm-workspace,
-body[data-page="lg-portfolio"] .cm-workspace,
 body[data-page="bank-parameters"] .cm-workspace,
 body[data-page="bill-account-application"] .cm-workspace,
 body[data-page="bill-sanction-details"] .cm-workspace,
@@ -2760,90 +2752,12 @@ body[data-page="bill-contract-messages"] .bill-contract-messages-table tbody tr.
   background: rgba(37, 99, 235, 0.12);
 }
 
-body[data-page="close-lg"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-}
-
-body[data-page="availment-settlement"] .cm-shell-form {
-  grid-template-columns: 90fr 10fr;
-}
-
-body[data-page="availment-settlement"],
-body[data-page="availment-settlement"] .cm-workspace {
-  height: 100%;
-}
-
-body[data-page="availment-settlement"] .cm-shell-form {
-  height: 100%;
-  max-height: 100%;
-}
-
-body[data-page="availment-settlement"] .cm-legacy-content {
-  min-height: 0;
-}
-
-body[data-page="availment-settlement"] .cm-content-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-}
-
-body[data-page="availment-settlement"] .availment-documents-table tbody tr {
-  cursor: pointer;
-}
-
-body[data-page="availment-settlement"] .availment-documents-table tbody tr.is-selected {
-  background: rgba(37, 99, 235, 0.12);
-}
-
-body[data-page="lg-messages"] .cm-shell-form {
-  grid-template-columns: 90fr 10fr;
-}
-
-body[data-page="lg-discrepancies"] .cm-shell-form {
-  grid-template-columns: 90fr 10fr;
-}
-
 body[data-page="lg-documents"] .cm-shell-form {
   grid-template-columns: 90fr 10fr;
 }
 
 body[data-page="lg-guarantors"] .cm-shell-form {
   grid-template-columns: 90fr 10fr;
-}
-
-body[data-page="lg-portfolio"] .cm-shell-form {
-  grid-template-columns: 85fr 15fr;
-  grid-template-rows: 1fr auto;
-  height: 100%;
-}
-
-body[data-page="lg-portfolio"] .lg-portfolio-footer {
-  grid-column: 1 / -1;
-}
-
-body[data-page="lg-portfolio"] .cm-legacy-content {
-  min-height: 0;
-}
-
-body[data-page="lg-portfolio"] .cm-content-scroll {
-  height: 100%;
-}
-
-body[data-page="lg-portfolio"] .cm-section {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-body[data-page="lg-portfolio"] .cm-section .card-surface {
-  flex: 1 1 auto;
-}
-
-body[data-page="close-lg"],
-body[data-page="close-lg"] .cm-workspace {
-  position: relative;
-  z-index: 1;
 }
 
 body[data-page="bill-sanction-details"] .cm-legacy-content {
@@ -2900,7 +2814,6 @@ body[data-page="bank-parameters"] .card-surface {
 body[data-page="client-maintenance"] .cm-legacy-nav,
 body[data-page="account-maintenance"] .cm-legacy-nav,
 body[data-page="lg-application"] .cm-legacy-nav,
-body[data-page="lg-maintenance"] .cm-legacy-nav,
 body[data-page="lg-facility-application"] .cm-legacy-nav,
 body[data-page="bank-parameters"] .cm-legacy-nav {
   background: #ffffff;
@@ -2916,7 +2829,6 @@ body[data-page="bank-parameters"] .cm-legacy-nav {
 body[data-page="client-maintenance"] .cm-nav-section,
 body[data-page="account-maintenance"] .cm-nav-section,
 body[data-page="lg-application"] .cm-nav-section,
-body[data-page="lg-maintenance"] .cm-nav-section,
 body[data-page="lg-facility-application"] .cm-nav-section,
 body[data-page="bank-parameters"] .cm-nav-section {
   border-bottom: 1px solid #e5e7eb;
@@ -2925,7 +2837,6 @@ body[data-page="bank-parameters"] .cm-nav-section {
 body[data-page="client-maintenance"] .cm-nav-section:last-child,
 body[data-page="account-maintenance"] .cm-nav-section:last-child,
 body[data-page="lg-application"] .cm-nav-section:last-child,
-body[data-page="lg-maintenance"] .cm-nav-section:last-child,
 body[data-page="lg-facility-application"] .cm-nav-section:last-child,
 body[data-page="bank-parameters"] .cm-nav-section:last-child {
   border-bottom: none;
@@ -2934,7 +2845,6 @@ body[data-page="bank-parameters"] .cm-nav-section:last-child {
 body[data-page="client-maintenance"] .cm-nav-toggle,
 body[data-page="account-maintenance"] .cm-nav-toggle,
 body[data-page="lg-application"] .cm-nav-toggle,
-body[data-page="lg-maintenance"] .cm-nav-toggle,
 body[data-page="lg-facility-application"] .cm-nav-toggle,
 body[data-page="bank-parameters"] .cm-nav-toggle {
   background: #5b9fd9;
@@ -2957,7 +2867,6 @@ body[data-page="bank-parameters"] .cm-nav-toggle {
 body[data-page="client-maintenance"] .cm-nav-toggle:hover,
 body[data-page="account-maintenance"] .cm-nav-toggle:hover,
 body[data-page="lg-application"] .cm-nav-toggle:hover,
-body[data-page="lg-maintenance"] .cm-nav-toggle:hover,
 body[data-page="lg-facility-application"] .cm-nav-toggle:hover,
 body[data-page="bank-parameters"] .cm-nav-toggle:hover {
   background: #4a8cc4;
@@ -2966,7 +2875,6 @@ body[data-page="bank-parameters"] .cm-nav-toggle:hover {
 body[data-page="client-maintenance"] .cm-nav-toggle .bi,
 body[data-page="account-maintenance"] .cm-nav-toggle .bi,
 body[data-page="lg-application"] .cm-nav-toggle .bi,
-body[data-page="lg-maintenance"] .cm-nav-toggle .bi,
 body[data-page="lg-facility-application"] .cm-nav-toggle .bi,
 body[data-page="bank-parameters"] .cm-nav-toggle .bi {
   color: #ffffff;
@@ -2978,8 +2886,7 @@ body[data-page="client-maintenance"] .cm-nav-toggle__label {
   font-weight: 600;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items,
-body[data-page="lg-maintenance"] .cm-nav-items {
+body[data-page="client-maintenance"] .cm-nav-items {
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -2990,15 +2897,13 @@ body[data-page="lg-maintenance"] .cm-nav-items {
   opacity: 1;
 }
 
-body[data-page="client-maintenance"] .cm-nav-items.is-collapsed,
-body[data-page="lg-maintenance"] .cm-nav-items.is-collapsed {
+body[data-page="client-maintenance"] .cm-nav-items.is-collapsed {
   max-height: 0;
   opacity: 0;
   padding: 0;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item {
+body[data-page="client-maintenance"] .cm-legacy-nav__item {
   border: 1px solid #e5e7eb;
   background: #f9fafb;
   color: #4b5563;
@@ -3011,14 +2916,12 @@ body[data-page="lg-maintenance"] .cm-legacy-nav__item {
   cursor: pointer;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item:hover,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item:hover {
+body[data-page="client-maintenance"] .cm-legacy-nav__item:hover {
   background: #f3f4f6;
   border-color: #d1d5db;
 }
 
-body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active,
-body[data-page="lg-maintenance"] .cm-legacy-nav__item.is-active {
+body[data-page="client-maintenance"] .cm-legacy-nav__item.is-active {
   background: #f3f4f6;
   color: #1f2937;
   border-color: #d1d5db;
@@ -3264,12 +3167,7 @@ body[data-page="lg-application"] .btn.btn-outline-primary {
 
 body[data-page="lg-application"] .input-group .btn.btn-outline-primary,
 body[data-page="lg-facility-application"] .input-group .btn.btn-outline-primary,
-body[data-page="lg-facility-approval"] .input-group .btn.btn-outline-primary,
-body[data-page="lg-maintenance"] .input-group .btn.btn-outline-primary,
-body[data-page="close-lg"] .input-group .btn.btn-outline-primary,
-body[data-page="availment-settlement"] .input-group .btn.btn-outline-primary,
-body[data-page="lg-messages"] .input-group .btn.btn-outline-primary,
-body[data-page="lg-discrepancies"] .input-group .btn.btn-outline-primary {
+body[data-page="lg-facility-approval"] .input-group .btn.btn-outline-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3294,56 +3192,6 @@ body[data-page="lg-facility-application"] .btn.btn-outline-primary {
   align-items: center;
 }
 
-body[data-page="lg-maintenance"] .form-control,
-body[data-page="lg-maintenance"] .form-select,
-body[data-page="lg-maintenance"] .input-group-text,
-body[data-page="lg-maintenance"] .btn.btn-outline-secondary,
-body[data-page="lg-maintenance"] .btn.btn-outline-primary {
-  border-radius: 0.5rem;
-  border: 1.5px solid rgba(15, 23, 42, 0.25);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  transition: all 0.15s ease;
-  min-height: 1.65rem;
-  display: inline-flex;
-  align-items: center;
-}
-
-body[data-page="availment-settlement"] .form-control,
-body[data-page="availment-settlement"] .form-select,
-body[data-page="availment-settlement"] .input-group-text,
-body[data-page="availment-settlement"] .btn.btn-outline-secondary,
-body[data-page="availment-settlement"] .btn.btn-outline-primary {
-  border-radius: 0.5rem;
-  border: 1.5px solid rgba(15, 23, 42, 0.25);
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  transition: all 0.15s ease;
-  min-height: 1.65rem;
-  display: inline-flex;
-  align-items: center;
-}
-
-body[data-page="close-lg"] .form-control,
-body[data-page="close-lg"] .form-select,
-body[data-page="close-lg"] .input-group-text,
-body[data-page="close-lg"] .btn.btn-outline-secondary,
-body[data-page="close-lg"] .btn.btn-outline-primary,
-body[data-page="availment-settlement"] .form-control,
-body[data-page="availment-settlement"] .form-select,
-body[data-page="availment-settlement"] .input-group-text,
-body[data-page="availment-settlement"] .btn.btn-outline-secondary,
-body[data-page="availment-settlement"] .btn.btn-outline-primary,
-body[data-page="lg-messages"] .form-control,
-body[data-page="lg-messages"] .form-select,
-body[data-page="lg-messages"] .input-group-text,
-body[data-page="lg-messages"] .btn.btn-outline-secondary,
-body[data-page="lg-messages"] .btn.btn-outline-primary,
-body[data-page="lg-discrepancies"] .form-control,
-body[data-page="lg-discrepancies"] .form-select,
-body[data-page="lg-discrepancies"] .input-group-text,
-body[data-page="lg-discrepancies"] .btn.btn-outline-secondary,
-body[data-page="lg-discrepancies"] .btn.btn-outline-primary,
 body[data-page="lg-documents"] .form-control,
 body[data-page="lg-documents"] .form-select,
 body[data-page="lg-documents"] .input-group-text,
