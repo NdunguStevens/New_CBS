@@ -19,6 +19,9 @@
           <i class="bi bi-chevron-down" style="font-size: 0.7rem; margin-right: 4px;"></i>DataEntry
         </button>
         <div class="gbd-submenu" id="dataEntrySubmenu" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1.5px solid #5b9fd9; border-radius: 0.375rem; margin-top: 4px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); z-index: 1000; display: none;">
+          <div class="gbd-submenu-item" data-action="cheque-cpo-management" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease;">
+            <i class="bi bi-journal-check" style="margin-right: 6px;"></i>GL - Cheque/ CPO Management
+          </div>
           <div class="gbd-submenu-item" data-action="blocking-unblocking" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease;">
             Blocking/unblocking
           </div>
@@ -36,7 +39,9 @@
       <div>
         <label style="font-size: 0.75rem; color: #6b7280; font-weight: 600; display: block; margin-bottom: 4px;">View</label>
         <select class="form-select gbd-left-select" id="viewSelect">
-          <option selected>--Select--</option>
+          <option value="" selected>--Select--</option>
+          <option value="statement-view">Statement View</option>
+          <option value="interest-worksheet">Interest Worksheet</option>
         </select>
       </div>
       <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
@@ -50,8 +55,16 @@
     <!-- Main Content Area -->
     <div style="display: flex; flex-direction: column; overflow: hidden; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(91, 159, 217, 0.18); border-radius: 1.5rem; padding: 12px;">
       <div style="overflow-y: auto; flex: 1;">
+        
+        <!-- GL Cheque/CPO Management Section (Hidden by default) -->
+        <div id="chequeCpoSection" style="display: none; height: 100%;">
+          <iframe src="../gl-cheque-cpo-management/gl-cheque-cpo-management.html" 
+                  style="width: 100%; height: 100%; border: none; border-radius: 0.375rem;"
+                  title="GL Cheque/CPO Management"></iframe>
+        </div>
+
         <!-- Query Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+        <div id="querySection" style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
           <!-- Row 1: Branch ID, Head Office -->
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: flex-end;">
             <div>
@@ -72,7 +85,7 @@
         </div>
 
         <!-- GL Branch Details Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+        <div id="glBranchDetailsSection" style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
           <div style="background: #5b9fd9; color: white; padding: 8px 12px; border-radius: 0.375rem; font-weight: 600; font-size: 0.85rem; margin-bottom: 12px;">
             GL Branch Details
           </div>
@@ -165,7 +178,7 @@
         </div>
 
         <!-- Behind The Scene Section -->
-        <div style="padding: 12px; background: #5b9fd9; color: white; border-radius: 0.375rem; margin-bottom: 12px;">
+        <div id="behindTheSceneSection" style="padding: 12px; background: #5b9fd9; color: white; border-radius: 0.375rem; margin-bottom: 12px;">
           <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 12px;">Behind The Scene</div>
           
           <!-- Row 1: Opening Balance, Opening Foreign Balance -->
@@ -244,7 +257,7 @@
         </div>
 
         <!-- BR.Net Web Banking Section -->
-        <div style="padding: 12px; border-top: 1px solid #e5e7eb;">
+        <div id="brNetSection" style="padding: 12px; border-top: 1px solid #e5e7eb;">
           <div style="background: #5b9fd9; color: white; padding: 8px 12px; border-radius: 0.375rem; font-weight: 600; font-size: 0.85rem;">
             BR.Net Web Banking
           </div>

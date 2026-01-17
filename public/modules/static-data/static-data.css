@@ -1,0 +1,72 @@
+/*
+  Static Data module styles
+  This file is intentionally located inside the module folder.
+*/
+
+/* Contact Person (Static Data) - use Client Maintenance field styling, custom layout only */
+body.contact-person .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+/* Location (Static Data) - align with Contact Person layout rules */
+body.location .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+/* Custodian (Static Data) - align with Contact Person/Location layout rules */
+body.custodian .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.insurance-code .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.insurance-policy .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.transaction-description .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.device-maintenance .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.channels-transaction-settings .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.change-officer-portfolio .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.bin-maintenance .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.third-party-service-providers .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.ngo-maintenance .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
+
+body.maintain-guarantors .cm-shell-form.cm-shell-form--two-column {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
+  column-gap: 0.95rem;
+}
