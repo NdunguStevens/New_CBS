@@ -21,6 +21,28 @@ body.center-attendance.copilot-theme {
   color: var(--od-text);
 }
 
+/* Card chrome: align with Overdraft card header look */
+body.center-attendance.copilot-theme .card {
+  border: 1px solid var(--od-border);
+  border-radius: 4px;
+  box-shadow: var(--od-shadow-sm);
+}
+
+body.center-attendance.copilot-theme .card-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(90deg, var(--od-primary) 0%, var(--od-primary-dark) 100%);
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+body.center-attendance.copilot-theme .card-body {
+  padding: 10px;
+}
+
 /* Remove the legacy blue strip under the header */
 body.center-attendance.copilot-theme .ca-form-band {
   display: none !important;
@@ -69,13 +91,132 @@ body.center-attendance.copilot-theme .input-group > .btn {
   padding-bottom: 4px;
 }
 
-/* Labels: keep compact; NO icon styling */
-body.center-attendance.copilot-theme .cbs-label {
+/* Labels: match Overdraft label pattern (icon + text) */
+body.center-attendance.copilot-theme .form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.02em;
   color: var(--od-primary);
-  margin-bottom: 2px;
+}
+
+body.center-attendance.copilot-theme .form-label i {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--od-primary);
+}
+
+/* Lookup buttons: make the existing icon button look like Overdraft inline search */
+body.center-attendance.copilot-theme .action-icon-btn {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+  flex: 0 0 34px;
+  border-radius: var(--od-radius);
+  border: 1px solid var(--od-primary);
+  background: var(--od-primary);
+  color: #fff;
+  transition: var(--od-transition);
+}
+
+body.center-attendance.copilot-theme .action-icon-btn .bi {
+  line-height: 1;
+}
+
+body.center-attendance.copilot-theme .action-icon-btn:hover,
+body.center-attendance.copilot-theme .action-icon-btn:focus {
+  background: var(--od-primary-dark);
+  border-color: var(--od-primary-dark);
+  box-shadow: var(--od-shadow-sm);
+}
+
+/* Slightly tighter gaps in segmented/lookup rows */
+body.center-attendance.copilot-theme .input-with-action {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+/* Prevent flex children from forcing overflow (fixes clipped lookup buttons / blue blocks) */
+body.center-attendance.copilot-theme .input-with-action .form-control {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* ID/Name pairs: keep ID compact and let Name flex */
+body.center-attendance.copilot-theme #CenterId,
+body.center-attendance.copilot-theme #OfficerId {
+  flex: 0 0 140px;
+  font-weight: 600;
+}
+
+body.center-attendance.copilot-theme #CenterName,
+body.center-attendance.copilot-theme #OfficerName {
+  flex: 1 1 auto;
+}
+
+/* Right action bar buttons: enforce Overdraft-like sizing/colors */
+body.center-attendance.copilot-theme .action-btn {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  border-radius: var(--od-radius);
+  padding: 12px 8px;
+  transition: var(--od-transition);
+}
+
+body.center-attendance.copilot-theme .action-btn i {
+  font-size: 18px;
+}
+
+body.center-attendance.copilot-theme .action-btn.view {
+  color: var(--od-info);
+  border-color: var(--od-info);
+}
+
+body.center-attendance.copilot-theme .action-btn.view:hover:not(:disabled) {
+  background: var(--od-info);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .action-btn.edit {
+  color: var(--od-warning);
+  border-color: var(--od-warning);
+}
+
+body.center-attendance.copilot-theme .action-btn.edit:hover:not(:disabled) {
+  background: var(--od-warning);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .action-btn.delete {
+  color: var(--od-danger);
+  border-color: var(--od-danger);
+}
+
+body.center-attendance.copilot-theme .action-btn.delete:hover:not(:disabled) {
+  background: var(--od-danger);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .action-btn.save {
+  color: var(--od-success);
+  border-color: var(--od-success);
+}
+
+body.center-attendance.copilot-theme .action-btn.save:hover:not(:disabled) {
+  background: var(--od-success);
+  color: #fff;
+}
+
+body.center-attendance.copilot-theme .action-btn.cancel {
+  color: var(--od-danger);
+  border-color: var(--od-danger);
+}
+
+body.center-attendance.copilot-theme .action-btn.cancel:hover:not(:disabled) {
+  background: var(--od-danger);
+  color: #fff;
 }
 
 /* Buttons */

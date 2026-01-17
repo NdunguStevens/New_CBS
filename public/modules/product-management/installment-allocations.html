@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Installment Allocations</title>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+
+<body class="cm-page">
+  <div class="cm-page__header">
+    <h1 class="cm-page__title">Installment Allocations</h1>
+  </div>
+
+  <div class="cm-page__content">
+    <!-- Two-Column Layout for Installment Components and Priority -->
+    <div class="row g-4 mb-4">
+      <!-- Installment Components Column -->
+      <div class="col-md-6">
+        <div style="border: 1px solid #ccc; background: #f9f9f9;">
+          <div style="background: #0066cc; color: white; padding: 8px 12px; font-weight: bold; font-size: 13px;">
+            Installment Components
+          </div>
+          <div style="position: relative; height: 300px;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr>
+                  <th style="background: #0066cc; color: white; padding: 8px 12px; text-align: left; font-size: 12px; border-bottom: 1px solid #ccc;">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding: 120px 12px; text-align: left; color: #d32f2f; font-size: 12px;">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="position: absolute; right: 10px; top: 50px; display: flex; flex-direction: column; gap: 5px;">
+              <button type="button" class="btn" style="width: 32px; height: 32px; padding: 0; border: 1px solid #ddd; background: white; cursor: pointer;" title="Add">
+                <i class="fas fa-plus-circle" style="color: #28a745; font-size: 16px;"></i>
+              </button>
+              <button type="button" class="btn" style="width: 32px; height: 32px; padding: 0; border: 1px solid #ddd; background: white; cursor: pointer;" title="Edit">
+                <i class="fas fa-edit" style="color: #28a745; font-size: 16px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Priority Column -->
+      <div class="col-md-6">
+        <div style="border: 1px solid #ccc; background: #f9f9f9;">
+          <div style="background: #0066cc; color: white; padding: 8px 12px; font-weight: bold; font-size: 13px;">
+            Priority
+          </div>
+          <div style="position: relative; height: 300px;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr>
+                  <th style="background: #0066cc; color: white; padding: 8px 12px; text-align: left; font-size: 12px; border-bottom: 1px solid #ccc;">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding: 120px 12px; text-align: left; color: #d32f2f; font-size: 12px;">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="position: absolute; right: 10px; top: 50px; display: flex; flex-direction: column; gap: 5px;">
+              <button type="button" class="btn" style="width: 32px; height: 32px; padding: 0; border: 1px solid #ddd; background: white; cursor: pointer;" title="Add">
+                <i class="fas fa-plus-circle" style="color: #28a745; font-size: 16px;"></i>
+              </button>
+              <button type="button" class="btn" style="width: 32px; height: 32px; padding: 0; border: 1px solid #ddd; background: white; cursor: pointer;" title="Edit">
+                <i class="fas fa-edit" style="color: #28a745; font-size: 16px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Behind The Scene Section -->
+    <div style="background: #f9f9f9; border: 1px solid #ccc; margin-top: 20px; padding: 0;">
+      <div style="background: #0066cc; color: white; padding: 8px 12px; font-weight: bold; font-size: 13px;">
+        Behind The Scene
+      </div>
+      <div style="padding: 12px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Modified By</label>
+            <input type="text" id="modifiedBy" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Supervised By</label>
+            <input type="text" id="supervisedBy" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px;">
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Modified On</label>
+            <input type="text" id="modifiedOn" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+          <div>
+            <label style="display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px;">Supervised On</label>
+            <input type="text" id="supervisedOn" style="width: 100%; padding: 6px; border: 1px solid #999; font-size: 12px;" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BR.Net Web Banking Section -->
+    <div style="background: #e8e8e8; padding: 8px 12px; margin-top: 15px; font-weight: bold; font-size: 12px;">
+      BR.Net Web Banking
+    </div>
+
+    <!-- Form Action Buttons -->
+    <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 4px; width: 120px;">
+      <button type="button" id="editBtn" style="padding: 6px 20px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%;">Edit</button>
+      <button type="button" id="saveBtn" style="padding: 6px 20px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%; display: none;">Save</button>
+      <button type="button" id="cancelBtn" style="padding: 6px 20px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%; display: none;">Cancel</button>
+      <button type="button" id="backBtn" style="padding: 6px 20px; background: #d3d3d3; border: 1px solid #999; font-size: 12px; cursor: pointer; font-weight: bold; width: 100%;">Back</button>
+    </div>
+  </div>
+
+  <script>
+    // Edit/Save Mode Toggle
+    const editBtn = document.getElementById('editBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    let isEditMode = false;
+
+    editBtn.addEventListener('click', function() {
+      isEditMode = true;
+      editBtn.style.display = 'none';
+      saveBtn.style.display = 'inline-block';
+      cancelBtn.style.display = 'inline-block';
+      // Enable form controls
+      document.querySelectorAll('.cm-form-control, .cm-form-check-input, .cm-btn--icon').forEach(el => {
+        el.disabled = false;
+      });
+    });
+
+    cancelBtn.addEventListener('click', function() {
+      isEditMode = false;
+      editBtn.style.display = 'inline-block';
+      saveBtn.style.display = 'none';
+      cancelBtn.style.display = 'none';
+      // Disable form controls
+      document.querySelectorAll('.cm-form-control, .cm-form-check-input, .cm-btn--icon').forEach(el => {
+        el.disabled = true;
+      });
+    });
+
+    saveBtn.addEventListener('click', function() {
+      isEditMode = false;
+      editBtn.style.display = 'inline-block';
+      saveBtn.style.display = 'none';
+      cancelBtn.style.display = 'none';
+      // Disable form controls
+      document.querySelectorAll('.cm-form-control, .cm-form-check-input, .cm-btn--icon').forEach(el => {
+        el.disabled = true;
+      });
+      alert('Changes saved successfully.');
+    });
+
+    // Back Navigation with Parent Modal Restoration
+    const backBtn = document.getElementById('backBtn');
+    const navigateToParent = function() {
+      try {
+        if (window.parent && window.parent.closeModalWindow) {
+          const currentModal = window.parent.document.getElementById('installmentAllocationsModal');
+          if (currentModal) {
+            window.parent.closeModalWindow(currentModal);
+            setTimeout(function() {
+              if (window.parent.currentOpenModal) {
+                const parentModal = window.parent.document.getElementById(window.parent.currentOpenModal);
+                if (parentModal) {
+                  const instance = window.parent.bootstrap.Modal.getOrCreateInstance(parentModal);
+                  instance.show();
+                }
+              }
+            }, 100);
+          }
+        }
+      } catch (err) {
+        console.error('Error navigating to parent:', err);
+      }
+    };
+
+    backBtn.addEventListener('click', navigateToParent);
+
+    // Initialize - Disable form controls by default
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.cm-form-control, .cm-form-check-input, .cm-btn--icon').forEach(el => {
+        el.disabled = true;
+      });
+    });
+  </script>
+</body>
+
+</html>

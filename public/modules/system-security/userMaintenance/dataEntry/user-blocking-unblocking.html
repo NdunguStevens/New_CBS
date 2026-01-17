@@ -1,135 +1,189 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>User Blocking / Unblocking · System Security</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Blocking / Unblocking - System Security</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="user-blocking-unblocking.css">
 </head>
-
-<body class="user-maintenance copilot-theme" data-page="user-maintenance">
-  <div class="mcs-dataentry-shell" aria-label="User Blocking / Unblocking">
-    <div class="cm-lookup">
-      <div class="de-topbar cm-lookup__header" role="banner">
-        <div class="de-topbar__title">User Blocking / Unblocking</div>
-        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <div class="cm-lookup__body">
-        <div class="clm-layout">
-          <div class="clm-main">
-            <!-- Blocking Section -->
-            <section class="card-surface mb-3" aria-label="Blocking settings">
-              <div class="mcn-section-band" style="background: linear-gradient(180deg, #4a90e2 0%, #357abd 100%); color: white; font-weight: 600; padding: 8px 16px; font-size: 0.95rem;">Blocking</div>
-              <div class="p-3">
-                <div class="de-grid-2" style="--de-label-col: 160px; --de-control-max: 400px;">
-                  <label class="cbs-label de-label required" for="BlockingReason" style="color: #0066cc;">Reason</label>
-                  <div class="de-control">
-                    <select class="form-select" id="BlockingReason" name="BlockingReason">
-                      <option selected>--Select--</option>
-                      <option>Account Breach</option>
-                      <option>Suspicious Activity</option>
-                      <option>Policy Violation</option>
-                      <option>Administrative Hold</option>
-                    </select>
-                  </div>
-
-                  <label class="cbs-label de-label" for="BlockingDescription">Description</label>
-                  <div class="de-control"><textarea class="form-control" id="BlockingDescription" name="BlockingDescription" rows="2"></textarea></div>
-
-                  <label class="cbs-label de-label required" for="InstructionGivenBy" style="color: #0066cc;">Instruction Given By</label>
-                  <div class="de-control"><input class="form-control" id="InstructionGivenBy" name="InstructionGivenBy" /></div>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-title">DataEntry</div>
+                <div class="nav-section">
+                    <button class="nav-toggle">
+                        <span class="nav-toggle-label">Recent Activities</span>
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-items">
+                        <button class="nav-item"><i class="bi bi-clock-history"></i>Recent</button>
+                        <button class="nav-item active"><i class="bi bi-list"></i>All Activities</button>
+                    </div>
                 </div>
-              </div>
-            </section>
+            </aside>
 
-            <!-- Behind The Scene Section -->
-            <section class="card-surface" aria-label="Behind the scene information">
-              <div class="mcn-section-band" style="background: linear-gradient(180deg, #4a90e2 0%, #357abd 100%); color: white; font-weight: 600; padding: 8px 16px; font-size: 0.95rem;">Behind The Scene</div>
-              <div class="p-3">
-                <div class="de-grid-2 mb-3" style="--de-label-col: 160px; --de-control-max: 400px;">
-                  <label class="cbs-label de-label" for="PreviousStatus">Previous Status</label>
-                  <div class="de-control"><input class="form-control" id="PreviousStatus" name="PreviousStatus" readonly /></div>
+            <!-- Main Content -->
+            <main class="content">
+                <form class="form">
+                    <!-- Blocking Details Section -->
+                    <section class="form-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-lock"></i>
+                                <span>Blocking Details</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid two-col">
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-exclamation-circle"></i>
+                                            Reason
+                                        </label>
+                                        <select class="form-control" id="BlockingReason" name="BlockingReason">
+                                            <option>--Select--</option>
+                                            <option>Account Breach</option>
+                                            <option>Suspicious Activity</option>
+                                            <option>Policy Violation</option>
+                                            <option>Administrative Hold</option>
+                                        </select>
+                                    </div>
 
-                  <label class="cbs-label de-label" for="StatusDate">Date</label>
-                  <div class="de-control"><input class="form-control" id="StatusDate" name="StatusDate" readonly /></div>
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person"></i>
+                                            Instruction Given By
+                                        </label>
+                                        <input type="text" class="form-control" id="InstructionGivenBy" name="InstructionGivenBy">
+                                    </div>
 
-                  <label class="cbs-label de-label" for="StatusReason">Reason</label>
-                  <div class="de-control"><textarea class="form-control" id="StatusReason" name="StatusReason" rows="2" readonly></textarea></div>
+                                    <div class="form-control-group full-row">
+                                        <label class="form-label">
+                                            <i class="bi bi-file-text"></i>
+                                            Description
+                                        </label>
+                                        <textarea class="form-control" id="BlockingDescription" name="BlockingDescription"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
 
-                  <label class="cbs-label de-label" for="StatusDescription">Description</label>
-                  <div class="de-control"><textarea class="form-control" id="StatusDescription" name="StatusDescription" rows="2" readonly></textarea></div>
+                    <!-- Behind The Scene Section -->
+                    <section class="form-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-gear"></i>
+                                <span>Behind The Scene</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid three-col">
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person-check"></i>
+                                            Created By
+                                        </label>
+                                        <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly>
+                                    </div>
 
-                  <label class="cbs-label de-label" for="StatusInstructionGivenBy">Instruction Given By</label>
-                  <div class="de-control"><textarea class="form-control" id="StatusInstructionGivenBy" name="StatusInstructionGivenBy" rows="2" readonly></textarea></div>
-                </div>
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person-check"></i>
+                                            Supervised By
+                                        </label>
+                                        <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly>
+                                    </div>
 
-                <!-- Audit Information Grid -->
-                <div class="de-grid-4" style="--de-label-col: 120px; --de-control-max: 200px;">
-                  <label class="cbs-label de-label" for="CreatedBy">Created By</label>
-                  <div class="de-control"><input class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar"></i>
+                                            Modified By
+                                        </label>
+                                        <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly>
+                                    </div>
 
-                  <label class="cbs-label de-label" for="SupervisedBy">Supervised By</label>
-                  <div class="de-control"><input class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar"></i>
+                                            Created On
+                                        </label>
+                                        <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly>
+                                    </div>
 
-                  <label class="cbs-label de-label" for="CreatedOn">Created On</label>
-                  <div class="de-control"><input class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar"></i>
+                                            Supervised On
+                                        </label>
+                                        <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly>
+                                    </div>
 
-                  <label class="cbs-label de-label" for="SupervisedOn">Supervised On</label>
-                  <div class="de-control"><input class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
-                </div>
-              </div>
-            </section>
-          </div>
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar"></i>
+                                            Modified On
+                                        </label>
+                                        <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+            </main>
 
-          <aside class="clm-actions" aria-label="Actions">
-            <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action" data-ub-de-action="hide">Hide</button>
-              <button type="button" class="cm-shell__action" data-ub-de-action="history">History</button>
-              <button type="button" class="cm-shell__action" data-ub-de-action="add">Add</button>
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-ub-de-action="save">Save</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-ub-de-action="cancel" data-dataentry-close>Cancel</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-ub-de-action="back" data-dataentry-close>Back</button>
-            </div>
-          </aside>
+            <!-- Action Bar -->
+            <aside class="action-bar">
+                <button class="action-btn view" data-action="view">
+                    <i class="bi bi-eye"></i>
+                    <span>View</span>
+                </button>
+                <button class="action-btn add" data-action="add">
+                    <i class="bi bi-plus"></i>
+                    <span>Add</span>
+                </button>
+                <button class="action-btn edit" data-action="edit">
+                    <i class="bi bi-pencil"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="action-btn delete" data-action="delete">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete</span>
+                </button>
+                <div class="action-divider"></div>
+                <button class="action-btn save" data-action="save">
+                    <i class="bi bi-check"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn cancel" data-action="cancel">
+                    <i class="bi bi-x"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
         </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+    <script>
+        (function () {
+            document.querySelectorAll('[data-action]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-action');
+                    console.log('Action:', action);
+                });
+            });
 
-      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
-        btn.addEventListener('click', () => close());
-      });
-
-      document.querySelectorAll('[data-ub-lookup]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const which = btn.getAttribute('data-ub-lookup');
-          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
-        });
-      });
-
-      document.querySelectorAll('[data-ub-de-action]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const type = btn.getAttribute('data-ub-de-action');
-          if (type === 'cancel' || type === 'back') {
-            close();
-            return;
-          }
-
-          window.alert(type.charAt(0).toUpperCase() + type.slice(1) + ' action is a UI stub in this prototype.');
-        });
-      });
-    })();
-  </script>
+            document.querySelectorAll('.nav-toggle').forEach((toggle) => {
+                toggle.addEventListener('click', function () {
+                    this.classList.toggle('collapsed');
+                    const items = this.nextElementSibling;
+                    if (items && items.classList.contains('nav-items')) {
+                        items.classList.toggle('collapsed');
+                    }
+                });
+            });
+        })();
+    </script>
 </body>
-
 </html>

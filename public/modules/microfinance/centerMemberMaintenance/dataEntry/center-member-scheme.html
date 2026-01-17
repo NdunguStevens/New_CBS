@@ -9,13 +9,14 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
 	<link rel="stylesheet" href="../../../../assets/css/styles.css" />
+	<link rel="stylesheet" href="center-member-scheme.css?v=od-20260117" />
 </head>
 
 <body class="center-maintenance copilot-theme" data-page="center-maintenance">
 	<div class="mcs-dataentry-shell" aria-label="Center Member Scheme">
 		<div class="cm-lookup">
 			<div class="de-topbar cm-lookup__header" role="banner">
-				<div class="de-topbar__title">Center Member Scheme</div>
+					<div class="de-topbar__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span>Center Member Scheme</span></div>
 				<button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
 					<i class="bi bi-x-lg" aria-hidden="true"></i>
 				</button>
@@ -25,103 +26,116 @@
 				<div class="clm-layout">
 					<div class="clm-main">
 						<section class="card-surface" aria-label="Scheme details">
-							<div class="mcn-section-band">Center Member Scheme</div>
+							<div class="mcn-section-band"><i class="bi bi-ui-checks-grid me-2" aria-hidden="true"></i>Center Member Scheme</div>
 							<div class="p-2">
-								<div class="de-grid-2" style="--de-label-col: 160px; --de-control-max: 100%;">
-									<label class="cbs-label required de-label" for="SchemeId">Scheme ID</label>
-									<div class="de-control">
-										<div class="input-group">
-											<input class="form-control" id="SchemeId" name="SchemeId" />
-											<input class="form-control" id="SchemeName" name="SchemeName" readonly />
-											<button type="button" class="btn btn-outline-primary" data-cms-lookup="scheme" aria-label="Lookup scheme">
-												<i class="bi bi-search"></i>
-											</button>
+									<div class="cms-legacy-frame" aria-label="Scheme panel">
+										<div class="cms-grid cms-grid--schemeid">
+											<label class="cbs-label required de-label cms-label" for="SchemeId"><i class="bi bi-hash" aria-hidden="true"></i><span>Scheme ID</span></label>
+											<div class="cms-control">
+												<div class="input-group">
+													<input class="form-control" id="SchemeId" name="SchemeId" />
+													<input class="form-control" id="SchemeName" name="SchemeName" readonly />
+													<button type="button" class="btn btn-outline-primary" data-cms-lookup="scheme" aria-label="Lookup scheme">
+														<i class="bi bi-search"></i>
+													</button>
+												</div>
+											</div>
+										</div>
+
+										<div class="cms-divider" aria-hidden="true"></div>
+
+										<div class="cms-grid cms-grid--pairs">
+											<label class="cbs-label de-label cms-label" for="PrimaryCollateral"><i class="bi bi-shield" aria-hidden="true"></i><span>Primary Collateral</span></label>
+											<div class="cms-control"><input class="form-control" id="PrimaryCollateral" name="PrimaryCollateral" /></div>
+
+											<label class="cbs-label de-label cms-label" for="CollateralRatio"><i class="bi bi-percent" aria-hidden="true"></i><span>Collateral Ratio</span></label>
+											<div class="cms-control"><input class="form-control" id="CollateralRatio" name="CollateralRatio" /></div>
+
+											<label class="cbs-label de-label cms-label" for="SavingsAmount"><i class="bi bi-piggy-bank" aria-hidden="true"></i><span>Savings Amount</span></label>
+											<div class="cms-control"><input class="form-control" id="SavingsAmount" name="SavingsAmount" /></div>
+
+											<div></div>
+											<div></div>
+
+											<label class="cbs-label de-label cms-label" for="SecondaryCollateral"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Secondary Collateral</span></label>
+											<div class="cms-control"><input class="form-control" id="SecondaryCollateral" name="SecondaryCollateral" /></div>
+
+											<label class="cbs-label de-label cms-label" for="AdditionalCollateral"><i class="bi bi-shield-plus" aria-hidden="true"></i><span>Additional Collateral</span></label>
+											<div class="cms-control"><input class="form-control" id="AdditionalCollateral" name="AdditionalCollateral" /></div>
+										</div>
+
+										<div class="cms-divider cms-divider--strong" aria-hidden="true"></div>
+
+										<div class="cms-grid cms-grid--bottom">
+											<label class="cbs-label de-label cms-label" for="CycleNo"><i class="bi bi-123" aria-hidden="true"></i><span>Cycle No</span></label>
+											<div class="cms-control"><input class="form-control" id="CycleNo" name="CycleNo" /></div>
+
+											<label class="cbs-label de-label cms-label" for="JoinDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Join Date</span></label>
+											<div class="cms-control"><input class="form-control" id="JoinDate" name="JoinDate" placeholder="dd-MMM-yyyy" /></div>
+
+											<label class="cbs-label required de-label cms-label" for="LoanLevelNo"><i class="bi bi-layers" aria-hidden="true"></i><span>Loan Level No</span></label>
+											<div class="cms-control"><input class="form-control" id="LoanLevelNo" name="LoanLevelNo" /></div>
+
+											<label class="cbs-label required de-label cms-label" for="Status"><i class="bi bi-toggle2-on" aria-hidden="true"></i><span>Status</span></label>
+											<div class="cms-control">
+												<select class="form-select" id="Status" name="Status">
+													<option selected>--Select--</option>
+													<option>Active</option>
+													<option>Inactive</option>
+												</select>
+											</div>
 										</div>
 									</div>
-								</div>
-
-								<div class="mt-2 de-grid-4" style="--de-label-col: 160px; --de-control-max: 520px;">
-
-									<label class="cbs-label de-label" for="PrimaryCollateral">Primary Collateral</label>
-									<div class="de-control"><input class="form-control" id="PrimaryCollateral" name="PrimaryCollateral" /></div>
-
-									<label class="cbs-label de-label" for="SavingsAmount">Savings Amount</label>
-									<div class="de-control"><input class="form-control" id="SavingsAmount" name="SavingsAmount" /></div>
-
-									<label class="cbs-label de-label" for="SecondaryCollateral">Secondary Collateral</label>
-									<div class="de-control"><input class="form-control" id="SecondaryCollateral" name="SecondaryCollateral" /></div>
-
-									<label class="cbs-label de-label" for="CollateralRatio">Collateral Ratio</label>
-									<div class="de-control"><input class="form-control" id="CollateralRatio" name="CollateralRatio" /></div>
-
-									<label class="cbs-label de-label" for="AdditionalCollateral">Additional Collateral</label>
-									<div class="de-control"><input class="form-control" id="AdditionalCollateral" name="AdditionalCollateral" /></div>
-
-									<label class="cbs-label de-label" for="CycleNo">Cycle No</label>
-									<div class="de-control"><input class="form-control" id="CycleNo" name="CycleNo" /></div>
-
-									<label class="cbs-label de-label" for="JoinDate">Join Date</label>
-									<div class="de-control"><input class="form-control" id="JoinDate" name="JoinDate" placeholder="dd-MMM-yyyy" /></div>
-
-								<label class="cbs-label required de-label" for="LoanLevelNo">Loan Level No</label>
-								<div class="de-control"><input class="form-control" id="LoanLevelNo" name="LoanLevelNo" /></div>
-
-								<label class="cbs-label required de-label" for="Status">Status</label>
-									<div class="de-control">
-										<select class="form-select" id="Status" name="Status">
-											<option selected>--Select--</option>
-											<option>Active</option>
-											<option>Inactive</option>
-										</select>
-									</div>
-								</div>
 							</div>
 						</section>
 
 						<div class="d-flex justify-content-center gap-3 flex-wrap mt-2" aria-label="Inline actions">
-							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="new" disabled>New</button>
-							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="alter" disabled>Alter</button>
-							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="remove" disabled>Remove</button>
-							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="update" disabled>Update</button>
-							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="clear" disabled>Clear</button>
+							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="new" disabled><i class="bi bi-plus-circle" aria-hidden="true"></i><span>New</span></button>
+							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="alter" disabled><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Alter</span></button>
+							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="remove" disabled><i class="bi bi-trash" aria-hidden="true"></i><span>Remove</span></button>
+							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="update" disabled><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Update</span></button>
+							<button type="button" class="btn btn-outline-secondary px-4" data-cms-inline="clear" disabled><i class="bi bi-eraser" aria-hidden="true"></i><span>Clear</span></button>
 						</div>
 
 						<section class="card-surface mt-2" aria-label="Behind the scene">
-							<div class="mcn-section-band">Behind The Scene</div>
+							<div class="mcn-section-band"><i class="bi bi-activity me-2" aria-hidden="true"></i>Behind The Scene</div>
 							<div class="p-2">
-								<div class="de-grid-4" style="--de-label-col: 160px; --de-control-max: 520px;">
-									<label class="cbs-label de-label" for="LoanAccountId">Loan A/C ID</label>
-									<div class="de-control"><input class="form-control" id="LoanAccountId" name="LoanAccountId" disabled /></div>
+								<div class="cms-legacy-frame" aria-label="Behind the scene panel">
+									<div class="cms-grid cms-grid--pairs">
+										<label class="cbs-label de-label cms-label" for="LoanAccountId"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i><span>Loan Account ID</span></label>
+										<div class="cms-control"><input class="form-control" id="LoanAccountId" name="LoanAccountId" disabled /></div>
 
-									<label class="cbs-label de-label" for="LoanProductId">Loan Product ID</label>
-									<div class="de-control"><input class="form-control" id="LoanProductId" name="LoanProductId" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="LoanProductId"><i class="bi bi-tag" aria-hidden="true"></i><span>Loan Product ID</span></label>
+										<div class="cms-control"><input class="form-control" id="LoanProductId" name="LoanProductId" disabled /></div>
 
-									<label class="cbs-label de-label" for="SavingAccountId">Saving A/C ID</label>
-									<div class="de-control"><input class="form-control" id="SavingAccountId" name="SavingAccountId" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="SavingAccountId"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Saving Account ID</span></label>
+										<div class="cms-control"><input class="form-control" id="SavingAccountId" name="SavingAccountId" disabled /></div>
 
-									<label class="cbs-label de-label" for="SavingProductId">Saving Product ID</label>
-									<div class="de-control"><input class="form-control" id="SavingProductId" name="SavingProductId" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="SavingProductId"><i class="bi bi-tag-fill" aria-hidden="true"></i><span>Saving Product ID</span></label>
+										<div class="cms-control"><input class="form-control" id="SavingProductId" name="SavingProductId" disabled /></div>
+									</div>
 
-									<div></div>
-									<div></div>
+									<div class="cms-divider cms-divider--strong" aria-hidden="true"></div>
 
-									<label class="cbs-label de-label" for="CreatedBy">Created By</label>
-									<div class="de-control"><input class="form-control" id="CreatedBy" name="CreatedBy" disabled /></div>
+									<div class="cms-grid cms-grid--audit">
+										<label class="cbs-label de-label cms-label" for="CreatedBy"><i class="bi bi-person-plus" aria-hidden="true"></i><span>Created By</span></label>
+										<div class="cms-control"><input class="form-control" id="CreatedBy" name="CreatedBy" disabled /></div>
 
-									<label class="cbs-label de-label" for="ModifiedBy">Modified By</label>
-									<div class="de-control"><input class="form-control" id="ModifiedBy" name="ModifiedBy" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="ModifiedBy"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Modified By</span></label>
+										<div class="cms-control"><input class="form-control" id="ModifiedBy" name="ModifiedBy" disabled /></div>
 
-									<label class="cbs-label de-label" for="SupervisedBy">Supervised By</label>
-									<div class="de-control"><input class="form-control" id="SupervisedBy" name="SupervisedBy" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="SupervisedBy"><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>Supervised By</span></label>
+										<div class="cms-control"><input class="form-control" id="SupervisedBy" name="SupervisedBy" disabled /></div>
 
-									<label class="cbs-label de-label" for="CreatedOn">Created On</label>
-									<div class="de-control"><input class="form-control" id="CreatedOn" name="CreatedOn" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="CreatedOn"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Created On</span></label>
+										<div class="cms-control"><input class="form-control" id="CreatedOn" name="CreatedOn" disabled /></div>
 
-									<label class="cbs-label de-label" for="ModifiedOn">Modified On</label>
-									<div class="de-control"><input class="form-control" id="ModifiedOn" name="ModifiedOn" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="ModifiedOn"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Modified On</span></label>
+										<div class="cms-control"><input class="form-control" id="ModifiedOn" name="ModifiedOn" disabled /></div>
 
-									<label class="cbs-label de-label" for="SupervisedOn">Supervised On</label>
-									<div class="de-control"><input class="form-control" id="SupervisedOn" name="SupervisedOn" disabled /></div>
+										<label class="cbs-label de-label cms-label" for="SupervisedOn"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Supervised On</span></label>
+										<div class="cms-control"><input class="form-control" id="SupervisedOn" name="SupervisedOn" disabled /></div>
+									</div>
 								</div>
 							</div>
 
@@ -131,12 +145,12 @@
 
 					<aside class="clm-actions" aria-label="Actions">
 						<div class="card-surface p-2">
-							<button type="button" class="cm-shell__action" data-cms-de-action="add">Add</button>
-							<button type="button" class="cm-shell__action" data-cms-de-action="edit" disabled>Edit</button>
-							<button type="button" class="cm-shell__action" data-cms-de-action="delete" disabled>Delete</button>
-							<button type="button" class="cm-shell__action" data-cms-de-action="save" disabled>Save</button>
-							<button type="button" class="cm-shell__action" data-cms-de-action="cancel" data-dataentry-close>Cancel</button>
-							<button type="button" class="cm-shell__action cm-shell__action--danger" data-cms-de-action="back" data-dataentry-close>Back</button>
+								<button type="button" class="cm-shell__action" data-cms-de-action="add"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Add</span></button>
+								<button type="button" class="cm-shell__action" data-cms-de-action="edit" disabled><i class="bi bi-pencil" aria-hidden="true"></i><span>Edit</span></button>
+								<button type="button" class="cm-shell__action" data-cms-de-action="delete" disabled><i class="bi bi-trash" aria-hidden="true"></i><span>Delete</span></button>
+								<button type="button" class="cm-shell__action" data-cms-de-action="save" disabled><i class="bi bi-check-circle" aria-hidden="true"></i><span>Save</span></button>
+								<button type="button" class="cm-shell__action" data-cms-de-action="cancel" data-dataentry-close><i class="bi bi-x-circle" aria-hidden="true"></i><span>Cancel</span></button>
+								<button type="button" class="cm-shell__action" data-cms-de-action="back" data-dataentry-close><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Back</span></button>
 						</div>
 					</aside>
 				</div>

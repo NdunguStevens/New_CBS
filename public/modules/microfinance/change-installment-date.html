@@ -7,10 +7,283 @@
   <title>Change Installment Date · MicroFinance</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="change-installment-date.css" />
 </head>
 
-<body class="change-installment-date copilot-theme" data-page="change-installment-date">
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">MicroFinance</div>
+        <nav class="nav-section">
+          <button class="nav-toggle collapsed" type="button">
+            <i class="bi bi-pencil-square"></i>
+            <span class="nav-toggle-label">Data Entry</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items collapsed">
+          </div>
+        </nav>
+
+        <nav class="nav-section">
+          <button class="nav-toggle collapsed" type="button">
+            <i class="bi bi-clock-history"></i>
+            <span class="nav-toggle-label">Recent Activities</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items collapsed">
+          </div>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <form class="form" autocomplete="off" novalidate>
+          <section class="form-section">
+            <!-- Identifiers -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-building"></i>
+                <span>Identifiers</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-bank"></i>
+                      <span>Branch ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="BranchId" value="0101" style="max-width: 140px;" />
+                      <input type="text" class="form-control" id="BranchName" value="Head Office" />
+                      <button type="button" class="action-icon-btn" data-cid-lookup="branch">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-building"></i>
+                      <span>Center ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="CenterId" style="max-width: 140px;" />
+                      <input type="text" class="form-control" id="CenterName" />
+                      <button type="button" class="action-icon-btn" data-cid-lookup="center">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="form-control-group full-row">
+                    <label class="form-label">
+                      <i class="bi bi-diagram-3"></i>
+                      <span>Scheme ID</span>
+                    </label>
+                    <div class="input-with-action">
+                      <input type="text" class="form-control" id="SchemeId" style="max-width: 140px;" />
+                      <input type="text" class="form-control" id="SchemeName" />
+                      <button type="button" class="action-icon-btn" data-cid-lookup="scheme">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Change Mode & Settings -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-calendar-week"></i>
+                <span>Change Mode & Settings</span>
+              </div>
+              <div class="card-body">
+                <div class="settings-layout">
+                  <div class="settings-left">
+                    <div class="radio-group">
+                      <label class="radio-item">
+                        <input class="form-check-input" type="radio" name="ChangeMode" id="MarkHoliday" value="holiday" checked />
+                        <span>Marking Holiday</span>
+                      </label>
+                      <label class="radio-item">
+                        <input class="form-check-input" type="radio" name="ChangeMode" id="ChangeMeetingDay" value="meeting" />
+                        <span>Changing Meeting Day</span>
+                      </label>
+                    </div>
+
+                    <div class="form-control-group">
+                      <label class="form-label">
+                        <i class="bi bi-chat-text"></i>
+                        <span>Description</span>
+                      </label>
+                      <input type="text" class="form-control" id="Description" />
+                    </div>
+                  </div>
+
+                  <div class="settings-right">
+                    <div class="form-control-group">
+                      <label class="form-label">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>Date</span>
+                      </label>
+                      <select class="form-control" id="InstallmentDate" style="max-width: 220px;">
+                        <option selected>--Select--</option>
+                        <option>12-Jan-2026</option>
+                        <option>19-Jan-2026</option>
+                      </select>
+                    </div>
+
+                    <div class="form-control-group">
+                      <label class="form-label">
+                        <i class="bi bi-calendar-day"></i>
+                        <span>Day Of Week</span>
+                      </label>
+                      <select class="form-control" id="DayOfWeek" style="max-width: 220px;">
+                        <option selected>--Select--</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                      </select>
+                    </div>
+
+                    <div class="generate-button-container">
+                      <button type="button" class="btn-generate" data-cid-action="generate">
+                        <i class="bi bi-arrow-clockwise"></i>
+                        <span>Generate</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Installment List -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-list-ul"></i>
+                <span>Installment List</span>
+              </div>
+              <div class="card-body">
+                <div class="table-container">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Actual Inst Date</th>
+                        <th>New Inst Date</th>
+                        <th>Expected Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="3" style="text-align: center; color: var(--text-light); padding: 20px;">
+                          No records to display.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Behind The Scene -->
+            <div class="card">
+              <div class="card-header">
+                <i class="bi bi-info-circle"></i>
+                <span>Behind The Scene</span>
+              </div>
+              <div class="card-body">
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-box"></i>
+                      <span>Product ID</span>
+                    </label>
+                    <input type="text" class="form-control" id="ProductId" style="max-width: 220px;" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label">
+                      <i class="bi bi-currency-exchange"></i>
+                      <span>Currency</span>
+                    </label>
+                    <input type="text" class="form-control" id="Currency" style="max-width: 220px;" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </form>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar">
+        <button type="button" class="action-btn save" data-cid-action="save" disabled>
+          <i class="bi bi-check"></i>
+          <span>Save</span>
+        </button>
+        <button type="button" class="action-btn cancel" data-cid-action="cancel">
+          <i class="bi bi-x"></i>
+          <span>Cancel</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      // Navigation toggle functionality
+      const navToggles = document.querySelectorAll('.nav-toggle');
+      navToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          toggle.classList.toggle('collapsed');
+          const navItems = toggle.nextElementSibling;
+          if (navItems) {
+            navItems.classList.toggle('collapsed');
+          }
+        });
+      });
+
+      // Lookup buttons
+      document.querySelectorAll('[data-cid-lookup]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const which = btn.getAttribute('data-cid-lookup');
+          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
+        });
+      });
+
+      // Action buttons
+      document.querySelectorAll('[data-cid-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const type = btn.getAttribute('data-cid-action');
+
+          if (type === 'cancel') {
+            const modalEl = window.frameElement?.closest?.('.modal');
+            const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
+            modal?.hide?.();
+            return;
+          }
+
+          if (type === 'generate') {
+            window.alert('Generate is a UI stub in this prototype.');
+            return;
+          }
+
+          window.alert(type + ' is disabled in this prototype.');
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
   <div class="cm-react-orbs" aria-hidden="true">
     <span class="cm-react-orb cm-react-orb--primary"></span>
     <span class="cm-react-orb cm-react-orb--secondary"></span>

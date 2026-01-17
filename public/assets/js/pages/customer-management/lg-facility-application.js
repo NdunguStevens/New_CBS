@@ -5,6 +5,33 @@
   }
   global.__LGFacilityApplicationLoaded = true;
 
+  const openParentModal = (modalId, fallbackUrl) => {
+    if (!modalId) return false;
+
+    try {
+      const parent = window.parent;
+      const parentBootstrap = parent?.bootstrap;
+      const modalEl = parent?.document?.getElementById(modalId);
+      if (parentBootstrap?.Modal && modalEl) {
+        parentBootstrap.Modal.getOrCreateInstance(modalEl, {
+          backdrop: false,
+          focus: false,
+          keyboard: true
+        }).show();
+        return true;
+      }
+    } catch {
+      // Ignore cross-frame errors.
+    }
+
+    if (fallbackUrl) {
+      window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+      return true;
+    }
+
+    return false;
+  };
+
   const PAGE_ATTR = "data-page";
   const SUPPORTED_PAGES = ["lg-facility-application"];
 
@@ -61,6 +88,21 @@
     setMode(form, "view");
 
     form.addEventListener("click", (event) => {
+      const modalOpener = event.target.closest('[data-open-parent-modal]');
+      if (modalOpener) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        const modalId = modalOpener.getAttribute('data-open-parent-modal');
+        const fallbackUrl = modalId === 'lgCollateralsModal'
+          ? 'lg-collaterals.html'
+          : modalId === 'facilityAuditTrailModal'
+            ? 'facility-audit-trail.html'
+            : undefined;
+        openParentModal(modalId, fallbackUrl);
+        return;
+      }
+
       const scrollBtn = event.target.closest('[data-scroll-target]');
       if (scrollBtn) {
         scrollToTarget(scrollBtn.getAttribute("data-scroll-target"));
