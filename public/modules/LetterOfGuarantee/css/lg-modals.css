@@ -5,7 +5,10 @@
 #availmentSettlementModal.show,
 #lgMessagesModal.show,
 #lgDiscrepanciesModal.show,
-#lgPortfolioModal.show {
+#lgPortfolioModal.show,
+#lgDocumentsModal.show,
+#lgGuarantorsModal.show,
+#lgNotesModal.show {
   display: flex !important;
   align-items: center;
   justify-content: center;
@@ -16,7 +19,10 @@
 #availmentSettlementModal .modal-dialog,
 #lgMessagesModal .modal-dialog,
 #lgDiscrepanciesModal .modal-dialog,
-#lgPortfolioModal .modal-dialog {
+#lgPortfolioModal .modal-dialog,
+#lgDocumentsModal .modal-dialog,
+#lgGuarantorsModal .modal-dialog,
+#lgNotesModal .modal-dialog {
   width: 82vw;
   max-width: 82vw;
   margin: 0;
@@ -26,6 +32,9 @@
 #availmentSettlementModal .modal-content,
 #lgMessagesModal .modal-content,
 #lgDiscrepanciesModal .modal-content,
-#lgPortfolioModal .modal-content {
+#lgPortfolioModal .modal-content,
+#lgDocumentsModal .modal-content,
+#lgGuarantorsModal .modal-content,
+#lgNotesModal .modal-content {
   max-height: calc(100vh - 2rem);
 }
