@@ -5,6 +5,50 @@
   }
   window.__chargeCollectionLoaded = true;
 
+  let dependenciesReady = false;
+
+  // Load dependencies
+  (async () => {
+    const { ServiceLoader } = window;
+    if (!ServiceLoader) {
+      console.error('[ChargeCollection] ServiceLoader not available');
+      return;
+    }
+    
+    try {
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadCommonServices();
+      await ServiceLoader.loadUIComponents(['lookupField']);
+      
+      const basePath = ServiceLoader.getBasePath();
+      await ServiceLoader.loadScripts([
+        `${basePath}data/countries.js`,
+        `${basePath}auth/auth.config.js`,
+        `${basePath}auth/auth.service.js`,
+        `${basePath}app.js`
+      ]);
+      
+      dependenciesReady = true;
+      console.log('[ChargeCollection] Dependencies loaded');
+      
+      // Initialize page logic after dependencies are ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPage);
+      } else {
+        initPage();
+      }
+    } catch (error) {
+      console.error('[ChargeCollection] Failed to load dependencies:', error);
+    }
+  })();
+
+  function initPage() {
+    if (!dependenciesReady) {
+      console.warn('[ChargeCollection] Dependencies not ready, waiting...');
+      setTimeout(initPage, 100);
+      return;
+    }
+
   const supportedPages = ["charge-collection"];
   const activePage = document.body?.dataset?.page;
   if (!supportedPages.includes(activePage)) {
@@ -55,4 +99,5 @@
     // Wiring for API save can be added when the backend endpoint is confirmed.
     console.info("Charge Collection: Save clicked", Object.fromEntries(new FormData(form).entries()));
   });
+  }
 })();

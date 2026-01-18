@@ -1,5 +1,6 @@
 (function (global) {
   const CONFIG = global.CoreBankingConfig || {};
+  const Environment = global.Environment || {};
 
   const DEFAULT_HEADERS = {
     "Content-Type": "application/json",
@@ -14,12 +15,91 @@
     });
   };
 
-  const makeRequestEnvelope = (data = {}) => ({
-    RequestID: data.RequestID || (global.crypto?.randomUUID?.() ?? fallbackUUID()),
-    RequestData: data.RequestData ?? data,
-    RequestTime: new Date().toISOString(),
-    AppName: CONFIG.appName
-  });
+  /**
+   * Generate RequestID using FormID and timestamp
+   * @param {string} formID - The form identifier
+   * @returns {string} Generated RequestID
+   */
+  const generateRequestID = (formID) => {
+    const timestamp = Date.now();
+    return `${formID}_${timestamp}`;
+  };
+
+  /**
+   * Format RequestTime in ISO format without milliseconds
+   * @returns {string} Formatted timestamp (e.g., 2024-01-16T10:00:00)
+   */
+  const getRequestTime = () => {
+    return new Date().toISOString().split('.')[0];
+  };
+
+  /**
+   * Create standardized request envelope (NEW FORMAT)
+   * @param {string} formID - The form identifier
+   * @param {object} requestData - The actual request payload
+   * @param {string} appName - Application name (optional, defaults from Environment)
+   * @returns {object} Standardized request envelope
+   */
+  const makeRequestEnvelope = (formID, requestData = {}, appName = null) => {
+    // Support legacy single-parameter calls
+    if (typeof formID === 'object' && !requestData) {
+      const legacyData = formID;
+      return {
+        RequestID: legacyData.RequestID || (global.crypto?.randomUUID?.() ?? fallbackUUID()),
+        RequestData: legacyData.RequestData ?? legacyData,
+        RequestTime: new Date().toISOString(),
+        AppName: CONFIG.appName
+      };
+    }
+
+    // New format
+    return {
+      RequestID: generateRequestID(formID),
+      FormID: formID,
+      RequestData: requestData,
+      RequestTime: getRequestTime(),
+      AppName: appName || Environment.appName || CONFIG.appName || "CORE_BANKING",
+      Checksum: "" // TODO: Implement checksum logic if needed
+    };
+  };
+
+  /**
+   * Parse and normalize API response
+   * @param {object} data - Parsed JSON response
+   * @returns {object} Normalized response with success flag and data
+   */
+  const normalizeResponse = (data) => {
+    // Handle response with ResponseCode (standard format)
+    if (data.ResponseCode !== undefined) {
+      return {
+        success: data.ResponseCode === "00",
+        code: data.ResponseCode,
+        message: data.ResponseMessage || "",
+        data: data.Details || null,
+        Details: data.Details // Keep original Details for backward compatibility
+      };
+    }
+
+    // Handle response with only Details (alternate format)
+    if (data.Details !== undefined) {
+      return {
+        success: true,
+        code: "00",
+        message: "Success",
+        data: data.Details,
+        Details: data.Details
+      };
+    }
+
+    // Fallback for unexpected formats
+    return {
+      success: false,
+      code: "UNKNOWN",
+      message: "Unexpected response format",
+      data: data,
+      Details: data
+    };
+  };
 
   const parseResponse = async (response) => {
     const text = await response.text();
@@ -37,7 +117,9 @@
       error.status = response.status;
       throw error;
     }
-    return payload;
+    
+    // Normalize the response before returning
+    return normalizeResponse(payload);
   };
 
   const request = async (url, options = {}) => {
@@ -61,16 +143,48 @@
       console.groupEnd();
     }
 
-    const response = await fetch(url, fetchOptions);
-    return parseResponse(response);
+    try {
+      const response = await fetch(url, fetchOptions);
+      return await parseResponse(response);
+    } catch (error) {
+      console.error("CoreApi request failed:", error);
+      // Return normalized error response
+      return {
+        success: false,
+        code: error.payload?.ResponseCode || "NETWORK_ERROR",
+        message: error.message || "Network request failed",
+        data: error.payload?.Details || null,
+        Details: error.payload?.Details || null
+      };
+    }
   };
 
   const CoreApi = {
     DEFAULT_HEADERS,
     fallbackUUID,
+    generateRequestID,
+    getRequestTime,
     makeRequestEnvelope,
+    normalizeResponse,
     parseResponse,
-    request
+    request,
+    
+    // Convenience methods
+    get(url, headers = {}) {
+      return request(url, { method: "GET", headers });
+    },
+
+    post(url, body, headers = {}) {
+      return request(url, { method: "POST", body, headers });
+    },
+
+    put(url, body, headers = {}) {
+      return request(url, { method: "PUT", body, headers });
+    },
+
+    delete(url, headers = {}) {
+      return request(url, { method: "DELETE", headers });
+    }
   };
 
   global.CoreApi = CoreApi;

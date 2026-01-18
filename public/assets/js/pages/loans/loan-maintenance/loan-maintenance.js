@@ -4,6 +4,42 @@
       return;
     }
     global.__LoanMaintenanceLoaded = true;
+
+    let dependenciesReady = false;
+
+    // Load dependencies
+    (async () => {
+      const { ServiceLoader } = global;
+      if (!ServiceLoader) return;
+      
+      try {
+        await ServiceLoader.loadCore();
+        await ServiceLoader.loadCommonServices();
+        await ServiceLoader.loadUIComponents(['lookupField']);
+        
+        const basePath = ServiceLoader.getBasePath();
+        await ServiceLoader.loadScripts([
+          `${basePath}data/countries.js`,
+          `${basePath}auth/auth.config.js`,
+          `${basePath}auth/auth.service.js`,
+          `${basePath}app.js`
+        ]);
+        
+        dependenciesReady = true;
+        console.log('[LoanMaintenance] Dependencies loaded');
+        
+        // Initialize after dependencies ready
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', () => {
+            if (dependenciesReady) init();
+          });
+        } else if (dependenciesReady) {
+          init();
+        }
+      } catch (error) {
+        console.error('[LoanMaintenance] Failed to load dependencies:', error);
+      }
+    })();
   
     // DOM Elements
     const form = document.getElementById("loan-form");
