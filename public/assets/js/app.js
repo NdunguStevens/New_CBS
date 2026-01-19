@@ -372,7 +372,10 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
       { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" },
+      { label: "RTGS Outgoing", icon: "fas fa-paper-plane", modalId: "rtgsOutgoingModal" },
+      { label: "RTGS Outgoing Approval", icon: "fas fa-user-check", modalId: "rtgsOutgoingApprovalModal" },
+      { label: "Swift Incoming Manual", icon: "fas fa-keyboard", modalId: "swiftIncomingManualModal" }
     ]
   },
   "system-utilities": {
