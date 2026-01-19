@@ -460,7 +460,22 @@
     data-bs-backdrop="static" data-bs-keyboard="false">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
       <div class="modal-content">
-        <div class="modal-body">
+        <div class="modal-header um-modal-header">
+          <h4 class="modal-title um-modal-title" id="userMaintenanceDataEntryTitle">Data Entry</h4>
+          <div class="um-window-controls">
+            <button type="button" class="um-window-control" data-um-action="minimize" aria-label="Minimize window">
+              <i class="bi bi-dash"></i>
+            </button>
+            <button type="button" class="um-window-control" data-um-action="maximize" aria-label="Maximize window">
+              <i class="bi bi-square"></i>
+            </button>
+            <button type="button" class="um-window-control um-window-control--close" data-um-action="close"
+              aria-label="Close window">
+              <i class="bi bi-x"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body um-modal-body">
           <iframe id="userMaintenanceDataEntryFrame" title="User Maintenance popup" src="about:blank"></iframe>
         </div>
       </div>
@@ -485,6 +500,7 @@
       // Popup modal handling
       const popupModalEl = document.getElementById('userMaintenanceDataEntryModal');
       const popupFrame = document.getElementById('userMaintenanceDataEntryFrame');
+      const popupTitleEl = document.getElementById('userMaintenanceDataEntryTitle');
       const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
 
       const getOuterModalId = () => window.frameElement?.closest?.('.modal')?.id || null;
@@ -494,9 +510,12 @@
         window.parent?.postMessage?.({ type: 'kairo-modal-lock', modalId, locked }, '*');
       };
 
-      const openPopup = (src) => {
+      const openPopup = (src, title) => {
         if (!popupModal || !popupFrame) return;
         popupFrame.src = src;
+        if (popupTitleEl && title) {
+          popupTitleEl.textContent = title;
+        }
         setOuterModalLocked(true);
         popupModal.show();
       };
@@ -506,10 +525,56 @@
         popupModal.hide();
       };
 
-      if (popupModalEl && popupFrame) {
+      const minimizePopup = () => {
+        if (!popupModal) return;
+        popupModal.hide();
+      };
+
+      const toggleMaximizePopup = (trigger) => {
+        if (!popupModalEl) return;
+        const dialog = popupModalEl.querySelector('.modal-dialog');
+        if (!dialog) return;
+        const isMaximized = dialog.classList.toggle('um-is-maximized');
+        const icon = trigger?.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('bi-square', !isMaximized);
+          icon.classList.toggle('bi-fullscreen-exit', isMaximized);
+        }
+      };
+
+      // Window control event handlers
+      if (popupModalEl) {
+        popupModalEl.addEventListener('click', (event) => {
+          const control = event.target.closest('[data-um-action]');
+          if (!control) return;
+
+          event.preventDefault();
+          event.stopPropagation();
+
+          const action = control.dataset.umAction;
+          if (action === 'minimize') {
+            minimizePopup();
+          } else if (action === 'maximize') {
+            toggleMaximizePopup(control);
+          } else if (action === 'close') {
+            closePopup();
+          }
+        });
+
         popupModalEl.addEventListener('hidden.bs.modal', () => {
           popupFrame.src = 'about:blank';
           setOuterModalLocked(false);
+          // Reset maximize state
+          const dialog = popupModalEl.querySelector('.modal-dialog');
+          if (dialog) {
+            dialog.classList.remove('um-is-maximized');
+          }
+          // Reset maximize icon
+          const maxBtn = popupModalEl.querySelector('[data-um-action="maximize"] i');
+          if (maxBtn) {
+            maxBtn.classList.remove('bi-fullscreen-exit');
+            maxBtn.classList.add('bi-square');
+          }
         });
 
         window.addEventListener('message', (event) => {
@@ -532,8 +597,9 @@
         e.preventDefault();
         const src = btn.getAttribute('data-um-open');
         if (!src) return;
+        const title = btn.querySelector('span')?.textContent || 'Data Entry';
         setActiveNavItem(btn);
-        openPopup(src);
+        openPopup(src, title);
       });
     })();
   </script>

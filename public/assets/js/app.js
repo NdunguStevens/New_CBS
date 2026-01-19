@@ -1256,21 +1256,25 @@ function initLegacyModuleDashboard() {
     bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions)?.hide();
   };
 
-  document.querySelectorAll("[data-window-action]").forEach((control) => {
-    control.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const modalEl = control.closest(".legacy-modal");
-      if (!modalEl) return;
-      const action = control.dataset.windowAction;
-      if (action === "minimize") {
-        minimizeModal(modalEl);
-      } else if (action === "maximize") {
-        toggleMaximizeModal(modalEl, control);
-      } else if (action === "close") {
-        closeModalWindow(modalEl);
-      }
-    });
+  // Use event delegation for window controls to ensure it works even for dynamically added modals
+  document.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-window-action]");
+    if (!control) return;
+    
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const modalEl = control.closest(".legacy-modal");
+    if (!modalEl) return;
+    
+    const action = control.dataset.windowAction;
+    if (action === "minimize") {
+      minimizeModal(modalEl);
+    } else if (action === "maximize") {
+      toggleMaximizeModal(modalEl, control);
+    } else if (action === "close") {
+      closeModalWindow(modalEl);
+    }
   });
 
   if (startToggle && navPanel) {

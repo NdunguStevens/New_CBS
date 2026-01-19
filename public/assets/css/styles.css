@@ -3022,6 +3022,8 @@ body.copilot-theme .legacy-taskbar {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  position: relative;
+  z-index: 10;
 }
 
 .copilot-theme .window-control {
@@ -3038,11 +3040,18 @@ body.copilot-theme .legacy-taskbar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  z-index: 1;
 }
 
 .copilot-theme .window-control:hover {
   background: rgba(255, 255, 255, 0.25);
   border-color: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.copilot-theme .window-control:active {
+  transform: scale(0.95);
 }
 
 .copilot-theme .window-control--close:hover {
@@ -11542,6 +11551,8 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   gap: 0.25rem;
   align-items: center;
   margin-left: auto;
+  position: relative;
+  z-index: 10;
 }
 
 .window-control {
@@ -11556,15 +11567,28 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   border-radius: 0.35rem;
   cursor: pointer;
   padding: 0;
+  position: relative;
+  z-index: 1;
+  transition: all 0.2s ease;
 }
 
 .window-control:hover {
   background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.05);
+}
+
+.window-control:active {
+  transform: scale(0.95);
 }
 
 .window-control--close {
   background: rgba(255, 82, 82, 0.25);
   border-color: rgba(255, 82, 82, 0.7);
+}
+
+.window-control--close:hover {
+  background: rgba(255, 82, 82, 0.4);
+  border-color: rgba(255, 82, 82, 0.9);
 }
 
 .modal-dialog.is-maximized {
