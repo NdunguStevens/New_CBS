@@ -52,6 +52,14 @@ const START_MENU_REGISTRY = {
       { label: "Deposit Maintenance", icon: "fas fa-money-bill-wave", modalId: "depositMaintenanceModal" }
     ]
   },
+  "recurring-deposit": {
+    title: "Recurring Deposit",
+    items: [
+      { label: "Recurring Deposits Application", icon: "fas fa-file-circle-plus", modalId: "recurringDepositsApplicationModal" },
+      { label: "Recurring Deposits Approval", icon: "fas fa-user-check", modalId: "recurringDepositsApprovalModal" },
+      { label: "Recurring Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "recurringMaintenanceModal" }
+    ]
+  },
   "limits-collateral": {
     title: "Limits & Collateral",
     items: [
@@ -79,7 +87,7 @@ const START_MENU_REGISTRY = {
       { label: "Loan Application", icon: "fas fa-file-circle-plus", modalId: "loanApplicationModal" },
       { label: "Loan Application Syndicate", icon: "fas fa-building-columns", modalId: "loanApplicationSyndicateModal" },
       { label: "Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "loanAppraisalModal" },
-      { label: "Loan Approvals", icon: "fas fa-thumbs-up" },
+      { label: "Loan Approvals", icon: "fas fa-clipboard-check", modalId: "loanApprovalsModal" },
       { label: "Credit Score", icon: "fas fa-chart-line" },
       { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
       { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
@@ -91,7 +99,7 @@ const START_MENU_REGISTRY = {
       { label: "Center Loan Approval", icon: "fas fa-building-circle-check" },
       { label: "Group Loan Sanction", icon: "fas fa-stamp", modalId: "groupLoanSanctionModal" },
       { label: "Group Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "groupLoanDisbursementModal" },
-      { label: "Group Loan Pending Application", icon: "fas fa-hourglass-half", modalId: "groupLoanPendingApplicationModal" },
+      { label: "Group Loan Pending Application", icon: "fas fa-clipboard-list", modalId: "groupLoanPendingApplicationModal" },
       { label: "Group Loan Application Rejection", icon: "fas fa-x-circle", modalId: "groupLoanRejectionModal" },
       { type: "divider" },
       { label: "Refinance - Initiation", icon: "fas fa-rotate", modalId: "refinanceInitiationModal" }
@@ -232,9 +240,9 @@ const START_MENU_REGISTRY = {
   "fixed-asset": {
     title: "FixedAsset",
     items: [
-      { label: "Fixed Asset Settings", icon: "fas fa-sliders" },
-      { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent" },
-      { label: "Fixed Asset Type", icon: "fas fa-tags" },
+      { label: "Fixed Asset Settings", icon: "fas fa-sliders", modalId: "fixedAssetSettingsModal" },
+      { label: "Fixed Asset Depreciation Rates", icon: "fas fa-percent", modalId: "fixedAssetDepreciationRatesModal" },
+      { label: "Fixed Asset Type", icon: "fas fa-tags", modalId: "fixedAssetTypeModal" },
       { label: "Fixed Asset Sub Type", icon: "fas fa-tag", modalId: "fixedAssetSubTypeModal" },
       { label: "Fixed Asset Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "fixedAssetMaintenanceModal" },
       { label: "Fixed Asset Disposal", icon: "fas fa-trash", modalId: "fixedAssetDisposalModal" },
@@ -324,10 +332,10 @@ const START_MENU_REGISTRY = {
       { label: "Officers Maintenance", icon: "fas fa-user-tie", modalId: "officersMaintenanceModal" },
       { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking", modalId: "changeOfficerPortfolioModal" },
-      { label: "Branch Settings", icon: "fas fa-sliders" },
+      { label: "Branch Settings", icon: "fas fa-sliders", modalId: "branchSettingsModal" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
-      { label: "Maintain Banks", icon: "fas fa-bank" },
+      { label: "Maintain Banks", icon: "fas fa-bank", modalId: "maintainBanksModal" },
       { label: "Insurance companies", icon: "fas fa-shield" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
@@ -426,7 +434,7 @@ const START_MENU_REGISTRY = {
       { label: "Maintain Documents", icon: "fas fa-file-lines", modalId: "maintainDocumentsModal" },
       { label: "Duplicate Search Setting", icon: "fas fa-search-minus", modalId: "duplicateSearchSettingModal" },
       { label: "Special Condition Class", icon: "fas fa-layer-group", modalId: "specialConditionClassModal" },
-      { label: "Maintain Institutions", icon: "fas fa-bank" },
+      { label: "Maintain Institutions", icon: "fas fa-bank", modalId: "maintainInstitutionsModal" },
       { label: "User Definable Fields", icon: "fas fa-field-plus", modalId: "userDefinableFieldsModal" },
       { label: "User Definable Module", icon: "fas fa-cube", modalId: "userDefinableModuleModal" },
       { label: "Branch Holidays", icon: "fas fa-calendar-days", modalId: "branchHolidaysModal" },

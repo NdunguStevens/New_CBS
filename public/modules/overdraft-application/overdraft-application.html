@@ -20,6 +20,10 @@
                         <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
                     </button>
                     <div class="nav-items">
+                        <button type="button" class="nav-item active" data-section="dataentry">
+                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                            <span>DataEntry</span>
+                        </button>
                         <button type="button" class="nav-item" data-section="interest-rates">
                             <i class="bi bi-percent" aria-hidden="true"></i>
                             <span>Interest Rates</span>
@@ -31,10 +35,6 @@
                         <button type="button" class="nav-item" data-section="documents">
                             <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
                             <span>Documents</span>
-                        </button>
-                        <button type="button" class="nav-item" data-section="user-defined-fields">
-                            <i class="bi bi-sliders" aria-hidden="true"></i>
-                            <span>User Defined Fields</span>
                         </button>
                         <button type="button" class="nav-item" data-section="activities">
                             <i class="bi bi-clock-history" aria-hidden="true"></i>
@@ -410,146 +410,6 @@
                                     <tbody>
                                         <tr class="empty-row">
                                             <td colspan="5">No guarantor records loaded. Connect backend to list guarantors.</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
-                    </div>
-
-                    <!-- User Defined Fields Section -->
-                    <div class="form-section hidden" data-section="user-defined-fields">
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-sliders" aria-hidden="true"></i>
-                                <span>User Defined Fields</span>
-                            </div>
-                            <div class="card-body">
-                                <table class="data-table" id="userDefinedFieldsTable">
-                                    <thead>
-                                        <tr>
-                                            <th>Field Name</th>
-                                            <th>Field Type</th>
-                                            <th>Field Value</th>
-                                            <th>Required</th>
-                                            <th>Status</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>Customer Category</td>
-                                            <td>Text</td>
-                                            <td><input type="text" class="form-control table-input" placeholder="Enter category"></td>
-                                            <td>Yes</td>
-                                            <td><span class="status-badge active">Active</span></td>
-                                            <td><button class="btn-table-action" title="Edit"><i class="bi bi-pencil"></i></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td>Risk Rating</td>
-                                            <td>Dropdown</td>
-                                            <td>
-                                                <select class="form-control table-input">
-                                                    <option value="">Select</option>
-                                                    <option value="low">Low</option>
-                                                    <option value="medium">Medium</option>
-                                                    <option value="high">High</option>
-                                                </select>
-                                            </td>
-                                            <td>Yes</td>
-                                            <td><span class="status-badge active">Active</span></td>
-                                            <td><button class="btn-table-action" title="Edit"><i class="bi bi-pencil"></i></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td>External Reference</td>
-                                            <td>Text</td>
-                                            <td><input type="text" class="form-control table-input" placeholder="Enter reference"></td>
-                                            <td>No</td>
-                                            <td><span class="status-badge active">Active</span></td>
-                                            <td><button class="btn-table-action" title="Edit"><i class="bi bi-pencil"></i></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td>Priority Level</td>
-                                            <td>Number</td>
-                                            <td><input type="number" class="form-control table-input" placeholder="1-10" min="1" max="10"></td>
-                                            <td>No</td>
-                                            <td><span class="status-badge active">Active</span></td>
-                                            <td><button class="btn-table-action" title="Edit"><i class="bi bi-pencil"></i></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td>Special Instructions</td>
-                                            <td>Textarea</td>
-                                            <td><textarea class="form-control table-input" rows="2" placeholder="Enter instructions"></textarea></td>
-                                            <td>No</td>
-                                            <td><span class="status-badge active">Active</span></td>
-                                            <td><button class="btn-table-action" title="Edit"><i class="bi bi-pencil"></i></button></td>
-                                        </tr>
-                                        <tr>
-                                            <td>Compliance Flag</td>
-                                            <td>Checkbox</td>
-                                            <td><input type="checkbox" class="form-check-input table-input"></td>
-                                            <td>Yes</td>
-                                            <td><span class="status-badge active">Active</span></td>
-                                            <td><button class="btn-table-action" title="Edit"><i class="bi bi-pencil"></i></button></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                <span>Behind The Scene</span>
-                            </div>
-                            <div class="card-body form-grid three-col">
-                                <div class="form-control-group">
-                                    <label for="udfCreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                                    <input type="text" id="udfCreatedBy" name="udfCreatedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="udfModifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                                    <input type="text" id="udfModifiedBy" name="udfModifiedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="udfSupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                                    <input type="text" id="udfSupervisedBy" name="udfSupervisedBy" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="udfCreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                                    <input type="text" id="udfCreatedOn" name="udfCreatedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="udfModifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                                    <input type="text" id="udfModifiedOn" name="udfModifiedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="udfSupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                                    <input type="text" id="udfSupervisedOn" name="udfSupervisedOn" class="form-control" readonly>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-table" aria-hidden="true"></i>
-                                <span>User Defined Field Records</span>
-                            </div>
-                            <div class="card-body">
-                                <table class="data-table" id="udfTable">
-                                    <thead>
-                                        <tr>
-                                            <th>Field Name</th>
-                                            <th>Field Value</th>
-                                            <th>Type</th>
-                                            <th>Status</th>
-                                            <th>Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="empty-row">
-                                            <td colspan="5">No user defined field records loaded. Connect backend to list fields.</td>
                                         </tr>
                                     </tbody>
                                 </table>

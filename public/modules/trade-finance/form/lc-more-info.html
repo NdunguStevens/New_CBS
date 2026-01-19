@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LC More Info · Trade Finance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260115" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --lc-popout-width: 1120px;
+      --lc-popout-height: 640px;
+      --lc-actions-width: 180px;
+      --lc-legacy-blue: #0b77c5;
+      --lc-legacy-blue-2: #0a6ab0;
+      --lc-legacy-bg: #eaf4ff;
+      --lc-legacy-border: #7fb3dd;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: transparent;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    .lc-popout-root {
+      height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    .lc-popout {
+      width: var(--lc-popout-width);
+      height: var(--lc-popout-height);
+      max-width: 100%;
+      max-height: 100%;
+      display: grid;
+      grid-template-columns: 1fr var(--lc-actions-width);
+      gap: 12px;
+    }
+
+    .lc-main {
+      background: var(--lc-legacy-bg);
+      border: 1px solid var(--lc-legacy-border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    #lcMoreInfoForm {
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .lc-titlebar {
+      background: var(--lc-legacy-blue);
+      color: #fff;
+      font-weight: 600;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+    }
+
+    .lc-section {
+      border-top: 3px solid var(--lc-legacy-blue-2);
+      border-left: 1px solid var(--lc-legacy-border);
+      border-right: 1px solid var(--lc-legacy-border);
+      border-bottom: 1px solid var(--lc-legacy-border);
+      background: #f6fbff;
+      margin: 10px;
+    }
+
+    .lc-section__header {
+      background: var(--lc-legacy-blue);
+      color: #fff;
+      font-weight: 600;
+      padding: 4px 10px;
+      font-size: 0.9rem;
+    }
+
+    .lc-grid {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 160px 1fr 160px 1fr 40px;
+      gap: 8px 10px;
+      align-items: center;
+    }
+
+    .lc-label {
+      font-weight: 600;
+      color: #0a3a66;
+      font-size: 0.9rem;
+      text-align: right;
+      padding-right: 6px;
+      white-space: nowrap;
+    }
+
+    .lc-input,
+    .lc-select {
+      height: 26px;
+      border: 1px solid #96bfe2;
+      border-radius: 2px;
+      padding: 2px 6px;
+      font-size: 0.9rem;
+      background: #fff;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .lc-input[disabled],
+    .lc-select[disabled] {
+      background: #eef5fb;
+      color: #3b4a58;
+    }
+
+    .lc-input--span {
+      grid-column: 2 / span 3;
+    }
+
+    .lc-lookup {
+      width: 28px;
+      height: 26px;
+      border: 1px solid #96bfe2;
+      border-radius: 2px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .lc-lookup:disabled {
+      opacity: 0.6;
+    }
+
+    .lc-category {
+      padding: 10px 12px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 8px 10px;
+      align-items: center;
+    }
+
+    .lc-category .form-check {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: #0a3a66;
+    }
+
+    .lc-actions {
+      display: grid;
+      grid-auto-rows: min-content;
+      gap: 8px;
+      align-content: start;
+      padding: 54px 8px 8px;
+    }
+
+    .lc-actions .btn {
+      width: 100%;
+      height: 34px;
+      font-weight: 600;
+    }
+
+    .lc-actions .btn-outline-secondary {
+      background: #f3f5f7;
+    }
+
+    .lc-status {
+      padding: 6px 12px;
+      border-top: 1px solid var(--lc-legacy-border);
+      color: #c70000;
+      font-weight: 700;
+      background: #dff0ff;
+      margin: 0 10px 10px;
+      position: sticky;
+      bottom: 0;
+    }
+
+    .lc-bts-grid {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr) 140px minmax(0, 1fr) 140px minmax(0, 1fr);
+      gap: 8px 10px;
+      align-items: center;
+    }
+
+    .lc-toast {
+      margin: 0 10px;
+      display: none;
+    }
+
+    .lc-toast.is-visible {
+      display: block;
+    }
+  </style>
+</head>
+
+<body class="copilot-theme" data-page="lc-more-info">
+  <div class="lc-popout-root">
+    <div class="lc-popout" role="application" aria-label="LC More Info popout window">
+      <section class="lc-main" aria-label="LC More Info">
+        <div class="lc-titlebar">LC More Info</div>
+
+        <form id="lcMoreInfoForm" autocomplete="off" novalidate>
+          <section class="lc-section" aria-label="Identifiers">
+            <div class="lc-grid">
+              <label class="lc-label" for="BranchID">Branch ID</label>
+              <input class="lc-input" id="BranchID" name="BranchID" type="text" value="0104" required data-editable="true" />
+              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="IBO" readonly aria-label="Branch name" />
+              <div></div>
+              <button class="lc-lookup" type="button" data-lookup="branch" aria-label="Search branch">
+                <i class="bi bi-search"></i>
+              </button>
+
+              <label class="lc-label" for="ApplicationID">Application ID</label>
+              <input class="lc-input" id="ApplicationID" name="ApplicationID" type="text" value="" required data-editable="true" />
+              <div></div>
+              <div></div>
+              <button class="lc-lookup" type="button" data-lookup="application" aria-label="Search application">
+                <i class="bi bi-search"></i>
+              </button>
+
+              <label class="lc-label" for="DescriptionOfGoods">Description Of Goods</label>
+              <input class="lc-input lc-input--span" id="DescriptionOfGoods" name="DescriptionOfGoods" type="text" data-editable="true" />
+              <div></div>
+            </div>
+          </section>
+
+          <section class="lc-section" aria-label="LC Category">
+            <div class="lc-section__header">LC Catagory</div>
+            <div class="lc-category">
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCRevocable" data-editable="true" />
+                <span class="form-check-label">Revocable</span>
+              </label>
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCIrrevocable" data-editable="true" />
+                <span class="form-check-label">Irrevocable</span>
+              </label>
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCRevolving" data-editable="true" />
+                <span class="form-check-label">Revolving</span>
+              </label>
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCConfirmed" data-editable="true" />
+                <span class="form-check-label">Confirmed</span>
+              </label>
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCTransferable" data-editable="true" />
+                <span class="form-check-label">Transferable</span>
+              </label>
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCTransShipment" data-editable="true" />
+                <span class="form-check-label">Trans Shipment</span>
+              </label>
+              <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="LCPartialShipment" data-editable="true" />
+                <span class="form-check-label">Partial Shipment</span>
+              </label>
+              <div></div>
+            </div>
+          </section>
+
+          <section class="lc-section" aria-label="Shipment details">
+            <div class="lc-grid">
+              <label class="lc-label" for="CountryOfOrigin">Country Of Origin</label>
+              <select class="lc-select" id="CountryOfOrigin" name="CountryOfOrigin" data-editable="true">
+                <option value="" selected>--Select--</option>
+                <option value="KE">Kenya</option>
+                <option value="UG">Uganda</option>
+                <option value="TZ">Tanzania</option>
+                <option value="RW">Rwanda</option>
+              </select>
+              <label class="lc-label" for="ShipmentBy">Shipment By</label>
+              <input class="lc-input" id="ShipmentBy" name="ShipmentBy" type="text" data-editable="true" />
+              <div></div>
+
+              <label class="lc-label" for="ShipmentFrom">Shipment From</label>
+              <input class="lc-input lc-input--span" id="ShipmentFrom" name="ShipmentFrom" type="text" data-editable="true" />
+              <div></div>
+
+              <label class="lc-label" for="ShipmentTo">Shipment To</label>
+              <input class="lc-input lc-input--span" id="ShipmentTo" name="ShipmentTo" type="text" data-editable="true" />
+              <div></div>
+
+              <label class="lc-label" for="ShipmentMarks">Shipment Marks</label>
+              <input class="lc-input lc-input--span" id="ShipmentMarks" name="ShipmentMarks" type="text" data-editable="true" />
+              <div></div>
+
+              <label class="lc-label" for="ShipmentDate">Shipment Date</label>
+              <select class="lc-select" id="ShipmentDate" name="ShipmentDate" data-editable="true">
+                <option value="" selected>--Select--</option>
+                <option value="on_or_before">On or before</option>
+                <option value="on">On</option>
+              </select>
+              <label class="lc-label" for="LastShipmentDateAllowed">Last Shipment Date Allowed</label>
+              <select class="lc-select" id="LastShipmentDateAllowed" name="LastShipmentDateAllowed" data-editable="true">
+                <option value="" selected>--Select--</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+              <div></div>
+            </div>
+          </section>
+
+          <div id="lcMoreInfoToast" class="alert alert-info lc-toast" role="status" aria-live="polite"></div>
+
+          <section class="lc-section" aria-label="Behind the scene">
+            <div class="lc-section__header">Behind The Scene</div>
+            <div class="lc-bts-grid">
+              <label class="lc-label" for="CreatedBy">Created By</label>
+              <input class="lc-input" id="CreatedBy" name="CreatedBy" type="text" readonly />
+              <label class="lc-label" for="ModifiedBy">Modified By</label>
+              <input class="lc-input" id="ModifiedBy" name="ModifiedBy" type="text" readonly />
+              <label class="lc-label" for="SupervisedBy">Supervised By</label>
+              <input class="lc-input" id="SupervisedBy" name="SupervisedBy" type="text" readonly />
+
+              <label class="lc-label" for="CreatedOn">Created On</label>
+              <input class="lc-input" id="CreatedOn" name="CreatedOn" type="text" readonly />
+              <label class="lc-label" for="ModifiedOn">Modified On</label>
+              <input class="lc-input" id="ModifiedOn" name="ModifiedOn" type="text" readonly />
+              <label class="lc-label" for="SupervisedOn">Supervised On</label>
+              <input class="lc-input" id="SupervisedOn" name="SupervisedOn" type="text" readonly />
+            </div>
+          </section>
+
+          <div class="lc-status" id="lcMoreInfoStatus" role="status" aria-live="polite">&nbsp;</div>
+        </form>
+      </section>
+
+      <aside class="lc-actions" aria-label="Actions">
+        <button type="button" class="btn btn-outline-dark" data-action="add">Add</button>
+        <button type="button" class="btn btn-outline-secondary" data-action="edit" disabled>Edit</button>
+        <button type="button" class="btn btn-outline-secondary" data-action="delete" disabled>Delete</button>
+        <button type="button" class="btn btn-outline-secondary" data-action="save" disabled>Save</button>
+        <button type="button" class="btn btn-outline-secondary" data-action="cancel" disabled>Cancel</button>
+        <div style="height: 12px;"></div>
+        <button type="button" class="btn btn-outline-dark" data-action="back">Back</button>
+      </aside>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/lc-more-info.js"></script>
+</body>
+
+</html>
