@@ -7,12 +7,12 @@
 // services/yourModule/yourModuleService.js
 (function (global) {
   const CoreApi = global.CoreApi;
-  const BASE_URL = (Environment.baseUrlYourModule || "http://localhost:XXXX").replace(/\/+$/, "");
+  const BASE_URL = (Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
   
   const YourModuleService = {
     getData(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("GetData", requestData);
-      return CoreApi.post(`${BASE_URL}/api/v1/Module/GetData`, envelope);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   

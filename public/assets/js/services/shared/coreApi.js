@@ -80,13 +80,16 @@
       };
     }
 
-    // Handle response with only Details (alternate format)
+    // Handle response that includes Details (and possibly Details01/Details02/...)
     if (data.Details !== undefined) {
+      const hasAdditionalDetailsSections = Object.keys(data).some((key) => /^Details\d+$/i.test(key));
       return {
         success: true,
         code: "00",
         message: "Success",
-        data: data.Details,
+        // If this response includes Details01/02/etc, keep the full payload as `data`
+        // so callers can bind from multiple datasets while still exposing `Details`.
+        data: hasAdditionalDetailsSections ? data : data.Details,
         Details: data.Details
       };
     }

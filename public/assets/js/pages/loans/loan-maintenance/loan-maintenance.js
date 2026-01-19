@@ -15,6 +15,7 @@
       try {
         await ServiceLoader.loadCore();
         await ServiceLoader.loadCommonServices();
+        await ServiceLoader.loadLoansService();
         await ServiceLoader.loadUIComponents(['lookupField']);
         
         const basePath = ServiceLoader.getBasePath();
@@ -58,6 +59,237 @@
         console.log("Loan Maintenance Initialized");
         populatePlaceholders();
         initNavigation();
+        initLoanLookup();
+        initShellActions();
+    }
+
+    function initShellActions() {
+      const viewBtn = document.querySelector('[data-shell-mode="View"]');
+      if (!viewBtn) return;
+      if (viewBtn.dataset.lmBound === "1") return;
+      viewBtn.dataset.lmBound = "1";
+
+      viewBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        tryGetLoan();
+      });
+    }
+
+    function getOperatorId() {
+      try {
+        const session = global.AuthService?.getSession?.();
+        return session?.operatorId || session?.operatorID || session?.name || "web_portal";
+      } catch {
+        return "web_portal";
+      }
+    }
+
+    function readField(id) {
+      const el = document.getElementById(id);
+      return el?.value?.trim?.() || "";
+    }
+
+    function buildGetLoanRequestData() {
+      return {
+        OurBranchID: readField("BranchID"),
+        ClientID: readField("ClientID"),
+        AccountID: readField("AccountID"),
+        LoanSeries: readField("LoanSeries"),
+        LoanRefNo: readField("LoanRefNo"),
+        OperatorID: getOperatorId(),
+        Direction: 1,
+        DirectionType: "N"
+      };
+    }
+
+    function setInputValue(id, value) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = value == null ? "" : String(value);
+    }
+
+    function toDateOnly(value) {
+      if (!value) return "";
+      const text = String(value);
+      // Common API format: 2024-12-17T00:00:00
+      if (text.includes("T")) return text.split("T")[0];
+      return text;
+    }
+
+    function setDateValue(id, value) {
+      setInputValue(id, toDateOnly(value));
+    }
+
+    function setCheckboxValue(id, value) {
+      const el = document.getElementById(id);
+      if (!el || el.type !== "checkbox") return;
+      el.checked = value === true || value === 1 || value === "1" || String(value).toLowerCase() === "true";
+    }
+
+    function ensureSelectValue(id, value, label) {
+      const el = document.getElementById(id);
+      if (!el || el.tagName !== "SELECT") return;
+      const strValue = value == null ? "" : String(value);
+      if (!strValue) return;
+
+      const existing = Array.from(el.options).some((opt) => opt.value === strValue);
+      if (!existing) {
+        const opt = document.createElement("option");
+        opt.value = strValue;
+        opt.textContent = label == null ? strValue : String(label);
+        el.appendChild(opt);
+      }
+      el.value = strValue;
+    }
+
+    function populateSelectFromList(selectId, items, valueKey, labelKey) {
+      const el = document.getElementById(selectId);
+      if (!el || el.tagName !== "SELECT") return;
+      if (!Array.isArray(items) || items.length === 0) return;
+
+      const existingValues = new Set(Array.from(el.options).map((o) => o.value));
+      const seen = new Set();
+      items.forEach((item) => {
+        const value = item?.[valueKey];
+        if (value == null) return;
+        const strValue = String(value);
+        if (!strValue || existingValues.has(strValue) || seen.has(strValue)) return;
+        seen.add(strValue);
+
+        const opt = document.createElement("option");
+        opt.value = strValue;
+        opt.textContent = item?.[labelKey] == null ? strValue : String(item[labelKey]);
+        el.appendChild(opt);
+      });
+    }
+
+    function bindLoanToForm(payload) {
+      if (!payload || typeof payload !== "object") {
+        console.warn('[LoanMaintenance] No payload to bind', payload);
+        return;
+      }
+
+      const status = Array.isArray(payload.Details01) ? payload.Details01[0] : null;
+      const header = Array.isArray(payload.Details02) ? payload.Details02[0] : null;
+      const healthCodes = Array.isArray(payload.Details03) ? payload.Details03 : [];
+
+      // Dropdown options from response
+      // HealthCode options are returned in Details03 as { SubCodeID, Description }
+      populateSelectFromList("HealthCode", healthCodes, "SubCodeID", "Description");
+
+      // Top identifiers
+      if (header) {
+        setInputValue("BranchID", header.OurBranchID);
+        setInputValue("BranchName", header.BranchName);
+        setInputValue("ClientID", header.ClientID);
+        setInputValue("AccountID", header.AccountID);
+        setInputValue("LoanSeries", header.LoanSeries);
+        setInputValue("LoanRefNo", header.LoanRefNo);
+        setInputValue("FileNumber", header.FileNumber);
+        setInputValue("RepaymentAccountID", header.RepaymentAccountID);
+
+        // Loan Information section
+        ensureSelectValue("LoanPurpose", header.PurposeCodeID);
+        ensureSelectValue("RepaymentMethod", header.RepaymentMethodID);
+        ensureSelectValue("LineOfBusiness", header.BusinessLineID);
+        ensureSelectValue("HealthCode", header.HealthCodeID);
+
+        setInputValue("FundID", header.FundID);
+        setInputValue("LoanType", header.LoanType);
+        setInputValue("CreditOfficer", header.CreditOfficer);
+        setCheckboxValue("StopInterestAccrual", header.StopInterestAccrual);
+
+        // Audit trail (Behind The Scene)
+        setInputValue("CreatedBy", header.CreatedBy);
+        setInputValue("ModifiedBy", header.ModifiedBy);
+        setInputValue("SupervisedBy", header.SupervisedBy);
+        setDateValue("CreatedOn", header.CreatedOn);
+        setDateValue("ModifiedOn", header.ModifiedOn);
+        setDateValue("SupervisedOn", header.SupervisedOn);
+      }
+
+      // Current Status + Loan Details from Details01
+      if (status) {
+        // Current Status
+        setInputValue("LoanBalance", status.LoanBalance);
+        setInputValue("LoanAmount", status.LoanAmount);
+        setInputValue("DisbursedAmount", status.DisbursedAmount);
+        setDateValue("FirstDisbursementDate", status.FirstDisbursementDate);
+        setInputValue("UnearnedInterest", status.UnearnedInterest);
+        setInputValue("OutstandingPrincipal", status.OutstandingPrincipal);
+        setInputValue("InterestReceivable", status.InterestReceivable);
+        setInputValue("OutstandingInterest", status.OutstandingInterest);
+        setInputValue("ODueInterestReceivable", status.ODueInterestReceivable);
+        setInputValue("PenaltyReceivable", status.PenaltyReceivable);
+        setInputValue("LossProvisionAmount", status.LossProvisionAmount);
+        setInputValue("InterestSuspended", status.InterestSuspended);
+        setInputValue("LoanStatus", status.LoanStatus);
+        setInputValue("ArrearAmount", status.ArrearAmount);
+        setInputValue("ArrearDays", status.ArrearDays);
+        setDateValue("LastRescheduleDate", status.LastRescheduleDate);
+        setInputValue("NoOfReschedule", status.NoOfReschedule);
+
+        // Loan Details tab
+        setInputValue("ProductID", status.ProductID);
+        setInputValue("CurrencyID", status.CurrencyID);
+        setInputValue("SanctionAmount", status.SanctionedAmount);
+        setDateValue("SanctionDate", status.SanctionedDate);
+        setInputValue("BookedAmount", status.BookedAmount);
+        setInputValue("Term", status.Term);
+        setInputValue("RepaymentTerm", status.RepaymentTerm);
+        setInputValue("RepaymentFrequency", status.RepaymentFrequency);
+        setInputValue("InterestRateType", status.InterestType);
+        setInputValue("InterestRate", status.InterestRate);
+        setDateValue("InstallmentStartDate", status.InstallmentStartDate);
+        setDateValue("MaturityDate", status.MaturityDate);
+      }
+    }
+
+    let lastGetLoanKey = "";
+    async function tryGetLoan() {
+      const LoansService = global.LoansService;
+      if (!LoansService?.getLoan) {
+        console.warn('[LoanMaintenance] LoansService not available yet');
+        return;
+      }
+
+      const payload = buildGetLoanRequestData();
+      if (!payload.OurBranchID || !payload.AccountID || !payload.LoanSeries || !payload.LoanRefNo) {
+        console.warn('[LoanMaintenance] Missing required identifiers for GetLoan', payload);
+        return;
+      }
+
+      const requestKey = `${payload.OurBranchID}|${payload.AccountID}|${payload.LoanSeries}|${payload.LoanRefNo}`;
+      if (requestKey === lastGetLoanKey) return;
+      lastGetLoanKey = requestKey;
+
+      console.log('[LoanMaintenance] Calling dbo.p_GetLoan', payload);
+      const result = await LoansService.getLoan(payload);
+      if (!result?.success) {
+        console.error('[LoanMaintenance] GetLoan failed', result);
+        return;
+      }
+
+      console.log('[LoanMaintenance] GetLoan success', result.data);
+      bindLoanToForm(result.data);
+    }
+
+    function initLoanLookup() {
+      const loanRefNoEl = document.getElementById("LoanRefNo");
+      if (!loanRefNoEl) return;
+
+      loanRefNoEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryGetLoan();
+        }
+      });
+
+      loanRefNoEl.addEventListener("blur", () => {
+        if (loanRefNoEl.value?.trim()) {
+          tryGetLoan();
+        }
+      });
     }
 
   function initNavigation() {
@@ -223,11 +455,5 @@
         // In real app, these would come from an API or config
     }
 
-    // Initialize when DOM is ready
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", init);
-    } else {
-      init();
-    }
-  
+    // Note: initialization is handled after dependencies load above.
   })(window);

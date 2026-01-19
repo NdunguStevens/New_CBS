@@ -102,6 +102,15 @@
   }
 
   /**
+   * Load loans service
+   * @returns {Promise} Resolves when loans service is loaded
+   */
+  async function loadLoansService() {
+    await loadCore();
+    await loadScript('/assets/js/services/loans/loansService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -166,6 +175,7 @@
     loadClientService,
     loadLookupService,
     loadSearchService,
+    loadLoansService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
