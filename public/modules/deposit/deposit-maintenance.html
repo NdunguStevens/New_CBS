@@ -538,6 +538,8 @@
       const iframeEl = document.getElementById("depositDataEntryIframe");
       if (!modalEl || !iframeEl) return;
 
+      const dialogEl = modalEl.querySelector(".modal-dialog");
+
       const bsModal = new bootstrap.Modal(modalEl);
       modalEl.addEventListener("hidden.bs.modal", () => {
         iframeEl.src = "about:blank";
@@ -557,6 +559,13 @@
           if (titleEl) titleEl.textContent = page.title;
           iframeEl.title = page.title;
           iframeEl.src = page.src;
+
+          if (dialogEl) {
+            const isWide = key === "renew-receipt";
+            dialogEl.classList.toggle("modal-xl", isWide);
+            dialogEl.classList.toggle("modal-lg", !isWide);
+          }
+
           bsModal.show();
         });
       });
