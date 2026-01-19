@@ -1,6 +1,45 @@
 (() => {
   const SUPPORTED_PAGE = "lcpo-account-application";
 
+  function openPopout(popout) {
+    const mapping = {
+      "lc-banks": "lcBanksPopout",
+      "lc-more-info": "lcMoreInfoPopout"
+    };
+
+    const modalId = mapping[popout];
+    if (!modalId) return;
+
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) {
+      toast("Popout window is missing on the page.", "danger");
+      return;
+    }
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl, {
+      backdrop: "static",
+      keyboard: true,
+      focus: true
+    });
+
+    modal.show();
+  }
+
+  function closePopout(popout) {
+    const mapping = {
+      "lc-banks": "lcBanksPopout",
+      "lc-more-info": "lcMoreInfoPopout"
+    };
+
+    const modalId = mapping[popout];
+    if (!modalId) return;
+    const modalEl = document.getElementById(modalId);
+    if (!modalEl) return;
+
+    const modal = bootstrap.Modal.getInstance(modalEl);
+    if (modal) modal.hide();
+  }
+
   function getToastEl() {
     return document.getElementById("lcpoToast");
   }
@@ -167,8 +206,25 @@
       item.addEventListener("click", () => {
         const value = item.dataset.lcpoDataentry;
         setActive(value);
+
+        if (value === "lc-banks" || value === "lc-more-info") {
+          openPopout(value);
+          return;
+        }
+
         toast(`${item.textContent.trim()} selected.`, "info");
       });
+    });
+  }
+
+  function wirePopoutMessaging() {
+    window.addEventListener("message", (event) => {
+      const data = event?.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "tradefinance:close-popout") {
+        closePopout(data.popout);
+      }
     });
   }
 
@@ -189,6 +245,7 @@
     wireLookups();
     wireActions();
     wireDataEntry();
+    wirePopoutMessaging();
     setMode("view");
   });
 })();
