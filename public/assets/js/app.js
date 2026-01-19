@@ -129,7 +129,7 @@ const START_MENU_REGISTRY = {
       { type: "divider" },
       { label: "Transfer Transactions", icon: "fas fa-right-left", modalId: "transferTransactionsModal" },
       { label: "Money Transfer", icon: "fas fa-money-bill-transfer", modalId: "moneyTransferModal" },
-      { label: "Forex - Bureau De Change", icon: "fas fa-globe", route: "modules/transaction/forex-bureau-de-change.html" },
+      { label: "Forex - Bureau De Change", icon: "fas fa-globe", modalId: "forexBureauDeChangeModal" },
       { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar", modalId: "cashPaymentOrderModal" },
       { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check", modalId: "cashPaymentOrderRealizationCancellationModal" },
       { label: "Group Collection", icon: "fas fa-users", modalId: "groupCollectionModal" },
