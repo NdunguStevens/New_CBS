@@ -26,13 +26,13 @@
 body {
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     font-size: 11px;
-    background: #F4F5F7;
+    background: var(--kairo-form-canvas-bg, #f4f5f7);
     color: var(--text-dark);
 }
 
 /* Window */
 .window {
-    background: #F4F5F7;
+    background: var(--kairo-form-canvas-bg, #f4f5f7);
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -266,7 +266,7 @@ body {
     min-height: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: #F4F5F7;
+    background: var(--kairo-form-canvas-bg, #f4f5f7);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
 }
