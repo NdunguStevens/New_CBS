@@ -1,216 +1,164 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Country Holidays</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="country-holidays.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Country Holidays</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="country-holidays.css" />
 </head>
-<body>
-    <div class="module-shell">
-        <div class="module-layout">
-            <!-- Sidebar Navigation -->
-            <div class="sidebar">
-                <div class="sidebar-title">System Utilities</div>
-                <button class="nav-toggle" onclick="toggleNav(this)">☰ Menu</button>
-                <div class="nav-items">
-                    <div class="nav-item" onclick="navigateTo('dashboard')">Dashboard</div>
-                    <div class="nav-item" onclick="navigateTo('identity')">Identity Settings</div>
-                    <div class="nav-item" onclick="navigateTo('country-holidays')">Country Holidays</div>
-                    <div class="nav-item" onclick="navigateTo('branch-holidays')">Branch Holidays</div>
+
+<body class="copilot-theme">
+  <div class="cm-workspace">
+    <div class="d-flex w-100 h-100 p-2 gap-2">
+        <div class="flex-grow-1 d-flex flex-column">
+             <!-- Header Section -->
+             <div class="header-section card-surface mb-2 p-2 d-flex align-items-center border-bottom border-primary">
+                 <label class="fw-bold me-2 text-custom-blue" style="width: 80px; text-align: right;">Country</label>
+                 <div class="input-group input-group-sm ms-2" style="width: 50%;">
+                     <input type="text" class="form-control" value="UN" style="max-width: 60px;" aria-label="Country Code">
+                     <input type="text" class="form-control flex-grow-1" value="United States" aria-label="Country Name">
+                     <span class="input-group-text"><i class="bi bi-search"></i></span>
+                 </div>
+             </div>
+
+             <!-- Tabs -->
+            <nav>
+                <div class="nav nav-tabs cm-tabs__nav" id="nav-tab" role="tablist">
+                    <button class="nav-link active small py-1 px-3" id="nav-edit-holiday-tab" data-bs-toggle="tab" data-bs-target="#nav-edit-holiday" type="button" role="tab" aria-selected="true">Edit Holiday</button>
+                    <button class="nav-link small py-1 px-3" id="nav-mark-holidays-tab" data-bs-toggle="tab" data-bs-target="#nav-mark-holidays" type="button" role="tab" aria-selected="false">Mark Holidays</button>
                 </div>
-            </div>
+            </nav>
 
-            <!-- Main Content Area -->
-            <div class="content">
-                <div id="statusMsg" class="status-message"></div>
-
-                <!-- Country Selection Card -->
-                <div class="card">
-                    <div class="card-body">
-                        <div class="country-selection">
-                            <label for="countryCode">Country</label>
-                            <div class="input-segmented">
-                                <input type="text" id="countryCode" value="UN" readonly>
-                                <input type="text" id="countryName" value="United Nations" readonly>
-                                <span class="input-group-icon" onclick="handleCountrySearch()"><i class="bi bi-search"></i></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tab Navigation -->
-                <div class="tab-navigation">
-                    <button class="tab-button active" onclick="switchTab('edit-holiday')">Edit Holiday</button>
-                    <button class="tab-button" onclick="switchTab('mark-holidays')">Mark Holidays</button>
-                </div>
-
+            <div class="tab-content card-surface p-3 flex-grow-1 border-top-0" id="nav-tabContent">
                 <!-- Edit Holiday Tab -->
-                <div id="edit-holiday" class="tab-section active">
-                    <div class="card">
-                        <div class="card-header">Edit Holiday</div>
-                        <div class="card-body">
-                            <div class="form-grid form-grid-2col">
-                                <div class="field-row">
-                                    <label class="field-label" for="editDate">Date</label>
-                                    <div class="field-control">
-                                        <select id="editDate"><option>--Select--</option></select>
-                                        <span class="input-group-icon" onclick="handleDateSearch()"><i class="bi bi-search"></i></span>
-                                    </div>
-                                </div>
-                                <div class="field-row">
-                                    <label class="field-label" for="editHolidayFor">Holiday For</label>
-                                    <div class="field-control">
-                                        <input type="text" id="editHolidayFor">
-                                    </div>
-                                </div>
-                                <div class="field-row field-row-full" style="grid-column: 1 / -1;">
-                                    <label class="field-label" for="editReason">Reason</label>
-                                    <div class="field-control">
-                                        <textarea id="editReason" rows="3"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <div class="tab-pane fade show active" id="nav-edit-holiday" role="tabpanel" tabindex="0">
+                    <div class="main-form mb-3 pt-2 px-3" style="border: 1px solid #3b82f6; padding-bottom: 2rem;">
+                        <h6 class="text-white bg-custom-blue d-inline-block px-2 py-1 mb-3" style="margin-left: -1rem; margin-top: -0.5rem; width: 100%;">Edit Holiday</h6>
+
+                         <div class="row mb-2 align-items-center">
+                             <div class="col-2 text-end text-custom-blue fw-bold">Date</div>
+                             <div class="col-4">
+                                 <div class="input-group input-group-sm">
+                                    <select class="form-select" aria-label="Select Date"><option>--Select--</option></select>
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                 </div>
+                             </div>
+                         </div>
+                         <div class="row mb-2 align-items-center">
+                             <div class="col-2 text-end fw-bold">Holiday For</div>
+                             <div class="col-6">
+                                 <input type="text" class="form-control form-control-sm" aria-label="Holiday For">
+                             </div>
+                         </div>
+                         <div class="row mb-2">
+                             <div class="col-2 text-end fw-bold">Reason</div>
+                             <div class="col-10">
+                                 <textarea class="form-control form-control-sm" rows="3" aria-label="Reason"></textarea>
+                             </div>
+                         </div>
                     </div>
 
                     <!-- Behind The Scene -->
-                    <div class="card behind-the-scene">
-                        <div class="card-header">Behind The Scene</div>
-                        <div class="card-body">
-                            <div class="audit-grid">
-                                <div class="audit-field">
-                                    <label>Created By</label>
-                                    <input type="text" id="editCreatedBy" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Modified By</label>
-                                    <input type="text" id="editModifiedBy" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Supervised By</label>
-                                    <input type="text" id="editSupervisedBy" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Created On</label>
-                                    <input type="text" id="editCreatedOn" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Modified On</label>
-                                    <input type="text" id="editModifiedOn" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Supervised On</label>
-                                    <input type="text" id="editSupervisedOn" readonly>
-                                </div>
-                            </div>
+                    <div class="behind-the-scene p-2 mt-2" style="background-color: #eaf6ff; border: 1px solid #cce5ff;">
+                        <div class="text-white bg-custom-blue px-2 py-1 mb-2" style="font-size: 0.85rem;">Behind The Scene</div>
+                        <div class="row g-2">
+                             <div class="col-md-4 d-flex align-items-center gap-2">
+                                 <label class="small text-nowrap fw-bold" style="width: 80px;">Created By</label>
+                                 <input type="text" class="form-control form-control-sm" readonly aria-label="Created By">
+                             </div>
+                             <div class="col-md-4 d-flex align-items-center gap-2">
+                                 <label class="small text-nowrap fw-bold" style="width: 80px;">Modified By</label>
+                                 <input type="text" class="form-control form-control-sm" readonly aria-label="Modified By">
+                             </div>
+                             <div class="col-md-4 d-flex align-items-center gap-2">
+                                 <label class="small text-nowrap fw-bold" style="width: 80px;">Supervised By</label>
+                                 <input type="text" class="form-control form-control-sm" readonly aria-label="Supervised By">
+                             </div>
+                             <div class="col-md-4 d-flex align-items-center gap-2">
+                                 <label class="small text-nowrap fw-bold" style="width: 80px;">Created On</label>
+                                 <input type="text" class="form-control form-control-sm" readonly aria-label="Created On">
+                             </div>
+                             <div class="col-md-4 d-flex align-items-center gap-2">
+                                 <label class="small text-nowrap fw-bold" style="width: 80px;">Modified On</label>
+                                 <input type="text" class="form-control form-control-sm" readonly aria-label="Modified On">
+                             </div>
+                             <div class="col-md-4 d-flex align-items-center gap-2">
+                                 <label class="small text-nowrap fw-bold" style="width: 80px;">Supervised On</label>
+                                 <input type="text" class="form-control form-control-sm" readonly aria-label="Supervised On">
+                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Mark Holidays Tab -->
-                <div id="mark-holidays" class="tab-section">
-                    <div class="card">
-                        <div class="card-header">Mark Holidays</div>
-                        <div class="card-body">
-                            <div class="form-grid">
-                                <div class="field-row">
-                                    <label class="field-label" for="markingFor">Marking Holiday For</label>
-                                    <div class="field-control">
-                                        <select id="markingFor"><option>Specific Date</option></select>
-                                    </div>
-                                </div>
-                                <div class="field-row">
-                                    <label class="field-label" for="markDate">Date</label>
-                                    <div class="field-control">
-                                        <select id="markDate"><option>--Select--</option></select>
-                                    </div>
-                                </div>
+                <div class="tab-pane fade" id="nav-mark-holidays" role="tabpanel" tabindex="0">
+                     <div class="main-form mb-3 pt-2 px-3" style="border: 1px solid #3b82f6;">
+                        <h6 class="text-white bg-custom-blue d-inline-block px-2 py-1 mb-3" style="margin-left: -1rem; margin-top: -0.5rem; width: 100%;">Mark Holidays</h6>
 
-                                <!-- Weekly Off Box -->
-                                <div class="box-section">
-                                    <div class="box-section-title">Weekly Off</div>
-                                    <div class="form-grid">
-                                        <div class="field-row">
-                                            <label class="field-label" for="weekday">Select Weekday</label>
-                                            <div class="field-control">
-                                                <select id="weekday"><option>--Select--</option></select>
-                                            </div>
-                                        </div>
-                                        <div class="field-row">
-                                            <label class="field-label" for="applicableFrom">Applicable From</label>
-                                            <div class="field-control">
-                                                <select id="applicableFrom"><option>--Select--</option></select>
-                                            </div>
-                                        </div>
-                                        <div class="field-row">
-                                            <label class="field-label" for="applicableUpto">Applicable Upto</label>
-                                            <div class="field-control">
-                                                <select id="applicableUpto"><option>--Select--</option></select>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+                         <div class="row mb-2 align-items-center">
+                             <div class="col-3 text-end text-custom-blue fw-bold">Marking Holiday For</div>
+                             <div class="col-4">
+                                 <select class="form-select form-select-sm" aria-label="Marking Holiday For">
+                                    <option>Specific Date</option>
+                                 </select>
+                             </div>
+                         </div>
+                         <div class="row mb-2 align-items-center">
+                             <div class="col-3 text-end fw-bold">Date</div>
+                             <div class="col-4">
+                                 <select class="form-select form-select-sm" aria-label="Select Date"><option>--Select--</option></select>
+                             </div>
+                         </div>
 
-                                <div class="field-row field-row-full">
-                                    <label class="field-label" for="markReason">Reason</label>
-                                    <div class="field-control">
-                                        <textarea id="markReason" rows="3"></textarea>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                         <!-- Weekly Off Box -->
+                         <div class="border p-2 mb-3 ms-5 me-5" style="border-color: #3b82f6 !important;">
+                             <div class="row mb-2 align-items-center">
+                                 <div class="col-3 text-end fw-bold">Select Weekday</div>
+                                 <div class="col-4">
+                                     <select class="form-select form-select-sm" aria-label="Select Weekday"><option>--Select--</option></select>
+                                 </div>
+                             </div>
+                             <div class="row mb-2 align-items-center">
+                                 <div class="col-3 text-end fw-bold">Applicable From</div>
+                                 <div class="col-3">
+                                     <select class="form-select form-select-sm" aria-label="Applicable From"><option>--Select--</option></select>
+                                 </div>
+                                 <div class="col-3 text-end fw-bold">Applicable Upto</div>
+                                 <div class="col-3">
+                                     <select class="form-select form-select-sm" aria-label="Applicable Upto"><option>--Select--</option></select>
+                                 </div>
+                             </div>
+                         </div>
 
-                    <!-- Behind The Scene -->
-                    <div class="card behind-the-scene">
-                        <div class="card-header">Behind The Scene</div>
-                        <div class="card-body">
-                            <div class="audit-grid">
-                                <div class="audit-field">
-                                    <label>Created By</label>
-                                    <input type="text" id="markCreatedBy" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Modified By</label>
-                                    <input type="text" id="markModifiedBy" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Supervised By</label>
-                                    <input type="text" id="markSupervisedBy" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Created On</label>
-                                    <input type="text" id="markCreatedOn" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Modified On</label>
-                                    <input type="text" id="markModifiedOn" readonly>
-                                </div>
-                                <div class="audit-field">
-                                    <label>Supervised On</label>
-                                    <input type="text" id="markSupervisedOn" readonly>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                         <div class="row mb-2">
+                             <div class="col-3 text-end fw-bold">Reason</div>
+                             <div class="col-9">
+                                 <textarea class="form-control form-control-sm" rows="3" aria-label="Reason"></textarea>
+                             </div>
+                         </div>
+                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Action Bar -->
-            <div class="action-bar">
-                <button class="action-button view" onclick="handleView()" title="View">View</button>
-                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
-                <button class="action-button edit" onclick="handleEdit()" title="Edit">Edit</button>
-                <button class="action-button delete" onclick="handleDelete()" title="Delete">Delete</button>
-                <button class="action-button save" onclick="handleSave()" title="Save">Save</button>
-                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
-            </div>
+        <!-- Right Side Buttons -->
+        <div class="d-flex flex-column gap-2 pt-5" style="width: 120px;">
+            <button class="btn btn-light border shadow-sm">View</button>
+            <button class="btn btn-light border shadow-sm fw-bold border-2">Add</button>
+            <button class="btn btn-light border shadow-sm">Edit</button>
+            <button class="btn btn-light border shadow-sm">Delete</button>
+            <button class="btn btn-light border shadow-sm">Save</button>
+            <button class="btn btn-light border shadow-sm">Cancel</button>
         </div>
     </div>
+  </div>
 
-    <script src="country-holidays.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="country-holidays.js"></script>
 </body>
 </html>
 

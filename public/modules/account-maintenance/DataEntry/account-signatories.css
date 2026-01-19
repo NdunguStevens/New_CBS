@@ -21,7 +21,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #888;
 }
 
@@ -84,7 +84,7 @@ body {
   flex: 1;
   min-width: 0;
   min-height: 0;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #4a90d9;
   overflow: hidden;
   display: flex;
@@ -242,7 +242,7 @@ body {
 .asg-thead {
   display: grid;
   grid-template-columns: 120px 1fr 140px 120px 120px 70px;
-  background: #f3f7fc;
+  background: #f5f7fa;
   border-bottom: 1px solid #cbd7e6;
   color: #2a4f88;
   font-size: 11px;
@@ -273,7 +273,7 @@ body {
   border: 1px solid #b6c7db;
   border-top: none;
   padding: 8px;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .asg-bts-top {
@@ -363,7 +363,7 @@ body {
 
 .asg-message-bar {
   padding: 6px 10px;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   border-top: 1px solid #b6c7db;
 }
 

@@ -6,11 +6,12 @@
 }
 
 :root {
-    /* Overdraft Application Screen theme tokens */
-    --primary: #4A90E2;
+    /* Corporate Blue Theme */
+    --primary-blue: #4A90E2;
     --primary-dark: #357ABD;
-    --secondary: #F5F7FA;
-    --border: #DDE6ED;
+    --primary-light: #6BA3E8;
+    --secondary-gray: #F5F7FA;
+    --border-color: #DDE6ED;
     --text-dark: #2C3E50;
     --text-gray: #5A6C7D;
     --text-light: #8B98A5;
@@ -18,24 +19,13 @@
     --success: #27AE60;
     --warning: #F39C12;
     --danger: #E74C3C;
-    --info: #3498DB;
-    --radius: 3px;
-    --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
-    --transition: all 0.2s ease;
-
-    /* Back-compat aliases */
-    --primary-blue: var(--primary);
-    --primary-light: #6BA3E8;
-    --secondary-gray: var(--secondary);
-    --border-color: var(--border);
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    background-color: var(--secondary-gray);
     color: var(--text-dark);
-    font-size: 11px;
-    line-height: 1.35;
+    line-height: 1.6;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -45,21 +35,20 @@ body {
     max-width: 100%;
     height: 100vh;
     margin: 0;
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--white);
     display: flex;
     flex-direction: column;
 }
 
 /* Action Bar */
 .action-bar {
-    background: var(--secondary-gray);
-    border-bottom: 1px solid var(--border-color);
-    padding: 8px 10px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    padding: 10px 16px;
     display: flex;
     gap: 10px;
     justify-content: flex-end;
     align-items: center;
-    box-shadow: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     flex-shrink: 0;
 }
 
@@ -67,7 +56,7 @@ body {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 10px;
+    padding: 16px;
 }
 
 /* Custom Scrollbar */
@@ -92,25 +81,24 @@ body {
 .form-card {
     background: var(--white);
     border: 1px solid var(--border-color);
-    border-radius: var(--radius);
+    border-radius: 4px;
     overflow: hidden;
     height: 100%;
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-sm);
 }
 
 .card-header {
-    background: linear-gradient(90deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
     color: var(--white);
-    padding: 8px 10px;
+    padding: 10px 16px;
     border-bottom: 1px solid var(--border-color);
     flex-shrink: 0;
 }
 
 .card-header h3 {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
     margin: 0;
     display: flex;
     align-items: center;
@@ -118,15 +106,15 @@ body {
 }
 
 .card-header h3 i {
-    font-size: 12px;
+    font-size: 13px;
 }
 
 /* Form Grid */
 .form-grid-single {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px 10px;
-    padding: 10px;
+    gap: 12px 16px;
+    padding: 20px;
     flex: 1;
     overflow-y: auto;
 }
@@ -138,8 +126,8 @@ body {
 }
 
 .form-group label {
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 500;
     color: var(--text-gray);
     display: flex;
     align-items: center;
@@ -148,7 +136,7 @@ body {
 
 .form-group label i {
     color: var(--primary-blue);
-    font-size: 11px;
+    font-size: 14px;
 }
 
 .required {
@@ -168,50 +156,42 @@ body {
 }
 
 .browse-btn {
-    height: 28px;
-    background: var(--white);
-    border: 1px solid var(--primary-blue);
-    color: var(--primary-blue);
-    padding: 0 10px;
-    border-radius: var(--radius);
+    background: var(--primary-blue);
+    border: none;
+    color: var(--white);
+    padding: 6px 16px;
+    border-radius: 3px;
     cursor: pointer;
-    transition: var(--transition);
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 13px;
     font-weight: 500;
     flex-shrink: 0;
 }
 
 .browse-btn:hover {
-    background: var(--primary-blue);
-    color: var(--white);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    background: var(--primary-dark);
+    transform: scale(1.02);
 }
 
 .browse-btn i {
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* Form Inputs */
 .form-input,
 .form-input-flex,
 .form-textarea {
-    padding: 5px 8px;
+    padding: 6px 10px;
     border: 1px solid var(--border-color);
-    border-radius: var(--radius);
-    font-size: 11px;
+    border-radius: 3px;
+    font-size: 13px;
     color: var(--text-dark);
     background-color: var(--white);
-    transition: var(--transition);
+    transition: all 0.2s ease;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.form-input,
-.form-input-flex {
-    height: 28px;
 }
 
 .form-input:focus,
@@ -241,46 +221,41 @@ body {
 
 /* Action Bar Buttons */
 .btn-action {
-    padding: 7px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius);
-    font-size: 10px;
-    font-weight: 500;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
-    transition: var(--transition);
+    transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--white);
-    color: var(--text-dark);
 }
 
 .btn-action i {
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .btn-success {
-    color: var(--success);
-    border-color: var(--success);
+    background: rgba(39, 174, 96, 0.2);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .btn-success:hover {
-    background: var(--success);
-    color: var(--white);
+    background: rgba(39, 174, 96, 0.3);
     transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
 }
 
-.btn-cancel {
-    color: var(--danger);
-    border-color: var(--danger);
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-.btn-cancel:hover {
-    background: var(--danger);
-    color: var(--white);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .btn-action:disabled {
