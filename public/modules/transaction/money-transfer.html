@@ -8,556 +8,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <style>
-    :root {
-      --primary: #4A90E2;
-      --primary-dark: #357ABD;
-      --secondary: #F5F7FA;
-      --border: #DDE6ED;
-      --text-dark: #2C3E50;
-      --text-gray: #5A6C7D;
-      --text-light: #8B98A5;
-      --white: #FFFFFF;
-      --success: #27AE60;
-      --warning: #F39C12;
-      --danger: #E74C3C;
-      --info: #3498DB;
-      --radius: 3px;
-      --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
-      --transition: all 0.2s ease;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body.money-transfer {
-      margin: 0;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
-      color: var(--text-dark);
-      line-height: 1.4;
-      width: 100% !important;
-      height: 100vh !important;
-      overflow: hidden !important;
-    }
-
-    body.money-transfer .module-layout {
-      display: grid;
-      grid-template-columns: 1fr 120px;
-      min-height: calc(100vh - 50px);
-      background: rgba(255, 255, 255, 0.85);
-      align-items: flex-start;
-    }
-
-    body.money-transfer .content {
-      padding: 10px;
-      overflow: auto;
-      max-height: calc(100vh - 50px);
-      display: block !important;
-    }
-
-    body.money-transfer .content section {
-      display: block !important;
-      float: none !important;
-    }
-
-    body.money-transfer .action-bar {
-      width: 120px;
-      background: var(--secondary);
-      border-left: 1px solid var(--border);
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      position: sticky;
-      top: 0;
-      max-height: calc(100vh - 50px);
-      overflow-y: auto;
-    }
-
-    body.money-transfer .action-btn {
-      width: 100%;
-      padding: 7px 8px;
-      border-radius: var(--radius);
-      font-size: 10px;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      background: var(--white);
-      color: var(--text-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    body.money-transfer .action-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
-    }
-
-    body.money-transfer .action-btn i {
-      font-size: 12px;
-    }
-
-    body.money-transfer .action-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    body.money-transfer .action-btn.view {
-      color: var(--info);
-      border-color: var(--info);
-    }
-
-    body.money-transfer .action-btn.view:hover:not(:disabled) {
-      background: var(--info);
-      color: var(--white);
-    }
-
-    body.money-transfer .action-btn.add {
-      color: var(--success);
-      border-color: var(--success);
-    }
-
-    body.money-transfer .action-btn.add:hover:not(:disabled) {
-      background: var(--success);
-      color: var(--white);
-    }
-
-    body.money-transfer .action-btn.activate {
-      color: var(--success);
-      border-color: var(--success);
-    }
-
-    body.money-transfer .action-btn.activate:hover:not(:disabled) {
-      background: var(--success);
-      color: var(--white);
-    }
-
-    body.money-transfer .action-btn.receive,
-    body.money-transfer .action-btn.cancel-transfer,
-    body.money-transfer .action-btn.reverse {
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-
-    body.money-transfer .action-btn.receive:hover:not(:disabled),
-    body.money-transfer .action-btn.cancel-transfer:hover:not(:disabled),
-    body.money-transfer .action-btn.reverse:hover:not(:disabled) {
-      background: var(--danger);
-      color: var(--white);
-    }
-
-    body.money-transfer .action-btn.save {
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    body.money-transfer .action-btn.save:hover:not(:disabled) {
-      background: var(--primary);
-      color: var(--white);
-    }
-
-    body.money-transfer .action-btn.cancel {
-      color: var(--text-gray);
-      border-color: var(--border);
-    }
-
-    body.money-transfer .action-btn.cancel:hover:not(:disabled) {
-      background: var(--text-gray);
-      color: var(--white);
-    }
-
-    body.money-transfer .action-btn.special {
-      color: var(--primary);
-      border-color: var(--primary);
-      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: var(--white);
-      font-weight: 600;
-    }
-
-    body.money-transfer .action-btn.special:hover:not(:disabled) {
-      opacity: 0.9;
-    }
-
-    body.money-transfer .action-btn.secondary {
-      color: var(--text-gray);
-      border-color: var(--border);
-      background: var(--white);
-    }
-
-    body.money-transfer .action-btn.secondary:hover:not(:disabled) {
-      background: var(--secondary);
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    body.money-transfer .cm-cc-titlebar {
-      display: none !important;
-    }
-
-    body.money-transfer .cm-workspace {
-      width: 100% !important;
-      display: block !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      max-width: 100% !important;
-      flex: none !important;
-    }
-
-    body.money-transfer .cm-shell-form {
-      display: block !important;
-      grid-template-columns: none !important;
-      width: 100% !important;
-    }
-
-    body.money-transfer .card-surface {
-      width: 100% !important;
-      margin-bottom: 1rem !important;
-      background: var(--white);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      display: block !important;
-      clear: both !important;
-    }
-
-    body.money-transfer .mt-card-titlebar {
-      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
-      color: var(--white);
-      padding: 6px 12px;
-      border: none !important;
-      margin: 0;
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    body.money-transfer .mt-card-titlebar h2,
-    body.money-transfer .mt-card-titlebar h3 {
-      color: var(--white);
-      margin: 0;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    body.money-transfer .row {
-      width: 100% !important;
-    }
-
-    body.money-transfer .mt-card-content {
-      padding: 10px;
-    }
-
-    body.money-transfer .field-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    body.money-transfer .field-row.full-width {
-      display: flex;
-      align-items: center;
-    }
-
-    body.money-transfer .field-row.full-width .field-label {
-      flex: 0 0 140px;
-      text-align: right;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--primary);
-      padding-right: 8px;
-    }
-
-    body.money-transfer .field-row.full-width .form-control,
-    body.money-transfer .field-row.full-width .input-segmented {
-      flex: 1;
-      max-width: 600px;
-    }
-
-    body.money-transfer .field-row.double {
-      display: flex;
-      gap: 20px;
-    }
-
-    body.money-transfer .field-pair {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    body.money-transfer .field-pair .field-label {
-      flex: 0 0 140px;
-      text-align: right;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--primary);
-      padding-right: 8px;
-    }
-
-    body.money-transfer .field-pair .form-control,
-    body.money-transfer .field-pair .form-select {
-      flex: 1;
-    }
-
-    body.money-transfer .field-label {
-      white-space: nowrap;
-    }
-
-    body.money-transfer .mt-identifiers {
-      padding: 10px;
-    }
-
-    body.money-transfer .mt-identifiers-row {
-      display: grid;
-      grid-template-columns: 140px 1fr 140px 1fr;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    body.money-transfer .mt-identifiers-row--secondary {
-      display: grid;
-      grid-template-columns: 1fr 140px 1fr;
-      gap: 12px;
-      align-items: center;
-    }
-
-    body.money-transfer .mt-identifiers-checkbox {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    body.money-transfer .cbs-label {
-      white-space: nowrap !important;
-      overflow: visible !important;
-      font-size: 10px !important;
-      font-weight: 600;
-      color: var(--primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    body.money-transfer .mt-blue-label {
-      color: var(--primary) !important;
-    }
-
-    body.money-transfer .mt-label-end {
-      text-align: right;
-      padding-right: 8px;
-    }
-
-    body.money-transfer .required::after {
-      content: " *";
-      color: var(--danger);
-    }
-
-    body.money-transfer .form-control,
-    body.money-transfer .form-select {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 4px 8px;
-      font-size: 11px;
-      transition: var(--transition);
-      background: var(--white);
-      color: var(--text-dark);
-      height: 28px;
-      line-height: 1.4;
-    }
-
-    body.money-transfer textarea.form-control {
-      min-height: 45px;
-      height: auto;
-      resize: vertical;
-    }
-
-    body.money-transfer .form-control::placeholder {
-      color: var(--text-light);
-    }
-
-    body.money-transfer .form-control:focus,
-    body.money-transfer .form-select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
-      outline: none;
-    }
-
-    body.money-transfer .mt-required-field {
-      border-left: 3px solid var(--primary);
-    }
-
-    body.money-transfer .input-group {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--white);
-      height: 28px;
-    }
-
-    body.money-transfer .input-group .form-control {
-      flex: 1;
-      border: none !important;
-      border-radius: 0 !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      height: 100%;
-    }
-
-    body.money-transfer .input-group .btn {
-      border-radius: 0 !important;
-      border: none;
-      border-left: 1px solid var(--border) !important;
-      height: 100%;
-      padding: 4px 10px;
-      background: var(--secondary);
-      color: var(--text-gray);
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    body.money-transfer .input-group .btn:hover {
-      background: var(--primary);
-      color: var(--white);
-    }
-
-    body.money-transfer .input-group:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
-    };
-      transition: var(--transition);
-      padding: 4px 8px;
-      font-size: 11px;
-      border-radius: var(--radius);
-      cursor: pointer;
-    }
-
-    body.money-transfer .btn:hover,
-    body.money-transfer .input-group .btn:hover {
-      background: var(--primary);
-      color: var(--white);
-      border-color: var(--primary);
-    }
-
-    body.money-transfer .input-segmented {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      background: var(--white);
-    }
-
-    body.money-transfer .input-segmented .segment-id {
-      flex: 0 0 120px;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      font-weight: 600;
-      padding: 4px 8px;
-      font-size: 11px;
-      height: 28px;
-    }
-
-    body.money-transfer .input-segmented .segment-desc {
-      flex: 1;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      color: var(--text-gray);
-      padding: 4px 8px;
-      font-size: 11px;
-      height: 28px;
-    }
-
-    body.money-transfer .input-segmented .segment-divider {
-      width: 1px;
-      height: 20px;
-      background: var(--border);
-      flex: none;
-    }
-
-    body.money-transfer .input-segmented .btn-inline-search {
-      border-radius: 0;
-      border: none;
-      border-left: 1px solid var(--border);
-      background: var(--secondary);
-      color: var(--text-gray);
-      padding: 4px 10px;
-      cursor: pointer;
-      transition: var(--transition);
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    body.money-transfer .input-segmented .btn-inline-search:hover {
-      background: var(--primary);
-      color: var(--white);
-    }
-
-    body.money-transfer .input-segmented:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
-    }
-
-    body.money-transfer .input-segmented .segment-id:focus,
-    body.money-transfer .input-segmented .segment-desc:focus {
-      outline: none;
-      box-shadow: none;
-    }
-
-    body.money-transfer .mt-audit {
-      background: var(--secondary);
-      padding: 16px;
-      margin-top: 16px;
-      border-radius: var(--radius);
-      border-top: 2px solid var(--border);
-    }
-
-    body.money-transfer .mt-audit .cbs-field {
-      margin-bottom: 0;
-    }
-
-    body.money-transfer .mt-audit .cbs-field label {
-      display: block;
-      font-size: 10px;
-      color: var(--primary);
-      margin-bottom: 3px;
-      font-weight: 600;
-    }
-
-    body.money-transfer .form-check-input {
-      width: 18px;
-      height: 18px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    body.money-transfer .form-check-input:checked {
-      background-color: var(--primary);
-      border-color: var(--primary);
-    }
-  </style>
 </head>
 
-<body class="money-transfer" data-page="money-transfer">
+<body class="money-transfer legacy-desktop" data-page="money-transfer">
   <header class="cm-cc-titlebar" aria-label="Money Transfer window header">
     <div class="cm-cc-titlebar__inner">
       <div class="cm-cc-titlebar__title">Money Transfer</div>
@@ -565,9 +18,8 @@
   </header>
 
   <div class="cm-workspace">
-    <div class="module-layout">
-      <main class="content" role="main">
-        <form id="money-transfer-form" class="cm-shell-form" autocomplete="off" novalidate>
+    <form id="money-transfer-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <main class="cm-legacy-content" aria-label="Money Transfer workspace" data-ui-region="main">
 
         <!-- Top identifiers (Control/File/Date) -->
         <section id="mt-identifiers" class="card-surface" data-section="mt-identifiers" aria-labelledby="mt-identifiers-title">
@@ -584,7 +36,7 @@
               <input id="FileID" name="FileID" type="text" class="form-control mt-required-field" required aria-required="true" />
             </div>
 
-            <div class="mt-identifiers-row--secondary" aria-label="Account toggle and date">
+            <div class="mt-identifiers-row mt-identifiers-row--secondary" aria-label="Account toggle and date">
               <div class="mt-identifiers-checkbox">
                 <label class="cbs-label mb-0" for="SendFromCustomerAccount">Send From Customer Account</label>
                 <input id="SendFromCustomerAccount" name="SendFromCustomerAccount" class="form-check-input" type="checkbox" />
@@ -605,106 +57,98 @@
             <h3 id="sending-branch-title" class="h6 mb-0 fw-semibold">SENDING BRANCH</h3>
           </header>
 
-          <div class="mt-card-content">
-            <!-- Sending Branch - Full Width -->
-            <div class="field-row full-width">
-              <label for="SendingBranch" class="field-label">Sending Branch</label>
-              <div class="input-segmented">
-                <input type="text" id="SendingBranch" name="SendingBranch" class="form-control segment-id" placeholder="0101" />
-                <div class="segment-divider"></div>
-                <input type="text" id="SendingBranchName" name="SendingBranchName" class="form-control segment-desc" placeholder="Head Office" readonly />
-                <button type="button" class="btn-inline-search" aria-label="Search sending branch">
-                  <i class="bi bi-search"></i>
-                </button>
+          <div class="row g-2">
+            <div class="col-lg-9">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="SendingBranch">Sending Branch</label>
+                <div class="col-md-8">
+                  <div class="mt-branch-combo" aria-label="Sending branch and branch name">
+                    <input id="SendingBranch" name="SendingBranch" type="text" class="form-control mt-required-field" placeholder="0101" required aria-required="true" />
+                    <input id="SendingBranchName" name="SendingBranchName" type="text" class="form-control" placeholder="Head Office" />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Lookup sending branch" data-lookup="sending-branch">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="SendingAccountID">Account ID</label>
+                <div class="col-md-8">
+                  <div class="input-group">
+                    <input id="SendingAccountID" name="SendingAccountID" type="text" class="form-control mt-required-field" required aria-required="true" />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Lookup account" data-lookup="sending-account">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label mt-blue-label text-md-end" for="SendingTitle">Title</label>
+                <div class="col-md-8">
+                  <select id="SendingTitle" name="SendingTitle" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                    <option value="MR">Mr</option>
+                    <option value="MRS">Mrs</option>
+                    <option value="MS">Ms</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="SendingDocumentType">Document Type</label>
+                <div class="col-md-8">
+                  <select id="SendingDocumentType" name="SendingDocumentType" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                    <option value="NATIONAL_ID">National ID</option>
+                    <option value="PASSPORT">Passport</option>
+                    <option value="ALIEN_ID">Alien ID</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="SendingMobile">Mobile</label>
+                <div class="col-md-8">
+                  <input id="SendingMobile" name="SendingMobile" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="SendingAddress1">Address 1</label>
+                <div class="col-md-8">
+                  <input id="SendingAddress1" name="SendingAddress1" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="TransactionAmount">Transaction Amount</label>
+                <div class="col-md-8">
+                  <input id="TransactionAmount" name="TransactionAmount" type="number" step="0.01" class="form-control mt-required-field" required aria-required="true" />
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="TotalAmount">Total Amount</label>
+                <div class="col-md-8">
+                  <input id="TotalAmount" name="TotalAmount" type="number" step="0.01" class="form-control mt-required-field" required aria-required="true" />
+                </div>
               </div>
             </div>
 
-            <!-- Account ID - Full Width -->
-            <div class="field-row full-width">
-              <label for="SendingAccountID" class="field-label">Account ID</label>
-              <div class="input-segmented">
-                <input type="text" id="SendingAccountID" name="SendingAccountID" class="form-control segment-id" placeholder="Account ID" />
-                <div class="segment-divider"></div>
-                <input type="text" id="SendingAccountName" name="SendingAccountName" class="form-control segment-desc" placeholder="Account Name" readonly />
-                <button type="button" class="btn-inline-search" aria-label="Search account">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
+            <div class="col-lg-3">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-5 cbs-label text-md-end" for="SendingClientName">Client Name</label>
+                <div class="col-md-7">
+                  <input id="SendingClientName" name="SendingClientName" type="text" class="form-control" />
+                </div>
 
-            <!-- Title | Client Name - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="SendingTitle" class="field-label">Title</label>
-                <select id="SendingTitle" name="SendingTitle" class="form-control">
-                  <option value="" selected disabled>--Select--</option>
-                  <option value="MR">Mr</option>
-                  <option value="MRS">Mrs</option>
-                  <option value="MS">Ms</option>
-                </select>
-              </div>
-              <div class="field-pair">
-                <label for="SendingClientName" class="field-label">Client Name</label>
-                <input type="text" id="SendingClientName" name="SendingClientName" class="form-control" />
-              </div>
-            </div>
+                <label class="col-md-5 cbs-label mt-blue-label text-md-end" for="SendingDocumentID">Document ID</label>
+                <div class="col-md-7">
+                  <input id="SendingDocumentID" name="SendingDocumentID" type="text" class="form-control" />
+                </div>
 
-            <!-- Document Type | Document ID - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="SendingDocumentType" class="field-label">Document Type</label>
-                <select id="SendingDocumentType" name="SendingDocumentType" class="form-control">
-                  <option value="" selected disabled>--Select--</option>
-                  <option value="NATIONAL_ID">National ID</option>
-                  <option value="PASSPORT">Passport</option>
-                  <option value="ALIEN_ID">Alien ID</option>
-                </select>
-              </div>
-              <div class="field-pair">
-                <label for="SendingDocumentID" class="field-label">Document ID</label>
-                <input type="text" id="SendingDocumentID" name="SendingDocumentID" class="form-control" />
-              </div>
-            </div>
+                <label class="col-md-5 cbs-label text-md-end" for="SendingEmailID">Email ID</label>
+                <div class="col-md-7">
+                  <input id="SendingEmailID" name="SendingEmailID" type="email" class="form-control" />
+                </div>
 
-            <!-- Mobile | Email ID - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="SendingMobile" class="field-label">Mobile</label>
-                <input type="text" id="SendingMobile" name="SendingMobile" class="form-control" />
-              </div>
-              <div class="field-pair">
-                <label for="SendingEmailID" class="field-label">Email ID</label>
-                <input type="email" id="SendingEmailID" name="SendingEmailID" class="form-control" />
-              </div>
-            </div>
+                <label class="col-md-5 cbs-label text-md-end" for="Commission">Commission</label>
+                <div class="col-md-7">
+                  <input id="Commission" name="Commission" type="number" step="0.01" class="form-control" />
+                </div>
 
-            <!-- Address 1 - Full Width -->
-            <div class="field-row full-width">
-              <label for="SendingAddress1" class="field-label">Address 1</label>
-              <input type="text" id="SendingAddress1" name="SendingAddress1" class="form-control" />
-            </div>
-
-            <!-- Transaction Amount | Commission - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="TransactionAmount" class="field-label">Transaction Amount</label>
-                <input type="number" id="TransactionAmount" name="TransactionAmount" step="0.01" class="form-control" />
-              </div>
-              <div class="field-pair">
-                <label for="Commission" class="field-label">Commission</label>
-                <input type="number" id="Commission" name="Commission" step="0.01" class="form-control" />
-              </div>
-            </div>
-
-            <!-- Total Amount | Tax - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="TotalAmount" class="field-label">Total Amount</label>
-                <input type="number" id="TotalAmount" name="TotalAmount" step="0.01" class="form-control" />
-              </div>
-              <div class="field-pair">
-                <label for="Tax" class="field-label">Tax</label>
-                <input type="number" id="Tax" name="Tax" step="0.01" class="form-control" />
+                <label class="col-md-5 cbs-label text-md-end" for="Tax">Tax</label>
+                <div class="col-md-7">
+                  <input id="Tax" name="Tax" type="number" step="0.01" class="form-control" />
+                </div>
               </div>
             </div>
           </div>
@@ -716,88 +160,84 @@
             <h3 id="receiving-branch-title" class="h6 mb-0 fw-semibold">RECEIVING BRANCH</h3>
           </header>
 
-          <div class="mt-card-content">
-            <!-- Receiving Branch - Full Width -->
-            <div class="field-row full-width">
-              <label for="ReceivingBranch" class="field-label">Recieving Branch</label>
-              <div class="input-segmented">
-                <input type="text" id="ReceivingBranch" name="ReceivingBranch" class="form-control segment-id" placeholder="Branch ID" />
-                <div class="segment-divider"></div>
-                <input type="text" id="ReceivingBranchName" name="ReceivingBranchName" class="form-control segment-desc" placeholder="Branch Name" readonly />
-                <button type="button" class="btn-inline-search" aria-label="Search receiving branch">
-                  <i class="bi bi-search"></i>
-                </button>
+          <div class="row g-2">
+            <div class="col-lg-9">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="ReceivingBranch">Receiving Branch</label>
+                <div class="col-md-8">
+                  <div class="mt-branch-combo" aria-label="Receiving branch and branch name">
+                    <input id="ReceivingBranch" name="ReceivingBranch" type="text" class="form-control mt-required-field" required aria-required="true" />
+                    <input id="ReceivingBranchName" name="ReceivingBranchName" type="text" class="form-control" />
+                    <button class="btn btn-outline-secondary" type="button" aria-label="Lookup receiving branch" data-lookup="receiving-branch">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <label class="col-md-4 cbs-label mt-blue-label text-md-end" for="ReceivingTitle">Title</label>
+                <div class="col-md-8">
+                  <select id="ReceivingTitle" name="ReceivingTitle" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                    <option value="MR">Mr</option>
+                    <option value="MRS">Mrs</option>
+                    <option value="MS">Ms</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label required mt-blue-label text-md-end" for="ReceivingDocumentType">Document Type</label>
+                <div class="col-md-8">
+                  <select id="ReceivingDocumentType" name="ReceivingDocumentType" class="form-select mt-required-field" required aria-required="true">
+                    <option value="" selected disabled>--Select--</option>
+                    <option value="NATIONAL_ID">National ID</option>
+                    <option value="PASSPORT">Passport</option>
+                    <option value="ALIEN_ID">Alien ID</option>
+                  </select>
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="ReceivingMobile">Mobile</label>
+                <div class="col-md-8">
+                  <input id="ReceivingMobile" name="ReceivingMobile" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="ReceivingAddress1">Address 1</label>
+                <div class="col-md-8">
+                  <input id="ReceivingAddress1" name="ReceivingAddress1" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="SecurityQuestion">Security Question</label>
+                <div class="col-md-8">
+                  <input id="SecurityQuestion" name="SecurityQuestion" type="text" class="form-control mt-required-field" required aria-required="true" />
+                </div>
+
+                <label class="col-md-4 cbs-label required text-md-end" for="SecurityAnswer">Answer</label>
+                <div class="col-md-8">
+                  <input id="SecurityAnswer" name="SecurityAnswer" type="text" class="form-control mt-required-field" required aria-required="true" />
+                </div>
+
+                <label class="col-md-4 cbs-label text-md-end" for="ReceivingRemarks">Remarks</label>
+                <div class="col-md-8">
+                  <input id="ReceivingRemarks" name="ReceivingRemarks" type="text" class="form-control" />
+                </div>
               </div>
             </div>
 
-            <!-- Title | Client Name - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="ReceivingTitle" class="field-label">Title</label>
-                <select id="ReceivingTitle" name="ReceivingTitle" class="form-control">
-                  <option value="" selected disabled>--Select--</option>
-                  <option value="MR">Mr</option>
-                  <option value="MRS">Mrs</option>
-                  <option value="MS">Ms</option>
-                </select>
-              </div>
-              <div class="field-pair">
-                <label for="ReceivingClientName" class="field-label">Client Name</label>
-                <input type="text" id="ReceivingClientName" name="ReceivingClientName" class="form-control" />
-              </div>
-            </div>
+            <div class="col-lg-3">
+              <div class="row g-2 align-items-center">
+                <label class="col-md-5 cbs-label mt-blue-label text-md-end" for="ReceivingClientName">Client Name</label>
+                <div class="col-md-7">
+                  <input id="ReceivingClientName" name="ReceivingClientName" type="text" class="form-control" />
+                </div>
 
-            <!-- Document Type | Document ID - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="ReceivingDocumentType" class="field-label">Document Type</label>
-                <select id="ReceivingDocumentType" name="ReceivingDocumentType" class="form-control">
-                  <option value="" selected disabled>--Select--</option>
-                  <option value="NATIONAL_ID">National ID</option>
-                  <option value="PASSPORT">Passport</option>
-                  <option value="ALIEN_ID">Alien ID</option>
-                </select>
+                <label class="col-md-5 cbs-label mt-blue-label text-md-end" for="ReceivingDocumentID">Document ID</label>
+                <div class="col-md-7">
+                  <input id="ReceivingDocumentID" name="ReceivingDocumentID" type="text" class="form-control" />
+                </div>
+
+                <label class="col-md-5 cbs-label text-md-end" for="ReceivingEmailID">Email ID</label>
+                <div class="col-md-7">
+                  <input id="ReceivingEmailID" name="ReceivingEmailID" type="email" class="form-control" />
+                </div>
               </div>
-              <div class="field-pair">
-                <label for="ReceivingDocumentID" class="field-label">Document ID</label>
-                <input type="text" id="ReceivingDocumentID" name="ReceivingDocumentID" class="form-control" />
-              </div>
-            </div>
-
-            <!-- Mobile | Email ID - Two Fields -->
-            <div class="field-row double">
-              <div class="field-pair">
-                <label for="ReceivingMobile" class="field-label">Mobile</label>
-                <input type="text" id="ReceivingMobile" name="ReceivingMobile" class="form-control" />
-              </div>
-              <div class="field-pair">
-                <label for="ReceivingEmailID" class="field-label">Email ID</label>
-                <input type="email" id="ReceivingEmailID" name="ReceivingEmailID" class="form-control" />
-              </div>
-            </div>
-
-            <!-- Address 1 - Full Width -->
-            <div class="field-row full-width">
-              <label for="ReceivingAddress1" class="field-label">Address 1</label>
-              <input type="text" id="ReceivingAddress1" name="ReceivingAddress1" class="form-control" />
-            </div>
-
-            <!-- Security Question - Full Width -->
-            <div class="field-row full-width">
-              <label for="SecurityQuestion" class="field-label">Security Question</label>
-              <input type="text" id="SecurityQuestion" name="SecurityQuestion" class="form-control" />
-            </div>
-
-            <!-- Answer - Full Width -->
-            <div class="field-row full-width">
-              <label for="SecurityAnswer" class="field-label">Answer</label>
-              <input type="text" id="SecurityAnswer" name="SecurityAnswer" class="form-control" />
-            </div>
-
-            <!-- Remarks - Full Width -->
-            <div class="field-row full-width">
-              <label for="ReceivingRemarks" class="field-label">Remarks</label>
-              <input type="text" id="ReceivingRemarks" name="ReceivingRemarks" class="form-control" />
             </div>
           </div>
 
@@ -846,69 +286,56 @@
           </div>
         </section>
 
-        </form>
       </main>
 
-      <!-- Right-side action bar -->
-      <aside class="action-bar" aria-label="Actions">
-        <button type="button" class="action-btn special" data-money-transfer-action="view-all">
-          <i class="bi bi-list-ul" aria-hidden="true"></i>
-          <span>View All</span>
-        </button>
-        <button type="button" class="action-btn secondary" data-money-transfer-action="print" disabled>
-          <i class="bi bi-printer" aria-hidden="true"></i>
-          <span>Print</span>
-        </button>
-        <button type="button" class="action-btn activate" data-money-transfer-action="activate" disabled>
-          <i class="bi bi-check-circle" aria-hidden="true"></i>
-          <span>Activate</span>
-        </button>
-        <button type="button" class="action-btn secondary" data-money-transfer-action="account-info" disabled>
-          <i class="bi bi-info-circle" aria-hidden="true"></i>
-          <span>Account Info</span>
-        </button>
-        <button type="button" class="action-btn view" data-money-transfer-action="view">
-          <i class="bi bi-eye-fill" aria-hidden="true"></i>
-          <span>View</span>
-        </button>
-        <button type="button" class="action-btn add" data-money-transfer-action="add">
-          <i class="bi bi-plus-circle" aria-hidden="true"></i>
-          <span>Add</span>
-        </button>
-        <button type="button" class="action-btn receive" data-money-transfer-action="receive-transfer" disabled>
-          <i class="bi bi-download" aria-hidden="true"></i>
-          <span>Receive Transfer</span>
-        </button>
-        <button type="button" class="action-btn cancel-transfer" data-money-transfer-action="cancel-transfer" disabled>
-          <i class="bi bi-x-octagon" aria-hidden="true"></i>
-          <span>Cancel Transfer</span>
-        </button>
-        <button type="button" class="action-btn reverse" data-money-transfer-action="reverse-transfer" disabled>
-          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
-          <span>Reverse Transfer</span>
-        </button>
-        <button type="button" class="action-btn save" data-money-transfer-action="save" disabled>
-          <i class="bi bi-save-fill" aria-hidden="true"></i>
-          <span>Save</span>
-        </button>
-        <button type="button" class="action-btn cancel" data-money-transfer-action="cancel" disabled>
-          <i class="bi bi-x-circle" aria-hidden="true"></i>
-          <span>Cancel</span>
-        </button>
+      <!-- Right-side legacy action rail -->
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions" data-ui-region="right-rail">
+        <div id="mt-actions-primary" class="cm-legacy-actions__group" aria-label="Primary actions">
+          <button type="button" class="cm-shell__action" data-money-transfer-action="view-all">View All</button>
+          <button type="button" class="cm-shell__action" data-money-transfer-action="print" disabled>Print</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-money-transfer-action="activate" disabled>Activate</button>
+          <button type="button" class="cm-shell__action" data-money-transfer-action="account-info" disabled>Account Info</button>
+        </div>
+
+        <div id="mt-actions-spacer" class="mt-actions-spacer" aria-hidden="true"></div>
+
+        <div id="mt-actions-secondary" class="cm-legacy-actions__group" aria-label="Secondary actions">
+          <button type="button" class="cm-shell__action" data-money-transfer-action="view">View</button>
+          <button type="button" class="cm-shell__action" data-money-transfer-action="add">Add</button>
+          <button type="button" class="cm-shell__action" data-money-transfer-action="receive-transfer" disabled>Receive Transfer</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-money-transfer-action="cancel-transfer" disabled>Cancel Transfer</button>
+          <button type="button" class="cm-shell__action" data-money-transfer-action="reverse-transfer" disabled>Reverse Transfer</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-money-transfer-action="save" disabled>Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-money-transfer-action="cancel" disabled>Cancel</button>
+        </div>
       </aside>
-    </div>
+    </form>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/environment.js"></script>
-  <script src="../../assets/js/config.js"></script>
-  <script src="../../assets/js/data/countries.js"></script>
-  <script src="../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../assets/js/services/shared/searchService.js"></script>
-  <script src="../../assets/js/services/lookupService.js"></script>
-  <script src="../../assets/js/auth/auth.config.js"></script>
-  <script src="../../assets/js/auth/auth.service.js"></script>
-  <script src="../../assets/js/app.js"></script>
+  <script>
+    (function alignMoneyTransferActions() {
+      const actionsSpacer = document.getElementById('mt-actions-spacer');
+      const secondaryGroup = document.getElementById('mt-actions-secondary');
+      const receivingCard = document.getElementById('receiving-branch');
+
+      if (!actionsSpacer || !secondaryGroup || !receivingCard) return;
+
+      function update() {
+        // Compute positions relative to the document so alignment works regardless of scroll.
+        const receivingTop = receivingCard.getBoundingClientRect().top + window.scrollY;
+        const secondaryTop = secondaryGroup.getBoundingClientRect().top + window.scrollY;
+
+        const delta = Math.max(0, Math.round(receivingTop - secondaryTop));
+        actionsSpacer.style.height = delta + 'px';
+      }
+
+      window.addEventListener('load', update);
+      window.addEventListener('resize', update);
+
+      // Run once immediately as well.
+      update();
+    })();
+  </script>
 </body>
 
 </html>

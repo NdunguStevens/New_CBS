@@ -25,8 +25,7 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: var(--secondary-gray);
     color: var(--text-dark);
-    font-size: 11px;
-    line-height: 1.35;
+    line-height: 1.6;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -43,14 +42,13 @@ body {
 
 /* Action Bar */
 .action-bar {
-    background: var(--secondary-gray);
-    border-bottom: 1px solid var(--border-color);
-    padding: 8px 10px;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    padding: 10px 16px;
     display: flex;
     gap: 10px;
     justify-content: flex-end;
     align-items: center;
-    box-shadow: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     flex-shrink: 0;
 }
 
@@ -93,7 +91,7 @@ body {
 .card-header {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
     color: var(--white);
-    padding: 6px 12px;
+    padding: 10px 16px;
     border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
@@ -101,7 +99,7 @@ body {
 }
 
 .card-header h3 {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     margin: 0;
     display: flex;
@@ -117,7 +115,7 @@ body {
     background: rgba(255, 255, 255, 0.2);
     padding: 4px 12px;
     border-radius: 12px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -136,9 +134,9 @@ body {
 }
 
 .form-group label {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--primary-blue);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-gray);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -156,10 +154,10 @@ body {
 
 /* Form Select */
 .form-select {
-    padding: 4px 8px;
+    padding: 6px 10px;
     border: 1px solid var(--border-color);
     border-radius: 3px;
-    font-size: 11px;
+    font-size: 13px;
     color: var(--text-dark);
     background-color: var(--white);
     transition: all 0.2s ease;
@@ -246,10 +244,10 @@ body {
 .tab-btn {
     background: transparent;
     border: none;
-    padding: 9px 14px;
+    padding: 12px 24px;
     cursor: pointer;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--text-gray);
     transition: all 0.2s ease;
     border-bottom: 3px solid transparent;
@@ -317,7 +315,7 @@ body {
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 14px;
 }
 
 .data-table thead {
@@ -325,16 +323,16 @@ body {
 }
 
 .data-table th {
-    padding: 8px 10px;
+    padding: 12px 16px;
     text-align: left;
     font-weight: 600;
     color: var(--text-dark);
     border-bottom: 2px solid var(--border-color);
-    font-size: 10px;
+    font-size: 13px;
 }
 
 .data-table td {
-    padding: 8px 10px;
+    padding: 12px 16px;
     color: var(--text-dark);
     border-bottom: 1px solid var(--border-color);
 }
@@ -373,7 +371,7 @@ body {
 }
 
 .comparison-column h4 {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-dark);
     margin-bottom: 12px;
     display: flex;
@@ -431,138 +429,64 @@ body {
 }
 
 .stat-label {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--text-gray);
     margin-bottom: 4px;
 }
 
 .stat-value {
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--text-dark);
 }
 
 /* Action Bar Buttons */
 .btn-action {
-    padding: 7px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 3px;
-    font-size: 10px;
-    font-weight: 500;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--white);
-    color: var(--text-dark);
 }
 
 .btn-action i {
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .btn-primary {
+    background: var(--white);
     color: var(--primary-blue);
-    border-color: var(--primary-blue);
+    font-weight: 700;
 }
 
 .btn-primary:hover {
-    background: var(--primary-blue);
-    color: var(--white);
+    background: #f0f8ff;
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .btn-success {
-    color: var(--success);
-    border-color: var(--success);
+    background: rgba(39, 174, 96, 0.2);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .btn-success:hover {
-    background: var(--success);
-    color: var(--white);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    background: rgba(39, 174, 96, 0.3);
 }
 
 .btn-danger {
-    color: var(--danger);
-    border-color: var(--danger);
+    background: rgba(231, 76, 60, 0.2);
+    color: var(--white);
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .btn-danger:hover {
-    background: var(--danger);
-    color: var(--white);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-
-/* JS-rendered item/details markup (kept compact like Overdraft) */
-.item-title {
-    margin: 0 0 6px 0;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.item-title i {
-    color: var(--primary-blue);
-}
-
-.item-meta {
-    margin: 0;
-    font-size: 10px;
-    color: var(--text-gray);
-}
-
-.item-meta + .item-meta {
-    margin-top: 3px;
-}
-
-.item-pill {
-    padding: 3px 10px;
-    background: var(--warning);
-    color: var(--white);
-    border-radius: 12px;
-    font-size: 10px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.details-grid {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 10px;
-    padding: 10px;
-    background: var(--secondary-gray);
-    border-radius: 4px;
-    font-size: 11px;
-}
-
-.details-note {
-    padding: 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-}
-
-.details-note-title {
-    margin: 0 0 10px 0;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.details-note-body {
-    color: var(--text-gray);
-    font-size: 11px;
-    margin: 0;
+    background: rgba(231, 76, 60, 0.3);
 }
 
 /* Responsive Design */

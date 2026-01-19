@@ -73,18 +73,18 @@ function renderItems() {
         itemCard.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: start;">
                 <div>
-                    <h4 class="item-title">
-                        <i class="bi bi-file-earmark-text"></i>
+                    <h4 style="margin: 0 0 8px 0; font-size: 14px; color: var(--text-dark);">
+                        <i class="bi bi-file-earmark-text" style="color: var(--primary-blue);"></i>
                         ${item.type}
                     </h4>
-                    <p class="item-meta">
+                    <p style="margin: 0; font-size: 12px; color: var(--text-gray);">
                         <strong>Reference:</strong> ${item.reference}
                     </p>
-                    <p class="item-meta">
+                    <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--text-gray);">
                         <strong>Created By:</strong> ${item.createdBy} on ${item.createdDate}
                     </p>
                 </div>
-                <span class="item-pill">
+                <span style="padding: 4px 12px; background: var(--warning); color: white; border-radius: 12px; font-size: 11px; font-weight: 600;">
                     ${item.status}
                 </span>
             </div>
@@ -117,7 +117,7 @@ function showItemDetails(item) {
     
     detailsContent.innerHTML = `
         <div style="display: grid; gap: 16px;">
-            <div class="details-grid">
+            <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 12px; background: var(--secondary-gray); border-radius: 4px;">
                 <strong>Module:</strong>
                 <span>${item.module}</span>
                 
@@ -137,11 +137,11 @@ function showItemDetails(item) {
                 <span style="color: var(--warning); font-weight: 600;">${item.status}</span>
             </div>
             
-            <div class="details-note">
-                <h4 class="details-note-title">
+            <div style="padding: 12px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <h4 style="margin: 0 0 12px 0; font-size: 14px; color: var(--text-dark);">
                     <i class="bi bi-info-circle"></i> Additional Information
                 </h4>
-                <p class="details-note-body">
+                <p style="color: var(--text-gray); font-size: 13px;">
                     This item is pending supervisor approval. Review the changes and approve or reject accordingly.
                 </p>
             </div>

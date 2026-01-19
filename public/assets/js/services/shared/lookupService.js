@@ -1,52 +1,53 @@
 (function (global) {
-  const countries = global.CoreBankingCountries || [];
-  const clientService = global.ClientService;
-  const searchService = global.SearchService || clientService;
+  const CoreApi = global.CoreApi;
+  const Environment = global.Environment || {};
 
-  const staticLookups = {
-    clientTypes: [],
-    titles: [],
-    genders: [],
-    literacyLevels: [],
-    maritalStatuses: [],
-    identificationTypes: [],
-    residentStatuses: [],
-    relations: [],
-    managers: [],
-    bloodGroups: [],
-    cities: [],
-    addressTypes: [],
-    documents: [],
-    documentTypes: [],
-    industries: []
+  if (!CoreApi) {
+    console.error("CoreApi is not loaded. Ensure services/shared/coreApi.js is included before lookupService.js.");
+    return;
+  }
+
+  // Get base URL from environment
+  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+
+  const endpoints = {
+    getSystemCode: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
+    getSystemSearch: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
   };
 
   const cache = new Map();
 
-  const mapCountries = () =>
-      countries.map((country) => ({ value: country.code, label: country.name }));
-
   const mapSystemCodeDetails = (details = []) =>
-      details.map((row) => ({ value: row.SubCodeID, label: row.CodeDescription, order: row.DisplayOrder ?? 0 }))
-          .sort((a, b) => a.order - b.order);
+    details.map((row) => ({ 
+      value: row.SubCodeID, 
+      label: row.CodeDescription, 
+      order: row.DisplayOrder ?? 0 
+    }))
+    .sort((a, b) => a.order - b.order);
 
+  /**
+   * Get system code options with caching
+   * @param {string} codeId - The system code identifier (e.g., "ClientTypeID")
+   * @returns {Promise<Array>} Array of { value, label, order } objects
+   */
   async function getSystemCodeOptions(codeId) {
-    if (!clientService) {
-      console.warn("ClientService not ready; system-code lookups aborted.");
-      return [];
-    }
     const cacheKey = `code:${codeId}`;
     if (cache.has(cacheKey)) {
       return cache.get(cacheKey);
     }
-    const payload = {
-      RequestData: {
-        CodeID: codeId
-      }
-    };
+
+    const requestData = { CodeID: codeId };
+    const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
+
     try {
-      const response = await clientService.getSystemCode(payload);
-      const rows = response?.Details || response?.data || [];
+      const response = await CoreApi.post(endpoints.getSystemCode, envelope);
+      
+      if (!response.success) {
+        console.error("SystemCode lookup failed for", codeId, response.message);
+        return [];
+      }
+
+      const rows = response.data || [];
       const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
       cache.set(cacheKey, options);
       return options;
@@ -57,6 +58,27 @@
   }
 
   class LookupService {
+    /**
+     * Get system code/lookup data (direct API call)
+     * @param {object} requestData - { CodeID, etc. }
+     * @returns {Promise} Normalized response
+     */
+    getSystemCode(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
+      return CoreApi.post(endpoints.getSystemCode, envelope);
+    }
+
+    /**
+     * Search/lookup functionality
+     * @param {object} requestData - Search criteria { SearchTerm, Module, etc. }
+     * @returns {Promise} Normalized response
+     */
+    getSystemSearch(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemSearchResult", requestData);
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    // Specific lookup methods with caching
     async getClientTypes() {
       return getSystemCodeOptions("ClientTypeID");
     }
@@ -153,25 +175,31 @@
       return getSystemCodeOptions("DocumentTypeID");
     }
 
+    /**
+     * Generic search/lookup method
+     * @param {string} term - Search term
+     * @param {string} module - Module name (e.g., "CLIENT_MAINTENANCE", "ACCOUNT_MAINTENANCE")
+     * @returns {Promise<Array>} Search results
+     */
     async performLookup(term, module) {
       if (!term || term.length < 3) {
         return [];
       }
-      if (!searchService) {
-        console.warn("SearchService not ready; lookup search aborted.");
-        return [];
-      }
 
-      const payload = {
-        RequestData: {
-          SearchTerm: term,
-          Module: module
-        }
+      const requestData = {
+        SearchTerm: term,
+        Module: module
       };
 
       try {
-        const response = await searchService.searchClients(payload);
-        return response?.Details || response?.data || [];
+        const response = await this.getSystemSearch(requestData);
+        
+        if (!response.success) {
+          console.error(`${module} search failed:`, response.message);
+          return [];
+        }
+
+        return response.data || [];
       } catch (error) {
         console.error(`${module} search failed`, error);
         return [];
@@ -184,6 +212,18 @@
 
     async searchAccounts(term) {
       return this.performLookup(term, "ACCOUNT_MAINTENANCE");
+    }
+
+    /**
+     * Clear cache for a specific code or all codes
+     * @param {string} codeId - Optional code ID to clear, or clear all if not provided
+     */
+    clearCache(codeId = null) {
+      if (codeId) {
+        cache.delete(`code:${codeId}`);
+      } else {
+        cache.clear();
+      }
     }
   }
 
