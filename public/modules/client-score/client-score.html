@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Performance Monitoring Client Score</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="client-score.css">
+</head>
+<body>
+    <div class="client-score-container">
+        <!-- Main Content -->
+        <div class="client-score-content">
+            <div class="content-scroll">
+                <!-- Client Score Details -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-graph-up-arrow"></i> Social Performance Monitoring Client Score</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="applicationId"><i class="bi bi-hash"></i> Application ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="applicationId" class="form-input" placeholder="Enter Application ID">
+                                <button class="search-icon-btn" id="searchApplicationBtn" title="Search Application">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="clientId"><i class="bi bi-person-badge"></i> Client ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="clientId" class="form-input" placeholder="Enter Client ID">
+                                <button class="search-icon-btn" id="searchClientBtn" title="Search Client">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productId"><i class="bi bi-box"></i> Product ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="productId" class="form-input" placeholder="Enter Product ID">
+                                <button class="search-icon-btn" id="searchProductBtn" title="Search Product">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="workflowId"><i class="bi bi-diagram-3"></i> Workflow ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="workflowId" class="form-input" placeholder="Enter Workflow ID">
+                                <button class="search-icon-btn" id="searchWorkflowBtn" title="Search Workflow">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="wfStageId"><i class="bi bi-flag"></i> WF Stage ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="wfStageId" class="form-input" placeholder="Enter WF Stage ID">
+                                <button class="search-icon-btn" id="searchStageBtn" title="Search Stage">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="questionnaireId"><i class="bi bi-clipboard-check"></i> Questionnaire ID</label>
+                            <div class="input-search-group">
+                                <input type="text" id="questionnaireId" class="form-input" placeholder="Enter Questionnaire ID">
+                                <button class="search-icon-btn" id="searchQuestionnaireBtn" title="Search Questionnaire">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="remarks"><i class="bi bi-chat-left-text"></i> Remarks</label>
+                            <textarea id="remarks" class="form-textarea" rows="3" placeholder="Enter remarks"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questionnaire Table -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-table"></i> Questionnaire</h3>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Question</th>
+                                    <th>Answer</th>
+                                    <th>Client Scores</th>
+                                </tr>
+                            </thead>
+                            <tbody id="questionnaireTable">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No records to display.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-info-circle"></i> Behind The Scene</h3>
+                    </div>
+                    <div class="audit-grid">
+                        <div class="form-group">
+                            <label for="createdBy"><i class="bi bi-person-fill"></i> Created By</label>
+                            <input type="text" id="createdBy" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modifiedBy"><i class="bi bi-person-gear"></i> Modified By</label>
+                            <input type="text" id="modifiedBy" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="supervisedBy"><i class="bi bi-person-check"></i> Supervised By</label>
+                            <input type="text" id="supervisedBy" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="createdOn"><i class="bi bi-calendar-check"></i> Created On</label>
+                            <input type="text" id="createdOn" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="modifiedOn"><i class="bi bi-calendar-event"></i> Modified On</label>
+                            <input type="text" id="modifiedOn" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="supervisedOn"><i class="bi bi-calendar-plus"></i> Supervised On</label>
+                            <input type="text" id="supervisedOn" class="form-input" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Message -->
+                <div id="statusMessage" class="status-message" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Right Action Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-view" id="viewBtn" title="View Record">
+                <i class="bi bi-eye-fill"></i>
+                <span>View</span>
+            </button>
+            <button class="btn-sidebar btn-add" id="addBtn" title="Add New Record">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Add</span>
+            </button>
+            <button class="btn-sidebar btn-edit" id="editBtn" disabled title="Edit Record">
+                <i class="bi bi-pencil-fill"></i>
+                <span>Edit</span>
+            </button>
+            <button class="btn-sidebar btn-delete" id="deleteBtn" disabled title="Delete Record">
+                <i class="bi bi-trash-fill"></i>
+                <span>Delete</span>
+            </button>
+            <button class="btn-sidebar btn-save" id="saveBtn" disabled title="Save Changes">
+                <i class="bi bi-save-fill"></i>
+                <span>Save</span>
+            </button>
+            <button class="btn-sidebar btn-cancel" id="cancelBtn" disabled title="Cancel Changes">
+                <i class="bi bi-x-circle-fill"></i>
+                <span>Cancel</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="client-score.js"></script>
+</body>
+</html>

@@ -5,6 +5,45 @@
   }
   global.__ClientMaintenanceLoaded = true;
 
+  // Track if dependencies are loaded
+  let dependenciesReady = false;
+
+  // Load dependencies before initializing
+  (async () => {
+    const { ServiceLoader } = global;
+    if (!ServiceLoader) {
+      console.error('[ClientMaintenance] ServiceLoader not available');
+      return;
+    }
+    
+    try {
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadCommonServices();
+      await ServiceLoader.loadUIComponents(['lookupField']);
+      
+      const basePath = ServiceLoader.getBasePath();
+      await ServiceLoader.loadScripts([
+        `${basePath}data/countries.js`,
+        `${basePath}models/customer-management/clientFormModel.js`,
+        `${basePath}auth/auth.config.js`,
+        `${basePath}auth/auth.service.js`,
+        `${basePath}app.js`
+      ]);
+      
+      dependenciesReady = true;
+      console.log('[ClientMaintenance] Dependencies loaded');
+      
+      // Initialize if DOM is already ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initClientMaintenancePage);
+      } else {
+        initClientMaintenancePage();
+      }
+    } catch (error) {
+      console.error('[ClientMaintenance] Failed to load dependencies:', error);
+    }
+  })();
+
   const CLIENT_SCOPE = {
     INDIVIDUAL: "individual",
     CORPORATE: "corporate"
@@ -445,22 +484,17 @@
     buildSearchPayload() {
       const criteria = this.collectCriteria();
       const clauses = criteria.map((entry) => this.buildClause(entry.column, entry.mode, entry.value)).filter(Boolean);
-      const whereStmt = clauses.length ? clauses.join(" AND ") : "clientId like '%%'";
+      const whereStmt = clauses.length ? clauses.join(" AND ") : "";
       return {
-        RequestID: generateRandomId(),
-        RequestData: {
-          SearchID: "clientId",
-          Filter: "",
-          WhereStmt: whereStmt,
-          SortBy: "clientId desc",
-          PrevOrNext: "1",
-          Reference: "",
-          LoggedInUserId: this.session?.operatorId || this.session?.name || "web_portal",
-          ModuleID: 1000,
-          OurBranchID: "002"
-        },
-        RequestTime: new Date().toISOString(),
-        AppName: window.CoreBankingConfig?.appName || "CLIENT_DATA"
+        TableID: "clientId",
+        AdvFilterString: "",
+        WhereStmt: whereStmt,
+        OrderBy: "order by clientId asc",
+        PrevOrNext: "1",
+        RefID: "",
+        OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
+        ModuleID: 1000,
+        OurBranchID: "002"
       };
     }
 
@@ -3066,7 +3100,7 @@
       if (!this.toast) return;
       this.ensureCollapsibleVisibleFor(this.toast);
       this.toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-      this.toast.classList.add(`alert - ${variant} `);
+      this.toast.classList.add(`alert-${variant}`);
       this.toast.textContent = message;
       clearTimeout(this.toastTimeout);
       this.toastTimeout = setTimeout(() => this.toast.classList.add("d-none"), 4000);
@@ -3074,12 +3108,16 @@
   }
 
   function initClientMaintenancePage() {
+    if (!dependenciesReady) {
+      console.warn('[ClientMaintenance] Dependencies not ready yet, waiting...');
+      setTimeout(initClientMaintenancePage, 100);
+      return;
+    }
+    
     const pageId = document.body.dataset.page;
     const supportedPages = ["client", "client-maintenance"];
     if (!supportedPages.includes(pageId)) return;
     new ClientMaintenancePage();
   }
-
-  document.addEventListener("DOMContentLoaded", initClientMaintenancePage);
 
 })(window);

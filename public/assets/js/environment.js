@@ -1,18 +1,5 @@
-/**
- * Environment Configuration
- * 
- * This file contains base URL configurations for different environments.
- * Only the base URLs (protocol + host + port) should be stored here.
- * API endpoint paths (from /api onwards) should remain in the service layer.
- * 
- * To switch environments, uncomment the desired environment block and
- * comment out the others.
- */
-
 (function (global) {
-  // ============================
-  // LOCAL ENVIRONMENT (Mixed with UAT Client Service)
-  // ============================
+
   const environment = {
     production: false,
     name: 'LOCAL',
@@ -20,7 +7,8 @@
     // Base URLs for different services
     baseUrlAuth: "http://172.17.50.10:6802",
     baseUrlClient: "http://172.17.50.10:6902",
-    baseUrlSystemCodes: "http://localhost:5059"
+    baseUrlSystemCodes: "http://172.16.2.31:3306",
+    baseUrlCommon :"http://172.16.2.31:3306"
   };
 
   // ============================
@@ -49,9 +37,7 @@
   //   baseUrlSystemCodes: "http://172.17.50.10:5059"
   // };
 
-  // Expose environment globally
   global.Environment = environment;
 
-  // Log current environment for debugging
   console.log(`🌍 Environment: ${environment.name}`);
 })(window);
