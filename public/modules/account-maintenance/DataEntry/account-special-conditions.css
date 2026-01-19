@@ -21,7 +21,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #888;
 }
 
@@ -85,7 +85,7 @@ body {
   min-width: 0;
   min-height: 0;
   border: 1px solid #4a90d9;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -117,7 +117,7 @@ body {
 .sc-grid-head {
   display: grid;
   grid-template-columns: 70px 1fr 150px 200px;
-  background: #f3f7fc;
+  background: #f5f7fa;
   border-bottom: 1px solid #cbd7e6;
   color: #2a4f88;
 }

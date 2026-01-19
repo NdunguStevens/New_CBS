@@ -3028,6 +3028,8 @@ body.copilot-theme .legacy-taskbar {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  position: relative;
+  z-index: 10;
 }
 
 .copilot-theme .window-control {
@@ -3044,11 +3046,18 @@ body.copilot-theme .legacy-taskbar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  z-index: 1;
 }
 
 .copilot-theme .window-control:hover {
   background: rgba(255, 255, 255, 0.25);
   border-color: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.copilot-theme .window-control:active {
+  transform: scale(0.95);
 }
 
 .copilot-theme .window-control--close:hover {
@@ -11661,6 +11670,8 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   gap: 0.25rem;
   align-items: center;
   margin-left: auto;
+  position: relative;
+  z-index: 10;
 }
 
 .window-control {
@@ -11675,15 +11686,28 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   border-radius: 0.35rem;
   cursor: pointer;
   padding: 0;
+  position: relative;
+  z-index: 1;
+  transition: all 0.2s ease;
 }
 
 .window-control:hover {
   background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.05);
+}
+
+.window-control:active {
+  transform: scale(0.95);
 }
 
 .window-control--close {
   background: rgba(255, 82, 82, 0.25);
   border-color: rgba(255, 82, 82, 0.7);
+}
+
+.window-control--close:hover {
+  background: rgba(255, 82, 82, 0.4);
+  border-color: rgba(255, 82, 82, 0.9);
 }
 
 .modal-dialog.is-maximized {
@@ -22570,7 +22594,9 @@ body[data-page="client"] .card-surface {
 }
 
 /* React desktop inspired palette */
-body[data-page="client-maintenance"] {
+body[data-page="client-maintenance"],
+body[data-page="account-maintenance"],
+body[data-page="bank-parameters"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
@@ -22591,7 +22617,12 @@ body[data-page="client-maintenance"] {
   color: var(--cm-primary-900);
 }
 
-body[data-page="client-maintenance"] .cm-react-orbs {
+body[data-page="client-maintenance"] .cm-react-orbs,
+body[data-page="account-maintenance"] .cm-react-orbs,
+body[data-page="bank-parameters"] .cm-react-orbs,
+body[data-page="bill-account-application"] .cm-react-orbs,
+body[data-page="bill-sanction-details"] .cm-react-orbs,
+body[data-page="bill-contract-messages"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -22640,7 +22671,12 @@ body[data-page="client-maintenance"] .cm-react-orbs {
   }
 }
 
-body[data-page="client-maintenance"] .cm-workspace {
+body[data-page="client-maintenance"] .cm-workspace,
+body[data-page="account-maintenance"] .cm-workspace,
+body[data-page="bank-parameters"] .cm-workspace,
+body[data-page="bill-account-application"] .cm-workspace,
+body[data-page="bill-sanction-details"] .cm-workspace,
+body[data-page="bill-contract-messages"] .cm-workspace {
   max-width: min(1880px, 100%);
   width: 100%;
   margin: 0 auto;
@@ -22649,7 +22685,75 @@ body[data-page="client-maintenance"] .cm-workspace {
   padding-inline: clamp(0.1rem, 0.4vw, 0.4rem);
 }
 
-body[data-page="client-maintenance"] .cm-shell-form {
+body[data-page="bill-sanction-details"] .cm-shell-form {
+  grid-template-columns: 85fr 15fr;
+  height: 98%;
+  max-height: 98%;
+}
+
+body[data-page="bill-sanction-details"],
+body[data-page="bill-sanction-details"] .cm-workspace {
+  height: 100%;
+}
+
+body[data-page="bill-contract-messages"],
+body[data-page="bill-contract-messages"] .cm-workspace {
+  height: 100%;
+}
+
+body[data-page="bill-contract-messages"] .cm-shell-form {
+  grid-template-columns: 90fr 10fr;
+  height: 100%;
+  max-height: 100%;
+}
+
+body[data-page="bill-contract-messages"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="bill-contract-messages"] .cm-content-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+body[data-page="bill-contract-messages"] .bill-contract-messages-table tbody tr {
+  cursor: pointer;
+}
+
+body[data-page="bill-contract-messages"] .bill-contract-messages-table tbody tr.is-selected {
+  background: rgba(37, 99, 235, 0.12);
+}
+
+body[data-page="bill-sanction-details"] .cm-legacy-content {
+  min-height: 0;
+}
+
+body[data-page="bill-sanction-details"] .cm-content-scroll {
+  height: 100%;
+}
+
+body[data-page="bill-sanction-details"] .cm-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="bill-sanction-details"] .cm-section .card-surface {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="bill-sanction-details"] .cm-section .table-responsive {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body[data-page="client-maintenance"] .cm-shell-form,
+body[data-page="account-maintenance"] .cm-shell-form,
+body[data-page="bank-parameters"] .cm-shell-form {
   background: var(--cm-surface);
   border-radius: 1.5rem;
   border: 1px solid var(--cm-border);
@@ -22659,14 +22763,18 @@ body[data-page="client-maintenance"] .cm-shell-form {
   backdrop-filter: blur(16px);
 }
 
-body[data-page="client-maintenance"] .card-surface {
+body[data-page="client-maintenance"] .card-surface,
+body[data-page="account-maintenance"] .card-surface,
+body[data-page="bank-parameters"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
 }
 
 
-body[data-page="client-maintenance"] .cm-legacy-nav {
+body[data-page="client-maintenance"] .cm-legacy-nav,
+body[data-page="account-maintenance"] .cm-legacy-nav,
+body[data-page="bank-parameters"] .cm-legacy-nav {
   background: #ffffff;
   border: 1px solid #e5e7eb;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -22677,15 +22785,21 @@ body[data-page="client-maintenance"] .cm-legacy-nav {
   flex-direction: column;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section {
+body[data-page="client-maintenance"] .cm-nav-section,
+body[data-page="account-maintenance"] .cm-nav-section,
+body[data-page="bank-parameters"] .cm-nav-section {
   border-bottom: 1px solid #e5e7eb;
 }
 
-body[data-page="client-maintenance"] .cm-nav-section:last-child {
+body[data-page="client-maintenance"] .cm-nav-section:last-child,
+body[data-page="account-maintenance"] .cm-nav-section:last-child,
+body[data-page="bank-parameters"] .cm-nav-section:last-child {
   border-bottom: none;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle {
+body[data-page="client-maintenance"] .cm-nav-toggle,
+body[data-page="account-maintenance"] .cm-nav-toggle,
+body[data-page="bank-parameters"] .cm-nav-toggle {
   background: #5b9fd9;
   color: #ffffff;
   border: none;
@@ -22703,11 +22817,15 @@ body[data-page="client-maintenance"] .cm-nav-toggle {
   transition: background-color 0.2s ease;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle:hover {
+body[data-page="client-maintenance"] .cm-nav-toggle:hover,
+body[data-page="account-maintenance"] .cm-nav-toggle:hover,
+body[data-page="bank-parameters"] .cm-nav-toggle:hover {
   background: #4a8cc4;
 }
 
-body[data-page="client-maintenance"] .cm-nav-toggle .bi {
+body[data-page="client-maintenance"] .cm-nav-toggle .bi,
+body[data-page="account-maintenance"] .cm-nav-toggle .bi,
+body[data-page="bank-parameters"] .cm-nav-toggle .bi {
   color: #ffffff;
   font-size: 1.1rem;
 }
@@ -22979,6 +23097,16 @@ body[data-page="client-maintenance"] .btn.btn-outline-primary {
   min-height: 1.65rem;
   display: inline-flex;
   align-items: center;
+}
+
+body[data-page="lg-facility-approval"] .input-group .btn.btn-outline-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  min-height: 1.65rem;
 }
 
 body[data-page="client-maintenance"] .form-control:focus,

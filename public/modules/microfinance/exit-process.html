@@ -7,385 +7,290 @@
   <title>Exit Process · MicroFinance</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="exit-process.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
 
-<body>
-  <div class="module-shell">
-    <div class="module-layout">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-      </aside>
+<body class="exit-process copilot-theme" data-page="exit-process">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
 
-      <!-- Main Content -->
-      <main class="content">
-        <form class="form" autocomplete="off" novalidate>
-          <section class="form-section">
-            <!-- Client Details -->
-            <div class="card">
-              <div class="card-header">
-                <i class="bi bi-person-circle"></i>
-                <span>Client Details</span>
+  <div class="cm-workspace">
+    <form id="exit-process-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu"></aside>
+
+      <section class="cm-legacy-content">
+        <section class="ep-top" aria-label="Client details">
+          <div class="ep-form-band" aria-hidden="true"></div>
+          <div class="ep-top__head">
+            <h6 class="ep-top__title mb-0">Client Details</h6>
+          </div>
+
+          <div class="p-3 pt-2">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="CenterId">Center ID</label>
               </div>
-              <div class="card-body">
-                <div class="form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-building"></i>
-                      <span>Center ID</span>
-                    </label>
-                    <div class="input-with-action">
-                      <input type="text" class="form-control" id="CenterId" style="max-width: 140px;" />
-                      <input type="text" class="form-control" id="CenterName" />
-                      <button type="button" class="action-icon-btn" data-ep-lookup="center">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-calendar"></i>
-                      <span>Exit Date</span>
-                    </label>
-                    <input type="date" class="form-control" id="ExitDate" style="max-width: 220px;" />
-                  </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-people"></i>
-                      <span>Group ID</span>
-                    </label>
-                    <div class="input-with-action">
-                      <input type="text" class="form-control" id="GroupId" style="max-width: 140px;" />
-                      <input type="text" class="form-control" id="GroupName" />
-                      <button type="button" class="action-icon-btn" data-ep-lookup="group">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-person"></i>
-                      <span>Client ID</span>
-                    </label>
-                    <div class="input-with-action">
-                      <input type="text" class="form-control" id="ClientId" style="max-width: 140px;" />
-                      <input type="text" class="form-control" id="ClientName" />
-                      <button type="button" class="action-icon-btn" data-ep-lookup="client">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="form-control-group full-row">
-                    <label class="form-label">
-                      <i class="bi bi-box-arrow-right"></i>
-                      <span>Exit Reason</span>
-                    </label>
-                    <select class="form-control" id="ExitReason" style="max-width: 320px;">
-                      <option selected>--Select--</option>
-                      <option>Resigned</option>
-                      <option>Transferred</option>
-                      <option>Demised</option>
-                    </select>
-                  </div>
+              <div class="col-12 col-md-10">
+                <div class="input-group">
+                  <input class="form-control" id="CenterId" name="CenterId" style="max-width: 260px" />
+                  <input class="form-control" id="CenterName" name="CenterName" />
+                  <button type="button" class="btn btn-outline-primary" data-ep-lookup="center" aria-label="Lookup Center">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
+              </div>
+
+              <div class="col-12 col-md-2">
+                <label class="cbs-label" for="GroupId">Group ID</label>
+              </div>
+              <div class="col-12 col-md-10">
+                <div class="input-group" style="max-width: 520px">
+                  <input class="form-control" id="GroupId" name="GroupId" style="max-width: 240px" />
+                  <input class="form-control" id="GroupName" name="GroupName" />
+                  <button type="button" class="btn btn-outline-primary" data-ep-lookup="group" aria-label="Lookup Group">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="ClientId">Client ID</label>
+              </div>
+              <div class="col-12 col-md-10">
+                <div class="input-group">
+                  <input class="form-control" id="ClientId" name="ClientId" style="max-width: 260px" />
+                  <input class="form-control" id="ClientName" name="ClientName" />
+                  <button type="button" class="btn btn-outline-primary" data-ep-lookup="client" aria-label="Lookup Client">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="ExitReason">Exit Reason</label>
+              </div>
+              <div class="col-12 col-md-6">
+                <select class="form-select" id="ExitReason" name="ExitReason">
+                  <option selected>--Select--</option>
+                  <option>Resigned</option>
+                  <option>Transferred</option>
+                  <option>Demised</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-1 text-md-end">
+                <label class="cbs-label" for="ExitDate">Exit Date</label>
+              </div>
+              <div class="col-12 col-md-3">
+                <input class="form-control" id="ExitDate" name="ExitDate" type="date" />
               </div>
             </div>
+          </div>
+        </section>
 
-            <!-- Exit Details / Forfeit Details Tabs -->
-            <div class="card">
-              <div class="card-header tab-header">
-                <div class="nav nav-tabs" role="tablist">
-                  <button class="nav-tab active" id="ep-exit-details-tab" data-bs-toggle="tab" data-bs-target="#ep-exit-details" type="button" role="tab"
-                    aria-controls="ep-exit-details" aria-selected="true">
-                    <i class="bi bi-clipboard-data"></i>
-                    <span>Exit Details</span>
-                  </button>
-                  <button class="nav-tab" id="ep-forfeit-details-tab" data-bs-toggle="tab" data-bs-target="#ep-forfeit-details" type="button" role="tab"
-                    aria-controls="ep-forfeit-details" aria-selected="false">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    <span>Forfeit Details</span>
-                  </button>
-                </div>
-              </div>
-              <div class="card-body">
-                <div class="tab-content">
-                  <!-- Exit Details Tab -->
-                  <div class="tab-pane fade show active" id="ep-exit-details" role="tabpanel" aria-labelledby="ep-exit-details-tab">
-                    <div class="tab-section-header">
-                      <h6 class="tab-section-title">Exit Details</h6>
-                      <div class="tab-section-badge">
-                        <span class="badge-chip">Currency ID</span>
-                      </div>
+        <div class="cm-scroll-region">
+          <section class="ep-tabs mt-3" aria-label="Exit details tabs">
+            <div class="nav nav-tabs ep-tabs__nav" role="tablist">
+              <button class="nav-link active" id="ep-exit-details-tab" data-bs-toggle="tab" data-bs-target="#ep-exit-details" type="button" role="tab"
+                aria-controls="ep-exit-details" aria-selected="true">Exit Details</button>
+              <button class="nav-link" id="ep-forfeit-details-tab" data-bs-toggle="tab" data-bs-target="#ep-forfeit-details" type="button" role="tab"
+                aria-controls="ep-forfeit-details" aria-selected="false">Forfeit Details</button>
+            </div>
+            <div class="tab-content ep-tabs__content">
+              <div class="tab-pane fade show active" id="ep-exit-details" role="tabpanel" aria-labelledby="ep-exit-details-tab" tabindex="0">
+                <section class="ep-panel" aria-label="Exit details">
+                  <header class="ep-panel__head">
+                    <h6 class="ep-panel__title mb-0">Exit Details</h6>
+                    <div class="ep-panel__meta">
+                      <span class="ep-panel__chip">Currency ID</span>
                     </div>
-                    <div class="form-grid two-col">
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-calculator"></i>
-                          <span>Total Recoverable</span>
-                        </label>
-                        <input type="text" class="form-control" id="TotalRecoverable" style="max-width: 220px;" />
+                  </header>
+                  <div class="p-3">
+                    <div class="row g-3">
+                      <div class="col-12 col-lg-6">
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="TotalRecoverable">Total Recoverable</label>
+                          <input class="form-control" id="TotalRecoverable" name="TotalRecoverable" style="max-width: 220px" />
+                        </div>
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ForfeitSavings">Forfeit Savings</label>
+                          <input class="form-control" id="ForfeitSavings" name="ForfeitSavings" style="max-width: 220px" />
+                        </div>
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ChargeOffLoss">Charge-Off Loss</label>
+                          <input class="form-control" id="ChargeOffLoss" name="ChargeOffLoss" style="max-width: 220px" />
+                        </div>
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="NetPayable">Net Payable</label>
+                          <input class="form-control" id="NetPayable" name="NetPayable" style="max-width: 220px" />
+                        </div>
                       </div>
 
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-cash-stack"></i>
-                          <span>Total Payable</span>
-                        </label>
-                        <input type="text" class="form-control" id="TotalPayable" style="max-width: 220px;" />
-                      </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-wallet2"></i>
-                          <span>Forfeit Savings</span>
-                        </label>
-                        <input type="text" class="form-control" id="ForfeitSavings" style="max-width: 220px;" />
-                      </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-piggy-bank"></i>
-                          <span>Forfeit Collateral</span>
-                        </label>
-                        <input type="text" class="form-control" id="ForfeitCollateral" style="max-width: 220px;" />
-                      </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-dash-circle"></i>
-                          <span>Charge-Off Loss</span>
-                        </label>
-                        <input type="text" class="form-control" id="ChargeOffLoss" style="max-width: 220px;" />
-                      </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-shield-check"></i>
-                          <span>Charge-Off Insurance</span>
-                        </label>
-                        <input type="text" class="form-control" id="ChargeOffInsurance" style="max-width: 220px;" />
-                      </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-arrow-down-circle"></i>
-                          <span>Net Payable</span>
-                        </label>
-                        <input type="text" class="form-control" id="NetPayable" style="max-width: 220px;" />
-                      </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-arrow-up-circle"></i>
-                          <span>Net Receivable</span>
-                        </label>
-                        <input type="text" class="form-control" id="NetReceivable" style="max-width: 220px;" />
+                      <div class="col-12 col-lg-6">
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="TotalPayable">Total Payable</label>
+                          <input class="form-control" id="TotalPayable" name="TotalPayable" style="max-width: 220px" />
+                        </div>
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ForfeitCollateral">Forfeit Collateral</label>
+                          <input class="form-control" id="ForfeitCollateral" name="ForfeitCollateral" style="max-width: 220px" />
+                        </div>
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ChargeOffInsurance">Charge-Off Insurance</label>
+                          <input class="form-control" id="ChargeOffInsurance" name="ChargeOffInsurance" style="max-width: 220px" />
+                        </div>
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="NetReceivable">Net Receivable</label>
+                          <input class="form-control" id="NetReceivable" name="NetReceivable" style="max-width: 220px" />
+                        </div>
                       </div>
                     </div>
 
-                    <div class="table-section">
-                      <div class="table-container">
-                        <table class="data-table">
+                    <div class="ep-grid mt-3" aria-label="Transactions">
+                      <div class="table-responsive">
+                        <table class="table table-sm mb-0 ep-table">
                           <thead>
                             <tr>
-                              <th>Account ID</th>
-                              <th>Account Name</th>
-                              <th>Amount</th>
-                              <th>TrxDescription</th>
+                              <th scope="col">Account ID</th>
+                              <th scope="col">Account Name</th>
+                              <th scope="col">Amount</th>
+                              <th scope="col">TrxDescription</th>
                             </tr>
                           </thead>
                           <tbody>
                             <tr>
-                              <td colspan="4" style="text-align: center; color: var(--text-light); padding: 20px;">
-                                No records to display.
-                              </td>
+                              <td class="ep-empty" colspan="4">No records to display.</td>
                             </tr>
                           </tbody>
                         </table>
                       </div>
                     </div>
                   </div>
+                </section>
+              </div>
 
-                  <!-- Forfeit Details Tab -->
-                  <div class="tab-pane fade" id="ep-forfeit-details" role="tabpanel" aria-labelledby="ep-forfeit-details-tab">
-                    <div class="tab-section-header">
-                      <h6 class="tab-section-title">Forfeit Details</h6>
-                    </div>
-                    <div class="form-grid two-col">
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-info-circle"></i>
-                          <span>Forfeit Reason</span>
-                        </label>
-                        <select class="form-control" id="ForfeitReason" style="max-width: 220px;">
-                          <option selected>--Select--</option>
-                          <option>Defaulted</option>
-                          <option>Penalty</option>
-                        </select>
+              <div class="tab-pane fade" id="ep-forfeit-details" role="tabpanel" aria-labelledby="ep-forfeit-details-tab" tabindex="0">
+                <section class="ep-panel" aria-label="Forfeit details">
+                  <header class="ep-panel__head">
+                    <h6 class="ep-panel__title mb-0">Forfeit Details</h6>
+                  </header>
+                  <div class="p-3">
+                    <div class="row g-3">
+                      <div class="col-12 col-md-6">
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ForfeitReason">Forfeit Reason</label>
+                          <select class="form-select" id="ForfeitReason" name="ForfeitReason" style="max-width: 320px">
+                            <option selected>--Select--</option>
+                            <option>Defaulted</option>
+                            <option>Penalty</option>
+                          </select>
+                        </div>
                       </div>
-
-                      <div class="form-control-group">
-                        <label class="form-label">
-                          <i class="bi bi-currency-dollar"></i>
-                          <span>Forfeit Amount</span>
-                        </label>
-                        <input type="text" class="form-control" id="ForfeitAmount" style="max-width: 220px;" />
+                      <div class="col-12 col-md-6">
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ForfeitAmount">Forfeit Amount</label>
+                          <input class="form-control" id="ForfeitAmount" name="ForfeitAmount" style="max-width: 220px" />
+                        </div>
                       </div>
-
-                      <div class="form-control-group full-row">
-                        <label class="form-label">
-                          <i class="bi bi-chat-text"></i>
-                          <span>Remarks</span>
-                        </label>
-                        <input type="text" class="form-control" id="ForfeitRemarks" />
+                      <div class="col-12">
+                        <div class="ep-field-row mb-2">
+                          <label class="cbs-label" for="ForfeitRemarks">Remarks</label>
+                          <input class="form-control" id="ForfeitRemarks" name="ForfeitRemarks" />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </section>
               </div>
             </div>
+          </section>
 
-            <!-- Client Portfolio -->
-            <div class="card">
-              <div class="card-header">
-                <i class="bi bi-briefcase"></i>
-                <span>Client Portfolio</span>
-              </div>
-              <div class="card-body">
-                <div class="form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-gem"></i>
-                      <span>Primary Collateral</span>
-                    </label>
-                    <input type="text" class="form-control" id="PrimaryCollateral" style="max-width: 220px;" />
+          <section class="ep-portfolio mt-3" aria-label="Client portfolio">
+            <header class="ep-portfolio__head">
+              <h6 class="ep-portfolio__title mb-0">Client Portfolio</h6>
+            </header>
+            <div class="p-3">
+              <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="PrimaryCollateral">Primary Collateral</label>
+                    <input class="form-control" id="PrimaryCollateral" name="PrimaryCollateral" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-cash"></i>
-                      <span>Loan Balance</span>
-                    </label>
-                    <input type="text" class="form-control" id="LoanBalance" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="CreditInterest">Credit Interest</label>
+                    <input class="form-control" id="CreditInterest" name="CreditInterest" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-percent"></i>
-                      <span>Credit Interest</span>
-                    </label>
-                    <input type="text" class="form-control" id="CreditInterest" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="Tax">Tax</label>
+                    <input class="form-control" id="Tax" name="Tax" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-graph-up"></i>
-                      <span>Debit Interest</span>
-                    </label>
-                    <input type="text" class="form-control" id="DebitInterest" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="SecondaryCollateral">Secondary Collateral</label>
+                    <input class="form-control" id="SecondaryCollateral" name="SecondaryCollateral" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-receipt"></i>
-                      <span>Tax</span>
-                    </label>
-                    <input type="text" class="form-control" id="Tax" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="AdditionalCollateral">Additional Collateral</label>
+                    <input class="form-control" id="AdditionalCollateral" name="AdditionalCollateral" style="max-width: 220px" />
                   </div>
+                </div>
 
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-three-dots"></i>
-                      <span>Others</span>
-                    </label>
-                    <input type="text" class="form-control" id="Others" style="max-width: 220px;" />
+                <div class="col-12 col-lg-6">
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="LoanBalance">Loan Balance</label>
+                    <input class="form-control" id="LoanBalance" name="LoanBalance" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-badge-vo"></i>
-                      <span>Secondary Collateral</span>
-                    </label>
-                    <input type="text" class="form-control" id="SecondaryCollateral" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="DebitInterest">Debit Interest</label>
+                    <input class="form-control" id="DebitInterest" name="DebitInterest" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-calculator"></i>
-                      <span>Net Balance</span>
-                    </label>
-                    <input type="text" class="form-control" id="NetBalance" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="Others">Others</label>
+                    <input class="form-control" id="Others" name="Others" style="max-width: 220px" />
                   </div>
-
-                  <div class="form-control-group">
-                    <label class="form-label">
-                      <i class="bi bi-plus-square"></i>
-                      <span>Additional Collateral</span>
-                    </label>
-                    <input type="text" class="form-control" id="AdditionalCollateral" style="max-width: 220px;" />
+                  <div class="ep-field-row mb-2">
+                    <label class="cbs-label" for="NetBalance">Net Balance</label>
+                    <input class="form-control" id="NetBalance" name="NetBalance" style="max-width: 220px" />
                   </div>
                 </div>
               </div>
             </div>
           </section>
-        </form>
-      </main>
+        </div>
+      </section>
 
-      <!-- Action Bar -->
-      <aside class="action-bar">
-        <button type="button" class="action-btn print" data-ep-action="print" disabled>
-          <i class="bi bi-printer"></i>
-          <span>Print</span>
-        </button>
-        <button type="button" class="action-btn view" data-ep-action="view">
-          <i class="bi bi-eye"></i>
-          <span>View</span>
-        </button>
-        <button type="button" class="action-btn add" data-ep-action="add" disabled>
-          <i class="bi bi-plus-circle"></i>
-          <span>Add</span>
-        </button>
-        <button type="button" class="action-btn save" data-ep-action="save" disabled>
-          <i class="bi bi-check"></i>
-          <span>Save</span>
-        </button>
-        <button type="button" class="action-btn cancel" data-ep-action="cancel">
-          <i class="bi bi-x"></i>
-          <span>Cancel</span>
-        </button>
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action" data-ep-action="print" disabled>Print</button>
+          <button type="button" class="cm-shell__action" data-ep-action="view">View</button>
+          <button type="button" class="cm-shell__action" data-ep-action="add" disabled>Add</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-ep-action="save" disabled>Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-ep-action="cancel">Cancel</button>
+        </div>
       </aside>
-    </div>
+    </form>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
   <script>
     (function () {
-      // Navigation toggle functionality
-      const navToggles = document.querySelectorAll('.nav-toggle');
-      navToggles.forEach(toggle => {
-        toggle.addEventListener('click', () => {
-          toggle.classList.toggle('collapsed');
-          const navItems = toggle.nextElementSibling;
-          if (navItems) {
-            navItems.classList.toggle('collapsed');
-          }
-        });
-      });
+      const form = document.getElementById('exit-process-form');
+      if (!form) return;
 
-      // Lookup buttons
-      document.querySelectorAll('[data-ep-lookup]').forEach((btn) => {
+      form.querySelectorAll('[data-ep-lookup]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const which = btn.getAttribute('data-ep-lookup');
           window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
         });
       });
 
-      // Action buttons
-      document.querySelectorAll('[data-ep-action]').forEach((btn) => {
+      form.querySelectorAll('[data-ep-action]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const type = btn.getAttribute('data-ep-action');
 

@@ -101,6 +101,8 @@
           ? new URL("../LetterOfGuarantee/form/lg-documents.html", window.location.href).href
           : modalId === "lgGuarantorsModal"
             ? new URL("../LetterOfGuarantee/form/lg-guarantors.html", window.location.href).href
+            : modalId === "lgNotesModal"
+              ? new URL("../LetterOfGuarantee/form/lg-notes.html", window.location.href).href
             : undefined;
         openParentModal(modalId, fallbackUrl);
       },

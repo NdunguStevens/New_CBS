@@ -1,4 +1,6 @@
 (function () {
+  // Note: Dependencies loaded by loan-maintenance.js
+  
   function initBehindTheSceneTabs() {
     const tabButtons = Array.from(document.querySelectorAll("[data-lm-tab]"));
     const panels = Array.from(document.querySelectorAll("[data-lm-tabpanel]"));
