@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transfer Transactions · Transaction</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <style>
+    :root {
+      --primary: #4A90E2;
+      --primary-dark: #357ABD;
+      --secondary: #F5F7FA;
+      --border: #DDE6ED;
+      --text-dark: #2C3E50;
+      --text-gray: #5A6C7D;
+      --text-light: #8B98A5;
+      --white: #FFFFFF;
+      --success: #27AE60;
+      --warning: #F39C12;
+      --danger: #E74C3C;
+      --info: #3498DB;
+      --radius: 3px;
+      --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+      --transition: all 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body.transfer-transaction {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+      color: var(--text-dark);
+      line-height: 1.4;
+      width: 100% !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+    }
+
+    body.transfer-transaction .cm-shell-form {
+      display: block !important;
+      grid-template-columns: none !important;
+      width: 100% !important;
+    }
+
+    body.transfer-transaction .module-layout {
+      display: grid;
+      grid-template-columns: 1fr 120px;
+      min-height: calc(100vh - 50px);
+      background: rgba(255, 255, 255, 0.85);
+      align-items: flex-start;
+    }
+
+    body.transfer-transaction .content {
+      padding: 10px;
+      overflow: auto;
+      max-height: calc(100vh - 50px);
+    }
+
+    body.transfer-transaction .action-bar {
+      width: 120px;
+      background: var(--secondary);
+      border-left: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      max-height: calc(100vh - 50px);
+      overflow-y: auto;
+    }
+
+    body.transfer-transaction .action-btn {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: var(--radius);
+      font-size: 10px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    body.transfer-transaction .action-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    body.transfer-transaction .action-btn i {
+      font-size: 18px;
+    }
+
+    body.transfer-transaction .action-btn.view {
+      color: var(--info);
+      border-color: var(--info);
+    }
+
+    body.transfer-transaction .action-btn.view:hover {
+      background: var(--info);
+      color: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.add {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    body.transfer-transaction .action-btn.add:hover {
+      background: var(--success);
+      color: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.edit {
+      color: var(--warning);
+      border-color: var(--warning);
+    }
+
+    body.transfer-transaction .action-btn.edit:hover {
+      background: var(--warning);
+      color: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.rollback {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    body.transfer-transaction .action-btn.rollback:hover {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.save {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    body.transfer-transaction .action-btn.save:hover {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.cancel {
+      color: var(--text-gray);
+      border-color: var(--border);
+    }
+
+    body.transfer-transaction .action-btn.cancel:hover {
+      background: var(--text-gray);
+      color: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.special {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    body.transfer-transaction .action-btn.special:hover {
+      opacity: 0.9;
+    }
+
+    body.transfer-transaction .action-btn.secondary {
+      color: var(--text-gray);
+      border-color: var(--border);
+      background: var(--white);
+    }
+
+    body.transfer-transaction .action-btn.secondary:hover {
+      background: var(--secondary);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    body.transfer-transaction .cm-cc-titlebar {
+      display: none !important;
+    }
+
+    body.transfer-transaction .cm-workspace {
+      width: 100% !important;
+      display: block !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+      flex: none !important;
+    }
+
+    body.transfer-transaction .card-surface {
+      width: 100% !important;
+      margin-bottom: 0.5rem !important;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    body.transfer-transaction .card-header {
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      padding: 6px 12px;
+      border: none !important;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.transfer-transaction .card-body {
+      padding: 10px;
+    }
+
+    body.transfer-transaction .row {
+      width: 100% !important;
+    }
+
+    body.transfer-transaction .row.g-2 {
+      padding: 10px;
+      --bs-gutter-y: 0.35rem !important;
+      --bs-gutter-x: 0.25rem !important;
+    }
+
+    body.transfer-transaction .cbs-label {
+      white-space: nowrap !important;
+      overflow: visible !important;
+      font-size: 10px !important;
+      font-weight: 600;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    body.transfer-transaction .col-md-3.cbs-label {
+      max-width: 25% !important;
+      flex: 0 0 25% !important;
+    }
+
+    body.transfer-transaction .col-md-3:not(.cbs-label) {
+      max-width: 25% !important;
+      flex: 0 0 25% !important;
+    }
+
+    body.transfer-transaction .col-md-9 {
+      max-width: 75% !important;
+      flex: 0 0 75% !important;
+    }
+
+    body.transfer-transaction .form-control,
+    body.transfer-transaction .form-select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px 8px;
+      font-size: 11px;
+      height: 28px;
+      line-height: 1.4;
+      transition: var(--transition);
+      background: var(--white);
+      color: var(--text-dark);
+    }
+
+    body.transfer-transaction .form-control::placeholder {
+      color: var(--text-light);
+    }
+
+    body.transfer-transaction .form-control:focus,
+    body.transfer-transaction .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+      outline: none;
+    }
+
+    body.transfer-transaction .form-control[readonly] {
+      background: var(--secondary);
+      cursor: not-allowed;
+      color: var(--text-gray);
+    }
+
+    body.transfer-transaction .btn,
+    body.transfer-transaction .input-group .btn {
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--text-gray);
+      transition: var(--transition);
+      padding: 4px 8px;
+      font-size: 11px;
+      height: 28px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    }
+
+    body.transfer-transaction .btn:hover,
+    body.transfer-transaction .input-group .btn:hover {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    body.transfer-transaction .btn:active,
+    body.transfer-transaction .input-group .btn:active {
+      transform: translateY(1px);
+    }
+
+    body.transfer-transaction .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin: 0;
+    }
+
+    body.transfer-transaction .table thead {
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+    }
+
+    body.transfer-transaction .table th {
+      padding: 6px 8px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    body.transfer-transaction .table td {
+      padding: 6px 8px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    body.transfer-transaction .table tbody tr:hover {
+      background: var(--secondary);
+    }
+
+    body.transfer-transaction .button-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 10px;
+      background: var(--secondary);
+      border-top: 1px solid var(--border);
+    }
+
+    body.transfer-transaction .button-row .btn {
+      padding: 6px 20px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    body.transfer-transaction .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 10px;
+      background: var(--secondary);
+      border-top: 1px solid var(--border);
+    }
+
+    body.transfer-transaction .summary-field label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    body.transfer-transaction .form-check-input {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    body.transfer-transaction .form-check-input:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+
+<body class="transfer-transaction" data-page="transfer-transactions">
+  <header class="cm-cc-titlebar" aria-label="Transfer Transactions window header">
+    <div class="cm-cc-titlebar__inner">
+      <div class="cm-cc-titlebar__title">Transfer Transactions</div>
+    </div>
+  </header>
+
+  <div class="cm-workspace">
+    <div class="module-layout">
+      <main class="content" role="main">
+        <form id="transfer-transaction-form" autocomplete="off" novalidate>
+
+        <!-- Main Form Section -->
+        <section class="card-surface">
+          <div class="card-header">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+            <span>Transfer Details</span>
+          </div>
+          <div class="row g-2">
+            <div class="row g-2 align-items-center">
+              <label class="col-md-3 cbs-label text-md-end" for="TransferType">Transfer Type</label>
+              <div class="col-md-3">
+                <select id="TransferType" class="form-select">
+                  <option value="local">Local</option>
+                  <option value="foreign">Foreign</option>
+                </select>
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="SerialId">Serial ID</label>
+              <div class="col-md-3">
+                <input id="SerialId" type="text" class="form-control" />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="TransactionType">Transaction Type</label>
+              <div class="col-md-3">
+                <select id="TransactionType" class="form-select">
+                  <option value="" selected disabled>--Select--</option>
+                </select>
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="AccountType">Account Type</label>
+              <div class="col-md-3">
+                <select id="AccountType" class="form-select">
+                  <option value="customer">Customer</option>
+                  <option value="non-customer">Non-Customer</option>
+                </select>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="BranchId">Branch ID</label>
+              <div class="col-md-3">
+                <input id="BranchId" type="text" class="form-control" value="0101" readonly />
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="HeadOffice">Head Office</label>
+              <div class="col-md-3">
+                <input id="HeadOffice" type="text" class="form-control" value="Head Office" readonly />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="AccountId">Account ID</label>
+              <div class="col-md-9">
+                <div class="input-group">
+                  <input id="AccountId" type="text" class="form-control" />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="CrossCurrency">Cross Currency</label>
+              <div class="col-md-3">
+                <input id="CrossCurrency" type="checkbox" class="form-check-input" />
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="LiquidationOption">Liquidation Option</label>
+              <div class="col-md-3">
+                <select id="LiquidationOption" class="form-select">
+                  <option value="" selected disabled>--Select--</option>
+                </select>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="CostCenterId">CostCenter ID</label>
+              <div class="col-md-9">
+                <div class="input-group">
+                  <input id="CostCenterId" type="text" class="form-control" />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="ValueDate">Value Date</label>
+              <div class="col-md-3">
+                <select id="ValueDate" class="form-select">
+                  <option value="" selected disabled>--Select--</option>
+                </select>
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="InstrumentType">Instrument Type</label>
+              <div class="col-md-3">
+                <select id="InstrumentType" class="form-select">
+                  <option value="" selected disabled>--Select--</option>
+                </select>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="InstrumentDate">Instrument Date</label>
+              <div class="col-md-3">
+                <select id="InstrumentDate" class="form-select">
+                  <option value="" selected disabled>--Select--</option>
+                </select>
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="InstrumentId">Instrument ID</label>
+              <div class="col-md-3">
+                <input id="InstrumentId" type="text" class="form-control" />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="TransactionId">Transaction ID</label>
+              <div class="col-md-9">
+                <div class="input-group">
+                  <input id="TransactionId" type="text" class="form-control" />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="DeclarationRefNo">Declaration/Reference No</label>
+              <div class="col-md-9">
+                <input id="DeclarationRefNo" type="text" class="form-control" />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="Narration">Narration</label>
+              <div class="col-md-9">
+                <input id="Narration" type="text" class="form-control" />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="TransactionCurrency">Transaction Currency</label>
+              <div class="col-md-9">
+                <div class="input-group">
+                  <input id="TransactionCurrency" type="text" class="form-control" />
+                  <button class="btn btn-outline-secondary" type="button">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="TransactionAmount">Transaction Amount</label>
+              <div class="col-md-9">
+                <input id="TransactionAmount" type="number" step="0.01" class="form-control" />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="ExchangeRate">Exchange Rate</label>
+              <div class="col-md-3">
+                <input id="ExchangeRate" type="number" step="0.0001" class="form-control" />
+              </div>
+              <label class="col-md-3 cbs-label text-md-end" for="LocalAmount">Local Amount</label>
+              <div class="col-md-3">
+                <input id="LocalAmount" type="number" step="0.01" class="form-control" />
+              </div>
+
+              <label class="col-md-3 cbs-label text-md-end" for="ForeignAmount">Foreign Amount</label>
+              <div class="col-md-9">
+                <input id="ForeignAmount" type="number" step="0.01" class="form-control" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Button Row -->
+          <div class="button-row">
+            <button type="button" class="btn" data-action="new">New</button>
+            <button type="button" class="btn" data-action="remove">Remove</button>
+            <button type="button" class="btn" data-action="update">Update</button>
+            <button type="button" class="btn" data-action="clear">Clear</button>
+          </div>
+
+          <!-- Table Section -->
+          <div class="card-body" style="padding: 0;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Branch ID</th>
+                  <th>Account Type</th>
+                  <th>Account ID</th>
+                  <th>Account Name</th>
+                  <th>Transaction Type</th>
+                  <th>Currency ID</th>
+                  <th>Amount</th>
+                  <th>Exchange Rate</th>
+                  <th>Narration</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="9" style="text-align: center; padding: 20px; color: var(--text-gray);">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Summary Section -->
+          <div class="summary-row">
+            <div class="summary-field">
+              <label for="TotalDebit">Total Debit</label>
+              <input type="number" class="form-control" id="TotalDebit" readonly />
+            </div>
+            <div class="summary-field">
+              <label for="TotalCredit">Total Credit</label>
+              <input type="number" class="form-control" id="TotalCredit" readonly />
+            </div>
+            <div class="summary-field">
+              <label for="UnPosted">Un-Posted</label>
+              <input type="number" class="form-control" id="UnPosted" readonly />
+            </div>
+          </div>
+        </section>
+
+        </form>
+      </main>
+
+      <aside class="action-bar" aria-label="Actions">
+        <button class="action-btn special" data-action="view-all">
+          <i class="bi bi-list-ul" aria-hidden="true"></i>
+          <span>View All</span>
+        </button>
+        <button class="action-btn secondary" data-action="print">
+          <i class="bi bi-printer" aria-hidden="true"></i>
+          <span>Print</span>
+        </button>
+        <button class="action-btn secondary" data-action="account-info">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          <span>Account Info</span>
+        </button>
+        <button class="action-btn view" data-action="view">
+          <i class="bi bi-eye-fill" aria-hidden="true"></i>
+          <span>View</span>
+        </button>
+        <button class="action-btn add" data-action="add">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i>
+          <span>Add</span>
+        </button>
+        <button class="action-btn edit" data-action="edit">
+          <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+          <span>Edit</span>
+        </button>
+        <button class="action-btn rollback" data-action="rollback">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          <span>RollBack</span>
+        </button>
+        <button class="action-btn save" data-action="save">
+          <i class="bi bi-save-fill" aria-hidden="true"></i>
+          <span>Save</span>
+        </button>
+        <button class="action-btn cancel" data-action="cancel">
+          <i class="bi bi-x-circle" aria-hidden="true"></i>
+          <span>Cancel</span>
+        </button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="formToast" class="alert position-fixed bottom-0 end-0 m-3 d-none" role="alert" style="min-width: 300px; z-index: 9999;"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/clientService.js"></script>
+  <script src="../../assets/js/services/lookupService.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/transaction/transfer-transactions.js" defer></script>
+</body>
+
+</html>

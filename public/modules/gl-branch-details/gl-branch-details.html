@@ -1,0 +1,281 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GL Branch Details</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="gl-branch-details.css">
+</head>
+<body style="margin: 0; padding: 0; background: transparent;">
+
+<div class="gbd-container">
+  <div style="display: grid; grid-template-columns: 160px 1fr 160px; gap: 8px; height: 100%; padding: 8px;">
+    
+    <!-- Left Panel -->
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <div style="position: relative;">
+        <button class="gbd-left-button" id="dataEntryBtn" style="width: 100%; text-align: left; background-color: #ffffff; border: 1.5px solid rgba(15, 23, 42, 0.25); border-radius: 0.375rem; padding: 0.5rem 0.75rem; cursor: pointer; font-size: 0.75rem; font-weight: 600; color: #1f2937; transition: all 0.2s ease;">
+          <i class="bi bi-chevron-down" style="font-size: 0.7rem; margin-right: 4px;"></i>DataEntry
+        </button>
+        <div class="gbd-submenu" id="dataEntrySubmenu" style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1.5px solid #5b9fd9; border-radius: 0.375rem; margin-top: 4px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); z-index: 1000; display: none;">
+          <div class="gbd-submenu-item" data-action="cheque-cpo-management" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease;">
+            <i class="bi bi-journal-check" style="margin-right: 6px;"></i>GL - Cheque/ CPO Management
+          </div>
+          <div class="gbd-submenu-item" data-action="blocking-unblocking" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease;">
+            Blocking/unblocking
+          </div>
+          <div class="gbd-submenu-item" data-action="cheque-book" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease;">
+            GL - Cheque Book
+          </div>
+          <div class="gbd-submenu-item" data-action="stop-payment" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; border-bottom: 1px solid #e5e7eb; transition: all 0.2s ease;">
+            GL - Stop Payment/Void Book
+          </div>
+          <div class="gbd-submenu-item" data-action="cancel-stop" style="padding: 8px 12px; cursor: pointer; font-size: 0.75rem; color: #1f2937; transition: all 0.2s ease;">
+            GL - Cancel Stop
+          </div>
+        </div>
+      </div>
+      <div>
+        <label style="font-size: 0.75rem; color: #6b7280; font-weight: 600; display: block; margin-bottom: 4px;">View</label>
+        <select class="form-select gbd-left-select" id="viewSelect">
+          <option value="" selected>--Select--</option>
+          <option value="statement-view">Statement View</option>
+          <option value="interest-worksheet">Interest Worksheet</option>
+        </select>
+      </div>
+      <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+        <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; margin-bottom: 8px;">Recent Activities</div>
+        <div style="font-size: 0.7rem; color: #9ca3af; background: #f3f4f6; border-radius: 0.375rem; padding: 8px; max-height: 200px; overflow-y: auto;">
+          <div style="margin-bottom: 8px;">No recent activities</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div style="display: flex; flex-direction: column; overflow: hidden; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(91, 159, 217, 0.18); border-radius: 1.5rem; padding: 12px;">
+      <div style="overflow-y: auto; flex: 1;">
+        
+        <!-- GL Cheque/CPO Management Section (Hidden by default) -->
+        <div id="chequeCpoSection" style="display: none; height: 100%;">
+          <iframe src="../gl-cheque-cpo-management/gl-cheque-cpo-management.html" 
+                  style="width: 100%; height: 100%; border: none; border-radius: 0.375rem;"
+                  title="GL Cheque/CPO Management"></iframe>
+        </div>
+
+        <!-- Query Section -->
+        <div id="querySection" style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+          <!-- Row 1: Branch ID, Head Office -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: flex-end;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Branch ID</label>
+              <input type="text" class="form-control" id="branchIdField" value="0101" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Head Office</label>
+              <input type="text" class="form-control" id="headOfficeField" />
+            </div>
+          </div>
+
+          <!-- Row 2: Account ID -->
+          <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin-bottom: 12px; align-items: flex-end;">
+            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; text-align: right;">Account ID</label>
+            <input type="text" class="form-control" id="accountIdField" />
+          </div>
+        </div>
+
+        <!-- GL Branch Details Section -->
+        <div id="glBranchDetailsSection" style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
+          <div style="background: #5b9fd9; color: white; padding: 8px 12px; border-radius: 0.375rem; font-weight: 600; font-size: 0.85rem; margin-bottom: 12px;">
+            GL Branch Details
+          </div>
+
+          <!-- Row 1: Short Name, Currency ID -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Short Name</label>
+              <input type="text" class="form-control" id="shortNameField" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Currency ID</label>
+              <input type="text" class="form-control" id="currencyIdField" />
+            </div>
+          </div>
+
+          <!-- Row 2: Main Account ID -->
+          <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin-bottom: 12px;">
+            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; text-align: right;">Main Account ID</label>
+            <input type="text" class="form-control" id="mainAccountIdField" />
+          </div>
+
+          <!-- Row 3: GL Type, GL Sub Type Group -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Type</label>
+              <select class="form-select" id="glTypeSelect">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Sub Type Group</label>
+              <select class="form-select" id="glSubTypeGroupSelect">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 4: GL Sub Type, GL Category -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Sub Type</label>
+              <select class="form-select" id="glSubTypeSelect">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Category</label>
+              <select class="form-select" id="glCategorySelect">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 5: Posting Type, GL Class -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Posting Type</label>
+              <select class="form-select" id="postingTypeSelect">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Class</label>
+              <select class="form-select" id="glClassSelect">
+                <option selected>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 6: Contra Account ID -->
+          <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin-bottom: 12px;">
+            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; text-align: right;">Contra Account ID</label>
+            <input type="text" class="form-control" id="contraAccountIdField" />
+          </div>
+
+          <!-- Row 7: Do Revaluation -->
+          <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin-bottom: 12px; align-items: center;">
+            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; text-align: right;">Do Revaluation</label>
+            <div style="display: flex; align-items: center;">
+              <input type="checkbox" class="form-check-input" id="doRevaluationCheckbox" style="margin: 0;" />
+            </div>
+          </div>
+
+          <!-- Row 8: Remarks -->
+          <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px;">
+            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; text-align: right; padding-top: 8px;">Remarks</label>
+            <textarea class="form-control" id="remarksField" rows="3" style="resize: vertical;"></textarea>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div id="behindTheSceneSection" style="padding: 12px; background: #5b9fd9; color: white; border-radius: 0.375rem; margin-bottom: 12px;">
+          <div style="font-weight: 600; font-size: 0.85rem; margin-bottom: 12px;">Behind The Scene</div>
+          
+          <!-- Row 1: Opening Balance, Opening Foreign Balance -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Opening Balance</label>
+              <input type="text" class="form-control" id="openingBalanceField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Opening Foreign Balance</label>
+              <input type="text" class="form-control" id="openingForeignBalanceField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+          </div>
+
+          <!-- Row 2: Balance, Foreign Balance -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Balance</label>
+              <input type="text" class="form-control" id="balanceField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Foreign Balance</label>
+              <input type="text" class="form-control" id="foreignBalanceField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+          </div>
+
+          <!-- Row 3: Closed On, Rate -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Closed On</label>
+              <input type="text" class="form-control" id="closedOnField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Rate</label>
+              <input type="text" class="form-control" id="rateField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+          </div>
+
+          <!-- Row 4: Is Blocked, Mean Rate -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Is Blocked</label>
+              <div style="display: flex; align-items: center; margin-top: 6px;">
+                <input type="checkbox" class="form-check-input" id="isBlockedCheckbox" disabled style="margin: 0;" />
+              </div>
+            </div>
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Mean Rate</label>
+              <input type="text" class="form-control" id="meanRateField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+          </div>
+
+          <!-- Row 5: Created By, Supervised By -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Created By</label>
+              <input type="text" class="form-control" id="createdByField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Supervised By</label>
+              <input type="text" class="form-control" id="supervisedByField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+          </div>
+
+          <!-- Row 6: Created On, Supervised On -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Created On</label>
+              <input type="text" class="form-control" id="createdOnField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+            <div>
+              <label style="font-weight: 600; color: rgba(255, 255, 255, 0.8); font-size: 0.75rem; display: block; margin-bottom: 4px;">Supervised On</label>
+              <input type="text" class="form-control" id="supervisedOnField" readonly style="background-color: rgba(255, 255, 255, 0.1); color: white; border-color: rgba(255, 255, 255, 0.3);" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BR.Net Web Banking Section -->
+        <div id="brNetSection" style="padding: 12px; border-top: 1px solid #e5e7eb;">
+          <div style="background: #5b9fd9; color: white; padding: 8px 12px; border-radius: 0.375rem; font-weight: 600; font-size: 0.85rem;">
+            BR.Net Web Banking
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Action Buttons -->
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <button class="gbd-action-btn" id="closeBtn">Close</button>
+      <button class="gbd-action-btn" id="viewBtn">View</button>
+      <button class="gbd-action-btn" id="addBtn">Add</button>
+      <button class="gbd-action-btn" id="saveBtn">Save</button>
+      <button class="gbd-action-btn" id="cancelBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="gl-branch-details.js"></script>
+</body>
+</html>

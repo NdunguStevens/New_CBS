@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Cache Details</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="application-cache-details.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-title">Navigation</div>
+                <button class="nav-toggle" onclick="toggleNav(this)">
+                    <span class="nav-toggle-label">System Utilities</span>
+                    <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                </button>
+                <div class="nav-items">
+                    <button class="nav-item active" onclick="navigateTo('application-cache')">
+                        <i class="bi bi-hdd"></i> App Cache
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('data-cache')">
+                        <i class="bi bi-database"></i> Data Cache
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('system-settings')">
+                        <i class="bi bi-gear"></i> Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <div id="statusMsg" class="status hidden"></div>
+
+                <div class="form">
+                    <!-- Toolbar Card -->
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="toolbar">
+                                <div class="toolbar-group">
+                                    <span class="toolbar-label">Total Items:</span>
+                                    <input type="text" id="totalItems" class="toolbar-input" readonly style="width: 60px;">
+                                </div>
+                                <div class="toolbar-group">
+                                    <input type="text" id="searchField" class="toolbar-input" placeholder="Search..." style="flex: 1;">
+                                    <button id="btnRefresh" class="toolbar-btn">Refresh</button>
+                                </div>
+                                <div class="toolbar-group">
+                                    <input type="text" id="filterField" class="toolbar-input" placeholder="Filter..." style="flex: 1;">
+                                    <button id="btnDelete" class="toolbar-btn">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="table-container">
+                        <div class="card-header">
+                            <i class="bi bi-table"></i> Cache Keys
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data Cache Keys</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <tr class="empty-row">
+                                        <td>No records found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Details Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-info-circle"></i> Cache Details
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid two-col">
+                                <div class="form-control-group">
+                                    <label class="form-label">Keys</label>
+                                    <input type="text" id="keys" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Last Accessed Time</label>
+                                    <input type="text" id="lastAccessedTime" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Scavenging Priority</label>
+                                    <input type="text" id="scavengingPriority" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Will Be Expired</label>
+                                    <input type="text" id="willBeExpired" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Eligible for Scavenging</label>
+                                    <input type="text" id="eligibleForScavenging" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Value</label>
+                                    <input type="text" id="value" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button id="btnRefreshAction" class="action-btn refresh" title="Refresh">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span>Refresh</span>
+                </button>
+                <div class="action-divider"></div>
+                <button id="btnDeleteAction" class="action-btn delete" title="Delete">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="application-cache-details.js"></script>
+</body>
+</html>
+

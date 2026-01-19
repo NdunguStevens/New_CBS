@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock System Record Locks</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="unlock-system-record-locks.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <aside class="sidebar" aria-label="Section navigation">
+                <div class="sidebar-title">Unlock System Record Locks</div>
+
+                <div class="nav-section">
+                    <button type="button" class="nav-toggle" data-current-section="branch">
+                        <i class="bi bi-building" aria-hidden="true"></i>
+                        <span class="nav-toggle-label">Branch</span>
+                        <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="nav-items">
+                        <button type="button" class="nav-item active" data-section="branch">
+                            <i class="bi bi-building" aria-hidden="true"></i>
+                            <span>Branch Selection</span>
+                        </button>
+                        <button type="button" class="nav-item" data-section="records">
+                            <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                            <span>Locked Records</span>
+                        </button>
+                        <button type="button" class="nav-item" data-section="summary">
+                            <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                            <span>Summary</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content" role="main">
+                <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
+                    <i class="bi" aria-hidden="true"></i>
+                    <span class="status-text"></span>
+                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
+                </div>
+
+                <form id="unlockLocksForm" class="form" novalidate>
+                    <div class="form-section" data-section="branch">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-building" aria-hidden="true"></i>
+                                <span>Branch Selection</span>
+                            </div>
+
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label for="branchId" class="form-label"><i class="bi bi-building-fill" aria-hidden="true"></i><span>Branch ID</span></label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="branchId" class="form-control segment-id" placeholder="0101" value="0101">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="branchName" class="form-control segment-desc" value="Head Office" readonly>
+                                        <button type="button" class="btn-inline-search" id="searchBranchBtn" title="Search Branch" aria-label="Search branch">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label class="form-label"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Tip</span></label>
+                                    <input class="form-control" type="text" value="Select a branch then click View." readonly>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="form-section hidden" data-section="records">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                                <span>Locked Records</span>
+                                <span class="card-badge" id="recordCount">0</span>
+                            </div>
+
+                            <div class="card-body">
+                                <div class="table-scroll" aria-label="Locked records table">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 42px;"><span class="sr-only">Select</span></th>
+                                                <th>Our Branch ID</th>
+                                                <th>Module Name</th>
+                                                <th>PK Key</th>
+                                                <th>Operator ID</th>
+                                                <th>Locked On</th>
+                                                <th style="width: 160px;">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="locksTableBody">
+                                            <tr class="empty-row">
+                                                <td colspan="7">No records to display.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="form-section hidden" data-section="summary">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                                <span>Summary Statistics</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="stats-grid">
+                                    <div class="stat-chip">
+                                        <i class="bi bi-lock" aria-hidden="true"></i>
+                                        <div class="stat-info">
+                                            <span class="stat-label">Total Locked Records</span>
+                                            <span class="stat-value" id="statTotal">0</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-chip">
+                                        <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                        <div class="stat-info">
+                                            <span class="stat-label">Oldest Lock</span>
+                                            <span class="stat-value" id="statOldest">--</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-chip">
+                                        <i class="bi bi-unlock" aria-hidden="true"></i>
+                                        <div class="stat-info">
+                                            <span class="stat-label">Unlocked Today</span>
+                                            <span class="stat-value" id="statUnlocked">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </main>
+
+            <aside class="action-bar" aria-label="Actions">
+                <button class="action-btn view" type="button" id="viewBtn">
+                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                    <span>View</span>
+                </button>
+                <button class="action-btn delete" type="button" id="deleteBtn">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                    <span>Delete</span>
+                </button>
+                <button class="action-btn cancel" type="button" id="cancelBtn">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <script src="unlock-system-record-locks.js"></script>
+</body>
+</html>

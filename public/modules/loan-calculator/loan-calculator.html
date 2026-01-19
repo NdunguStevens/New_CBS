@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="loan-calculator.css">
+</head>
+<body>
+    <!-- Loan Calculator Container -->
+    <div class="calculator-container">
+        <!-- Action Buttons Top -->
+        <div class="action-bar">
+            <button class="btn-action btn-primary" id="calculateBtn">
+                <i class="fas fa-calculator"></i> Calculate
+            </button>
+            <button class="btn-action btn-secondary" id="printBtn">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <button class="btn-action btn-cancel" id="cancelBtn">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+        </div>
+
+        <div class="calculator-content">
+            <!-- Input Section -->
+            <div class="form-card">
+                <div class="card-header">
+                    <h3>Loan Parameters</h3>
+                </div>
+                
+                <div class="form-grid-3col">
+                    <!-- Row 1 -->
+                    <div class="form-group">
+                        <label for="principleAmount">Principle Amount <span class="required">*</span></label>
+                        <input type="number" id="principleAmount" class="form-input" placeholder="Enter amount" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestRate">Interest Rate <span class="required">*</span></label>
+                        <input type="number" id="interestRate" class="form-input" placeholder="Enter rate" step="0.01">
+                    </div>
+
+                    <div class="form-group checkbox-wrapper">
+                        <input type="checkbox" id="rule78" class="form-checkbox">
+                        <label for="rule78">Rule 78</label>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="form-group">
+                        <label for="method">Method</label>
+                        <select id="method" class="form-select">
+                            <option value="Flat">Flat</option>
+                            <option value="Reducing">Reducing</option>
+                            <option value="Flat Yearly Reducing">Flat Yearly Reducing</option>
+                            <option value="Reducing With Advance Installment">Reducing With Advance Installment</option>
+                            <option value="Table Based">Table Based</option>
+                            <option value="Financial Year Reducing">Financial Year Reducing</option>
+                            <option value="Equated Principal">Equated Principal</option>
+                            <option value="Flat Premium Financing">Flat Premium Financing</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="periodType">Period Type</label>
+                        <select id="periodType" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Month(s)">Month(s)</option>
+                            <option value="Week(s)">Week(s)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="repaymentFrequency">Repayment Frequency</label>
+                        <select id="repaymentFrequency" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Daily">Daily</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="Fortnight">Fortnight</option>
+                            <option value="Bi-Monthly">Bi-Monthly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Quarterly">Quarterly</option>
+                            <option value="Half Yearly">Half Yearly</option>
+                            <option value="Yearly">Yearly</option>
+                            <option value="On Maturity">On Maturity</option>
+                            <option value="Termly">Termly</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="form-group">
+                        <label for="terms">Terms</label>
+                        <select id="terms" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Month(s)">Month(s)</option>
+                            <option value="Week(s)">Week(s)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="installmentRounding">Installment Rounding</label>
+                        <select id="installmentRounding" class="form-select">
+                            <option value="Nearest 0.01">Nearest 0.01</option>
+                            <option value="Nearest 0.0001">Nearest 0.0001</option>
+                            <option value="Nearest 0.05">Nearest 0.05</option>
+                            <option value="Nearest 0.10">Nearest 0.10</option>
+                            <option value="Nearest 0.25">Nearest 0.25</option>
+                            <option value="Nearest 0.50">Nearest 0.50</option>
+                            <option value="Nearest 1.00">Nearest 1.00</option>
+                            <option value="Nearest 5.00">Nearest 5.00</option>
+                            <option value="Nearest 10.00">Nearest 10.00</option>
+                            <option value="Nearest 50.00">Nearest 50.00</option>
+                            <option value="Nearest 100.00">Nearest 100.00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gracePeriod">Grace Period</label>
+                        <input type="number" id="gracePeriod" class="form-input" placeholder="Grace period" step="1">
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="form-group">
+                        <label for="noOfInstallments">No Of Installments <span class="required">*</span></label>
+                        <input type="number" id="noOfInstallments" class="form-input" placeholder="Number of installments" step="1">
+                    </div>
+
+                    <div class="form-group checkbox-wrapper">
+                        <input type="checkbox" id="termExcludesGrace" class="form-checkbox">
+                        <label for="termExcludesGrace">Term Excludes Grace Period</label>
+                    </div>
+
+                    <div class="form-group checkbox-wrapper">
+                        <input type="checkbox" id="collectInterestDuringGrace" class="form-checkbox">
+                        <label for="collectInterestDuringGrace">Collect Interest During Grace Period</label>
+                    </div>
+
+                    <!-- Row 5 -->
+                    <div class="form-group">
+                        <label for="interestCalcPeriod">Interest Calculation Period</label>
+                        <select id="interestCalcPeriod" class="form-select">
+                            <option value="">--Select--</option>
+                            <option value="Daily">Daily</option>
+                            <option value="Weekly">Weekly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Yearly">Yearly</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="interestRounding">Interest Rounding</label>
+                        <select id="interestRounding" class="form-select">
+                            <option value="Nearest 0.01">Nearest 0.01</option>
+                            <option value="Nearest 0.0001">Nearest 0.0001</option>
+                            <option value="Nearest 0.05">Nearest 0.05</option>
+                            <option value="Nearest 0.10">Nearest 0.10</option>
+                            <option value="Nearest 0.25">Nearest 0.25</option>
+                            <option value="Nearest 0.50">Nearest 0.50</option>
+                            <option value="Nearest 1.00">Nearest 1.00</option>
+                            <option value="Nearest 5.00">Nearest 5.00</option>
+                            <option value="Nearest 10.00">Nearest 10.00</option>
+                            <option value="Nearest 50.00">Nearest 50.00</option>
+                            <option value="Nearest 100.00">Nearest 100.00</option>
+                            <option value="Down 0.01">Down 0.01</option>
+                            <option value="Down 0.05">Down 0.05</option>
+                            <option value="Down 0.10">Down 0.10</option>
+                            <option value="Down 0.25">Down 0.25</option>
+                            <option value="Down 0.50">Down 0.50</option>
+                            <option value="Down 1.00">Down 1.00</option>
+                            <option value="Down 5.00">Down 5.00</option>
+                            <option value="Down 10.00">Down 10.00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group"></div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-card">
+                <div class="card-header">
+                    <h3>Enquiry Results</h3>
+                </div>
+                <div class="results-grid">
+                    <div class="result-box">
+                        <label>INSTALLMENT</label>
+                        <div class="result-amount" id="resultInstallment">0.00</div>
+                    </div>
+                    <div class="result-box">
+                        <label>INTEREST</label>
+                        <div class="result-amount" id="resultInterest">0.00</div>
+                    </div>
+                    <div class="result-box">
+                        <label>LAST INSTALLMENT</label>
+                        <div class="result-amount" id="resultLastInstallment">0.00</div>
+                    </div>
+                    <div class="result-box">
+                        <label>TOTAL PAYMENTS</label>
+                        <div class="result-amount" id="resultTotalPayments">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Table -->
+            <div class="table-card">
+                <div class="card-header">
+                    <h3>Installment Schedule</h3>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Inst No.</th>
+                                <th>Advance Installment</th>
+                                <th>Installment Amount</th>
+                                <th>Prn Amount</th>
+                                <th>Int Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleTableBody">
+                            <tr class="empty-row">
+                                <td colspan="5">No records to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="loan-calculator.js"></script>
+</body>
+</html>

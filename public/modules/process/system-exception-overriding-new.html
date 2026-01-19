@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Exception Overriding</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="system-exception-overriding-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Main Content Area -->
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <!-- Exception Details Card -->
+                <div class="card">
+                    <div class="card-header">Exception Details</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label required" for="branchId">Branch ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="branchId" placeholder="Branch ID">
+                                    <span class="input-group-icon" onclick="handleBranchSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="branchName">Branch Name</label>
+                                <div class="field-control">
+                                    <input type="text" id="branchName" placeholder="Branch Name" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="processDate">Process Date</label>
+                                <div class="field-control">
+                                    <input type="date" id="processDate">
+                                    <span class="input-group-icon" onclick="openDatePicker()"><i class="bi bi-calendar-event"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="refId">Ref ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="refId" placeholder="Reference ID">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exception Override Card -->
+                <div class="card">
+                    <div class="card-header">Exception Override Settings</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-fullwidth">
+                            <div class="field-row">
+                                <label class="field-label required" for="exception">Exception</label>
+                                <div class="field-control">
+                                    <input type="text" id="exception" placeholder="Exception Description">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="actionType">Type Of Action</label>
+                                <div class="field-control">
+                                    <select id="actionType">
+                                        <option value="">-- Select Action Type --</option>
+                                        <option value="Override">Override</option>
+                                        <option value="Waive">Waive</option>
+                                        <option value="Approve">Approve</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()" title="View">View</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled>Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled>Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save" disabled>Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="system-exception-overriding-new.js"></script>
+</body>
+</html>

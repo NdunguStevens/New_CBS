@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Settings</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="identity-settings.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-title">Navigation</div>
+                <button class="nav-toggle" onclick="toggleNav(this)">
+                    <span class="nav-toggle-label">System Utilities</span>
+                    <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                </button>
+                <div class="nav-items">
+                    <button class="nav-item active" onclick="navigateTo('identity-settings')">
+                        <i class="bi bi-gear"></i> Identity Settings
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('change-password')">
+                        <i class="bi bi-lock"></i> Change Password
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('language-selection')">
+                        <i class="bi bi-globe"></i> Language
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('system-audit-trail')">
+                        <i class="bi bi-clipboard-check"></i> Audit Trail
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <div id="statusMsg" class="status hidden"></div>
+
+                <div class="form">
+                    <!-- Form Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-pencil-square"></i> Identity Configuration
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid two-col">
+                                <div class="form-control-group">
+                                    <label class="form-label">Identity For</label>
+                                    <select id="identityFor" class="form-control">
+                                        <option value="">-- Select --</option>
+                                        <option value="Customer">Customer</option>
+                                        <option value="Loan">Loan</option>
+                                        <option value="Deposit">Deposit</option>
+                                    </select>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Identity ID</label>
+                                    <select id="identityId" class="form-control">
+                                        <option value="">-- Select --</option>
+                                        <option value="ID1">ID1</option>
+                                        <option value="ID2">ID2</option>
+                                        <option value="ID3">ID3</option>
+                                    </select>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Caption</label>
+                                    <input type="text" id="caption" class="form-control" placeholder="Field label">
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Format</label>
+                                    <input type="text" id="format" class="form-control" placeholder="Validation pattern">
+                                </div>
+                                <div class="form-control-group full-row">
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="formatRequired">
+                                            <label for="formatRequired">Format Required</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="mandatory">
+                                            <label for="mandatory">Mandatory</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="unique">
+                                            <label for="unique">Unique</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar -->
+                    <div class="card">
+                        <div class="card-body" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;">
+                            <button id="btnNew" class="action-btn" style="background: var(--info); color: var(--white); border-color: var(--info);">
+                                <i class="bi bi-plus-lg"></i> New
+                            </button>
+                            <button id="btnAlter" class="action-btn" style="background: var(--warning); color: var(--white); border-color: var(--warning);">
+                                <i class="bi bi-pencil"></i> Alter
+                            </button>
+                            <button id="btnRemove" class="action-btn" style="background: var(--danger); color: var(--white); border-color: var(--danger);">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                            <button id="btnUpdate" class="action-btn" style="background: var(--success); color: var(--white); border-color: var(--success);">
+                                <i class="bi bi-arrow-clockwise"></i> Update
+                            </button>
+                            <button id="btnClear" class="action-btn" style="background: var(--secondary); color: var(--text-dark); border-color: var(--border);">
+                                <i class="bi bi-eraser"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="table-container">
+                        <div class="card-header" style="background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%); margin: 0; border-radius: 0;">
+                            <i class="bi bi-table"></i> Identity Records
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Identity ID</th>
+                                        <th>ID Caption</th>
+                                        <th>Identity Format</th>
+                                        <th>Is Mandatory</th>
+                                        <th>Is Unique</th>
+                                        <th>Data Cache Keys</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody">
+                                    <tr class="empty-row">
+                                        <td colspan="6">No records found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Behind The Scene Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-info-circle"></i> Behind The Scene
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid three-col">
+                                <div class="form-control-group">
+                                    <label class="form-label">Created By</label>
+                                    <input type="text" id="createdBy" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Created On</label>
+                                    <input type="text" id="createdOn" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Modified By</label>
+                                    <input type="text" id="modifiedBy" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Modified On</label>
+                                    <input type="text" id="modifiedOn" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Supervised By</label>
+                                    <input type="text" id="supervisedBy" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label class="form-label">Supervised On</label>
+                                    <input type="text" id="supervisedOn" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button id="btnView" class="action-btn view" title="View">
+                    <i class="bi bi-eye"></i>
+                    <span>View</span>
+                </button>
+                <button id="btnAdd" class="action-btn add" title="Add">
+                    <i class="bi bi-plus"></i>
+                    <span>Add</span>
+                </button>
+                <button id="btnEdit" class="action-btn edit" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                    <span>Edit</span>
+                </button>
+                <div class="action-divider"></div>
+                <button id="btnDelete" class="action-btn delete" title="Delete">
+                    <i class="bi bi-trash"></i>
+                    <span>Delete</span>
+                </button>
+                <div class="action-divider"></div>
+                <button id="btnSave" class="action-btn save" title="Save">
+                    <i class="bi bi-check"></i>
+                    <span>Save</span>
+                </button>
+                <button id="btnCancel" class="action-btn cancel" title="Cancel">
+                    <i class="bi bi-x"></i>
+                    <span>Cancel</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="identity-settings.js"></script>
+</body>
+</html>
+

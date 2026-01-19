@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Items</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="dashboard-items.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-title">Navigation</div>
+                <button class="nav-toggle" onclick="toggleNav(this)">
+                    <span class="nav-toggle-label">System Utilities</span>
+                    <span class="nav-chevron"><i class="bi bi-chevron-down"></i></span>
+                </button>
+                <div class="nav-items">
+                    <button class="nav-item active" onclick="navigateTo('dashboard-items')">
+                        <i class="bi bi-speedometer2"></i> Dashboard Items
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('app-cache')">
+                        <i class="bi bi-hdd"></i> App Cache
+                    </button>
+                    <button class="nav-item" onclick="navigateTo('data-cache')">
+                        <i class="bi bi-database"></i> Data Cache
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <div id="statusMsg" class="status hidden"></div>
+
+                <!-- Panels Container -->
+                <div class="panels-container">
+                    <!-- Dashboards Panel -->
+                    <div class="card panel-card">
+                        <div class="card-header">
+                            <i class="bi bi-speedometer2"></i> Dashboards
+                        </div>
+                        <div class="card-body">
+                            <ul class="panel-list" id="dashboardsList">
+                                <li class="panel-item" onclick="selectDashboard(this, 'Executive Dashboard')">
+                                    <i class="bi bi-graph-up panel-item-icon"></i>
+                                    <span>Executive Dashboard</span>
+                                </li>
+                                <li class="panel-item" onclick="selectDashboard(this, 'User Analytics')">
+                                    <i class="bi bi-bar-chart panel-item-icon"></i>
+                                    <span>User Analytics</span>
+                                </li>
+                                <li class="panel-item" onclick="selectDashboard(this, 'System Health')">
+                                    <i class="bi bi-activity panel-item-icon"></i>
+                                    <span>System Health</span>
+                                </li>
+                                <li class="panel-item" onclick="selectDashboard(this, 'Operations')">
+                                    <i class="bi bi-gear panel-item-icon"></i>
+                                    <span>Operations</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Parameters Panel -->
+                    <div class="card panel-card">
+                        <div class="card-header">
+                            <i class="bi bi-sliders"></i> Parameters
+                        </div>
+                        <div class="card-body">
+                            <div id="parametersContent" class="placeholder-area">
+                                <span style="font-size: 11px; text-align: center;">Select a dashboard to view parameters</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button id="btnEdit" class="action-btn edit" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                    <span>Edit</span>
+                </button>
+                <div class="action-divider"></div>
+                <button id="btnSave" class="action-btn save" title="Save">
+                    <i class="bi bi-check"></i>
+                    <span>Save</span>
+                </button>
+                <button id="btnCancel" class="action-btn cancel" title="Cancel">
+                    <i class="bi bi-x"></i>
+                    <span>Cancel</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard-items.js"></script>
+</body>
+</html>
+

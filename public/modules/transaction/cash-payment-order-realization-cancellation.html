@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Cash Payment Order (CPO) Realization / Cancellation · Transaction</title>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+	<link rel="stylesheet" href="../../assets/css/styles.css" />
+	<style>
+		:root {
+			--primary: #4A90E2;
+			--primary-dark: #357ABD;
+			--secondary: #F5F7FA;
+			--border: #DDE6ED;
+			--text-dark: #2C3E50;
+			--text-gray: #5A6C7D;
+			--text-light: #8B98A5;
+			--white: #FFFFFF;
+			--success: #27AE60;
+			--warning: #F39C12;
+			--danger: #E74C3C;
+			--info: #3498DB;
+			--radius: 3px;
+			--shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+			--transition: all 0.2s ease;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body.cpo-realization-cancellation {
+			margin: 0;
+			font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+			background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+			color: var(--text-dark);
+			line-height: 1.4;
+			width: 100% !important;
+			height: 100vh !important;
+			overflow: hidden !important;
+		}
+
+		body.cpo-realization-cancellation .cm-cc-titlebar {
+			display: none !important;
+		}
+
+		body.cpo-realization-cancellation .cm-shell-form {
+			display: block !important;
+			grid-template-columns: none !important;
+			width: 100% !important;
+		}
+
+		body.cpo-realization-cancellation .module-layout {
+			display: grid;
+			grid-template-columns: 1fr 120px;
+			min-height: 100vh;
+			background: rgba(255, 255, 255, 0.85);
+			align-items: flex-start;
+		}
+
+		body.cpo-realization-cancellation .content {
+			padding: 10px;
+			overflow: auto;
+			max-height: 100vh;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+
+		body.cpo-realization-cancellation .card-surface {
+			background: var(--white);
+			border: 1px solid var(--border);
+			border-radius: 4px;
+			box-shadow: var(--shadow-sm);
+			overflow: hidden;
+			margin-bottom: 10px;
+		}
+
+		body.cpo-realization-cancellation .card-header {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+			color: var(--white);
+			padding: 6px 12px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		body.cpo-realization-cancellation .card-body {
+			padding: 10px;
+		}
+
+		body.cpo-realization-cancellation .form-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			row-gap: 8px;
+			column-gap: 12px;
+		}
+
+		body.cpo-realization-cancellation .form-control-group {
+			display: flex;
+			flex-direction: column;
+			gap: 3px;
+		}
+
+		body.cpo-realization-cancellation .form-label {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			font-size: 10px;
+			font-weight: 600;
+			color: var(--primary);
+		}
+
+		body.cpo-realization-cancellation .form-control,
+		body.cpo-realization-cancellation .form-select {
+			padding: 4px 8px;
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			font-size: 11px;
+			color: var(--text-dark);
+			background: var(--white);
+			transition: var(--transition);
+			height: 28px;
+			line-height: 1.4;
+		}
+
+		body.cpo-realization-cancellation .form-control::placeholder {
+			color: var(--text-light);
+		}
+
+		body.cpo-realization-cancellation .form-control:focus,
+		body.cpo-realization-cancellation .form-select:focus {
+			outline: none;
+			border-color: var(--primary);
+			box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+		}
+
+		body.cpo-realization-cancellation .form-control[readonly] {
+			background: var(--secondary);
+			cursor: not-allowed;
+			color: var(--text-gray);
+		}
+
+		body.cpo-realization-cancellation .input-group {
+			display: flex;
+			align-items: center;
+			gap: 0;
+			border: 1px solid var(--border);
+			border-radius: var(--radius);
+			overflow: hidden;
+			background: var(--white);
+			height: 28px;
+		}
+
+		body.cpo-realization-cancellation .input-group .form-control {
+			flex: 1;
+			border: none !important;
+			border-radius: 0 !important;
+			background: transparent !important;
+			box-shadow: none !important;
+			height: 100%;
+		}
+
+		body.cpo-realization-cancellation .input-group .btn {
+			border-radius: 0 !important;
+			border: none;
+			border-left: 1px solid var(--border) !important;
+			height: 100%;
+			padding: 4px 10px;
+			background: var(--secondary);
+			color: var(--text-gray);
+			cursor: pointer;
+			transition: var(--transition);
+			font-size: 11px;
+		}
+
+		body.cpo-realization-cancellation .input-group .btn:hover {
+			background: var(--primary);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .input-group:focus-within {
+			border-color: var(--primary);
+			box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+		}
+
+		body.cpo-realization-cancellation .form-check-input {
+			width: 18px;
+			height: 18px;
+			border: 1px solid var(--border);
+			cursor: pointer;
+		}
+
+		body.cpo-realization-cancellation .form-check-input:checked {
+			background-color: var(--primary);
+			border-color: var(--primary);
+		}
+
+		body.cpo-realization-cancellation .form-check {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		body.cpo-realization-cancellation .form-check-label {
+			font-size: 10px;
+			font-weight: 600;
+			color: var(--primary);
+			margin-bottom: 0;
+		}
+
+		body.cpo-realization-cancellation .action-bar {
+			width: 120px;
+			background: var(--secondary);
+			border-left: 1px solid var(--border);
+			padding: 10px 6px;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			position: sticky;
+			top: 0;
+			align-self: flex-start;
+			max-height: 100vh;
+			overflow-y: auto;
+		}
+
+		body.cpo-realization-cancellation .action-btn {
+			width: 100%;
+			padding: 7px 8px;
+			border-radius: var(--radius);
+			font-size: 10px;
+			font-weight: 500;
+			border: 1px solid var(--border);
+			background: var(--white);
+			color: var(--text-dark);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 4px;
+			cursor: pointer;
+			transition: var(--transition);
+		}
+
+		body.cpo-realization-cancellation .action-btn:hover:not(:disabled) {
+			transform: translateY(-1px);
+			box-shadow: var(--shadow-sm);
+		}
+
+		body.cpo-realization-cancellation .action-btn:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+
+		body.cpo-realization-cancellation .action-btn.view {
+			color: var(--info);
+			border-color: var(--info);
+		}
+
+		body.cpo-realization-cancellation .action-btn.view:hover:not(:disabled) {
+			background: var(--info);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.add {
+			color: var(--success);
+			border-color: var(--success);
+		}
+
+		body.cpo-realization-cancellation .action-btn.add:hover:not(:disabled) {
+			background: var(--success);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.edit {
+			color: var(--warning);
+			border-color: var(--warning);
+		}
+
+		body.cpo-realization-cancellation .action-btn.edit:hover:not(:disabled) {
+			background: var(--warning);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.delete {
+			color: var(--danger);
+			border-color: var(--danger);
+		}
+
+		body.cpo-realization-cancellation .action-btn.delete:hover:not(:disabled) {
+			background: var(--danger);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.save {
+			color: var(--success);
+			border-color: var(--success);
+		}
+
+		body.cpo-realization-cancellation .action-btn.save:hover:not(:disabled) {
+			background: var(--success);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.cancel {
+			color: var(--danger);
+			border-color: var(--danger);
+		}
+
+		body.cpo-realization-cancellation .action-btn.cancel:hover:not(:disabled) {
+			background: var(--danger);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.info {
+			color: var(--info);
+			border-color: var(--info);
+		}
+
+		body.cpo-realization-cancellation .action-btn.info:hover:not(:disabled) {
+			background: var(--info);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .action-btn.print {
+			color: var(--text-dark);
+			border-color: var(--border);
+		}
+
+		body.cpo-realization-cancellation .action-btn.print:hover:not(:disabled) {
+			background: var(--text-dark);
+			color: var(--white);
+		}
+
+		body.cpo-realization-cancellation .full-width {
+			grid-column: 1 / -1;
+		}
+	</style>
+</head>
+
+<body class="cpo-realization-cancellation legacy-desktop" data-page="cpo-realization-cancellation">
+	<div class="module-layout">
+		<main class="content" role="main">
+			<form id="cpo-rc-form" class="cm-shell-form" autocomplete="off" novalidate>
+			<form id="cpo-rc-form" class="cm-shell-form" autocomplete="off" novalidate>
+
+				<!-- CPO Identifiers Section -->
+				<section id="cpo-identifiers" class="card-surface">
+					<div class="card-header">
+						<i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+						<span>Cash Payment Order (CPO)</span>
+					</div>
+					<div class="card-body">
+						<div class="form-grid">
+							<!-- Action Type -->
+							<div class="form-control-group">
+								<label for="ActionType" class="form-label">
+									<i class="bi bi-gear" aria-hidden="true"></i>
+									<span>Action Type</span>
+								</label>
+								<select id="ActionType" name="ActionType" class="form-select" required aria-required="true">
+									<option value="REALIZATION" selected>Realization</option>
+									<option value="CANCELLATION">Cancellation</option>
+								</select>
+							</div>
+
+							<!-- Serial ID -->
+							<div class="form-control-group">
+								<label for="SerialID" class="form-label">
+									<i class="bi bi-hash" aria-hidden="true"></i>
+									<span>Serial ID</span>
+								</label>
+								<input id="SerialID" name="SerialID" type="text" class="form-control" />
+							</div>
+
+							<!-- Branch ID - Full Width with combo -->
+							<div class="form-control-group full-width">
+								<label for="BranchID" class="form-label">
+									<i class="bi bi-building" aria-hidden="true"></i>
+									<span>Branch ID</span>
+								</label>
+								<div class="input-group">
+									<input id="BranchID" name="BranchID" type="text" class="form-control" placeholder="0101" required aria-required="true" style="flex: 0 0 100px;" />
+									<input id="BranchName" name="BranchName" type="text" class="form-control" placeholder="Head Office" style="flex: 1;" />
+									<button class="btn" type="button" aria-label="Lookup branch" data-lookup="branch">
+										<i class="bi bi-search"></i>
+									</button>
+								</div>
+							</div>
+
+							<!-- Account ID -->
+							<div class="form-control-group">
+								<label for="AccountID" class="form-label">
+									<i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+									<span>Account ID</span>
+								</label>
+								<div class="input-group">
+									<input id="AccountID" name="AccountID" type="text" class="form-control" required aria-required="true" />
+									<button class="btn" type="button" aria-label="Lookup account" data-lookup="account">
+										<i class="bi bi-search"></i>
+									</button>
+								</div>
+							</div>
+
+							<!-- CPO Serial ID -->
+							<div class="form-control-group">
+								<label for="CPOSerialID" class="form-label">
+									<i class="bi bi-receipt" aria-hidden="true"></i>
+									<span>CPO Serial ID</span>
+								</label>
+								<input id="CPOSerialID" name="CPOSerialID" type="text" class="form-control" required aria-required="true" />
+							</div>
+
+							<!-- Cheque Date -->
+							<div class="form-control-group">
+								<label for="ChequeDate" class="form-label">
+									<i class="bi bi-calendar-event" aria-hidden="true"></i>
+									<span>Cheque Date</span>
+								</label>
+								<select id="ChequeDate" name="ChequeDate" class="form-select">
+									<option value="" selected>--Select--</option>
+								</select>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- CPO Details Section -->
+				<section id="cpo-details" class="card-surface">
+					<div class="card-header">
+						<i class="bi bi-info-circle" aria-hidden="true"></i>
+						<span>CPO Details</span>
+					</div>
+					<div class="card-body">
+						<div class="form-grid">
+							<!-- Beneficiary Name -->
+							<div class="form-control-group">
+								<label for="BeneficiaryName" class="form-label">
+									<i class="bi bi-person" aria-hidden="true"></i>
+									<span>Beneficiary Name</span>
+								</label>
+								<input id="BeneficiaryName" name="BeneficiaryName" type="text" class="form-control" />
+							</div>
+
+							<!-- Account Payee Checkbox -->
+							<div class="form-control-group">
+								<label class="form-label">&nbsp;</label>
+								<div class="form-check">
+									<input id="AccountPayee" name="AccountPayee" class="form-check-input" type="checkbox" />
+									<label class="form-check-label" for="AccountPayee">Account Payee</label>
+								</div>
+							</div>
+
+							<!-- Service Type -->
+							<div class="form-control-group">
+								<label for="ServiceType" class="form-label">
+									<i class="bi bi-tag" aria-hidden="true"></i>
+									<span>Service Type</span>
+								</label>
+								<input id="ServiceType" name="ServiceType" type="text" class="form-control" />
+							</div>
+
+							<!-- Payable At -->
+							<div class="form-control-group">
+								<label for="PayableAt" class="form-label">
+									<i class="bi bi-geo-alt" aria-hidden="true"></i>
+									<span>Payable At</span>
+								</label>
+								<input id="PayableAt" name="PayableAt" type="text" class="form-control" />
+							</div>
+
+							<!-- CPO Account ID -->
+							<div class="form-control-group">
+								<label for="CPOAccountID" class="form-label">
+									<i class="bi bi-credit-card" aria-hidden="true"></i>
+									<span>Account ID</span>
+								</label>
+								<input id="CPOAccountID" name="CPOAccountID" type="text" class="form-control" />
+							</div>
+
+							<!-- Status -->
+							<div class="form-control-group">
+								<label for="Status" class="form-label">
+									<i class="bi bi-badge-ad" aria-hidden="true"></i>
+									<span>Status</span>
+								</label>
+								<input id="Status" name="Status" type="text" class="form-control" />
+							</div>
+
+							<!-- Payable Branch ID -->
+							<div class="form-control-group">
+								<label for="PayableBranchID" class="form-label">
+									<i class="bi bi-building" aria-hidden="true"></i>
+									<span>Payable Branch ID</span>
+								</label>
+								<input id="PayableBranchID" name="PayableBranchID" type="text" class="form-control" />
+							</div>
+
+							<!-- Exchange Rate -->
+							<div class="form-control-group">
+								<label for="ExchangeRate" class="form-label">
+									<i class="bi bi-percent" aria-hidden="true"></i>
+									<span>Exchange Rate</span>
+								</label>
+								<input id="ExchangeRate" name="ExchangeRate" type="number" step="0.0001" class="form-control" />
+							</div>
+
+							<!-- Cheque Amount -->
+							<div class="form-control-group">
+								<label for="ChequeAmount" class="form-label">
+									<i class="bi bi-cash-stack" aria-hidden="true"></i>
+									<span>Cheque Amount</span>
+								</label>
+								<input id="ChequeAmount" name="ChequeAmount" type="number" step="0.01" class="form-control" />
+							</div>
+
+							<!-- Profit/Loss -->
+							<div class="form-control-group">
+								<label for="ProfitLoss" class="form-label">
+									<i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+									<span>Profit/Loss</span>
+								</label>
+								<input id="ProfitLoss" name="ProfitLoss" type="number" step="0.01" class="form-control" />
+							</div>
+
+							<!-- Currency ID -->
+							<div class="form-control-group">
+								<label for="CurrencyID" class="form-label">
+									<i class="bi bi-currency-exchange" aria-hidden="true"></i>
+									<span>Currency ID</span>
+								</label>
+								<input id="CurrencyID" name="CurrencyID" type="text" class="form-control" />
+							</div>
+
+							<!-- Payment Amount -->
+							<div class="form-control-group">
+								<label for="PaymentAmount" class="form-label">
+									<i class="bi bi-cash" aria-hidden="true"></i>
+									<span>Payment Amount</span>
+								</label>
+								<input id="PaymentAmount" name="PaymentAmount" type="number" step="0.01" class="form-control" />
+							</div>
+
+							<!-- Local Amount -->
+							<div class="form-control-group">
+								<label for="LocalAmount" class="form-label">
+									<i class="bi bi-currency-dollar" aria-hidden="true"></i>
+									<span>Local Amount</span>
+								</label>
+								<input id="LocalAmount" name="LocalAmount" type="number" step="0.01" class="form-control" />
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- Payment Details Section -->
+				<section id="payment-details" class="card-surface">
+					<div class="card-header">
+						<i class="bi bi-wallet2" aria-hidden="true"></i>
+						<span>Payment Details</span>
+					</div>
+					<div class="card-body">
+						<div class="form-grid">
+							<!-- By Transfer Checkbox -->
+							<div class="form-control-group">
+								<label class="form-label">&nbsp;</label>
+								<div class="form-check">
+									<input id="ByTransfer" name="ByTransfer" class="form-check-input" type="checkbox" />
+									<label class="form-check-label" for="ByTransfer">By Transfer</label>
+								</div>
+							</div>
+
+							<!-- Till ID -->
+							<div class="form-control-group">
+								<label for="TillID" class="form-label">
+									<i class="bi bi-inbox" aria-hidden="true"></i>
+									<span>Till ID</span>
+								</label>
+								<div class="input-group">
+									<input id="TillID" name="TillID" type="text" class="form-control" />
+									<button class="btn" type="button" aria-label="Lookup till" data-lookup="till">
+										<i class="bi bi-search"></i>
+									</button>
+								</div>
+							</div>
+
+							<!-- Account Type -->
+							<div class="form-control-group">
+								<label for="AccountType" class="form-label">
+									<i class="bi bi-card-list" aria-hidden="true"></i>
+									<span>Account Type</span>
+								</label>
+								<select id="AccountType" name="AccountType" class="form-select">
+									<option value="CUSTOMER" selected>Customer</option>
+									<option value="GL">GL</option>
+								</select>
+							</div>
+
+							<!-- Payment Currency ID -->
+							<div class="form-control-group">
+								<label for="PaymentCurrencyID" class="form-label">
+									<i class="bi bi-currency-exchange" aria-hidden="true"></i>
+									<span>Payment Currency ID</span>
+								</label>
+								<input id="PaymentCurrencyID" name="PaymentCurrencyID" type="text" class="form-control" />
+							</div>
+
+							<!-- Credit Branch ID -->
+							<div class="form-control-group">
+								<label for="CreditBranchID" class="form-label">
+									<i class="bi bi-building" aria-hidden="true"></i>
+									<span>Credit Branch ID</span>
+								</label>
+								<div class="input-group">
+									<input id="CreditBranchID" name="CreditBranchID" type="text" class="form-control" />
+									<button class="btn" type="button" aria-label="Lookup credit branch" data-lookup="credit-branch">
+										<i class="bi bi-search"></i>
+									</button>
+								</div>
+							</div>
+
+							<!-- Charges -->
+							<div class="form-control-group">
+								<label for="Charges" class="form-label">
+									<i class="bi bi-receipt" aria-hidden="true"></i>
+									<span>Charges</span>
+								</label>
+								<input id="Charges" name="Charges" type="number" step="0.01" class="form-control" />
+							</div>
+
+							<!-- Credit Account ID -->
+							<div class="form-control-group">
+								<label for="CreditAccountID" class="form-label">
+									<i class="bi bi-credit-card" aria-hidden="true"></i>
+									<span>Credit Acc. ID</span>
+								</label>
+								<div class="input-group">
+									<input id="CreditAccountID" name="CreditAccountID" type="text" class="form-control" />
+									<button class="btn" type="button" aria-label="Lookup credit account" data-lookup="credit-account">
+										<i class="bi bi-search"></i>
+									</button>
+								</div>
+							</div>
+
+							<!-- Waive Charges Checkbox -->
+							<div class="form-control-group">
+								<label class="form-label">&nbsp;</label>
+								<div class="form-check">
+									<input id="WaiveCharges" name="WaiveCharges" class="form-check-input" type="checkbox" />
+									<label class="form-check-label" for="WaiveCharges">Waive Charges</label>
+								</div>
+							</div>
+
+							<!-- Charge Currency ID -->
+							<div class="form-control-group">
+								<label for="ChargeCurrencyID" class="form-label">
+									<i class="bi bi-currency-exchange" aria-hidden="true"></i>
+									<span>Charge Currency ID</span>
+								</label>
+								<input id="ChargeCurrencyID" name="ChargeCurrencyID" type="text" class="form-control" />
+							</div>
+
+							<!-- Net Payable -->
+							<div class="form-control-group">
+								<label for="NetPayable" class="form-label">
+									<i class="bi bi-calculator" aria-hidden="true"></i>
+									<span>Net Payable</span>
+								</label>
+								<input id="NetPayable" name="NetPayable" type="number" step="0.01" class="form-control" />
+							</div>
+
+							<!-- Reason -->
+							<div class="form-control-group">
+								<label for="Reason" class="form-label">
+									<i class="bi bi-journal-text" aria-hidden="true"></i>
+									<span>Reason</span>
+								</label>
+								<input id="Reason" name="Reason" type="text" class="form-control" />
+							</div>
+						</div>
+					</div>
+				</section>
+			</form>
+		</main>
+
+		<!-- Right Action Bar -->
+		<aside class="action-bar" aria-label="Actions">
+			<button type="button" class="action-btn view">
+				<i class="bi bi-eye"></i>
+				<span>View All</span>
+			</button>
+			<button type="button" class="action-btn info" disabled>
+				<i class="bi bi-info-circle"></i>
+				<span>Account Info</span>
+			</button>
+			<button type="button" class="action-btn print" disabled>
+				<i class="bi bi-printer"></i>
+				<span>Print</span>
+			</button>
+			<button type="button" class="action-btn view">
+				<i class="bi bi-eye"></i>
+				<span>View</span>
+			</button>
+			<button type="button" class="action-btn add">
+				<i class="bi bi-plus-circle"></i>
+				<span>Add</span>
+			</button>
+			<button type="button" class="action-btn edit" disabled>
+				<i class="bi bi-pencil"></i>
+				<span>Edit</span>
+			</button>
+			<button type="button" class="action-btn delete" disabled>
+				<i class="bi bi-trash"></i>
+				<span>Delete</span>
+			</button>
+			<button type="button" class="action-btn save">
+				<i class="bi bi-save"></i>
+				<span>Save</span>
+			</button>
+			<button type="button" class="action-btn cancel">
+				<i class="bi bi-x-circle"></i>
+				<span>Cancel</span>
+			</button>
+		</aside>
+	</div>
+
+		</aside>
+	</div>
+</body>
+
+</html>

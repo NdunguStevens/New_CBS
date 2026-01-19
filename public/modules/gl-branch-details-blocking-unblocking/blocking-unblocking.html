@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blocking/Unblocking</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <link rel="stylesheet" href="blocking-unblocking.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="blocking-container">
+        <div class="blocking-content">
+            <!-- Account Header -->
+            <div class="account-header">
+                <span class="account-number">0101 ::</span>
+            </div>
+
+            <!-- Main Form Section -->
+            <div class="main-form-section">
+                <div class="form-row">
+                    <label for="reason">Reason</label>
+                    <select id="reason" class="form-control">
+                        <option value="">Select</option>
+                        <option value="fraud">Fraud</option>
+                        <option value="dormant">Dormant Account</option>
+                        <option value="court-order">Court Order</option>
+                        <option value="customer-request">Customer Request</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" class="form-control">
+                </div>
+
+                <div class="form-row">
+                    <label for="instructionGivenBy">Instruction Given By</label>
+                    <input type="text" id="instructionGivenBy" class="form-control">
+                </div>
+            </div>
+
+            <!-- Behind The Scene Section -->
+        <div style="padding: 16px; background: #5b9fd9; color: white; border-radius: 0.375rem; margin-bottom: 12px;">
+            <!-- Behind The Scene Section -->
+            <div class="behind-scene-section">
+                <div class="section-header">Behind The Scene</div>
+                <div class="section-body">
+                    <div class="form-row-group">
+                        <div class="form-row">
+                            <label for="previousStatus">Previous Status</label>
+                            <input type="text" id="previousStatus" class="form-control" readonly>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="date">Date</label>
+                            <input type="text" id="date" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row-group">
+                        <div class="form-row">
+                            <label for="reasonId">Reason ID</label>
+                            <input type="text" id="reasonId" class="form-control" readonly>
+                        </div>
+
+                        <div class="form-row">
+                            <label for="descriptionReadonly">Description</label>
+                            <input type="text" id="descriptionReadonly" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row-group">
+                        <div class="form-row">
+                            <label for="instructionGivenByReadonly">Instruction Given By</label>
+                            <input type="text" id="instructionGivenByReadonly" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row-dual">
+                        <div class="form-row-half">
+                            <label for="createdBy">Created By</label>
+                            <input type="text" id="createdBy" class="form-control" readonly>
+                        </div>
+
+                        <div class="form-row-half">
+                            <label for="supervisedBy">Supervised By</label>
+                            <input type="text" id="supervisedBy" class="form-control" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row-dual">
+                        <div class="form-row-half">
+                            <label for="createdOn">Created On</label>
+                            <input type="text" id="createdOn" class="form-control" readonly>
+                        </div>
+
+                        <div class="form-row-half">
+                            <label for="supervisedOn">Supervised On</label>
+                            <input type="text" id="supervisedOn" class="form-control" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage" style="display: none;">
+                <span class="error-text">Field cannot be blank[No:1211]</span>
+            </div>
+        </div>
+
+        <!-- Action Panel -->
+        <div class="action-panel">
+            <button type="button" class="action-btn action-btn-history">
+                History
+            </button>
+            <button type="button" class="action-btn action-btn-edit">
+                Edit
+            </button>
+            <button type="button" class="action-btn action-btn-save">
+                Save
+            </button>
+            <button type="button" class="action-btn action-btn-cancel">
+                Cancel
+            </button>
+            <button type="button" class="action-btn action-btn-back">
+                Back
+            </button>
+        </div>
+    </div>
+
+    <!-- BR.Net Web Banking Footer -->
+    <div class="footer-branding">BR.Net Web Banking</div>
+
+    <script src="blocking-unblocking.js"></script>
+</body>
+</html>
