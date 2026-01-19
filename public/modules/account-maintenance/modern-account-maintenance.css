@@ -1,11 +1,11 @@
 /* Account Maintenance - Overdraft-style theme (keep all controls intact) */
 :root {
-    --primary: #4A90E2;
-    --primary-dark: #357ABD;
-    --secondary: #F5F7FA;
-    --border: #DDE6ED;
-    --text-dark: #2C3E50;
-    --text-gray: #5A6C7D;
+    --primary: var(--copilot-primary, #4A90E2);
+    --primary-dark: var(--copilot-primary-hover, #357ABD);
+    --secondary: var(--kairo-form-actions-bg, #F5F7FA);
+    --border: var(--kairo-border-color, #DDE6ED);
+    --text-dark: var(--copilot-text-main, #2C3E50);
+    --text-gray: var(--copilot-text-muted, #5A6C7D);
     --text-light: #8B98A5;
     --white: #FFFFFF;
     --success: #27AE60;
@@ -26,13 +26,13 @@
 body {
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     font-size: 11px;
-    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    background: #F4F5F7;
     color: var(--text-dark);
 }
 
 /* Window */
 .window {
-    background: rgba(255, 255, 255, 0.85);
+    background: #F4F5F7;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -266,7 +266,7 @@ body {
     min-height: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.92);
+    background: #F4F5F7;
     box-shadow: var(--shadow-sm);
     overflow: hidden;
 }
