@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Defined Fields 3</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #0f172a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-body: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --border-color: #e2e8f0;
+            --input-focus: #3b82f6;
+            --input-focus-rgba: rgba(59, 130, 246, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .udf-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .udf-content {
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-right: 12px;
+        }
+
+        .udf-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .udf-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .udf-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .dynamic-fields-container {
+            flex: 1;
+            background: white;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .fields-header {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            height: 40px;
+            width: 100%;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: var(--text-muted);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .status-badge {
+            margin-top: 20px;
+            padding: 12px 16px;
+            background-color: #fff1f2;
+            color: #e11d48;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #fecdd3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+        }
+
+        .udf-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(248, 250, 252, 0.5);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            height: 100%;
+        }
+
+        .sidebar-spacer {
+            flex: 1;
+        }
+
+        .sidebar-btn {
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background-color: white;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sidebar-btn:hover:not(:disabled) {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: #f1f5f9;
+        }
+
+        .sidebar-btn.primary {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            border: none;
+        }
+
+        .sidebar-btn.secondary {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.1);
+        }
+
+        @media (max-width: 1024px) {
+            .udf-wrapper {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .udf-sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+                height: auto;
+            }
+
+            .sidebar-btn {
+                flex: 1 1 140px;
+            }
+
+            .sidebar-spacer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="udf-wrapper">
+        <div class="udf-content">
+            <div class="dynamic-fields-container">
+                <div class="fields-header"></div>
+                <div class="empty-state">
+                    <i class="fas fa-layer-group empty-icon"></i>
+                    <p style="font-weight: 500;">No custom fields have been defined for User Defined Fields 3.</p>
+                </div>
+            </div>
+
+            <div class="status-badge">
+                <i class="fas fa-info-circle"></i>
+                User Fields Not Defined [No:216006]
+            </div>
+        </div>
+
+        <div class="udf-sidebar">
+            <div class="sidebar-spacer"></div>
+            <button class="sidebar-btn" disabled><i class="fas fa-edit"></i> Edit</button>
+            <button class="sidebar-btn primary" disabled><i class="fas fa-save"></i> Save</button>
+            <button class="sidebar-btn secondary"><i class="fas fa-times"></i> Cancel</button>
+            <button class="sidebar-btn"><i class="fas fa-arrow-left"></i> Back</button>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,179 +1,232 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Copy User · System Security</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copy User - System Security</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="copy-user.css">
 </head>
-
-<body class="user-maintenance copilot-theme" data-page="user-maintenance">
-  <div class="mcs-dataentry-shell" aria-label="Copy User">
-    <div class="cm-lookup">
-      <div class="de-topbar cm-lookup__header" role="banner">
-        <div class="de-topbar__title">Copy User</div>
-        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <div class="cm-lookup__body">
-        <div class="clm-layout">
-          <div class="clm-main">
-            <!-- Login Details Section -->
-            <section class="card-surface" aria-label="Login Details">
-              <div class="mcn-section-band">Login Details</div>
-              <div class="p-2">
-                <div class="de-grid-4" style="--de-label-col: 140px; --de-control-max: 280px;">
-                  <label class="cbs-label required de-label" for="LoginID">Login ID</label>
-                  <div class="de-control"><input class="form-control" id="LoginID" name="LoginID" /></div>
-
-                  <label class="cbs-label de-label" for="EmployeeID">Employee ID</label>
-                  <div class="de-control"><input class="form-control" id="EmployeeID" name="EmployeeID" /></div>
-
-                  <label class="cbs-label required de-label" for="Password">Password</label>
-                  <div class="de-control"><input class="form-control" id="Password" name="Password" type="password" /></div>
-
-                  <label class="cbs-label required de-label" for="ConfirmPassword">Confirm Password</label>
-                  <div class="de-control"><input class="form-control" id="ConfirmPassword" name="ConfirmPassword" type="password" /></div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Personal Details Section -->
-            <section class="card-surface mt-2" aria-label="Personal Details">
-              <div class="mcn-section-band">Personal Details</div>
-              <div class="p-2">
-                <div class="de-grid-4" style="--de-label-col: 140px; --de-control-max: 280px;">
-                  <label class="cbs-label required de-label" for="UserID">User ID</label>
-                  <div class="de-control">
-                    <div class="input-group">
-                      <input class="form-control" id="UserID" name="UserID" />
-                      <button type="button" class="btn btn-outline-primary" data-cu-lookup="user" aria-label="Lookup user">
-                        <i class="bi bi-search"></i>
-                      </button>
-                      <button type="button" class="btn btn-outline-success" data-cu-action="addUser" aria-label="Add new user">
-                        <i class="bi bi-plus"></i>
-                      </button>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="sidebar-title">DataEntry</div>
+                <div class="nav-section">
+                    <button class="nav-toggle">
+                        <span class="nav-toggle-label">Recent Activities</span>
+                        <i class="bi bi-chevron-down nav-chevron"></i>
+                    </button>
+                    <div class="nav-items">
+                        <button class="nav-item"><i class="bi bi-clock-history"></i>Recent</button>
+                        <button class="nav-item active"><i class="bi bi-list"></i>All Activities</button>
                     </div>
-                  </div>
-
-                  <label class="cbs-label required de-label" for="Title">Title</label>
-                  <div class="de-control">
-                    <select class="form-select" id="Title" name="Title">
-                      <option value="">--Select--</option>
-                      <option value="Mr">Mr</option>
-                      <option value="Mrs">Mrs</option>
-                      <option value="Miss">Miss</option>
-                      <option value="Dr">Dr</option>
-                    </select>
-                  </div>
-
-                  <label class="cbs-label required de-label" for="Address">Address</label>
-                  <div class="de-control de-control--span-3"><input class="form-control" id="Address" name="Address" /></div>
-
-                  <label class="cbs-label de-label" for="Phone">Phone</label>
-                  <div class="de-control"><input class="form-control" id="Phone" name="Phone" /></div>
-
-                  <label class="cbs-label de-label" for="Mobile">Mobile</label>
-                  <div class="de-control"><input class="form-control" id="Mobile" name="Mobile" /></div>
-
-                  <label class="cbs-label de-label" for="EmailID">Email ID</label>
-                  <div class="de-control"><input class="form-control" id="EmailID" name="EmailID" type="email" /></div>
-
-                  <label class="cbs-label required de-label" for="Gender">Gender</label>
-                  <div class="de-control">
-                    <select class="form-select" id="Gender" name="Gender">
-                      <option value="Male" selected>Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </div>
-
-                  <label class="cbs-label required de-label" for="Country">Country</label>
-                  <div class="de-control">
-                    <select class="form-select" id="Country" name="Country">
-                      <option value="">--Select--</option>
-                      <option value="Kenya">Kenya</option>
-                      <option value="Uganda">Uganda</option>
-                      <option value="Tanzania">Tanzania</option>
-                    </select>
-                  </div>
-
-                  <label class="cbs-label required de-label" for="City">City</label>
-                  <div class="de-control">
-                    <select class="form-select" id="City" name="City">
-                      <option value="">--Select--</option>
-                      <option value="Nairobi">Nairobi</option>
-                      <option value="Mombasa">Mombasa</option>
-                      <option value="Kisumu">Kisumu</option>
-                    </select>
-                  </div>
-
-                  <label class="cbs-label required de-label" for="DateOfBirth">Date Of Birth</label>
-                  <div class="de-control">
-                    <select class="form-select" id="DateOfBirth" name="DateOfBirth">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
                 </div>
-              </div>
-            </section>
-          </div>
+            </aside>
 
-          <aside class="clm-actions" aria-label="Actions">
-            <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-cu-de-action="save">Save</button>
-              <button type="button" class="cm-shell__action" data-cu-de-action="cancel" data-dataentry-close>Cancel</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-cu-de-action="back" data-dataentry-close>Back</button>
-            </div>
-          </aside>
+            <!-- Main Content -->
+            <main class="content">
+                <form class="form">
+                    <!-- Login Details Section -->
+                    <section class="form-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-lock"></i>
+                                <span>Login Details</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid two-col">
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person"></i>
+                                            Login ID
+                                        </label>
+                                        <input type="text" class="form-control" id="LoginID" name="LoginID">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-briefcase"></i>
+                                            Employee ID
+                                        </label>
+                                        <input type="text" class="form-control" id="EmployeeID" name="EmployeeID">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-key"></i>
+                                            Password
+                                        </label>
+                                        <input type="password" class="form-control" id="Password" name="Password">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-key"></i>
+                                            Confirm Password
+                                        </label>
+                                        <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Personal Details Section -->
+                    <section class="form-section">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="bi bi-person-circle"></i>
+                                <span>Personal Details</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid two-col">
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person"></i>
+                                            User ID
+                                        </label>
+                                        <div class="input-with-action">
+                                            <input type="text" class="form-control" id="UserID" name="UserID">
+                                            <button type="button" class="btn-inline-search" data-action="lookup-user">
+                                                <i class="bi bi-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-card-text"></i>
+                                            Title
+                                        </label>
+                                        <select class="form-control" id="Title" name="Title">
+                                            <option>--Select--</option>
+                                            <option>Mr</option>
+                                            <option>Mrs</option>
+                                            <option>Miss</option>
+                                            <option>Dr</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-control-group full-row">
+                                        <label class="form-label">
+                                            <i class="bi bi-map"></i>
+                                            Address
+                                        </label>
+                                        <input type="text" class="form-control" id="Address" name="Address">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-telephone"></i>
+                                            Phone
+                                        </label>
+                                        <input type="text" class="form-control" id="Phone" name="Phone">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-phone"></i>
+                                            Mobile
+                                        </label>
+                                        <input type="text" class="form-control" id="Mobile" name="Mobile">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-envelope"></i>
+                                            Email ID
+                                        </label>
+                                        <input type="email" class="form-control" id="EmailID" name="EmailID">
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-person-vcard"></i>
+                                            Gender
+                                        </label>
+                                        <select class="form-control" id="Gender" name="Gender">
+                                            <option>Male</option>
+                                            <option>Female</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-globe"></i>
+                                            Country
+                                        </label>
+                                        <select class="form-control" id="Country" name="Country">
+                                            <option>--Select--</option>
+                                            <option>Kenya</option>
+                                            <option>Uganda</option>
+                                            <option>Tanzania</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-building"></i>
+                                            City
+                                        </label>
+                                        <select class="form-control" id="City" name="City">
+                                            <option>--Select--</option>
+                                            <option>Nairobi</option>
+                                            <option>Mombasa</option>
+                                            <option>Kisumu</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-control-group">
+                                        <label class="form-label">
+                                            <i class="bi bi-calendar-event"></i>
+                                            Date Of Birth
+                                        </label>
+                                        <select class="form-control" id="DateOfBirth" name="DateOfBirth">
+                                            <option>--Select--</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+            </main>
+
+            <!-- Action Bar -->
+            <aside class="action-bar">
+                <button class="action-btn save" data-action="save">
+                    <i class="bi bi-check"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn cancel" data-action="cancel">
+                    <i class="bi bi-x"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
         </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+    <script>
+        (function () {
+            document.querySelectorAll('[data-action]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const action = btn.getAttribute('data-action');
+                    console.log('Action:', action);
+                });
+            });
 
-      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
-        btn.addEventListener('click', () => close());
-      });
-
-      document.querySelectorAll('[data-cu-lookup]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const which = btn.getAttribute('data-cu-lookup');
-          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
-        });
-      });
-
-      document.querySelectorAll('[data-cu-action]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const action = btn.getAttribute('data-cu-action');
-          if (action === 'addUser') {
-            window.alert('Add new user is a UI stub in this prototype.');
-            return;
-          }
-          window.alert(action + ' is a UI stub in this prototype.');
-        });
-      });
-
-      document.querySelectorAll('[data-cu-de-action]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const type = btn.getAttribute('data-cu-de-action');
-          if (type === 'cancel' || type === 'back') {
-            close();
-            return;
-          }
-
-          window.alert(type + ' is a UI stub in this prototype.');
-        });
-      });
-    })();
-  </script>
+            document.querySelectorAll('.nav-toggle').forEach((toggle) => {
+                toggle.addEventListener('click', function () {
+                    this.classList.toggle('collapsed');
+                    const items = this.nextElementSibling;
+                    if (items && items.classList.contains('nav-items')) {
+                        items.classList.toggle('collapsed');
+                    }
+                });
+            });
+        })();
+    </script>
 </body>
-
 </html>

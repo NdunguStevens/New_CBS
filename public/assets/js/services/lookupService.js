@@ -24,11 +24,11 @@
   const cache = new Map();
 
   const mapCountries = () =>
-    countries.map((country) => ({ value: country.code, label: country.name }));
+      countries.map((country) => ({ value: country.code, label: country.name }));
 
   const mapSystemCodeDetails = (details = []) =>
-    details.map((row) => ({ value: row.SubCodeID, label: row.CodeDescription, order: row.DisplayOrder ?? 0 }))
-      .sort((a, b) => a.order - b.order);
+      details.map((row) => ({ value: row.SubCodeID, label: row.CodeDescription, order: row.DisplayOrder ?? 0 }))
+          .sort((a, b) => a.order - b.order);
 
   async function getSystemCodeOptions(codeId) {
     if (!clientService) {

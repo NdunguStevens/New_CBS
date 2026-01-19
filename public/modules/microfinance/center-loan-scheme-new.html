@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centre Loan Scheme</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="center-loan-scheme-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <aside class="sidebar" aria-label="Section navigation">
+                <div class="sidebar-title">Centre Loan Scheme</div>
+                <div class="nav-section">
+                    <button type="button" class="nav-toggle" data-current-section="dataentry">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        <span class="nav-toggle-label">DataEntry</span>
+                        <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="nav-items">
+                        <button type="button" class="nav-item active" data-section="dataentry">
+                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                            <span>DataEntry</span>
+                        </button>
+                        <button type="button" class="nav-item" data-section="activities">
+                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            <span>Recent Activities</span>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="content" role="main">
+                <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
+                    <i class="bi" aria-hidden="true"></i>
+                    <span class="status-text"></span>
+                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
+                </div>
+
+                <form id="centreLoanSchemeForm" class="form" novalidate>
+                    <!-- DataEntry Section -->
+                    <div class="form-section" data-section="dataentry">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
+                                <span>Scheme Details</span>
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label for="schemeId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Scheme ID</span></label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="schemeId" name="schemeId" class="form-control segment-id" placeholder="Enter scheme ID" data-required="true">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="schemeDescription" name="schemeDescription" class="form-control segment-desc" placeholder="Scheme description" readonly>
+                                        <button type="button" class="btn-inline-search" data-action="search" aria-label="Search scheme">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="loanProductId" class="form-label"><i class="bi bi-tag" aria-hidden="true"></i><span>Loan Product ID</span></label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="loanProductId" name="loanProductId" class="form-control segment-id" placeholder="Enter product ID" data-required="true">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="loanProductName" name="loanProductName" class="form-control segment-desc" placeholder="Product name" readonly>
+                                        <button type="button" class="btn-inline-search" data-action="search" aria-label="Search product">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="advanceTypeId" class="form-label"><i class="bi bi-arrow-up-right-circle" aria-hidden="true"></i><span>Advance Type ID</span></label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="advanceTypeId" name="advanceTypeId" class="form-control segment-id" placeholder="Enter type ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="advanceTypeName" name="advanceTypeName" class="form-control segment-desc" placeholder="Type name" readonly>
+                                        <button type="button" class="btn-inline-search" data-action="search" aria-label="Search advance type">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="groupCycleType" class="form-label"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>Group Cycle Type</span></label>
+                                    <select id="groupCycleType" name="groupCycleType" class="form-control">
+                                        <option value="">Select type</option>
+                                        <option value="group">Group</option>
+                                        <option value="cycle">Cycle</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="installmentFrequency" class="form-label"><i class="bi bi-clock" aria-hidden="true"></i><span>Installment Frequency</span></label>
+                                    <input type="text" id="installmentFrequency" name="installmentFrequency" class="form-control" placeholder="Enter frequency">
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="cycleWiseGroupLoan" class="form-label" style="font-weight: normal;"><i class="bi bi-check2-square" aria-hidden="true"></i><span>Cycle Wise Group Loan</span></label>
+                                    <input type="checkbox" id="cycleWiseGroupLoan" name="cycleWiseGroupLoan" class="form-control" style="width: auto; padding: 4px;">
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="loanAmountRestricted" class="form-label" style="font-weight: normal;"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Loan Amount Restricted</span></label>
+                                    <input type="checkbox" id="loanAmountRestricted" name="loanAmountRestricted" class="form-control" style="width: auto; padding: 4px;">
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-table" aria-hidden="true"></i>
+                                <span>Scheme Records</span>
+                            </div>
+                            <div class="card-body">
+                                <table class="data-table" id="schemesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Scheme ID</th>
+                                            <th>Product</th>
+                                            <th>Type</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="5">No records loaded. Connect backend to list schemes.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                <span>Behind The Scene</span>
+                            </div>
+                            <div class="card-body form-grid three-col">
+                                <div class="form-control-group">
+                                    <label for="createdBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
+                                    <input type="text" id="createdBy" name="createdBy" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="modifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
+                                    <input type="text" id="modifiedBy" name="modifiedBy" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="supervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
+                                    <input type="text" id="supervisedBy" name="supervisedBy" class="form-control" readonly>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="createdOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
+                                    <input type="text" id="createdOn" name="createdOn" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="modifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
+                                    <input type="text" id="modifiedOn" name="modifiedOn" class="form-control" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="supervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
+                                    <input type="text" id="supervisedOn" name="supervisedOn" class="form-control" readonly>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </main>
+
+            <!-- Right CRUD Sidebar -->
+            <aside class="action-bar" aria-label="Actions">
+                <button class="action-btn view" data-action="view">
+                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
+                    <span>View</span>
+                </button>
+                <button class="action-btn add" data-action="add">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Add</span>
+                </button>
+                <button class="action-btn edit" data-action="edit">
+                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="action-btn delete" data-action="delete">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                    <span>Delete</span>
+                </button>
+                <button class="action-btn save" data-action="save">
+                    <i class="bi bi-save-fill" aria-hidden="true"></i>
+                    <span>Save</span>
+                </button>
+                <button class="action-btn cancel" data-action="cancel">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
+        </div>
+    </div>
+
+    <script src="center-loan-scheme-new.js"></script>
+</body>
+</html>

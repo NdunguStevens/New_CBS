@@ -4,61 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Maintenance</title>
-    <link rel="stylesheet" href="modern-account-maintenance.css">
+    <link rel="stylesheet" href="modern-account-maintenance.css?v=20260114">
 </head>
 <body>
     <div class="window">
-        <!-- Title Bar -->
-        <div class="title-bar">
-            <div class="title-bar-left">
-                <span class="title-icon">☰</span>
-                <span class="title-text">Account Maintenance</span>
-            </div>
-            <div class="title-bar-right">
-                <button class="title-btn">🔄</button>
-                <button class="title-btn">─</button>
-                <button class="title-btn">☐</button>
-                <button class="title-btn close">✕</button>
-            </div>
-        </div>
-
         <!-- Main Container -->
         <div class="main-container">
             <!-- Left Sidebar -->
             <div class="sidebar">
-                <div class="sidebar-item dropdown">
-                    <select>
-                        <option>DataEntry</option>
-                    </select>
+                <div class="nav-section" data-nav-section>
+                    <div class="nav-header">
+                        <span class="nav-label">DataEntry</span>
+                        <button type="button" class="nav-arrow" aria-label="Toggle DataEntry" aria-expanded="false" aria-controls="nav-dataentry">▾</button>
+                    </div>
+                    <div class="nav-items" id="nav-dataentry" hidden>
+                        <div class="sidebar-item" data-child-form="documents">Documents</div>
+                        <div class="sidebar-item" data-child-form="signatories">Signatories</div>
+                        <div class="sidebar-item" data-child-form="account-sweeping">Account Sweeping</div>
+                        <div class="sidebar-item" data-child-form="nomination">Nomination</div>
+                        <div class="sidebar-item" data-child-form="closing">Closing</div>
+                        <div class="sidebar-item" data-child-form="charge-rates">Charge Rates</div>
+                        <div class="sidebar-item" data-child-form="blocking-unblocking">Blocking / Unblocking</div>
+                        <div class="sidebar-item" data-child-form="user-defined-fields">User Defined fields</div>
+                        <div class="sidebar-item" data-child-form="account-classification">Account Classification</div>
+                        <div class="sidebar-item" data-child-form="account-notification">Account Notification</div>
+                        <div class="sidebar-item" data-child-form="special-conditions">Special Conditions</div>
+                        <div class="sidebar-item" data-child-form="interest-rates">Interest Rates</div>
+                        <div class="sidebar-item" data-child-form="card-maintenance">Card Maintenance</div>
+                        <div class="sidebar-item" data-child-form="account-notes">Account Notes</div>
+                        <div class="sidebar-item" data-child-form="freeze-release">Freeze/Release</div>
+                        <div class="sidebar-item" data-child-form="cheque-book">Cheque Book</div>
+                        <div class="sidebar-item" data-child-form="stop-payment-void">Stop Payment/Void</div>
+                        <div class="sidebar-item" data-child-form="cancel-stop-payment">Cancel Stop Payment</div>
+                        <div class="sidebar-item" data-child-form="activate-dormant">Activate Dormant</div>
+                        <div class="sidebar-item" data-child-form="reminders">Reminders</div>
+                        <div class="sidebar-item" data-child-form="account-activation">Account Activation</div>
+                        <div class="sidebar-item" data-child-form="account-transfer">Account Transfer</div>
+                    </div>
                 </div>
-                <div class="sidebar-item">Documents</div>
-                <div class="sidebar-item">Signatories</div>
-                <div class="sidebar-item">Account Sweeping</div>
-                <div class="sidebar-item">Nomination</div>
-                <div class="sidebar-item">Closing</div>
-                <div class="sidebar-item">Charge Rates</div>
-                <div class="sidebar-item">Blocking / Unblocking</div>
-                <div class="sidebar-item">User Defined fields</div>
-                <div class="sidebar-item">Account Classification</div>
-                <div class="sidebar-item">Account Notification</div>
-                <div class="sidebar-item">Special Conditions</div>
-                <div class="sidebar-item">Interest Rates</div>
-                <div class="sidebar-item">Card Maintenance</div>
-                <div class="sidebar-item">Account Notes</div>
-                <div class="sidebar-item">Freeze/Release</div>
-                <div class="sidebar-item">Cheque Book</div>
-                <div class="sidebar-item">Stop Payment/Void</div>
-                <div class="sidebar-item">Cancel Stop Payment</div>
-                <div class="sidebar-item">Activate Dormant</div>
-                <div class="sidebar-item">Reminders</div>
-                <div class="sidebar-item">Account Activation</div>
-                <div class="sidebar-item">Account Transfer</div>
-                <div class="sidebar-item dropdown">
-                    <select>
-                        <option>View</option>
-                    </select>
+
+                <div class="nav-section" data-nav-section>
+                    <div class="nav-header">
+                        <span class="nav-label">View</span>
+                        <button type="button" class="nav-arrow" aria-label="Toggle View" aria-expanded="false" aria-controls="nav-view">▾</button>
+                    </div>
+                    <div class="nav-items" id="nav-view" hidden>
+                        <div class="sidebar-item" data-child-form="statement-view">Statement View</div>
+                        <div class="sidebar-item" data-child-form="signature-photo">Signature / Photo</div>
+                        <div class="sidebar-item" data-child-form="client-portfolio">Client Portfolio</div>
+                        <div class="sidebar-item" data-child-form="loan-repayment-details">Loan Repayment Details</div>
+                        <div class="sidebar-item" data-child-form="debit-interest-worksheet">Debit Interest Worksheet</div>
+                        <div class="sidebar-item" data-child-form="credit-interest-worksheet">Credit Interest Worksheet</div>
+                    </div>
                 </div>
-                <div class="sidebar-item">Recent Activities</div>
+
+                <div class="nav-section" data-nav-section>
+                    <div class="nav-header">
+                        <span class="nav-label">Recent Activities</span>
+                        <button type="button" class="nav-arrow" aria-label="Toggle Recent Activities" aria-expanded="false" aria-controls="nav-recent">▾</button>
+                    </div>
+                    <div class="nav-items" id="nav-recent" hidden>
+                        <div class="sidebar-item sidebar-item--static">0101 0325130000016</div>
+                    </div>
+                </div>
             </div>
 
             <!-- Form Content -->
@@ -210,123 +218,125 @@
                 <!-- Behind The Scene Section -->
                 <div class="section-header">Behind The Scene</div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Clear Balance</label>
-                        <input type="text">
+                <div class="behind-scene">
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Clear Balance</label>
+                            <input type="text">
+                        </div>
+                        <div class="col">
+                            <label>Currency ID</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Currency ID</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Unclear Balance</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Unclear Balance</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Available Balance</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Available Balance</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Un Supervised Credits</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Un Supervised Credits</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Total Balance</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Total Balance</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Un Supervised Debits</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Un Supervised Debits</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Credit Interest</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Credit Interest</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Drawing Power</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Drawing Power</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Debit Interest</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Debit Interest</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Freezed Amount</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Freezed Amount</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Minimum Balance</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Minimum Balance</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Credit Rate</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Credit Rate</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Deposit Balance</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Deposit Balance</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Debit Rate</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Debit Rate</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>Open Date</label>
+                            <input type="text">
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Open Date</label>
-                        <input type="text">
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Penalty Rate</label>
-                        <input type="text">
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Penalty Rate</label>
+                            <input type="text">
+                        </div>
+                        <div class="col">
+                            <label>Status</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
                     </div>
-                    <div class="col">
-                        <label>Status</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
-                    </div>
-                </div>
 
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label>Pending Charges</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
-                    </div>
-                    <div class="col">
-                        <label>System Lien</label>
-                        <input type="text">
-                        <button class="btn-plus">+</button>
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label>Pending Charges</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
+                        <div class="col">
+                            <label>System Lien</label>
+                            <input type="text">
+                            <button class="btn-plus">+</button>
+                        </div>
                     </div>
                 </div>
 
@@ -384,9 +394,16 @@
                     <button class="btn-action">Save</button>
                 </div>
             </div>
+
+            <!-- DataEntry Child Form Overlay (iframe host) -->
+            <div class="child-overlay" data-child-overlay aria-hidden="true">
+                <div class="child-frame" role="dialog" aria-modal="true" aria-label="DataEntry window">
+                    <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
+                </div>
+            </div>
         </div>
     </div>
 
-    <script src="modern-account-maintenance.js"></script>
+    <script src="modern-account-maintenance.js?v=20260114"></script>
 </body>
 </html>

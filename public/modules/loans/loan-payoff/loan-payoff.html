@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loan Pay-Off · Loans</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/loans_styles.css" />
+</head>
+
+<body class="loan-payoff copilot-theme" data-page="loan-payoff">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <form id="loanPayoffForm" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Navigation">
+        <div class="cm-legacy-nav__header">
+          <p class="cm-legacy-nav__eyebrow">Loans</p>
+          <h2 class="mb-0">Loan</h2>
+          <p class="cm-legacy-nav__meta">Pay-Off workspace</p>
+        </div>
+        <div class="cm-legacy-nav__list">
+          <button type="button" class="cm-legacy-nav__item is-active" aria-current="page">
+            <span>Loan Pay-Off</span>
+            <small>Preclosure &amp; settlement</small>
+          </button>
+          <button type="button" class="cm-legacy-nav__item" disabled>
+            <span>Pay-Off History</span>
+            <small>Coming soon</small>
+          </button>
+        </div>
+      </aside>
+
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface" aria-label="Account Details">
+          <div class="cm-top-identifiers__grid lpo-top-grid">
+            <div class="cbs-field">
+              <label class="cbs-label required" for="BranchID">Branch ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="BranchID" name="BranchID" value="0101" readonly />
+                <button class="btn btn-outline-primary" type="button" data-lookup="branch" aria-label="Lookup branch">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="BranchName">Branch Name</label>
+              <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly />
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="ClientID">Client ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="ClientID" name="ClientID" />
+                <button class="btn btn-outline-primary" type="button" data-lookup="client" aria-label="Lookup client">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="AccountID">Account ID</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="AccountID" name="AccountID" />
+                <button class="btn btn-outline-primary" type="button" data-lookup="account" aria-label="Lookup account">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cbs-field">
+              <label class="cbs-label" for="LoanSeries">Loan Series</label>
+              <div class="input-group">
+                <input type="text" class="form-control" id="LoanSeries" name="LoanSeries" />
+                <button class="btn btn-outline-primary" type="button" data-lookup="loan-series" aria-label="Lookup loan series">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="card-surface" aria-label="Loan Pay-Off">
+            <div class="lpo-card-head">
+              <h6 class="lpo-card-title mb-0">Loan Pay-Off</h6>
+              <span class="badge text-bg-secondary" data-form-mode>View</span>
+            </div>
+
+            <ul class="nav nav-tabs lpo-tabs" id="loanPayoffTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-components" data-bs-toggle="tab" data-bs-target="#pane-components" type="button" role="tab" aria-controls="pane-components" aria-selected="true">Pay-off Components</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-details" data-bs-toggle="tab" data-bs-target="#pane-details" type="button" role="tab" aria-controls="pane-details" aria-selected="false">Pay-off Details</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-trx" data-bs-toggle="tab" data-bs-target="#pane-trx" type="button" role="tab" aria-controls="pane-trx" aria-selected="false">Payoff TrxDetails</button>
+              </li>
+            </ul>
+
+            <div class="tab-content lpo-tab-content" id="loanPayoffTabContent">
+              <div class="tab-pane fade show active" id="pane-components" role="tabpanel" aria-labelledby="tab-components">
+                <div class="lpo-bar">Pay-off Components</div>
+                <div class="lpo-grid" aria-label="Components Grid">
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Component</th>
+                          <th class="text-end lpo-col-money">Actual Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody data-components-rows></tbody>
+                    </table>
+                    <div class="p-2 text-muted" data-components-empty>No records to display.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="pane-details" role="tabpanel" aria-labelledby="tab-details">
+                <div class="lpo-bar">Pay-off Details</div>
+                <div class="lpo-details-grid">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="PayoffDate">Pay-off Date</label>
+                    <input class="form-control" type="date" id="PayoffDate" name="PayoffDate" />
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="PayoffReason">Reason</label>
+                    <input class="form-control" type="text" id="PayoffReason" name="PayoffReason" />
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="SettlementAmount">Settlement Amount</label>
+                    <input class="form-control" type="number" step="0.01" id="SettlementAmount" name="SettlementAmount" />
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="Remarks">Remarks</label>
+                    <input class="form-control" type="text" id="Remarks" name="Remarks" />
+                  </div>
+                </div>
+                <div class="lpo-mini-note text-muted">Details are prototype fields for now.</div>
+              </div>
+
+              <div class="tab-pane fade" id="pane-trx" role="tabpanel" aria-labelledby="tab-trx">
+                <div class="lpo-bar">Transaction Details</div>
+
+                <div class="lpo-trx-form">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="TransactionType">Transaction Type</label>
+                    <select class="form-select" id="TransactionType" name="TransactionType">
+                      <option value="">--Select--</option>
+                      <option value="Transfer" selected>Transfer</option>
+                      <option value="Cash">Cash</option>
+                      <option value="JV">JV</option>
+                    </select>
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="Till">Till</label>
+                    <input class="form-control" type="text" id="Till" name="Till" />
+                  </div>
+
+                  <div class="cbs-field lpo-span-2">
+                    <label class="cbs-label" for="ContraBranchID">Contra Branch ID</label>
+                    <div class="input-group">
+                      <input class="form-control" type="text" id="ContraBranchID" name="ContraBranchID" />
+                      <button class="btn btn-outline-primary" type="button" data-lookup="contra-branch" aria-label="Lookup contra branch">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="AccountType">Account Type</label>
+                    <select class="form-select" id="AccountType" name="AccountType">
+                      <option value="">--Select--</option>
+                      <option value="Customer" selected>Customer</option>
+                      <option value="GL">GL</option>
+                      <option value="Internal">Internal</option>
+                    </select>
+                  </div>
+
+                  <div class="cbs-field lpo-span-2">
+                    <label class="cbs-label" for="ContraAccountID">Contra Account ID</label>
+                    <div class="input-group">
+                      <input class="form-control" type="text" id="ContraAccountID" name="ContraAccountID" />
+                      <button class="btn btn-outline-primary" type="button" data-lookup="contra-account" aria-label="Lookup contra account">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="ReferenceNo">Reference No.</label>
+                    <input class="form-control" type="text" id="ReferenceNo" name="ReferenceNo" />
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="FixedAmount">Fixed Amount</label>
+                    <input class="form-control" type="number" step="0.01" id="FixedAmount" name="FixedAmount" />
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LocalAmount">Local Amount</label>
+                    <input class="form-control" type="number" step="0.01" id="LocalAmount" name="LocalAmount" />
+                  </div>
+
+                  <div class="cbs-field lpo-span-3">
+                    <label class="cbs-label" for="Narration">Narration</label>
+                    <input class="form-control" type="text" id="Narration" name="Narration" />
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="ExchangeRate">Exchange Rate</label>
+                    <input class="form-control" type="number" step="0.0001" id="ExchangeRate" name="ExchangeRate" />
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="ForexGainLoss">Forex Gain / Loss</label>
+                    <input class="form-control" type="number" step="0.01" id="ForexGainLoss" name="ForexGainLoss" />
+                  </div>
+                </div>
+
+                <div class="lpo-row-actions" role="group" aria-label="Row Actions">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-row-action="new">New</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-row-action="alter">Alter</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-row-action="remove">Remove</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-row-action="update">Update</button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-row-action="clear">Clear</button>
+                </div>
+
+                <div class="lpo-grid" aria-label="Payoff TrxDetails Grid">
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="lpo-col-140">ContraBranchID</th>
+                          <th class="lpo-col-120">TrxType</th>
+                          <th class="lpo-col-140">AccountType</th>
+                          <th class="lpo-col-180">ContraAccountID</th>
+                          <th class="lpo-col-220">Name</th>
+                          <th class="text-end lpo-col-money">Amount</th>
+                          <th class="text-end lpo-col-money">LocalAmount</th>
+                          <th class="text-end lpo-col-140">ExchangeRate</th>
+                          <th class="lpo-col-160">ReferenceNo</th>
+                          <th class="lpo-col-220">TrxDescription</th>
+                        </tr>
+                      </thead>
+                      <tbody data-trxdetail-rows></tbody>
+                    </table>
+                    <div class="p-2 text-muted" data-trxdetail-empty>No records to display.</div>
+                  </div>
+                </div>
+
+                <div class="lpo-trx-footer">
+                  <div class="lpo-unposted">
+                    <span class="lpo-unposted__label">Unposted Amount</span>
+                    <input type="text" class="form-control" id="UnpostedAmount" name="UnpostedAmount" readonly />
+                  </div>
+                  <button type="button" class="btn btn-outline-secondary lpo-proceed" data-action="proceed">Proceed</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lpo-bar">Behind The Scene</div>
+            <div class="lpo-bts">
+              <div class="lpo-bts-grid">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BTSLoanAmount">Loan Amount</label>
+                  <input class="form-control" type="text" id="BTSLoanAmount" name="BTSLoanAmount" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BTSLoanBalance">Loan Balance</label>
+                  <input class="form-control" type="text" id="BTSLoanBalance" name="BTSLoanBalance" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BTSPreclosureStatus">Preclosure Status</label>
+                  <input class="form-control" type="text" id="BTSPreclosureStatus" name="BTSPreclosureStatus" readonly />
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BTSNetAmount">Net Amount</label>
+                  <input class="form-control" type="text" id="BTSNetAmount" name="BTSNetAmount" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BTSProductID">Product ID</label>
+                  <input class="form-control" type="text" id="BTSProductID" name="BTSProductID" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="BTSCurrencyID">Currency ID</label>
+                  <input class="form-control" type="text" id="BTSCurrencyID" name="BTSCurrencyID" readonly />
+                </div>
+              </div>
+
+              <div class="lpo-audit">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CreatedBy">Created By</label>
+                  <input class="form-control" type="text" id="CreatedBy" name="CreatedBy" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ModifiedBy">Modified By</label>
+                  <input class="form-control" type="text" id="ModifiedBy" name="ModifiedBy" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
+                  <input class="form-control" type="text" id="SupervisedBy" name="SupervisedBy" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="CreatedOn">Created On</label>
+                  <input class="form-control" type="text" id="CreatedOn" name="CreatedOn" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ModifiedOn">Modified On</label>
+                  <input class="form-control" type="text" id="ModifiedOn" name="ModifiedOn" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
+                  <input class="form-control" type="text" id="SupervisedOn" name="SupervisedOn" readonly />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Utilities</p>
+          <button type="button" class="cm-shell__action" data-action="denomination">Denomination</button>
+          <button type="button" class="cm-shell__action" data-action="print">Print</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Workflow</p>
+          <button type="button" class="cm-shell__action" data-action="view">View</button>
+          <button type="button" class="cm-shell__action" data-action="add">Add</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-action="save">Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-action="cancel">Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  <script src="../../../assets/js/pages/loans/loan-payoff/loan-payoff.js"></script>
+</body>
+
+</html>
