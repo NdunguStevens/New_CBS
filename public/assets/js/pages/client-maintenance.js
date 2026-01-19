@@ -445,22 +445,17 @@ class ClientLookupModal {
   buildSearchPayload() {
     const criteria = this.collectCriteria();
     const clauses = criteria.map((entry) => this.buildClause(entry.column, entry.mode, entry.value)).filter(Boolean);
-    const whereStmt = clauses.length ? clauses.join(" AND ") : "clientId like '%%'";
+    const whereStmt = clauses.length ? clauses.join(" AND ") : "";
     return {
-      RequestID: generateRandomId(),
-      RequestData: {
-        SearchID: "clientId",
-        Filter: "",
-        WhereStmt: whereStmt,
-        SortBy: "clientId desc",
-        PrevOrNext: "1",
-        Reference: "",
-        LoggedInUserId: this.session?.operatorId || this.session?.name || "web_portal",
-        ModuleID: 1000,
-        OurBranchID: "002"
-      },
-      RequestTime: new Date().toISOString(),
-      AppName: window.CoreBankingConfig?.appName || "CLIENT_DATA"
+      TableID: "clientId",
+      AdvFilterString: "",
+      WhereStmt: whereStmt,
+      OrderBy: "order by clientId asc",
+      PrevOrNext: "1",
+      RefID: "",
+      OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
+      ModuleID: 1000,
+      OurBranchID: "002"
     };
   }
 

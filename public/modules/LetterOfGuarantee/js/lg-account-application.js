@@ -40,7 +40,13 @@
       event.stopPropagation();
 
       const modalId = modalOpener.getAttribute('data-open-parent-modal');
-      const fallbackUrl = modalId === 'lgDocumentsModal' ? 'lg-documents.html' : undefined;
+      const fallbackUrl = modalId === 'lgDocumentsModal'
+        ? 'lg-documents.html'
+        : modalId === 'lgGuarantorsModal'
+          ? 'lg-guarantors.html'
+          : modalId === 'lgNotesModal'
+            ? 'lg-notes.html'
+            : undefined;
       openParentModal(modalId, fallbackUrl);
     },
     true
