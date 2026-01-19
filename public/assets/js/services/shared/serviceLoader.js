@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +185,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadCollateralService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
