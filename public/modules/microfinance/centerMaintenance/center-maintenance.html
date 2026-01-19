@@ -1,577 +1,184 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Center Maintenance · MicroFinance</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="center-maintenance-new.css">
+    
 </head>
-
-<body class="center-maintenance copilot-theme" data-page="center-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="cm-workspace">
-    <form id="center-maintenance-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">DataEntry</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item is-active" data-mcn-open="dataEntry/center-bank-details.html"><span>Center Bank Details</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-mcn-open="dataEntry/user-defined-fields.html"><span>User Defined Fields</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-mcn-open="dataEntry/group-details.html"><span>Group Details</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-mcn-open="dataEntry/grt-details.html"><span>GRT Details</span></button>
-          </div>
-        </div>
-
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">View</span>
-            <i class="bi bi-chevron-right"></i>
-          </button>
-          <div class="cm-nav-items is-collapsed">
-            <button type="button" class="cm-legacy-nav__item" data-mcn-open="view/center-members.html"><span>Group Members</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-mcn-open="view/groups.html"><span>Groups</span></button>
-          </div>
-        </div>
-
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Recent Activities</span>
-            <i class="bi bi-chevron-right"></i>
-          </button>
-          <div class="cm-nav-items is-collapsed"></div>
-        </div>
-      </aside>
-
-      <section class="cm-legacy-content">
-        <section class="cm-top-identifiers card-surface" aria-label="Center maintenance">
-          <div class="mcn-form-band" aria-hidden="true"></div>
-
-          <div class="row g-3 align-items-start">
-            <div class="col-12">
-              <div class="row g-2 align-items-end">
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label text-primary" for="BranchId">Branch ID</label>
-                    <div class="input-group">
-                      <input class="form-control" id="BranchId" name="BranchId" value="0101" placeholder="Branch ID" />
-                      <input class="form-control" id="BranchName" name="BranchName" value="Head Office" placeholder="Branch Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="branch"
-                        aria-label="Lookup Branch">
-                        <i class="bi bi-search"></i>
-                      </button>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+                <div class="cm-nav-section">
+                    <button type="button" class="cm-nav-toggle"
+                        onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+                        <span class="cm-nav-toggle__label">DataEntry</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="cm-nav-items">
+                        <button type="button" class="cm-legacy-nav__item is-active" data-mcn-open="centerMaintenance/dataEntry/center-bank-details.html"><span>Center Bank Details</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/user-defined-fields.html"><span>User Defined Fields</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/group-details.html"><span>Group Details</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/grt-details.html"><span>GRT Details</span></button>
                     </div>
-                  </div>
                 </div>
 
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label text-primary" for="CenterId">Center ID</label>
-                    <div class="input-group">
-                      <input class="form-control" id="CenterId" name="CenterId" placeholder="Center ID" />
-                      <input class="form-control" id="CenterName" name="CenterName" placeholder="Center Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="center"
-                        aria-label="Lookup Center">
-                        <i class="bi bi-search"></i>
-                      </button>
+                <div class="cm-nav-section">
+                    <button type="button" class="cm-nav-toggle"
+                        onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+                        <span class="cm-nav-toggle__label">View</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <div class="cm-nav-items is-collapsed">
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/view/center-members.html"><span>Group Members</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/view/groups.html"><span>Groups</span></button>
                     </div>
-                  </div>
                 </div>
+            </aside>
 
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label text-primary" for="CenterProductId">Center Product ID</label>
-                    <div class="input-group">
-                      <input class="form-control" id="CenterProductId" name="CenterProductId" placeholder="Center Product ID" />
-                      <input class="form-control" id="CenterProductName" name="CenterProductName" placeholder="Center Product Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="center-product"
-                        aria-label="Lookup Center Product">
-                        <i class="bi bi-search"></i>
-                      </button>
+            <!-- Main Content Area -->
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <!-- Center Details Card -->
+                <div class="card">
+                    <div class="card-header">Center Maintenance</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label required" for="branchId">Branch ID</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="branchId" name="branchId" class="form-control segment-id" placeholder="0101" value="0101">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="branchName" name="branchName" class="form-control segment-desc" placeholder="Branch Name" readonly value="Head Office">
+                                        <button type="button" class="btn-inline-search" onclick="handleBranchSearch()" aria-label="Search branch">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="centerId">Center ID</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="centerId" name="centerId" class="form-control segment-id" placeholder="Center ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="centerName" name="centerName" class="form-control segment-desc" placeholder="Center Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleCenterSearch()" aria-label="Search center">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="centerProductId">Center Product ID</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="centerProductId" name="centerProductId" class="form-control segment-id" placeholder="Center Product ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="centerProductName" name="centerProductName" class="form-control segment-desc" placeholder="Center Product Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleCenterProductSearch()" aria-label="Search center product">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="primarySchemeId">Primary Scheme ID</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="primarySchemeId" name="primarySchemeId" class="form-control segment-id" placeholder="Primary Scheme ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="primarySchemeName" name="primarySchemeName" class="form-control segment-desc" placeholder="Primary Scheme Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handlePrimarySchemeSearch()" aria-label="Search primary scheme">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="creditOfficer">Credit Officer</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="creditOfficer" name="creditOfficer" class="form-control segment-id" placeholder="Credit Officer">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="creditOfficerName" name="creditOfficerName" class="form-control segment-desc" placeholder="Credit Officer Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleCreditOfficerSearch()" aria-label="Search credit officer">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="registrationNo">Registration No.</label>
+                                <div class="field-control">
+                                    <input type="text" id="registrationNo" name="registrationNo" class="form-control" placeholder="Registration No.">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="groupFormedBy">Group Formed By</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="groupFormedBy" name="groupFormedBy" class="form-control segment-id" placeholder="Group Formed By">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="groupFormedByName" name="groupFormedByName" class="form-control segment-desc" placeholder="Group Formed By Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleGroupFormedBySearch()" aria-label="Search group formed by">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label text-primary" for="PrimarySchemeId">Primary Scheme ID</label>
-                    <div class="input-group">
-                      <input class="form-control" id="PrimarySchemeId" name="PrimarySchemeId" placeholder="Primary Scheme ID" />
-                      <input class="form-control" id="PrimarySchemeName" name="PrimarySchemeName" placeholder="Primary Scheme Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="primary-scheme"
-                        aria-label="Lookup Primary Scheme">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="CreditOfficer">Credit Officer</label>
-                    <div class="input-group">
-                      <input class="form-control" id="CreditOfficer" name="CreditOfficer" placeholder="Credit Officer" />
-                      <input class="form-control" id="CreditOfficerName" name="CreditOfficerName" placeholder="Credit Officer Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="credit-officer"
-                        aria-label="Lookup Credit Officer">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="RegistrationNo">Registration No.</label>
-                    <input class="form-control" id="RegistrationNo" name="RegistrationNo" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="GroupFormedBy">Group Formed By</label>
-                    <div class="input-group">
-                      <input class="form-control" id="GroupFormedBy" name="GroupFormedBy" placeholder="Group Formed By" />
-                      <input class="form-control" id="GroupFormedByName" name="GroupFormedByName" placeholder="Group Formed By Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="group-formed-by"
-                        aria-label="Lookup Group Formed By">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="FormationDate">Formation Date</label>
-                    <select class="form-select" id="FormationDate" name="FormationDate">
-                      <option selected>--Select--</option>
-                      <option>10-Jan-2026</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="Village">Village</label>
-                    <input class="form-control" id="Village" name="Village" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="Location">Location</label>
-                    <select class="form-select" id="Location" name="Location">
-                      <option selected>--Select--</option>
-                      <option>Urban</option>
-                      <option>Rural</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="Centre">Centre</label>
-                    <select class="form-select" id="Centre" name="Centre">
-                      <option selected>--Select--</option>
-                      <option>Centre A</option>
-                      <option>Centre B</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="NgoId">NGO ID</label>
-                    <div class="input-group">
-                      <input class="form-control" id="NgoId" name="NgoId" placeholder="NGO ID" />
-                      <input class="form-control" id="NgoName" name="NgoName" placeholder="NGO Name" />
-                      <button type="button" class="btn btn-outline-primary" data-mcn-lookup="ngo"
-                        aria-label="Lookup NGO">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="FirstMeetingDate">First Meeting Date</label>
-                    <select class="form-select" id="FirstMeetingDate" name="FirstMeetingDate">
-                      <option selected>--Select--</option>
-                      <option>10-Jan-2026</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MeetingDay">Meeting Day</label>
-                    <select class="form-select" id="MeetingDay" name="MeetingDay">
-                      <option selected>--Select--</option>
-                      <option>Monday</option>
-                      <option>Tuesday</option>
-                      <option>Wednesday</option>
-                      <option>Thursday</option>
-                      <option>Friday</option>
-                      <option>Saturday</option>
-                      <option>Sunday</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="FirstDay">First Day</label>
-                    <input class="form-control" id="FirstDay" name="FirstDay" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="NextDay">Next Day</label>
-                    <input class="form-control" id="NextDay" name="NextDay" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MeetingTime">Meeting Time</label>
-                    <input class="form-control" id="MeetingTime" name="MeetingTime" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="NextMeetingDate">Next Meeting Date</label>
-                    <select class="form-select" id="NextMeetingDate" name="NextMeetingDate">
-                      <option selected>--Select--</option>
-                      <option>17-Jan-2026</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MeetingPlace">Meeting Place</label>
-                    <input class="form-control" id="MeetingPlace" name="MeetingPlace" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="GroupClass">Group Class</label>
-                    <select class="form-select" id="GroupClass" name="GroupClass">
-                      <option selected>--Select--</option>
-                      <option>A</option>
-                      <option>B</option>
-                      <option>C</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="Status">Status</label>
-                    <select class="form-select" id="Status" name="Status">
-                      <option selected>Active</option>
-                      <option>Inactive</option>
-                      <option>Closed</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="StatusReason">Status Reason</label>
-                    <input class="form-control" id="StatusReason" name="StatusReason" />
-                  </div>
-                </div>
-              </div>
             </div>
-          </div>
-        </section>
 
-        <div class="cm-scroll-region">
-          <section class="card-surface" aria-label="Behind the scene">
-            <div class="mcn-section-band">Behind The Scene</div>
-
-            <div class="row g-3 px-2 pb-3">
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="TotalMembers">Total Members</label>
-                  <input class="form-control" id="TotalMembers" name="TotalMembers" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="ZeroBalance">Zero Balance</label>
-                  <input class="form-control" id="ZeroBalance" name="ZeroBalance" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3"></div>
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="MeetingFrequency">Meeting Frequency</label>
-                  <input class="form-control" id="MeetingFrequency" name="MeetingFrequency" disabled />
-                </div>
-              </div>
-
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="TotalSavingsAccounts">Total Savings A/Cs</label>
-                  <input class="form-control" id="TotalSavingsAccounts" name="TotalSavingsAccounts" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3"></div>
-              <div class="col-12 col-lg-3"></div>
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="TotalSavingsBalance">Total Savings Balance</label>
-                  <input class="form-control" id="TotalSavingsBalance" name="TotalSavingsBalance" disabled />
-                </div>
-              </div>
-
-              <div class="col-12">
-                <hr class="my-1" />
-              </div>
-
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="TotalLoanAccounts">Total Loan A/Cs</label>
-                  <input class="form-control" id="TotalLoanAccounts" name="TotalLoanAccounts" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3"></div>
-              <div class="col-12 col-lg-3"></div>
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="TotalLoanBalance">Total Loan Balance</label>
-                  <input class="form-control" id="TotalLoanBalance" name="TotalLoanBalance" disabled />
-                </div>
-              </div>
-
-              <div class="col-12">
-                <hr class="my-1" />
-              </div>
-
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="LoanCycleType">Loan Cycle Type</label>
-                  <input class="form-control" id="LoanCycleType" name="LoanCycleType" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="LoanCycleNo">Loan Cycle No.</label>
-                  <input class="form-control" id="LoanCycleNo" name="LoanCycleNo" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="SavingOsLoan">Saving / OS Loan</label>
-                  <input class="form-control" id="SavingOsLoan" name="SavingOsLoan" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-3"></div>
-
-              <div class="col-12">
-                <hr class="my-1" />
-              </div>
-
-              <div class="col-12 col-lg-4">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="CreatedBy">Created By</label>
-                  <input class="form-control" id="CreatedBy" name="CreatedBy" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-4">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                  <input class="form-control" id="ModifiedBy" name="ModifiedBy" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-4">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                  <input class="form-control" id="SupervisedBy" name="SupervisedBy" disabled />
-                </div>
-              </div>
-
-              <div class="col-12 col-lg-4">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="CreatedOn">Created On</label>
-                  <input class="form-control" id="CreatedOn" name="CreatedOn" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-4">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                  <input class="form-control" id="ModifiedOn" name="ModifiedOn" disabled />
-                </div>
-              </div>
-              <div class="col-12 col-lg-4">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                  <input class="form-control" id="SupervisedOn" name="SupervisedOn" disabled />
-                </div>
-              </div>
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()" title="View">View</button>
+                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled>Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled>Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save" disabled>Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
             </div>
-          </section>
         </div>
-      </section>
-
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <section class="mcn-ref-nav d-flex flex-column" aria-label="Record navigation">
-          <button type="button" class="btn btn-outline-primary mcn-ref-nav__btn w-100 mb-1" data-mcn-nav="prev"
-            aria-label="Previous Record">
-            <i class="bi bi-arrow-left"></i>
-          </button>
-          <div class="mcn-ref-nav__label text-center py-1">Record</div>
-          <button type="button" class="btn btn-outline-primary mcn-ref-nav__btn w-100 mt-1" data-mcn-nav="next"
-            aria-label="Next Record">
-            <i class="bi bi-arrow-right"></i>
-          </button>
-        </section>
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action" data-mcn-action="view">View</button>
-          <button type="button" class="cm-shell__action" data-mcn-action="add">Add</button>
-          <button type="button" class="cm-shell__action" data-mcn-action="edit" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" data-mcn-action="delete" disabled>Delete</button>
-        </div>
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Workflow</p>
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-mcn-action="save" disabled>Save</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-mcn-action="cancel">Cancel</button>
-        </div>
-      </aside>
-    </form>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../assets/js/environment.js"></script>
-  <script src="../../../assets/js/auth/auth.config.js"></script>
-  <script src="../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../assets/js/app.js"></script>
-
-  <!-- Nested popup (DataEntry + View) -->
-  <div class="modal fade" id="centerMaintenanceDataEntryModal" tabindex="-1" aria-hidden="true"
-    data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
-      <div class="modal-content">
-        <div class="modal-body">
-          <iframe id="centerMaintenanceDataEntryFrame" title="Center Maintenance popup" src="about:blank"></iframe>
-        </div>
-      </div>
     </div>
-  </div>
 
-  <script>
-    (function () {
-      const form = document.getElementById('center-maintenance-form');
-      if (!form) return;
+    <!-- Nested popup (DataEntry + View) -->
+    <div class="modal fade" id="centerMaintenanceDataEntryModal" tabindex="-1" aria-hidden="true"
+        data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="centerMaintenanceDataEntryTitle">Data Entry</h5>
+                    <div class="window-controls">
+                        <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize">
+                            <i class="bi bi-dash-lg"></i>
+                        </button>
+                        <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize">
+                            <i class="bi bi-app"></i>
+                        </button>
+                        <button type="button" class="window-control window-control-close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <iframe id="centerMaintenanceDataEntryFrame" title="Center Maintenance popup" src="about:blank"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
 
-      const popupModalEl = document.getElementById('centerMaintenanceDataEntryModal');
-      const popupFrame = document.getElementById('centerMaintenanceDataEntryFrame');
-      const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
-
-      const getOuterModalId = () => window.frameElement?.closest?.('.modal')?.id || null;
-      const setOuterModalLocked = (locked) => {
-        const modalId = getOuterModalId();
-        if (!modalId) return;
-        window.parent?.postMessage?.({ type: 'kairo-modal-lock', modalId, locked }, '*');
-      };
-
-      const openPopup = (src) => {
-        if (!popupModal || !popupFrame) return;
-        popupFrame.src = src;
-        setOuterModalLocked(true);
-        popupModal.show();
-      };
-
-      const closePopup = () => {
-        if (!popupModal) return;
-        popupModal.hide();
-      };
-
-      if (popupModalEl && popupFrame) {
-        popupModalEl.addEventListener('hidden.bs.modal', () => {
-          popupFrame.src = 'about:blank';
-          setOuterModalLocked(false);
-        });
-
-        window.addEventListener('message', (event) => {
-          if (event?.data?.type !== 'kairo-dataentry-close') return;
-          if (event.source !== popupFrame.contentWindow) return;
-          closePopup();
-        });
-      }
-
-      const setActiveNavItem = (btn) => {
-        const items = btn.closest('.cm-nav-items');
-        if (!items) return;
-        items.querySelectorAll('.cm-legacy-nav__item').forEach((el) => el.classList.remove('is-active'));
-        btn.classList.add('is-active');
-      };
-
-      form.querySelector('.cm-legacy-nav')?.addEventListener('click', (e) => {
-        const btn = e.target.closest?.('button[data-mcn-open]');
-        if (!btn) return;
-        e.preventDefault();
-        const src = btn.getAttribute('data-mcn-open');
-        if (!src) return;
-        setActiveNavItem(btn);
-        openPopup(src);
-      });
-
-      form.querySelectorAll('[data-mcn-lookup]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const which = btn.getAttribute('data-mcn-lookup');
-          window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
-        });
-      });
-
-      form.querySelectorAll('[data-mcn-nav]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const which = btn.getAttribute('data-mcn-nav');
-          window.alert('Navigate (' + which + ') is a UI stub in this prototype.');
-        });
-      });
-
-      form.querySelectorAll('[data-mcn-action]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const type = btn.getAttribute('data-mcn-action');
-          if (type === 'cancel') {
-            const modalEl = window.frameElement?.closest?.('.modal');
-            const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
-            modal?.hide?.();
-            return;
-          }
-
-          if (type === 'view' || type === 'add') {
-            window.alert(type.charAt(0).toUpperCase() + type.slice(1) + ' is a UI stub in this prototype.');
-            return;
-          }
-
-          window.alert(type + ' is disabled in this prototype.');
-        });
-      });
-    })();
-  </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="center-maintenance-new.js"></script>
 </body>
-
 </html>
+
