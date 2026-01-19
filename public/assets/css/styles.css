@@ -3016,30 +3016,33 @@ body.copilot-theme .legacy-taskbar {
 }
 
 .copilot-theme .window-control {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
-  font-size: 0.9rem;
-  padding: 0.4rem;
-  border-radius: 6px;
+  font-size: 0.85rem;
+  padding: 0.35rem;
+  border-radius: 4px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  width: 32px;
-  height: 32px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 30px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  backdrop-filter: blur(4px);
 }
 
 .copilot-theme .window-control:hover {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
 }
 
 .copilot-theme .window-control--close:hover {
   background: #ef4444;
-  border-color: #dc2626;
+  border-color: #ef4444;
   color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 
 /* Client Maintenance Specific */
