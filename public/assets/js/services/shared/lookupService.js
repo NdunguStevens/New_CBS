@@ -1,0 +1,231 @@
+(function (global) {
+  const CoreApi = global.CoreApi;
+  const Environment = global.Environment || {};
+
+  if (!CoreApi) {
+    console.error("CoreApi is not loaded. Ensure services/shared/coreApi.js is included before lookupService.js.");
+    return;
+  }
+
+  // Get base URL from environment
+  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+
+  const endpoints = {
+    getSystemCode: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
+    getSystemSearch: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
+  };
+
+  const cache = new Map();
+
+  const mapSystemCodeDetails = (details = []) =>
+    details.map((row) => ({ 
+      value: row.SubCodeID, 
+      label: row.CodeDescription, 
+      order: row.DisplayOrder ?? 0 
+    }))
+    .sort((a, b) => a.order - b.order);
+
+  /**
+   * Get system code options with caching
+   * @param {string} codeId - The system code identifier (e.g., "ClientTypeID")
+   * @returns {Promise<Array>} Array of { value, label, order } objects
+   */
+  async function getSystemCodeOptions(codeId) {
+    const cacheKey = `code:${codeId}`;
+    if (cache.has(cacheKey)) {
+      return cache.get(cacheKey);
+    }
+
+    const requestData = { CodeID: codeId };
+    const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
+
+    try {
+      const response = await CoreApi.post(endpoints.getSystemCode, envelope);
+      
+      if (!response.success) {
+        console.error("SystemCode lookup failed for", codeId, response.message);
+        return [];
+      }
+
+      const rows = response.data || [];
+      const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
+      cache.set(cacheKey, options);
+      return options;
+    } catch (error) {
+      console.error("SystemCode lookup failed for", codeId, error);
+      return [];
+    }
+  }
+
+  class LookupService {
+    /**
+     * Get system code/lookup data (direct API call)
+     * @param {object} requestData - { CodeID, etc. }
+     * @returns {Promise} Normalized response
+     */
+    getSystemCode(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
+      return CoreApi.post(endpoints.getSystemCode, envelope);
+    }
+
+    /**
+     * Search/lookup functionality
+     * @param {object} requestData - Search criteria { SearchTerm, Module, etc. }
+     * @returns {Promise} Normalized response
+     */
+    getSystemSearch(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemSearchResult", requestData);
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    // Specific lookup methods with caching
+    async getClientTypes() {
+      return getSystemCodeOptions("ClientTypeID");
+    }
+
+    async getTitles() {
+      return getSystemCodeOptions("TitleID");
+    }
+
+    async getGenders() {
+      return getSystemCodeOptions("GenderID");
+    }
+
+    async getLiteracyLevels() {
+      return getSystemCodeOptions("LiteracyLevelID");
+    }
+
+    async getMaritalStatuses() {
+      return getSystemCodeOptions("MaritalStatusID");
+    }
+
+    async getIdentificationTypes() {
+      return getSystemCodeOptions("IdentityTypeID");
+    }
+
+    async getResidentStatuses() {
+      return getSystemCodeOptions("ResidentStatusID");
+    }
+
+    async getRelationshipManagers() {
+      return getSystemCodeOptions("RelationshipManagerID");
+    }
+
+    async getRelations() {
+      return getSystemCodeOptions("RelationID");
+    }
+
+    async getCountries() {
+      return getSystemCodeOptions("CountryID");
+    }
+
+    async getCities() {
+      return getSystemCodeOptions("CityID");
+    }
+
+    async getBloodGroups() {
+      return getSystemCodeOptions("BloodGroupID");
+    }
+
+    async getIndustries() {
+      return getSystemCodeOptions("IndustryID");
+    }
+
+    async getRegions() {
+      return getSystemCodeOptions("RegionID");
+    }
+
+    async getSubCityZones() {
+      return getSystemCodeOptions("SubCityZoneID");
+    }
+
+    async getLanguages() {
+      return getSystemCodeOptions("LanguageID");
+    }
+
+    async getOccupations() {
+      return getSystemCodeOptions("OccupationID");
+    }
+
+    async getDesignations() {
+      return getSystemCodeOptions("DesignationID");
+    }
+
+    async getCompanyTypes() {
+      return getSystemCodeOptions("CompanyTypeID");
+    }
+
+    async getBusinessOwnerships() {
+      return getSystemCodeOptions("BusinessOwnershipID");
+    }
+
+    async getBusinessLines() {
+      return getSystemCodeOptions("BusinessLineID");
+    }
+
+    async getAddressTypes() {
+      return getSystemCodeOptions("AddressTypeID");
+    }
+
+    async getDocuments() {
+      return getSystemCodeOptions("DocumentID");
+    }
+
+    async getDocumentTypes() {
+      return getSystemCodeOptions("DocumentTypeID");
+    }
+
+    /**
+     * Generic search/lookup method
+     * @param {string} term - Search term
+     * @param {string} module - Module name (e.g., "CLIENT_MAINTENANCE", "ACCOUNT_MAINTENANCE")
+     * @returns {Promise<Array>} Search results
+     */
+    async performLookup(term, module) {
+      if (!term || term.length < 3) {
+        return [];
+      }
+
+      const requestData = {
+        SearchTerm: term,
+        Module: module
+      };
+
+      try {
+        const response = await this.getSystemSearch(requestData);
+        
+        if (!response.success) {
+          console.error(`${module} search failed:`, response.message);
+          return [];
+        }
+
+        return response.data || [];
+      } catch (error) {
+        console.error(`${module} search failed`, error);
+        return [];
+      }
+    }
+
+    async searchClients(term) {
+      return this.performLookup(term, "CLIENT_MAINTENANCE");
+    }
+
+    async searchAccounts(term) {
+      return this.performLookup(term, "ACCOUNT_MAINTENANCE");
+    }
+
+    /**
+     * Clear cache for a specific code or all codes
+     * @param {string} codeId - Optional code ID to clear, or clear all if not provided
+     */
+    clearCache(codeId = null) {
+      if (codeId) {
+        cache.delete(`code:${codeId}`);
+      } else {
+        cache.clear();
+      }
+    }
+  }
+
+  global.LookupService = new LookupService();
+})(window);

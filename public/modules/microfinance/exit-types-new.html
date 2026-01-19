@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exit Types</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="exit-types-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <div class="card">
+                    <div class="card-header">Exit Types</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label">Exit Type ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="exitTypeId" placeholder="Exit Type ID">
+                                    <span class="input-group-icon" onclick="handleSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Allow Reinstatement</div>
+                    <div class="card-body">
+                        <div class="checkbox-group">
+                            <label>
+                                <input type="checkbox" id="allowReinstate" onchange="handleReinstateChange()">
+                                Allow Reinstatement
+                            </label>
+                            <div id="reinstateNested" class="nested-checkboxes">
+                                <label><input type="checkbox" id="reopenAccounts" disabled>Reopen Accounts</label>
+                                <label><input type="checkbox" id="moveOtherGroup" disabled>Allow Moving To Other Group</label>
+                                <label><input type="checkbox" id="chargeOffNotRecovered" disabled>Even If Charge-Off Not Recovered</label>
+                                <label><input type="checkbox" id="forfeitNotRecovered" disabled>Even If Forfeit Is Not Recovered</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Exit Restrictions</div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="field-row">
+                                <label class="field-label">Not Allowed After (Days)</label>
+                                <div class="field-control">
+                                    <input type="number" id="notAllowedAfter" placeholder="0" style="width: 120px;">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label">Within (Days)</label>
+                                <div class="field-control">
+                                    <input type="number" id="withinDays" placeholder="0" style="width: 60px;">
+                                    <select id="withinLevel" style="width: 120px;">
+                                        <option value="">Same Level</option>
+                                        <option value="Client">Client</option>
+                                        <option value="Group">Group</option>
+                                        <option value="Center">Center</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label">After (Days)</label>
+                                <div class="field-control">
+                                    <input type="number" id="afterDays" placeholder="0" style="width: 60px;">
+                                    <select id="afterLevel" style="width: 120px;">
+                                        <option value="">Same Level</option>
+                                        <option value="Client">Client</option>
+                                        <option value="Group">Group</option>
+                                        <option value="Center">Center</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">On Exit Behavior</div>
+                    <div class="card-body">
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="forgoInterest">Forgo Interest Due</label>
+                            <label><input type="checkbox" id="forgoCharges">Forgo Charges Due</label>
+                            <label><input type="checkbox" id="forgoFutureInterest">Forgo Future Interest</label>
+                            <label><input type="checkbox" id="paySavingInterest">Pay Saving Interest</label>
+                            <label><input type="checkbox" id="forfeitSavings">Forfeit Savings</label>
+                            <label><input type="checkbox" id="closeClient">Close Client</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">On Loan Outstanding</div>
+                    <div class="card-body">
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="forfeitCollateral">Forfeit Collateral</label>
+                            <label><input type="checkbox" id="writeOffSavings">Write Off Savings</label>
+                            <label><input type="checkbox" id="chargeOffLoan">Charge Off Loan</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()">View</button>
+                <button class="action-button edit" onclick="handleEdit()" disabled>Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" disabled>Delete</button>
+                <button class="action-button save" onclick="handleSave()" disabled>Save</button>
+                <button class="action-button cancel" onclick="handleCancel()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="exit-types-new.js"></script>
+</body>
+</html>

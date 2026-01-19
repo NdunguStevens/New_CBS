@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="center-maintenance-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <!-- Main Content Area -->
+            <div class="content">
+                <div id="statusMsg" class="status-message"></div>
+
+                <!-- Center Details Card -->
+                <div class="card">
+                    <div class="card-header">Center Maintenance</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label required" for="branchId">Branch ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="branchId" placeholder="Branch ID" value="0101">
+                                    <input type="text" id="branchName" placeholder="Branch Name" readonly value="Head Office">
+                                    <span class="input-group-icon" onclick="handleBranchSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="centerId">Center ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="centerId" placeholder="Center ID">
+                                    <input type="text" id="centerName" placeholder="Center Name" readonly>
+                                    <span class="input-group-icon" onclick="handleCenterSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="centerProductId">Center Product ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="centerProductId" placeholder="Center Product ID">
+                                    <input type="text" id="centerProductName" placeholder="Center Product Name" readonly>
+                                    <span class="input-group-icon" onclick="handleCenterProductSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label required" for="primarySchemeId">Primary Scheme ID</label>
+                                <div class="field-control">
+                                    <input type="text" id="primarySchemeId" placeholder="Primary Scheme ID">
+                                    <input type="text" id="primarySchemeName" placeholder="Primary Scheme Name" readonly>
+                                    <span class="input-group-icon" onclick="handlePrimarySchemeSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="creditOfficer">Credit Officer</label>
+                                <div class="field-control">
+                                    <input type="text" id="creditOfficer" placeholder="Credit Officer">
+                                    <input type="text" id="creditOfficerName" placeholder="Credit Officer Name" readonly>
+                                    <span class="input-group-icon" onclick="handleCreditOfficerSearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="registrationNo">Registration No.</label>
+                                <div class="field-control">
+                                    <input type="text" id="registrationNo" placeholder="Registration No.">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="groupFormedBy">Group Formed By</label>
+                                <div class="field-control">
+                                    <input type="text" id="groupFormedBy" placeholder="Group Formed By">
+                                    <input type="text" id="groupFormedByName" placeholder="Group Formed By Name" readonly>
+                                    <span class="input-group-icon" onclick="handleGroupFormedBySearch()"><i class="bi bi-search"></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="action-bar">
+                <button class="action-button view" onclick="handleView()" title="View">View</button>
+                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled>Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled>Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save" disabled>Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="center-maintenance-new.js"></script>
+</body>
+</html>

@@ -21,7 +21,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #888;
 }
 
@@ -173,7 +173,7 @@ body {
 }
 
 .fr-panel {
-  background: #f6fbff;
+  background: #fff;
   border: 1px solid #7f9db9;
 }
 
@@ -214,7 +214,7 @@ body {
 }
 
 .fr-bts {
-  background: #f6fbff;
+  background: #fff;
   border: 1px solid #7f9db9;
 }
 
@@ -272,7 +272,7 @@ body {
 
 .fr-actions {
   width: 140px;
-  background: #f6fbff;
+  background: #fff;
   border: 1px solid #7f9db9;
   display: flex;
   flex-direction: column;

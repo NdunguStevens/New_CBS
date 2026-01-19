@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GL-Cheque Book</title>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="gl-cheque-book.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="gl-cheque-book-container">
+    <!-- Main Content Area -->
+    <div class="content-area">
+      <!-- Branch and Account Section -->
+      <div class="form-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="branchId">Branch ID</label>
+            <div class="input-with-search">
+              <input type="text" id="branchId" value="0101">
+              <input type="text" id="branchName" value="Head Office" readonly>
+              <button type="button" class="search-btn" title="Search Branch">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="accountId">Account ID</label>
+            <div class="input-with-search">
+              <input type="text" id="accountId">
+              <button type="button" class="search-btn" title="Search Account">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cheque Book Details Section -->
+      <div class="form-section cheque-details-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="issueDate">Issue Date</label>
+            <input type="date" id="issueDate">
+          </div>
+
+          <div class="form-group">
+            <label for="bookType">Book Type</label>
+            <select id="bookType">
+              <option value="">Select Book Type</option>
+              <option value="25" selected>25 Leafs - Cheque Book</option>
+              <option value="50">50 Leafs - Cheque Book</option>
+              <option value="100">100 Leafs - Cheque Book</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="noOfLeaves">No Of Leaves</label>
+            <input type="text" id="noOfLeaves">
+          </div>
+
+          <div class="form-group">
+            <label for="cpoPrefix">CPO Prefix</label>
+            <input type="text" id="cpoPrefix">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cpoStart">CPO Start</label>
+            <input type="text" id="cpoStart">
+          </div>
+
+          <div class="form-group">
+            <label for="cpoEnd">CPO End</label>
+            <input type="text" id="cpoEnd">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs Section -->
+      <div class="tabs-section">
+        <div class="tabs-header">
+          <button class="tab-btn active" data-tab="issued">Issued CPOs</button>
+          <button class="tab-btn" data-tab="requested">Requested CPOs</button>
+        </div>
+
+        <!-- Issued CPOs Tab Content -->
+        <div class="tab-content active" id="issued-tab">
+          <div class="data-grid-container">
+            <table class="data-grid">
+              <thead>
+                <tr>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>ChequePrefix</th>
+                  <th>Leaves</th>
+                  <th>Issue Date</th>
+                  <th>Paid</th>
+                  <th>Stopped</th>
+                </tr>
+              </thead>
+              <tbody id="issuedCPOsBody">
+                <tr class="no-data-row">
+                  <td colspan="7">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Requested CPOs Tab Content -->
+        <div class="tab-content" id="requested-tab">
+          <div class="data-grid-container">
+            <table class="data-grid">
+              <thead>
+                <tr>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>ChequePrefix</th>
+                  <th>Leaves</th>
+                  <th>Issue Date</th>
+                  <th>Paid</th>
+                  <th>Stopped</th>
+                </tr>
+              </thead>
+              <tbody id="requestedCPOsBody">
+                <tr class="no-data-row">
+                  <td colspan="7">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Behind The Scene Section -->
+      <div class="behind-scene-section">
+        <div class="section-header">Behind The Scene</div>
+        <div class="behind-scene-content">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="currencyId">Currency ID</label>
+              <input type="text" id="currencyId" readonly>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="createdBy">Created By</label>
+              <input type="text" id="createdBy" readonly>
+            </div>
+
+            <div class="form-group">
+              <label for="createdOn">Created On</label>
+              <input type="text" id="createdOn" readonly>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="approvedBy">Approved By</label>
+              <input type="text" id="approvedBy" readonly>
+            </div>
+
+            <div class="form-group">
+              <label for="approvedOn">Approved On</label>
+              <input type="text" id="approvedOn" readonly>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="dispatchedBy">Dispatched By</label>
+              <input type="text" id="dispatchedBy" readonly>
+            </div>
+
+            <div class="form-group">
+              <label for="dispatchedOn">Dispatched On</label>
+              <input type="text" id="dispatchedOn" readonly>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        BR.Net Web Banking
+      </div>
+    </div>
+
+    <!-- Action Panel -->
+    <div class="action-panel">
+      <button type="button" class="action-btn" id="approveBtn">
+        <i class="fas fa-check"></i> Approve
+      </button>
+      <button type="button" class="action-btn" id="dispatchBtn">
+        <i class="fas fa-truck"></i> Dispatch
+      </button>
+      <button type="button" class="action-btn" id="viewBtn">
+        <i class="fas fa-eye"></i> View
+      </button>
+      <button type="button" class="action-btn" id="addBtn">
+        <i class="fas fa-plus"></i> Add
+      </button>
+      <button type="button" class="action-btn" id="editBtn">
+        <i class="fas fa-edit"></i> Edit
+      </button>
+      <button type="button" class="action-btn" id="deleteBtn">
+        <i class="fas fa-trash"></i> Delete
+      </button>
+      <button type="button" class="action-btn action-btn-primary" id="saveBtn">
+        <i class="fas fa-save"></i> Save
+      </button>
+    </div>
+  </div>
+
+  <script src="gl-cheque-book.js"></script>
+</body>
+</html>
