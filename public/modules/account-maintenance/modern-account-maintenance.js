@@ -38,6 +38,46 @@
         };
     }
 
+    const THEME_VAR_KEYS = [
+        // Core theme vars used by modern-account-maintenance.css and DataEntry overlay
+        '--copilot-bg-gradient',
+        '--copilot-primary',
+        '--copilot-primary-hover',
+        '--copilot-text-main',
+        '--copilot-text-muted',
+        '--copilot-card-bg',
+        '--kairo-border-color',
+        '--kairo-font-family',
+        '--kairo-font-size',
+
+        // New form background overrides
+        '--kairo-form-canvas-bg',
+        '--kairo-form-surface-bg',
+        '--kairo-form-actions-bg'
+    ];
+
+    function copyThemeVarsToDocument(targetDoc) {
+        if (!targetDoc || !targetDoc.documentElement) return;
+        const computed = getComputedStyle(document.documentElement);
+        THEME_VAR_KEYS.forEach((key) => {
+            const value = computed.getPropertyValue(key);
+            const trimmed = value === undefined || value === null ? '' : String(value).trim();
+            if (trimmed) targetDoc.documentElement.style.setProperty(key, trimmed);
+        });
+    }
+
+    function applyThemeVarsToChildIframe() {
+        const { iframe } = getOverlayEls();
+        if (!iframe) return;
+        try {
+            const doc = iframe.contentDocument;
+            if (!doc) return;
+            copyThemeVarsToDocument(doc);
+        } catch {
+            // ignore
+        }
+    }
+
     function setOverlayOpen(isOpen) {
         const { overlay } = getOverlayEls();
         if (!overlay) return;
@@ -49,6 +89,9 @@
         const path = CHILD_FORMS[childKey];
         const { iframe } = getOverlayEls();
         if (!path || !iframe) return;
+        iframe.onload = function () {
+            applyThemeVarsToChildIframe();
+        };
         iframe.src = path;
         setOverlayOpen(true);
     }
@@ -178,5 +221,14 @@
         wirePlusButtons();
         wireNavButtons();
         wireActionButtons();
+
+        // If the host app uses KairoTheme, it will dispatch these on the parent window.
+        try {
+            const host = window.parent && window.parent !== window ? window.parent : window;
+            host.addEventListener('kairo-theme-model-changed', applyThemeVarsToChildIframe);
+            host.addEventListener('kairo-theme-changed', applyThemeVarsToChildIframe);
+        } catch {
+            // ignore
+        }
     });
 })();

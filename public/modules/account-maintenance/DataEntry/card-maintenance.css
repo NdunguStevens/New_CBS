@@ -21,7 +21,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #e8f4fc;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #888;
 }
 
@@ -89,7 +89,7 @@ body {
   min-height: 0;
   overflow: auto;
   padding: 6px;
-  background: #eaf6ff;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #7f9db9;
 }
 
@@ -161,7 +161,7 @@ body {
 .cm-section__body {
   border: 1px solid #7f9db9;
   border-top: none;
-  background: #eaf6ff;
+  background: rgba(255, 255, 255, 0.92);
   padding: 8px;
 }
 
@@ -212,7 +212,7 @@ body {
 .cm-grid__header {
   display: grid;
   grid-template-columns: 120px 120px 140px 140px 1fr;
-  background: #f6fbff;
+  background: #f5f7fa;
   border-bottom: 1px solid #c9d8ea;
   color: #1a3d6e;
 }
@@ -242,7 +242,7 @@ body {
 .cm-behind {
   border: 1px solid #7f9db9;
   border-top: none;
-  background: #eaf6ff;
+  background: rgba(255, 255, 255, 0.92);
   padding: 10px 12px;
 }
 
@@ -262,7 +262,7 @@ body {
 
 .cm-actions {
   width: 140px;
-  background: #f6fbff;
+  background: #fff;
   border: 1px solid #7f9db9;
   display: flex;
   flex-direction: column;
