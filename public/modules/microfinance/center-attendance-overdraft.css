@@ -1,6 +1,6 @@
 /* Center Attendance (MicroFinance) — Overdraft-like styling (scoped)
    Focus: compact typography + Overdraft button colors/sizing.
-   Note: no label icons requested.
+  Includes Overdraft-like label/action icons.
 */
 
 body.center-attendance.copilot-theme {
@@ -19,6 +19,31 @@ body.center-attendance.copilot-theme {
 
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: var(--od-text);
+
+  /* Match Overdraft Application page background */
+  background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+}
+
+/* Ensure the form uses the full left space (no nav column) */
+body.center-attendance.copilot-theme .cm-legacy-nav {
+  display: none !important;
+}
+
+body.center-attendance.copilot-theme .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px) !important;
+}
+
+body.center-attendance.copilot-theme .cm-legacy-content {
+  grid-column: 1;
+}
+
+body.center-attendance.copilot-theme .cm-legacy-actions {
+  grid-column: 2;
+}
+
+/* Hide the copilot floating orbs so the Overdraft background reads clearly */
+body.center-attendance.copilot-theme .cm-react-orbs {
+  display: none;
 }
 
 /* Card chrome: align with Overdraft card header look */
@@ -92,16 +117,17 @@ body.center-attendance.copilot-theme .input-group > .btn {
 }
 
 /* Labels: match Overdraft label pattern (icon + text) */
-body.center-attendance.copilot-theme .form-label {
+body.center-attendance.copilot-theme .cbs-label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 10px;
   font-weight: 600;
   color: var(--od-primary);
+  margin: 0;
 }
 
-body.center-attendance.copilot-theme .form-label i {
+body.center-attendance.copilot-theme .cbs-label .bi {
   font-size: 12px;
   line-height: 1;
   color: var(--od-primary);
@@ -274,6 +300,18 @@ body.center-attendance.copilot-theme .card-surface {
   padding: 0.7rem 0.85rem;
 }
 
+/* Attendance list container: keep it clean without the extra blue title bar */
+body.center-attendance.copilot-theme .ca-grid {
+  border: 1px solid var(--od-border);
+  border-radius: 12px;
+  box-shadow: var(--od-shadow-sm);
+  overflow: hidden;
+}
+
+body.center-attendance.copilot-theme .ca-grid.bg-white {
+  background: #fff !important;
+}
+
 /* Section band (simple helper you can reuse in this module) */
 body.center-attendance.copilot-theme .ca-section-band {
   background: linear-gradient(180deg, var(--od-primary) 0%, var(--od-primary-dark) 100%);
@@ -315,6 +353,11 @@ body.center-attendance.copilot-theme .cm-shell__action {
   background: #fff;
   color: var(--od-text);
   transition: var(--od-transition);
+}
+
+body.center-attendance.copilot-theme .cm-shell__action .bi {
+  font-size: 12px;
+  line-height: 1;
 }
 
 body.center-attendance.copilot-theme .cm-shell__action:hover,
@@ -402,11 +445,16 @@ body.center-attendance.copilot-theme .ca-table {
   border: 1px solid var(--od-border);
 }
 
+body.center-attendance.copilot-theme .ca-table thead tr {
+  background: linear-gradient(90deg, var(--od-primary) 0%, var(--od-primary-dark) 100%);
+  color: #ffffff;
+}
+
 body.center-attendance.copilot-theme .ca-table th {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--od-text);
-  background: #F5F7FA;
+  font-size: 10px;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
 }
 
 body.center-attendance.copilot-theme .ca-table td {
