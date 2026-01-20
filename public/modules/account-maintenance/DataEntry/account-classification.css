@@ -1,0 +1,271 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.acl-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #888;
+}
+
+.acl-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.acl-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acl-title-bar__icon {
+  font-size: 14px;
+}
+
+.acl-title-bar__text {
+  font-size: 12px;
+}
+
+.acl-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.acl-title-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.acl-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.acl-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.acl-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.acl-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #4a90d9;
+  background: rgba(255, 255, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.acl-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 10px 0;
+  overflow: auto;
+}
+
+.acl-top-box {
+  border: 1px solid #4a90d9;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 10px;
+  margin: 8px 0 6px;
+}
+
+.acl-row {
+  display: grid;
+  grid-template-columns: 220px 260px;
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 6px;
+  justify-content: center;
+}
+
+.acl-label {
+  text-align: right;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.acl-label--blue {
+  color: #0066cc;
+  font-weight: bold;
+}
+
+.acl-input,
+.acl-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #fff;
+  min-width: 0;
+}
+
+.acl-grid {
+  border: 1px solid #b6c7db;
+  background: #fff;
+  height: 360px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.acl-grid-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f5f7fa;
+  border-bottom: 1px solid #cbd7e6;
+  color: #2a4f88;
+}
+
+.acl-grid-head > div {
+  padding: 6px 8px;
+  border-right: 1px solid #d7e2f1;
+}
+
+.acl-grid-head > div:last-child {
+  border-right: none;
+}
+
+.acl-grid-body {
+  padding: 6px 8px;
+}
+
+.acl-empty {
+  color: #000;
+}
+
+.acl-section-header {
+  background: linear-gradient(180deg, #1787d3 0%, #0e6fb7 100%);
+  color: white;
+  padding: 4px 10px;
+  font-weight: bold;
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.acl-bts {
+  border: 1px solid #4a90d9;
+  border-top: none;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 10px;
+}
+
+.acl-bts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 18px;
+}
+
+.acl-bts-cell {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.acl-message {
+  height: 22px;
+  padding: 4px 6px;
+}
+
+.acl-status-bar {
+  height: 18px;
+  background: #f0f0f0;
+  border-top: 1px solid #c9c9c9;
+}
+
+.acl-action-panel {
+  width: 150px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.acl-preview {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #4a90d9;
+  background: #ffffff;
+}
+
+.acl-actions {
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.acl-action-btn {
+  height: 28px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #333;
+  font-weight: bold;
+}
+
+.acl-action-btn:hover {
+  background: #dcdcdc;
+}
+
+.acl-action-btn--primary {
+  outline: 2px solid #0b63d1;
+  outline-offset: -2px;
+}
+
+/* Minimized state */
+.acl-window.acl-window--minimized .acl-main {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .acl-row {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .acl-grid {
+    height: 260px;
+  }
+
+  .acl-bts-grid {
+    grid-template-columns: 1fr;
+  }
+}

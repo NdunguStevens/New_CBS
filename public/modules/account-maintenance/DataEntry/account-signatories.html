@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Signatories</title>
+  <link rel="stylesheet" href="account-signatories.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="asg-window">
+    <div class="asg-title-bar" role="banner" aria-label="Window title bar">
+      <div class="asg-title-bar__left">
+        <span class="asg-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="asg-title-bar__text">1010 ::</span>
+      </div>
+      <div class="asg-title-bar__right" aria-label="Window controls">
+        <button class="asg-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="asg-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
+        <button class="asg-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="asg-main">
+      <div class="asg-form-shell" role="region" aria-label="Signatories form">
+        <div class="asg-section-header">Signatories</div>
+
+        <form class="asg-form" autocomplete="off">
+          <div class="asg-grid">
+            <div class="asg-field">
+              <label class="asg-label asg-label--blue" for="signatoryId">Signatory ID</label>
+              <input id="signatoryId" name="signatoryId" type="text" class="asg-input asg-input--id" />
+              <button class="asg-btn-lookup" type="button" data-lookup="signatoryId" aria-label="Lookup Signatory ID">🔍</button>
+            </div>
+
+            <div class="asg-field">
+              <label class="asg-label" for="groupId">Group ID</label>
+              <input id="groupId" name="groupId" type="text" class="asg-input asg-input--mid" />
+              <button class="asg-btn-lookup" type="button" data-lookup="groupId" aria-label="Lookup Group ID">🔍</button>
+            </div>
+
+            <div class="asg-field">
+              <label class="asg-label asg-label--blue" for="signatoryType">Signatory Type</label>
+              <select id="signatoryType" name="signatoryType" class="asg-select">
+                <option></option>
+              </select>
+            </div>
+
+            <div class="asg-field">
+              <label class="asg-label" for="sequenceNo">Sequence No</label>
+              <input id="sequenceNo" name="sequenceNo" type="text" class="asg-input asg-input--mid" />
+            </div>
+
+            <div class="asg-field">
+              <label class="asg-label" for="limit">Limit</label>
+              <input id="limit" name="limit" type="text" class="asg-input asg-input--mid" />
+            </div>
+
+            <div class="asg-field asg-field--mandatory">
+              <label class="asg-label" for="isMandatory">Is Mandatory</label>
+              <input id="isMandatory" name="isMandatory" type="checkbox" class="asg-checkbox" />
+            </div>
+
+            <div class="asg-field">
+              <label class="asg-label" for="mandates">Mandates</label>
+              <select id="mandates" name="mandates" class="asg-select asg-select--mandates">
+                <option>--Select--</option>
+              </select>
+            </div>
+
+            <div class="asg-field asg-field--name">
+              <label class="asg-label asg-label--blue" for="signatoryName">Signatory Name</label>
+              <input id="signatoryName" name="signatoryName" type="text" class="asg-input asg-input--name" />
+            </div>
+          </div>
+
+          <div class="asg-toolbar" role="group" aria-label="Grid actions">
+            <button class="asg-toolbar-btn" type="button" data-action="new">New</button>
+            <button class="asg-toolbar-btn" type="button" data-action="alter">Alter</button>
+            <button class="asg-toolbar-btn" type="button" data-action="remove">Remove</button>
+            <button class="asg-toolbar-btn" type="button" data-action="update">Update</button>
+            <button class="asg-toolbar-btn" type="button" data-action="clear">Clear</button>
+            <button class="asg-toolbar-btn" type="button" data-action="close">Close</button>
+          </div>
+
+          <div class="asg-gridbox" role="region" aria-label="Signatories grid">
+            <div class="asg-table">
+              <div class="asg-thead">
+                <div>Signatory ID</div>
+                <div>Signatory Name</div>
+                <div>Signatory Type</div>
+                <div>Group ID</div>
+                <div>Sequence No</div>
+                <div>Is Manc</div>
+              </div>
+              <div class="asg-tbody">
+                <div class="asg-empty">No records to display.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="asg-section-header asg-section-header--bts">Behind The Scene</div>
+
+          <div class="asg-bts" role="group" aria-label="Behind the scene">
+            <div class="asg-bts-top">
+              <div class="asg-bts-row">
+                <label class="asg-label" for="operatingMode">Operating Mode</label>
+                <input id="operatingMode" name="operatingMode" type="text" class="asg-input asg-input--bts" readonly />
+              </div>
+              <div class="asg-bts-row">
+                <label class="asg-label" for="operatingInstruction">Operating Instruction</label>
+                <input id="operatingInstruction" name="operatingInstruction" type="text" class="asg-input asg-input--bts" readonly />
+              </div>
+            </div>
+
+            <div class="asg-bts-sep" aria-hidden="true"></div>
+
+            <div class="asg-bts-audit">
+              <div class="asg-audit-cell">
+                <label class="asg-label" for="createdBy">Created By</label>
+                <input id="createdBy" name="createdBy" type="text" class="asg-input asg-input--audit" readonly />
+              </div>
+              <div class="asg-audit-cell">
+                <label class="asg-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" name="modifiedBy" type="text" class="asg-input asg-input--audit" readonly />
+              </div>
+              <div class="asg-audit-cell">
+                <label class="asg-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" name="supervisedBy" type="text" class="asg-input asg-input--audit" readonly />
+              </div>
+
+              <div class="asg-audit-cell">
+                <label class="asg-label" for="createdOn">Created On</label>
+                <input id="createdOn" name="createdOn" type="text" class="asg-input asg-input--audit" readonly />
+              </div>
+              <div class="asg-audit-cell">
+                <label class="asg-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" name="modifiedOn" type="text" class="asg-input asg-input--audit" readonly />
+              </div>
+              <div class="asg-audit-cell">
+                <label class="asg-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" name="supervisedOn" type="text" class="asg-input asg-input--audit" readonly />
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="asg-action-panel" aria-label="Actions">
+        <div class="asg-action-group" role="group" aria-label="Image options">
+          <button class="asg-btn-action" type="button" data-action="signature">Signature</button>
+          <button class="asg-btn-action" type="button" data-action="photo">Photo</button>
+          <button class="asg-btn-action" type="button" data-action="both">Both</button>
+        </div>
+
+        <div class="asg-action-group asg-action-group--bottom" role="group" aria-label="Form actions">
+          <button class="asg-btn-action" type="button" data-action="add">Add</button>
+          <button class="asg-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="asg-btn-action" type="button" data-action="save">Save</button>
+          <button class="asg-btn-action" type="button" data-action="cancel">Cancel</button>
+          <button class="asg-btn-action asg-btn-action--back" type="button" data-action="back">Back</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="asg-message-bar" role="status" aria-live="polite">
+      <span class="asg-message"></span>
+    </div>
+
+    <div class="asg-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="account-signatories.js"></script>
+</body>
+</html>

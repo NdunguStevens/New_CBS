@@ -1,0 +1,282 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.abu-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #888;
+}
+
+.abu-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.abu-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abu-title-bar__icon {
+  font-size: 14px;
+}
+
+.abu-title-bar__text {
+  font-size: 12px;
+}
+
+.abu-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.abu-title-btn {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.abu-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.abu-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.abu-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.abu-content-shell {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #4a90d9;
+  background: rgba(255, 255, 255, 0.92);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.abu-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 12px 0;
+  overflow: auto;
+}
+
+.abu-top-box {
+  border: 1px solid #4a90d9;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 10px;
+  margin: 8px 0 6px;
+}
+
+.abu-row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.abu-row--text {
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+
+.abu-row--reason {
+  grid-template-columns: 190px 360px;
+}
+
+.abu-label {
+  text-align: right;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.abu-label--blue {
+  color: #0066cc;
+  font-weight: bold;
+}
+
+.abu-input,
+.abu-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #fff;
+  min-width: 0;
+}
+
+.abu-input--short {
+  width: 96px;
+}
+
+.abu-section-header {
+  background: linear-gradient(180deg, #1787d3 0%, #0e6fb7 100%);
+  color: white;
+  padding: 4px 10px;
+  font-weight: bold;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.abu-bts {
+  border: 1px solid #4a90d9;
+  border-top: none;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 10px;
+}
+
+.abu-bts-grid {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 6px 16px;
+  align-items: start;
+}
+
+.abu-bts-row {
+  display: grid;
+  grid-template-columns: 190px 96px;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.abu-bts-row--wide {
+  grid-column: 1 / -1;
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+
+.abu-divider {
+  height: 1px;
+  background: #4a90d9;
+  margin: 10px 0 8px;
+}
+
+.abu-audit {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.abu-audit-col {
+  display: grid;
+  gap: 6px;
+}
+
+.abu-audit-col--right {
+  margin-left: auto;
+}
+
+.abu-audit-row {
+  display: grid;
+  grid-template-columns: 190px 96px;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.abu-message {
+  height: 22px;
+  padding: 4px 6px;
+  color: #c60000;
+}
+
+.abu-status-bar {
+  height: 18px;
+  background: #f0f0f0;
+  border-top: 1px solid #c9c9c9;
+}
+
+.abu-action-panel {
+  width: 160px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.abu-preview {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #4a90d9;
+  background: #ffffff;
+}
+
+.abu-actions {
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.abu-action-btn {
+  height: 28px;
+  border: 1px solid #a8a8a8;
+  background: #e6e6e6;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #333;
+  font-weight: bold;
+}
+
+.abu-action-btn:hover {
+  background: #dcdcdc;
+}
+
+/* Minimized state */
+.abu-window.abu-window--minimized .abu-main {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .abu-row--reason {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .abu-bts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .abu-audit {
+    flex-direction: column;
+  }
+
+  .abu-audit-col--right {
+    margin-left: 0;
+  }
+}

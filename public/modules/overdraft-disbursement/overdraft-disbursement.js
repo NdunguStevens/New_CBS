@@ -10,20 +10,64 @@ class OverdraftDisbursementManager {
         this.isDirty = false;
         this.currentData = {};
         this.searchTimeout = null;
+        this.currentSection = 'disbursement';
         
         this.init();
     }
 
     init() {
+        this.setupSectionNavigation();
         this.setupEventListeners();
         this.initializeForm();
         this.setupSearchFunctionality();
         this.setupFormValidation();
     }
 
+    setupSectionNavigation() {
+        // Sidebar navigation items
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const section = item.getAttribute('data-section');
+                this.switchSection(section);
+                
+                // Update active state
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        // Sidebar toggle functionality
+        const navToggle = document.querySelector('.nav-toggle');
+        if (navToggle) {
+            navToggle.addEventListener('click', () => {
+                const navItems = navToggle.closest('.nav-section').querySelector('.nav-items');
+                const chevron = navToggle.querySelector('.nav-chevron');
+                navItems?.classList.toggle('is-collapsed');
+                chevron?.classList.toggle('bi-chevron-down');
+                chevron?.classList.toggle('bi-chevron-right');
+            });
+        }
+    }
+
+    switchSection(section) {
+        // Hide all sections
+        const sections = document.querySelectorAll('.form-section');
+        sections.forEach(s => s.classList.remove('active'));
+
+        // Show selected section
+        const selectedSection = document.querySelector(`[data-section="${section}"]`);
+        if (selectedSection) {
+            selectedSection.classList.add('active');
+            this.currentSection = section;
+        }
+    }
+
     setupEventListeners() {
         // Action button listeners
         document.getElementById('viewBtn')?.addEventListener('click', () => this.handleView());
+        document.getElementById('editBtn')?.addEventListener('click', () => this.handleEdit());
+        document.getElementById('deleteBtn')?.addEventListener('click', () => this.handleDelete());
         document.getElementById('reverseBtn')?.addEventListener('click', () => this.handleReverse());
         document.getElementById('addBtn')?.addEventListener('click', () => this.handleAdd());
         document.getElementById('disburseBtn')?.addEventListener('click', () => this.handleDisburse());
@@ -117,6 +161,27 @@ class OverdraftDisbursementManager {
         this.loadDisbursementData();
     }
 
+    handleEdit() {
+        if (!this.validateRequiredFields(['applicationId'])) {
+            this.showError('Please select a disbursement to edit.');
+            return;
+        }
+
+        this.setMode('edit');
+        this.showSuccess('Edit mode enabled. Make changes and save.');
+    }
+
+    handleDelete() {
+        if (!this.validateRequiredFields(['applicationId'])) {
+            this.showError('Please select a disbursement to delete.');
+            return;
+        }
+
+        if (confirm('Are you sure you want to delete this disbursement record? This action cannot be undone.')) {
+            this.deleteDisbursement();
+        }
+    }
+
     handleReverse() {
         if (!this.validateRequiredFields(['applicationId'])) {
             this.showError('Please select an application to reverse.');
@@ -203,6 +268,29 @@ class OverdraftDisbursementManager {
             }
         } catch (error) {
             this.showError('Error reversing disbursement: ' + error.message);
+        } finally {
+            this.showLoader(false);
+        }
+    }
+
+    async deleteDisbursement() {
+        const applicationId = document.getElementById('applicationId').value;
+        
+        try {
+            this.showLoader(true);
+            
+            const response = await this.apiCall('DELETE', `/api/overdraft-disbursement/${applicationId}`);
+
+            if (response.success) {
+                this.showSuccess('Overdraft disbursement deleted successfully');
+                this.clearForm();
+                this.setMode('view');
+                this.setDirty(false);
+            } else {
+                this.showError(response.message || 'Failed to delete disbursement');
+            }
+        } catch (error) {
+            this.showError('Error deleting disbursement: ' + error.message);
         } finally {
             this.showLoader(false);
         }

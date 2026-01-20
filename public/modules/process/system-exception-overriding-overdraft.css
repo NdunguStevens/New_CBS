@@ -1,0 +1,136 @@
+:root {
+  --od-primary: #4a90e2;
+  --od-primary-dark: #357abd;
+  --od-secondary: #f5f7fa;
+  --od-border: #dde6ed;
+  --od-text-dark: #2c3e50;
+  --od-text-gray: #5a6c7d;
+  --od-white: #ffffff;
+  --od-success: #27ae60;
+  --od-warning: #f39c12;
+  --od-danger: #e74c3c;
+  --od-info: #3498db;
+  --od-radius: 3px;
+  --od-shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.08);
+  --od-transition: all 0.2s ease;
+}
+
+body.system-exception-overriding.copilot-theme {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--od-text-dark);
+  background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%) !important;
+}
+
+/* Lookup/search/nav buttons (Bootstrap outline-primary) */
+body.system-exception-overriding.copilot-theme .btn.btn-outline-primary[data-seo-lookup],
+body.system-exception-overriding.copilot-theme .btn.btn-outline-primary[data-seo-nav] {
+  background: transparent !important;
+  border: 1px solid var(--od-primary) !important;
+  color: var(--od-primary-dark) !important;
+  border-radius: var(--od-radius) !important;
+  transition: var(--od-transition);
+}
+
+body.system-exception-overriding.copilot-theme .btn.btn-outline-primary[data-seo-lookup]:hover,
+body.system-exception-overriding.copilot-theme .btn.btn-outline-primary[data-seo-nav]:hover {
+  background: var(--od-primary) !important;
+  border-color: var(--od-primary) !important;
+  color: var(--od-white) !important;
+}
+
+/* Inline buttons (Alter/Update/Clear) */
+body.system-exception-overriding.copilot-theme .btn.btn-outline-secondary[data-seo-inline] {
+  background: transparent !important;
+  border: 1px solid var(--od-primary) !important;
+  color: var(--od-primary-dark) !important;
+  border-radius: var(--od-radius) !important;
+  font-size: 10px;
+  transition: var(--od-transition);
+}
+
+body.system-exception-overriding.copilot-theme .btn.btn-outline-secondary[data-seo-inline]:hover {
+  background: var(--od-primary) !important;
+  border-color: var(--od-primary) !important;
+  color: var(--od-white) !important;
+}
+
+body.system-exception-overriding.copilot-theme .btn.btn-outline-secondary[data-seo-inline]:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Right-side action buttons: outline-by-default, hover-fill (Overdraft-like) */
+body.system-exception-overriding.copilot-theme .cm-shell__action {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: var(--od-radius) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  border: 1px solid var(--od-border) !important;
+  background: var(--od-white) !important;
+  color: var(--od-text-dark) !important;
+  cursor: pointer;
+  transition: var(--od-transition);
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Semantic colors (like Overdraft action buttons) */
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="view"] {
+  color: var(--od-info) !important;
+  border-color: var(--od-info) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="view"]:hover {
+  background: var(--od-info) !important;
+  color: var(--od-white) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="edit"] {
+  color: var(--od-warning) !important;
+  border-color: var(--od-warning) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="edit"]:hover {
+  background: var(--od-warning) !important;
+  color: var(--od-white) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="save"] {
+  color: var(--od-success) !important;
+  border-color: var(--od-success) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="save"]:hover {
+  background: var(--od-success) !important;
+  color: var(--od-white) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="cancel"],
+body.system-exception-overriding.copilot-theme .cm-shell__action.cm-shell__action--danger {
+  color: var(--od-danger) !important;
+  border-color: var(--od-danger) !important;
+}
+
+body.system-exception-overriding.copilot-theme .cm-shell__action[data-seo-action="cancel"]:hover,
+body.system-exception-overriding.copilot-theme .cm-shell__action.cm-shell__action--danger:hover {
+  background: var(--od-danger) !important;
+  color: var(--od-white) !important;
+}
+
+/* Keep labels compact */
+body.system-exception-overriding.copilot-theme .cbs-label {
+  font-size: 11px;
+}

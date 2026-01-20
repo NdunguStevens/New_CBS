@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheque Book</title>
+  <link rel="stylesheet" href="account-cheque-book.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="cb-window" data-cb-window>
+    <div class="cb-title-bar" role="banner" aria-label="Window title bar">
+      <div class="cb-title-bar__left">
+        <span class="cb-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="cb-title-bar__text">1010 ::</span>
+      </div>
+      <div class="cb-title-bar__right" aria-label="Window controls">
+        <button class="cb-title-btn" type="button" data-cb-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="cb-title-btn" type="button" data-cb-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="cb-title-btn close" type="button" data-cb-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="cb-main">
+      <div class="cb-content" role="region" aria-label="Cheque Book">
+        <div class="cb-scroll">
+          <div class="cb-header" role="group" aria-label="Identifiers">
+            <div class="cb-field">
+              <label class="cb-label cb-label--blue" for="branchId">Branch ID</label>
+              <div class="cb-input-group">
+                <input id="branchId" class="cb-input cb-input--short" type="text" value="1010" />
+                <input class="cb-input" type="text" value="Aela" />
+                <button class="cb-lookup" type="button" data-cb-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="cb-field">
+              <label class="cb-label cb-label--blue" for="accountId">Account ID</label>
+              <div class="cb-input-group">
+                <input id="accountId" class="cb-input" type="text" />
+                <button class="cb-lookup" type="button" data-cb-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cb-panel" role="group" aria-label="Cheque request">
+            <div class="cb-panel__chrome" aria-hidden="true"></div>
+            <div class="cb-panel__body">
+              <div class="cb-grid">
+                <div class="cb-grid__left">
+                  <div class="cb-row">
+                    <label class="cb-label cb-label--blue" for="issueDate">Issue Date</label>
+                    <input id="issueDate" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label cb-label--blue" for="noOfLeaves">No Of Leaves</label>
+                    <input id="noOfLeaves" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label cb-label--blue" for="chequeStart">Cheque Start</label>
+                    <input id="chequeStart" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="cb-grid__right">
+                  <div class="cb-row">
+                    <label class="cb-label cb-label--blue" for="bookType">Book Type</label>
+                    <select id="bookType" class="cb-select">
+                      <option>25 Leafs - Cheque Book</option>
+                    </select>
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="chequePrefix">Cheque Prefix</label>
+                    <input id="chequePrefix" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="chequeEnd">Cheque End</label>
+                    <input id="chequeEnd" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cb-tabs" role="group" aria-label="Cheque book tabs">
+            <div class="cb-tabbar" role="tablist" aria-label="Cheque book list">
+              <button class="cb-tab is-active" type="button" role="tab" aria-selected="true" data-cb-tab="books">Cheque Books</button>
+              <button class="cb-tab" type="button" role="tab" aria-selected="false" data-cb-tab="requests">Cheque Requests</button>
+            </div>
+
+            <div class="cb-gridbox" role="region" aria-label="Cheque list">
+              <div class="cb-gridbox__header">
+                <div>Start</div>
+                <div>End</div>
+                <div>ChequePrefix</div>
+                <div>Leaves</div>
+                <div>Issue Date</div>
+                <div>Paid</div>
+                <div>Stopped</div>
+              </div>
+              <div class="cb-gridbox__body">
+                <div class="cb-gridbox__empty">No records to display.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cb-section" role="group" aria-label="Account details">
+            <div class="cb-section-title">Account Details</div>
+            <div class="cb-section-body">
+              <div class="cb-section-grid">
+                <div class="cb-col">
+                  <div class="cb-row">
+                    <label class="cb-label" for="clientId">Client ID</label>
+                    <input id="clientId" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="address1">Address 1</label>
+                    <input id="address1" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="city">City</label>
+                    <input id="city" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="phoneHome">Phone(Home)</label>
+                    <input id="phoneHome" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="faxNo">Fax No</label>
+                    <input id="faxNo" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="cb-col">
+                  <div class="cb-row">
+                    <label class="cb-label" for="productId">Product ID</label>
+                    <input id="productId" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="address2">Address 2</label>
+                    <input id="address2" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="country">Country</label>
+                    <input id="country" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="phoneWork">Phone(Work)</label>
+                    <input id="phoneWork" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                  <div class="cb-row">
+                    <label class="cb-label" for="mobile">Mobile</label>
+                    <input id="mobile" class="cb-input cb-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cb-section" role="group" aria-label="Behind the scene">
+            <div class="cb-section-title">Behind The Scene</div>
+            <div class="cb-section-body">
+              <div class="cb-bts-grid">
+                <div class="cb-row">
+                  <label class="cb-label" for="currencyId">Currency ID</label>
+                  <input id="currencyId" class="cb-input cb-input--small" type="text" />
+                </div>
+                <div class="cb-row">
+                  <label class="cb-label" for="approvedBy">Approved By</label>
+                  <input id="approvedBy" class="cb-input cb-input--small" type="text" readonly />
+                </div>
+                <div class="cb-row">
+                  <label class="cb-label" for="dispatchedBy">Dispatched By</label>
+                  <input id="dispatchedBy" class="cb-input cb-input--small" type="text" readonly />
+                </div>
+                <div class="cb-row">
+                  <label class="cb-label" for="createdBy">Created By</label>
+                  <input id="createdBy" class="cb-input cb-input--small" type="text" readonly />
+                </div>
+                <div class="cb-row">
+                  <label class="cb-label" for="approvedOn">Approved On</label>
+                  <input id="approvedOn" class="cb-input cb-input--small" type="text" readonly />
+                </div>
+                <div class="cb-row">
+                  <label class="cb-label" for="dispatchedOn">Dispatched On</label>
+                  <input id="dispatchedOn" class="cb-input cb-input--small" type="text" readonly />
+                </div>
+                <div class="cb-row">
+                  <label class="cb-label" for="createdOn">Created On</label>
+                  <input id="createdOn" class="cb-input cb-input--small" type="text" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="cb-actions" aria-label="Actions">
+        <div class="cb-actions-top" role="group" aria-label="Approval actions">
+          <button class="cb-btn" type="button" data-cb-approve disabled><span class="cb-underline">Approve</span></button>
+          <button class="cb-btn" type="button" data-cb-dispatch disabled><span class="cb-underline">Dispatch</span></button>
+        </div>
+
+        <div class="cb-actions-spacer" aria-hidden="true"></div>
+
+        <div class="cb-actions-bottom" role="group" aria-label="Form actions">
+          <button class="cb-btn cb-btn--blue" type="button" data-cb-view><span class="cb-underline">View</span></button>
+          <button class="cb-btn" type="button" data-cb-add disabled><span class="cb-underline">Add</span></button>
+          <button class="cb-btn" type="button" data-cb-edit disabled><span class="cb-underline">Edit</span></button>
+          <button class="cb-btn" type="button" data-cb-delete disabled><span class="cb-underline">Delete</span></button>
+          <button class="cb-btn" type="button" data-cb-save disabled><span class="cb-underline">Save</span></button>
+          <button class="cb-btn" type="button" data-cb-cancel disabled><span class="cb-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-cheque-book.js"></script>
+</body>
+</html>

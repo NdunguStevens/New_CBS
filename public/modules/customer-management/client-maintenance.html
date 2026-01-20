@@ -26,9 +26,6 @@
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="view">
-              <span>View</span>
-            </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address">
               <span>Address</span>
             </button>
@@ -69,6 +66,9 @@
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="cm-nav-items is-collapsed">
+            <button type="button" class="cm-legacy-nav__item" data-view-link="signature-photo">
+              <span>Signature and Photograph</span>
+            </button>
           </div>
         </div>
 
@@ -99,7 +99,7 @@
             <div class="cbs-field">
               <label class="cbs-label required" for="memberType">Client Type</label>
               <select id="memberType" name="ClientTypeID" class="form-select" data-lookup="clientTypes"
-                data-placeholder="Select type" required></select>
+                data-placeholder="Select type" required aria-label="Client Type" title="Client Type"></select>
             </div>
             <div class="cbs-field" data-client-scope="individual">
               <label class="cbs-label" for="ApplicationID">Application ID</label>
@@ -109,7 +109,7 @@
             <div class="cbs-field" data-client-scope="individual">
               <label class="cbs-label" for="BaseID">Base ID</label>
               <div class="input-group">
-                <select class="form-select" id="BaseID" name="BaseID">
+                <select class="form-select" id="BaseID" name="BaseID" aria-label="Base ID" title="Base ID">
                   <option value="">--Select--</option>
                 </select>
                 <button class="btn btn-outline-secondary" type="button" aria-label="Add base ID"><i
@@ -240,7 +240,7 @@
                     <div class="cbs-field cm-compact-field">
                       <label class="cbs-label required" for="title">Title</label>
                       <select id="title" name="TitleID" class="form-select" data-lookup="titles"
-                        data-placeholder="Select title" required></select>
+                        data-placeholder="Select title" required aria-label="Title" title="Title"></select>
                     </div>
                     <div class="cbs-field cm-compact-field">
                       <label class="cbs-label required" for="firstName">First Name</label>
@@ -264,16 +264,16 @@
                     <div class="cbs-field cm-compact-field">
                       <label class="cbs-label required" for="gender">Gender</label>
                       <select id="gender" name="GenderID" class="form-select" data-lookup="genders"
-                        data-placeholder="Select gender" required></select>
+                        data-placeholder="Select gender" required aria-label="Gender" title="Gender"></select>
                     </div>
                     <div class="cbs-field cm-compact-field">
                       <label class="cbs-label required" for="residentStatus">Resident</label>
                       <select id="residentStatus" name="ResidentID" class="form-select" data-lookup="residentStatuses"
-                        required></select>
+                        required aria-label="Resident Status" title="Resident Status"></select>
                     </div>
                     <div class="cbs-field cm-compact-field">
                       <label class="cbs-label" for="nationality">Nationality</label>
-                      <select id="nationality" name="NationalityID" class="form-select" data-lookup="countries">
+                      <select id="nationality" name="NationalityID" class="form-select" data-lookup="countries" aria-label="Nationality" title="Nationality">
                         <option value="">--Select--</option>
                       </select>
                     </div>
@@ -552,7 +552,7 @@
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight">
                     <div class="cbs-field">
                       <label class="cbs-label" for="kinTitle">Title</label>
-                      <select id="kinTitle" class="form-select" data-lookup="titles"></select>
+                      <select id="kinTitle" class="form-select" data-lookup="titles" aria-label="Kin Title" title="Kin Title"></select>
                     </div>
                     <div class="cbs-field">
                       <label class="cbs-label required" for="kinFirstName">First Name</label>
@@ -565,7 +565,7 @@
                     <div class="cbs-field">
                       <label class="cbs-label required" for="kinRelation">Relation</label>
                       <select id="kinRelation" class="form-select" data-kin-field="RelationID" data-lookup="relations"
-                        data-placeholder="--Select--" required></select>
+                        data-placeholder="--Select--" required aria-label="Kin Relation" title="Kin Relation"></select>
                     </div>
                     <div class="cbs-field">
                       <label class="cbs-label required" for="kinRef">Reference #</label>
@@ -947,7 +947,7 @@
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="groupType">Group Type</label>
-                    <select id="groupType" name="GroupType" class="form-select">
+                    <select id="groupType" name="GroupType" class="form-select" aria-label="Group Type" title="Group Type">
                       <option value="">--Select--</option>
                       <option value="INV">Investment</option>
                       <option value="SAV">Savings</option>
@@ -956,7 +956,7 @@
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="meetingDay">Meeting Day</label>
-                    <select id="meetingDay" name="MeetingDay" class="form-select">
+                    <select id="meetingDay" name="MeetingDay" class="form-select" aria-label="Meeting Day" title="Meeting Day">
                       <option value="">--Select--</option>
                       <option value="Mon">Monday</option>
                       <option value="Tue">Tuesday</option>
@@ -977,7 +977,7 @@
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="contributionCycle">Contribution Cycle</label>
-                    <select id="contributionCycle" name="ContributionCycle" class="form-select">
+                    <select id="contributionCycle" name="ContributionCycle" class="form-select" aria-label="Contribution Cycle" title="Contribution Cycle">
                       <option value="">--Select--</option>
                       <option value="Weekly">Weekly</option>
                       <option value="Monthly">Monthly</option>
@@ -1269,25 +1269,25 @@
         </div>
         <div class="cbs-field">
           <label class="cbs-label required">City</label>
-          <select class="form-select" name="CityID" data-lookup="cities" required>
+          <select class="form-select" name="CityID" data-lookup="cities" required aria-label="City" title="City">
             <option value="">--Select--</option>
           </select>
         </div>
         <div class="cbs-field">
           <label class="cbs-label required">Country</label>
-          <select class="form-select" name="CountryID" data-lookup="countries" required>
+          <select class="form-select" name="CountryID" data-lookup="countries" required aria-label="Country" title="Country">
             <option value="">--Select--</option>
           </select>
         </div>
         <div class="cbs-field">
           <label class="cbs-label required">Region</label>
           <select class="form-select" name="Region" data-lookup="regions" data-placeholder="--Select--"
-            required></select>
+            required aria-label="Region" title="Region"></select>
         </div>
         <div class="cbs-field">
           <label class="cbs-label required">Sub-City / Zone</label>
           <select class="form-select" name="SubCityZone" data-lookup="subCityZones" data-placeholder="--Select--"
-            required></select>
+            required aria-label="Sub-City / Zone" title="Sub-City / Zone"></select>
         </div>
         <div class="cbs-field">
           <label class="cbs-label required">Wereda</label>
@@ -1303,7 +1303,7 @@
         </div>
         <div class="cbs-field">
           <label class="cbs-label">Language</label>
-          <select class="form-select" name="Language" data-lookup="languages" data-placeholder="--Select--"></select>
+          <select class="form-select" name="Language" data-lookup="languages" data-placeholder="--Select--" aria-label="Language" title="Language"></select>
         </div>
         <div class="cbs-field">
           <label class="cbs-label">Phone (Work)</label>
@@ -1475,18 +1475,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/environment.js"></script>
-  <script src="../../assets/js/config.js"></script>
-  <script src="../../assets/js/data/countries.js"></script>
-  <script src="../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../assets/js/services/clientService.js"></script>
-  <script src="../../assets/js/services/shared/searchService.js"></script>
-  <script src="../../assets/js/services/lookupService.js"></script>
-  <script src="../../assets/js/models/customer-management/clientFormModel.js"></script>
-  <script src="../../assets/js/ui/lookupField.js"></script>
-  <script src="../../assets/js/auth/auth.config.js"></script>
-  <script src="../../assets/js/auth/auth.service.js"></script>
-  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/customer-management/client-maintenance.js"></script>
 </body>
 

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Notification</title>
+  <link rel="stylesheet" href="account-notification.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="an-window" data-an-window>
+    <div class="an-title-bar" role="banner" aria-label="Window title bar">
+      <div class="an-title-bar__left">
+        <span class="an-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="an-title-bar__text">::</span>
+      </div>
+      <div class="an-title-bar__right" aria-label="Window controls">
+        <button class="an-title-btn" type="button" data-an-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="an-title-btn" type="button" data-an-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="an-title-btn close" type="button" data-an-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="an-main">
+      <div class="an-content" role="region" aria-label="Account Notification">
+        <div class="an-scroll">
+          <div class="an-top-box" role="group" aria-label="Notification settings">
+            <div class="an-top-row">
+              <label class="an-label an-label--blue" for="frequency">Notification Frequency</label>
+              <select id="frequency" class="an-select">
+                <option>Day of every Month</option>
+              </select>
+
+              <input id="dayOfMonth" class="an-input an-input--tiny" type="text" />
+
+              <label class="an-label an-label--blue" for="executionDate">Execution Date</label>
+              <select id="executionDate" class="an-select an-select--wide">
+                <option>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="an-grid" role="region" aria-label="Notifications list">
+            <div class="an-grid-head">
+              <div class="an-col-check"><input type="checkbox" aria-label="Select all" /></div>
+              <div>Notification ID</div>
+              <div>Notification Type</div>
+              <div>Notification Message</div>
+            </div>
+            <div class="an-grid-body">
+              <div class="an-empty">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="an-section-header">Behind The Scene</div>
+          <div class="an-bts" role="group" aria-label="Behind the scene">
+            <div class="an-bts-grid">
+              <div class="an-bts-cell">
+                <label class="an-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" type="text" class="an-input" readonly />
+              </div>
+              <div class="an-bts-cell">
+                <label class="an-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" type="text" class="an-input" readonly />
+              </div>
+              <div class="an-bts-cell">
+                <label class="an-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" type="text" class="an-input" readonly />
+              </div>
+              <div class="an-bts-cell">
+                <label class="an-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" type="text" class="an-input" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="an-message" role="status"><span></span></div>
+        </div>
+
+        <div class="an-status-bar" aria-hidden="true"></div>
+      </div>
+
+      <aside class="an-action-panel" aria-label="Actions">
+        <div class="an-preview" aria-label="Preview area"></div>
+        <div class="an-actions" role="group" aria-label="Action buttons">
+          <button class="an-action-btn an-action-btn--primary" type="button" data-an-edit>Edit</button>
+          <button class="an-action-btn" type="button" data-an-save>Save</button>
+          <button class="an-action-btn" type="button" data-an-cancel>Cancel</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-notification.js"></script>
+</body>
+</html>

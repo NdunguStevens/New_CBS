@@ -26,23 +26,37 @@
     if (!button) return;
 
     const action = (button.dataset.billSanctionAction || "").trim().toLowerCase();
-    if (action !== "back") return;
+    if (action !== "back" && action !== "cancel" && action !== "close") return;
 
     // Prefer closing the parent dashboard modal if this page is hosted in one.
     try {
       const parent = window.parent;
-      const parentBootstrap = parent?.bootstrap;
-      const modalEl = parent?.document?.getElementById("billSanctionDetailsModal");
-      if (parentBootstrap?.Modal && modalEl) {
-        parentBootstrap.Modal.getOrCreateInstance(modalEl).hide();
-        return;
+      const modalId = "billSanctionDetailsModal";
+      const modalEl = parent?.document?.getElementById(modalId);
+
+      if (modalEl) {
+        // Try Bootstrap 5 standard way first
+        const bootstrapLib = parent?.bootstrap || window.bootstrap || parent?.parent?.bootstrap;
+        if (bootstrapLib?.Modal) {
+          const instance = bootstrapLib.Modal.getInstance(modalEl) || bootstrapLib.Modal.getOrCreateInstance(modalEl);
+          if (instance) {
+            instance.hide();
+            return;
+          }
+        }
+
+        // Fallback: Trigger the close button in the modal header if it exists
+        const closeBtn = modalEl.querySelector('[data-window-action="close"], [data-bs-dismiss="modal"]');
+        if (closeBtn) {
+          closeBtn.click();
+          return;
+        }
       }
-    } catch {
-      // Ignore cross-frame errors.
+    } catch (e) {
+      console.error("Failed to close parent modal", e);
     }
 
     // Fallback if opened directly.
-    showToast("Back clicked.", "info");
     window.history.back();
   });
 })();

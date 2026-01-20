@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Activation</title>
+  <link rel="stylesheet" href="account-activation.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="aa-window" data-aa-window>
+    <div class="aa-title-bar" role="banner" aria-label="Window title bar">
+      <div class="aa-title-bar__left">
+        <span class="aa-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="aa-title-bar__text">1010 ::</span>
+      </div>
+      <div class="aa-title-bar__right" aria-label="Window controls">
+        <button class="aa-title-btn" type="button" data-aa-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="aa-title-btn" type="button" data-aa-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="aa-title-btn close" type="button" data-aa-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="aa-main">
+      <div class="aa-content" role="region" aria-label="Account Activation">
+        <div class="aa-scroll">
+          <div class="aa-header" role="group" aria-label="Identifiers">
+            <div class="aa-field">
+              <label class="aa-label aa-label--blue" for="branchId">Branch ID</label>
+              <div class="aa-input-group">
+                <input id="branchId" class="aa-input aa-input--short" type="text" value="1010" />
+                <input class="aa-input" type="text" value="Aela" />
+                <button class="aa-lookup" type="button" data-aa-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="aa-field">
+              <label class="aa-label aa-label--blue" for="accountId">Account ID</label>
+              <div class="aa-input-group">
+                <input id="accountId" class="aa-input" type="text" />
+                <button class="aa-lookup" type="button" data-aa-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="aa-panel" role="group" aria-label="Activation details">
+            <div class="aa-panel-body">
+              <div class="aa-row">
+                <label class="aa-label aa-label--blue" for="instructedBy">Instructed By</label>
+                <input id="instructedBy" class="aa-input aa-input--mid" type="text" />
+              </div>
+              <div class="aa-row aa-row--comments">
+                <label class="aa-label aa-label--blue" for="comments">Comments</label>
+                <textarea id="comments" class="aa-textarea"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="aa-section" role="group" aria-label="Behind the scene">
+            <div class="aa-section-title">Behind The Scene</div>
+            <div class="aa-section-body">
+              <div class="aa-bts-grid">
+                <div class="aa-bts-col">
+                  <div class="aa-row aa-row--compact">
+                    <label class="aa-label" for="createdOn">Created On</label>
+                    <input id="createdOn" class="aa-input aa-input--small" type="text" readonly />
+                  </div>
+                  <div class="aa-row aa-row--compact">
+                    <label class="aa-label" for="productId">Product ID</label>
+                    <div class="aa-input-split">
+                      <input id="productId" class="aa-input aa-input--split-left" type="text" readonly />
+                      <input class="aa-input aa-input--split-right" type="text" readonly />
+                    </div>
+                  </div>
+                  <div class="aa-row aa-row--compact">
+                    <label class="aa-label" for="availableBalance">Available Balance</label>
+                    <input id="availableBalance" class="aa-input aa-input--small" type="text" readonly />
+                  </div>
+                  <div class="aa-row aa-row--compact">
+                    <label class="aa-label" for="lastCreditDate">Last Credit Date</label>
+                    <input id="lastCreditDate" class="aa-input aa-input--small" type="text" readonly />
+                  </div>
+                </div>
+
+                <div class="aa-bts-col aa-bts-col--right">
+                  <div class="aa-row aa-row--compact">
+                    <label class="aa-label" for="fixedAmount">Fixed Amount</label>
+                    <input id="fixedAmount" class="aa-input aa-input--small" type="text" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="aa-actions" aria-label="Actions">
+        <div class="aa-actions-spacer" aria-hidden="true"></div>
+        <div class="aa-actions-bottom" role="group" aria-label="Form actions">
+          <button class="aa-btn aa-btn--blue" type="button" data-aa-view><span class="aa-underline">View</span></button>
+          <button class="aa-btn" type="button" data-aa-edit disabled><span class="aa-underline">Edit</span></button>
+          <button class="aa-btn" type="button" data-aa-save disabled><span class="aa-underline">Save</span></button>
+          <button class="aa-btn" type="button" data-aa-cancel disabled><span class="aa-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-activation.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Nomination</title>
+  <link rel="stylesheet" href="account-nomination.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="anm-window">
+    <div class="anm-title-bar" role="banner" aria-label="Window title bar">
+      <div class="anm-title-bar__left">
+        <span class="anm-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="anm-title-bar__text">1010 ::</span>
+      </div>
+      <div class="anm-title-bar__right" aria-label="Window controls">
+        <button class="anm-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="anm-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
+        <button class="anm-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="anm-main">
+      <div class="anm-form-shell" role="region" aria-label="Nomination form">
+        <div class="anm-section-header">&nbsp;</div>
+
+        <form class="anm-form" autocomplete="off">
+          <div class="anm-top-panel" role="group" aria-label="Nomination details">
+            <div class="anm-row anm-row--nominee">
+              <label class="anm-label anm-label--blue" for="nomineeId">Nominee ID</label>
+              <input id="nomineeId" name="nomineeId" type="text" class="anm-input anm-input--mid" />
+              <input id="nomineeName" name="nomineeName" type="text" class="anm-input anm-input--wide" />
+              <button class="anm-btn-lookup" type="button" data-lookup="nomineeId" aria-label="Lookup Nominee">🔍</button>
+            </div>
+
+            <div class="anm-row anm-row--checks">
+              <label class="anm-label" for="isDependent">Is Dependent</label>
+              <input id="isDependent" name="isDependent" type="checkbox" class="anm-checkbox" />
+
+              <label class="anm-label" for="isNominationRollover">Is Nomination Rollover</label>
+              <input id="isNominationRollover" name="isNominationRollover" type="checkbox" class="anm-checkbox" />
+            </div>
+
+            <div class="anm-row anm-row--percent">
+              <label class="anm-label anm-label--blue" for="nominationPercentage">Nomination Percentage</label>
+              <div class="anm-percent">
+                <input id="nominationPercentage" name="nominationPercentage" type="text" class="anm-input anm-input--percent" />
+                <span class="anm-percent-suffix">%</span>
+              </div>
+            </div>
+
+            <div class="anm-row anm-row--remarks">
+              <label class="anm-label" for="remarks">Remarks</label>
+              <input id="remarks" name="remarks" type="text" class="anm-input anm-input--wide" />
+            </div>
+          </div>
+
+          <div class="anm-spacer" aria-hidden="true"></div>
+
+          <div class="anm-section-header">Created By</div>
+
+          <div class="anm-audit" role="group" aria-label="Audit">
+            <div class="anm-audit-grid">
+              <div class="anm-audit-cell">
+                <label class="anm-label" for="createdBy">Created By</label>
+                <input id="createdBy" name="createdBy" type="text" class="anm-input anm-input--audit" readonly />
+              </div>
+              <div class="anm-audit-cell">
+                <label class="anm-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" name="modifiedBy" type="text" class="anm-input anm-input--audit" readonly />
+              </div>
+              <div class="anm-audit-cell">
+                <label class="anm-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" name="supervisedBy" type="text" class="anm-input anm-input--audit" readonly />
+              </div>
+
+              <div class="anm-audit-cell">
+                <label class="anm-label" for="createdOn">Created On</label>
+                <input id="createdOn" name="createdOn" type="text" class="anm-input anm-input--audit" readonly />
+              </div>
+              <div class="anm-audit-cell">
+                <label class="anm-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" name="modifiedOn" type="text" class="anm-input anm-input--audit" readonly />
+              </div>
+              <div class="anm-audit-cell">
+                <label class="anm-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" name="supervisedOn" type="text" class="anm-input anm-input--audit" readonly />
+              </div>
+            </div>
+          </div>
+
+          <div class="anm-message-bar" role="status" aria-live="polite">
+            <span class="anm-message"></span>
+          </div>
+        </form>
+      </div>
+
+      <aside class="anm-action-panel" aria-label="Actions">
+        <div class="anm-nav" aria-label="Record navigation">
+          <button class="anm-btn-nav" type="button" data-nav="prev" title="Previous" aria-label="Previous">◀</button>
+          <button class="anm-btn-nav" type="button" data-nav="next" title="Next" aria-label="Next">▶</button>
+        </div>
+
+        <div class="anm-action-buttons" role="group" aria-label="Form actions">
+          <button class="anm-btn-action" type="button" data-action="view">View</button>
+          <button class="anm-btn-action" type="button" data-action="add">Add</button>
+          <button class="anm-btn-action" type="button" data-action="edit">Edit</button>
+          <button class="anm-btn-action" type="button" data-action="delete">Delete</button>
+          <button class="anm-btn-action" type="button" data-action="save">Save</button>
+          <button class="anm-btn-action" type="button" data-action="cancel">Cancel</button>
+          <button class="anm-btn-action anm-btn-action--back" type="button" data-action="back">Back</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="anm-status-bar" role="status"><span></span></div>
+  </div>
+
+  <script src="account-nomination.js"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Accounting Rule · Product</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=accounting-rule-1" />
+</head>
+
+<body class="copilot-theme" data-page="accounting-rule">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="cm-workspace">
+    <div class="modal-header py-2 px-3 bg-gradient">
+      <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+        <i class="bi bi-calculator text-primary fs-5"></i>
+        <div class="modal-title m-0 fw-semibold">Accounting Rule</div>
+        <span class="badge bg-success-subtle text-success ms-2">Active</span>
+      </div>
+      <div class="window-controls ms-auto" aria-label="Window controls">
+        <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize">
+          <i class="bi bi-dash-lg" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="window-control" data-window-action="restore" aria-label="Restore">
+          <i class="bi bi-square" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="window-control window-control--close" data-window-action="close" aria-label="Close">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-3 cm-window-content">
+      <div class="row g-3">
+        <!-- Left Sidebar -->
+        <div class="col-lg-2">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+              <div class="dropdown d-grid">
+                <button class="btn btn-outline-primary dropdown-toggle d-flex align-items-center justify-content-between" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-pencil-square"></i>
+                    <span>DataEntry</span>
+                  </span>
+                </button>
+                <ul class="dropdown-menu w-100">
+                  <li>
+                    <a class="dropdown-item d-flex align-items-center gap-2" href="#" data-open-rule-details>
+                      <i class="bi bi-list-check"></i>
+                      <span>Rule Details</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-8">
+          <div class="cm-scroll-region">
+            <!-- Accounting Rule Details -->
+            <div class="card border-0 shadow-sm mb-3">
+              <div class="card-header bg-primary text-white py-3">
+                <h6 class="card-title mb-0 fw-semibold">
+                  <i class="bi bi-gear me-2"></i>
+                  Accounting Rule Configuration
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-medium" for="AccountingRuleId">Accounting Rule ID</label>
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="AccountingRuleId" name="AccountingRuleId" placeholder="Enter rule ID" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Search rule">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label fw-medium" for="Description">Description</label>
+                    <textarea class="form-control" id="Description" name="Description" rows="2" placeholder="Enter rule description"></textarea>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-medium" for="ProductTypes">Product Types</label>
+                    <select class="form-select" id="ProductTypes" name="ProductTypes">
+                      <option value="">--Select--</option>
+                      <option value="savings">Savings Account</option>
+                      <option value="current">Current Account</option>
+                      <option value="loan">Loan Product</option>
+                      <option value="fixed_deposit">Fixed Deposit</option>
+                      <option value="overdraft">Overdraft Facility</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Applicable Events -->
+            <div class="card border-0 shadow-sm mb-3">
+              <div class="card-header bg-info text-white py-3">
+                <h6 class="card-title mb-0 fw-semibold">
+                  <i class="bi bi-calendar-event me-2"></i>
+                  Applicable Events
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-hover table-striped mb-0">
+                    <thead class="table-dark">
+                      <tr>
+                        <th scope="col" style="width: 20%;">Event ID</th>
+                        <th scope="col">Description</th>
+                        <th scope="col" style="width: 15%;">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="3" class="text-center py-4 text-muted">
+                          <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                          No records to display.
+                          <div class="mt-2">
+                            <!-- <button class="btn btn-sm btn-outline-primary" type="button" data-add-event>
+                              <i class="bi bi-plus-circle me-1"></i>Add Event
+                            </button> -->
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Behind The Scene -->
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-secondary text-white py-3">
+                <h6 class="card-title mb-0 fw-semibold">
+                  <i class="bi bi-info-circle me-2"></i>
+                  Behind The Scene
+                </h6>
+              </div>
+              <div class="card-body">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label fw-medium" for="CreatedBy">Created By</label>
+                    <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-medium" for="ModifiedBy">Modified By</label>
+                    <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-medium" for="SupervisedBy">Supervised By</label>
+                    <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-medium" for="CreatedOn">Created On</label>
+                    <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-medium" for="ModifiedOn">Modified On</label>
+                    <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-medium" for="SupervisedOn">Supervised On</label>
+                    <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Sidebar -->
+        <div class="col-lg-2">
+          <div class="card border-0 shadow-sm sticky-top" style="top: 1rem;">
+            <div class="card-body p-0">
+              <div class="d-grid gap-2 p-3">
+                <button type="button" class="btn btn-outline-info d-flex align-items-center justify-content-start gap-2">
+                  <i class="bi bi-eye"></i>
+                  <span>View</span>
+                </button>
+                <button type="button" class="btn btn-outline-success d-flex align-items-center justify-content-start gap-2">
+                  <i class="bi bi-plus-circle"></i>
+                  <span>Add</span>
+                </button>
+                <button type="button" class="btn btn-outline-warning d-flex align-items-center justify-content-start gap-2">
+                  <i class="bi bi-pencil-square"></i>
+                  <span>Edit</span>
+                </button>
+                <button type="button" class="btn btn-outline-danger d-flex align-items-center justify-content-start gap-2">
+                  <i class="bi bi-trash"></i>
+                  <span>Delete</span>
+                </button>
+                <hr class="my-2">
+                <button type="button" class="btn btn-primary d-flex align-items-center justify-content-start gap-2">
+                  <i class="bi bi-floppy"></i>
+                  <span>Save</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary d-flex align-items-center justify-content-start gap-2">
+                  <i class="bi bi-x-circle"></i>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="ruleDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="max-width: 1200px;">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header py-2 px-3">
+          <h5 class="modal-title mb-0">Rule Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0" style="height: 80vh;">
+          <iframe id="ruleDetailsFrame" src="../data-entry/rule-details.html" title="Rule Details" style="width: 100%; height: 100%; border: 0; display: block;"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const controls = document.querySelectorAll('[data-window-action]');
+
+      function closeParentModal() {
+        try {
+          if (window.parent && window.parent !== window) {
+            const modalEl = window.parent.document.querySelector('.modal.show');
+            if (modalEl && window.parent.bootstrap && window.parent.bootstrap.Modal) {
+              const instance = window.parent.bootstrap.Modal.getInstance(modalEl) || new window.parent.bootstrap.Modal(modalEl);
+              instance.hide();
+              return;
+            }
+          }
+        } catch (e) {
+          // noop
+        }
+
+        try {
+          window.close();
+        } catch (e) {
+          // noop
+        }
+      }
+
+      function minimize() {
+        document.body.classList.add('cm-window-minimized');
+      }
+
+      function restore() {
+        document.body.classList.remove('cm-window-minimized');
+      }
+
+      controls.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const action = btn.getAttribute('data-window-action');
+          if (action === 'close') closeParentModal();
+          if (action === 'minimize') minimize();
+          if (action === 'restore') restore();
+        });
+      });
+
+      // Form interactions
+      const actionButtons = document.querySelectorAll('.btn[data-action]');
+      actionButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+          const action = this.dataset.action;
+          console.log(`Action triggered: ${action}`);
+          // Add your action logic here
+        });
+      });
+
+      // Add Event button functionality
+      const addEventBtn = document.querySelector('[data-add-event]');
+      addEventBtn?.addEventListener('click', function () {
+        // Add logic to show add event modal or form
+        console.log('Add Event clicked');
+      });
+
+      const ruleDetailsLink = document.querySelector('[data-open-rule-details]');
+      const ruleDetailsFrame = document.getElementById('ruleDetailsFrame');
+      const ruleDetailsModalEl = document.getElementById('ruleDetailsModal');
+
+      ruleDetailsLink?.addEventListener('click', (event) => {
+        event.preventDefault();
+
+        if (ruleDetailsFrame) {
+          const url = new URL(ruleDetailsFrame.getAttribute('src') || '../data-entry/rule-details.html', window.location.href);
+          url.searchParams.set('v', String(Date.now()));
+          ruleDetailsFrame.setAttribute('src', url.pathname + url.search);
+        }
+
+        if (ruleDetailsModalEl && window.bootstrap?.Modal) {
+          const instance = window.bootstrap.Modal.getOrCreateInstance(ruleDetailsModalEl);
+          instance.show();
+        }
+      });
+
+      window.addEventListener('message', (event) => {
+        if (!event?.data || typeof event.data !== 'object') return;
+        if (event.data.type !== 'close-rule-details') return;
+        if (!ruleDetailsModalEl || !window.bootstrap?.Modal) return;
+        const instance = window.bootstrap.Modal.getInstance(ruleDetailsModalEl);
+        instance?.hide();
+      });
+    })();
+  </script>
+</body>
+
+</html>

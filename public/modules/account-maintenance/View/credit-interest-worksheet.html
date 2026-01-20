@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Interest Worksheet</title>
+  <link rel="stylesheet" href="credit-interest-worksheet.css" />
+   <link rel="stylesheet" href="view-theme.css" />
+</head>
+<body>
+  <div class="ciw-window" data-ciw-window>
+    <div class="ciw-title-bar" role="banner" aria-label="Window title bar">
+      <div class="ciw-title-bar__left">
+        <span class="ciw-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="ciw-title-bar__text">1010 ::</span>
+      </div>
+      <div class="ciw-title-bar__right" aria-label="Window controls">
+        <button class="ciw-title-btn" type="button" data-ciw-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="ciw-title-btn" type="button" data-ciw-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="ciw-title-btn close" type="button" data-ciw-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="ciw-main">
+      <div class="ciw-content" role="region" aria-label="Credit Interest Worksheet">
+        <div class="ciw-scroll">
+          <div class="ciw-filters" role="group" aria-label="Filters">
+            <div class="ciw-filter-row">
+              <strong class="ciw-label ciw-label--blue" aria-hidden="true">From Date</strong>
+              <div class="ciw-input-group">
+                <input id="fromDate" class="ciw-input ciw-input--date" type="text" value="01/Aug/2025" />
+                <button class="ciw-drop" type="button" aria-label="Pick from date" data-ciw-from-picker>▾</button>
+              </div>
+
+              <strong class="ciw-label ciw-label--blue ciw-label--to" aria-hidden="true">To Date</strong>
+              <div class="ciw-input-group">
+                <input id="toDate" class="ciw-input ciw-input--date" type="text" value="29/Aug/2025" />
+                <button class="ciw-drop" type="button" aria-label="Pick to date" data-ciw-to-picker>▾</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ciw-grid" role="group" aria-label="Worksheet grid">
+            <div class="ciw-grid-header">
+              <div class="ciw-col ciw-col--date">Date</div>
+              <div class="ciw-col ciw-col--balance">Balance</div>
+              <div class="ciw-col ciw-col--interest">Interest</div>
+              <div class="ciw-col ciw-col--excess">Excess Amount</div>
+              <div class="ciw-col ciw-col--cumulative">Cumulative</div>
+            </div>
+            <div class="ciw-grid-body">
+              <div class="ciw-no-records">No records to display.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ciw-actions" aria-label="Actions">
+        <div class="ciw-actions-spacer" aria-hidden="true"></div>
+
+        <div class="ciw-actions-top" role="group" aria-label="View and print">
+          <button class="ciw-btn ciw-btn--blue" type="button" data-ciw-view><span class="ciw-underline">View</span></button>
+          <button class="ciw-btn" type="button" data-ciw-print disabled><span class="ciw-underline">Print</span></button>
+        </div>
+
+        <div class="ciw-actions-bottom" role="group" aria-label="More actions">
+          <button class="ciw-btn" type="button" data-ciw-reverse disabled><span class="ciw-underline">Reverse</span></button>
+          <button class="ciw-btn" type="button" data-ciw-cancel disabled><span class="ciw-underline">Cancel</span></button>
+          <button class="ciw-btn ciw-btn--blue" type="button" data-ciw-back><span class="ciw-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="credit-interest-worksheet.js"></script>
+</body>
+</html>

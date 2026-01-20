@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Portfolio</title>
+  <link rel="stylesheet" href="client-portfolio.css" />
+   <link rel="stylesheet" href="view-theme.css" />
+</head>
+<body>
+  <div class="cp-window" data-cp-window>
+    <div class="cp-title-bar" role="banner" aria-label="Window title bar">
+      <div class="cp-title-bar__left">
+        <span class="cp-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="cp-title-bar__text">1010 ::</span>
+      </div>
+      <div class="cp-title-bar__right" aria-label="Window controls">
+        <button class="cp-title-btn" type="button" data-cp-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="cp-title-btn" type="button" data-cp-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="cp-title-btn close" type="button" data-cp-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="cp-main">
+      <div class="cp-content" role="region" aria-label="Client Portfolio">
+        <div class="cp-scroll">
+          <div class="cp-top" role="group" aria-label="Portfolio type">
+            <label class="cp-label" for="portfolioType">Client Portfolio Type</label>
+            <select id="portfolioType" class="cp-select">
+              <option></option>
+            </select>
+          </div>
+
+          <div class="cp-grid" role="group" aria-label="Portfolio grid">
+            <div class="cp-grid-header">
+              <div class="cp-col cp-col--branch">Branch ID</div>
+              <div class="cp-col cp-col--account">Account ID</div>
+              <div class="cp-col cp-col--deposit">Deposit</div>
+              <div class="cp-col cp-col--advance">Advance</div>
+              <div class="cp-col cp-col--nonfund">Non Fud Advance</div>
+              <div class="cp-col cp-col--intrec">Interest Receivable</div>
+              <div class="cp-col cp-col--intpay">Interest Payable</div>
+              <div class="cp-col cp-col--pen">Pe</div>
+            </div>
+            <div class="cp-grid-body">
+              <div class="cp-no-records">No records to display.</div>
+            </div>
+            <div class="cp-grid-footer" aria-hidden="true">
+              <div class="cp-scrollbar"></div>
+            </div>
+          </div>
+
+          <div class="cp-section" role="group" aria-label="Consolidated values">
+            <div class="cp-section-title">Consolidated Values</div>
+            <div class="cp-section-body">
+              <div class="cp-cons">
+                <div class="cp-cons-col">
+                  <div class="cp-row">
+                    <label class="cp-label" for="totalDeposits">Total Deposits</label>
+                    <input id="totalDeposits" class="cp-input" type="text" />
+                  </div>
+                  <div class="cp-row">
+                    <label class="cp-label" for="totalAdvances">Total Advances</label>
+                    <input id="totalAdvances" class="cp-input" type="text" />
+                  </div>
+                  <div class="cp-row">
+                    <label class="cp-label" for="totalNonFund">Total Non-Fund Advances</label>
+                    <input id="totalNonFund" class="cp-input" type="text" />
+                  </div>
+                  <div class="cp-row">
+                    <label class="cp-label" for="netFundsUsed">Net Funds Used</label>
+                    <input id="netFundsUsed" class="cp-input" type="text" />
+                  </div>
+                </div>
+
+                <div class="cp-cons-col">
+                  <div class="cp-row">
+                    <label class="cp-label" for="totalInterestPayable">Total Interest Payable</label>
+                    <input id="totalInterestPayable" class="cp-input" type="text" />
+                  </div>
+                  <div class="cp-row">
+                    <label class="cp-label" for="totalInterestReceivable">Total Interest Receivable</label>
+                    <input id="totalInterestReceivable" class="cp-input" type="text" />
+                  </div>
+
+                  <div class="cp-row cp-row--account">
+                    <label class="cp-label" for="accountId">Account ID</label>
+                    <input id="accountId" class="cp-input cp-input--short" type="text" />
+                  </div>
+                </div>
+              </div>
+              <div class="cp-note" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="cp-actions" aria-label="Actions">
+        <div class="cp-actions-spacer" aria-hidden="true"></div>
+        <div class="cp-actions-bottom" role="group" aria-label="Form actions">
+          <button class="cp-btn cp-btn--blue" type="button" data-cp-back><span class="cp-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="client-portfolio.js"></script>
+</body>
+</html>

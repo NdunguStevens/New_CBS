@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Special Conditions</title>
+  <link rel="stylesheet" href="account-special-conditions.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="sc-window" data-sc-window>
+    <div class="sc-title-bar" role="banner" aria-label="Window title bar">
+      <div class="sc-title-bar__left">
+        <span class="sc-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sc-title-bar__text">1010 ::</span>
+      </div>
+      <div class="sc-title-bar__right" aria-label="Window controls">
+        <button class="sc-title-btn" type="button" data-sc-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="sc-title-btn" type="button" data-sc-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="sc-title-btn close" type="button" data-sc-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="sc-main">
+      <div class="sc-content" role="region" aria-label="Special Conditions">
+        <div class="sc-scroll">
+          <div class="sc-grid" role="region" aria-label="General Conditions">
+            <div class="sc-grid-title">General Conditions</div>
+            <div class="sc-grid-head">
+              <div>Apply</div>
+              <div>Description</div>
+              <div>Set</div>
+              <div>Value</div>
+            </div>
+            <div class="sc-grid-body">
+              <div class="sc-empty">No records to display.</div>
+            </div>
+          </div>
+
+          <div class="sc-message" role="status"><span></span></div>
+        </div>
+
+        <div class="sc-status-bar" aria-hidden="true"></div>
+      </div>
+
+      <aside class="sc-action-panel" aria-label="Actions">
+        <div class="sc-preview" aria-label="Preview area"></div>
+        <div class="sc-actions" role="group" aria-label="Action buttons">
+          <button class="sc-action-btn" type="button" data-sc-edit>Edit</button>
+          <button class="sc-action-btn" type="button" data-sc-save>Save</button>
+          <button class="sc-action-btn" type="button" data-sc-cancel>Cancel</button>
+          <button class="sc-action-btn sc-action-btn--primary" type="button" data-sc-back>Back</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-special-conditions.js"></script>
+</body>
+</html>

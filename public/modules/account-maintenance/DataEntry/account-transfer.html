@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Transfer</title>
+  <link rel="stylesheet" href="account-transfer.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="at-window" data-at-window>
+    <div class="at-title-bar" role="banner" aria-label="Window title bar">
+      <div class="at-title-bar__left">
+        <span class="at-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="at-title-bar__text">1010 ::</span>
+      </div>
+      <div class="at-title-bar__right" aria-label="Window controls">
+        <button class="at-title-btn" type="button" data-at-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="at-title-btn" type="button" data-at-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="at-title-btn close" type="button" data-at-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="at-main">
+      <div class="at-content" role="region" aria-label="Account Transfer">
+        <div class="at-scroll">
+          <div class="at-section" role="group" aria-label="Transfer details">
+            <div class="at-section-title">Transfer Details</div>
+            <div class="at-section-body">
+              <div class="at-row">
+                <label class="at-label at-label--blue" for="branchId">Branch ID</label>
+                <div class="at-input-group">
+                  <input id="branchId" class="at-input" type="text" />
+                  <button class="at-lookup" type="button" data-at-branch-lookup aria-label="Lookup branch">🔍</button>
+                </div>
+              </div>
+
+              <div class="at-row">
+                <label class="at-label at-label--blue" for="productId">Product ID</label>
+                <div class="at-input-group">
+                  <input id="productId" class="at-input" type="text" />
+                  <button class="at-lookup" type="button" data-at-product-lookup aria-label="Lookup product">🔍</button>
+                </div>
+              </div>
+
+              <div class="at-row">
+                <label class="at-label" for="retainAccountId">RetainAccountID</label>
+                <input id="retainAccountId" class="at-checkbox" type="checkbox" />
+              </div>
+
+              <div class="at-row">
+                <label class="at-label at-label--blue" for="reason">Reason</label>
+                <select id="reason" class="at-select">
+                  <option></option>
+                </select>
+              </div>
+
+              <div class="at-row">
+                <label class="at-label at-label--blue" for="remarks">Remarks</label>
+                <input id="remarks" class="at-input" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="at-calcs" role="group" aria-label="Transfer calculations">
+            <div class="at-calcs-body">
+              <div class="at-calc-row">
+                <label class="at-label" for="balance">Balance</label>
+                <input id="balance" class="at-input at-input--money" type="text" />
+              </div>
+
+              <div class="at-calc-row">
+                <label class="at-label" for="creditInterestPayable">Credit Interest Payable</label>
+                <input id="creditInterestPayable" class="at-input at-input--money" type="text" />
+              </div>
+
+              <div class="at-calc-row">
+                <label class="at-label" for="debitInterestReceivable">Debit Interest Receivable</label>
+                <input id="debitInterestReceivable" class="at-input at-input--money" type="text" />
+
+                <label class="at-label at-label--right" for="penalInterestReceivable">Penal Interest Receivable</label>
+                <input id="penalInterestReceivable" class="at-input at-input--money" type="text" />
+              </div>
+
+              <div class="at-calc-row">
+                <label class="at-label" for="transferCharges">Transfer Charges</label>
+                <input id="transferCharges" class="at-input at-input--money" type="text" />
+              </div>
+
+              <div class="at-calc-footer">
+                <label class="at-label" for="netPayable">Net Payable</label>
+                <input id="netPayable" class="at-input at-input--money" type="text" />
+              </div>
+            </div>
+          </div>
+
+          <div class="at-status" aria-label="Status message">
+            <span class="at-status__text"></span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="at-actions" aria-label="Actions">
+        <div class="at-actions-spacer" aria-hidden="true"></div>
+        <div class="at-actions-bottom" role="group" aria-label="Form actions">
+          <button class="at-btn" type="button" data-at-add disabled><span class="at-underline">Add</span></button>
+          <button class="at-btn" type="button" data-at-save disabled><span class="at-underline">Save</span></button>
+          <button class="at-btn" type="button" data-at-cancel disabled><span class="at-underline">Cancel</span></button>
+          <button class="at-btn at-btn--blue" type="button" data-at-back><span class="at-underline">Back</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-transfer.js"></script>
+</body>
+</html>

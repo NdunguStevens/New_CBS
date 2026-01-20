@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activate Dormant</title>
+  <link rel="stylesheet" href="account-activate-dormant.css" />
+  <link rel="stylesheet" href="dataentry-theme.css" />
+</head>
+<body>
+  <div class="ad-window" data-ad-window>
+    <div class="ad-title-bar" role="banner" aria-label="Window title bar">
+      <div class="ad-title-bar__left">
+        <span class="ad-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="ad-title-bar__text">1010 ::</span>
+      </div>
+      <div class="ad-title-bar__right" aria-label="Window controls">
+        <button class="ad-title-btn" type="button" data-ad-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="ad-title-btn" type="button" data-ad-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="ad-title-btn close" type="button" data-ad-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="ad-main">
+      <div class="ad-content" role="region" aria-label="Activate Dormant">
+        <div class="ad-scroll">
+          <div class="ad-header" role="group" aria-label="Identifiers">
+            <div class="ad-field">
+              <label class="ad-label ad-label--blue" for="branchId">Branch ID</label>
+              <div class="ad-input-group">
+                <input id="branchId" class="ad-input ad-input--short" type="text" value="1010" />
+                <input class="ad-input" type="text" value="Aela" />
+                <button class="ad-lookup" type="button" data-ad-branch-lookup aria-label="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="ad-field">
+              <label class="ad-label ad-label--blue" for="accountId">Account ID</label>
+              <div class="ad-input-group">
+                <input id="accountId" class="ad-input" type="text" />
+                <button class="ad-lookup" type="button" data-ad-account-lookup aria-label="Lookup account">🔍</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-panel" role="group" aria-label="Activation">
+            <div class="ad-panel__chrome" aria-hidden="true"></div>
+            <div class="ad-panel__body">
+              <div class="ad-row">
+                <label class="ad-label" for="instructedBy">Instructed By</label>
+                <input id="instructedBy" class="ad-input ad-input--wide" type="text" />
+              </div>
+              <div class="ad-row ad-row--comments">
+                <label class="ad-label" for="comments">Comments</label>
+                <textarea id="comments" class="ad-textarea"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-section" role="group" aria-label="Behind the scene">
+            <div class="ad-section-title">Behind The Scene</div>
+            <div class="ad-section-body">
+              <div class="ad-bts-grid">
+                <div class="ad-bts-left">
+                  <div class="ad-row">
+                    <label class="ad-label" for="dormantDate">Dormant Date</label>
+                    <input id="dormantDate" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                  <div class="ad-row">
+                    <label class="ad-label" for="originalProductId">Original Product ID</label>
+                    <input id="originalProductId" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                  <div class="ad-row">
+                    <label class="ad-label" for="dormantProductId">Dormant Product ID</label>
+                    <input id="dormantProductId" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                  <div class="ad-row">
+                    <label class="ad-label" for="balance">Balance</label>
+                    <input id="balance" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                  <div class="ad-row">
+                    <label class="ad-label" for="lastCreditDate">Last Credit Date</label>
+                    <input id="lastCreditDate" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                  <div class="ad-row">
+                    <label class="ad-label" for="lastDebitDate">Last Debit Date</label>
+                    <input id="lastDebitDate" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                </div>
+
+                <div class="ad-bts-right">
+                  <div class="ad-row">
+                    <label class="ad-label" for="fixedAmount1">Fixed Amount</label>
+                    <input id="fixedAmount1" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                  <div class="ad-row">
+                    <label class="ad-label" for="fixedAmount2">Fixed Amount</label>
+                    <input id="fixedAmount2" class="ad-input ad-input--fixed" type="text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="ad-actions" aria-label="Actions">
+        <div class="ad-actions-spacer" aria-hidden="true"></div>
+        <div class="ad-actions-bottom" role="group" aria-label="Form actions">
+          <button class="ad-btn" type="button" data-ad-view><span class="ad-underline">View</span></button>
+          <button class="ad-btn" type="button" data-ad-edit disabled><span class="ad-underline">Edit</span></button>
+          <button class="ad-btn" type="button" data-ad-save disabled><span class="ad-underline">Save</span></button>
+          <button class="ad-btn" type="button" data-ad-cancel disabled><span class="ad-underline">Cancel</span></button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="account-activate-dormant.js"></script>
+</body>
+</html>

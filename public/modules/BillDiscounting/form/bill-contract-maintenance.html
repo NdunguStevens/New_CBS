@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bill Contract Maintenance · Trade Finance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="bill-discounting.css">
+</head>
+
+<body data-page="bill-contract-maintenance">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="module-shell">
+    <div class="module-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">Contract Maintenance</div>
+        <div class="nav-section">
+          <button type="button" class="nav-toggle">
+            <i class="bi bi-pencil-square"></i>
+            <span class="nav-toggle-label">DataEntry</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items">
+            <button type="button" class="nav-item" data-open-parent-modal="billAdvanceLiquidationModal">
+              <i class="bi bi-cash-coin"></i>
+              <span>Advance Liquidation</span>
+            </button>
+            <button type="button" class="nav-item">
+              <i class="bi bi-x-circle"></i>
+              <span>Cancellation/Closure</span>
+            </button>
+            <button type="button" class="nav-item" data-open-parent-modal="billDiscrepanciesModal">
+              <i class="bi bi-exclamation-triangle"></i>
+              <span>Discrepancies</span>
+            </button>
+            <button type="button" class="nav-item" data-open-parent-modal="billMessagesModal">
+              <i class="bi bi-envelope"></i>
+              <span>Messages</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <button type="button" class="nav-toggle">
+            <i class="bi bi-eye"></i>
+            <span class="nav-toggle-label">View</span>
+            <i class="bi bi-chevron-down nav-chevron"></i>
+          </button>
+          <div class="nav-items">
+            <button type="button" class="nav-item" data-open-parent-modal="billPortfolioModal">
+              <i class="bi bi-briefcase"></i>
+              <span>Bill Portfolio</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <form id="bill-contract-form" class="form" novalidate>
+          <!-- Identifiers Card -->
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-info-circle"></i>
+              <span>Contract Identifiers</span>
+            </div>
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-bank"></i><span>Branch ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="0101" readonly>
+                  <div class="segment-divider"></div>
+                  <input type="text" class="form-control segment-desc" value="Head Office" readonly>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-hash"></i><span>Application ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="ApplicationID">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-credit-card"></i><span>Account ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="AccountID">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-upc-scan"></i><span>Bill No</span></label>
+                <input type="text" class="form-control" name="BillNo">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-file-earmark-ruled"></i><span>Agreement Type</span></label>
+                <input type="text" class="form-control" name="AgreementType">
+              </div>
+            </div>
+          </section>
+
+          <!-- Bill Details Card -->
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-file-earmark-medical"></i>
+              <span>Bill Details</span>
+            </div>
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-person"></i><span>Client ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="ClientID">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-box"></i><span>Product ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="ProductID">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-currency-exchange"></i><span>Currency ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="CurrencyID">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-file-earmark-text"></i><span>CAD/LC Reference
+                    ID</span></label>
+                <input type="text" class="form-control" name="CADLCRefID">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-cash-stack"></i><span>Amount</span></label>
+                <input type="text" class="form-control text-end" name="Amount" placeholder="0.00">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-percent"></i><span>Interest Rate</span></label>
+                <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.0000">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-calculator"></i><span>Exchange Rate</span></label>
+                <input type="text" class="form-control text-end" name="ExchangeRate" value="1.0000">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-card-checklist"></i><span>Debit Account</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="DebitAccount">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-calendar-event"></i><span>Bill Date</span></label>
+                <input type="date" class="form-control" name="BillDate">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-hourglass-split"></i><span>Grace Period</span></label>
+                <input type="text" class="form-control" name="GracePeriod">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-calendar-check"></i><span>Due Date</span></label>
+                <input type="date" class="form-control" name="DueDate">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-bookmark-fill"></i><span>Settlement Ref</span></label>
+                <input type="text" class="form-control" name="SettlementRef">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-cash"></i><span>Bill Loan Amount</span></label>
+                <input type="text" class="form-control text-end" name="BillLoanAmount" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-gear-wide"></i><span>Settlement Option</span></label>
+                <select class="form-control professional-select" name="SettlementOption">
+                  <option value="By Payment" selected>By Payment</option>
+                </select>
+              </div>
+              <div class="form-control-group full-row">
+                <label class="form-label"><i class="bi bi-wallet2"></i><span>Loan Account ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="LoanAccountID">
+                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Client Limits Card -->
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-shield-lock"></i>
+              <span>Client Limits</span>
+            </div>
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label">Client Limit</label>
+                <input type="text" class="form-control text-end" name="ClientLimit" readonly placeholder="0.00">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label">Account Limit</label>
+                <input type="text" class="form-control text-end" name="AccountLimit" readonly placeholder="0.00">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label">Drawing Power</label>
+                <input type="text" class="form-control text-end" name="DrawingPower" readonly placeholder="0.00">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label">Client Limit Expiry</label>
+                <input type="date" class="form-control" name="ClientLimitExpiry" readonly>
+              </div>
+            </div>
+          </section>
+
+          <!-- Margin Details Card -->
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-percent"></i>
+              <span>Margin Details</span>
+            </div>
+            <div class="card-body">
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" id="isMarginRequired" name="IsMarginRequired">
+                <label class="form-check-label small fw-bold" for="isMarginRequired">Is Margin Required?</label>
+              </div>
+              <div class="form-grid two-col">
+                <div class="form-control-group">
+                  <label class="form-label">Margin Type</label>
+                  <select class="form-control professional-select" name="MarginType">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="form-control-group">
+                  <label class="form-label">Margin Account</label>
+                  <div class="input-segmented">
+                    <input type="text" class="form-control segment-id" name="MarginAccount">
+                    <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="form-control-group">
+                  <label class="form-label">Margin Amount/Percentage</label>
+                  <input type="text" class="form-control text-end" name="MarginAmount">
+                </div>
+                <div class="form-control-group">
+                  <label class="form-label">Account Margin Amount</label>
+                  <input type="text" class="form-control text-end" name="AccountMarginAmount" readonly
+                    placeholder="0.00">
+                </div>
+                <div class="form-control-group full-row">
+                  <label class="form-label">Margin Currency</label>
+                  <div class="input-segmented">
+                    <input type="text" class="form-control segment-id" name="MarginCurrency">
+                    <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Behind The Scene Card -->
+          <section class="card shadow-sm">
+            <div class="card-header bg-secondary bg-opacity-10 border-bottom">
+              <i class="bi bi-gear-fill text-dark"></i>
+              <span class="text-dark">Admin & Audit Details</span>
+            </div>
+            <div class="card-body form-grid three-col">
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Application Status</label>
+                <input type="text" name="ApplicationStatus" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Cancelled Amount</label>
+                <input type="text" name="CancelledAmount" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Outstanding Amount</label>
+                <input type="text" name="OutstandingAmount" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Settled Amount</label>
+                <input type="text" name="SettledAmount" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Sanctioned By</label>
+                <input type="text" name="SanctionedBy" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Sanctioned Date</label>
+                <input type="text" name="SanctionedDate" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Cancelled By</label>
+                <input type="text" name="CancelledBy" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Cancelled On</label>
+                <input type="text" name="CancelledOn" class="form-control form-control-sm" readonly>
+              </div>
+              <div class="form-control-group full-row">
+                <label class="form-label text-muted small">Rejection Reason</label>
+                <textarea name="RejectionReason" class="form-control form-control-sm" rows="1" readonly></textarea>
+              </div>
+              <div class="form-control-group full-row">
+                <label class="form-label text-muted small">Cancellation Reason</label>
+                <textarea name="CancellationReason" class="form-control form-control-sm" rows="2"></textarea>
+              </div>
+            </div>
+          </section>
+        </form>
+        <div id="billContractToast" class="alert alert-success mt-3 d-none" role="alert"></div>
+      </main>
+
+      <!-- Action Bar -->
+      <aside class="action-bar border-start">
+        <div class="navigation-group mb-4">
+          <p class="small fw-bold text-muted mb-2 px-2">Navigation</p>
+          <div class="d-flex flex-column gap-2">
+            <button type="button" class="action-btn" data-stepper-action="prev">
+              <i class="bi bi-chevron-double-left"></i>
+              <span>Previous</span>
+            </button>
+            <button type="button" class="action-btn" data-stepper-action="next">
+              <i class="bi bi-chevron-double-right"></i>
+              <span>Next</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-auto d-flex flex-column gap-2">
+          <p class="small fw-bold text-muted mb-2 px-2">Workflow</p>
+          <button type="button" class="action-btn view" data-shell-mode="View">
+            <i class="bi bi-eye-fill"></i>
+            <span>View</span>
+          </button>
+          <button type="button" class="action-btn edit" data-shell-mode="Update">
+            <i class="bi bi-pencil-square"></i>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="action-btn delete" data-submit-action="delete">
+            <i class="bi bi-trash3-fill"></i>
+            <span>Delete</span>
+          </button>
+          <button type="button" class="action-btn save" data-submit-action="save"
+            style="background: var(--success); color: white; border: none; font-weight: bold;">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>Save</span>
+          </button>
+          <button type="button" class="action-btn cancel" data-submit-action="cancel"
+            style="background: var(--danger); color: white; border: none; font-weight: bold;">
+            <i class="bi bi-x-circle-fill"></i>
+            <span>Cancel</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../js/bill-contract-maintenance.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sidebar Toggles
+      document.querySelectorAll('.nav-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const section = btn.closest('.nav-section');
+          const items = section.querySelector('.nav-items');
+          const icon = btn.querySelector('.nav-chevron');
+
+          items.classList.toggle('collapsed');
+          if (icon) {
+            icon.style.transform = items.classList.contains('collapsed') ? 'rotate(-90deg)' : 'rotate(0deg)';
+          }
+        });
+      });
+
+      // Modal Trigger handling
+      const openParentModal = (modalId) => {
+        if (window.parent && window.parent.bootstrap && window.parent.document.getElementById(modalId)) {
+          const el = window.parent.document.getElementById(modalId);
+          const modal = window.parent.bootstrap.Modal.getOrCreateInstance(el);
+          modal.show();
+        }
+      };
+
+      document.querySelectorAll('[data-open-parent-modal]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openParentModal(btn.dataset.openParentModal);
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

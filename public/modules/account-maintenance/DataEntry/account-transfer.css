@@ -1,0 +1,303 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: transparent;
+}
+
+.at-window {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #888;
+}
+
+.at-title-bar {
+  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  color: #fff;
+  padding: 4px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.at-title-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.at-title-bar__icon {
+  font-size: 14px;
+}
+
+.at-title-bar__text {
+  font-size: 12px;
+}
+
+.at-title-bar__right {
+  display: flex;
+  gap: 2px;
+}
+
+.at-title-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.at-title-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.at-title-btn.close:hover {
+  background: #c42b1c;
+}
+
+.at-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.at-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.at-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.at-label {
+  text-align: right;
+  color: #000;
+  padding-right: 8px;
+  white-space: nowrap;
+}
+
+.at-label--blue {
+  color: #0066cc;
+}
+
+.at-label--right {
+  text-align: right;
+  padding-left: 10px;
+}
+
+.at-input,
+.at-select {
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid #7f9db9;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  background: #fff;
+}
+
+.at-input:focus,
+.at-select:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.at-select {
+  min-width: 220px;
+}
+
+.at-checkbox {
+  width: 14px;
+  height: 14px;
+}
+
+.at-input--money {
+  width: 160px;
+}
+
+.at-input-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.at-input-group .at-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.at-lookup {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #0a56a8;
+  font-size: 12px;
+}
+
+.at-section {
+  border: 1px solid #7f9db9;
+  background: #fff;
+}
+
+.at-section-title {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #2a70b9 0%, #4a90d9 100%);
+  color: #fff;
+  font-weight: 700;
+}
+
+.at-section-body {
+  padding: 10px;
+}
+
+.at-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.at-row:last-child {
+  margin-bottom: 0;
+}
+
+.at-calcs {
+  border: 1px solid #7f9db9;
+  background: #fff;
+}
+
+.at-calcs-body {
+  padding: 14px 10px;
+  border-top: 2px solid #7f9db9;
+  border-bottom: 2px solid #7f9db9;
+}
+
+.at-calc-row {
+  display: grid;
+  grid-template-columns: 180px 180px 180px 180px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.at-calc-row .at-label {
+  padding-right: 6px;
+}
+
+.at-calc-row:last-child {
+  margin-bottom: 0;
+}
+
+.at-calc-footer {
+  display: grid;
+  grid-template-columns: 180px 180px;
+  gap: 10px;
+  align-items: center;
+  border-top: 2px solid #7f9db9;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+.at-status {
+  padding: 4px 4px 0;
+}
+
+.at-status__text {
+  color: #cc0000;
+  font-weight: 700;
+}
+
+.at-actions {
+  width: 140px;
+  background: #fff;
+  border: 1px solid #7f9db9;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 10px;
+}
+
+.at-actions-spacer {
+  flex: 1;
+  min-height: 0;
+}
+
+.at-actions-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.at-btn {
+  height: 30px;
+  border: 1px solid #8a8a8a;
+  background: #e0e0e0;
+  color: #000;
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.at-btn--blue {
+  border-color: #1b5fa8;
+  box-shadow: inset 0 0 0 1px #1b5fa8;
+}
+
+.at-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.at-btn:hover:not(:disabled) {
+  background: #d7d7d7;
+}
+
+.at-underline {
+  text-decoration: underline;
+}
+
+.at-window--minimized .at-main {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .at-calc-row {
+    grid-template-columns: 180px 180px;
+  }
+}
