@@ -50,7 +50,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="TenderDate">Tender Date</label>
-                  <select class="form-select" id="TenderDate" name="TenderDate"><option value="">01/Jan/0001</option></select>
+                  <input type="text" class="form-control" id="TenderDate" name="TenderDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
 
                 <div class="cbs-field">
@@ -60,7 +60,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="ValueDate">Value Date</label>
-                  <select class="form-select" id="ValueDate" name="ValueDate"><option value="">01/Jan/0001</option></select>
+                  <input type="text" class="form-control" id="ValueDate" name="ValueDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
 
                 <div class="cbs-field">
@@ -115,7 +115,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="MaturityDate">Maturity Date</label>
-                  <select class="form-select" id="MaturityDate" name="MaturityDate"><option value="">01/Jan/0001</option></select>
+                  <input type="text" class="form-control" id="MaturityDate" name="MaturityDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
 
                 <div class="cbs-field cbs-full">
@@ -214,32 +214,7 @@
     </div>
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const couponBtn = document.getElementById('smCouponScheduleBtn');
-      const modalEl = document.getElementById('smCouponScheduleModal');
-      const frameEl = document.getElementById('smCouponScheduleFrame');
-
-      if (!couponBtn || !modalEl || !frameEl) return;
-
-      const modal = new bootstrap.Modal(modalEl, {
-        backdrop: 'static',
-        keyboard: true
-      });
-
-      couponBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (!frameEl.getAttribute('src')) {
-          frameEl.setAttribute('src', '../data-entry/security-maintenance-coupon-schedule.html');
-        }
-        modal.show();
-      });
-
-      modalEl.addEventListener('hidden.bs.modal', () => {
-        frameEl.removeAttribute('src');
-      });
-    });
-  </script>
+  <script src="../../assets/js/pages/treasury/security-maintenance.js"></script>
 </body>
 
 </html>

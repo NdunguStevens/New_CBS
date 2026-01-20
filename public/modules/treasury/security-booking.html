@@ -65,9 +65,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="ValueDate">Value Date</label>
-                  <select class="form-select" id="ValueDate" name="ValueDate">
-                    <option value="">--Select--</option>
-                  </select>
+                  <input type="text" class="form-control" id="ValueDate" name="ValueDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
 
                 <div class="cbs-field">
@@ -136,7 +134,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="MaturityDate">Maturity Date</label>
-                  <select class="form-select" id="MaturityDate" name="MaturityDate"><option value="">--Select--</option></select>
+                  <input type="text" class="form-control" id="MaturityDate" name="MaturityDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
 
                 <div class="cbs-field cbs-full">
@@ -203,7 +201,7 @@
                         <div class="col-lg-6">
                           <div class="row g-2 align-items-center">
                             <div class="col-12 col-sm-4 text-sm-end"><label class="tr-label" for="SettlementDate">Date</label></div>
-                            <div class="col"><select class="form-select" id="SettlementDate" name="SettlementDate"><option value="">29/Aug/2025</option></select></div>
+                            <div class="col"><input type="text" class="form-control" id="SettlementDate" name="SettlementDate" data-date-picker placeholder="dd/mmm/yyyy" /></div>
                           </div>
                         </div>
                         <div class="col-lg-6">
@@ -297,7 +295,7 @@
                       <div class="col-lg-6">
                         <div class="row g-2 align-items-center">
                           <div class="col-12 col-sm-4 text-sm-end"><label class="sb-kpi-label" for="SellDate">Sell Date</label></div>
-                          <div class="col"><select class="form-select" id="SellDate" name="SellDate"><option value="">29/Aug/2025</option></select></div>
+                          <div class="col"><input type="text" class="form-control" id="SellDate" name="SellDate" data-date-picker placeholder="dd/mmm/yyyy" /></div>
                         </div>
 
                         <div class="row g-2 align-items-center mt-1">
@@ -381,7 +379,7 @@
                             <div class="col-lg-6">
                               <div class="row g-2 align-items-center">
                                 <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label tr-label--strong" for="RevaluationDate">Revaluation Date</label></div>
-                                <div class="col"><select class="form-select" id="RevaluationDate" name="RevaluationDate"><option value="">29/Aug/2025</option></select></div>
+                                <div class="col"><input type="text" class="form-control" id="RevaluationDate" name="RevaluationDate" data-date-picker placeholder="dd/mmm/yyyy" /></div>
                               </div>
 
                               <div class="row g-2 align-items-center mt-1">
@@ -567,49 +565,7 @@
     </div>
   </div>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const tabsEl = document.getElementById('securityBookingTabs');
-      const behindTheSceneEl = document.getElementById('sbBehindTheScene');
-
-      const amortizationBtn = document.getElementById('sbAmortizationBtn');
-      const amortizationModalEl = document.getElementById('sbAmortizationModal');
-      const amortizationFrameEl = document.getElementById('sbAmortizationFrame');
-
-      if (amortizationBtn && amortizationModalEl) {
-        const amortizationModal = new bootstrap.Modal(amortizationModalEl, {
-          backdrop: 'static',
-          keyboard: true
-        });
-
-        amortizationBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          if (amortizationFrameEl && !amortizationFrameEl.getAttribute('src')) {
-            amortizationFrameEl.setAttribute('src', '../data-entry/security-booking-amortization.html');
-          }
-          amortizationModal.show();
-        });
-
-        amortizationModalEl.addEventListener('hidden.bs.modal', () => {
-          if (amortizationFrameEl) amortizationFrameEl.removeAttribute('src');
-        });
-      }
-
-      if (!tabsEl || !behindTheSceneEl) return;
-
-      const syncBehindTheSceneVisibility = (targetSelector) => {
-        const shouldHide = targetSelector === '#sb-revaluation';
-        behindTheSceneEl.classList.toggle('d-none', shouldHide);
-      };
-
-      const activeTab = tabsEl.querySelector('.nav-link.active[data-bs-target]');
-      if (activeTab) syncBehindTheSceneVisibility(activeTab.getAttribute('data-bs-target'));
-
-      tabsEl.addEventListener('shown.bs.tab', (event) => {
-        syncBehindTheSceneVisibility(event.target.getAttribute('data-bs-target'));
-      });
-    });
-  </script>
+  <script src="../../assets/js/pages/treasury/security-booking.js"></script>
 </body>
 
 </html>
