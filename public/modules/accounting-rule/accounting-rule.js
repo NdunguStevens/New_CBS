@@ -17,6 +17,40 @@ function minimizeRuleDetailsModal() {
     alert('Minimize functionality');
 }
 
+// Toggle Data Entry Menu
+function toggleDataEntryMenu() {
+    const submenu = document.getElementById('dataEntrySubmenu');
+    const icon = document.getElementById('collapseIcon');
+    
+    if (submenu.style.display === 'none' || submenu.style.display === '') {
+        submenu.style.display = 'block';
+        icon.textContent = '▲';
+    } else {
+        submenu.style.display = 'none';
+        icon.textContent = '▼';
+    }
+}
+
+// Open Rule Details Modal
+function openRuleDetailsModal() {
+    const modal = document.getElementById('ruleDetailsModal');
+    modal.style.display = 'flex';
+}
+
+// Toggle Rule Details Section
+function toggleRuleDetails() {
+    const section = document.getElementById('ruleDetailsSection');
+    const icon = document.getElementById('collapseIcon');
+    
+    if (section.style.display === 'none' || section.style.display === '') {
+        section.style.display = 'block';
+        icon.textContent = '▲';
+    } else {
+        section.style.display = 'none';
+        icon.textContent = '▼';
+    }
+}
+
 // Keep old functions for compatibility
 function showMainForm() {
     closeRuleDetailsModal();

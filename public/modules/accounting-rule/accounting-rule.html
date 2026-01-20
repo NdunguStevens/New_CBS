@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Rule</title>
+    <link rel="stylesheet" href="accounting-rule.css">
+    <script src="accounting-rule.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-group">
+                <select class="sidebar-select" onchange="handleViewChange(this.value)">
+                    <option value="main" selected>DataEntry</option>
+                    <option value="details">Rule Details</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="form-container">
+                <div class="form-header">Accounting Rule</div>
+                
+                <div class="form-body">
+                    <!-- Main Form Content (initially visible) -->
+                    <div id="mainFormSection">
+                        <!-- Button Panel -->
+                        <div class="button-panel">
+                            <button class="btn">View</button>
+                            <button class="btn">Add</button>
+                            <button class="btn">Edit</button>
+                            <button class="btn btn-danger">Delete</button>
+                            <button class="btn btn-primary">Save</button>
+                            <button class="btn">Cancel</button>
+                        </div>
+
+                        <!-- Rule Information Section -->
+                        <div class="section-header">Rule Information</div>
+                        
+                        <div class="form-row">
+                            <label>Accounting Rule ID</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="text" style="flex: 1;">
+                                <button class="search-btn">🔍</button>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Description</label>
+                            <input type="text">
+                        </div>
+
+                        <div class="form-row">
+                            <label>Product Types</label>
+                            <select>
+                                <option>-- Select --</option>
+                                <option>Deposit</option>
+                                <option>Loan</option>
+                                <option>Investment</option>
+                                <option>Insurance</option>
+                            </select>
+                        </div>
+
+                        <!-- Applicable Events Section -->
+                        <div class="section-header">Applicable Events</div>
+                        
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Event ID</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="2" style="text-align: center; color: #999;">No records to display.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Behind The Scene Section -->
+                        <div class="section-header">Behind The Scene</div>
+                        
+                        <div class="metadata-grid">
+                            <div class="metadata-item">
+                                <label>Created By</label>
+                                <input type="text" readonly>
+                            </div>
+                            <div class="metadata-item">
+                                <label>Modified By</label>
+                                <input type="text" readonly>
+                            </div>
+                            <div class="metadata-item">
+                                <label>Supervised By</label>
+                                <input type="text" readonly>
+                            </div>
+                            <div class="metadata-item">
+                                <label>Created On</label>
+                                <input type="text" readonly>
+                            </div>
+                            <div class="metadata-item">
+                                <label>Modified On</label>
+                                <input type="text" readonly>
+                            </div>
+                            <div class="metadata-item">
+                                <label>Supervised On</label>
+                                <input type="text" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rule Details Modal Popup -->
+    <div id="ruleDetailsModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background-color: white; width: 90%; max-width: 1200px; height: 90%; max-height: 800px; border: 2px solid #0078d4; border-radius: 4px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column; position: relative;">
+            <!-- Modal Header -->
+            <div style="background: linear-gradient(90deg, #0078d4 0%, #005a9e 100%); color: white; padding: 12px 15px; font-weight: 600; font-size: 13px; border-bottom: 2px solid #005a9e; display: flex; justify-content: space-between; align-items: center; border-radius: 2px 2px 0 0;">
+                <span>Rule Details</span>
+                <div style="display: flex; gap: 5px;">
+                    <button onclick="minimizeRuleDetailsModal()" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 2px; width: 30px; height: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; padding: 0;" title="Minimize">
+                        <span style="margin-bottom: 8px;">─</span>
+                    </button>
+                    <button onclick="closeRuleDetailsModal()" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 2px; width: 30px; height: 25px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; padding: 0;" title="Close">✕</button>
+                </div>
+            </div>
+
+            <!-- Modal Body -->
+            <div style="flex: 1; overflow-y: auto; padding: 20px; position: relative;">
+                <!-- Button Panel -->
+                <div class="button-panel" style="top: 5px;">
+                    <button class="btn">View</button>
+                    <button class="btn">Add</button>
+                    <button class="btn">Edit</button>
+                    <button class="btn btn-danger">Delete</button>
+                    <button class="btn btn-primary">Save</button>
+                    <button class="btn">Cancel</button>
+                    <button class="btn" onclick="closeRuleDetailsModal()">Close</button>
+                </div>
+
+                <!-- Top Section -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px; align-items: center; padding-right: 160px;">
+                    <div class="form-row" style="margin-bottom: 0;">
+                        <label>Event</label>
+                        <select style="flex: 1;">
+                            <option>-- Select --</option>
+                            <option>Event 1</option>
+                            <option>Event 2</option>
+                        </select>
+                    </div>
+                    <div class="form-row" style="margin-bottom: 0;">
+                        <label>Product Types</label>
+                        <select style="flex: 1;">
+                            <option>-- Select --</option>
+                            <option>Deposit</option>
+                            <option>Loan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Rule Details Section -->
+                <div class="section-header">Rule Details</div>
+                
+                <div style="padding: 15px; background-color: white; border: 1px solid #ccc; margin-bottom: 15px; margin-right: 160px;">
+                    <div class="form-row">
+                        <label>Component</label>
+                        <div style="display: flex; gap: 5px; align-items: center;">
+                            <select style="flex: 1;">
+                                <option>-- Select --</option>
+                                <option>Component 1</option>
+                                <option>Component 2</option>
+                            </select>
+                            <span style="font-size: 11px; color: #666;">Component details</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Debit Account Tag</label>
+                        <select>
+                            <option>-- Select --</option>
+                            <option>Tag 1</option>
+                            <option>Tag 2</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Credit Account Tag</label>
+                        <select>
+                            <option>-- Select --</option>
+                            <option>Tag 1</option>
+                            <option>Tag 2</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Narration</label>
+                        <input type="text">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 8px; margin-bottom: 15px; margin-right: 160px;">
+                    <button class="btn" style="flex: 1; background-color: #e0e0e0;">New</button>
+                    <button class="btn" style="flex: 1; background-color: #e0e0e0;">Alter</button>
+                    <button class="btn" style="flex: 1; background-color: #e0e0e0;">Remove</button>
+                    <button class="btn" style="flex: 1; background-color: #e0e0e0;">Update</button>
+                    <button class="btn" style="flex: 1; background-color: #e0e0e0;">Clear</button>
+                </div>
+
+                <!-- Rule Details Table -->
+                <div class="table-wrapper" style="margin-right: 160px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Debit Account Tag</th>
+                                <th>Credit Account Tag</th>
+                                <th>Debit Trx ID</th>
+                                <th>Credit Trx ID</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #999;">No Records To Display</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
