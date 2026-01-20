@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accounting Rule</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="accounting-rule.css">
     <script src="accounting-rule.js" defer></script>
 </head>
@@ -12,10 +13,15 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <div class="sidebar-group">
-                <select class="sidebar-select" onchange="handleViewChange(this.value)">
-                    <option value="main" selected>DataEntry</option>
-                    <option value="details">Rule Details</option>
-                </select>
+                <div class="collapsible-item" onclick="toggleDataEntryMenu()">
+                    <span class="collapse-icon" id="collapseIcon">▼</span>
+                    <span>Data Entry</span>
+                </div>
+                <div id="dataEntrySubmenu" class="submenu" style="display: none;">
+                    <div class="submenu-item" onclick="openRuleDetailsModal()">
+                        <span>Rule Details</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -29,32 +35,32 @@
                     <div id="mainFormSection">
                         <!-- Button Panel -->
                         <div class="button-panel">
-                            <button class="btn">View</button>
-                            <button class="btn">Add</button>
-                            <button class="btn">Edit</button>
-                            <button class="btn btn-danger">Delete</button>
-                            <button class="btn btn-primary">Save</button>
-                            <button class="btn">Cancel</button>
+                            <button class="btn"><i class="bi bi-eye-fill"></i> View</button>
+                            <button class="btn"><i class="bi bi-plus-circle"></i> Add</button>
+                            <button class="btn"><i class="bi bi-pencil-fill"></i> Edit</button>
+                            <button class="btn btn-danger"><i class="bi bi-trash-fill"></i> Delete</button>
+                            <button class="btn btn-primary"><i class="bi bi-save-fill"></i> Save</button>
+                            <button class="btn"><i class="bi bi-x-circle"></i> Cancel</button>
                         </div>
 
                         <!-- Rule Information Section -->
                         <div class="section-header">Rule Information</div>
                         
                         <div class="form-row">
-                            <label>Accounting Rule ID</label>
+                            <label><i class="bi bi-hash"></i> Accounting Rule ID</label>
                             <div style="display: flex; gap: 5px;">
                                 <input type="text" style="flex: 1;">
-                                <button class="search-btn">🔍</button>
+                                <button class="search-btn"><i class="bi bi-search"></i></button>
                             </div>
                         </div>
 
                         <div class="form-row">
-                            <label>Description</label>
+                            <label><i class="bi bi-card-text"></i> Description</label>
                             <input type="text">
                         </div>
 
                         <div class="form-row">
-                            <label>Product Types</label>
+                            <label><i class="bi bi-box-seam"></i> Product Types</label>
                             <select>
                                 <option>-- Select --</option>
                                 <option>Deposit</option>
@@ -137,13 +143,13 @@
             <div style="flex: 1; overflow-y: auto; padding: 20px; position: relative;">
                 <!-- Button Panel -->
                 <div class="button-panel" style="top: 5px;">
-                    <button class="btn">View</button>
-                    <button class="btn">Add</button>
-                    <button class="btn">Edit</button>
-                    <button class="btn btn-danger">Delete</button>
-                    <button class="btn btn-primary">Save</button>
-                    <button class="btn">Cancel</button>
-                    <button class="btn" onclick="closeRuleDetailsModal()">Close</button>
+                    <button class="btn"><i class="bi bi-eye-fill"></i> View</button>
+                    <button class="btn"><i class="bi bi-plus-circle"></i> Add</button>
+                    <button class="btn"><i class="bi bi-pencil-fill"></i> Edit</button>
+                    <button class="btn btn-danger"><i class="bi bi-trash-fill"></i> Delete</button>
+                    <button class="btn btn-primary"><i class="bi bi-save-fill"></i> Save</button>
+                    <button class="btn"><i class="bi bi-x-circle"></i> Cancel</button>
+                    <button class="btn" onclick="closeRuleDetailsModal()"><i class="bi bi-x-lg"></i> Close</button>
                 </div>
 
                 <!-- Top Section -->
