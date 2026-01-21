@@ -71,6 +71,19 @@
       const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
       const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
       return CoreApi.post(`${SYSTEM_CODES_BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get Customer Query details
+     * @param {Object} requestData - { OurBranchID, ClientID, OperatorID }
+     * @returns {Promise<Object>}
+     */
+    getCustomerQuery(requestData) {
+      const formId = "dbo.p_GetCustomerQuery";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      // Using common base URL for OldAPI procedures
+      const BASE_URL = (Environment.baseUrlCommon || Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 
