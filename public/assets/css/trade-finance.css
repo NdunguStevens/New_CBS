@@ -12,12 +12,29 @@
   --dashboard-primary: var(--copilot-primary);
   --dashboard-secondary: #4f46e5;
   --dashboard-card: #ffffff;
+  
+  /* Overdraft-style variables for LC forms */
+  --od-primary: #4A90E2;
+  --od-primary-dark: #357ABD;
+  --od-text-dark: #2C3E50;
+  --od-text-gray: #5A6C7D;
+  --od-text-light: #8B98A5;
+  --od-border: #DDE6ED;
+  --od-white: #FFFFFF;
+  --od-secondary: #F5F7FA;
+  --od-radius: 3px;
+  --od-shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+  --od-transition: all 0.2s ease;
+  --od-success: #27AE60;
+  --od-warning: #F39C12;
+  --od-danger: #E74C3C;
+  --od-info: #3498DB;
 }
 
 body {
-  font-family: 'Montserrat', sans-serif;
-  background: var(--copilot-bg-gradient);
-  color: var(--copilot-text-main);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+  color: var(--od-text-dark);
   min-height: 100vh;
 }
 
@@ -7024,7 +7041,30 @@ body[data-page="purchase-order-application"] .po-nav-item[aria-current="true"] {
 }
 
 body[data-page="lcpo-account-application"] .lcpo-header {
-  display: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+body[data-page="lcpo-account-application"] #refreshFormBtn {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body[data-page="lcpo-account-application"] #refreshFormBtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.8);
 }
 
 body[data-page="lcpo-account-application"] .lcpo-dataentry-item,
@@ -7056,6 +7096,478 @@ body[data-page="lcpo-account-application"] .lcpo-panel {
   border: 1px solid rgba(29, 78, 216, 0.35);
   border-radius: 0.25rem;
   padding: 0.75rem 0.9rem;
+}
+
+/* ===================================================================
+   OVERDRAFT-STYLE FORM CONTROLS FOR LC FORMS
+   Mimicking the overdraft application form styling
+   =================================================================== */
+
+/* Apply to main LC application form */
+body[data-page="lcpo-account-application"] .form-control,
+body[data-page="lcpo-account-application"] .form-select {
+  padding: 4px 8px;
+  font-size: 11px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius);
+  color: var(--od-text-dark);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.4;
+  transition: var(--od-transition);
+}
+
+body[data-page="lcpo-account-application"] .form-control:focus,
+body[data-page="lcpo-account-application"] .form-select:focus {
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+  outline: none;
+}
+
+body[data-page="lcpo-account-application"] .form-control:disabled,
+body[data-page="lcpo-account-application"] .form-select:disabled {
+  background-color: var(--od-secondary);
+  color: var(--od-text-light);
+}
+
+body[data-page="lcpo-account-application"] .form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--od-primary);
+  margin-bottom: 3px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lcpo-account-application"] .form-label i {
+  font-size: 10px;
+}
+
+/* Apply to iframe forms (LC Banks, LC More Info) */
+body[data-page="lc-banks"] .form-control,
+body[data-page="lc-banks"] .form-select,
+body[data-page="lc-more-info"] .form-control,
+body[data-page="lc-more-info"] .form-select {
+  padding: 4px 8px;
+  font-size: 11px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius);
+  color: var(--od-text-dark);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.4;
+  transition: var(--od-transition);
+}
+
+body[data-page="lc-banks"] .form-control:focus,
+body[data-page="lc-banks"] .form-select:focus,
+body[data-page="lc-more-info"] .form-control:focus,
+body[data-page="lc-more-info"] .form-select:focus {
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+  outline: none;
+}
+
+body[data-page="lc-banks"] .form-control:disabled,
+body[data-page="lc-banks"] .form-select:disabled,
+body[data-page="lc-more-info"] .form-control:disabled,
+body[data-page="lc-more-info"] .form-select:disabled {
+  background-color: var(--od-secondary);
+  color: var(--od-text-light);
+}
+
+body[data-page="lc-banks"] .form-label,
+body[data-page="lc-more-info"] .form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--od-primary);
+  margin-bottom: 3px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lc-banks"] .form-label i,
+body[data-page="lc-more-info"] .form-label i {
+  font-size: 10px;
+}
+
+/* Card headers for LC forms */
+body[data-page="lcpo-account-application"] .card-header,
+body[data-page="lc-banks"] .card-header,
+body[data-page="lc-more-info"] .card-header {
+  background: linear-gradient(135deg, var(--od-primary), var(--od-primary-dark));
+  color: var(--od-white);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--od-radius) var(--od-radius) 0 0;
+  border: none;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Buttons for LC forms */
+body[data-page="lcpo-account-application"] .btn,
+body[data-page="lc-banks"] .btn,
+body[data-page="lc-more-info"] .btn {
+  padding: 4px 12px;
+  font-size: 11px;
+  border-radius: var(--od-radius);
+  font-weight: 600;
+  transition: var(--od-transition);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lcpo-account-application"] .btn-primary,
+body[data-page="lc-banks"] .btn-primary,
+body[data-page="lc-more-info"] .btn-primary {
+  background-color: var(--od-primary);
+  border-color: var(--od-primary);
+}
+
+body[data-page="lcpo-account-application"] .btn-primary:hover,
+body[data-page="lc-banks"] .btn-primary:hover,
+body[data-page="lc-more-info"] .btn-primary:hover {
+  background-color: var(--od-primary-dark);
+  border-color: var(--od-primary-dark);
+}
+
+/* Checkboxes */
+body[data-page="lc-more-info"] .form-check-input {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--od-border);
+  border-radius: 2px;
+}
+
+body[data-page="lc-more-info"] .form-check-input:checked {
+  background-color: var(--od-primary);
+  border-color: var(--od-primary);
+}
+
+body[data-page="lc-more-info"] .form-check-label {
+  font-size: 10px;
+  color: var(--od-text-dark);
+  margin-left: 4px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Input groups (segmented inputs) */
+body[data-page="lcpo-account-application"] .input-group,
+body[data-page="lc-banks"] .input-group,
+body[data-page="lc-more-info"] .input-group {
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius);
+  overflow: hidden;
+}
+
+body[data-page="lcpo-account-application"] .input-group .form-control,
+body[data-page="lc-banks"] .input-group .form-control,
+body[data-page="lc-more-info"] .input-group .form-control {
+  border: none;
+  border-left: 1px solid var(--od-border);
+}
+
+body[data-page="lcpo-account-application"] .input-group .form-control:first-child,
+body[data-page="lc-banks"] .input-group .form-control:first-child,
+body[data-page="lc-more-info"] .input-group .form-control:first-child {
+  border-left: none;
+}
+
+/* Card body styling */
+body[data-page="lcpo-account-application"] .card-body,
+body[data-page="lc-banks"] .card-body,
+body[data-page="lc-more-info"] .card-body {
+  padding: 12px;
+  background: var(--od-white);
+}
+
+/* Row spacing */
+body[data-page="lcpo-account-application"] .row,
+body[data-page="lc-banks"] .row,
+body[data-page="lc-more-info"] .row {
+  margin-bottom: 8px;
+}
+
+/* Readonly/disabled fields specific styling */
+body[data-page="lc-more-info"] input[readonly],
+body[data-page="lc-banks"] input[readonly] {
+  background-color: #f8f9fa;
+  color: var(--od-text-gray);
+  cursor: not-allowed;
+}
+
+/* ===================================================================
+   OVERDRAFT-STYLE ACTION BUTTONS FOR LC FORMS
+   Matching the right-side action bar buttons from overdraft application
+   =================================================================== */
+
+/* Main application action buttons */
+body[data-page="lcpo-account-application"] .lcpo-legacy-action {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: var(--od-radius);
+  font-size: 10px;
+  font-weight: 500;
+  border: 1px solid var(--od-border);
+  background: var(--od-white);
+  color: var(--od-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: var(--od-transition);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="view"] {
+  color: #3498DB;
+  border-color: #3498DB;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="view"]:hover:not(:disabled) {
+  background: #3498DB;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="add"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="add"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="edit"] {
+  color: #F39C12;
+  border-color: #F39C12;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="edit"]:hover:not(:disabled) {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="delete"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="delete"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="save"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="save"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="cancel"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="cancel"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* LC More Info action buttons */
+body[data-page="lc-more-info"] .lc-actions .btn {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: var(--od-radius);
+  font-size: 10px;
+  font-weight: 500;
+  border: 1px solid var(--od-border);
+  background: var(--od-white);
+  color: var(--od-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: var(--od-transition);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="add"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="add"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="edit"] {
+  color: #F39C12;
+  border-color: #F39C12;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="edit"]:hover:not(:disabled) {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="delete"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="delete"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="save"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="save"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="cancel"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="cancel"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="back"] {
+  color: #2C3E50;
+  border-color: #2C3E50;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="back"]:hover:not(:disabled) {
+  background: #2C3E50;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-more-info"] .lc-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* LC Banks action buttons */
+body[data-page="lc-banks"] .lc-actions .btn {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: var(--od-radius);
+  font-size: 10px;
+  font-weight: 500;
+  border: 1px solid var(--od-border);
+  background: var(--od-white);
+  color: var(--od-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: var(--od-transition);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="add"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="add"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="edit"] {
+  color: #F39C12;
+  border-color: #F39C12;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="edit"]:hover:not(:disabled) {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="delete"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="delete"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="save"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="save"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="cancel"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="cancel"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="back"] {
+  color: #2C3E50;
+  border-color: #2C3E50;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn[data-action="back"]:hover:not(:disabled) {
+  background: #2C3E50;
+  color: #FFFFFF;
+}
+
+body[data-page="lc-banks"] .lc-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Export Letter Of Credit (Trade Finance) */
@@ -8069,25 +8581,7 @@ body[data-page="lcpo-account-application"] .lcpo-nav-btn:hover {
   filter: brightness(0.98);
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border-radius: 0;
-  border: 1px solid #8a8a8a;
-  background: linear-gradient(180deg, #eeeeee 0%, #d5d5d5 100%);
-  color: #111827;
-  font-weight: 700;
-  text-align: center;
-}
-
-body[data-page="lcpo-account-application"] .lcpo-legacy-action:disabled {
-  opacity: 0.55;
-  color: #6b7280;
-}
-
-body[data-page="lcpo-account-application"] .lcpo-legacy-action:not(:disabled):hover {
-  filter: brightness(0.98);
-}
+/* Removed conflicting gray gradient button style - using color-coded overdraft style instead */
 
 body[data-page="client-maintenance"] .cm-nav-items {
   padding: 0.75rem;
