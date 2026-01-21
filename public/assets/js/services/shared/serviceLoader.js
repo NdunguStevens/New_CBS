@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load charges and rates service
+   * @returns {Promise} Resolves when charges and rates service is loaded
+   */
+  async function loadChargesRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +185,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadChargesRatesService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

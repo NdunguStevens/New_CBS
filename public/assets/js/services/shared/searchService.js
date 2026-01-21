@@ -17,8 +17,11 @@
      * @param {object} requestData - Search parameters (TableID, AdvFilterString, WhereStmt, etc.)
      * @returns {Promise} Normalized response
      */
-    async searchClients(requestData = {}) {
-      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+    async search(requestData = {}) {
+      // Use dbo.p_GetSearchResult if that's what backend expects, but cheat sheet says we just need the name.
+      // User snippet shows "RequestID": "dbo.p_GetSearchResult". 
+      // CoreApi.makeRequestEnvelope uses the first arg as FormID/RequestID.
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSearchResult", requestData);
       return CoreApi.post(SEARCH_ENDPOINT, envelope);
     }
   };
