@@ -88,7 +88,7 @@ const START_MENU_REGISTRY = {
       { label: "Loan Application Syndicate", icon: "fas fa-building-columns", modalId: "loanApplicationSyndicateModal" },
       { label: "Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "loanAppraisalModal" },
       { label: "Loan Approvals", icon: "fas fa-clipboard-check", modalId: "loanApprovalsModal" },
-      { label: "Credit Score", icon: "fas fa-chart-line" },
+      { label: "Credit Score", icon: "fas fa-chart-line", modalId: "creditScoreModal" },
       { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
       { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
       { label: "Application Status - Individual", icon: "fas fa-user", modalId: "applicationStatusIndividualModal" },

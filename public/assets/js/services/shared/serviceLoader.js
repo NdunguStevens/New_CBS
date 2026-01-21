@@ -111,6 +111,78 @@
   }
 
   /**
+   * Load unlock system record locks service
+   * @returns {Promise} Resolves when unlock service is loaded
+   */
+  async function loadUnlockSystemRecordLocksService() {
+    await loadCore();
+    await loadScript('/assets/js/services/utilities/unlockSystemRecordLocksService.js');
+  }
+
+  /**
+   * Load unsupervised data view service
+   * @returns {Promise} Resolves when unsupervised data view service is loaded
+   */
+  async function loadUnsupervisedDataViewService() {
+    await loadCore();
+    await loadScript('/assets/js/services/utilities/unsupervisedDataViewService.js');
+  }
+
+  /**
+   * Load loan application service (workflow)
+   * @returns {Promise} Resolves when loan application service is loaded
+   */
+  async function loadLoanApplicationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanApplicationService.js');
+  }
+
+  /**
+   * Load application status individual service (workflow)
+   * @returns {Promise} Resolves when application status individual service is loaded
+   */
+  async function loadApplicationStatusIndividualService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/applicationStatusIndividualService.js');
+  }
+
+  /**
+   * Load premature clear effect service (utilities)
+   * @returns {Promise} Resolves when premature clear effect service is loaded
+   */
+  async function loadPrematureClearEffectService() {
+    await loadCore();
+    await loadScript('/assets/js/services/utilities/prematureClearEffectService.js');
+  }
+
+  /**
+   * Load loan appraisal service (workflow)
+   * @returns {Promise} Resolves when loan appraisal service is loaded
+   */
+  async function loadLoanAppraisalService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanAppraisalService.js');
+  }
+
+  /**
+   * Load loan approvals service (workflow)
+   * @returns {Promise} Resolves when loan approvals service is loaded
+   */
+  async function loadLoanApprovalsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanApprovalsService.js');
+  }
+
+  /**
+   * Load loan collaterals service (workflow/loans)
+   * @returns {Promise} Resolves when loan collaterals service is loaded
+   */
+  async function loadLoanCollateralsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanCollateralsService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +248,14 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadUnlockSystemRecordLocksService,
+    loadUnsupervisedDataViewService,
+    loadLoanApplicationService,
+    loadApplicationStatusIndividualService,
+    loadPrematureClearEffectService,
+    loadLoanAppraisalService,
+    loadLoanApprovalsService,
+    loadLoanCollateralsService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

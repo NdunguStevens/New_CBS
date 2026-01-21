@@ -5870,7 +5870,7 @@
     <div class="modal-dialog modal-fullscreen">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title" style="opacity: 0; pointer-events: none;"></h4>
+          <h4 class="modal-title mb-0"><i class="bi bi-check-circle"></i> Loan Approvals</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -5887,6 +5887,34 @@
         <div class="modal-body p-0">
           <iframe class="legacy-modal__iframe" src="modules/loan-approvals/loan-approvals.html"
             title="Loan Approvals Workspace" loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credit Score Modal -->
+  <div class="modal fade legacy-modal" id="creditScoreModal" data-window-title="Credit Score"
+    data-window-icon="fas fa-chart-line" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title mb-0"><i class="bi bi-graph-up-arrow"></i> Social Performance Monitoring Client Score</h4>
+          <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
+              <i class="far fa-window-minimize"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
+              <i class="far fa-square"></i>
+            </button>
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              aria-label="Close window">
+              <i class="far fa-times-circle"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body p-0">
+          <iframe class="legacy-modal__iframe" src="modules/client-score/client-score.html"
+            title="Credit Score Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
