@@ -370,6 +370,7 @@ const START_MENU_REGISTRY = {
       { label: "Unlock System Record Locks", icon: "fas fa-unlock", modalId: "unlockSystemRecordLocksModal" },
       { label: "Data Entry Supervision", icon: "fas fa-user-check", modalId: "dataEntrySupervisionModal" },
       { label: "Unsupervised Data View", icon: "fas fa-eye", modalId: "unsupervisedDataViewModal" },
+      { label: "Theme Configuration", icon: "fas fa-palette", modalId: "themeConfigurationModal" },
       { label: "Loan Calculator", icon: "fas fa-calculator", modalId: "loanCalculatorModal" },
       { label: "Deposit Calculator", icon: "fas fa-piggy-bank", modalId: "depositCalculatorModal" },
       { label: "Cross Calculator", icon: "fas fa-exchange-alt", modalId: "crossCalculatorModal" },
