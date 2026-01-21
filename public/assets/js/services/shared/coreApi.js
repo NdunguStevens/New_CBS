@@ -68,6 +68,7 @@
    * @param {object} data - Parsed JSON response
    * @returns {object} Normalized response with success flag and data
    */
+  // Parse and normalize API response
   const normalizeResponse = (data) => {
     // Handle response with ResponseCode (standard format)
     if (data.ResponseCode !== undefined) {
@@ -77,6 +78,17 @@
         message: data.ResponseMessage || "",
         data: data.Details || null,
         Details: data.Details // Keep original Details for backward compatibility
+      };
+    }
+
+    // Handle response with Status/Message format
+    if (data.Status !== undefined) {
+      return {
+        success: data.Status === "00" || data.Status === "0" || data.Status === 0,
+        code: data.Status,
+        message: data.Message || "",
+        data: data,
+        Details: data.Details
       };
     }
 
@@ -147,11 +159,11 @@
       };
     }
 
-    // Fallback for unexpected formats
+    // Fallback for unexpected formats - If it's an array, it's likely the data itself
     return {
-      success: false,
-      code: "UNKNOWN",
-      message: "Unexpected response format",
+      success: true, // Assume success if we got data back in a non-standard format
+      code: "00",
+      message: "Success",
       data: data,
       Details: data
     };
@@ -173,7 +185,7 @@
       error.status = response.status;
       throw error;
     }
-    
+
     // Normalize the response before returning
     return normalizeResponse(payload);
   };
@@ -224,7 +236,7 @@
     normalizeResponse,
     parseResponse,
     request,
-    
+
     // Convenience methods
     get(url, headers = {}) {
       return request(url, { method: "GET", headers });

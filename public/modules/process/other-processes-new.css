@@ -25,7 +25,7 @@
 
 body {
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    background: #ffffff;
     color: var(--text-dark);
     min-height: 100vh;
     padding: 16px;
@@ -120,6 +120,14 @@ body {
     font-weight: 600;
     font-size: 14px;
     letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header > i {
+    font-size: 14px;
+    line-height: 1;
 }
 
 .card-body {
@@ -151,6 +159,25 @@ body {
     font-weight: 600;
     font-size: 13px;
     color: var(--text-dark);
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+}
+
+.field-label > i {
+    color: var(--primary-dark);
+    font-size: 12px;
+}
+
+.action-button.process {
+    color: var(--info);
+    border-color: var(--info);
+}
+
+.action-button.process:hover:not(:disabled) {
+    background: var(--info);
+    color: #ffffff;
 }
 
 .field-label.required::after {

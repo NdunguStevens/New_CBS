@@ -189,6 +189,15 @@
       return getSystemCodeOptions("AddressTypeID");
     }
 
+    /**
+     * Generic method to get any system code options
+     * @param {string} codeId - The system code identifier
+     * @returns {Promise<Array>} Array of { value, label, order } objects
+     */
+    async getSystemCodeOptions(codeId) {
+      return getSystemCodeOptions(codeId);
+    }
+
     async getDocuments() {
       return getSystemCodeOptions("DocumentID");
     }

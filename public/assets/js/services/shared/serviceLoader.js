@@ -74,6 +74,15 @@
   }
 
   /**
+   * Load Auth service
+   * @returns {Promise} Resolves when auth service is loaded
+   */
+  async function loadAuthService() {
+    await loadCore();
+    await loadScript('/assets/js/auth/auth.service.js');
+  }
+
+  /**
    * Load client service
    * @returns {Promise} Resolves when client service is loaded
    */
@@ -109,14 +118,65 @@
     await loadCore();
     await loadScript('/assets/js/services/loans/loansService.js');
   }
-
   /**
+   * Load other modules service (Bank Account Maintenance, etc.)
+   * @returns {Promise} Resolves when other modules service is loaded
+   */
+  async function loadOtherModulesService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/otherModules/otherModulesService.js`);
+  }
+  /**
+   * Load bill account service
+   * @returns {Promise} Resolves when bill account service is loaded
+   */
+  async function loadBillAccountService() {
+    await loadCore();
+    await loadScript('/assets/js/services/bill/billAccountService.js');
+  }
+
+    /**
+     * Load charges and rates service
+     * @returns {Promise} Resolves when charges and rates service is loaded
+     */
+    async function loadChargesRatesService() {
+        await loadCore();
+        await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
+    }
+
+    /**
+   * Load transaction supervision service
+   * @returns {Promise} Resolves when transaction supervision service is loaded
+   */
+  async function loadTransactionSupervisionService() {
+    await loadCore();
+    await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
+
+   /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
    */
   async function loadSystemAuditService() {
     await loadCore();
     await loadScript('/assets/js/services/System_Audit/systemAuditService.js');
+  }
+
+  /**
+   * Load user service
+   * @returns {Promise} Resolves when user service is loaded
+   */
+  async function loadUserService() {
+    await loadCore();
+    await loadScript('/assets/js/services/user/userService.js');
+  }
+
+  /**
+   * Load role service
+   * @returns {Promise} Resolves when role service is loaded
+   */
+  async function loadRoleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/role/roleService.js');
   }
 
   /**
@@ -181,10 +241,17 @@
     loadScript,
     loadScripts,
     loadCore,
+    loadAuthService,
     loadClientService,
+    loadBillAccountService,
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadUserService,
+    loadRoleService,
+    loadChargesRatesService,
+    loadOtherModulesService,
+    loadTransactionSupervisionService,
     loadSystemAuditService,
     loadCommonServices,
     loadUIComponents,

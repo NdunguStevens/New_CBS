@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="unsupervised-data-view.css">
 </head>
-<body>
+<body class="unsupervised-data-view">
     <!-- Unsupervised Data View Container -->
     <div class="unsupervised-container">
         <!-- Action Buttons Top -->
@@ -21,14 +21,17 @@
         <div class="unsupervised-content">
             <!-- Data Table -->
             <div class="table-card">
+                <div class="card-header">
+                    <h3><i class="bi bi-eye"></i> Unsupervised Data</h3>
+                </div>
                 <div class="table-container">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Module Name</th>
-                                <th>Operator ID</th>
-                                <th>Event ID</th>
-                                <th>Remarks</th>
+                                <th><i class="bi bi-boxes"></i> Module Name</th>
+                                <th><i class="bi bi-person-badge"></i> Operator ID</th>
+                                <th><i class="bi bi-hash"></i> Event ID</th>
+                                <th><i class="bi bi-chat-left-text"></i> Remarks</th>
                             </tr>
                         </thead>
                         <tbody id="dataTableBody">

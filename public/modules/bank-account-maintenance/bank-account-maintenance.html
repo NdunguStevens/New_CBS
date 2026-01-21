@@ -9,6 +9,41 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <link rel="stylesheet" href="bank-account-maintenance.css" />
+  <style>
+    /* Toast Notification Styles */
+    .bam-toast {
+      position: fixed;
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 10000;
+      transition: bottom 0.3s ease-in-out;
+      max-width: 500px;
+      text-align: center;
+    }
+    .bam-toast--show {
+      bottom: 30px;
+    }
+    .bam-toast--success {
+      background-color: #28a745;
+    }
+    .bam-toast--error {
+      background-color: #dc3545;
+    }
+    .bam-toast--warning {
+      background-color: #ffc107;
+      color: #000;
+    }
+    .bam-toast--info {
+      background-color: #17a2b8;
+    }
+  </style>
 </head>
 
 <body class="client-maintenance copilot-theme bank-account-maintenance" data-page="client-maintenance">
@@ -82,9 +117,7 @@
             <div class="cbs-grid cbs-grid--two cbs-grid--tight mt-3">
               <div class="cbs-field">
                 <label class="cbs-label" for="startDate">Start Date</label>
-                <select id="startDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <input id="startDate" type="date" class="form-control" />
               </div>
 
               <div class="cbs-field">
@@ -94,9 +127,7 @@
 
               <div class="cbs-field">
                 <label class="cbs-label" for="bankOpeningBalanceDate">Bank Opening Balance Date</label>
-                <select id="bankOpeningBalanceDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <input id="bankOpeningBalanceDate" type="date" class="form-control" />
               </div>
             </div>
           </section>
@@ -141,6 +172,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="bank-account-maintenance.js"></script>
 </body>
 
