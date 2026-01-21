@@ -63,6 +63,7 @@
                 <label class="cbs-label required" for="Product">Product</label>
                 <div class="input-group">
                   <input type="text" class="form-control" id="Product" name="Product" required />
+                  <input type="text" class="form-control" id="ProductDescription" name="ProductDescription" readonly tabindex="-1" />
                   <button class="btn btn-outline-primary" type="button" data-plglc-search="product" aria-label="Search product">
                     <i class="bi bi-search"></i>
                   </button>
@@ -89,6 +90,7 @@
                     <label class="cbs-label" for="Currency">Currency</label>
                     <div class="input-group">
                       <input type="text" class="form-control" id="Currency" name="Currency" placeholder="" />
+                      <input type="text" class="form-control" id="CurrencyName" name="CurrencyName" readonly tabindex="-1" />
                       <button class="btn btn-outline-primary" type="button" data-plglc-search="currency" aria-label="Search currency">
                         <i class="bi bi-search"></i>
                       </button>
@@ -420,6 +422,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/pages/product/product-lg-lc.js"></script>
 </body>

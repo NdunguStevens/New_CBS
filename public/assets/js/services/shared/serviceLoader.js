@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load Product LG/LC service
+   * @returns {Promise} Resolves when ProductLgLcService is loaded
+   */
+  async function loadProductLgLcService() {
+    await loadCore();
+    await loadScript('/assets/js/services/product/productLgLcService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +185,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadProductLgLcService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
