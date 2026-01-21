@@ -81,13 +81,77 @@
       };
     }
 
+    // Handle response with Status/Message format
+    if (data.Status !== undefined) {
+      return {
+        success: data.Status === "00" || data.Status === "0" || data.Status === 0,
+        code: data.Status,
+        message: data.Message || "",
+        data: data,
+        Details: data.Details
+      };
+    }
+
     // Handle response that includes Details (and possibly Details01/Details02/...)
     if (data.Details !== undefined) {
-      const hasAdditionalDetailsSections = Object.keys(data).some((key) => /^Details\d+$/i.test(key));
+      const detailsKeys = Object.keys(data).filter((key) => /^Details(\d+)?$/i.test(key));
+      const hasAdditionalDetailsSections = detailsKeys.some((key) => /^Details\d+$/i.test(key));
+
+      // OldAPI responses often look like:
+      // { Details: [ { ResponseCode, ResponseMessage, Details } ] }
+      // But some procedures nest the status row inside wrapper.Details, e.g.:
+      // { Details: [ { Details: [ { ResponseCode, ResponseMessage } ] } ] }
+      // Some procedures also put the status row in Details01/Details02/etc.
+      const findStatusRow = () => {
+        const seen = new Set();
+
+        const tryGetStatus = (value) => {
+          if (!value) return null;
+          if (typeof value !== "object") return null;
+          if (seen.has(value)) return null;
+          seen.add(value);
+
+          if (value.ResponseCode !== undefined) return value;
+
+          if (Array.isArray(value)) {
+            for (const item of value) {
+              const found = tryGetStatus(item);
+              if (found) return found;
+            }
+            return null;
+          }
+
+          // Common nested slot for OldAPI wrappers
+          if (value.Details !== undefined) {
+            const found = tryGetStatus(value.Details);
+            if (found) return found;
+          }
+
+          // Shallow scan of object properties (avoid deep recursion into huge payloads)
+          for (const prop of Object.keys(value)) {
+            if (prop === "Details") continue;
+            const found = tryGetStatus(value[prop]);
+            if (found) return found;
+          }
+
+          return null;
+        };
+
+        for (const key of detailsKeys) {
+          const found = tryGetStatus(data[key]);
+          if (found) return found;
+        }
+        return null;
+      };
+
+      const statusRow = findStatusRow();
+      const code = statusRow?.ResponseCode;
+      const message = statusRow?.ResponseMessage || data.ResponseMessage || "";
+
       return {
-        success: true,
-        code: "00",
-        message: "Success",
+        success: code !== undefined ? String(code) === "00" : true,
+        code: code !== undefined ? String(code) : "00",
+        message: code !== undefined ? message : "Success",
         // If this response includes Details01/02/etc, keep the full payload as `data`
         // so callers can bind from multiple datasets while still exposing `Details`.
         data: hasAdditionalDetailsSections ? data : data.Details,

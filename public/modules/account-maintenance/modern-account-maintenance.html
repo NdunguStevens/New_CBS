@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Maintenance</title>
-    <link rel="stylesheet" href="modern-account-maintenance.css?v=20260114">
+    <link rel="stylesheet" href="modern-account-maintenance.css?v=20260121">
 </head>
 <body>
     <div class="window">
@@ -73,39 +73,50 @@
             <div class="form-content">
                 <!-- Header Fields -->
                 <div class="form-row">
-                    <label class="label-blue">Branch ID</label>
-                    <input type="text" value="0101" class="input-small">
-                    <input type="text" value="Head Office" class="input-large">
-                    <button class="btn-lookup">🔍</button>
+                    <label class="label-blue" for="BranchID">Branch ID</label>
+                    <div class="kairo-branch-control" data-kairo-branch-control>
+                        <input type="text" id="BranchID" value="0101" class="kairo-branch-control__id" aria-label="Branch ID">
+                        <input type="text" id="BranchName" value="Head Office" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
+                        <button type="button" class="btn-lookup kairo-branch-control__lookup" data-target-input="BranchID" aria-label="Search Branch">🔍</button>
+                    </div>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue">Client ID</label>
-                    <input type="text" class="input-full">
-                    <button class="btn-lookup">🔍</button>
+                    <label class="label-blue" for="ClientID">Client ID</label>
+                    <div class="kairo-client-control" data-kairo-client-control>
+                        <input type="text" id="ClientID" class="kairo-client-control__id" aria-label="Client ID">
+                        <input type="text" id="ClientName" class="kairo-client-control__name" aria-label="Client Name" placeholder="Client Name" readonly>
+                        <button type="button" class="btn-lookup kairo-client-control__lookup" data-target-input="ClientID" aria-label="Search Client">🔍</button>
+                    </div>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue">Product ID</label>
-                    <input type="text" class="input-full">
-                    <button class="btn-lookup">🔍</button>
+                    <label class="label-blue" for="ProductID">Product ID</label>
+                    <div class="kairo-product-control" data-kairo-product-control>
+                        <input type="text" id="ProductID" class="kairo-product-control__id" aria-label="Product ID">
+                        <input type="text" id="ProductName" class="kairo-product-control__name" aria-label="Product Name" placeholder="Product Name" readonly>
+                        <button type="button" class="btn-lookup kairo-product-control__lookup" data-target-input="ProductID" aria-label="Search Product">🔍</button>
+                    </div>
                 </div>
 
                 <div class="form-row">
                     <label>Exempt PassBook</label>
-                    <input type="checkbox" class="checkbox">
+                    <input type="checkbox" id="ExemptPassBook" class="checkbox">
                 </div>
 
                 <div class="form-row">
                     <label class="label-blue">Passbook Serial ID</label>
-                    <input type="text" class="input-full">
+                    <input type="text" id="PassbookSerialID" class="input-full">
                     <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue">Account ID</label>
-                    <input type="text" class="input-full">
-                    <button class="btn-lookup">🔍</button>
+                    <label class="label-blue" for="AccountID">Account ID</label>
+                    <div class="kairo-account-control" data-kairo-account-control>
+                        <input type="text" id="AccountID" class="kairo-account-control__id" aria-label="Account ID">
+                        <input type="text" id="AccountName" class="kairo-account-control__name" aria-label="Account Name" placeholder="Account Name" readonly>
+                        <button type="button" class="btn-lookup kairo-account-control__lookup" data-target-input="AccountID" aria-label="Search Account">🔍</button>
+                    </div>
                 </div>
 
                 <!-- Account Details Section -->
@@ -113,30 +124,30 @@
 
                 <div class="form-row">
                     <label>Short Name</label>
-                    <input type="text" class="input-full">
+                    <input type="text" id="ShortName" class="input-full">
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label class="label-blue">Address 1</label>
-                        <input type="text">
+                        <input type="text" id="Address1">
                     </div>
                     <div class="col">
                         <label>Address 2</label>
-                        <input type="text">
+                        <input type="text" id="Address2">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>City</label>
-                        <select>
+                        <select id="CityID">
                             <option>--Select--</option>
                         </select>
                     </div>
                     <div class="col">
                         <label>Country</label>
-                        <select>
+                        <select id="CountryID">
                             <option>--Select--</option>
                         </select>
                     </div>
@@ -145,59 +156,59 @@
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Phone(Home)</label>
-                        <input type="text">
+                        <input type="text" id="PhoneHome">
                     </div>
                     <div class="col">
                         <label>Phone(Work)</label>
-                        <input type="text">
+                        <input type="text" id="PhoneWork">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Fax No</label>
-                        <input type="text">
+                        <input type="text" id="FaxNo">
                     </div>
                     <div class="col">
                         <label>Mobile</label>
-                        <input type="text">
+                        <input type="text" id="Mobile">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Email ID</label>
-                        <input type="text">
+                        <input type="text" id="EmailID">
                     </div>
                     <div class="col">
                         <label>Contact Person</label>
-                        <input type="text">
+                        <input type="text" id="ContactPerson">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label class="label-blue">Operating Mode</label>
-                        <select>
+                        <select id="OperatingModeID">
                             <option>--Select--</option>
                         </select>
                     </div>
                     <div class="col">
                         <label>Operating Instructions</label>
-                        <input type="text">
+                        <input type="text" id="OperatingInstructions">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label class="label-blue">Account Class</label>
-                        <select>
+                        <select id="AccountClassID">
                             <option></option>
                         </select>
                     </div>
                     <div class="col">
                         <label class="label-blue">Account Officer</label>
-                        <select>
+                        <select id="AccountOfficerID">
                             <option></option>
                         </select>
                     </div>
@@ -205,13 +216,13 @@
 
                 <div class="form-row">
                     <label>Liquidation AccountID</label>
-                    <input type="text" class="input-full">
+                    <input type="text" id="LiquidationAccountID" class="input-full">
                     <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
                     <label>Sales Officer</label>
-                    <input type="text" class="input-full">
+                    <input type="text" id="SalesOfficer" class="input-full">
                     <button class="btn-lookup">🔍</button>
                 </div>
 
@@ -222,106 +233,106 @@
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Clear Balance</label>
-                            <input type="text">
+                            <input type="text" id="ClearBalance">
                         </div>
                         <div class="col">
                             <label>Currency ID</label>
-                            <input type="text">
+                            <input type="text" id="CurrencyID">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Unclear Balance</label>
-                            <input type="text">
+                            <input type="text" id="UnclearBalance">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Available Balance</label>
-                            <input type="text">
+                            <input type="text" id="AvailableBalance">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Un Supervised Credits</label>
-                            <input type="text">
+                            <input type="text" id="UnSupervisedCredits">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Total Balance</label>
-                            <input type="text">
+                            <input type="text" id="TotalBalance">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Un Supervised Debits</label>
-                            <input type="text">
+                            <input type="text" id="UnSupervisedDebits">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Credit Interest</label>
-                            <input type="text">
+                            <input type="text" id="CreditInterest">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Drawing Power</label>
-                            <input type="text">
+                            <input type="text" id="DrawingPower">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Debit Interest</label>
-                            <input type="text">
+                            <input type="text" id="DebitInterest">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Freezed Amount</label>
-                            <input type="text">
+                            <input type="text" id="FreezedAmount">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Minimum Balance</label>
-                            <input type="text">
+                            <input type="text" id="MinimumBalance">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Credit Rate</label>
-                            <input type="text">
+                            <input type="text" id="CreditRate">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Deposit Balance</label>
-                            <input type="text">
+                            <input type="text" id="DepositBalance">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Debit Rate</label>
-                            <input type="text">
+                            <input type="text" id="DebitRate">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>Open Date</label>
-                            <input type="text">
+                            <input type="text" id="OpenDate">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Penalty Rate</label>
-                            <input type="text">
+                            <input type="text" id="PenaltyRate">
                         </div>
                         <div class="col">
                             <label>Status</label>
-                            <input type="text">
+                            <input type="text" id="Status">
                             <button class="btn-plus">+</button>
                         </div>
                     </div>
@@ -329,12 +340,12 @@
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Pending Charges</label>
-                            <input type="text">
+                            <input type="text" id="PendingCharges">
                             <button class="btn-plus">+</button>
                         </div>
                         <div class="col">
                             <label>System Lien</label>
-                            <input type="text">
+                            <input type="text" id="SystemLien">
                             <button class="btn-plus">+</button>
                         </div>
                     </div>
@@ -345,29 +356,29 @@
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created By</label>
-                            <input type="text" readonly>
+                            <input type="text" id="CreatedBy" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified By</label>
-                            <input type="text" readonly>
+                            <input type="text" id="ModifiedBy" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised By</label>
-                            <input type="text" readonly>
+                            <input type="text" id="SupervisedBy" readonly>
                         </div>
                     </div>
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created On</label>
-                            <input type="text" readonly>
+                            <input type="text" id="CreatedOn" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified On</label>
-                            <input type="text" readonly>
+                            <input type="text" id="ModifiedOn" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised On</label>
-                            <input type="text" readonly>
+                            <input type="text" id="SupervisedOn" readonly>
                         </div>
                     </div>
                 </div>
@@ -404,6 +415,247 @@
         </div>
     </div>
 
-    <script src="modern-account-maintenance.js?v=20260114"></script>
+    <!-- Product Lookup Modal -->
+    <div class="modal fade" id="productLookupModal" tabindex="-1" aria-labelledby="productLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="productLookupModalLabel">Find a Product</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="productSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="productLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Product ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="productSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="productSearchId" placeholder="e.g. SAV001" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Product Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="productSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="productSearchName" placeholder="Product name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="productSearchReset">Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="productSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Product ID</th>
+                                        <th scope="col">Product Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="productSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query products.
+                        </div>
+                        <div id="productSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Lookup Modal -->
+    <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="accountLookupModalLabel">Find an Existing Account</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="accountSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="accountLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Account ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="accountSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="accountSearchId" placeholder="e.g. 001000001" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Account Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="accountSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="accountSearchName" placeholder="Account name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="accountSearchReset">Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="accountSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Account ID</th>
+                                        <th scope="col">Account Name</th>
+                                        <th scope="col">Client Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accountSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="accountSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query accounts.
+                        </div>
+                        <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Lookup Modal -->
+    <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="clientLookupModalLabel">Find an Existing Client</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="clientSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="clientLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Client ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="clientSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="clientSearchId" placeholder="e.g. CSK00092" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="clientSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="clientSearchName" placeholder="Client name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="clientSearchReset">Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="clientSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Client ID</th>
+                                        <th scope="col">Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="clientSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query Core Banking clients.
+                        </div>
+                        <div id="clientSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/environment.js"></script>
+    <script src="../../assets/js/services/shared/coreApi.js"></script>
+    <script src="../../assets/js/services/shared/lookupService.js"></script>
+    <script src="../../assets/js/services/client/clientService.js"></script>
+    <script src="../../assets/js/services/Account/AccountService.js"></script>
+    <script src="modern-account-maintenance.js?v=20260121"></script>
 </body>
 </html>

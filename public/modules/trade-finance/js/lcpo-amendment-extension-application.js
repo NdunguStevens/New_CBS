@@ -48,6 +48,12 @@
 
   function setEditable(enabled) {
     document.querySelectorAll("[data-editable='true']").forEach((control) => {
+      if (control.id === "BranchID" || control.id === "branchId" || control.id === "OurBranchID") {
+        control.disabled = false;
+        control.readOnly = false;
+        return;
+      }
+
       if (control.matches("select")) {
         control.disabled = !enabled;
         return;
@@ -62,6 +68,11 @@
     });
 
     document.querySelectorAll("[data-lookup], [data-elc-browse-image]").forEach((btn) => {
+      if (btn.getAttribute("data-lookup") === "branch") {
+        btn.disabled = false;
+        return;
+      }
+
       btn.disabled = !enabled;
     });
   }
@@ -97,7 +108,7 @@
 
     if (mode === "view") {
       setEditable(false);
-      if (viewBtn) viewBtn.disabled = true;
+      if (viewBtn) viewBtn.disabled = false;
       if (addBtn) addBtn.disabled = false;
       if (editBtn) editBtn.disabled = false;
       if (deleteBtn) deleteBtn.disabled = false;

@@ -17,12 +17,28 @@
      * @param {object} requestData - Search parameters (TableID, AdvFilterString, WhereStmt, etc.)
      * @returns {Promise} Normalized response
      */
-    async search(requestData = {}) {
-      // Use dbo.p_GetSearchResult if that's what backend expects, but cheat sheet says we just need the name.
-      // User snippet shows "RequestID": "dbo.p_GetSearchResult". 
-      // CoreApi.makeRequestEnvelope uses the first arg as FormID/RequestID.
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSearchResult", requestData);
-      return CoreApi.post(SEARCH_ENDPOINT, envelope);
+    async searchClients(requestData = {}) {
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+
+      // Add a timeout wrapper to prevent hanging
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`Search request timeout (>${5000}ms)`)), 5000)
+      );
+
+      try {
+        const result = await Promise.race([
+          CoreApi.post(SEARCH_ENDPOINT, envelope),
+          timeoutPromise
+        ]);
+
+        // Log result for debugging
+        console.log('[SearchService] Response:', result);
+
+        return result;
+      } catch (error) {
+        console.error('[SearchService] Request error:', error.message);
+        throw error;
+      }
     }
   };
 

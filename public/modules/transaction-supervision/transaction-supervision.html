@@ -1,238 +1,258 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Transaction Supervision</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="transaction-supervision.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Supervision</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="transaction-supervision.css">
 </head>
-<body style="margin: 0; padding: 0; background: transparent;">
+<body>
+    <!-- Transaction Supervision Container -->
+    <div class="transaction-supervision-container">
+        <!-- Main Content Area -->
+        <div class="transaction-supervision-content">
+            <div class="content-scroll">
+                <!-- Supervisor Password Verification Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-shield-lock-fill"></i> Supervisor Password Verification</h3>
+                    </div>
+                    <div class="form-grid-inline">
+                        <div class="form-group flex-grow">
+                            <label for="passwordField">
+                                <i class="bi bi-key-fill"></i> Password
+                            </label>
+                            <input type="password" class="form-input" id="passwordField" placeholder="Enter supervisor password" />
+                        </div>
+                        <button class="btn-ok" id="okBtn">
+                            <i class="bi bi-check-lg"></i> OK
+                        </button>
+                    </div>
+                </div>
 
-<div class="transaction-supervision">
-  <div style="display: grid; grid-template-columns: 1fr 160px; gap: 8px; height: 100%; padding: 8px;">
-    <!-- Main Content Area -->
-    <div style="display: flex; flex-direction: column; overflow: hidden; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(91, 159, 217, 0.18); border-radius: 1.5rem; padding: 12px;">
-      <div style="overflow-y: auto; flex: 1;">
-        <!-- Supervisor Password Verification Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
-          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem;">
-            Supervisor Password Verification
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: flex-end;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Password</label>
-              <input type="password" class="form-control" id="passwordField" />
+                <!-- Transaction Category Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-filter-circle-fill"></i> Transaction Category</h3>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="moduleSelect">
+                                <i class="bi bi-grid-3x3-gap-fill"></i> Module
+                            </label>
+                            <select class="form-input" id="moduleSelect">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="categorySelect">
+                                <i class="bi bi-bookmarks-fill"></i> Category
+                            </label>
+                            <select class="form-input" id="categorySelect">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="trxCreatedByField">
+                                <i class="bi bi-person-fill"></i> Trx Created By
+                            </label>
+                            <input type="text" class="form-input" id="trxCreatedByField" placeholder="Enter user ID" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Results Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-table"></i> Transaction Results</h3>
+                    </div>
+                    <div style="padding: 14px;">
+                        <div style="overflow: auto; border: 1px solid var(--border-color); border-radius: 3px; max-height: 300px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Serial ID</th>
+                                        <th>TrxTypeID</th>
+                                        <th>Account ID</th>
+                                        <th>Account Name</th>
+                                        <th>Amount</th>
+                                        <th>TrxDescription</th>
+                                        <th>Value Date</th>
+                                        <th>Created By</th>
+                                        <th>TxBatchID</th>
+                                        <th>ChequeID</th>
+                                        <th>Account TypeID</th>
+                                        <th>Local Amount</th>
+                                        <th>Transaction ID</th>
+                                        <th>Bank ID</th>
+                                        <th>Branch ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactionTableBody">
+                                    <tr>
+                                        <td colspan="15" class="empty-state">No records to display.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene Section -->
+                <div class="scene-card">
+                    <div class="scene-header">
+                        <h3><i class="bi bi-info-circle-fill"></i> Behind The Scene</h3>
+                    </div>
+                    <div class="scene-grid">
+                        <div class="form-group">
+                            <label for="clearBalanceField">Clear Balance</label>
+                            <div class="input-with-button">
+                                <input type="text" class="form-input-readonly" id="clearBalanceField" readonly />
+                                <button class="btn-icon" id="clearBalanceBtn"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="drawingPowerField">Drawing Power</label>
+                            <div class="input-with-button">
+                                <input type="text" class="form-input-readonly" id="drawingPowerField" readonly />
+                                <button class="btn-icon" id="drawingPowerBtn"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="unclearBalanceField">Unclear Balance</label>
+                            <div class="input-with-button">
+                                <input type="text" class="form-input-readonly" id="unclearBalanceField" readonly />
+                                <button class="btn-icon" id="unclearBalanceBtn"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="freezedAmountField">Freezed Amount</label>
+                            <div class="input-with-button">
+                                <input type="text" class="form-input-readonly" id="freezedAmountField" readonly />
+                                <button class="btn-icon" id="freezedAmountBtn"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="unsupervisedCreditField">UnSupervised Credit</label>
+                            <div class="input-with-button">
+                                <input type="text" class="form-input-readonly" id="unsupervisedCreditField" readonly />
+                                <button class="btn-icon" id="unsupervisedCreditBtn"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="minimumBalanceField">Minimum Balance</label>
+                            <input type="text" class="form-input-readonly" id="minimumBalanceField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="unsupervisedDebitField">UnSupervised Debit</label>
+                            <div class="input-with-button">
+                                <input type="text" class="form-input-readonly" id="unsupervisedDebitField" readonly />
+                                <button class="btn-icon" id="unsupervisedDebitBtn"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="depositBalanceField">Deposit Balance</label>
+                            <input type="text" class="form-input-readonly" id="depositBalanceField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="availableBalanceField">Available Balance</label>
+                            <input type="text" class="form-input-readonly" id="availableBalanceField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="totalBalanceField">Total Balance</label>
+                            <input type="text" class="form-input-readonly" id="totalBalanceField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="accountCurrencyIdField">Account Currency ID</label>
+                            <input type="text" class="form-input-readonly" id="accountCurrencyIdField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="accountProductIdField">Account Product ID</label>
+                            <input type="text" class="form-input-readonly" id="accountProductIdField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="systemDateField">System Date</label>
+                            <input type="text" class="form-input-readonly" id="systemDateField" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label for="dayStatusField">Day Status</label>
+                            <input type="text" class="form-input-readonly" id="dayStatusField" readonly />
+                        </div>
+                        <div class="form-group signature-button-container">
+                            <button class="btn-signature" id="signatureBtn">
+                                <i class="bi bi-pen-fill"></i> Signature
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <button class="ts-primary-btn" id="okBtn">OK</button>
-          </div>
         </div>
 
-        <!-- Transaction Category Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
-          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem;">
-            Transaction Category
-          </div>
-
-          <!-- Row 1: Module and Category -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Module</label>
-              <select class="form-select" id="moduleSelect">
-                <option value="">--Select--</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Category</label>
-              <select class="form-select" id="categorySelect">
-                <option value="">--Select--</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Row 2: Trx Created By, Reject ALL, and Refresh -->
-          <div style="display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: flex-end;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Trx Created By</label>
-              <input type="text" class="form-control" id="trxCreatedByField" />
-            </div>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <input type="checkbox" id="rejectAllCheckbox" />
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; margin: 0;">Reject ALL</label>
-            </div>
-            <button class="ts-secondary-btn" id="refreshBtn">Refresh</button>
-          </div>
+        <!-- Action Buttons Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-view" id="viewBtn">
+                <i class="bi bi-eye-fill"></i> View
+            </button>
+            <button class="btn-sidebar btn-supervise" id="superviseBtn">
+                <i class="bi bi-check-circle-fill"></i> Supervise
+            </button>
+            <button class="btn-sidebar btn-reject" id="rejectBtn">
+                <i class="bi bi-x-circle-fill"></i> Reject
+            </button>
+            <button class="btn-sidebar btn-unpay" id="unpayTrxBtn">
+                <i class="bi bi-arrow-counterclockwise"></i> Unpay Trx
+            </button>
+            <button class="btn-sidebar btn-represent" id="representChqBtn">
+                <i class="bi bi-receipt"></i> Represent Chq
+            </button>
+            <button class="btn-sidebar btn-image" id="imageBtn">
+                <i class="bi bi-image-fill"></i> Image
+            </button>
+            <button class="btn-sidebar btn-cancel" id="cancelBtn">
+                <i class="bi bi-x-lg"></i> Cancel
+            </button>
         </div>
-
-        <!-- Transaction Results Table Section -->
-        <div style="padding: 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; border-bottom: 1px solid #e5e7eb;">
-          <div style="flex: 1; overflow: auto; border: 1px solid #d1d5db; border-radius: 0.375rem;">
-            <table class="table" style="margin-bottom: 0;">
-              <thead>
-                <tr>
-                  <th>Serial ID</th>
-                  <th>TrxTypeID</th>
-                  <th>Account ID</th>
-                  <th>Account Name</th>
-                  <th>Amount</th>
-                  <th>TrxDescription</th>
-                  <th>Value Date</th>
-                  <th>Created By</th>
-                  <th>TxBatchID</th>
-                  <th>ChequeID</th>
-                  <th>Account TypeID</th>
-                  <th>Local Amount</th>
-                  <th>Transaction ID</th>
-                  <th>Bank ID</th>
-                  <th>Branch ID</th>
-                </tr>
-              </thead>
-              <tbody id="transactionTableBody">
-                <tr style="text-align: center; color: #64748b; font-size: 0.8rem;">
-                  <td colspan="15" style="padding: 20px;">No records to display.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Behind The Scene Section -->
-        <div style="padding: 12px;">
-          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; margin-bottom: 8px; font-weight: 600; font-size: 0.8rem;">
-            Behind The Scene
-          </div>
-
-          <!-- Row 1: Balance Information (Left Side) -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Clear Balance</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" class="form-control" id="clearBalanceField" readonly style="background-color: #f9fafb; flex: 1;" />
-                <button class="ts-icon-btn" id="clearBalanceBtn"><i class="bi bi-plus"></i></button>
-              </div>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Drawing Power</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" class="form-control" id="drawingPowerField" readonly style="background-color: #f9fafb; flex: 1;" />
-                <button class="ts-icon-btn" id="drawingPowerBtn"><i class="bi bi-plus"></i></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 2: Balance Information (Continued) -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Unclear Balance</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" class="form-control" id="unclearBalanceField" readonly style="background-color: #f9fafb; flex: 1;" />
-                <button class="ts-icon-btn" id="unclearBalanceBtn"><i class="bi bi-plus"></i></button>
-              </div>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Freezed Amount</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" class="form-control" id="freezedAmountField" readonly style="background-color: #f9fafb; flex: 1;" />
-                <button class="ts-icon-btn" id="freezedAmountBtn"><i class="bi bi-plus"></i></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 3: Balance Information (Continued) -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">UnSupervised Credit</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" class="form-control" id="unsupervisedCreditField" readonly style="background-color: #f9fafb; flex: 1;" />
-                <button class="ts-icon-btn" id="unsupervisedCreditBtn"><i class="bi bi-plus"></i></button>
-              </div>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Minimum Balance</label>
-              <input type="text" class="form-control" id="minimumBalanceField" readonly style="background-color: #f9fafb;" />
-            </div>
-          </div>
-
-          <!-- Row 4: Balance Information (Continued) -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">UnSupervised Debit</label>
-              <div style="display: flex; gap: 6px;">
-                <input type="text" class="form-control" id="unsupervisedDebitField" readonly style="background-color: #f9fafb; flex: 1;" />
-                <button class="ts-icon-btn" id="unsupervisedDebitBtn"><i class="bi bi-plus"></i></button>
-              </div>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Deposit Balance</label>
-              <input type="text" class="form-control" id="depositBalanceField" readonly style="background-color: #f9fafb;" />
-            </div>
-          </div>
-
-          <!-- Row 5: Balance Information (Continued) -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Available Balance</label>
-              <input type="text" class="form-control" id="availableBalanceField" readonly style="background-color: #f9fafb;" />
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Total Balance</label>
-              <input type="text" class="form-control" id="totalBalanceField" readonly style="background-color: #f9fafb;" />
-            </div>
-          </div>
-
-          <!-- Row 6: Account Details -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Account Currency ID</label>
-              <input type="text" class="form-control" id="accountCurrencyIdField" readonly style="background-color: #f9fafb;" />
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Account Product ID</label>
-              <input type="text" class="form-control" id="accountProductIdField" readonly style="background-color: #f9fafb;" />
-            </div>
-          </div>
-
-          <!-- Row 7: System Date and Day Status -->
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">System Date</label>
-              <input type="text" class="form-control" id="systemDateField" readonly style="background-color: #f9fafb;" />
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Day Status</label>
-              <input type="text" class="form-control" id="dayStatusField" readonly style="background-color: #f9fafb;" />
-            </div>
-          </div>
-
-          <!-- Row 8: Signature -->
-          <div>
-            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Signature</label>
-            <input type="text" class="form-control" id="signatureField" readonly style="background-color: #f9fafb;" />
-          </div>
-        </div>
-
-        <!-- BR.Net Web Banking Section -->
-        <div style="padding: 12px; border-top: 1px solid #e5e7eb;">
-          <div style="background: #5b9fd9; color: white; padding: 6px 8px; border-radius: 0.375rem; font-weight: 600; font-size: 0.8rem;">
-            BR.Net Web Banking
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- Right Panel - Action Buttons -->
-    <div style="display: flex; flex-direction: column; gap: 6px;">
-      <button class="ts-action-btn" id="viewBtn">View</button>
-      <button class="ts-action-btn" id="superviseBtn">Supervise</button>
-      <button class="ts-action-btn" id="rejectBtn">Reject</button>
-      <button class="ts-action-btn" id="unpayTrxBtn">Unpay Trx</button>
-      <button class="ts-action-btn" id="representChqBtn">Represent Chq</button>
-      <button class="ts-action-btn" id="imageBtn">Image</button>
-      <button class="ts-action-btn" id="cancelBtn">Cancel</button>
+    <!-- Reject Reason Modal -->
+    <div class="modal" id="rejectReasonModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="bi bi-x-circle-fill"></i> Reject Transaction</h3>
+                <button class="modal-close" id="closeRejectModal">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="rejectReasonInput">
+                        <i class="bi bi-chat-left-text-fill"></i> Reject Reason
+                    </label>
+                    <textarea 
+                        class="form-input" 
+                        id="rejectReasonInput" 
+                        rows="4" 
+                        placeholder="Enter the reason for rejecting this transaction..."
+                        maxlength="500"
+                    ></textarea>
+                    <small class="char-count"><span id="charCount">0</span>/500 characters</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel-modal" id="cancelRejectBtn">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </button>
+                <button class="btn-confirm" id="confirmRejectBtn">
+                    <i class="bi bi-check-lg"></i> Okay
+                </button>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
-<script src="transaction-supervision.js"></script>
+    <!-- Service Layer Scripts -->
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="transaction-supervision.js"></script>
 </body>
 </html>
