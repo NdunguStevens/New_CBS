@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load system audit service
+   * @returns {Promise} Resolves when system audit service is loaded
+   */
+  async function loadSystemAuditService() {
+    await loadCore();
+    await loadScript('/assets/js/services/System_Audit/systemAuditService.js');
+  }
+
+  /**
    * Load user service
    * @returns {Promise} Resolves when user service is loaded
    */
@@ -196,6 +205,7 @@
     loadLoansService,
     loadUserService,
     loadRoleService,
+    loadSystemAuditService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
