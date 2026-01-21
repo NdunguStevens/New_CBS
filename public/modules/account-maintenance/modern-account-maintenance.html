@@ -7,18 +7,6 @@
     <link rel="stylesheet" href="modern-account-maintenance.css?v=20260121">
 </head>
 <body>
-    <div class="title-bar" role="banner" aria-label="Account Maintenance window controls">
-        <div class="title-bar-left">
-            <span class="title-icon" aria-hidden="true">*</span>
-            <span class="title-text">Account Maintenance</span>
-        </div>
-        <div class="title-bar-right">
-            <button type="button" class="title-btn minimize" aria-label="Minimize">-</button>
-            <button type="button" class="title-btn restore" aria-label="Restore">[]</button>
-            <button type="button" class="title-btn refresh" aria-label="Refresh">&#8635;</button>
-            <button type="button" class="title-btn close" aria-label="Close">X</button>
-        </div>
-    </div>
     <div class="window">
         <!-- Main Container -->
         <div class="main-container">
@@ -427,16 +415,176 @@
         </div>
     </div>
 
+    <!-- Product Lookup Modal -->
+    <div class="modal fade" id="productLookupModal" tabindex="-1" aria-labelledby="productLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="productLookupModalLabel">Find a Product</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="productSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="productLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Product ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="productSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="productSearchId" placeholder="e.g. SAV001" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Product Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="productSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="productSearchName" placeholder="Product name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="productSearchReset">Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="productSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Product ID</th>
+                                        <th scope="col">Product Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="productSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query products.
+                        </div>
+                        <div id="productSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Lookup Modal -->
+    <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="accountLookupModalLabel">Find an Existing Account</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="accountSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="accountLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Account ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="accountSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="accountSearchId" placeholder="e.g. 001000001" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Account Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="accountSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="accountSearchName" placeholder="Account name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="accountSearchReset">Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="accountSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Account ID</th>
+                                        <th scope="col">Account Name</th>
+                                        <th scope="col">Client Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accountSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="accountSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query accounts.
+                        </div>
+                        <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Client Lookup Modal -->
     <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <div>
                         <p class="mb-0 small">Account Maintenance</p>
                         <h5 class="modal-title" id="clientLookupModalLabel">Find an Existing Client</h5>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="clientSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
                 </div>
                 <div class="modal-body">
                     <form class="row g-3 align-items-end mb-3" id="clientLookupForm">
@@ -506,6 +654,8 @@
     <script src="../../assets/js/environment.js"></script>
     <script src="../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../assets/js/services/shared/lookupService.js"></script>
+    <script src="../../assets/js/services/client/clientService.js"></script>
+    <script src="../../assets/js/services/Account/AccountService.js"></script>
     <script src="modern-account-maintenance.js?v=20260121"></script>
 </body>
 </html>
