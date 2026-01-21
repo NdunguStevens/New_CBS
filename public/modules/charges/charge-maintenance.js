@@ -1,15 +1,38 @@
 // Kairo Banking Application - Charge Maintenance Module
 
+// ========== HARDCODED CONFIGURATION (REMOVE WHEN BACKEND SESSION IS READY) ==========
+// TODO: Replace these with actual session/user data from backend
+const HARDCODED_CONFIG = {
+  BankID: "00",
+  OurBranchID: "0101",
+  OperatorID: "SYS"
+};
+// ========== END HARDCODED SECTION ==========
+
+// ========== SERVICE INITIALIZATION ==========
+let ChargeService = null;
+
 // ========== STATE MANAGEMENT ==========
 let isEditMode = false;
 let currentRecord = null;
 let activeSection = 'dataentry';
+let dateRecords = [];
+let selectedDateRow = null;
 
 // ========== INITIALIZATION ==========
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+  // Load required services
+  const { ServiceLoader } = window;
+  await ServiceLoader.loadCore();
+  await ServiceLoader.loadChargeService();
+  
+  // Get service instance
+  ChargeService = window.ChargeService;
+  
   initializeForm();
   setupEventListeners();
   disableEdit();
+  refreshDateHistoryTable();
 });
 
 function initializeForm() {
@@ -131,9 +154,6 @@ function handleEdit() {
   isEditMode = true;
   enableFormFields();
   
-  // Charge ID should remain readonly when editing
-  document.getElementById('chargeId').readOnly = true;
-  
   showStatusMessage('Edit mode enabled - modify fields and save', 'info');
 }
 
@@ -205,7 +225,10 @@ function disableEdit() {
   const inputs = form.querySelectorAll('input, select, textarea');
   
   inputs.forEach(input => {
-    input.disabled = true;
+    // Keep date fields and chargeId enabled for date history management and searching
+    if (input.id !== 'effectiveDate' && input.id !== 'expiryDate' && input.id !== 'chargeId') {
+      input.disabled = true;
+    }
   });
   
   isEditMode = false;
@@ -246,6 +269,110 @@ function clearForm() {
   
   // Restore defaults
   initializeForm();
+}
+
+function populateFormFromAPI(response) {
+  // Map API response to form fields
+  // API returns nested structure: Details01 (main data), Details02 (product types), Details03 (date history)
+  if (!response) return;
+  
+  // Extract main charge data from Details01[0]
+  const data = response.Details01 && response.Details01[0] ? response.Details01[0] : null;
+  if (!data) {
+    showStatusMessage('No charge data found in response', 'warning');
+    return;
+  }
+  
+  // Main fields
+  if (data.ChargeID) document.getElementById('chargeId').value = data.ChargeID;
+  if (data.Description) document.getElementById('description').value = data.Description;
+  if (data.CurrencyID) document.getElementById('currencyId').value = data.CurrencyID;
+  
+  // Product Types - handle array from Details02
+  if (response.Details02 && response.Details02.length > 0) {
+    // Get the product type select element
+    const productSelect = document.getElementById('productTypes');
+    // Clear existing options except the first one
+    productSelect.innerHTML = '<option value="">--Select--</option>';
+    // Add product types from Details02
+    response.Details02.forEach(product => {
+      const option = document.createElement('option');
+      option.value = product.ProductTypeID;
+      option.text = product.ProductTypeID;
+      productSelect.appendChild(option);
+    });
+    // Select the first product type if available
+    if (response.Details02[0] && response.Details02[0].ProductTypeID) {
+      productSelect.value = response.Details02[0].ProductTypeID;
+    }
+  }
+  
+  if (data.RoundingID) document.getElementById('rounding').value = data.RoundingID;
+  if (data.ChargingMethodID) document.getElementById('chargingMethod').value = data.ChargingMethodID;
+  if (data.ApplyChargeID) document.getElementById('applyCharge').value = data.ApplyChargeID;
+  if (data.ChargeTypeID) document.getElementById('chargeType').value = data.ChargeTypeID;
+  if (data.CalculationMethodID) document.getElementById('calculationMethod').value = data.CalculationMethodID;
+  // ChargeOn field not in current API response
+  if (data.IncomeSharingTypeID) document.getElementById('shareIncome').value = data.IncomeSharingTypeID;
+  if (data.TaxID) document.getElementById('taxId').value = data.TaxID;
+  if (data.RecoveryModeID) document.getElementById('chargeRecoveryMode').value = data.RecoveryModeID || '';
+  
+  // Checkboxes - map from API boolean fields
+  document.getElementById('chargeInLocalCurrency').checked = data.ChargeCurrencyID === data.CurrencyID;
+  document.getElementById('holidayApplicable').checked = data.IsHolidayApplicable || false;
+  document.getElementById('scheduleBased').checked = data.IsScheduleBased || false;
+  document.getElementById('insuranceCharge').checked = data.IsInsuaranceCharge || false;
+  document.getElementById('deferIncome').checked = data.DeferIncome || false;
+  document.getElementById('applyToNonCustomer').checked = data.IsAppliedOnNonCustomers || false;
+  document.getElementById('taxable').checked = data.IsTaxable || false;
+  document.getElementById('chargeIncludeTax').checked = data.ChargeIncludeTax || false;
+  
+  // Additional fields
+  if (data.CustTrxDescriptionID) document.getElementById('customerDescriptionId').value = data.CustTrxDescriptionID || '';
+  if (data.CustTrxNarration) document.getElementById('customerNarration').value = data.CustTrxNarration || '';
+  if (data.DeferredIncomeGL) document.getElementById('deferredIncomeGl').value = data.DeferredIncomeGL || '';
+  if (data.ChargeReceivableGLID) document.getElementById('chargeReceivableGl').value = data.ChargeReceivableGLID || '';
+  
+  // Audit fields - format dates nicely
+  if (data.CreatedBy) document.getElementById('createdBy').value = data.CreatedBy;
+  if (data.CreatedOn) document.getElementById('createdOn').value = formatDateTime(data.CreatedOn);
+  if (data.ModifiedBy) document.getElementById('modifiedBy').value = data.ModifiedBy || '';
+  if (data.ModifiedOn) document.getElementById('modifiedOn').value = data.ModifiedOn ? formatDateTime(data.ModifiedOn) : '';
+  if (data.SupervisedBy) document.getElementById('supervisedBy').value = data.SupervisedBy || '';
+  if (data.SupervisedOn) document.getElementById('supervisedOn').value = data.SupervisedOn ? formatDateTime(data.SupervisedOn) : '';
+  
+  // Populate Date History from Details03
+  if (response.Details03 && response.Details03.length > 0) {
+    dateRecords = response.Details03.map(dateRecord => ({
+      id: dateRecord.EffectiveDateID || Date.now(),
+      effectiveDate: dateRecord.EffectiveDate ? dateRecord.EffectiveDate.split('T')[0] : '',
+      expiryDate: dateRecord.ExpiryDate ? dateRecord.ExpiryDate.split('T')[0] : '',
+      status: dateRecord.ChargeStatus || 'Active'
+    }));
+    
+    // Set the first effective date as the form's effective date
+    if (dateRecords.length > 0 && dateRecords[0].effectiveDate) {
+      document.getElementById('effectiveDate').value = dateRecords[0].effectiveDate;
+      if (dateRecords[0].expiryDate) {
+        document.getElementById('expiryDate').value = dateRecords[0].expiryDate;
+      }
+    }
+    
+    refreshDateHistoryTable();
+  }
+}
+
+function formatDateTime(dateTimeString) {
+  if (!dateTimeString) return '';
+  
+  const date = new Date(dateTimeString);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  
+  return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
 function loadRecordData(record) {
@@ -389,9 +516,48 @@ function loadChargeTable() {
 
 // ========== SEARCH FUNCTIONS ==========
 
-function searchCharge() {
-  // Backend search required
-  showStatusMessage('Search functionality requires backend connection', 'info');
+async function searchCharge() {
+  const chargeId = document.getElementById('chargeId').value.trim();
+  
+  if (!chargeId) {
+    showStatusMessage('Please enter Charge ID', 'warning');
+    document.getElementById('chargeId').focus();
+    return;
+  }
+  
+  if (!ChargeService) {
+    showStatusMessage('Service not loaded. Please refresh the page.', 'error');
+    return;
+  }
+  
+  try {
+    showStatusMessage('Searching for charge...', 'info');
+    
+    // ========== USING HARDCODED CONFIG ==========
+    const requestData = {
+      ChargeID: chargeId,
+      BankID: HARDCODED_CONFIG.BankID,
+      OurBranchID: HARDCODED_CONFIG.OurBranchID,
+      OperatorID: HARDCODED_CONFIG.OperatorID,
+      Direction: "1"
+    };
+    // ========== END HARDCODED USAGE ==========
+    
+    const result = await ChargeService.getCharge(requestData);
+    
+    if (result.success) {
+      // Populate form with received data
+      populateFormFromAPI(result.data);
+      currentRecord = result.data;
+      showStatusMessage('Charge loaded successfully', 'success');
+    } else {
+      showStatusMessage(result.message || 'Charge not found', 'error');
+      console.error('API Error:', result);
+    }
+  } catch (error) {
+    showStatusMessage('Error searching for charge: ' + error.message, 'error');
+    console.error('Search error:', error);
+  }
 }
 
 function searchCurrency() {
@@ -407,6 +573,181 @@ function searchCustomerDescription() {
 function searchGlAccount() {
   // Backend search required
   showStatusMessage('Search functionality requires backend connection', 'info');
+}
+
+// ========== DATE HISTORY MANAGEMENT ==========
+
+function handleNewDate() {
+  const effectiveDate = document.getElementById('effectiveDate').value;
+  const expiryDate = document.getElementById('expiryDate').value;
+  
+  if (!effectiveDate) {
+    showStatusMessage('Effective Date is required', 'warning');
+    document.getElementById('effectiveDate').focus();
+    return;
+  }
+  
+  // Validate expiry date is after effective date if provided
+  if (expiryDate && new Date(expiryDate) <= new Date(effectiveDate)) {
+    showStatusMessage('Expiry Date must be after Effective Date', 'error');
+    document.getElementById('expiryDate').focus();
+    return;
+  }
+  
+  // Check for duplicate dates
+  const duplicate = dateRecords.find(record => 
+    record.effectiveDate === effectiveDate
+  );
+  
+  if (duplicate) {
+    showStatusMessage('A record with this Effective Date already exists', 'warning');
+    return;
+  }
+  
+  // Add new date record
+  const newRecord = {
+    id: Date.now(),
+    effectiveDate: effectiveDate,
+    expiryDate: expiryDate || '',
+    status: 'Active'
+  };
+  
+  dateRecords.push(newRecord);
+  refreshDateHistoryTable();
+  
+  // Clear the date fields for next entry
+  document.getElementById('expiryDate').value = '';
+  
+  showStatusMessage('Date record added successfully', 'success');
+}
+
+function handleAlterDate() {
+  if (!selectedDateRow) {
+    showStatusMessage('Please select a date record to alter', 'warning');
+    return;
+  }
+  
+  const effectiveDate = document.getElementById('effectiveDate').value;
+  const expiryDate = document.getElementById('expiryDate').value;
+  
+  if (!effectiveDate) {
+    showStatusMessage('Effective Date is required', 'warning');
+    return;
+  }
+  
+  // Validate expiry date is after effective date if provided
+  if (expiryDate && new Date(expiryDate) <= new Date(effectiveDate)) {
+    showStatusMessage('Expiry Date must be after Effective Date', 'error');
+    return;
+  }
+  
+  // Find and update the selected record
+  const record = dateRecords.find(r => r.id === selectedDateRow);
+  if (record) {
+    record.effectiveDate = effectiveDate;
+    record.expiryDate = expiryDate || '';
+    
+    refreshDateHistoryTable();
+    showStatusMessage('Date record updated successfully', 'success');
+  }
+}
+
+function handleRemoveDate() {
+  if (!selectedDateRow) {
+    showStatusMessage('Please select a date record to remove', 'warning');
+    return;
+  }
+  
+  if (confirm('Are you sure you want to remove this date record?')) {
+    dateRecords = dateRecords.filter(r => r.id !== selectedDateRow);
+    selectedDateRow = null;
+    refreshDateHistoryTable();
+    
+    showStatusMessage('Date record removed successfully', 'success');
+  }
+}
+
+function handleUpdateDate() {
+  // Refresh the table
+  refreshDateHistoryTable();
+  showStatusMessage('Date history refreshed', 'info');
+}
+
+function handleClearDate() {
+  if (dateRecords.length === 0) {
+    showStatusMessage('No records to clear', 'info');
+    return;
+  }
+  
+  if (confirm('Are you sure you want to clear all date records?')) {
+    dateRecords = [];
+    selectedDateRow = null;
+    refreshDateHistoryTable();
+    
+    // Clear the date fields
+    document.getElementById('expiryDate').value = '';
+    
+    showStatusMessage('All date records cleared', 'info');
+  }
+}
+
+function refreshDateHistoryTable() {
+  const tbody = document.getElementById('dateHistoryTableBody');
+  
+  if (dateRecords.length === 0) {
+    tbody.innerHTML = `
+      <tr class="empty-state">
+        <td colspan="3">No date records. Click "New" to add.</td>
+      </tr>
+    `;
+    return;
+  }
+  
+  // Sort by effective date descending (most recent first)
+  const sortedRecords = [...dateRecords].sort((a, b) => 
+    new Date(b.effectiveDate) - new Date(a.effectiveDate)
+  );
+  
+  tbody.innerHTML = sortedRecords.map(record => `
+    <tr data-id="${record.id}" onclick="selectDateRow(${record.id})" class="${selectedDateRow === record.id ? 'selected' : ''}">
+      <td>${formatDate(record.effectiveDate)}</td>
+      <td>${record.expiryDate ? formatDate(record.expiryDate) : ''}</td>
+      <td>${record.status}</td>
+    </tr>
+  `).join('');
+}
+
+function selectDateRow(id) {
+  selectedDateRow = id;
+  
+  // Update visual selection
+  const tbody = document.getElementById('dateHistoryTableBody');
+  const rows = tbody.querySelectorAll('tr');
+  rows.forEach(row => {
+    if (row.dataset.id == id) {
+      row.classList.add('selected');
+    } else {
+      row.classList.remove('selected');
+    }
+  });
+  
+  // Load the record data into form fields
+  const record = dateRecords.find(r => r.id === id);
+  if (record) {
+    document.getElementById('effectiveDate').value = record.effectiveDate;
+    document.getElementById('expiryDate').value = record.expiryDate;
+  }
+}
+
+function formatDate(dateString) {
+  if (!dateString) return '';
+  
+  const date = new Date(dateString);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = date.toLocaleString('en-US', { month: 'short' });
+  const year = date.getFullYear();
+  
+  return `${day}/${month}/${year}`;
 }
 
 // ========== STATUS MESSAGING ==========

@@ -11,6 +11,11 @@ let baseRateData = [];
 // INITIALIZATION
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if loaded in iframe/modal and hide header
+    if (window.self !== window.top || window.opener) {
+        document.body.classList.add('in-modal');
+    }
+    
     initializeForm();
     loadBaseRateData();
     initializeTableRows();

@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load charge service
+   * @returns {Promise} Resolves when charge service is loaded
+   */
+  async function loadChargeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges/chargeService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +185,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadChargeService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

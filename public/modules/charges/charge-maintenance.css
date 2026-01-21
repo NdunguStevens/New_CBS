@@ -470,6 +470,41 @@ textarea {
   padding: 12px;
 }
 
+.data-table tbody tr.selected {
+  background: #E3F2FD !important;
+  border-left: 3px solid #2196F3;
+}
+
+/* ========== TABLE ACTION BUTTONS ========== */
+.btn-table-action {
+  padding: 5px 12px;
+  font-size: 10px;
+  font-weight: 500;
+  background: #FFFFFF;
+  color: #2C3E50;
+  border: 1px solid #DDE6ED;
+  border-radius: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.btn-table-action:hover {
+  background: #F5F7FA;
+  border-color: #4A90E2;
+  color: #4A90E2;
+}
+
+.btn-table-action:active {
+  transform: translateY(1px);
+}
+
+.btn-table-action i {
+  font-size: 11px;
+}
+
 /* ========== STATUS MESSAGES ========== */
 .status-message {
   display: none;
