@@ -17222,6 +17222,29 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   }
 }
 
+/* Money/Currency Field Styles */
+.money-field,
+input[type="number"].money-field,
+input[data-format="money"],
+input[data-format="currency"],
+.currency-field {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apply to common money/amount field patterns */
+input[id*="Amount"],
+input[id*="amount"],
+input[id*="Balance"],
+input[id*="balance"],
+input[name*="Amount"],
+input[name*="amount"],
+input[name*="Balance"],
+input[name*="balance"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ------------------------------------------------------------
    Brown Theme for Bill Account Application
    Features a cool light brown palette and KICC watermark.
