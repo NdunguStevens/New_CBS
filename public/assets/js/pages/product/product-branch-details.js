@@ -421,6 +421,7 @@
       };
 
       const response = await global.ProductLgLcService.getProductBranchDetail(requestData);
+      console.log("Product Branch Detail Response:", response);
       global.__pbdLastGetBranchDetailResponse = response;
 
       if (!response?.success) {

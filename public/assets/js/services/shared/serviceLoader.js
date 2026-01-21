@@ -111,6 +111,34 @@
   }
 
   /**
+   * Load system audit service
+   * @returns {Promise} Resolves when system audit service is loaded
+   */
+  async function loadSystemAuditService() {
+    await loadCore();
+    await loadScript('/assets/js/services/System_Audit/systemAuditService.js');
+  }
+
+  /**
+   * Load deposit service
+   * @returns {Promise} Resolves when deposit service is loaded
+   */
+  async function loadDepositService() {
+    await loadCore();
+    await loadScript('/assets/js/services/deposit/depositService.js');
+  }
+
+  /**
+   * Load treasury service
+   * @returns {Promise} Resolves when treasury service is loaded
+   */
+  async function loadTreasuryService() {
+    await loadCore();
+    await loadScript('/assets/js/services/treasury/treasuryService.js');
+  }
+
+  
+  /**
    * Load Product LG/LC service
    * @returns {Promise} Resolves when ProductLgLcService is loaded
    */
@@ -185,6 +213,9 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadSystemAuditService,
+    loadDepositService,
+    loadTreasuryService,
     loadProductLgLcService,
     loadCommonServices,
     loadUIComponents,

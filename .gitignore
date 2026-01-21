@@ -17,3 +17,6 @@ coverage/
 .vs/
 *.user
 *.suo
+
+# Implementation guides (internal documentation)
+MODULE_IMPLEMENTATION_GUIDE.md

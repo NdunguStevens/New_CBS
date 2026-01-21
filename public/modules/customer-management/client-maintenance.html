@@ -551,16 +551,8 @@
                 <div class="cm-panel-card" data-kin-form>
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="kinTitle">Title</label>
-                      <select id="kinTitle" class="form-select" data-lookup="titles" aria-label="Kin Title" title="Kin Title"></select>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kinFirstName">First Name</label>
-                      <input type="text" id="kinFirstName" class="form-control" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kinLastName">Last Name</label>
-                      <input type="text" id="kinLastName" class="form-control" />
+                      <label class="cbs-label required" for="kinRelatedClientId">Related Client ID</label>
+                      <input type="text" id="kinRelatedClientId" class="form-control" data-kin-field="RelatedClientID" required />
                     </div>
                     <div class="cbs-field">
                       <label class="cbs-label required" for="kinRelation">Relation</label>
@@ -592,10 +584,9 @@
                   <table class="table table-sm cm-table" data-table="kin">
                     <thead>
                       <tr>
-                        <th>Title</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
+                        <th>Related Client ID</th>
                         <th>Relation</th>
+                        <th>Remarks</th>
                         <th>Share %</th>
                         <th></th>
                       </tr>
@@ -947,25 +938,11 @@
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="groupType">Group Type</label>
-                    <select id="groupType" name="GroupType" class="form-select" aria-label="Group Type" title="Group Type">
-                      <option value="">--Select--</option>
-                      <option value="INV">Investment</option>
-                      <option value="SAV">Savings</option>
-                      <option value="CHAMA">Chama</option>
-                    </select>
+                    <select id="groupType" name="GroupType" class="form-select" data-lookup="groupTypes" data-placeholder="--Select--" aria-label="Group Type" title="Group Type"></select>
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="meetingDay">Meeting Day</label>
-                    <select id="meetingDay" name="MeetingDay" class="form-select" aria-label="Meeting Day" title="Meeting Day">
-                      <option value="">--Select--</option>
-                      <option value="Mon">Monday</option>
-                      <option value="Tue">Tuesday</option>
-                      <option value="Wed">Wednesday</option>
-                      <option value="Thu">Thursday</option>
-                      <option value="Fri">Friday</option>
-                      <option value="Sat">Saturday</option>
-                      <option value="Sun">Sunday</option>
-                    </select>
+                    <select id="meetingDay" name="MeetingDay" class="form-select" data-lookup="meetingDays" data-placeholder="--Select--" aria-label="Meeting Day" title="Meeting Day"></select>
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="meetingVenue">Meeting Venue</label>
@@ -977,12 +954,7 @@
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="contributionCycle">Contribution Cycle</label>
-                    <select id="contributionCycle" name="ContributionCycle" class="form-select" aria-label="Contribution Cycle" title="Contribution Cycle">
-                      <option value="">--Select--</option>
-                      <option value="Weekly">Weekly</option>
-                      <option value="Monthly">Monthly</option>
-                      <option value="Quarterly">Quarterly</option>
-                    </select>
+                    <select id="contributionCycle" name="ContributionCycle" class="form-select" data-lookup="contributionCycles" data-placeholder="--Select--" aria-label="Contribution Cycle" title="Contribution Cycle"></select>
                   </div>
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="maxMembers">Max Members</label>
@@ -1026,6 +998,7 @@
                               <thead>
                                 <tr>
                                   <th style="width: 3rem;">#</th>
+                                  <th style="width: 3rem;" class="text-center">Sel</th>
                                   <th>Product</th>
                                   <th>Type</th>
                                   <th style="width: 5rem;">Default</th>
@@ -1475,6 +1448,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/customer-management/client-maintenance.js"></script>
 </body>

@@ -47,7 +47,7 @@
 
               <div class="cbs-field cm-top-identifiers__full">
                 <label class="cbs-label" for="Type">Type</label>
-                <select class="form-select" id="Type" name="Type">
+                <select class="form-select" id="Type" name="Type" data-lookup="moneyMarketTypes">
                   <option value="">--Select--</option>
                 </select>
               </div>
@@ -104,7 +104,7 @@
 
               <div class="cbs-field">
                 <label class="cbs-label" for="Purpose">Purpose</label>
-                <select class="form-select" id="Purpose" name="Purpose">
+                <select class="form-select" id="Purpose" name="Purpose" data-lookup="moneyMarketPurposes">
                   <option value="">--Select--</option>
                 </select>
               </div>
@@ -228,7 +228,7 @@
 
       <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action" data-mm-action="view">View</button>
           <button type="button" class="cm-shell__action">Add</button>
           <button type="button" class="cm-shell__action" disabled>Edit</button>
         </div>
@@ -247,6 +247,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/pages/treasury/money-market-front-office.js"></script>
 </body>

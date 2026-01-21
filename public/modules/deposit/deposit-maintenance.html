@@ -108,7 +108,8 @@
                           <div class="cbs-field">
                             <label class="cbs-label" for="ClientId">Client ID</label>
                             <div class="input-group">
-                              <input type="text" class="form-control" id="ClientId" name="ClientId" />
+                              <input type="text" class="form-control" id="ClientId" name="ClientId" style="max-width: 6.5rem;" />
+                              <input type="text" class="form-control" id="ClientName" name="ClientName" value="" readonly />
                               <button class="btn btn-outline-primary" type="button" aria-label="Search client"><i class="bi bi-search"></i></button>
                             </div>
                           </div>
@@ -116,7 +117,8 @@
                           <div class="cbs-field">
                             <label class="cbs-label" for="ProductId">Product ID</label>
                             <div class="input-group">
-                              <input type="text" class="form-control" id="ProductId" name="ProductId" />
+                              <input type="text" class="form-control" id="ProductId" name="ProductId" style="max-width: 6.5rem;" />
+                              <input type="text" class="form-control" id="ProductName" name="ProductName" value="" readonly />
                               <button class="btn btn-outline-primary" type="button" aria-label="Search product"><i class="bi bi-search"></i></button>
                             </div>
                           </div>
@@ -124,7 +126,8 @@
                           <div class="cbs-field">
                             <label class="cbs-label" for="AccountId">Account ID</label>
                             <div class="input-group">
-                              <input type="text" class="form-control" id="AccountId" name="AccountId" />
+                              <input type="text" class="form-control" id="AccountId" name="AccountId" style="max-width: 8rem;" />
+                              <input type="text" class="form-control" id="AccountName" name="AccountName" value="" readonly />
                               <button class="btn btn-outline-primary" type="button" aria-label="Search account"><i class="bi bi-search"></i></button>
                             </div>
                           </div>
@@ -453,7 +456,7 @@
 
           <div class="cm-legacy-actions__group">
             <p class="cm-legacy-actions__title">Mode switch</p>
-            <button type="button" class="cm-shell__action">View</button>
+            <button type="button" class="cm-shell__action" data-dm-action="view">View</button>
             <button type="button" class="cm-shell__action" disabled>Add</button>
             <button type="button" class="cm-shell__action" disabled>Edit</button>
           </div>
@@ -491,6 +494,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
 
   <script src="../../assets/js/pages/deposit/deposit-maintenance.js"></script>

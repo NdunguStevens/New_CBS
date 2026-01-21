@@ -55,7 +55,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="SecurityType">Security Type</label>
-                  <select class="form-select" id="SecurityType" name="SecurityType"><option value="">--Select--</option></select>
+                  <select class="form-select" id="SecurityType" name="SecurityType" data-lookup="securityTypes"><option value="">--Select--</option></select>
                 </div>
 
                 <div class="cbs-field">
@@ -65,7 +65,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="SecurityCategory">Security Category</label>
-                  <select class="form-select" id="SecurityCategory" name="SecurityCategory"><option value="">--Select--</option></select>
+                  <select class="form-select" id="SecurityCategory" name="SecurityCategory" data-lookup="securityCategories"><option value="">--Select--</option></select>
                 </div>
 
                 <div class="cbs-field">
@@ -125,7 +125,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="RedemptionType">Redeemption Type</label>
-                  <select class="form-select" id="RedemptionType" name="RedemptionType"><option value="">Single</option></select>
+                  <select class="form-select" id="RedemptionType" name="RedemptionType" data-lookup="redemptionTypes"><option value="">--Select--</option></select>
                 </div>
               </div>
             </div>
@@ -173,7 +173,7 @@
 
       <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action">View</button>
+          <button type="button" class="cm-shell__action" data-sm-action="view">View</button>
           <button type="button" class="cm-shell__action">Add</button>
           <button type="button" class="cm-shell__action">Edit</button>
         </div>
@@ -192,6 +192,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
 
   <!-- Coupon Schedule Popup -->

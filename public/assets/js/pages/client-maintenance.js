@@ -446,16 +446,19 @@ class ClientLookupModal {
     const criteria = this.collectCriteria();
     const clauses = criteria.map((entry) => this.buildClause(entry.column, entry.mode, entry.value)).filter(Boolean);
     const whereStmt = clauses.length ? clauses.join(" AND ") : "";
+
+      const envBranchId = window.Environment?.OurBranchID || window.Environment?.ourBranchId || "";
+      const ourBranchId = this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0101";
     return {
       TableID: "clientId",
       AdvFilterString: "",
       WhereStmt: whereStmt,
-      OrderBy: "order by clientId asc",
+     // OrderBy: "order by clientId asc",
       PrevOrNext: "1",
       RefID: "",
       OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
       ModuleID: 1000,
-      OurBranchID: "002"
+        OurBranchID: ourBranchId
     };
   }
 
