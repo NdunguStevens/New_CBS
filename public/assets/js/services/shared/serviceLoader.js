@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load overdraft service
+   * @returns {Promise} Resolves when overdraft service is loaded
+   */
+  async function loadOverdraftService() {
+    await loadCore();
+    await loadScript('/assets/js/services/Overdraft/overdraftService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +185,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadOverdraftService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

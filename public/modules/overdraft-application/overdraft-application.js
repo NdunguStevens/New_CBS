@@ -1,4 +1,12 @@
-(() => {
+(async () => {
+    // Load required services
+    const { ServiceLoader } = window;
+    await ServiceLoader.loadCore();
+    await ServiceLoader.loadOverdraftService();
+    await ServiceLoader.loadLookupService();
+    await ServiceLoader.loadSearchService();
+
+    const OverdraftService = window.OverdraftService;
     const form = document.getElementById('overdraftForm');
     const statusBar = document.getElementById('statusMessage');
     const statusIcon = statusBar.querySelector('.bi');
@@ -45,8 +53,16 @@
     statusClose.addEventListener('click', hideStatus);
 
     function setFormEnabled(enabled) {
+        // Keep search/ID fields always enabled for lookup
+        const searchFields = ['applicationId', 'accountId', 'branchId', 'clientId'];
+        
         editableFields.forEach(field => {
-            field.disabled = !enabled;
+            // Always keep search fields enabled
+            if (searchFields.includes(field.id) || searchFields.includes(field.name)) {
+                field.disabled = false;
+            } else {
+                field.disabled = !enabled;
+            }
         });
         isEditMode = enabled;
     }
@@ -114,6 +130,351 @@
         return data;
     }
 
+    async function fetchOverdraftApplication(applicationId, accountId, branchId) {
+        try {
+            showStatus('Fetching overdraft application...', 'info');
+            
+            const result = await OverdraftService.getOverdraftApplication({
+                OurBranchID: branchId || '0325',
+                AccountID: accountId || '',
+                ApplicationID: applicationId || '',
+                OperatorID: 'SYS',
+                Direction: 1
+            });
+            
+            if (result.success && result.data) {
+                // Extract data from Details01 array
+                if (result.data.Details01 && result.data.Details01.length > 0) {
+                    const appData = result.data.Details01[0];
+                    currentRecord = {
+                        OurBranchID: appData.OurBranchID,
+                        AccountID: appData.AccountID,
+                        ApplicationID: appData.ApplicationID,
+                        ApplicationDate: appData.ApplicationDate?.split('T')[0],
+                        ClientBranch: appData.ClientBranch,
+                        ClientID: appData.ClientID,
+                        ProductID: appData.ProductID,
+                        PurposeCodeID: appData.PurposeCodeID,
+                        BusinessLineID: appData.BusinessLineID,
+                        CreditOfficerID: appData.CreditOfficerID,
+                        Amount: appData.Amount,
+                        ExpiryDate: appData.ExpiryDate?.split('T')[0],
+                        ReviewDate: appData.ReviewDate?.split('T')[0],
+                        Remarks: appData.Remarks,
+                        FileNumber: appData.FileNumber,
+                        AppStatusID: appData.AppStatusID,
+                        CreatedBy: appData.CreatedBy,
+                        CreatedOn: appData.CreatedOn,
+                        ModifiedBy: appData.ModifiedBy,
+                        ModifiedOn: appData.ModifiedOn,
+                        SupervisedBy: appData.SupervisedBy,
+                        SupervisedOn: appData.SupervisedOn
+                    };
+                    
+                    // Map backend fields to form fields
+                    loadRecord({
+                        branchId: appData.OurBranchID,
+                        accountId: appData.AccountID,
+                        applicationId: appData.ApplicationID,
+                        applicationDate: appData.ApplicationDate?.split('T')[0],
+                        clientId: appData.ClientID,
+                        product: appData.ProductID,
+                        purpose: appData.PurposeCodeID,
+                        lineOfBusiness: appData.BusinessLineID,
+                        appliedAmount: appData.Amount,
+                        expiryDate: appData.ExpiryDate?.split('T')[0],
+                        reviewDate: appData.ReviewDate?.split('T')[0],
+                        remarks: appData.Remarks,
+                        createdBy: appData.CreatedBy,
+                        createdOn: appData.CreatedOn,
+                        modifiedBy: appData.ModifiedBy,
+                        modifiedOn: appData.ModifiedOn,
+                        supervisedBy: appData.SupervisedBy,
+                        supervisedOn: appData.SupervisedOn
+                    });
+                    
+                    renderTable();
+                    showStatus('Overdraft application loaded successfully', 'success');
+                } else {
+                    showStatus('No data found for the specified criteria', 'warning');
+                    currentRecord = null;
+                    renderTable();
+                }
+            } else {
+                showStatus(result.message || 'Failed to fetch overdraft application', 'error');
+                currentRecord = null;
+                renderTable();
+            }
+        } catch (error) {
+            console.error('Error fetching overdraft application:', error);
+            showStatus('Error fetching overdraft application: ' + error.message, 'error');
+            currentRecord = null;
+            renderTable();
+        }
+    }
+
+    async function fetchInterestRateData(applicationId, accountId, branchId, trxTypeId, effectiveDate, refNo) {
+        try {
+            showStatusInModal('Fetching interest rate data...', 'info', 'interestRatesStatusMessage');
+            
+            const applicationIdValue = applicationId || form.applicationId?.value?.trim();
+            const accountIdValue = accountId || form.accountId?.value?.trim();
+            const branchIdValue = branchId || form.branchId?.value?.trim();
+            
+            if (!applicationIdValue && !accountIdValue && !branchIdValue) {
+                showStatusInModal('Please enter an Application ID, Account ID, or Branch ID to search.', 'warning', 'interestRatesStatusMessage');
+                return;
+            }
+
+            const requestData = {
+                OurBranchID: branchIdValue || '0325',
+                AccountID: accountIdValue || '',
+                ApplicationID: applicationIdValue || '',
+                TrxTypeID: trxTypeId || '',
+                EffectiveDate: effectiveDate || '',
+                RefNo: refNo || 0,
+                OperatorID: getUserContext() || 'SYS',
+                Direction: 1
+            };
+
+            const result = await OverdraftService.getODApplicationInterestRate(requestData);
+
+            if (result.success && result.data) {
+                const responseData = result.data;
+
+                // Details03 contains the interest rate data
+                if (responseData.Details03 && responseData.Details03.length > 0) {
+                    const rateData = responseData.Details03[0];
+                    
+                    // Get the interest rates form
+                    const ratesForm = document.getElementById('interestRatesForm');
+                    if (ratesForm) {
+                        // Populate date fields
+                        if (ratesForm.effectiveDate) {
+                            const effectiveDateValue = rateData.CreditInterestAppliedDate || rateData.PreviousEffectiveDate;
+                            if (effectiveDateValue) {
+                                ratesForm.effectiveDate.value = new Date(effectiveDateValue).toISOString().split('T')[0];
+                            }
+                        }
+                        
+                        if (ratesForm.expiryDateRate) {
+                            const expiryDateValue = rateData.DebitInterestAppliedDate;
+                            if (expiryDateValue) {
+                                ratesForm.expiryDateRate.value = new Date(expiryDateValue).toISOString().split('T')[0];
+                            }
+                        }
+
+                        // Populate other fields if available
+                        if (ratesForm.rateType && rateData.InterestTypeID) {
+                            ratesForm.rateType.value = rateData.InterestTypeID;
+                        }
+                        
+                        if (ratesForm.refId && rateData.Scheme) {
+                            ratesForm.refId.value = rateData.Scheme;
+                        }
+                    }
+
+                    showStatusInModal('Interest rate data loaded successfully!', 'success', 'interestRatesStatusMessage');
+                } else {
+                    showStatusInModal('No interest rate data found for the given criteria.', 'warning', 'interestRatesStatusMessage');
+                }
+            } else {
+                showStatusInModal(result.message || 'Failed to fetch interest rate data', 'error', 'interestRatesStatusMessage');
+            }
+        } catch (error) {
+            console.error('Error fetching interest rate data:', error);
+            showStatusInModal('An error occurred while fetching interest rate data: ' + error.message, 'error', 'interestRatesStatusMessage');
+        }
+    }
+
+    async function fetchGuarantorData(applicationId, accountId, branchId, guarantorId) {
+        try {
+            showStatusInModal('Fetching guarantor data...', 'info', 'guarantorStatusMessage');
+            
+            const applicationIdValue = applicationId || form.applicationId?.value?.trim();
+            const accountIdValue = accountId || form.accountId?.value?.trim();
+            const branchIdValue = branchId || form.branchId?.value?.trim();
+            
+            if (!applicationIdValue && !accountIdValue && !branchIdValue) {
+                showStatusInModal('Please enter an Application ID, Account ID, or Branch ID to search.', 'warning', 'guarantorStatusMessage');
+                return;
+            }
+
+            const requestData = {
+                ModuleID: 1000,
+                OurBranchID: branchIdValue || '0325',
+                AccountID: accountIdValue || '',
+                ApplicationID: applicationIdValue || '',
+                GuarantorID: guarantorId || '',
+                OperatorID: getUserContext() || 'SYS',
+                Direction: 1
+            };
+
+            const result = await OverdraftService.getODApplicationGuarantors(requestData);
+
+            if (result.success && result.data) {
+                const responseData = result.data;
+
+                // Details02 contains application-specific guarantor data
+                if (responseData.Details02 && responseData.Details02.length > 0) {
+                    const guarantorData = responseData.Details02[0];
+                    
+                    // Get the guarantor form
+                    const guarantorForm = document.getElementById('guarantorForm');
+                    if (guarantorForm) {
+                        // Populate form fields from Details02
+                        if (guarantorForm.guarantorIdModal) {
+                            guarantorForm.guarantorIdModal.value = guarantorData.GuarantorID || '';
+                        }
+                        
+                        if (guarantorForm.guaranteeAmountModal) {
+                            guarantorForm.guaranteeAmountModal.value = guarantorData.GuaranteeAmount || '';
+                        }
+                        
+                        if (guarantorForm.guarantorRemarksModal) {
+                            guarantorForm.guarantorRemarksModal.value = guarantorData.Remarks || '';
+                        }
+
+                        // Behind the scene fields from Details02
+                        if (guarantorForm.guarantorCreatedByModal) {
+                            guarantorForm.guarantorCreatedByModal.value = guarantorData.CreatedBy || '';
+                        }
+                        
+                        if (guarantorForm.guarantorCreatedOnModal) {
+                            guarantorForm.guarantorCreatedOnModal.value = guarantorData.CreatedOn || '';
+                        }
+                        
+                        if (guarantorForm.guarantorModifiedByModal) {
+                            guarantorForm.guarantorModifiedByModal.value = guarantorData.ModifiedBy || '';
+                        }
+                        
+                        if (guarantorForm.guarantorModifiedOnModal) {
+                            guarantorForm.guarantorModifiedOnModal.value = guarantorData.ModifiedOn || '';
+                        }
+                        
+                        if (guarantorForm.guarantorSupervisedByModal) {
+                            guarantorForm.guarantorSupervisedByModal.value = guarantorData.SupervisedBy || '';
+                        }
+                        
+                        if (guarantorForm.guarantorSupervisedOnModal) {
+                            guarantorForm.guarantorSupervisedOnModal.value = guarantorData.SupervisedOn || '';
+                        }
+
+                        // Populate additional fields from Details01 if GuarantorID matches
+                        if (responseData.Details01 && responseData.Details01.length > 0) {
+                            // Find matching guarantor in Details01
+                            const masterData = responseData.Details01.find(g => 
+                                g.GuarantorRelevantID === guarantorData.GuarantorID
+                            ) || responseData.Details01[0];
+
+                            if (guarantorForm.guarantorTypeModal && masterData.GuarantorTypeID) {
+                                guarantorForm.guarantorTypeModal.value = masterData.GuarantorTypeID;
+                            }
+                            
+                            if (guarantorForm.signedByModal && masterData.GuaranteeSignedBy) {
+                                guarantorForm.signedByModal.value = masterData.GuaranteeSignedBy;
+                            }
+                            
+                            if (guarantorForm.maxGuaranteeAmountModal) {
+                                guarantorForm.maxGuaranteeAmountModal.value = masterData.MaxGuaranteeAmount || 0;
+                            }
+                            
+                            if (guarantorForm.loansGuaranteedModal) {
+                                guarantorForm.loansGuaranteedModal.value = masterData.NoOfLoansAlreadyGuaranted || 0;
+                            }
+                            
+                            if (guarantorForm.maxLoansNumberModal) {
+                                guarantorForm.maxLoansNumberModal.value = masterData.MaxNoOfLoans || 0;
+                            }
+                            
+                            if (guarantorForm.liabilityModal) {
+                                guarantorForm.liabilityModal.value = masterData.Liability || 0;
+                            }
+                            
+                            if (guarantorForm.netWorthModal) {
+                                guarantorForm.netWorthModal.value = masterData.NetWorth || 0;
+                            }
+                        }
+                    }
+
+                    // Populate the guarantor table with Details01 data
+                    populateGuarantorTable(responseData.Details01 || []);
+
+                    showStatusInModal('Guarantor data loaded successfully!', 'success', 'guarantorStatusMessage');
+                } else {
+                    showStatusInModal('No guarantor data found for the given criteria.', 'warning', 'guarantorStatusMessage');
+                    // Still populate the table with Details01 if available
+                    if (responseData.Details01 && responseData.Details01.length > 0) {
+                        populateGuarantorTable(responseData.Details01);
+                    }
+                }
+            } else {
+                showStatusInModal(result.message || 'Failed to fetch guarantor data', 'error', 'guarantorStatusMessage');
+            }
+        } catch (error) {
+            console.error('Error fetching guarantor data:', error);
+            showStatusInModal('An error occurred while fetching guarantor data: ' + error.message, 'error', 'guarantorStatusMessage');
+        }
+    }
+
+    function populateGuarantorTable(guarantorList) {
+        const tableBody = document.querySelector('#guarantorTableModal tbody');
+        if (!tableBody) return;
+
+        tableBody.innerHTML = '';
+
+        if (!guarantorList || guarantorList.length === 0) {
+            const emptyRow = document.createElement('tr');
+            emptyRow.className = 'empty-row';
+            emptyRow.innerHTML = '<td colspan="5">No guarantor records found.</td>';
+            tableBody.appendChild(emptyRow);
+            return;
+        }
+
+        guarantorList.forEach(guarantor => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${guarantor.GuarantorRelevantID || ''}</td>
+                <td>${guarantor.GuarantorTypeID || ''}</td>
+                <td>${guarantor.MaxGuaranteeAmount ? guarantor.MaxGuaranteeAmount.toLocaleString() : '0'}</td>
+                <td>${guarantor.NoOfLoansAlreadyGuaranted || 0} / ${guarantor.MaxNoOfLoans || 0}</td>
+                <td>${guarantor.GuaranteeSignedBy || ''}</td>
+            `;
+            row.style.cursor = 'pointer';
+            row.addEventListener('click', () => {
+                // Populate form with selected guarantor data
+                const guarantorForm = document.getElementById('guarantorForm');
+                if (guarantorForm) {
+                    if (guarantorForm.guarantorIdModal) {
+                        guarantorForm.guarantorIdModal.value = guarantor.GuarantorRelevantID || '';
+                    }
+                    if (guarantorForm.guarantorTypeModal) {
+                        guarantorForm.guarantorTypeModal.value = guarantor.GuarantorTypeID || '';
+                    }
+                    if (guarantorForm.signedByModal) {
+                        guarantorForm.signedByModal.value = guarantor.GuaranteeSignedBy || '';
+                    }
+                    if (guarantorForm.maxGuaranteeAmountModal) {
+                        guarantorForm.maxGuaranteeAmountModal.value = guarantor.MaxGuaranteeAmount || 0;
+                    }
+                    if (guarantorForm.loansGuaranteedModal) {
+                        guarantorForm.loansGuaranteedModal.value = guarantor.NoOfLoansAlreadyGuaranted || 0;
+                    }
+                    if (guarantorForm.maxLoansNumberModal) {
+                        guarantorForm.maxLoansNumberModal.value = guarantor.MaxNoOfLoans || 0;
+                    }
+                    if (guarantorForm.liabilityModal) {
+                        guarantorForm.liabilityModal.value = guarantor.Liability || 0;
+                    }
+                    if (guarantorForm.netWorthModal) {
+                        guarantorForm.netWorthModal.value = guarantor.NetWorth || 0;
+                    }
+                }
+            });
+            tableBody.appendChild(row);
+        });
+    }
+
     function renderTable() {
         tableBody.innerHTML = '';
         if (!currentRecord) {
@@ -121,18 +482,18 @@
             row.className = 'empty-row';
             const cell = document.createElement('td');
             cell.colSpan = 5;
-            cell.textContent = 'No records loaded. Connect backend to list applications.';
+            cell.textContent = 'No records loaded. Use search to find applications.';
             row.appendChild(cell);
             tableBody.appendChild(row);
             return;
         }
         const row = document.createElement('tr');
         const columns = [
-            currentRecord.applicationId || 'Pending',
-            currentRecord.clientId || 'Pending',
-            currentRecord.appliedAmount || '0',
-            currentRecord.status || 'Draft',
-            currentRecord.applicationDate || ''
+            currentRecord.ApplicationID || 'Pending',
+            currentRecord.ClientID || 'Pending',
+            currentRecord.Amount || '0',
+            currentRecord.AppStatusID || 'Draft',
+            currentRecord.ApplicationDate || ''
         ];
         columns.forEach(value => {
             const cell = document.createElement('td');
@@ -370,8 +731,42 @@
     });
 
     document.querySelectorAll('.btn-inline-search').forEach(btn => {
-        btn.addEventListener('click', () => {
-            showStatus('Lookup requires backend integration.', 'info');
+        btn.addEventListener('click', async () => {
+            const parentGroup = btn.closest('.form-control-group');
+            const input = parentGroup?.querySelector('input');
+            
+            if (!input) {
+                showStatus('Search field not found', 'error');
+                return;
+            }
+            
+            // Determine which field was searched
+            const inputId = input.id;
+            
+            if (inputId === 'applicationId') {
+                const appId = input.value.trim();
+                if (appId) {
+                    await fetchOverdraftApplication(appId, '', '');
+                } else {
+                    showStatus('Please enter an Application ID to search', 'warning');
+                }
+            } else if (inputId === 'accountId') {
+                const accountId = input.value.trim();
+                if (accountId) {
+                    await fetchOverdraftApplication('', accountId, '');
+                } else {
+                    showStatus('Please enter an Account ID to search', 'warning');
+                }
+            } else if (inputId === 'branchId') {
+                const branchId = input.value.trim();
+                if (branchId) {
+                    await fetchOverdraftApplication('', '', branchId);
+                } else {
+                    showStatus('Please enter a Branch ID to search', 'warning');
+                }
+            } else {
+                showStatus('This lookup requires backend integration.', 'info');
+            }
         });
     });
 
@@ -383,14 +778,24 @@
     }
 
     if (actionButtons.view) {
-        actionButtons.view.addEventListener('click', () => {
-            if (currentRecord) {
-                loadRecord(currentRecord);
-                renderTable();
-                showStatus('View mode enabled.', 'info');
-            } else {
-                showStatus('No record loaded. Connect backend or add a new record.', 'info');
+        actionButtons.view.addEventListener('click', async () => {
+            // Get the IDs from the form fields
+            const applicationIdField = form.elements['applicationId'];
+            const accountIdField = form.elements['accountId'];
+            const branchIdField = form.elements['branchId'];
+            
+            const applicationId = applicationIdField?.value?.trim() || '';
+            const accountId = accountIdField?.value?.trim() || '';
+            const branchId = branchIdField?.value?.trim() || '';
+            
+            // Check if at least one ID is provided
+            if (!applicationId && !accountId && !branchId) {
+                showStatus('Please enter an Application ID, Account ID, or Branch ID in the form to view a record.', 'warning');
+                return;
             }
+            
+            // Fetch using the IDs from the form fields
+            await fetchOverdraftApplication(applicationId, accountId, branchId);
             setFormEnabled(false);
         });
     }
@@ -584,8 +989,13 @@
     }
 
     if (interestRatesViewBtn) {
-        interestRatesViewBtn.addEventListener('click', () => {
-            showStatusInModal('Viewing interest rate details', 'info', 'interestRatesStatusMessage');
+        interestRatesViewBtn.addEventListener('click', async () => {
+            // Fetch interest rate data using values from main form or modal
+            const applicationId = form.applicationId?.value?.trim();
+            const accountId = form.accountId?.value?.trim();
+            const branchId = form.branchId?.value?.trim();
+            
+            await fetchInterestRateData(applicationId, accountId, branchId);
         });
     }
 
@@ -652,11 +1062,19 @@
     }
 
     if (guarantorViewBtn) {
-        guarantorViewBtn.addEventListener('click', () => {
-            const form = document.getElementById('guarantorForm');
-            const formElements = form.querySelectorAll('input, select, textarea');
+        guarantorViewBtn.addEventListener('click', async () => {
+            // Fetch guarantor data using values from main form
+            const applicationId = form.applicationId?.value?.trim();
+            const accountId = form.accountId?.value?.trim();
+            const branchId = form.branchId?.value?.trim();
+            const guarantorForm = document.getElementById('guarantorForm');
+            const guarantorId = guarantorForm?.guarantorIdModal?.value?.trim();
+            
+            await fetchGuarantorData(applicationId, accountId, branchId, guarantorId);
+            
+            // Set form to read-only after fetching
+            const formElements = guarantorForm.querySelectorAll('input, select, textarea');
             formElements.forEach(element => element.disabled = true);
-            showStatusInModal('View mode activated - form is read-only', 'info', 'guarantorStatusMessage');
         });
     }
 
@@ -687,5 +1105,5 @@
 
     setFormEnabled(false);
     renderTable();
-    showStatus('View mode. Use Add to capture a new application.', 'info');
+    showStatus('Enter an Application ID, Account ID, or Branch ID, then click View or Search. Click Add to create new.', 'info');
 })();
