@@ -1,0 +1,377 @@
+1:p_v1_UpdateClientAddress
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientAddress",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "AddressTypeID": "varchar",
+    "Address1": "varchar",
+    "Address2": "varchar",
+    "LandMark": "varchar",
+    "CityID": "varchar",
+    "CountryID": "varchar",
+    "ZipCode": "varchar",
+    "Phone1": "varchar",
+    "Phone2": "varchar",
+    "Mobile": "varchar",
+    "Fax": "varchar",
+    "Email": "varchar",
+    "IsMailingAddress": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "smalldatetime",
+    "ModifiedBy": "OperatorID",
+    "ModifiedOn": "smalldatetime",
+    "SupervisedBy": "OperatorID",
+    "SupervisedOn": "smalldatetime",
+    "UpdateCount": "tinyint"
+  },
+  "RequestTime": "01/20/2026 08:40:26",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+2.:p_v1_UpdateClientBasicDetails
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientBasicDetails",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "ClientTypeID": "varchar",
+    "Name": "varchar",
+    "TitleID": "varchar",
+    "OpenedBy": "varchar",
+    "OpenedDate": "varchar",
+    "ClientStatusID": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "ModifiedBy": "varchar",
+    "ModifiedOn": "varchar",
+    "ApprovedBy": "varchar",
+    "ApprovedOn": "varchar",
+    "UpdateCount": "varchar",
+    "WorkFlowID": "varchar",
+    "WFStageID": "varchar",
+    "PhotoID": "varchar",
+    "SignID": "varchar",
+    "LanguageID": "varchar",
+    "RecommendedBy": "varchar",
+    "KnowFrom": "varchar",
+    "RelationshipManagerID": "varchar",
+    "IdentificationTypeID": "varchar",
+    "AMLStatusID": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:41:12",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+3.:p_v1_UpdateClientCorporate
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientCorporate",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "CompanyName": "varchar",
+    "RegistrationDate": "varchar",
+    "RegistrationNumber": "varchar",
+    "RegistratedAt": "varchar",
+    "RegisteredOffice": "varchar",
+    "BusinessDescription": "varchar",
+    "Website": "varchar",
+    "IdentificationTypeID": "varchar",
+    "CorporateIssueBy": "varchar",
+    "CorporateIssueDate": "smalldatetime",
+    "CorporateExpireDate": "smalldatetime",
+    "buisnesslinedescription": "varchar",
+    "Countryofincorporation": "varchar",
+    "corporateTinnumber": "varchar",
+    "BusinessLineID": "varchar",
+    "BusinessOwnershipID": "varchar",
+    "VATRegNumber": "varchar",
+    "VATRegDate": "smalldatetime"
+  },
+  "RequestTime": "01/20/2026 08:42:05",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+4.:p_v1_UpdateClientDocuments
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientDocuments",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "DocumentID": "varchar",
+    "DocumentTypeID": "varchar",
+    "ReceivedBy": "varchar",
+    "ReceivedDate": "varchar",
+    "LocationID": "varchar",
+    "Remarks": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "ModifiedBy": "varchar",
+    "ModifiedOn": "varchar",
+    "UpdateCount": "varchar",
+    "ImageID": "varchar",
+    "DeletedOn": "varchar",
+    "DeletedBy": "varchar",
+    "sImage": "varchar",
+    "DocumentReferenceNo": "varchar",
+    "DocumentDate": "varchar",
+    "SendingBank": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:42:52",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+5.:p_v1_UpdateClientEmployment
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientEmployment",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "EmployerID": "varchar",
+    "DepartmentCodeID": "varchar",
+    "WorkingSince": "varchar",
+    "Salary": "varchar",
+    "FamilyIncome": "varchar",
+    "OtherIncome": "varchar",
+    "RentExpense": "varchar",
+    "OtherExpenses": "varchar",
+    "WorkPermitNo": "varchar",
+    "EmployerCode": "varchar",
+    "AverageMonthlyIncome": "varchar",
+    "AverageAnnualIncome": "varchar",
+    "Occupationdescription": "varchar",
+    "DesignationDescription": "varchar",
+    "CompanytypeDescription": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "ModifiedBy": "varchar",
+    "ModifiedOn": "varchar",
+    "SupervisedBy": "varchar",
+    "SupervisedOn": "varchar",
+    "UpdateCount": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:43:42",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+6.:p_v1_UpdateClientIndividual
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientIndividual",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "BankID": "varchar",
+    "Name": "varchar",
+    "ClientTypeID": "varchar",
+    "TitleID": "varchar",
+    "FirstName": "varchar",
+    "LastName": "varchar",
+    "MiddleName": "varchar",
+    "GenderID": "varchar",
+    "NationalityID": "varchar",
+    "IsDOBGiven": "varchar",
+    "DateOfBirth": "varchar",
+    "Age": "varchar",
+    "AgeAsOn": "varchar",
+    "BloodGroupID": "varchar",
+    "CanDonateBlood": "varchar",
+    "ResidentID": "varchar",
+    "LiteracyLevelID": "varchar",
+    "PassportNo": "varchar",
+    "PassportIssuedCityID": "varchar",
+    "PassportExpiryDate": "varchar",
+    "MaritalStatusID": "varchar",
+    "SpouseID": "varchar",
+    "NextOfKinID": "varchar",
+    "NumberOfHouseMembers": "varchar",
+    "NumberOfChildren": "varchar",
+    "NumberOfDependents": "varchar",
+    "IsSalaried": "varchar",
+    "OccupationID": "varchar",
+    "DesignationID": "varchar",
+    "CompanyTypeID": "varchar",
+    "EmployerName": "varchar",
+    "EmployerCode": "varchar",
+    "WorkingSince": "varchar",
+    "Salary": "varchar",
+    "FamilyIncome": "varchar",
+    "OtherIncome": "varchar",
+    "RentExpense": "varchar",
+    "OtherExpenses": "varchar",
+    "WorkPermitNo": "varchar",
+    "IdentificationTypeID": "varchar",
+    "AddressTypeID": "varchar",
+    "Address1": "varchar",
+    "Address2": "varchar",
+    "CityID": "varchar",
+    "CountryID": "varchar",
+    "Zipcode": "varchar",
+    "Phone1": "varchar",
+    "Phone2": "varchar",
+    "Mobile": "varchar",
+    "Fax": "varchar",
+    "Email": "varchar",
+    "CanSendGreetings": "varchar",
+    "CanSendOurSpecialOffers": "varchar",
+    "CanSendAssociateSpecialOffer": "varchar",
+    "eStatementRequired": "varchar",
+    "MobileAlertRequired": "varchar",
+    "NoOfEmployee": "varchar",
+    "BusinessLineID": "varchar",
+    "BusinessOwnershipID": "varchar",
+    "BusinessStartedYear": "varchar",
+    "OpenedBy": "varchar",
+    "OpenedDate": "varchar",
+    "ClientStatusID": "varchar",
+    "Comments": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "SupervisedBy": "varchar",
+    "SupervisedOn": "varchar",
+    "ID1": "varchar",
+    "ID2": "varchar",
+    "TotalLimit": "varchar",
+    "IsExpired": "varchar",
+    "UpdateCount": "varchar",
+    "ClientClassID": "varchar",
+    "BaseID": "varchar",
+    "RelationshipManagerID": "varchar",
+    "Region": "varchar",
+    "Street": "varchar",
+    "KRAPin": "varchar",
+    "NextOfKinName": "varchar",
+    "NextOfKinRelationship": "varchar",
+    "NextOfKinMobile": "varchar",
+    "NextOfKinEmail": "varchar",
+    "ParentClientID": "varchar",
+    "CountryIssued": "varchar",
+    "Email2": "varchar",
+    "PhysicalAddress": "varchar",
+    "NationalId": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:44:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+7.:p_v1_UpdateClientRelation
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientRelation",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "RelatedClientID": "varchar",
+    "RelationID": "varchar",
+    "ClientToRelationID": "varchar",
+    "RelationRefNo": "varchar",
+    "Remarks": "varchar",
+    "SharePercent": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "ModifiedBy": "varchar",
+    "ModifiedOn": "varchar",
+    "SupervisedBy": "varchar",
+    "SupervisedOn": "varchar",
+    "UpdateCount": "varchar",
+    "RelationType": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:45:54",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+8.:p_v1_UpdateSpecialOffers
+EXPECTED REQUEST:
+
+
+9.:p_v1_UpdateClientOtherDetails
+EXPECTED REQUEST:
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientOtherDetails",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "ExtraDetails": "varchar",
+    "ModifiedBy": "varchar",
+    "ModifiedOn": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:47:02",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+10.:p_v1_UpdateProductAndServices
+
+EXPECTED REQUEST FORMAT:NOTE(
+        "Products": [
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 53,
+            "ProductTypeID": "BD",
+            "ProductID": "IBU",
+            "Description": "Import Bill Under LC USD",
+            "IsSelected": 1,
+            "IsDefault": null,
+            "CreatedBy": "AM0603036465",
+            "CreatedOn": null,
+            "ModifiedBy": "AM0603036465",
+            "ModifiedOn": null,
+            "SupervisedBy": null,
+            "SupervisedOn": null
+          ]
+
+ and   
+      "Services": [
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 1,
+            "ID": "TypeOfServiceID",
+            "SubCodeID": "CP",
+            "CreatedBy": "AM0603036465",
+            "ModifiedOn": null,
+            "ModifiedBy": "AM0603036465",
+            "StatusID": 0,
+            "SupervisedBy": null,
+            "SupervisedOn": null,
+            "CreatedOn": null
+          }
+        ] are arrays )
+
+
+ACTUAL REQUEST:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_UpdateClientProductAndServices",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "Products": "varchar",
+    "Services": "varchar",
+    "ModifiedBy": "varchar",
+    "ModifiedOn": "varchar"
+  },
+  "RequestTime": "01/20/2026 09:38:11",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
