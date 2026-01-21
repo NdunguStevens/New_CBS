@@ -1,0 +1,108 @@
+:root {
+  --od-primary: #4a90e2;
+  --od-primary-dark: #357abd;
+  --od-secondary: #f5f7fa;
+  --od-border: #dde6ed;
+  --od-text-dark: #2c3e50;
+  --od-text-gray: #5a6c7d;
+  --od-white: #ffffff;
+  --od-success: #27ae60;
+  --od-warning: #f39c12;
+  --od-danger: #e74c3c;
+  --od-info: #3498db;
+  --od-radius: 3px;
+  --od-shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.08);
+  --od-transition: all 0.2s ease;
+}
+
+body.loan-balancing.copilot-theme {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--od-text-dark);
+  background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+}
+
+/* Remove the decorative blue band at the top of the form */
+body.loan-balancing.copilot-theme .lb-form-band {
+  display: none !important;
+}
+
+/* Lookup/search buttons (Bootstrap outline-secondary in this screen) */
+body.loan-balancing.copilot-theme .btn.btn-outline-secondary[data-lb-lookup] {
+  background: transparent !important;
+  border: 1px solid var(--od-primary) !important;
+  color: var(--od-primary-dark) !important;
+  border-radius: var(--od-radius) !important;
+  transition: var(--od-transition);
+}
+
+body.loan-balancing.copilot-theme .btn.btn-outline-secondary[data-lb-lookup]:hover {
+  background: var(--od-primary) !important;
+  border-color: var(--od-primary) !important;
+  color: var(--od-white) !important;
+}
+
+/* Right-side action buttons (cm-shell__action) */
+body.loan-balancing.copilot-theme .cm-shell__action {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: var(--od-radius);
+  font-size: 10px;
+  font-weight: 500;
+  border: 1px solid var(--od-border);
+  background: var(--od-white);
+  color: var(--od-text-dark);
+  cursor: pointer;
+  transition: var(--od-transition);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Semantic colors to match Overdraft action buttons */
+body.loan-balancing.copilot-theme .cm-shell__action[data-lb-action="view"] {
+  color: var(--od-info);
+  border-color: var(--od-info);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action[data-lb-action="view"]:hover {
+  background: var(--od-info);
+  color: var(--od-white);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action[data-lb-action="balance"] {
+  color: var(--od-success);
+  border-color: var(--od-success);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action[data-lb-action="balance"]:hover {
+  background: var(--od-success);
+  color: var(--od-white);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action[data-lb-action="cancel"],
+body.loan-balancing.copilot-theme .cm-shell__action.cm-shell__action--danger {
+  color: var(--od-danger);
+  border-color: var(--od-danger);
+}
+
+body.loan-balancing.copilot-theme .cm-shell__action[data-lb-action="cancel"]:hover,
+body.loan-balancing.copilot-theme .cm-shell__action.cm-shell__action--danger:hover {
+  background: var(--od-danger);
+  color: var(--od-white);
+}
+
+/* Keep labels compact */
+body.loan-balancing.copilot-theme .cbs-label {
+  font-size: 11px;
+}
