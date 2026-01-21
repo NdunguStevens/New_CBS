@@ -582,7 +582,7 @@
         TableID: "clientId",
         AdvFilterString: "",
         WhereStmt: whereStmt,
-        OrderBy: "order by clientId asc",
+        //OrderBy: "order by clientId asc",
         PrevOrNext: "1",
         RefID: "",
         OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
