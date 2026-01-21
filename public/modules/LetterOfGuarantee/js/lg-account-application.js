@@ -813,6 +813,25 @@
           if (form) setMode(form, 'view');
           else updateViewAddButtonState(form);
 
+          // Share context for child LG forms opened from this application.
+          // sessionStorage is shared across same-origin iframes within the tab.
+          try {
+            const ourBranchId = String(document.getElementById('BranchID')?.value || '').trim();
+            const accountId = String(document.getElementById('AccountID')?.value || '').trim();
+            if (ourBranchId && accountId) {
+              sessionStorage.setItem('LG_ACCOUNT_CONTEXT', JSON.stringify({
+                OurBranchID: ourBranchId,
+                AccountID: accountId,
+                AccountSeries: 0,
+                ModuleID: 1000,
+                OperatorID: 'CSADM',
+                Direction: 0
+              }));
+            }
+          } catch {
+            // ignore
+          }
+
           // Some environments do not return ProductName in the View response.
           // If it's missing, hydrate it from the product lookup table using ProductID.
           await ensureProductNameHydrated();

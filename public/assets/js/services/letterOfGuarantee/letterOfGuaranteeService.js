@@ -77,6 +77,17 @@
 
       const envelope = makeOldApiEnvelope(formId, requestData);
       return CoreApi.post(LG_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get LG Account Guarantors
+     * @param {object} requestData - { ModuleID, OurBranchID, AccountID, AccountSeries, GuarantorID, OperatorID, Direction }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    getAccountGuarantors(requestData) {
+      const formId = "dbo.p_GetAccountGuarantors";
+      const envelope = makeOldApiEnvelope(formId, requestData);
+      return CoreApi.post(LG_ENDPOINT, envelope);
     }
   };
 
