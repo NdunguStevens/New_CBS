@@ -127,9 +127,8 @@
    */
   async function loadStaticDataService() {
     await loadCore();
-    await loadScript('/assets/js/services/static-data/insurancePolicyService.js');
-    await loadScript('/assets/js/services/static-data/contactPersonService.js');
-    await loadScript('/assets/js/services/static-data/locationService.js');
+    // Consolidated static-data service (covers all static-data submodules)
+    await loadScript('/assets/js/services/static-data/staticDataService.js');
   }
 
   /**
@@ -138,7 +137,8 @@
    */
   async function loadSystemUtilitiesService() {
     await loadCore();
-    await loadScript('/assets/js/services/system-utilities/userCodesService.js');
+    // Consolidated system-utilities service (covers all system-utilities submodules)
+    await loadScript('/assets/js/services/system-utilities/systemUtilitiesService.js');
   }
 
   /**

@@ -210,6 +210,9 @@
     if (!window.StaticDataService?.addEditLocation) {
       throw new Error("StaticDataService.addEditLocation is not available");
     }
+    if (!window.StaticDataService?.deleteLocation) {
+      throw new Error("StaticDataService.deleteLocation is not available");
+    }
   }
 
   function setMode(nextMode, { initial = false } = {}) {
@@ -222,14 +225,14 @@
     if (!form) return;
 
     const fields = qsa("input, select, textarea", form);
-    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
+    const isFormEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
 
     for (const el of fields) {
       if (el.hasAttribute("data-always-enabled")) {
         el.disabled = false;
         continue;
       }
-      el.disabled = !isEditable;
+      el.disabled = !isFormEditable;
     }
 
     // Keep search button enabled (it isn't a form field)
@@ -248,21 +251,20 @@
     }
 
     const id = qs("#LocationID")?.value?.trim() || "";
-    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
     const canAddNow = !!id && !state.hasLoaded;
 
     // Add allowed when ID entered and record not loaded.
-    setButtonDisabled(add, !(canAddNow || isEditable || nextMode === MODES.ADD));
+    setButtonDisabled(add, !(canAddNow || isFormEditable || nextMode === MODES.ADD));
     // Edit allowed only when record loaded.
     setButtonDisabled(edit, !state.hasLoaded);
 
     // Save allowed only in Add/Edit.
-    setButtonDisabled(save, !isEditable);
-    // Delete not wired yet (await contract).
-    setButtonDisabled(del, true);
+    setButtonDisabled(save, !isFormEditable);
+    // Delete allowed when an existing record is loaded (View or Edit).
+    setButtonDisabled(del, !(state.hasLoaded && nextMode !== MODES.ADD));
 
     const canCancelInView = state.hasLoaded || state.canAddFromId;
-    setButtonDisabled(cancel, !(isEditable || canCancelInView));
+    setButtonDisabled(cancel, !(isFormEditable || canCancelInView));
   }
 
   function bindModeButtons() {
@@ -450,6 +452,57 @@
     }
   }
 
+  async function handleDelete() {
+    if (!state.hasLoaded) {
+      setToast("Load a record before deleting.", "warning");
+      return;
+    }
+
+    const id = qs("#LocationID")?.value?.trim() || "";
+    if (!id) {
+      setToast("Enter Location ID to delete.", "warning");
+      return;
+    }
+
+    const ok = window.confirm(`Delete Location '${id}'?`);
+    if (!ok) return;
+
+    console.groupCollapsed("[Location] dbo.P_DeleteLocation");
+    console.info("LocationID", id);
+
+    try {
+      const { save, cancel, add, edit, del, view } = getActionButtons();
+      setButtonDisabled(save, true);
+      setButtonDisabled(cancel, true);
+      setButtonDisabled(add, true);
+      setButtonDisabled(edit, true);
+      setButtonDisabled(del, true);
+      setButtonDisabled(view, true);
+      setToast("Deleting...", "info");
+
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.deleteLocation(id);
+      console.info("Raw result", result);
+
+      if (!result?.success) {
+        setToast(result?.message || "Delete failed.", "danger");
+        console.groupEnd();
+        return;
+      }
+
+      setToast("Deleted.", "success");
+      clearFormAll();
+      setMode(MODES.VIEW, { initial: true });
+      console.groupEnd();
+    } catch (e) {
+      console.error(e);
+      setToast(e?.message || "Delete failed.", "danger");
+      console.groupEnd();
+    } finally {
+      setMode(state.mode);
+    }
+  }
+
   function bindActions() {
     qs('[data-location-action="search"]')?.addEventListener("click", () => void handleSearchOrView());
     qs('[data-shell-mode="View"]')?.addEventListener("click", () => void handleSearchOrView());
@@ -461,9 +514,7 @@
     });
 
     qs('[data-location-action="save"]')?.addEventListener("click", () => void handleSave());
-    qs('[data-location-action="delete"]')?.addEventListener("click", () => {
-      setToast("Delete not available yet for Location.", "warning");
-    });
+    qs('[data-location-action="delete"]')?.addEventListener("click", () => void handleDelete());
   }
 
   window.addEventListener("load", async () => {
