@@ -17553,11 +17553,17 @@ body {
 }
 
 .auth-page .authBackground {
-  background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(219, 228, 255) 90%);
+  background: url('../images/background/nrb3.jpg') no-repeat center center;
+  background-size: cover;
+  background-attachment: scroll;
   min-height: 100vh;
+  height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
 }
 
 .auth-page .form-box {
