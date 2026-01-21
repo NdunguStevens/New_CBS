@@ -80,6 +80,17 @@
       };
     }
 
+    // Handle response with Status/Message format
+    if (data.Status !== undefined) {
+      return {
+        success: data.Status === "00" || data.Status === "0" || data.Status === 0,
+        code: data.Status,
+        message: data.Message || "",
+        data: data,
+        Details: data.Details
+      };
+    }
+
     // Handle response that includes Details (and possibly Details01/Details02/...)
     if (data.Details !== undefined) {
       const detailsKeys = Object.keys(data).filter((key) => /^Details(\d+)?$/i.test(key));

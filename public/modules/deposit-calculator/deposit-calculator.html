@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Deposit Calculator</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="deposit-calculator.css">
 </head>
-<body>
+<body class="deposit-calculator">
     <!-- Deposit Calculator Container -->
     <div class="calculator-container">
         <!-- Action Buttons Top -->
@@ -15,7 +16,7 @@
             <button class="btn-action btn-primary" id="calculateBtn">
                 <i class="fas fa-calculator"></i> Calculate
             </button>
-            <button class="btn-action btn-secondary" id="cancelBtn">
+            <button class="btn-action btn-secondary btn-danger" id="cancelBtn">
                 <i class="fas fa-times"></i> Cancel
             </button>
         </div>
@@ -149,7 +150,7 @@
             <!-- Results Section -->
             <div class="results-card">
                 <div class="card-header">
-                    <h3>Calculation Results</h3>
+                    <h3><i class="bi bi-clipboard-data"></i> Calculation Results</h3>
                 </div>
                 <div class="results-grid">
                     <div class="result-box">
@@ -174,19 +175,19 @@
             <!-- Interest Schedule Table -->
             <div class="table-card">
                 <div class="card-header">
-                    <h3>Interest Payment Schedule</h3>
+                    <h3><i class="bi bi-table"></i> Interest Payment Schedule</h3>
                 </div>
                 <div class="table-container">
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Period</th>
-                                <th>Payment Date</th>
-                                <th>Principal</th>
-                                <th>Interest</th>
-                                <th>Tax</th>
-                                <th>Net Interest</th>
-                                <th>Balance</th>
+                                <th><i class="bi bi-hash"></i> Period</th>
+                                <th><i class="bi bi-calendar-event"></i> Payment Date</th>
+                                <th><i class="bi bi-bank"></i> Principal</th>
+                                <th><i class="bi bi-percent"></i> Interest</th>
+                                <th><i class="bi bi-receipt"></i> Tax</th>
+                                <th><i class="bi bi-cash-coin"></i> Net Interest</th>
+                                <th><i class="bi bi-wallet2"></i> Balance</th>
                             </tr>
                         </thead>
                         <tbody id="scheduleTableBody">
