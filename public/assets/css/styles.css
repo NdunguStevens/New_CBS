@@ -5498,6 +5498,36 @@ body.charge-collection[data-page="charge-collection-ui"] #charge-list thead th {
   transform: translateY(-1px);
 }
 
+.cm-shell__action:disabled,
+.cm-shell__action[disabled] {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  pointer-events: none;
+}
+
+.cm-shell__action.is-disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  pointer-events: none;
+}
+
+.cm-shell__action:disabled:hover,
+.cm-shell__action[disabled]:hover {
+  background: #eef2f7;
+  box-shadow: none;
+  transform: none;
+}
+
 .cm-shell__action[hidden] {
   display: none;
 }
@@ -8362,6 +8392,32 @@ body[data-page="client-maintenance"] .cm-shell__action--accent {
 body[data-page="client-maintenance"] .cm-shell__action--accent:hover {
   background: #4a8cc4;
   border-color: #4a8cc4;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action:disabled,
+body[data-page="client-maintenance"] .cm-shell__action[disabled] {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action.is-disabled {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action:disabled:hover,
+body[data-page="client-maintenance"] .cm-shell__action[disabled]:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
 }
 
 body[data-page="client-maintenance"] .cm-stepper.card-surface {

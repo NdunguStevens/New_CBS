@@ -10,7 +10,64 @@
 
   const state = {
     mode: MODES.VIEW,
+    hasLoaded: false,
+    canAddFromId: false,
   };
+
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.();
+      return session?.operatorId || session?.operatorID || session?.name || "web_portal";
+    } catch {
+      return "web_portal";
+    }
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function formatMDYHMS(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+    return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
+
+  function normKey(s) {
+    return String(s ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/[_\-\s]+/g, "");
+  }
+
+  function isMetaOnlyObject(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    const keys = Object.keys(obj).map(normKey);
+    const hasMetaKeys = keys.some((k) => k === "eventid" || k === "updatecount" || k === "newdata" || k === "operatorid");
+    const hasBusinessKeys = keys.some((k) => k.includes("location") || k === "building" || k === "roomoffice" || k === "store");
+    return hasMetaKeys && !hasBusinessKeys;
+  }
+
+  function pickValue(obj, preferredKeys = [], keyFragments = []) {
+    if (!obj || typeof obj !== "object") return undefined;
+
+    for (const k of preferredKeys) {
+      if (Object.prototype.hasOwnProperty.call(obj, k)) return obj[k];
+    }
+
+    if (!keyFragments.length) return undefined;
+    for (const [k, v] of Object.entries(obj)) {
+      const nk = normKey(k);
+      if (keyFragments.some((frag) => nk.includes(frag))) return v;
+    }
+    return undefined;
+  }
+
+  function coerceBool(v) {
+    if (v === true) return true;
+    if (v === false) return false;
+    const s = String(v ?? "").trim().toLowerCase();
+    return s === "1" || s === "true" || s === "yes" || s === "y";
+  }
 
   function qs(sel, root = document) {
     return root.querySelector(sel);
@@ -29,7 +86,133 @@
     window.setTimeout(() => toast.classList.add("d-none"), 2500);
   }
 
-  function setMode(nextMode) {
+  function setButtonDisabled(buttonEl, disabled) {
+    if (!buttonEl) return;
+    buttonEl.disabled = !!disabled;
+    if (disabled) {
+      buttonEl.setAttribute("disabled", "");
+      buttonEl.setAttribute("aria-disabled", "true");
+      buttonEl.classList.add("is-disabled");
+    } else {
+      buttonEl.removeAttribute("disabled");
+      buttonEl.setAttribute("aria-disabled", "false");
+      buttonEl.classList.remove("is-disabled");
+    }
+  }
+
+  function getActionButtons() {
+    return {
+      view: qs('[data-shell-mode="View"]'),
+      add: qs('[data-shell-mode="Add"]'),
+      edit: qs('[data-shell-mode="Update"]'),
+      del: qs('[data-location-action="delete"]'),
+      save: qs('[data-location-action="save"]'),
+      cancel: qs('[data-location-action="cancel"]'),
+    };
+  }
+
+  function clearFormAll() {
+    const form = qs("#location-form");
+    if (!form) return;
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+      el.value = "";
+    });
+    state.hasLoaded = false;
+    state.canAddFromId = false;
+  }
+
+  function clearFormForAdd() {
+    const form = qs("#location-form");
+    if (!form) return;
+    const keepId = qs("#LocationID")?.value || "";
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.hasAttribute("data-always-enabled")) {
+        if (el.id === "LocationID" || el.name === "LocationID") el.value = keepId;
+        return;
+      }
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+      el.value = "";
+    });
+    state.hasLoaded = false;
+    state.canAddFromId = !!keepId;
+  }
+
+  function extractRow(payload) {
+    if (!payload) return null;
+    if (Array.isArray(payload)) return payload[0] || null;
+    if (typeof payload === "object" && payload !== null) {
+      const datasetArrays = [];
+      for (const [k, v] of Object.entries(payload)) {
+        if (!Array.isArray(v) || !v.length) continue;
+        const nk = normKey(k);
+        const weight = nk === "details" || nk === "detail" ? 10 : nk.startsWith("details") ? 1 : 5;
+        datasetArrays.push({ key: k, value: v, weight });
+      }
+      datasetArrays.sort((a, b) => a.weight - b.weight);
+      for (const ds of datasetArrays) {
+        const firstBusiness = ds.value.find((r) => r && typeof r === "object" && !isMetaOnlyObject(r));
+        if (firstBusiness) return firstBusiness;
+      }
+
+      const details = payload.Details || payload.details;
+      if (Array.isArray(details)) {
+        const firstBusiness = details.find((r) => r && typeof r === "object" && !isMetaOnlyObject(r));
+        return firstBusiness || null;
+      }
+      if (details && typeof details === "object" && !Array.isArray(details)) {
+        return isMetaOnlyObject(details) ? null : details;
+      }
+      return isMetaOnlyObject(payload) ? null : payload;
+    }
+    return null;
+  }
+
+  function applyDataToForm(data) {
+    if (!data || typeof data !== "object") return;
+
+    const id = pickValue(data, ["LocationID", "LocationId", "ID"], ["locationid"]);
+    const name = pickValue(data, ["LocationName", "Name"], ["locationname", "name"]);
+    const building = pickValue(data, ["Building"], ["building"]);
+    const roomOffice = pickValue(data, ["RoomOffice", "Room", "Office"], ["roomoffice", "room", "office"]);
+    const store = pickValue(data, ["Store"], ["store"]);
+
+    const createdBy = pickValue(data, ["CreatedBy"], ["createdby"]);
+    const createdOn = pickValue(data, ["CreatedOn", "CreatedDate"], ["createdon", "createddate"]);
+    const modifiedBy = pickValue(data, ["ModifiedBy"], ["modifiedby"]);
+    const modifiedOn = pickValue(data, ["ModifiedOn", "ModifiedDate"], ["modifiedon", "modifieddate"]);
+
+    if (id != null) qs("#LocationID") && (qs("#LocationID").value = String(id));
+    if (name != null) qs("#LocationName") && (qs("#LocationName").value = String(name));
+    if (building != null) qs("#Building") && (qs("#Building").value = String(building));
+    if (roomOffice != null) qs("#RoomOffice") && (qs("#RoomOffice").value = String(roomOffice));
+    if (store != null) qs("#Store") && (qs("#Store").checked = coerceBool(store));
+
+    if (createdBy != null) qs("#CreatedBy") && (qs("#CreatedBy").value = String(createdBy));
+    if (createdOn != null) qs("#CreatedOn") && (qs("#CreatedOn").value = String(createdOn));
+    if (modifiedBy != null) qs("#ModifiedBy") && (qs("#ModifiedBy").value = String(modifiedBy));
+    if (modifiedOn != null) qs("#ModifiedOn") && (qs("#ModifiedOn").value = String(modifiedOn));
+  }
+
+  async function ensureServicesLoaded() {
+    if (!window.ServiceLoader) throw new Error("ServiceLoader missing");
+    await window.ServiceLoader.loadCore();
+    await window.ServiceLoader.loadStaticDataService();
+    if (!window.StaticDataService?.getLocation) {
+      throw new Error("StaticDataService.getLocation is not available");
+    }
+    if (!window.StaticDataService?.addEditLocation) {
+      throw new Error("StaticDataService.addEditLocation is not available");
+    }
+  }
+
+  function setMode(nextMode, { initial = false } = {}) {
     state.mode = nextMode;
 
     const pill = qs("[data-page-function-pill]");
@@ -50,50 +233,251 @@
     }
 
     // Keep search button enabled (it isn't a form field)
-    const buttons = qsa("button", form);
-    for (const b of buttons) {
-      if (b.hasAttribute("data-always-enabled")) b.disabled = false;
+    qsa("button[data-always-enabled]", form).forEach((b) => (b.disabled = false));
+
+    const { view, add, edit, del, save, cancel } = getActionButtons();
+    setButtonDisabled(view, false);
+
+    if (initial) {
+      setButtonDisabled(add, true);
+      setButtonDisabled(edit, true);
+      setButtonDisabled(del, true);
+      setButtonDisabled(save, true);
+      setButtonDisabled(cancel, true);
+      return;
     }
+
+    const id = qs("#LocationID")?.value?.trim() || "";
+    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
+    const canAddNow = !!id && !state.hasLoaded;
+
+    // Add allowed when ID entered and record not loaded.
+    setButtonDisabled(add, !(canAddNow || isEditable || nextMode === MODES.ADD));
+    // Edit allowed only when record loaded.
+    setButtonDisabled(edit, !state.hasLoaded);
+
+    // Save allowed only in Add/Edit.
+    setButtonDisabled(save, !isEditable);
+    // Delete not wired yet (await contract).
+    setButtonDisabled(del, true);
+
+    const canCancelInView = state.hasLoaded || state.canAddFromId;
+    setButtonDisabled(cancel, !(isEditable || canCancelInView));
   }
 
   function bindModeButtons() {
     qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const next = btn.getAttribute("data-shell-mode");
         if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
+
+        const nextMode = MODES[next.toUpperCase()];
+
+        if (nextMode === MODES.VIEW) {
+          await handleSearchOrView();
+          return;
+        }
+
+        if (nextMode === MODES.ADD) {
+          const id = qs("#LocationID")?.value?.trim() || "";
+          if (!id) {
+            setToast("Enter Location ID first.", "warning");
+            return;
+          }
+
+          // Only allow Add if the ID does not already exist.
+          try {
+            await ensureServicesLoaded();
+            const check = await window.StaticDataService.getLocation(id, 0);
+            if (check?.success) {
+              const row = extractRow(check.data);
+              if (row) {
+                applyDataToForm(row);
+                state.hasLoaded = true;
+                state.canAddFromId = false;
+                setMode(MODES.VIEW);
+                setToast("This ID already exists. Loaded in View.", "warning");
+                return;
+              }
+            }
+          } catch (e) {
+            console.warn(e);
+          }
+
+          clearFormForAdd();
+          setMode(MODES.ADD);
+          setToast("Add mode.", "info");
+          return;
+        }
+
+        if (nextMode === MODES.UPDATE) {
+          if (!state.hasLoaded) {
+            setToast("Load a record first (View/Search) before editing.", "warning");
+            return;
+          }
+          setMode(MODES.UPDATE);
+          setToast("Edit mode.", "info");
+        }
       });
     });
   }
 
-  function bindActions() {
-    const saveBtn = qs('[data-location-action="save"]');
-    const cancelBtn = qs('[data-location-action="cancel"]');
-    const deleteBtn = qs('[data-location-action="delete"]');
+  async function handleSearchOrView(options = {}) {
+    const quiet = !!options.quiet;
+    const id = qs("#LocationID")?.value?.trim() || "";
+    if (!id) {
+      if (!quiet) setToast("Enter Location ID.", "warning");
+      return;
+    }
 
-    saveBtn?.addEventListener("click", () => {
-      if (state.mode === MODES.VIEW) {
-        setToast("Switch to Add/Edit before saving.", "warning");
+    try {
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.getLocation(id, 0);
+      console.info("[Location] dbo.P_GetLocation", result);
+
+      if (!result?.success) {
+        state.hasLoaded = false;
+        state.canAddFromId = true;
+        clearFormForAdd();
+        setMode(MODES.VIEW);
+        if (!quiet) setToast("Record doesn't exist.", "warning");
         return;
       }
-      setToast("Location saved.", "success");
+
+      const row = extractRow(result.data);
+      if (!row || typeof row !== "object") {
+        state.hasLoaded = false;
+        state.canAddFromId = true;
+        clearFormForAdd();
+        setMode(MODES.VIEW);
+        if (!quiet) setToast("Record doesn't exist.", "warning");
+        return;
+      }
+
+      applyDataToForm(row);
+      state.hasLoaded = true;
+      state.canAddFromId = false;
       setMode(MODES.VIEW);
+      if (!quiet) setToast("Loaded.", "success");
+    } catch (e) {
+      console.error(e);
+      if (!quiet) setToast(e?.message || "Failed to load location.", "danger");
+      else throw e;
+    }
+  }
+
+  async function handleSave() {
+    if (state.mode === MODES.VIEW) {
+      setToast("Switch to Add/Edit before saving.", "warning");
+      return;
+    }
+
+    const form = qs("#location-form");
+    if (form && typeof form.reportValidity === "function") {
+      const ok = form.reportValidity();
+      if (!ok) {
+        setToast("Please fill the required fields.", "warning");
+        return;
+      }
+    }
+
+    const id = qs("#LocationID")?.value?.trim() || "";
+    if (!id) {
+      setToast("Enter Location ID.", "warning");
+      return;
+    }
+
+    const name = qs("#LocationName")?.value?.trim() || "";
+    if (!name) {
+      setToast("Enter Location Name.", "warning");
+      return;
+    }
+
+    const now = new Date();
+    const operatorId = getOperatorId();
+    const createdByExisting = qs("#CreatedBy")?.value?.trim() || "";
+    const createdOnExisting = qs("#CreatedOn")?.value?.trim() || "";
+
+    const requestData = {
+      LocationID: id,
+      LocationName: name,
+      Building: qs("#Building")?.value?.trim() || "",
+      RoomOffice: qs("#RoomOffice")?.value?.trim() || "",
+      Store: !!qs("#Store")?.checked,
+      CreatedBy: createdByExisting || operatorId,
+      CreatedOn: createdOnExisting || formatMDYHMS(now),
+      ModifiedBy: operatorId,
+      ModifiedOn: formatMDYHMS(now),
+      NewRecord: state.mode === MODES.ADD ? 1 : 0,
+    };
+
+    console.groupCollapsed("[Location] dbo.P_AddEditLocation");
+    console.info("RequestData", requestData);
+
+    try {
+      const { save, cancel, add, edit, del, view } = getActionButtons();
+      setButtonDisabled(save, true);
+      setButtonDisabled(cancel, true);
+      setButtonDisabled(add, true);
+      setButtonDisabled(edit, true);
+      setButtonDisabled(del, true);
+      setButtonDisabled(view, true);
+      setToast("Saving...", "info");
+
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.addEditLocation(requestData);
+      console.info("Raw result", result);
+
+      if (!result?.success) {
+        setToast(result?.message || "Save failed.", "danger");
+        console.groupEnd();
+        return;
+      }
+
+      setToast("Saved.", "success");
+      state.hasLoaded = true;
+      state.canAddFromId = false;
+      setMode(MODES.VIEW);
+      console.groupEnd();
+
+      await handleSearchOrView({ quiet: true });
+    } catch (e) {
+      console.error(e);
+      setToast(e?.message || "Save failed.", "danger");
+      console.groupEnd();
+    } finally {
+      setMode(state.mode);
+    }
+  }
+
+  function bindActions() {
+    qs('[data-location-action="search"]')?.addEventListener("click", () => void handleSearchOrView());
+    qs('[data-shell-mode="View"]')?.addEventListener("click", () => void handleSearchOrView());
+
+    qs('[data-location-action="cancel"]')?.addEventListener("click", () => {
+      clearFormAll();
+      setMode(MODES.VIEW, { initial: true });
+      setToast("Cleared.", "info");
     });
 
-    cancelBtn?.addEventListener("click", () => {
-      setToast("Changes cancelled.", "info");
-      setMode(MODES.VIEW);
-    });
-
-    deleteBtn?.addEventListener("click", () => {
-      setToast("Location deleted.", "danger");
-      setMode(MODES.VIEW);
+    qs('[data-location-action="save"]')?.addEventListener("click", () => void handleSave());
+    qs('[data-location-action="delete"]')?.addEventListener("click", () => {
+      setToast("Delete not available yet for Location.", "warning");
     });
   }
 
-  window.addEventListener("load", () => {
+  window.addEventListener("load", async () => {
     bindModeButtons();
     bindActions();
-    setMode(MODES.VIEW);
+    state.hasLoaded = false;
+    state.canAddFromId = false;
+    setMode(MODES.VIEW, { initial: true });
+
+    // Best-effort preload.
+    try {
+      await ensureServicesLoaded();
+    } catch (e) {
+      console.warn(e);
+    }
   });
 })();

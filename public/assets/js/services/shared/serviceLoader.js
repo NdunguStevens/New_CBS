@@ -61,16 +61,27 @@
     return '/assets/js/';
   }
 
+  function resolveCoreScriptsToLoad() {
+    const scripts = [];
+
+    // Some pages include these scripts via relative paths (e.g. ../../assets/js/environment.js)
+    // which bypasses our internal caching (different URL string). Avoid re-loading by checking globals.
+    if (!global.Environment) scripts.push('/assets/js/environment.js');
+    if (!global.CoreBankingConfig) scripts.push('/assets/js/config.js');
+    if (!global.CoreApi) scripts.push('/assets/js/services/shared/coreApi.js');
+
+    return scripts;
+  }
+
   /**
    * Load core dependencies (Environment, Config, CoreApi)
    * @returns {Promise} Resolves when core dependencies are loaded
    */
   async function loadCore() {
-    await loadScripts([
-      '/assets/js/environment.js',
-      '/assets/js/config.js',
-      '/assets/js/services/shared/coreApi.js'
-    ]);
+    const scripts = resolveCoreScriptsToLoad();
+    if (scripts.length) {
+      await loadScripts(scripts);
+    }
   }
 
   /**
@@ -108,6 +119,26 @@
   async function loadLoansService() {
     await loadCore();
     await loadScript('/assets/js/services/loans/loansService.js');
+  }
+
+  /**
+   * Load Static Data service
+   * @returns {Promise} Resolves when static data service is loaded
+   */
+  async function loadStaticDataService() {
+    await loadCore();
+    await loadScript('/assets/js/services/static-data/insurancePolicyService.js');
+    await loadScript('/assets/js/services/static-data/contactPersonService.js');
+    await loadScript('/assets/js/services/static-data/locationService.js');
+  }
+
+  /**
+   * Load System Utilities service
+   * @returns {Promise} Resolves when system utilities service is loaded
+   */
+  async function loadSystemUtilitiesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-utilities/userCodesService.js');
   }
 
   /**
@@ -176,6 +207,8 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadStaticDataService,
+    loadSystemUtilitiesService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

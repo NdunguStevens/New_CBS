@@ -54,7 +54,10 @@
 
     // New format
     return {
-      RequestID: generateRequestID(formID),
+      // Backend expects RequestID and FormId to match the procedure/form name.
+      // Keep FormID as well for existing callers that rely on this casing.
+      RequestID: formID,
+      FormId: formID,
       FormID: formID,
       RequestData: requestData,
       RequestTime: getRequestTime(),
@@ -69,19 +72,95 @@
    * @returns {object} Normalized response with success flag and data
    */
   const normalizeResponse = (data) => {
-    // Handle response with ResponseCode (standard format)
-    if (data.ResponseCode !== undefined) {
+    // Some endpoints/proxies return an empty 200 body.
+    if (data === null || data === undefined || data === "") {
       return {
-        success: data.ResponseCode === "00",
-        code: data.ResponseCode,
-        message: data.ResponseMessage || "",
-        data: data.Details || null,
-        Details: data.Details // Keep original Details for backward compatibility
+        success: true,
+        code: "00",
+        message: "Success",
+        data: null,
+        Details: null
+      };
+    }
+
+    // Some endpoints return arrays directly.
+    if (Array.isArray(data)) {
+      // If a single object is wrapped in an array, unwrap it.
+      if (data.length === 1 && data[0] && typeof data[0] === "object" && !Array.isArray(data[0])) {
+        return normalizeResponse(data[0]);
+      }
+
+      // Empty array is a valid success (e.g., no rows found).
+      return {
+        success: true,
+        code: "00",
+        message: "Success",
+        data,
+        Details: data
+      };
+    }
+
+    // Some endpoints return primitive success strings ("00", "OK", "Success").
+    if (typeof data === "string") {
+      const s = data.trim().toLowerCase();
+      const ok = s === "00" || s === "0" || s === "ok" || s === "success" || s === "succeeded" || s === "true";
+      return {
+        success: ok,
+        code: ok ? "00" : "XX",
+        message: data,
+        data,
+        Details: data
+      };
+    }
+
+    // Some endpoints return primitive success numbers (0/1).
+    if (typeof data === "number") {
+      const ok = data === 0 || data === 1;
+      return {
+        success: ok,
+        code: ok ? "00" : "XX",
+        message: ok ? "Success" : "Failed",
+        data,
+        Details: data
+      };
+    }
+
+    // If a service already returns the normalized contract, preserve it.
+    if (typeof data === "object" && data !== null && typeof data.success === "boolean") {
+      return {
+        success: data.success,
+        code: data.code ?? (data.success ? "00" : "XX"),
+        message: data.message || "",
+        data: data.data ?? data.Details ?? null,
+        Details: data.Details ?? data.data ?? null
+      };
+    }
+
+    // Handle nested envelopes (common: { response: {...} } / { Response: {...} }).
+    if (typeof data === "object" && data !== null) {
+      const nested = data.Response || data.response || data.Result || data.result;
+      if (nested && typeof nested === "object") {
+        return normalizeResponse(nested);
+      }
+    }
+
+    // Handle response with ResponseCode (standard format)
+    const responseCode = data?.ResponseCode ?? data?.responseCode ?? data?.responsecode;
+    const responseMessage = data?.ResponseMessage ?? data?.responseMessage ?? data?.responsemessage;
+    const detailsValue = data?.Details ?? data?.details;
+
+    if (responseCode !== undefined) {
+      return {
+        success: String(responseCode) === "00",
+        code: String(responseCode),
+        message: responseMessage || "",
+        data: detailsValue || null,
+        Details: detailsValue // Keep original Details for backward compatibility
       };
     }
 
     // Handle response that includes Details (and possibly Details01/Details02/...)
-    if (data.Details !== undefined) {
+    if (detailsValue !== undefined) {
       const hasAdditionalDetailsSections = Object.keys(data).some((key) => /^Details\d+$/i.test(key));
       return {
         success: true,
@@ -89,8 +168,33 @@
         message: "Success",
         // If this response includes Details01/02/etc, keep the full payload as `data`
         // so callers can bind from multiple datasets while still exposing `Details`.
-        data: hasAdditionalDetailsSections ? data : data.Details,
-        Details: data.Details
+        data: hasAdditionalDetailsSections ? data : detailsValue,
+        Details: detailsValue
+      };
+    }
+
+    // Common alternative success shapes
+    const isSuccessful = data?.IsSuccessful ?? data?.isSuccessful ?? data?.IsSuccess ?? data?.isSuccess ?? data?.Success ?? data?.success;
+    if (typeof isSuccessful === "boolean") {
+      return {
+        success: isSuccessful,
+        code: isSuccessful ? "00" : "XX",
+        message: data?.Message || data?.message || (isSuccessful ? "Success" : "Failed"),
+        data: data?.Data ?? data?.data ?? data,
+        Details: data?.Details ?? data?.details ?? null
+      };
+    }
+
+    const status = data?.Status ?? data?.status;
+    if (typeof status === "string") {
+      const s = status.trim().toLowerCase();
+      const ok = s === "ok" || s === "success" || s === "succeeded" || s === "00" || s === "0" || s === "true";
+      return {
+        success: ok,
+        code: ok ? "00" : "XX",
+        message: data?.Message || data?.message || (ok ? "Success" : "Failed"),
+        data: data?.Data ?? data?.data ?? data,
+        Details: data?.Details ?? data?.details ?? null
       };
     }
 

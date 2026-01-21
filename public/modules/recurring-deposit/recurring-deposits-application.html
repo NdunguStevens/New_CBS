@@ -125,12 +125,10 @@
 
                           <div class="rd-field">
                             <label class="rd-label" for="RdAppValueDate">
-                              <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                              <i class="bi bi-calendar-event" role="button" tabindex="0" data-date-trigger aria-label="Open date picker"></i>
                               <span>Value Date</span>
                             </label>
-                            <select class="form-select" id="RdAppValueDate" name="RdAppValueDate">
-                              <option value="" selected>-Select-</option>
-                            </select>
+                            <input type="date" class="form-control" id="RdAppValueDate" name="RdAppValueDate" />
                           </div>
 
                           <div class="rd-field">
@@ -197,12 +195,10 @@
                         <div class="rd-form-grid">
                           <div class="rd-field">
                             <label class="rd-label" for="RdAppMaturityDate">
-                              <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                              <i class="bi bi-calendar-check" role="button" tabindex="0" data-date-trigger aria-label="Open date picker"></i>
                               <span>Maturity Date</span>
                             </label>
-                            <select class="form-select" id="RdAppMaturityDate" name="RdAppMaturityDate">
-                              <option value="" selected>-Select-</option>
-                            </select>
+                            <input type="date" class="form-control" id="RdAppMaturityDate" name="RdAppMaturityDate" />
                           </div>
 
                           <div class="rd-field">
@@ -361,6 +357,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
   <script src="../../assets/js/pages/recurring-deposit/recurring-deposit.js"></script>
 </body>
 
