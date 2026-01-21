@@ -19,44 +19,69 @@
     --success: #27AE60;
     --warning: #F39C12;
     --danger: #E74C3C;
+
+    --info: #2563eb;
+    --radius: 3px;
+    --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.08);
+    --transition: all 0.2s ease;
 }
 
-body {
+body.deposit-calculator {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: var(--secondary-gray);
+    font-size: 13px;
+    line-height: 1.4;
+    background-color: var(--white);
     color: var(--text-dark);
-    line-height: 1.6;
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    overflow: auto;
 }
 
 .calculator-container {
     max-width: 100%;
-    height: 100vh;
+    height: auto;
+    min-height: 100vh;
     margin: 0;
     background: var(--white);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    grid-template-rows: 1fr;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px;
 }
 
 /* Action Bar */
 .action-bar {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    padding: 10px 16px;
+    background: var(--secondary-gray);
+    padding: 10px 8px;
     display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    align-items: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    flex-shrink: 0;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: flex-start;
+    align-items: stretch;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: none;
+    position: sticky;
+    top: 12px;
+    height: fit-content;
+    align-self: start;
+    grid-column: 2;
+    grid-row: 1;
+    width: 140px;
 }
 
 .calculator-content {
-    flex: 1;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 16px;
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 /* Custom Scrollbar */
@@ -83,16 +108,19 @@ body {
 .table-card {
     background: var(--white);
     border: 1px solid var(--border-color);
-    border-radius: 4px;
-    margin-bottom: 16px;
+    border-radius: var(--radius);
+    margin-bottom: 0;
     overflow: hidden;
+    box-shadow: var(--shadow-sm);
 }
 
 .card-header {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    background: linear-gradient(90deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
     color: var(--white);
     padding: 10px 16px;
     border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
 }
 
 .card-header h3 {
@@ -146,11 +174,11 @@ body {
 .form-select {
     padding: 6px 10px;
     border: 1px solid var(--border-color);
-    border-radius: 3px;
+    border-radius: var(--radius);
     font-size: 13px;
     color: var(--text-dark);
     background-color: var(--white);
-    transition: all 0.2s ease;
+    transition: var(--transition);
 }
 
 .form-input:focus,
@@ -201,7 +229,7 @@ body {
 
 /* Results Grid */
 .results-card {
-    background: var(--secondary-gray);
+    background: var(--white);
 }
 
 .results-grid {
@@ -214,7 +242,7 @@ body {
 .result-box {
     background: var(--white);
     border: 1px solid var(--border-color);
-    border-radius: 4px;
+    border-radius: var(--radius);
     padding: 12px;
 }
 
@@ -231,23 +259,24 @@ body {
 .result-amount {
     font-size: 20px;
     font-weight: 700;
-    color: var(--primary-blue);
+    color: var(--info);
 }
 
 /* Table Styles */
 .table-container {
     overflow-x: auto;
+    overflow-y: visible;
     padding: 0;
 }
 
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .data-table thead {
-    background: var(--secondary-gray);
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0.02) 100%);
 }
 
 .data-table th {
@@ -257,6 +286,11 @@ body {
     color: var(--text-dark);
     border-bottom: 2px solid var(--border-color);
     font-size: 13px;
+}
+
+.data-table th i {
+    color: var(--info);
+    margin-right: 8px;
 }
 
 .data-table td {
@@ -282,16 +316,20 @@ body {
 
 /* Action Bar Buttons */
 .btn-action {
-    padding: 8px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 13px;
-    font-weight: 600;
+    width: 100%;
+    padding: 7px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    font-size: 11px;
+    font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
+    transition: var(--transition);
+    display: flex;
     align-items: center;
     gap: 6px;
+    justify-content: center;
+    background: var(--white);
+    color: var(--text-dark);
 }
 
 .btn-action i {
@@ -299,61 +337,64 @@ body {
 }
 
 .btn-primary {
-    background: var(--white);
-    color: var(--primary-blue);
-    font-weight: 700;
+    color: var(--info);
+    border-color: var(--info);
 }
 
 .btn-primary:hover {
-    background: #f0f8ff;
-    transform: translateY(-1px);
+    background: var(--info);
+    color: var(--white);
 }
 
 .btn-secondary {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: var(--text-gray);
 }
 
 .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(37, 99, 235, 0.06);
+    border-color: rgba(37, 99, 235, 0.35);
 }
-form-grid-2col {
-    grid-template-columns: repeat(2, 1fr);
-}
-
-.results-grid {
-    grid-template-columns: repeat(2, 1fr);
-}
-
-
 @media (max-width: 768px) {
-    .form-grid-3col,
-    .form-grid-2
-    .results-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .form-grid-3col {
-        grid-template-columns: 1fr;
-    }
-
-    .results-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .action-bar {
-        flex-wrap: wrap;
-    }
-
-    body {
+    body.deposit-calculator {
         overflow: auto;
     }
 
     .calculator-container {
-        height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 8px;
+        max-width: 100%;
+    }
+
+    .action-bar {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .btn-action {
+        width: auto;
+        min-width: 120px;
+    }
+
+    .calculator-content {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .form-grid-3col {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid-2col {
+        grid-template-columns: 1fr;
+    }
+
+    .results-grid {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -363,7 +404,7 @@ form-grid-2col {
         display: none !important;
     }
 
-    body {
+    body.deposit-calculator {
         background: white;
         overflow: visible;
     }
