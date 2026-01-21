@@ -151,7 +151,7 @@ const START_MENU_REGISTRY = {
       { type: "divider" },
       { label: "Transfer Transactions", icon: "fas fa-right-left", modalId: "transferTransactionsModal" },
       { label: "Money Transfer", icon: "fas fa-money-bill-transfer", modalId: "moneyTransferModal" },
-      { label: "Forex - Bureau De Change", icon: "fas fa-globe", route: "modules/transaction/forex-bureau-de-change.html" },
+      { label: "Forex - Bureau De Change", icon: "fas fa-globe", modalId: "forexBureauDeChangeModal" },
       { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar", modalId: "cashPaymentOrderModal" },
       { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check", modalId: "cashPaymentOrderRealizationCancellationModal" },
       { label: "Group Collection", icon: "fas fa-users", modalId: "groupCollectionModal" },
@@ -370,6 +370,7 @@ const START_MENU_REGISTRY = {
       { label: "Unlock System Record Locks", icon: "fas fa-unlock", modalId: "unlockSystemRecordLocksModal" },
       { label: "Data Entry Supervision", icon: "fas fa-user-check", modalId: "dataEntrySupervisionModal" },
       { label: "Unsupervised Data View", icon: "fas fa-eye", modalId: "unsupervisedDataViewModal" },
+      { label: "Theme Configuration", icon: "fas fa-palette", modalId: "themeConfigurationModal" },
       { label: "Loan Calculator", icon: "fas fa-calculator", modalId: "loanCalculatorModal" },
       { label: "Deposit Calculator", icon: "fas fa-piggy-bank", modalId: "depositCalculatorModal" },
       { label: "Cross Calculator", icon: "fas fa-exchange-alt", modalId: "crossCalculatorModal" },
@@ -1267,21 +1268,25 @@ function initLegacyModuleDashboard() {
     bootstrapLib?.Modal.getOrCreateInstance(modalEl, modalOptions)?.hide();
   };
 
-  document.querySelectorAll("[data-window-action]").forEach((control) => {
-    control.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const modalEl = control.closest(".legacy-modal");
-      if (!modalEl) return;
-      const action = control.dataset.windowAction;
-      if (action === "minimize") {
-        minimizeModal(modalEl);
-      } else if (action === "maximize") {
-        toggleMaximizeModal(modalEl, control);
-      } else if (action === "close") {
-        closeModalWindow(modalEl);
-      }
-    });
+  // Use event delegation for window controls to ensure it works even for dynamically added modals
+  document.addEventListener("click", (event) => {
+    const control = event.target.closest("[data-window-action]");
+    if (!control) return;
+    
+    event.preventDefault();
+    event.stopPropagation();
+    
+    const modalEl = control.closest(".legacy-modal");
+    if (!modalEl) return;
+    
+    const action = control.dataset.windowAction;
+    if (action === "minimize") {
+      minimizeModal(modalEl);
+    } else if (action === "maximize") {
+      toggleMaximizeModal(modalEl, control);
+    } else if (action === "close") {
+      closeModalWindow(modalEl);
+    }
   });
 
   if (startToggle && navPanel) {
