@@ -29,7 +29,10 @@
     documentTypes: "getDocumentTypes",
     occupations: "getOccupations",
     designations: "getDesignations",
-    companyTypes: "getCompanyTypes"
+    companyTypes: "getCompanyTypes",
+    groupTypes: "getGroupTypes",
+    meetingDays: "getMeetingDays",
+    contributionCycles: "getContributionCycles"
   };
 
   function buildOption(option) {
