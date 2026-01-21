@@ -109,7 +109,14 @@
     await loadCore();
     await loadScript('/assets/js/services/loans/loansService.js');
   }
-
+  /**
+   * Load other modules service (Bank Account Maintenance, etc.)
+   * @returns {Promise} Resolves when other modules service is loaded
+   */
+  async function loadOtherModulesService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/otherModules/otherModulesService.js`);
+  }
   /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
@@ -176,6 +183,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadOtherModulesService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
