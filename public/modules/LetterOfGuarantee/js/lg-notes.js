@@ -57,6 +57,31 @@
 
   const buildSearchId = (branchId, accountId) => `[${branchId}:${accountId}]`;
 
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  const formatDbDateTime = (d = new Date()) => {
+    const yyyy = d.getFullYear();
+    const mm = pad2(d.getMonth() + 1);
+    const dd = pad2(d.getDate());
+    const hh = pad2(d.getHours());
+    const mi = pad2(d.getMinutes());
+    const ss = pad2(d.getSeconds());
+    return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+  };
+
+  const getOperatorId = () => {
+    const fromParent = readParentValue('OperatorID') || readParentValue('CreatedBy') || readParentValue('UserID');
+    if (fromParent) return fromParent;
+
+    for (const k of CTX_KEYS) {
+      const ctx = safeJsonParse(sessionStorage.getItem(k) || '');
+      const op = String(ctx?.OperatorID || '').trim();
+      if (op) return op;
+    }
+
+    return 'CSADM';
+  };
+
   const setIfExists = (id, value) => {
     const el = getEl(id);
     if (!el) return;
@@ -84,7 +109,11 @@
     await ServiceLoader.waitForService('LetterOfGuaranteeService', 8000);
   };
 
-  const loadNotesOnFormLoad = async () => {
+  let lastLoadedMeta = null;
+
+  const loadNotesOnFormLoad = async (options = {}) => {
+    const { preserveIfEmpty = false } = options;
+
     const master = getMasterBranchAndAccount();
     if (!master) {
       setToast('No BranchID/AccountID context found. View an LG Account Application first.', 'warning');
@@ -99,7 +128,7 @@
 
     const requestData = {
       ourbranchID: master.branch,
-      ModuleID: '1305',
+      ModuleID: 1305,
       SearchID: buildSearchId(master.branch, master.account)
     };
 
@@ -118,12 +147,23 @@
 
     console.log('[LGNotes] getNotes result', { requestData, result, row });
     if (!row) {
-      setIfExists('Notes', '');
-      setToast('No notes found.', 'info');
+      if (!preserveIfEmpty) {
+        setIfExists('Notes', '');
+        setToast('No notes found.', 'info');
+      }
       return;
     }
 
     setIfExists('Notes', row.Notes);
+    lastLoadedMeta = {
+      CreatedBy: row.CreatedBy,
+      CreatedOn: row.CreatedOn,
+      ModifiedBy: row.ModifiedBy,
+      ModifiedOn: row.ModifiedOn,
+      SupervisedBy: row.SupervisedBy,
+      SupervisedOn: row.SupervisedOn,
+      UpdateCount: row.UpdateCount
+    };
     hideToast();
 
     console.log('[LGNotes] Loaded', { requestData, row });
@@ -141,7 +181,7 @@
     // UI actions (kept in this controller for consistency)
     document.addEventListener(
       'click',
-      (event) => {
+      async (event) => {
         const closeBtn = event.target.closest('[data-lg-notes-action="close"]');
         if (closeBtn) {
           event.preventDefault();
@@ -163,7 +203,53 @@
         const saveBtn = event.target.closest('[data-lg-notes-action="save"]');
         if (saveBtn) {
           event.preventDefault();
-          setToast('Save not implemented yet (UI only).', 'info');
+          const master = getMasterBranchAndAccount();
+          if (!master) {
+            setToast('No BranchID/AccountID context found. View an LG Account Application first.', 'warning');
+            return;
+          }
+
+          const svc = global.LetterOfGuaranteeService;
+          if (!svc?.updateNotes) {
+            setToast('LG service not available', 'danger');
+            return;
+          }
+
+          const operatorId = getOperatorId();
+          const now = formatDbDateTime(new Date());
+          const notesValue = String(getEl('Notes')?.value ?? '').trim();
+
+          const createdBy = String(lastLoadedMeta?.CreatedBy || operatorId || '').trim();
+          const createdOn = String(lastLoadedMeta?.CreatedOn || now || '').trim();
+          const updateCount = String(lastLoadedMeta?.UpdateCount ?? '0');
+
+          const requestData = {
+            OurBranchID: master.branch,
+            ModuleID: 1305,
+            Searchkey: buildSearchId(master.branch, master.account),
+            Notes: notesValue,
+            CreatedBy: createdBy,
+            CreatedOn: createdOn,
+            ModifiedBy: operatorId,
+            ModifiedOn: now,
+            SupervisedBy: String(lastLoadedMeta?.SupervisedBy || '').trim(),
+            SupervisedOn: String(lastLoadedMeta?.SupervisedOn || '').trim(),
+            UpdateCount: updateCount
+          };
+
+          setToast('Saving...', 'info');
+          const result = await svc.updateNotes(requestData);
+          console.log('[LGNotes] updateNotes result', { requestData, result });
+          if (!result?.success) {
+            setToast(result?.message || 'Failed to save notes', 'danger');
+            return;
+          }
+
+          // Response is usually { Details: [] }. Treat success as save ok.
+          setToast('Notes saved successfully.', 'success');
+
+          // Refresh from backend, but don't wipe textarea if backend returns empty.
+          await loadNotesOnFormLoad({ preserveIfEmpty: true });
         }
       },
       true

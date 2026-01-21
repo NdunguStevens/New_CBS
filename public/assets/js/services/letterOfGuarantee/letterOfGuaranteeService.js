@@ -88,6 +88,28 @@
       const formId = "dbo.p_GetAccountGuarantors";
       const envelope = makeOldApiEnvelope(formId, requestData);
       return CoreApi.post(LG_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get LG Notes
+     * @param {object} requestData - { ourbranchID, ModuleID, SearchID }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    getNotes(requestData) {
+      const formId = "dbo.p_GetNotes";
+      const envelope = makeOldApiEnvelope(formId, requestData);
+      return CoreApi.post(LG_ENDPOINT, envelope);
+    },
+
+    /**
+     * Update LG Notes
+     * @param {object} requestData - { OurBranchID, ModuleID, Searchkey, Notes, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, SupervisedOn, UpdateCount }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    updateNotes(requestData) {
+      const formId = "dbo.p_UpdateNotes";
+      const envelope = makeOldApiEnvelope(formId, requestData);
+      return CoreApi.post(LG_ENDPOINT, envelope);
     }
   };
 
