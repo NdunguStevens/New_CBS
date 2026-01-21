@@ -135,14 +135,23 @@
     await loadScript('/assets/js/services/bill/billAccountService.js');
   }
 
-  /**
+    /**
+     * Load charges and rates service
+     * @returns {Promise} Resolves when charges and rates service is loaded
+     */
+    async function loadChargesRatesService() {
+        await loadCore();
+        await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
+    }
+
+    /**
    * Load transaction supervision service
    * @returns {Promise} Resolves when transaction supervision service is loaded
    */
   async function loadTransactionSupervisionService() {
     await loadCore();
     await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
-  
+
    /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
@@ -169,7 +178,7 @@
     await loadCore();
     await loadScript('/assets/js/services/role/roleService.js');
   }
-  
+
   /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
@@ -240,6 +249,7 @@
     loadLoansService,
     loadUserService,
     loadRoleService,
+    loadChargesRatesService,
     loadOtherModulesService,
     loadTransactionSupervisionService,
     loadSystemAuditService,
