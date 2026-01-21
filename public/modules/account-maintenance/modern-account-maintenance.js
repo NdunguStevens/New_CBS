@@ -215,6 +215,14 @@
                     openClientSearchPanel();
                     return;
                 }
+                if (input && input.id === 'AccountID') {
+                    openAccountSearchPanel();
+                    return;
+                }
+                if (input && input.id === 'ProductID') {
+                    openProductSearchPanel();
+                    return;
+                }
                 alert('Lookup for: ' + (input ? input.value || 'Search' : 'Search'));
             });
         });
@@ -257,61 +265,193 @@
 
         accountIdInput.addEventListener('input', () => {
             if (!accountIdInput.value.trim()) accountNameInput.value = '';
+        });
+    }
 
-            function formatMoney(value) {
-                if (!value) return '';
-                const num = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
-                if (isNaN(num)) return value;
-                return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-
-            function parseMoneyInput(value) {
-                if (!value) return '';
-                return value.replace(/,/g, '');
-            }
-
-            function wireMoneyFields() {
-                const moneySelectors = [
-                    'input[id*="Balance"]',
-                    'input[id*="balance"]',
-                    'input[id*="Amount"]',
-                    'input[id*="amount"]',
-                    'input[id*="Credits"]',
-                    'input[id*="Debits"]',
-                    'input[id*="Interest"]',
-                    'input[id*="Power"]',
-                    'input.money-field',
-                    'input[data-format="money"]',
-                    'input[data-format="currency"]'
-                ];
-
-                const moneyFields = document.querySelectorAll(moneySelectors.join(','));
+    function formatMoney(value) {
+        if (value === null || value === undefined || value === '') return '';
         
-                moneyFields.forEach(field => {
-                    if (field.readOnly || field.disabled) return;
+        // Handle numeric values directly
+        let num;
+        if (typeof value === 'number') {
+            num = value;
+        } else if (typeof value === 'string') {
+            // Remove commas and parse
+            const cleaned = value.replace(/,/g, '').trim();
+            num = parseFloat(cleaned);
+        } else {
+            num = parseFloat(value);
+        }
+        
+        if (isNaN(num)) {
+            console.warn('[formatMoney] Invalid number:', value);
+            return value;
+        }
+        
+        return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-                    field.addEventListener('blur', function() {
-                        const raw = parseMoneyInput(this.value);
-                        if (raw) {
-                            this.value = formatMoney(raw);
-                        }
-                    });
+    function parseMoneyInput(value) {
+        if (value === null || value === undefined || value === '') return '';
+        return String(value).replace(/,/g, '').trim();
+    }
 
-                    field.addEventListener('focus', function() {
-                        const raw = parseMoneyInput(this.value);
-                        if (raw) {
-                            this.value = raw;
-                        }
-                    });
+    function wireMoneyFields() {
+        const moneySelectors = [
+            'input[id*="Balance"]',
+            'input[id*="balance"]',
+            'input[id*="Amount"]',
+            'input[id*="amount"]',
+            'input[id*="Credits"]',
+            'input[id*="Debits"]',
+            'input[id*="Interest"]',
+            'input[id*="Power"]',
+            'input.money-field',
+            'input[data-format="money"]',
+            'input[data-format="currency"]'
+        ];
 
-                    // Format existing value if any
-                    if (field.value) {
-                        const raw = parseMoneyInput(field.value);
-                        if (raw) {
-                            field.value = formatMoney(raw);
-                        }
-                    }
-                });
+        const moneyFields = document.querySelectorAll(moneySelectors.join(','));
+
+        moneyFields.forEach(field => {
+            if (field.readOnly || field.disabled) return;
+
+            field.addEventListener('blur', function() {
+                const raw = parseMoneyInput(this.value);
+                if (raw !== '') {
+                    this.value = formatMoney(raw);
+                }
+            });
+
+            field.addEventListener('focus', function() {
+                const raw = parseMoneyInput(this.value);
+                if (raw !== '') {
+                    this.value = raw;
+                }
+            });
+
+            // Format existing value if any
+            if (field.value !== null && field.value !== undefined && field.value !== '') {
+                const raw = parseMoneyInput(field.value);
+                if (raw !== '') {
+                    field.value = formatMoney(raw);
+                }
+            }
+        });
+    }
+
+    function formatDate(value) {
+        if (!value || value === '') return '';
+        
+        // Try to parse the date - handle various formats
+        let date;
+        
+        // Handle ISO format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)
+        if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
+            date = new Date(value);
+        }
+        // Handle slash format (DD/MM/YYYY or MM/DD/YYYY)
+        else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(value)) {
+            const parts = value.split('/');
+            // Assume DD/MM/YYYY format (common in banking)
+            date = new Date(parts[2], parts[1] - 1, parts[0]);
+        }
+        // Handle other formats
+        else {
+            date = new Date(value);
+        }
+        
+        if (isNaN(date.getTime())) return value;
+        
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const day = date.getDate();
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+        
+        return `${day} ${month} ${year}`;
+    }
+
+    function parseDateInput(value) {
+        if (!value || value === '') return '';
+        // Return the original value for editing
+        return value;
+    }
+
+    function wireDateFields() {
+        const dateSelectors = [
+            'input[id*="Date"]',
+            'input[id*="date"]',
+            'input[id*="On"]', // CreatedOn, ModifiedOn, SupervisedOn
+            'input.date-field',
+            'input[data-format="date"]'
+        ];
+
+        const dateFields = document.querySelectorAll(dateSelectors.join(','));
+
+        dateFields.forEach(field => {
+            // Skip if it's actually a balance field or other non-date field
+            if (field.id && (field.id.includes('Balance') || field.id.includes('Rate') || field.id.includes('Amount'))) {
+                return;
+            }
+
+            field.addEventListener('blur', function() {
+                if (this.value && this.value !== '') {
+                    this.value = formatDate(this.value);
+                }
+            });
+
+            field.addEventListener('focus', function() {
+                // Keep formatted on focus for readonly fields, otherwise allow editing
+                if (!this.readOnly && !this.disabled) {
+                    const current = this.value;
+                    this.dataset.formattedValue = current;
+                }
+            });
+        });
+    }
+
+    function reformatAllFields() {
+        // Reformat all money fields
+        const moneySelectors = [
+            'input[id*="Balance"]',
+            'input[id*="balance"]',
+            'input[id*="Amount"]',
+            'input[id*="amount"]',
+            'input[id*="Credits"]',
+            'input[id*="Debits"]',
+            'input[id*="Interest"]',
+            'input[id*="Power"]',
+            'input.money-field',
+            'input[data-format="money"]',
+            'input[data-format="currency"]'
+        ];
+
+        document.querySelectorAll(moneySelectors.join(',')).forEach(field => {
+            if (field.value !== null && field.value !== undefined && field.value !== '') {
+                console.log(`[reformatAllFields] Formatting ${field.id}:`, field.value);
+                const formatted = formatMoney(field.value);
+                console.log(`[reformatAllFields] Formatted ${field.id}:`, formatted);
+                field.value = formatted;
+            }
+        });
+
+        // Reformat all date fields
+        const dateSelectors = [
+            'input[id*="Date"]',
+            'input[id*="date"]',
+            'input[id*="On"]',
+            'input.date-field',
+            'input[data-format="date"]'
+        ];
+
+        document.querySelectorAll(dateSelectors.join(',')).forEach(field => {
+            // Skip if it's actually a balance field or other non-date field
+            if (field.id && (field.id.includes('Balance') || field.id.includes('Rate') || field.id.includes('Amount'))) {
+                return;
+            }
+
+            if (field.value && field.value !== '') {
+                field.value = formatDate(field.value);
             }
         });
     }
@@ -475,16 +615,368 @@
         const form = document.getElementById('clientLookupForm');
         const submitBtn = document.getElementById('clientSearchSubmit');
         const resetBtn = document.getElementById('clientSearchReset');
+        const refreshBtn = document.getElementById('clientSearchRefresh');
         
         if (form) form.addEventListener('submit', performClientSearch);
         if (submitBtn) submitBtn.addEventListener('click', performClientSearch);
         if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetClientSearchPanel(); });
+        if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetClientSearchPanel(); });
         
         document.addEventListener('keydown', (e) => {
             const modalElement = document.getElementById('clientLookupModal');
             if (!modalElement) return;
             const isVisible = modalElement.classList.contains('show');
             if (e.key === 'Escape' && isVisible) closeClientSearchPanel();
+        });
+    }
+
+    // Account Search Functions
+    function openAccountSearchPanel() {
+        const modalElement = document.getElementById('accountLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+            console.error('[AccountMaintenance] Bootstrap Modal not available');
+            return;
+        }
+        
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+        
+        const idInput = document.getElementById('accountSearchId');
+        if (idInput) {
+            setTimeout(() => idInput.focus(), 300);
+        }
+        resetAccountSearchPanel();
+    }
+
+    function closeAccountSearchPanel() {
+        const modalElement = document.getElementById('accountLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+            const modalInstance = ModalCtor.getInstance(modalElement);
+            if (modalInstance) modalInstance.hide();
+        }
+    }
+
+    function resetAccountSearchPanel() {
+        const form = document.getElementById('accountLookupForm');
+        const results = document.getElementById('accountSearchResults');
+        const empty = document.getElementById('accountSearchEmpty');
+        const loading = document.getElementById('accountSearchLoading');
+        if (form) form.reset();
+        if (results) results.innerHTML = '';
+        if (empty) {
+            empty.style.display = 'block';
+            empty.textContent = 'Enter at least one filter above and click Search to query accounts.';
+        }
+        if (loading) loading.classList.add('d-none');
+    }
+
+    async function performAccountSearch(event) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('accountSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('accountSearchName')?.value || '').trim();
+        const idMode = document.getElementById('accountSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('accountSearchModeName')?.value || 'Like';
+        const results = document.getElementById('accountSearchResults');
+        const empty = document.getElementById('accountSearchEmpty');
+        const loading = document.getElementById('accountSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('AccountID', idMode, idValue);
+        const nameClause = buildClause('Description', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+        if (!whereStmt) {
+            if (loading) loading.style.display = 'none';
+            if (empty) {
+                empty.textContent = 'Enter at least one filter above and click Search.';
+                empty.style.display = 'block';
+            }
+            return;
+        }
+
+        const payload = {
+            TableID: 'AccountID',
+            WhereStmt: whereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            const service = window.ClientService || window.SearchService;
+            if (!service || typeof service.searchClients !== 'function' && typeof service.search !== 'function') {
+                throw new Error('Search service not available');
+            }
+            const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No accounts matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const aid = r.AccountID || r.accountId || '';
+                    const desc = r.Description || r.description || '';
+                    const clientName = r.ClientName || r.Name || '';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${aid}</td>
+                        <td>${desc}</td>
+                        <td>${clientName}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const aid = row?.AccountID || row?.accountId || '';
+                        const desc = row?.Description || row?.description || '';
+                        const input = document.getElementById('AccountID');
+                        if (input) input.value = aid;
+                        const nameInput = document.getElementById('AccountName');
+                        if (nameInput) nameInput.value = desc;
+                        closeAccountSearchPanel();
+                        
+                        // Trigger tryGetAccount after selection
+                        tryGetAccount(0);
+                    });
+                });
+                results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('dblclick', () => {
+                        const idx = Number(tr.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const aid = row?.AccountID || row?.accountId || '';
+                        const desc = row?.Description || row?.description || '';
+                        const input = document.getElementById('AccountID');
+                        if (input) input.value = aid;
+                        const nameInput = document.getElementById('AccountName');
+                        if (nameInput) nameInput.value = desc;
+                        closeAccountSearchPanel();
+                        
+                        // Trigger tryGetAccount after selection
+                        tryGetAccount(0);
+                    });
+                });
+            }
+        } catch (err) {
+            console.error('[AccountMaintenance] Account search failed:', err);
+            if (empty) {
+                empty.textContent = err?.message || 'Search failed';
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function wireAccountSearchPanel() {
+        const form = document.getElementById('accountLookupForm');
+        const submitBtn = document.getElementById('accountSearchSubmit');
+        const resetBtn = document.getElementById('accountSearchReset');
+        const refreshBtn = document.getElementById('accountSearchRefresh');
+        
+        if (form) form.addEventListener('submit', performAccountSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performAccountSearch);
+        if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetAccountSearchPanel(); });
+        if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetAccountSearchPanel(); });
+        
+        document.addEventListener('keydown', (e) => {
+            const modalElement = document.getElementById('accountLookupModal');
+            if (!modalElement) return;
+            const isVisible = modalElement.classList.contains('show');
+            if (e.key === 'Escape' && isVisible) closeAccountSearchPanel();
+        });
+    }
+
+    // Product Search Functions
+    function openProductSearchPanel() {
+        const modalElement = document.getElementById('productLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+            console.error('[AccountMaintenance] Bootstrap Modal not available');
+            return;
+        }
+        
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+        
+        const idInput = document.getElementById('productSearchId');
+        if (idInput) {
+            setTimeout(() => idInput.focus(), 300);
+        }
+        resetProductSearchPanel();
+    }
+
+    function closeProductSearchPanel() {
+        const modalElement = document.getElementById('productLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+            const modalInstance = ModalCtor.getInstance(modalElement);
+            if (modalInstance) modalInstance.hide();
+        }
+    }
+
+    function resetProductSearchPanel() {
+        const form = document.getElementById('productLookupForm');
+        const results = document.getElementById('productSearchResults');
+        const empty = document.getElementById('productSearchEmpty');
+        const loading = document.getElementById('productSearchLoading');
+        if (form) form.reset();
+        if (results) results.innerHTML = '';
+        if (empty) {
+            empty.style.display = 'block';
+            empty.textContent = 'Enter at least one filter above and click Search to query products.';
+        }
+        if (loading) loading.classList.add('d-none');
+    }
+
+    async function performProductSearch(event) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('productSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('productSearchName')?.value || '').trim();
+        const idMode = document.getElementById('productSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('productSearchModeName')?.value || 'Like';
+        const results = document.getElementById('productSearchResults');
+        const empty = document.getElementById('productSearchEmpty');
+        const loading = document.getElementById('productSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('ProductID', idMode, idValue);
+        const nameClause = buildClause('Description', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+
+        const payload = {
+            TableID: 'ProductID',
+            WhereStmt: whereStmt || '1=1',
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            const service = window.ClientService || window.SearchService;
+            if (!service || typeof service.searchClients !== 'function' && typeof service.search !== 'function') {
+                throw new Error('Search service not available');
+            }
+            const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No products matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const pid = r.ProductID || r.productId || '';
+                    const desc = r.Description || r.description || r.Name || '';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${pid}</td>
+                        <td>${desc}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const pid = row?.ProductID || row?.productId || '';
+                        const desc = row?.Description || row?.description || row?.Name || '';
+                        const input = document.getElementById('ProductID');
+                        if (input) input.value = pid;
+                        const nameInput = document.getElementById('ProductName');
+                        if (nameInput) nameInput.value = desc;
+                        closeProductSearchPanel();
+                    });
+                });
+                results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('dblclick', () => {
+                        const idx = Number(tr.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const pid = row?.ProductID || row?.productId || '';
+                        const desc = row?.Description || row?.description || row?.Name || '';
+                        const input = document.getElementById('ProductID');
+                        if (input) input.value = pid;
+                        const nameInput = document.getElementById('ProductName');
+                        if (nameInput) nameInput.value = desc;
+                        closeProductSearchPanel();
+                    });
+                });
+            }
+        } catch (err) {
+            console.error('[AccountMaintenance] Product search failed:', err);
+            if (empty) {
+                empty.textContent = err?.message || 'Search failed';
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function wireProductSearchPanel() {
+        const form = document.getElementById('productLookupForm');
+        const submitBtn = document.getElementById('productSearchSubmit');
+        const resetBtn = document.getElementById('productSearchReset');
+        const refreshBtn = document.getElementById('productSearchRefresh');
+        
+        if (form) form.addEventListener('submit', performProductSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performProductSearch);
+        if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
+        if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
+        
+        document.addEventListener('keydown', (e) => {
+            const modalElement = document.getElementById('productLookupModal');
+            if (!modalElement) return;
+            const isVisible = modalElement.classList.contains('show');
+            if (e.key === 'Escape' && isVisible) closeProductSearchPanel();
         });
     }
 
@@ -499,10 +991,23 @@
 
     function wireNavButtons() {
         document.querySelectorAll('.btn-nav').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const group = this.parentElement.querySelector('span').textContent;
-                const direction = this.textContent.includes('◀') ? 'Previous' : 'Next';
-                console.log(direction + ' ' + group);
+            btn.addEventListener('click', async function () {
+                const group = this.parentElement.querySelector('span')?.textContent || '';
+                const isPrevious = this.textContent.includes('◀');
+                const direction = isPrevious ? -1 : 1;
+                const directionLabel = isPrevious ? 'Previous' : 'Next';
+                
+                console.log(`${directionLabel} ${group} navigation (Direction: ${direction})`);
+                
+                // Only navigate for Account group
+                if (group.trim() === 'Account') {
+                    try {
+                        await tryGetAccount(direction);
+                    } catch (error) {
+                        console.error(`[AccountMaintenance] ${directionLabel} navigation failed`, error);
+                        showToast(`Unable to load ${directionLabel.toLowerCase()} account.`, { title: 'Error', variant: 'danger' });
+                    }
+                }
             });
         });
     }
@@ -542,6 +1047,112 @@
         }
 
         return { ok: true, messages: [], focusEl: null, invalidEls: [] };
+    }
+
+    function validateSaveAction() {
+        // AccountID is generated by DB; do not require it on save
+        const requiredIds = ['BranchID', 'ClientID', 'ProductID'];
+        const invalidEls = [];
+        const messages = [];
+
+        requiredIds.forEach(id => {
+            const el = document.getElementById(id);
+            const val = el ? String(el.value || '').trim() : '';
+            if (!val) {
+                messages.push(`${id.replace(/ID$/, ' ID')} is required`);
+                if (el) invalidEls.push(el);
+            }
+        });
+
+        if (messages.length) {
+            return { ok: false, messages, focusEl: invalidEls[0] || null, invalidEls };
+        }
+
+        return { ok: true, messages: [], focusEl: null, invalidEls: [] };
+    }
+
+    function buildSavePayload() {
+        const getVal = (id) => {
+            const el = document.getElementById(id);
+            if (!el) return '';
+            if (el.type === 'checkbox') return el.checked ? 1 : 0;
+            return typeof el.value === 'string' ? el.value.trim() : el.value;
+        };
+
+        return {
+            OurBranchID: getVal('BranchID'),
+            AccountID: getVal('AccountID'),
+            ProductID: getVal('ProductID'),
+            LiquidationAccountID: getVal('LiquidationAccountID') || getVal('AccountID'),
+            ClientID: getVal('ClientID'),
+            Name: getVal('AccountName') || getVal('ClientName'),
+            ShortName: getVal('ShortName'),
+            Address1: getVal('Address1'),
+            Address2: getVal('Address2'),
+            CityID: getVal('CityID'),
+            CountryID: getVal('CountryID'),
+            Phone1: getVal('PhoneHome') || getVal('Phone1'),
+            Phone2: getVal('PhoneWork') || getVal('Phone2'),
+            Mobile: getVal('Mobile'),
+            Fax: getVal('FaxNo') || getVal('Fax'),
+            EmailID: getVal('EmailID'),
+            ContactPerson: getVal('ContactPerson'),
+            ID1: getVal('ID1'),
+            ID2: getVal('ID2'),
+            OperatingModeID: getVal('OperatingModeID'),
+            OperatingInstructions: getVal('OperatingInstructions'),
+            AccountClassID: getVal('AccountClassID'),
+            AccountOfficerID: getVal('AccountOfficerID'),
+            Comments: getVal('Comments') || getVal('Remarks'),
+            OpenedDate: getVal('OpenedDate'),
+            OpenedBy: getVal('CreatedBy') || getVal('OpenedBy') || getVal('OperatorID'),
+            ApprovedBy: getVal('ApprovedBy'),
+            CreatedBy: getVal('CreatedBy') || getVal('OperatorID'),
+            CreatedOn: getVal('CreatedOn'),
+            ModifiedBy: getVal('ModifiedBy') || getVal('OperatorID'),
+            ModifiedOn: getVal('ModifiedOn'),
+            SupervisedBy: getVal('SupervisedBy'),
+            NewRecord: 1,
+            BiometricsEnabled: getVal('BiometricsEnabled') || 0,
+            SalesOfficerID: getVal('SalesOfficer') || getVal('SalesOfficerID'),
+            LegacyAccountID: getVal('LegacyAccountID'),
+            LegacyProductID: getVal('LegacyProductID'),
+            Export: getVal('Export') || 0,
+            OutputAccountID: getVal('AccountID'),
+            DoNotOutputAccountID: getVal('DoNotOutputAccountID') || 0,
+            AccountFacilities: getVal('AccountFacilities'),
+            PBSerialID: getVal('PassbookSerialID') || getVal('PBSerialID')
+        };
+    }
+
+    async function saveAccount() {
+        const validation = validateSaveAction();
+        if (!validation.ok) {
+            validation.invalidEls.forEach(markInvalid);
+            showToast(validation.messages.join('\n'), { title: 'Validation', variant: 'danger' });
+            if (validation.focusEl && typeof validation.focusEl.focus === 'function') validation.focusEl.focus();
+            return;
+        }
+
+        const payload = buildSavePayload();
+        const AccountService = window.AccountService;
+        if (!AccountService || typeof AccountService.saveAccount !== 'function') {
+            showToast('AccountService not available for saving.', { title: 'Error', variant: 'danger' });
+            return;
+        }
+
+        const saveBtn = Array.from(document.querySelectorAll('.btn-action')).find(b => b.textContent.trim() === 'Save');
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+            const response = await AccountService.saveAccount(payload);
+            const message = response?.Message || response?.message || 'Account saved successfully.';
+            showToast(message, { title: 'Save', variant: 'success' });
+        } catch (error) {
+            console.error('[AccountMaintenance] Save failed', error);
+            showToast(error?.message || 'Unable to save account.', { title: 'Error', variant: 'danger' });
+        } finally {
+            if (saveBtn) saveBtn.disabled = false;
+        }
     }
 
     function disableFormControls() {
@@ -906,7 +1517,7 @@
         return { ok: true, boundCount, record };
     }
 
-    async function tryGetAccount() {
+    async function tryGetAccount(direction = 0) {
         const AccountService = await ensureAccountServiceLoaded();
         if (!AccountService?.getAccount) {
             showToast('Account service is not available.', { title: 'Error', variant: 'danger' });
@@ -922,8 +1533,8 @@
             ClientID: clientIdInput ? String(clientIdInput.value || '').trim() : '',
             AccountID: accountIdInput ? String(accountIdInput.value || '').trim() : '',
             OperatorID: getOperatorId(),
-            Direction: 1,
-            DirectionType: 'N'
+            Direction: direction,
+            DirectionType: direction === 0 ? 'A' : 'N'
         };
 
         if (!payload.OurBranchID || !payload.AccountID) {
@@ -951,10 +1562,80 @@
             return;
         }
 
+        // Format all money and date fields after data is loaded
+        reformatAllFields();
+
         // Disable all form controls after data is bound
         disableFormControls();
 
         showToast('Account details loaded.', { title: 'View', variant: 'success', timeoutMs: 2500 });
+    }
+
+    function enableAddMode() {
+        // Clear all form fields except Branch (which should remain)
+        const formContent = document.querySelector('.form-content');
+        if (formContent) {
+            // Clear all input fields except BranchID and BranchName
+            formContent.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="tel"]').forEach(input => {
+                if (input.id !== 'BranchID' && input.id !== 'BranchName') {
+                    input.value = '';
+                }
+            });
+
+            // Clear all textareas
+            formContent.querySelectorAll('textarea').forEach(textarea => {
+                textarea.value = '';
+            });
+
+            // Reset all selects to first option
+            formContent.querySelectorAll('select').forEach(select => {
+                select.selectedIndex = 0;
+            });
+
+            // Uncheck all checkboxes
+            formContent.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        // Enable specific fields for Add mode
+        const fieldsToEnable = ['ClientID', 'ProductID', 'LiquidationAccountID', 'SalesOfficer'];
+        
+        fieldsToEnable.forEach(fieldId => {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                field.disabled = false;
+                field.readOnly = false;
+            }
+        });
+
+        // Disable View, Edit, and Add buttons (leave Save enabled for add mode)
+        const actionButtons = document.querySelectorAll('.btn-action');
+        console.log('[enableAddMode] Found', actionButtons.length, 'action buttons');
+        
+        actionButtons.forEach(btn => {
+            const action = btn.textContent.trim();
+            console.log('[enableAddMode] Button text:', action);
+            if (action === 'View' || action === 'Edit' || action === 'Add') {
+                btn.disabled = true;
+                console.log('[enableAddMode] Disabled button:', action);
+            }
+            if (action === 'Save') {
+                btn.disabled = false;
+                console.log('[enableAddMode] Enabled button:', action);
+            }
+        });
+
+        // Set focus to Client ID
+        const clientIdInput = document.getElementById('ClientID');
+        if (clientIdInput) {
+            setTimeout(() => {
+                clientIdInput.focus();
+                clientIdInput.select();
+            }, 100);
+        }
+
+        console.log('[AccountMaintenance] Add mode enabled - all fields cleared');
     }
 
     function wireActionButtons() {
@@ -975,10 +1656,22 @@
                     }
 
                     try {
-                        await tryGetAccount();
+                        await tryGetAccount(0);
                     } catch (error) {
                         console.error('[AccountMaintenance] View failed', error);
                         showToast('Unable to load account details.', { title: 'Error', variant: 'danger' });
+                    }
+                }
+
+                if (action === 'Add') {
+                    enableAddMode();
+                }
+
+                if (action === 'Save') {
+                    try {
+                        await saveAccount();
+                    } catch (error) {
+                        console.error('[AccountMaintenance] Save handler failed', error);
                     }
                 }
 
@@ -1050,19 +1743,17 @@
         wireOverlayClose();
         wireLookupButtons();
         wireClientSearchPanel();
+        wireAccountSearchPanel();
+        wireProductSearchPanel();
         wireBranchControl();
         wireClientControl();
         wireProductControl();
         wireAccountControl();
         wireMoneyFields();
+        wireDateFields();
         wirePlusButtons();
         wireNavButtons();
         wireActionButtons();
-
-        const refreshBtn = document.querySelector('.title-btn.refresh');
-        if (refreshBtn) {
-            refreshBtn.addEventListener('click', () => window.location.reload());
-        }
         
         // Populate City and Country dropdowns
         populateDropdowns();
