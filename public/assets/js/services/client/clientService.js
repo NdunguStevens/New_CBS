@@ -61,7 +61,7 @@
      * NOTE: For onboarding steppers, pass a stable linking RequestID via requestData.RequestID.
      */
     getProductAndServices(requestData) {
-      return postOldApi("p_v1_GetProductAndServices", requestData);
+      return postOldApi("p_v1_GetClientProductAndServices", requestData);
     },
 
     // Stepper GETs (OldAPI)
@@ -94,11 +94,11 @@
     },
 
     getSpecialOffers(requestData) {
-      return postOldApi("p_v1_GetSpecialOffers", requestData);
+      return postOldApi("p_v1_GetClientSpecialOffers", requestData);
     },
 
     getOtherDetails(requestData) {
-      return postOldApi("p_v1_GetOtherDetails", requestData);
+      return postOldApi("p_v1_GetClientOtherDetails", requestData);
     },
 
     // Stepper SAVEs (OldAPI)
