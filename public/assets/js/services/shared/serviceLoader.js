@@ -74,6 +74,15 @@
   }
 
   /**
+   * Load Auth service
+   * @returns {Promise} Resolves when auth service is loaded
+   */
+  async function loadAuthService() {
+    await loadCore();
+    await loadScript('/assets/js/auth/auth.service.js');
+  }
+
+  /**
    * Load client service
    * @returns {Promise} Resolves when client service is loaded
    */
@@ -111,12 +120,23 @@
   }
 
   /**
+   * Load bill account service
+   * @returns {Promise} Resolves when bill account service is loaded
+   */
+  async function loadBillAccountService() {
+    await loadCore();
+    await loadScript('/assets/js/services/bill/billAccountService.js');
+  }
+
+  /**
    * Load transaction supervision service
    * @returns {Promise} Resolves when transaction supervision service is loaded
    */
   async function loadTransactionSupervisionService() {
     await loadCore();
     await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
+  
+   /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
    */
@@ -187,7 +207,9 @@
     loadScript,
     loadScripts,
     loadCore,
+    loadAuthService,
     loadClientService,
+    loadBillAccountService,
     loadLookupService,
     loadSearchService,
     loadLoansService,
