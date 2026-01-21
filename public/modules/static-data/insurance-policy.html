@@ -34,7 +34,7 @@
                 <label class="cbs-label required" for="PolicyNo">Policy No</label>
                 <div class="input-group">
                   <input type="text" class="form-control" id="PolicyNo" name="PolicyNo" required data-always-enabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search policy" data-always-enabled>
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search policy" data-insurance-policy-action="search" data-always-enabled>
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
@@ -42,7 +42,12 @@
 
               <div class="cbs-field cm-compact-field" style="max-width: 360px;">
                 <label class="cbs-label required" for="PolicyDate">Policy Date</label>
-                <input type="date" class="form-control" id="PolicyDate" name="PolicyDate" required />
+                <div class="input-group">
+                  <input type="date" class="form-control" id="PolicyDate" name="PolicyDate" required />
+                  <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
+                    <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                  </span>
+                </div>
               </div>
 
               <div class="cbs-field cm-compact-field">
@@ -150,7 +155,7 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Actions</p>
           <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="View" data-insurance-policy-action="view">View</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
             <button type="button" class="cm-shell__action" data-insurance-policy-action="delete">Delete</button>
@@ -170,6 +175,8 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
   <script src="../../assets/js/pages/static-data/insurance-policy.js"></script>
 </body>
 
