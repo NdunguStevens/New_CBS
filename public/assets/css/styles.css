@@ -2042,7 +2042,7 @@ body {
   pointer-events: none;
 }
 
-.auth-page .authBackground > * {
+.auth-page .authBackground>* {
   position: relative;
   z-index: 1;
 }
@@ -3028,6 +3028,8 @@ body.copilot-theme .legacy-taskbar {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  position: relative;
+  z-index: 10;
 }
 
 .copilot-theme .window-control {
@@ -3045,12 +3047,18 @@ body.copilot-theme .legacy-taskbar {
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(4px);
+  position: relative;
+  z-index: 1;
 }
 
 .copilot-theme .window-control:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px) scale(1.05);
+}
+
+.copilot-theme .window-control:active {
+  transform: scale(0.95);
 }
 
 .copilot-theme .window-control--close:hover {
@@ -4210,6 +4218,7 @@ body[data-page="module-dashboard"] .desktop-window {
   transition: all 0.2s ease;
 }
 
+.start-button:focus,
 .start-button:hover {
   filter: brightness(1.1);
   transform: translateY(-1px);
@@ -4480,6 +4489,7 @@ body[data-page="module-dashboard"] .desktop-window {
 #productDataEntryModal .modal-body--iframe {
   height: min(72vh, 760px);
 }
+
 .modal-body--iframe {
   padding: 0;
   height: 80vh;
@@ -4610,6 +4620,11 @@ body.money-transfer[data-page="money-transfer"] .mt-card-titlebar {
   background: var(--mt-bar-bg);
   color: #ffffff;
   padding: 0.55rem 0.9rem;
+  border-radius: 0.6rem;
+  box-shadow: var(--mt-bar-shadow);
+  margin: -0.55rem -0.6rem 0.75rem;
+}
+
 body.transaction-description .cp-panel {
   max-width: 920px;
   margin: 0 auto;
@@ -7259,6 +7274,7 @@ body[data-page="purchase-order-application"] .po-history-actions {
 }
 
 @media (max-width: 768px) {
+
   body[data-page="export-letter-of-credit"] .cm-shell-form,
   body[data-page="forex-permit-request"] .cm-shell-form,
   body[data-page="advance-payment-maintenance"] .cm-shell-form,
@@ -7275,6 +7291,7 @@ body[data-page="purchase-order-application"] .po-history-actions {
     grid-column: 1 / -1;
   }
 }
+
 body[data-page="export-letter-of-credit"] .elc-header-block,
 body[data-page="lcpo-amendment-extension-application"] .elc-header-block,
 body[data-page="forex-permit-request"] .elc-header-block,
@@ -7286,6 +7303,7 @@ body[data-page="purchase-order-application"] .elc-header-block {
   padding: 0.6rem 0.65rem;
   margin-bottom: 0.55rem;
 }
+
 body[data-page="export-letter-of-credit"] .elc-header-grid,
 body[data-page="lcpo-amendment-extension-application"] .elc-header-grid,
 body[data-page="forex-permit-request"] .elc-header-grid,
@@ -7295,6 +7313,7 @@ body[data-page="purchase-order-application"] .elc-header-grid {
   display: grid;
   gap: 0.35rem;
 }
+
 body[data-page="export-letter-of-credit"] .elc-header-row,
 body[data-page="lcpo-amendment-extension-application"] .elc-header-row,
 body[data-page="forex-permit-request"] .elc-header-row,
@@ -7306,6 +7325,7 @@ body[data-page="purchase-order-application"] .elc-header-row {
   gap: 0.55rem 0.75rem;
   align-items: center;
 }
+
 body[data-page="export-letter-of-credit"] .elc-control--span-all,
 body[data-page="lcpo-amendment-extension-application"] .elc-control--span-all,
 body[data-page="forex-permit-request"] .elc-control--span-all,
@@ -7314,6 +7334,7 @@ body[data-page="sales-contract-registration"] .elc-control--span-all,
 body[data-page="purchase-order-application"] .elc-control--span-all {
   grid-column: 2 / -1;
 }
+
 body[data-page="export-letter-of-credit"] .elc-control--checkbox,
 body[data-page="lcpo-amendment-extension-application"] .elc-control--checkbox,
 body[data-page="forex-permit-request"] .elc-control--checkbox,
@@ -7323,6 +7344,7 @@ body[data-page="purchase-order-application"] .elc-control--checkbox {
   display: flex;
   align-items: center;
 }
+
 body[data-page="export-letter-of-credit"] .elc-tablist,
 body[data-page="lcpo-amendment-extension-application"] .elc-tablist,
 body[data-page="forex-permit-request"] .elc-tablist,
@@ -7332,6 +7354,7 @@ body[data-page="purchase-order-application"] .elc-tablist {
   border-bottom: 1px solid #a9b4bf;
   margin-bottom: 0.35rem;
 }
+
 body[data-page="export-letter-of-credit"] .elc-tablist .nav-link,
 body[data-page="lcpo-amendment-extension-application"] .elc-tablist .nav-link,
 body[data-page="forex-permit-request"] .elc-tablist .nav-link,
@@ -7343,6 +7366,7 @@ body[data-page="purchase-order-application"] .elc-tablist .nav-link {
   font-size: 0.78rem;
   color: #111827;
 }
+
 body[data-page="export-letter-of-credit"] .elc-tablist .nav-link.active,
 body[data-page="lcpo-amendment-extension-application"] .elc-tablist .nav-link.active,
 body[data-page="forex-permit-request"] .elc-tablist .nav-link.active,
@@ -7352,6 +7376,7 @@ body[data-page="purchase-order-application"] .elc-tablist .nav-link.active {
   color: #111827;
   border-color: #a9b4bf #a9b4bf #ffffff;
 }
+
 body[data-page="export-letter-of-credit"] .elc-tabcontent,
 body[data-page="lcpo-amendment-extension-application"] .elc-tabcontent,
 body[data-page="forex-permit-request"] .elc-tabcontent,
@@ -7456,6 +7481,7 @@ body[data-page="lcpo-amendment-extension-application"] #amendExtendHistoryModal 
     flex-wrap: wrap;
   }
 }
+
 body[data-page="export-letter-of-credit"] .elc-section,
 body[data-page="lcpo-amendment-extension-application"] .elc-section,
 body[data-page="forex-permit-request"] .elc-section,
@@ -7464,6 +7490,7 @@ body[data-page="sales-contract-registration"] .elc-section,
 body[data-page="purchase-order-application"] .elc-section {
   background: rgba(234, 246, 255, 0.3);
 }
+
 body[data-page="export-letter-of-credit"] .elc-sectionbar,
 body[data-page="lcpo-amendment-extension-application"] .elc-sectionbar,
 body[data-page="forex-permit-request"] .elc-sectionbar,
@@ -7477,6 +7504,7 @@ body[data-page="purchase-order-application"] .elc-sectionbar {
   padding: 0.2rem 0.55rem;
   margin: 0.3rem 0;
 }
+
 body[data-page="export-letter-of-credit"] .elc-form-grid,
 body[data-page="lcpo-amendment-extension-application"] .elc-form-grid,
 body[data-page="forex-permit-request"] .elc-form-grid,
@@ -7488,6 +7516,7 @@ body[data-page="purchase-order-application"] .elc-form-grid {
   align-items: center;
   padding: 0.35rem 0.15rem 0.55rem;
 }
+
 body[data-page="export-letter-of-credit"] .elc-form-grid--two,
 body[data-page="lcpo-amendment-extension-application"] .elc-form-grid--two,
 body[data-page="forex-permit-request"] .elc-form-grid--two,
@@ -11664,6 +11693,8 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   gap: 0.25rem;
   align-items: center;
   margin-left: auto;
+  position: relative;
+  z-index: 10;
 }
 
 .window-control {
@@ -11678,15 +11709,28 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
   border-radius: 0.35rem;
   cursor: pointer;
   padding: 0;
+  position: relative;
+  z-index: 1;
+  transition: all 0.2s ease;
 }
 
 .window-control:hover {
   background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.05);
+}
+
+.window-control:active {
+  transform: scale(0.95);
 }
 
 .window-control--close {
   background: rgba(255, 82, 82, 0.25);
   border-color: rgba(255, 82, 82, 0.7);
+}
+
+.window-control--close:hover {
+  background: rgba(255, 82, 82, 0.4);
+  border-color: rgba(255, 82, 82, 0.9);
 }
 
 .modal-dialog.is-maximized {
@@ -12038,27 +12082,27 @@ body.product-gl-interface .pgi-recent__item {
   background: rgba(255, 255, 255, 0.95);
 }
 
-body.product-gl-interface .fa-gl-grid .table > :not(caption) > * > * {
+body.product-gl-interface .fa-gl-grid .table> :not(caption)>*>* {
   border-bottom-color: transparent;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] {
   padding: 0;
   overflow: hidden;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] > header {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"]>header {
   background: #0b78c6;
   padding: 0.55rem 0.9rem;
   margin: 0;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] > header .section-title {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"]>header .section-title {
   color: #ffffff;
   font-size: 0.92rem;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
   margin: 0;
   padding: 0.9rem;
   display: grid;
@@ -12066,19 +12110,19 @@ body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Sce
   gap: 0.65rem 1.2rem;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-col {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .fa-gl-bts-col {
   display: contents;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
   min-height: 1.65rem;
   padding: 0.2rem 0.45rem;
   font-size: 0.72rem;
   border-radius: 0.4rem;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field > .cbs-label {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field>.cbs-label {
   font-size: 0.68rem;
 }
 
@@ -12323,6 +12367,7 @@ body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] {
 body.collateral-types[data-page="collateral-types"] {
   background: linear-gradient(180deg, #e7edfb 0%, #f3f6ff 65%, #ffffff 100%);
   min-height: 100vh;
+  padding: 0.6rem;
 }
 
 body.collateral-types[data-page="collateral-types"] .cm-react-orbs {
@@ -12362,30 +12407,72 @@ body.collateral-types[data-page="collateral-types"] .ct-section-title {
   border-radius: 0;
   font-size: 0.92rem;
   font-weight: 700;
+  color: #ffffff;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-section-title--muted {
+  background: #6b7280;
+  border-color: #4b5563;
 }
 
 body.collateral-types[data-page="collateral-types"] .ct-form-grid {
-  grid-template-columns: 150px minmax(0, 700px);
-  gap: 0.55rem 0.65rem;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+  align-items: center;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-label {
+  text-align: right;
+  padding-right: 0.5rem;
+  font-size: 0.88rem;
+  color: #1f2937;
+  font-weight: 600;
+  margin: 0;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-label--primary {
+  color: #0b51d6;
+  font-weight: 700;
 }
 
 body.collateral-types[data-page="collateral-types"] .ct-control {
-  max-width: 700px;
+  max-width: 100%;
+  font-size: 0.88rem;
 }
 
 body.collateral-types[data-page="collateral-types"] .ct-control--sm {
-  max-width: 220px;
+  max-width: 280px;
 }
 
-body.collateral-types[data-page="collateral-types"] .ct-currency-group input:first-child {
-  max-width: 160px;
+body.collateral-types[data-page="collateral-types"] .ct-inline {
+  display: flex;
+  align-items: center;
+  min-height: 2.375rem;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-currency-group {
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: 0.5rem;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-currency-group input {
+  max-width: 100%;
 }
 
 body.collateral-types[data-page="collateral-types"] .ct-behind-grid {
-  grid-template-columns: repeat(3, minmax(260px, 1fr));
-  gap: 0.5rem 0.9rem;
-  max-width: 1100px;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem 1.25rem;
+  max-width: 100%;
+}
+
+body.collateral-types[data-page="collateral-types"] .cbs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 /* Audit labels: uppercase black like legacy */
@@ -12393,35 +12480,109 @@ body.collateral-types[data-page="collateral-types"] .ct-behind-grid .cbs-label {
   text-transform: uppercase;
   color: #111827;
   font-weight: 700;
-  font-size: 0.8rem;
-  letter-spacing: 0.01em;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+body.collateral-types[data-page="collateral-types"] .ct-behind-grid .form-control {
+  font-size: 0.85rem;
 }
 
 body.collateral-types[data-page="collateral-types"] .cm-legacy-actions {
-  width: clamp(150px, 11vw, 180px);
-  border-radius: 1rem;
-  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: clamp(110px, 9vw, 150px);
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.75));
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+  padding: 1.2rem 0.6rem 0.8rem;
 }
 
-/* Blue, bold labels and slightly bolder field text */
-body.collateral-types[data-page="collateral-types"] .ct-label,
-body.collateral-types[data-page="collateral-types"] .ct-label--primary,
-body.collateral-types[data-page="collateral-types"] .ct-section-title {
-  color: #0b51d6;
-  font-weight: 700;
+body.collateral-types[data-page="collateral-types"] .cm-legacy-actions__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
-/* Ensure these specific labels stay blue */
-body.collateral-types[data-page="collateral-types"] label[for="RevaluationType"],
-body.collateral-types[data-page="collateral-types"] label[for="RevaluationRate"],
-body.collateral-types[data-page="collateral-types"] label[for="InsuranceRequired"] {
-  color: #111827;
-  font-weight: 700;
+body.collateral-types[data-page="collateral-types"] .cm-legacy-actions__title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+  line-height: 1.2;
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action {
+  width: 100%;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  padding: 0.28rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  justify-content: center;
+  transition: box-shadow 0.15s ease, transform 0.15s ease, background 0.15s ease;
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action--ghost {
+  background: rgba(255, 255, 255, 0.15);
+  color: #0f172a;
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action--success {
+  background: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action--success:hover {
+  background: #059669;
+  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action--danger {
+  background: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+body.collateral-types[data-page="collateral-types"] .cm-shell__action--danger:hover {
+  background: #dc2626;
+  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
 }
 
 body.collateral-types[data-page="collateral-types"] .form-control,
 body.collateral-types[data-page="collateral-types"] .form-select {
-  font-weight: 600;
+  font-size: 0.88rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.collateral-types[data-page="collateral-types"] .form-control:focus,
+body.collateral-types[data-page="collateral-types"] .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cm-workspace {
@@ -12654,207 +12815,8 @@ body.cpo-realization-cancellation[data-page="cpo-realization-cancellation"] .cpo
   }
 }
 
-/* -------------------------------------------------------
-   Client Limit – Limits & Collateral Module
-   Main screen for managing client limits
-------------------------------------------------------- */
-body.client-limit[data-page="client-limit"] {
-  background: #ffffff;
-  padding: 0.5rem;
-}
-
-body.client-limit[data-page="client-limit"] .cm-react-orbs {
-  display: none;
-}
-
-body.client-limit[data-page="client-limit"] .cm-workspace {
-  max-width: min(1820px, 100%);
-  width: 100%;
-  margin: 0 auto;
-}
-
-/* Header and behind-scene labels in blue */
-body.client-limit[data-page="client-limit"] .cm-top-identifiers .cbs-label {
-  color: #1d4ed8;
-}
-
-body.client-limit[data-page="client-limit"] section[aria-label="Behind the scene"] .cbs-label {
-  color: #374151;
-}
-
-/* Match the legacy screen structure: main area + right actions rail */
-body.client-limit[data-page="client-limit"] .cm-shell-form {
-  grid-template-columns: minmax(0, 1fr) clamp(140px, 10vw, 180px);
-}
-
-body.client-limit[data-page="client-limit"] .cm-legacy-nav {
-  display: none;
-}
-
-body.client-limit[data-page="client-limit"] .cm-legacy-content {
-  grid-column: 1;
-}
-
-body.client-limit[data-page="client-limit"] .cm-legacy-actions {
-  grid-column: 2;
-  align-self: stretch;
-
-  width: 100%;
-}
-
-/* DataEntry Modal Component */
-.de-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(2px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-  z-index: 999;
-}
-
-.de-modal-backdrop.is-open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.de-modal {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(0.95);
-  opacity: 0;
-  pointer-events: none;
-  background: #ffffff;
-  border-radius: 0.75rem;
-  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(15, 23, 42, 0.08);
-  min-width: 320px;
-  max-width: 500px;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  z-index: 1000;
-}
-
-.de-modal.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.de-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  flex-shrink: 0;
-}
-
-.de-modal__title {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #0f1d40;
-  letter-spacing: -0.01em;
-}
-
-.de-modal__close {
-  background: transparent;
-  border: none;
-  padding: 0.5rem;
-  cursor: pointer;
-  color: #7184ad;
-  font-size: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.4rem;
-  transition: all 0.15s ease;
-}
-
-.de-modal__close:hover {
-  background: rgba(15, 23, 42, 0.05);
-  color: #0f1d40;
-}
-
-.de-modal__content {
-  overflow-y: auto;
-  padding: 0.75rem;
-  flex: 1;
-}
-
-.de-modal__items {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* Slide-in variant (alternative to modal) */
-.de-slidein {
-  position: fixed;
-  top: 0;
-  right: -100%;
-  width: 350px;
-  height: 100vh;
-  background: #ffffff;
-  box-shadow: -4px 0 20px rgba(15, 23, 42, 0.2);
-  display: flex;
-  flex-direction: column;
-  transition: right 0.3s ease;
-  z-index: 1000;
-}
-
-.de-slidein.is-open {
-  right: 0;
-}
-
-.de-slidein__header {
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  flex-shrink: 0;
-}
-
-.de-slidein__content {
-  padding: 1rem 0.75rem;
-  overflow-y: auto;
-  flex: 1;
-}
-
-@media (max-width: 768px) {
-  .de-modal {
-    min-width: 90%;
-    max-width: 90%;
-    max-height: 70vh;
-  }
-
-  .de-slidein {
-    width: 100%;
-  }
-}
-
-/* Section title styling */
-body.client-limit[data-page="client-limit"] .cl-section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin: -0.6rem -0.6rem 0.6rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.55rem;
-  background: linear-gradient(180deg, #2b86c6 0%, #2379bb 45%, #1b6cad 100%);
-  box-shadow: 0 8px 18px rgba(12, 20, 52, 0.16);
-  border: 1px solid rgba(15, 64, 131, 0.25);
-  color: #ffffff;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  font-size: 0.82rem;
-}
-
-/* Header grid - two-column layout for left and right fields */
-body.client-limit[data-page="client-limit"] .cl-header-grid {
+/* Modern Grid Layout Styles (ICM Pattern) */
+.icm-header-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
@@ -17215,6 +17177,25 @@ body[data-page="user-maintenance"] .mcs-dataentry-shell .clm-actions .card-surfa
   }
 }
 
+body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
+  width: 100%;
+}
+
+max-width: 1280px;
+width: 100%;
+margin: 0 auto;
+}
+
+body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .cm-legacy-content {
+  gap: 0.5rem;
+  align-items: center;
+}
+
+body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+}
+
 .de-modal__items .cm-legacy-nav__item {
   padding: 0.65rem 0.75rem;
   border-radius: 0.5rem;
@@ -17353,7 +17334,9 @@ body.brown-theme .form-select:focus {
   border-color: #8d6e63 !important;
   box-shadow: 0 0 0 0.25rem rgba(141, 110, 99, 0.15) !important;
 }
-}:root {
+}
+
+:root {
   /* Copilot / Nimble Theme Palette */
   --copilot-bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #eef2ff 100%);
   --copilot-primary: #2563eb;
@@ -18505,7 +18488,7 @@ body.copilot-theme .legacy-taskbar {
   margin: 0.3rem 0.75rem;
 }
 
-.legacy-nav .nav-divider + .nav-divider {
+.legacy-nav .nav-divider+.nav-divider {
   margin-top: -0.1rem;
 }
 
@@ -19850,7 +19833,7 @@ body.device-maintenance .dm-top-grid {
   align-items: start;
 }
 
-body.device-maintenance .cm-legacy-content > section.card-surface:first-child .cbs-label {
+body.device-maintenance .cm-legacy-content>section.card-surface:first-child .cbs-label {
   color: #0066cc;
 }
 
@@ -21059,7 +21042,7 @@ body.fixed-asset-type .fat-left {
   background: rgba(59, 130, 246, 0.04);
 }
 
-body.fixed-asset-type .fat-left__row + .fat-left__row {
+body.fixed-asset-type .fat-left__row+.fat-left__row {
   margin-top: 0.45rem;
 }
 
@@ -21328,7 +21311,7 @@ body.fixed-asset-depreciation-rates .fa-description {
   grid-column: 1 / -1;
 }
 
-body.fixed-asset-depreciation-rates .cm-legacy-content > section.card-surface:first-child .cbs-label {
+body.fixed-asset-depreciation-rates .cm-legacy-content>section.card-surface:first-child .cbs-label {
   color: #0066cc;
 }
 
@@ -21571,7 +21554,7 @@ body.officers-maintenance .om-left-summary {
   color: var(--bs-secondary-color);
 }
 
-body.officers-maintenance .om-left-menu > summary::-webkit-details-marker {
+body.officers-maintenance .om-left-menu>summary::-webkit-details-marker {
   display: none;
 }
 
@@ -21845,6 +21828,7 @@ body.transaction-description .td-audit-grid {
 }
 
 @media (max-width: 900px) {
+
   body.contact-person .cp-fields-grid,
   body.contact-person .cp-fields-grid--audit {
     grid-template-columns: 1fr;
@@ -24165,7 +24149,7 @@ body.product-maintenance-treasury .pmt-box__body .cm-compact-field .form-select 
   font-size: 0.82rem;
 }
 
-body.product-maintenance-treasury .pmt-box__body .cm-compact-field > .cbs-label {
+body.product-maintenance-treasury .pmt-box__body .cm-compact-field>.cbs-label {
   font-size: 0.72rem;
 }
 
@@ -24375,27 +24359,27 @@ body.product-gl-interface .pgi-recent__item {
   background: rgba(255, 255, 255, 0.95);
 }
 
-body.product-gl-interface .fa-gl-grid .table > :not(caption) > * > * {
+body.product-gl-interface .fa-gl-grid .table> :not(caption)>*>* {
   border-bottom-color: transparent;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] {
   padding: 0;
   overflow: hidden;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] > header {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"]>header {
   background: #0b78c6;
   padding: 0.55rem 0.9rem;
   margin: 0;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] > header .section-title {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"]>header .section-title {
   color: #ffffff;
   font-size: 0.92rem;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
   margin: 0;
   padding: 0.9rem;
   display: grid;
@@ -24403,19 +24387,19 @@ body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Sce
   gap: 0.65rem 1.2rem;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-col {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .fa-gl-bts-col {
   display: contents;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
   min-height: 1.65rem;
   padding: 0.2rem 0.45rem;
   font-size: 0.72rem;
   border-radius: 0.4rem;
 }
 
-body.product-gl-interface .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field > .cbs-label {
+body.product-gl-interface .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field>.cbs-label {
   font-size: 0.68rem;
 }
 
@@ -24666,24 +24650,24 @@ body.product-charges .pc-empty {
   border-bottom: 2px solid rgba(0, 0, 0, 0.55);
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"] {
   padding: 0;
   overflow: hidden;
   background: #ffffff;
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] > header {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"]>header {
   background: #0b78c6;
   padding: 0.55rem 0.9rem;
   margin: 0;
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] > header .section-title {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"]>header .section-title {
   color: #ffffff;
   font-size: 0.92rem;
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"] .fa-gl-bts-grid {
   margin: 0;
   padding: 0.9rem;
   display: grid;
@@ -24691,19 +24675,19 @@ body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] 
   gap: 0.65rem 1.2rem;
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] .fa-gl-bts-col {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"] .fa-gl-bts-col {
   display: contents;
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field .form-control,
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field .form-select {
   min-height: 1.65rem;
   padding: 0.2rem 0.45rem;
   font-size: 0.72rem;
   border-radius: 0.4rem;
 }
 
-body.product-charges .cm-scroll-region > section[aria-label="Behind The Scene"] .cm-compact-field > .cbs-label {
+body.product-charges .cm-scroll-region>section[aria-label="Behind The Scene"] .cm-compact-field>.cbs-label {
   font-size: 0.68rem;
 }
 
@@ -24906,7 +24890,7 @@ body.user-codes .uc-grid thead th:not(:last-child) {
   border-right: 1px solid #e3eaf6 !important;
 }
 
-body.user-codes .uc-grid .table > :not(caption) > * > * {
+body.user-codes .uc-grid .table> :not(caption)>*>* {
   border-bottom-width: 0 !important;
 }
 
@@ -24969,6 +24953,7 @@ body.user-codes .uc-bts-label {
 }
 
 @media (max-width: 992px) {
+
   body.user-codes .uc-row,
   body.user-codes .uc-row.uc-row--id {
     grid-template-columns: 1fr;
@@ -25097,7 +25082,7 @@ body.system-codes .fa-gl-grid thead th:not(:last-child) {
   border-right: 1px solid #e3eaf6 !important;
 }
 
-body.system-codes .fa-gl-grid .table > :not(caption) > * > * {
+body.system-codes .fa-gl-grid .table> :not(caption)>*>* {
   border-bottom-width: 0 !important;
 }
 
@@ -25514,6 +25499,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 }
 
 @media (max-width: 992px) {
+
   body.duplicate-search-setting .dss-row,
   body.duplicate-search-setting .dss-row.dss-row--key {
     grid-template-columns: 1fr;
@@ -25547,6 +25533,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 }
 
 @media (max-width: 992px) {
+
   body.maintain-documents .md-row,
   body.maintain-documents .md-row.md-row--docid {
     grid-template-columns: 1fr;

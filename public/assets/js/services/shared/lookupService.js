@@ -10,6 +10,12 @@
   // Get base URL from environment
   const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
 
+  // Optional overrides for system-code IDs (lets backend differ by env without UI hardcoding)
+  // Example:
+  // Environment.systemCodeIds = { groupTypes: "GroupTypeID", meetingDays: "MeetingDayID" }
+  const SYSTEM_CODE_ID_OVERRIDES = Environment.systemCodeIds || Environment.systemCodes || {};
+  const resolveCodeId = (key, fallback) => SYSTEM_CODE_ID_OVERRIDES[key] || fallback;
+
   const endpoints = {
     getSystemCode: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
     getSystemSearch: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
@@ -100,11 +106,11 @@
     }
 
     async getIdentificationTypes() {
-      return getSystemCodeOptions("IdentityTypeID");
+      return getSystemCodeOptions("IdentificationTypeID");
     }
 
     async getResidentStatuses() {
-      return getSystemCodeOptions("ResidentStatusID");
+      return getSystemCodeOptions("ResidentID");
     }
 
     async getRelationshipManagers() {
@@ -136,7 +142,7 @@
     }
 
     async getSubCityZones() {
-      return getSystemCodeOptions("SubCityZoneID");
+      return getSystemCodeOptions("SubCityID");
     }
 
     async getLanguages() {
@@ -153,6 +159,18 @@
 
     async getCompanyTypes() {
       return getSystemCodeOptions("CompanyTypeID");
+    }
+
+    async getGroupTypes() {
+      return getSystemCodeOptions(resolveCodeId("groupTypes", "GroupTypeID"));
+    }
+
+    async getMeetingDays() {
+      return getSystemCodeOptions(resolveCodeId("meetingDays", "MeetingDayID"));
+    }
+
+    async getContributionCycles() {
+      return getSystemCodeOptions(resolveCodeId("contributionCycles", "ContributionCycleID"));
     }
 
     async getBusinessOwnerships() {
@@ -173,6 +191,11 @@
 
     async getDocumentTypes() {
       return getSystemCodeOptions("DocumentTypeID");
+    }
+
+
+       async getOperatingModes() {
+      return getSystemCodeOptions("OperatingModeID");
     }
 
     /**
