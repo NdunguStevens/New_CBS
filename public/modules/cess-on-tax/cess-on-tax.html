@@ -12,7 +12,7 @@
         <!-- Header -->
         <header class="kairo-header">
             <div class="header-title">
-                <i class="bi bi-piggy-bank"></i>
+                <i class="bi bi-receipt"></i>
                 <h1>Cess On Tax</h1>
             </div>
             <div class="header-actions">
@@ -30,59 +30,17 @@
 
         <!-- Main Layout -->
         <div class="kairo-layout">
-            <!-- Left Sidebar -->
-            <aside class="kairo-sidebar">
-                <nav class="sidebar-nav">
-                    <div class="sidebar-item active">
-                        <i class="bi bi-piggy-bank"></i>
-                        <span>Cess On Tax</span>
-                    </div>
-                    
-                    <button class="sidebar-item sidebar-toggle" onclick="toggleSubmenu(this)">
-                        <i class="bi bi-pencil-square"></i>
-                        <span>DataEntry</span>
-                        <i class="bi bi-chevron-down toggle-icon"></i>
-                    </button>
-                    <div class="sidebar-submenu">
-                        <div class="sidebar-subitem" onclick="openModal('cessRatesModal')">
-                            <i class="bi bi-graph-up"></i>
-                            <span>Cess Rates</span>
-                        </div>
-                        <div class="sidebar-subitem" onclick="openModal('cessGlModal')">
-                            <i class="bi bi-wallet2"></i>
-                            <span>Cess GL Interface</span>
-                        </div>
-                    </div>
-
-                    <div class="sidebar-item">
-                        <i class="bi bi-file-earmark-text"></i>
-                        <span>Documents</span>
-                    </div>
-                    <div class="sidebar-item">
-                        <i class="bi bi-clock-history"></i>
-                        <span>Recent Activities</span>
-                    </div>
-                </nav>
-            </aside>
-
             <!-- Main Content -->
             <main class="kairo-content">
                 <!-- Status Message -->
                 <div id="statusMessage" class="status-message"></div>
 
-                <!-- Cess Detail Form -->
+                <!-- Cess On Tax Form -->
                 <section class="form-section">
-                    <div class="section-header">
-                        <i class="bi bi-file-earmark-text"></i>
-                        <h2>Cess Detail</h2>
-                    </div>
                     <form id="cessForm" class="kairo-form">
                         <div class="form-grid">
                             <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-card-text"></i>
-                                    Cess ID
-                                </label>
+                                <label class="form-label">Cess ID</label>
                                 <div class="input-group">
                                     <input type="text" id="cessId" class="form-input" placeholder="Enter cess ID" disabled>
                                     <button type="button" class="btn-search" onclick="searchCess()">
@@ -91,48 +49,14 @@
                                 </div>
                             </div>
 
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-file-text"></i>
-                                    Description
-                                </label>
+                            <div class="form-field full-width">
+                                <label class="form-label">Description</label>
                                 <input type="text" id="description" class="form-input" placeholder="Enter description" disabled>
                             </div>
 
                             <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-tag"></i>
-                                    Cess Type
-                                </label>
-                                <select id="cessType" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="Education Cess">Education Cess</option>
-                                    <option value="Health Cess">Health Cess</option>
-                                    <option value="Infrastructure Cess">Infrastructure Cess</option>
-                                    <option value="Other">Other</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-calculator"></i>
-                                    Calculation Method
-                                </label>
-                                <select id="calculationMethod" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="Percentage">Percentage</option>
-                                    <option value="Fixed Amount">Fixed Amount</option>
-                                    <option value="Amount Level">Amount Level</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-123"></i>
-                                    Rounding Code
-                                </label>
-                                <select id="roundingCode" class="form-select" disabled>
-                                    <option value="">--Select--</option>
+                                <label class="form-label">Rounding</label>
+                                <select id="rounding" class="form-select" disabled>
                                     <option value="0.01">Nearest 0.01</option>
                                     <option value="0.05">Nearest 0.05</option>
                                     <option value="0.10">Nearest 0.10</option>
@@ -141,34 +65,7 @@
                             </div>
 
                             <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-cash"></i>
-                                    Amount
-                                </label>
-                                <input type="number" id="amount" class="form-input" placeholder="Enter amount" step="0.01" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-percent"></i>
-                                    Percentage
-                                </label>
-                                <input type="number" id="percentage" class="form-input" placeholder="Enter percentage" step="0.01" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-calendar"></i>
-                                    Effective Date
-                                </label>
-                                <input type="date" id="effectiveDate" class="form-input" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-search"></i>
-                                    Payable GL ID
-                                </label>
+                                <label class="form-label">Payable GL ID</label>
                                 <div class="input-group">
                                     <input type="text" id="payableGlId" class="form-input" placeholder="Enter payable GL ID" disabled>
                                     <button type="button" class="btn-search" disabled>
@@ -178,10 +75,7 @@
                             </div>
 
                             <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-search"></i>
-                                    Paid GL ID
-                                </label>
+                                <label class="form-label">Paid GL ID</label>
                                 <div class="input-group">
                                     <input type="text" id="paidGlId" class="form-input" placeholder="Enter paid GL ID" disabled>
                                     <button type="button" class="btn-search" disabled>
@@ -190,97 +84,77 @@
                                 </div>
                             </div>
 
+                            <div class="form-field">
+                                <label class="form-label">Receivable GL ID</label>
+                                <div class="input-group">
+                                    <input type="text" id="receivableGlId" class="form-input" placeholder="Enter receivable GL ID" disabled>
+                                    <button type="button" class="btn-search" disabled>
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">Amount/ Percentage</label>
+                                <select id="amountPercentage" class="form-select" disabled>
+                                    <option value="">--Select--</option>
+                                    <option value="Amount">Amount</option>
+                                    <option value="Percentage">Percentage</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">Cess</label>
+                                <input type="number" id="cess" class="form-input" placeholder="Enter cess" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">Minimum Cess</label>
+                                <input type="number" id="minimumCess" class="form-input" placeholder="Enter minimum cess" step="0.01" disabled>
+                            </div>
+
+                            <div class="form-field">
+                                <label class="form-label">Maximum Cess</label>
+                                <input type="number" id="maximumCess" class="form-input" placeholder="Enter maximum cess" step="0.01" disabled>
+                            </div>
+
                             <div class="form-field full-width">
-                                <label class="form-label">
-                                    <i class="bi bi-chat-left-text"></i>
-                                    Remarks
-                                </label>
+                                <label class="form-label">Remarks</label>
                                 <textarea id="remarks" class="form-textarea" rows="3" placeholder="Enter remarks" disabled></textarea>
                             </div>
                         </div>
                     </form>
                 </section>
 
-                <!-- Data Table -->
-                <section class="table-section">
-                    <div class="table-header">
-                        <h3>Cess Records</h3>
-                        <div class="table-actions">
-                            <button class="btn-table-action" onclick="refreshTable()">
-                                <i class="bi bi-arrow-clockwise"></i>
-                            </button>
-                            <button class="btn-table-action" onclick="exportTable()">
-                                <i class="bi bi-download"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th><input type="checkbox" onclick="toggleSelectAll(this)"></th>
-                                    <th>Cess ID</th>
-                                    <th>Description</th>
-                                    <th>Cess Type</th>
-                                    <th>Calculation Method</th>
-                                    <th>Rate/Amount</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="cessTableBody">
-                                <tr>
-                                    <td><input type="checkbox"></td>
-                                    <td>CESS001</td>
-                                    <td>Education Cess on Tax</td>
-                                    <td>Education Cess</td>
-                                    <td>Percentage</td>
-                                    <td>2.00%</td>
-                                    <td><span class="badge badge-active">Active</span></td>
-                                </tr>
-                                <tr>
-                                    <td><input type="checkbox"></td>
-                                    <td>CESS002</td>
-                                    <td>Health Cess on Tax</td>
-                                    <td>Health Cess</td>
-                                    <td>Percentage</td>
-                                    <td>1.00%</td>
-                                    <td><span class="badge badge-active">Active</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
                 <!-- Behind The Scene -->
                 <section class="audit-section">
                     <div class="audit-header">
-                        <i class="bi bi-clock-history"></i>
                         <h3>Behind The Scene</h3>
                     </div>
                     <div class="audit-grid">
                         <div class="audit-field">
-                            <label>Created By:</label>
-                            <span id="createdBy">-</span>
+                            <label>Created By</label>
+                            <span id="createdBy"></span>
                         </div>
                         <div class="audit-field">
-                            <label>Created Date:</label>
-                            <span id="createdDate">-</span>
+                            <label>Modified By</label>
+                            <span id="modifiedBy"></span>
                         </div>
                         <div class="audit-field">
-                            <label>Created Time:</label>
-                            <span id="createdTime">-</span>
+                            <label>Supervised By</label>
+                            <span id="supervisedBy"></span>
                         </div>
                         <div class="audit-field">
-                            <label>Modified By:</label>
-                            <span id="modifiedBy">-</span>
+                            <label>Created On</label>
+                            <span id="createdOn"></span>
                         </div>
                         <div class="audit-field">
-                            <label>Modified Date:</label>
-                            <span id="modifiedDate">-</span>
+                            <label>Modified On</label>
+                            <span id="modifiedOn"></span>
                         </div>
                         <div class="audit-field">
-                            <label>Modified Time:</label>
-                            <span id="modifiedTime">-</span>
+                            <label>Supervised By</label>
+                            <span id="supervisedOn"></span>
                         </div>
                     </div>
                 </section>
@@ -312,42 +186,7 @@
                     <i class="bi bi-x-circle"></i>
                     <span>Cancel</span>
                 </button>
-                <button class="action-btn btn-back" onclick="handleBack()" title="Back">
-                    <i class="bi bi-arrow-left-circle"></i>
-                    <span>Back</span>
-                </button>
             </aside>
-        </div>
-    </div>
-
-    <!-- Modal Overlays -->
-    <!-- Cess Rates Modal -->
-    <div id="cessRatesModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Cess Rates</h2>
-                <button class="modal-close" onclick="closeModal('cessRatesModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <iframe src="cess-rates.html" frameborder="0"></iframe>
-            </div>
-        </div>
-    </div>
-
-    <!-- Cess GL Interface Modal -->
-    <div id="cessGlModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Cess GL Interface</h2>
-                <button class="modal-close" onclick="closeModal('cessGlModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <iframe src="cess-gl-interface.html" frameborder="0"></iframe>
-            </div>
         </div>
     </div>
 

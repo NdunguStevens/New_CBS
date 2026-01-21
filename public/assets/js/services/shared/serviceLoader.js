@@ -126,6 +126,7 @@
     await loadCore();
     return loadScript(`${getBasePath()}services/otherModules/otherModulesService.js`);
   }
+
   /**
    * Load bill account service
    * @returns {Promise} Resolves when bill account service is loaded
@@ -135,24 +136,34 @@
     await loadScript('/assets/js/services/bill/billAccountService.js');
   }
 
-    /**
-     * Load charges and rates service
-     * @returns {Promise} Resolves when charges and rates service is loaded
-     */
-    async function loadChargesRatesService() {
-        await loadCore();
-        await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
-    }
+  /**
+   * Load charges and rates service
+   * @returns {Promise} Resolves when charges and rates service is loaded
+   */
+  async function loadChargesRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
+  }
 
-    /**
+  /**
    * Load transaction supervision service
    * @returns {Promise} Resolves when transaction supervision service is loaded
    */
   async function loadTransactionSupervisionService() {
     await loadCore();
     await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
+  }
 
-   /**
+  /**
+   * Load charge service
+   * @returns {Promise} Resolves when charge service is loaded
+   */
+  async function loadChargeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges/chargeService.js');
+  }
+
+  /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
    */
@@ -252,6 +263,7 @@
     loadChargesRatesService,
     loadOtherModulesService,
     loadTransactionSupervisionService,
+    loadChargeService,
     loadSystemAuditService,
     loadCommonServices,
     loadUIComponents,
