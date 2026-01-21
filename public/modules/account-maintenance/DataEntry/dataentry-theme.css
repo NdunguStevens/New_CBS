@@ -14,13 +14,13 @@ body {
 
 body {
   /* DataEntry screens render inside the Account Maintenance child iframe. */
-  background: #F4F5F7;
+  background: var(--kairo-form-canvas-bg, #f4f5f7);
 }
 
 /* Re-skin the common WinForm-like window shells without touching layout. */
 
 [class$="-window"] {
-  background: #F4F5F7 !important;
+  background: var(--kairo-form-canvas-bg, #f4f5f7) !important;
   border: 1px solid var(--border) !important;
   box-shadow: var(--shadow-sm) !important;
 }
@@ -29,7 +29,7 @@ body {
 
 [class$="-form-shell"],
 [class$="-content-shell"] {
-  background: #F4F5F7 !important;
+  background: var(--kairo-form-canvas-bg, #f4f5f7) !important;
   border-color: var(--border) !important;
 }
 
