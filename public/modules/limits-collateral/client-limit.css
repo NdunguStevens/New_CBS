@@ -261,6 +261,54 @@
     gap: 12px;
 }
 
+/* Limit Details Section */
+.cl-limit-details-container {
+    padding: 12px;
+}
+
+.cl-limit-details-table {
+    font-size: 12px;
+    margin-bottom: 12px;
+    background: var(--white);
+}
+
+.cl-limit-details-table thead {
+    background: var(--primary-blue);
+    color: var(--white);
+}
+
+.cl-limit-details-table thead th {
+    font-weight: 600;
+    font-size: 11px;
+    text-align: center;
+    padding: 8px 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    white-space: nowrap;
+}
+
+.cl-limit-details-table tbody td {
+    padding: 6px 8px;
+    vertical-align: middle;
+    border: 1px solid var(--border-color);
+}
+
+.cl-limit-details-table tbody tr:hover {
+    background-color: rgba(74, 144, 226, 0.05);
+}
+
+.cl-limit-details-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding-top: 8px;
+}
+
+.cl-limit-details-actions .btn {
+    min-width: 100px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 /* Behind The Scene Grid - Three Column Layout */
 .cl-behind-grid {
     display: grid;

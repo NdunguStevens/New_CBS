@@ -111,6 +111,15 @@
   }
 
   /**
+   * Load limits & collateral service
+   * @returns {Promise} Resolves when limits & collateral service is loaded
+   */
+  async function loadLimitsCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/limits-collateral/limitsCollateralService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +185,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadLimitsCollateralService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

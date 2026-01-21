@@ -33,7 +33,7 @@
                 <label class="cbs-label" for="BranchId">Branch ID</label>
                 <div class="input-group">
                   <input id="BranchId" class="form-control" type="text" value="0303" aria-label="Branch ID" style="flex: 0 0 80px;" />
-                  <input id="BranchName" class="form-control" type="text" value="Fetam" readonly aria-label="Branch Name" />
+                  <input id="BranchName" class="form-control" type="text" readonly aria-label="Branch Name" />
                   <button class="btn btn-outline-primary" type="button" aria-label="Search branch">
                     <i class="bi bi-search"></i>
                   </button>
@@ -141,6 +141,41 @@
           </div>
         </section>
 
+        <!-- Limit Details Section -->
+        <section class="card-surface" aria-label="Limit details">
+          <div class="cl-section-title">Limit Details</div>
+
+          <div class="cl-limit-details-container">
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered cl-limit-details-table">
+                <thead>
+                  <tr>
+                    <th>LimitID</th>
+                    <th>ProductID</th>
+                    <th>LimitAmount</th>
+                    <th>UtilizedAmount</th>
+                    <th>LimitTypeID</th>
+                    <th>LimitStatusID</th>
+                    <th>WithdrawnBy</th>
+                    <th>WithdrawnReason</th>
+                  </tr>
+                </thead>
+                <tbody id="limitDetailsTableBody">
+                  <!-- Data will be populated dynamically -->
+                  <tr>
+                    <td colspan="8" class="text-center text-muted">No limit details available</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="cl-limit-details-actions">
+              <button type="button" class="btn btn-outline-primary" id="btnAlter">Alter</button>
+              <button type="button" class="btn btn-outline-primary" id="btnUpdate">Update</button>
+            </div>
+          </div>
+        </section>
+
         <!-- Behind The Scene Section -->
         <section class="card-surface" aria-label="Behind the scene">
           <div class="cl-section-title">Behind The Scene</div>
@@ -206,6 +241,57 @@
             </div>
           </div>
         </section>
+
+        <!-- Product Limits Section -->
+        <section class="card-surface" aria-label="Product limits">
+          <div class="cl-section-title">Product Limits</div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-striped table-bordered">
+              <thead class="table-light">
+                <tr>
+                  <th>Product ID</th>
+                  <th>Account ID</th>
+                  <th>Limit Amount</th>
+                  <th>Utilized Amount</th>
+                  <th>Available</th>
+                  <th>Limit Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="productLimitsTableBody">
+                <tr>
+                  <td colspan="7" class="text-center text-muted">No product limits available</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Collaterals Section -->
+        <section class="card-surface" aria-label="Limit collaterals">
+          <div class="cl-section-title">Limit Collaterals</div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-striped table-bordered">
+              <thead class="table-light">
+                <tr>
+                  <th>Collateral ID</th>
+                  <th>Collateral Type</th>
+                  <th>Collateral Value</th>
+                  <th>Apportioned Value</th>
+                  <th>Apportionment Rate</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="collateralsTableBody">
+                <tr>
+                  <td colspan="6" class="text-center text-muted">No collaterals available</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
       </section>
 
       <!-- Right Actions Rail -->
@@ -246,12 +332,8 @@
   <div id="formToast" class="alert position-fixed bottom-0 end-0 m-3 d-none" role="alert" style="min-width: 300px; z-index: 9999;"></div>
 
   <!-- Scripts -->
-  <script src="../../assets/js/config.js"></script>
-  <script src="../../assets/js/environment.js"></script>
-  <script src="../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../assets/js/services/clientService.js"></script>
-  <script src="../../assets/js/services/lookupService.js"></script>
-  <script src="../../assets/js/pages/limits-collateral/client-limit.js" defer></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="client-limit.js"></script>
 </body>
 
 </html>
