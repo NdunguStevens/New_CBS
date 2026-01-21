@@ -520,11 +520,152 @@
     </div>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const accountStatementLink = document.querySelector('.nav-item-link'); // First link is Account Statement
-            if (accountStatementLink && accountStatementLink.textContent.trim() === 'Account Statement') {
-                accountStatementLink.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    loadAccountStatement();
+            const accountStatementLink = document.querySelector('.nav-item-link');
+            // Better selector strategy: Find by text content since classes are shared
+            const navLinks = document.querySelectorAll('.nav-item-link');
+
+            navLinks.forEach(link => {
+                if (link.textContent.trim() === 'Account Statement') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadAccountStatement();
+                    });
+                } else if (link.textContent.trim() === 'Loan Schedule') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadLoanSchedule();
+                    });
+                } else if (link.textContent.trim() === 'Loan History') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadLoanHistory();
+                    });
+                } else if (link.textContent.trim() === 'Account Collaterals') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadAccountCollaterals();
+                    });
+                } else if (link.textContent.trim() === 'Account Guarantors') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadAccountGuarantors();
+                    });
+                } else if (link.textContent.trim() === 'Signature/Photograph') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadSignaturePhotograph();
+                    });
+                } else if (link.textContent.trim() === 'Graphical Client') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadGraphicalClient();
+                    });
+                } else if (link.textContent.trim() === 'Portfolio') {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadClientPortfolio();
+                    });
+                }
+            });
+
+            function loadLoanSchedule() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                // Create Header similar to other modals if needed, but styling in HTML handles it.
+                // Actually the screenshot shows a header "Customer Query", but we are loading into 
+                // an overlay. The file itself has "Screen Wrapper".
+                // Let's just load the iframe directly as per Account Statement pattern.
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'loan-schedule.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            function loadLoanHistory() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'loan-history.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
                 });
             }
 
@@ -582,6 +723,246 @@
                 // Also handle messages from iframe if needed
                 window.addEventListener('message', (event) => {
                     if (event.data === 'close-account-statement') {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            function loadAccountCollaterals() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'account-collaterals.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            function loadAccountGuarantors() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'account-guarantors.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            function loadSignaturePhotograph() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'signature-photograph.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            function loadGraphicalClient() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'graphical-client.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.remove();
+                    }
+                });
+            }
+
+            function loadClientPortfolio() {
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.4);
+                    backdrop-filter: blur(4px);
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 20px;
+                `;
+
+                const modal = document.createElement('div');
+                modal.style.cssText = `
+                    width: 95%;
+                    height: 90vh;
+                    background: white;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                    display: flex;
+                    flex-direction: column;
+                `;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = 'client-portfolio.html';
+                iframe.style.cssText = `
+                    flex: 1;
+                    width: 100%;
+                    border: none;
+                `;
+
+                modal.appendChild(iframe);
+                overlay.appendChild(modal);
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
                         overlay.remove();
                     }
                 });

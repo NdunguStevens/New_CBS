@@ -1,0 +1,313 @@
+1.p_V1_CreateClientAddress:
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_V1_CreateClientAddress",
+  "RequestData": {
+    "RequestID": "varchar",
+    "AddressTypeID": "varchar",
+    "Address1": "varchar",
+    "Address2": "varchar",
+    "LandMark": "varchar",
+    "CityID": "varchar",
+    "CountryID": "varchar",
+    "ZipCode": "varchar",
+    "Phone1": "varchar",
+    "Phone2": "varchar",
+    "Mobile": "varchar",
+    "Fax": "varchar",
+    "Email": "varchar",
+    "IsMailingAddress": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "SupervisedBy": "varchar",
+    "SupervisedOn": "varchar",
+    "UpdateCount": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:17:29",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+2.p_V1_CreateClientBasicDetails
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_V1_CreateClientBasicDetails",
+  "RequestData": {
+    "RequestID": "varchar",
+    "OurBranchID": "varchar",
+    "ClientID": "ClientID",
+    "ClientTypeID": "varchar",
+    "Name": "nvarchar",
+    "ApplicationID": "ClientID",
+    "OpenedBy": "nvarchar",
+    "OpenedDate": "smalldatetime",
+    "CreatedBy": "varchar",
+    "CreatedOn": "smalldatetime",
+    "UpdateCount": "tinyint"
+  },
+  "RequestTime": "01/20/2026 08:20:01",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+3.p_v1_CreateClientCorporate
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientCorporate",
+  "RequestData": {
+    "RequestID": "varchar",
+    "CompanyName": "varchar",
+    "RegistrationDate": "varchar",
+    "RegistrationNumber": "varchar",
+    "RegistratedAt": "varchar",
+    "RegisteredOffice": "varchar",
+    "BusinessDescription": "varchar",
+    "Website": "varchar",
+    "IdentificationTypeID": "varchar",
+    "CorporateIssueBy": "varchar",
+    "CorporateIssueDate": "smalldatetime",
+    "CorporateExpireDate": "smalldatetime",
+    "buisnesslinedescription": "varchar",
+    "Countryofincorporation": "varchar",
+    "corporateTinnumber": "varchar",
+    "BusinessLineID": "varchar",
+    "BusinessOwnershipID": "varchar",
+    "VATRegNumber": "varchar",
+    "VATRegDate": "smalldatetime"
+  },
+  "RequestTime": "01/20/2026 08:21:20",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+4.p_v1_CreateClientDocuments
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientDocuments",
+  "RequestData": {
+    "RequestID": "varchar",
+    "DocumentID": "varchar",
+    "DocumentTypeID": "varchar",
+    "MimeType": "varchar",
+    "Description": "varchar",
+    "ImageID": "bigint",
+    "sImage": "nvarchar",
+    "Remarks": "varchar",
+    "CreatedOn": "datetime",
+    "CreatedBy": "varchar",
+    "ModifiedBy": "datetime",
+    "ModifiedOn": "varchar",
+    "UpdateCount": "int"
+  },
+  "RequestTime": "01/20/2026 08:22:36",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+5.p_v1_CreateClientEmployment
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientEmployment",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "ClientID",
+    "EmployerID": "varchar",
+    "DepartmentCodeID": "varchar",
+    "WorkingSince": "smalldatetime",
+    "Salary": "Amount",
+    "FamilyIncome": "Amount",
+    "OtherIncome": "Amount",
+    "RentExpense": "Amount",
+    "OtherExpenses": "Amount",
+    "WorkPermitNo": "nvarchar",
+    "EmployerCode": "nvarchar",
+    "AverageMonthlyIncome": "Amount",
+    "AverageAnnualIncome": "Amount",
+    "Occupationdescription": "varchar",
+    "DesignationDescription": "varchar",
+    "CompanytypeDescription": "varchar",
+    "CreatedBy": "OperatorID",
+    "CreatedOn": "datetime",
+    "ModifiedBy": "OperatorID",
+    "ModifiedOn": "datetime",
+    "SupervisedBy": "OperatorID",
+    "SupervisedOn": "datetime",
+    "UpdateCount": "tinyint"
+  },
+  "RequestTime": "01/20/2026 08:23:23",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+6.p_v1_CreateClientIndividual
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientIndividual",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "TitleID": "varchar",
+    "FirstName": "varchar",
+    "LastName": "varchar",
+    "MiddleName": "varchar",
+    "GenderID": "varchar",
+    "NationalityID": "varchar",
+    "IsDOBGiven": "varchar",
+    "DateOfBirth": "varchar",
+    "Age": "varchar",
+    "AgeAsOn": "varchar",
+    "BloodGroupID": "varchar",
+    "CanDonateBlood": "varchar",
+    "ResidentID": "varchar",
+    "LiteracyLevelID": "varchar",
+    "PassportNo": "varchar",
+    "PassportIssuedCityID": "varchar",
+    "PassportExpiryDate": "varchar",
+    "MaritalStatusID": "varchar",
+    "SpouseID": "varchar",
+    "NextOfKinID": "varchar",
+    "NumberOfHouseMembers": "varchar",
+    "NumberOfChildren": "varchar",
+    "NumberOfDependents": "varchar",
+    "IsSalaried": "varchar",
+    "OccupationID": "varchar",
+    "DesignationID": "varchar",
+    "CompanyTypeID": "varchar",
+    "EmployerName": "varchar",
+    "EmployerCode": "varchar",
+    "WorkingSince": "varchar",
+    "Salary": "varchar",
+    "FamilyIncome": "varchar",
+    "OtherIncome": "varchar",
+    "RentExpense": "varchar",
+    "OtherExpenses": "varchar",
+    "WorkPermitNo": "varchar",
+    "IdentificationTypeID": "varchar",
+    "NationalId": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:24:34",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+7.p_v1_CreateClientRelation
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientRelation",
+  "RequestData": {
+    "RequestID": "varchar",
+    "RelatedClientID": "varchar",
+    "RelationID": "varchar",
+    "ClientToRelationID": "varchar",
+    "RelationRefNo": "varchar",
+    "Remarks": "varchar",
+    "SharePercent": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar",
+    "SupervisedBy": "varchar",
+    "SupervisedOn": "varchar",
+    "UpdateCount": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:25:40",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+8.p_v1_CreateSpecialOffers
+
+EXPECTED REQUEST FORMAT:
+
+
+9.p_v1_CreateClientOtherDetails
+
+EXPECTED REQUEST FORMAT:
+
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientOtherDetails",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "ExtraDetails": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar"
+  },
+  "RequestTime": "01/20/2026 08:27:39",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+10.p_v1_CreateClientProductAndServices
+
+EXPECTED REQUEST FORMAT:NOTE(
+        "Products": [
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 53,
+            "ProductTypeID": "BD",
+            "ProductID": "IBU",
+            "Description": "Import Bill Under LC USD",
+            "IsSelected": 1,
+            "IsDefault": null,
+            "CreatedBy": "AM0603036465",
+            "CreatedOn": null,
+            "ModifiedBy": "AM0603036465",
+            "ModifiedOn": null,
+            "SupervisedBy": null,
+            "SupervisedOn": null
+          ]
+
+ and   
+      "Services": [
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 1,
+            "ID": "TypeOfServiceID",
+            "SubCodeID": "CP",
+            "CreatedBy": "AM0603036465",
+            "ModifiedOn": null,
+            "ModifiedBy": "AM0603036465",
+            "StatusID": 0,
+            "SupervisedBy": null,
+            "SupervisedOn": null,
+            "CreatedOn": null
+          }
+        ] are arrays )
+
+ACTUAL REQUEST STRUCTURE
+{
+  "RequestID": "",
+  "FormId": "p_v1_CreateClientProductAndServices",
+  "RequestData": {
+    "RequestID": "varchar",
+    "ClientID": "varchar",
+    "Products": "varchar",
+    "Services": "varchar",
+    "CreatedBy": "varchar",
+    "CreatedOn": "varchar"
+  },
+  "RequestTime": "01/20/2026 09:25:02",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
