@@ -1,0 +1,217 @@
+@import "../modern-account-maintenance.css";
+
+/*
+  Account Maintenance (DataEntry) theme overlay
+  - Intended for pages under /modules/account-maintenance/DataEntry
+  - Loaded after each screen's own CSS to re-skin colors/typography to match
+    modern-account-maintenance.css while keeping each screen's layout intact.
+*/
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  /* DataEntry screens render inside the Account Maintenance child iframe. */
+  background: var(--kairo-form-canvas-bg, #f4f5f7);
+}
+
+/* Re-skin the common WinForm-like window shells without touching layout. */
+
+[class$="-window"] {
+  background: var(--kairo-form-canvas-bg, #f4f5f7) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* Many DataEntry screens use inner shells that were historically painted light-blue. */
+
+[class$="-form-shell"],
+[class$="-content-shell"] {
+  background: var(--kairo-form-canvas-bg, #f4f5f7) !important;
+  border-color: var(--border) !important;
+}
+
+/* Common inner panels that historically used light-blue fills (top panels, boxes, and sections). */
+
+[class$="-top-panel"],
+[class$="-top-box"],
+[class$="-panel"],
+[class$="-panel__body"],
+[class$="-panel-body"],
+[class$="-audit"],
+[class$="-bts"],
+[class$="-section"],
+[class$="-subsection"],
+[class$="-txn-grid"],
+[class$="-calcs"] {
+  background: #FFFFFF !important;
+  border-color: var(--border) !important;
+}
+
+/* Title bars */
+
+div[class$="-title-bar"],
+header[class$="-title-bar"],
+section[class$="-title-bar"] {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  color: var(--white) !important;
+}
+
+button[class*="title-btn"],
+button[class$="-title-btn"] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: var(--white) !important;
+  border-radius: 2px !important;
+}
+
+button[class*="title-btn"]:hover,
+button[class$="-title-btn"]:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+button[class*="title-btn"].close:hover,
+button.close[class*="title-btn"]:hover {
+  background: var(--danger) !important;
+  border-color: var(--danger) !important;
+}
+
+/* Section headers/bands */
+
+[class*="-section-title"],
+[class*="-section-header"],
+[class*="-panel-title"],
+[class*="-panel-header"] {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  color: var(--white) !important;
+  border-color: var(--border) !important;
+}
+
+/* Blue labels used across these screens */
+
+label[class*="label--blue"],
+span[class*="label--blue"],
+div[class*="label--blue"] {
+  color: var(--primary) !important;
+}
+
+/* Default label tone */
+
+label {
+  color: var(--text-gray);
+}
+
+/* Inputs/selects/textarea: theme colors only (keep sizing from each screen CSS). */
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  background: var(--white);
+  color: var(--text-dark);
+  border-color: var(--border);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+/* Action rails (right-side button strips) */
+
+aside[class$="-actions"],
+div[class$="-actions"],
+section[class$="-actions"] {
+  background: var(--kairo-form-actions-bg, var(--secondary)) !important;
+  border-color: var(--border) !important;
+}
+
+aside[class$="-actions"] button,
+div[class$="-actions"] button,
+section[class$="-actions"] button {
+  background: var(--white) !important;
+  border: 1px solid var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+aside[class$="-actions"] button:hover:not(:disabled),
+div[class$="-actions"] button:hover:not(:disabled),
+section[class$="-actions"] button:hover:not(:disabled) {
+  background: var(--primary) !important;
+  color: var(--white) !important;
+}
+
+/* Buttons: make DataEntry buttons match Customer Maintenance (bootstrap-ish outline buttons)
+   NOTE: DataEntry screens define button styles on per-screen classes (e.g., .asg-toolbar-btn).
+   We use attribute selectors for higher specificity so this overlay wins. */
+
+body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]),
+body button[class*="toolbar-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]),
+body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]) {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: 1.2 !important;
+  border-radius: var(--radius, 3px) !important;
+  border: 1px solid var(--primary) !important;
+  background: var(--white) !important;
+  color: var(--primary) !important;
+  padding: 0.35rem 0.65rem !important;
+  cursor: pointer;
+  transition: var(--transition, all 0.2s ease);
+}
+
+body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled),
+body button[class*="toolbar-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled),
+body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled) {
+  background: var(--primary) !important;
+  color: var(--white) !important;
+}
+
+body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible,
+body button[class*="toolbar-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible,
+body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible {
+  outline: 2px solid rgba(74, 144, 226, 0.45) !important;
+  outline-offset: 2px !important;
+}
+
+body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):disabled,
+body button[class*="toolbar-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):disabled,
+body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  background: var(--kairo-control-disabled-bg, #f2f4f7) !important;
+  border-color: var(--kairo-control-border, var(--border)) !important;
+  color: var(--kairo-control-disabled-text, var(--text-gray)) !important;
+}
+
+/* Compact buttons used next to inputs (lookup/nav) */
+button[class*="-btn-lookup"],
+button[class*="-btn-nav"],
+button[class*="-btn-browse"] {
+  padding: 0.25rem 0.5rem !important;
+  min-width: 2.1rem;
+}
+
+/* Remove legacy underline spans inside buttons */
+button [class$="-underline"] {
+  text-decoration: none !important;
+}
+
+/* Legacy blue button variants: force them into the new look */
+button[class*="--blue"] {
+  background: var(--white) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+button[class*="--blue"]:hover:not(:disabled) {
+  background: var(--primary) !important;
+  color: var(--white) !important;
+}

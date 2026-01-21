@@ -193,6 +193,11 @@
       return getSystemCodeOptions("DocumentTypeID");
     }
 
+
+       async getOperatingModes() {
+      return getSystemCodeOptions("OperatingModeID");
+    }
+
     /**
      * Generic search/lookup method
      * @param {string} term - Search term
