@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="charge-maintenance.css">
   
   <!-- Service Layer Scripts -->
-  <script src="../../assets/js/config/environment.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
 </head>
 <body>
@@ -485,6 +484,142 @@
       </div>
       <div class="modal-body">
         <iframe src="exemption-settings.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charge Search Modal -->
+  <div id="chargeSearchModal" class="kairo-modal">
+    <div class="modal-content modal-search-dialog">
+      <div class="modal-header-search">
+        <i class="bi bi-file-text"></i>
+        <span>Charge</span>
+        <button type="button" class="modal-close" onclick="closeModal('chargeSearchModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body-search">
+        <div class="search-criteria-grid">
+          <div class="search-row">
+            <label>Charge ID</label>
+            <select id="searchChargeIdOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchChargeIdValue" class="search-input">
+          </div>
+          
+          <div class="search-row">
+            <label>Description</label>
+            <select id="searchDescOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchDescValue" class="search-input">
+          </div>
+          
+          <div class="search-btn-container">
+            <button type="button" class="btn-execute-search" onclick="executeChargeSearch()">Search</button>
+          </div>
+        </div>
+
+        <div class="search-results-container">
+          <div class="results-label">Search Results</div>
+          <div class="results-table-wrapper">
+            <table class="search-results-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;"></th>
+                  <th style="width: 150px;">ChargeID</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="chargeSearchResultsBody">
+                <tr>
+                  <td colspan="3" class="no-results">No results. Enter search criteria and click Search.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="search-actions-bar">
+          <button type="button" class="btn-nav-arrow" onclick="navigatePrevious()">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="btn-ok-select" onclick="selectChargeAndClose()">OK</button>
+          <button type="button" class="btn-nav-arrow" onclick="navigateNext()">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Currency Search Modal -->
+  <div id="currencySearchModal" class="kairo-modal">
+    <div class="modal-content modal-search-dialog">
+      <div class="modal-header-search">
+        <i class="bi bi-cash-stack"></i>
+        <span>Currency</span>
+        <button type="button" class="modal-close" onclick="closeModal('currencySearchModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body-search">
+        <div class="search-criteria-grid">
+          <div class="search-row">
+            <label>Currency ID</label>
+            <select id="searchCurrencyIdOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchCurrencyIdValue" class="search-input">
+          </div>
+          
+          <div class="search-row">
+            <label>Description</label>
+            <select id="searchCurrencyDescOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchCurrencyDescValue" class="search-input">
+          </div>
+          
+          <div class="search-btn-container">
+            <button type="button" class="btn-execute-search" onclick="executeCurrencySearch()">Search</button>
+          </div>
+        </div>
+
+        <div class="search-results-container">
+          <div class="results-label">Search Results</div>
+          <div class="results-table-wrapper">
+            <table class="search-results-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;"></th>
+                  <th style="width: 150px;">CurrencyID</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="currencySearchResultsBody">
+                <tr>
+                  <td colspan="3" class="no-results">No results. Enter search criteria and click Search.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="search-actions-bar">
+          <button type="button" class="btn-nav-arrow" onclick="navigateCurrencyPrevious()">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="btn-ok-select" onclick="selectCurrencyAndClose()">OK</button>
+          <button type="button" class="btn-nav-arrow" onclick="navigateCurrencyNext()">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>

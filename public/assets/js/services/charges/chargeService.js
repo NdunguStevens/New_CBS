@@ -55,12 +55,53 @@
     },
 
     /**
-     * Search charges
-     * @param {Object} requestData - Search criteria
+     * Search charges using p_GetSearchResult
+     * @param {String} whereStmt - WHERE clause for search
+     * @param {String} advFilterString - Advanced filter string (e.g., "BankID='00'")
+     * @param {Object} options - Additional options (OperatorID, ModuleID, OurBranchID)
      * @returns {Promise} API response with search results
      */
-    searchCharges(requestData) {
-      const formId = "dbo.p_SearchCharges";
+    searchCharges(whereStmt = '', advFilterString = '', options = {}) {
+      const requestData = {
+        TableID: "ChargeID",
+        WhereStmt: whereStmt,
+        PrevOrNext: 0,
+        RefID: null,
+        AdvFilterString: advFilterString || "BankID='00'",
+        OperatorID: options.OperatorID || "web_portal",
+        ModuleID: options.ModuleID || 2260,
+        OurBranchID: options.OurBranchID || "002",
+        SearchKey: null,
+        LanguageID: "en"
+      };
+      
+      const formId = "p_GetSearchResult";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(CHARGES_ENDPOINT, envelope);
+    },
+
+    /**
+     * Search currencies using p_GetSearchResult
+     * @param {String} whereStmt - WHERE clause for search
+     * @param {String} advFilterString - Advanced filter string
+     * @param {Object} options - Additional options
+     * @returns {Promise} API response with search results
+     */
+    searchCurrencies(whereStmt = '', advFilterString = '', options = {}) {
+      const requestData = {
+        TableID: "Currency",
+        WhereStmt: whereStmt,
+        PrevOrNext: 0,
+        RefID: null,
+        AdvFilterString: advFilterString || "BankID='00'",
+        OperatorID: options.OperatorID || "web_portal",
+        ModuleID: options.ModuleID || 2260,
+        OurBranchID: options.OurBranchID || "002",
+        SearchKey: null,
+        LanguageID: "en"
+      };
+      
+      const formId = "p_GetSearchResult";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(CHARGES_ENDPOINT, envelope);
     }

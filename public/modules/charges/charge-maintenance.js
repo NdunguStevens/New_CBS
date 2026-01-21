@@ -36,15 +36,48 @@ document.addEventListener('DOMContentLoaded', async function() {
 });
 
 function initializeForm() {
-  // Set default values
+  // Clear all text inputs
+  document.getElementById('chargeId').value = '';
+  document.getElementById('description').value = '';
+  document.getElementById('currencyId').value = '';
+  document.getElementById('customerDescriptionId').value = '';
+  document.getElementById('customerNarration').value = '';
+  document.getElementById('deferredIncomeGl').value = '';
+  document.getElementById('chargeReceivableGl').value = '';
+  
+  // Clear date inputs
+  document.getElementById('effectiveDate').value = '';
+  document.getElementById('expiryDate').value = '';
+  
+  // Reset select dropdowns to default values
+  document.getElementById('productTypes').selectedIndex = 0;
   document.getElementById('rounding').value = '0.01';
   document.getElementById('chargingMethod').value = 'waive';
+  document.getElementById('applyCharge').selectedIndex = 0;
   document.getElementById('chargeType').value = 'transaction';
+  document.getElementById('calculationMethod').selectedIndex = 0;
+  document.getElementById('chargeOn').selectedIndex = 0;
   document.getElementById('shareIncome').value = 'none';
+  document.getElementById('taxId').selectedIndex = 0;
+  document.getElementById('chargeRecoveryMode').selectedIndex = 0;
   
-  // Set current date as effective date
-  const today = new Date().toISOString().split('T')[0];
-  document.getElementById('effectiveDate').value = today;
+  // Clear all checkboxes
+  document.getElementById('chargeInLocalCurrency').checked = false;
+  document.getElementById('holidayApplicable').checked = false;
+  document.getElementById('scheduleBased').checked = false;
+  document.getElementById('insuranceCharge').checked = false;
+  document.getElementById('deferIncome').checked = false;
+  document.getElementById('applyToNonCustomer').checked = false;
+  document.getElementById('taxable').checked = false;
+  document.getElementById('chargeIncludeTax').checked = false;
+  
+  // Clear readonly fields (Behind The Scene)
+  document.getElementById('createdBy').value = '';
+  document.getElementById('modifiedBy').value = '';
+  document.getElementById('supervisedBy').value = '';
+  document.getElementById('createdOn').value = '';
+  document.getElementById('modifiedOn').value = '';
+  document.getElementById('supervisedOn').value = '';
 }
 
 // ========== SIDEBAR TOGGLE ==========
@@ -90,8 +123,10 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
-// Make closeModal globally available for iframe communication
+// Make functions globally available for onclick handlers
 window.closeModal = closeModal;
+window.openModal = openModal;
+window.toggleSubmenu = toggleSubmenu;
 
 
 
@@ -188,19 +223,18 @@ function handleCancel() {
   if (isEditMode) {
     if (confirm('Discard all changes?')) {
       isEditMode = false;
-      
-      if (currentRecord) {
-        loadRecordData(currentRecord);
-      } else {
-        clearForm();
-      }
-      
+      clearForm();
+      currentRecord = null;
+      dateRecords = [];
+      refreshDateHistoryTable();
       disableEdit();
       showStatusMessage('Changes discarded', 'info');
     }
   } else {
     clearForm();
     currentRecord = null;
+    dateRecords = [];
+    refreshDateHistoryTable();
     showStatusMessage('Form cleared', 'info');
   }
 }
@@ -516,14 +550,26 @@ function loadChargeTable() {
 
 // ========== SEARCH FUNCTIONS ==========
 
-async function searchCharge() {
-  const chargeId = document.getElementById('chargeId').value.trim();
+let chargeSearchResults = [];
+let selectedChargeIndex = null;
+
+function searchCharge() {
+  // Open the search modal
+  openModal('chargeSearchModal');
   
-  if (!chargeId) {
-    showStatusMessage('Please enter Charge ID', 'warning');
-    document.getElementById('chargeId').focus();
-    return;
-  }
+  // Clear previous search
+  document.getElementById('searchChargeIdValue').value = '';
+  document.getElementById('searchDescValue').value = '';
+  document.getElementById('chargeSearchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">No results. Enter search criteria and click Search.</td></tr>';
+  chargeSearchResults = [];
+  selectedChargeIndex = null;
+}
+
+async function executeChargeSearch() {
+  const chargeId = document.getElementById('searchChargeIdValue').value.trim();
+  const description = document.getElementById('searchDescValue').value.trim();
+  const chargeIdOp = document.getElementById('searchChargeIdOp').value;
+  const descOp = document.getElementById('searchDescOp').value;
   
   if (!ChargeService) {
     showStatusMessage('Service not loaded. Please refresh the page.', 'error');
@@ -531,9 +577,119 @@ async function searchCharge() {
   }
   
   try {
-    showStatusMessage('Searching for charge...', 'info');
+    showStatusMessage('Searching...', 'info');
     
-    // ========== USING HARDCODED CONFIG ==========
+    // Build WHERE clause
+    let whereConditions = [];
+    
+    if (chargeId) {
+      if (chargeIdOp === 'like') {
+        whereConditions.push(`ChargeID LIKE '%${chargeId}%'`);
+      } else {
+        whereConditions.push(`ChargeID = '${chargeId}'`);
+      }
+    }
+    
+    if (description) {
+      if (descOp === 'like') {
+        whereConditions.push(`Description LIKE '%${description}%'`);
+      } else {
+        whereConditions.push(`Description = '${description}'`);
+      }
+    }
+    
+    const whereStmt = whereConditions.join(' AND ');
+    const advFilterString = "BankID='00'";
+    const options = {
+      OperatorID: HARDCODED_CONFIG.OperatorID,
+      ModuleID: 2260,
+      OurBranchID: HARDCODED_CONFIG.OurBranchID
+    };
+    
+    const result = await ChargeService.searchCharges(whereStmt, advFilterString, options);
+    
+    if (result.success && result.data && result.data.Details) {
+      const details = result.data.Details;
+      
+      if (details.length > 0) {
+        chargeSearchResults = details;
+        displayChargeSearchResults(details);
+        showStatusMessage(`Found ${details.length} result(s)`, 'success');
+      } else {
+        chargeSearchResults = [];
+        document.getElementById('chargeSearchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">No charges found matching your criteria.</td></tr>';
+        showStatusMessage('No results found', 'warning');
+      }
+    } else {
+      chargeSearchResults = [];
+      document.getElementById('chargeSearchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">No charges found.</td></tr>';
+      showStatusMessage(result.message || 'No results found', 'warning');
+    }
+  } catch (error) {
+    showStatusMessage('Error searching: ' + error.message, 'error');
+    console.error('Search error:', error);
+  }
+}
+
+function displayChargeSearchResults(results) {
+  const tbody = document.getElementById('chargeSearchResultsBody');
+  tbody.innerHTML = '';
+  
+  results.forEach((charge, index) => {
+    const row = document.createElement('tr');
+    row.onclick = () => selectChargeRow(index);
+    row.ondblclick = () => {
+      selectChargeRow(index);
+      selectChargeAndClose();
+    };
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${charge.ChargeID || ''}</td>
+      <td>${charge.Description || ''}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+function selectChargeRow(index) {
+  selectedChargeIndex = index;
+  
+  // Remove previous selection
+  const allRows = document.querySelectorAll('#chargeSearchResultsBody tr');
+  allRows.forEach(row => row.classList.remove('selected'));
+  
+  // Add selection to clicked row
+  if (allRows[index]) {
+    allRows[index].classList.add('selected');
+  }
+}
+
+function selectChargeAndClose() {
+  if (selectedChargeIndex === null || !chargeSearchResults[selectedChargeIndex]) {
+    showStatusMessage('Please select a charge from the results', 'warning');
+    return;
+  }
+  
+  const selectedCharge = chargeSearchResults[selectedChargeIndex];
+  
+  // Set the Charge ID in the main form
+  document.getElementById('chargeId').value = selectedCharge.ChargeID || '';
+  
+  // Close the search modal
+  closeModal('chargeSearchModal');
+  
+  showStatusMessage('Charge selected: ' + selectedCharge.ChargeID, 'success');
+  
+  // Optionally load full charge details
+  loadChargeDetails(selectedCharge.ChargeID);
+}
+
+async function loadChargeDetails(chargeId) {
+  if (!ChargeService) return;
+  
+  try {
+    showStatusMessage('Loading charge details...', 'info');
+    
     const requestData = {
       ChargeID: chargeId,
       BankID: HARDCODED_CONFIG.BankID,
@@ -541,37 +697,184 @@ async function searchCharge() {
       OperatorID: HARDCODED_CONFIG.OperatorID,
       Direction: "1"
     };
-    // ========== END HARDCODED USAGE ==========
     
     const result = await ChargeService.getCharge(requestData);
     
     if (result.success) {
-      // Populate form with received data
       populateFormFromAPI(result.data);
       currentRecord = result.data;
       showStatusMessage('Charge loaded successfully', 'success');
     } else {
-      showStatusMessage(result.message || 'Charge not found', 'error');
-      console.error('API Error:', result);
+      showStatusMessage(result.message || 'Error loading charge details', 'error');
     }
   } catch (error) {
-    showStatusMessage('Error searching for charge: ' + error.message, 'error');
-    console.error('Search error:', error);
+    showStatusMessage('Error loading charge: ' + error.message, 'error');
+    console.error('Load error:', error);
   }
 }
 
+function navigatePrevious() {
+  if (selectedChargeIndex !== null && selectedChargeIndex > 0) {
+    selectChargeRow(selectedChargeIndex - 1);
+  }
+}
+
+function navigateNext() {
+  if (selectedChargeIndex !== null && selectedChargeIndex < chargeSearchResults.length - 1) {
+    selectChargeRow(selectedChargeIndex + 1);
+  }
+}
+
+// ========== CURRENCY SEARCH FUNCTIONS ==========
+
+let currencySearchResults = [];
+let selectedCurrencyIndex = null;
+
 function searchCurrency() {
-  // Backend search required
-  showStatusMessage('Search functionality requires backend connection', 'info');
+  // Open the currency search modal
+  openModal('currencySearchModal');
+  
+  // Clear previous search
+  document.getElementById('searchCurrencyIdValue').value = '';
+  document.getElementById('searchCurrencyDescValue').value = '';
+  document.getElementById('currencySearchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">No results. Enter search criteria and click Search.</td></tr>';
+  currencySearchResults = [];
+  selectedCurrencyIndex = null;
+}
+
+async function executeCurrencySearch() {
+  const currencyId = document.getElementById('searchCurrencyIdValue').value.trim();
+  const description = document.getElementById('searchCurrencyDescValue').value.trim();
+  const currencyIdOp = document.getElementById('searchCurrencyIdOp').value;
+  const descOp = document.getElementById('searchCurrencyDescOp').value;
+  
+  if (!ChargeService) {
+    showStatusMessage('Service not loaded. Please refresh the page.', 'error');
+    return;
+  }
+  
+  try {
+    showStatusMessage('Searching currencies...', 'info');
+    
+    // Build WHERE clause
+    let whereConditions = [];
+    
+    if (currencyId) {
+      if (currencyIdOp === 'like') {
+        whereConditions.push(`CurrencyID LIKE '%${currencyId}%'`);
+      } else {
+        whereConditions.push(`CurrencyID = '${currencyId}'`);
+      }
+    }
+    
+    if (description) {
+      if (descOp === 'like') {
+        whereConditions.push(`Description LIKE '%${description}%'`);
+      } else {
+        whereConditions.push(`Description = '${description}'`);
+      }
+    }
+    
+    const whereStmt = whereConditions.join(' AND ');
+    const advFilterString = "BankID='00'";
+    const options = {
+      OperatorID: HARDCODED_CONFIG.OperatorID,
+      ModuleID: 2260,
+      OurBranchID: HARDCODED_CONFIG.OurBranchID
+    };
+    
+    const result = await ChargeService.searchCurrencies(whereStmt, advFilterString, options);
+    
+    if (result.success && result.data && result.data.Details) {
+      const details = result.data.Details;
+      
+      if (details.length > 0) {
+        currencySearchResults = details;
+        displayCurrencySearchResults(details);
+        showStatusMessage(`Found ${details.length} currency result(s)`, 'success');
+      } else {
+        currencySearchResults = [];
+        document.getElementById('currencySearchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">No currencies found matching your criteria.</td></tr>';
+        showStatusMessage('No results found', 'warning');
+      }
+    } else {
+      currencySearchResults = [];
+      document.getElementById('currencySearchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">No currencies found.</td></tr>';
+      showStatusMessage(result.message || 'No results found', 'warning');
+    }
+  } catch (error) {
+    showStatusMessage('Error searching currencies: ' + error.message, 'error');
+    console.error('Currency search error:', error);
+  }
+}
+
+function displayCurrencySearchResults(results) {
+  const tbody = document.getElementById('currencySearchResultsBody');
+  tbody.innerHTML = '';
+  
+  results.forEach((currency, index) => {
+    const row = document.createElement('tr');
+    row.onclick = () => selectCurrencyRow(index);
+    row.ondblclick = () => {
+      selectCurrencyRow(index);
+      selectCurrencyAndClose();
+    };
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${currency.CurrencyID || ''}</td>
+      <td>${currency.Description || ''}</td>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+function selectCurrencyRow(index) {
+  selectedCurrencyIndex = index;
+  
+  // Remove previous selection
+  const allRows = document.querySelectorAll('#currencySearchResultsBody tr');
+  allRows.forEach(row => row.classList.remove('selected'));
+  
+  // Add selection to clicked row
+  if (allRows[index]) {
+    allRows[index].classList.add('selected');
+  }
+}
+
+function selectCurrencyAndClose() {
+  if (selectedCurrencyIndex === null || !currencySearchResults[selectedCurrencyIndex]) {
+    showStatusMessage('Please select a currency from the results', 'warning');
+    return;
+  }
+  
+  const selectedCurrency = currencySearchResults[selectedCurrencyIndex];
+  
+  // Set the Currency ID in the main form
+  document.getElementById('currencyId').value = selectedCurrency.CurrencyID || '';
+  
+  // Close the search modal
+  closeModal('currencySearchModal');
+  
+  showStatusMessage('Currency selected: ' + selectedCurrency.CurrencyID, 'success');
+}
+
+function navigateCurrencyPrevious() {
+  if (selectedCurrencyIndex !== null && selectedCurrencyIndex > 0) {
+    selectCurrencyRow(selectedCurrencyIndex - 1);
+  }
+}
+
+function navigateCurrencyNext() {
+  if (selectedCurrencyIndex !== null && selectedCurrencyIndex < currencySearchResults.length - 1) {
+    selectCurrencyRow(selectedCurrencyIndex + 1);
+  }
 }
 
 function searchCustomerDescription() {
-  // Backend search required
   showStatusMessage('Search functionality requires backend connection', 'info');
 }
 
 function searchGlAccount() {
-  // Backend search required
   showStatusMessage('Search functionality requires backend connection', 'info');
 }
 
