@@ -4537,6 +4537,22 @@ body[data-page="module-dashboard"] .desktop-window {
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
 
+#accountMaintenanceModal .modal-header {
+  padding: 0.2rem 0.5rem;
+  min-height: 30px;
+}
+
+#accountMaintenanceModal .modal-title {
+  font-size: 0.85rem;
+}
+
+#accountMaintenanceModal .window-control {
+  width: 22px;
+  height: 18px;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+}
+
 .legacy-modal .modal-title {
   font-weight: 700;
   font-size: 0.95rem;
