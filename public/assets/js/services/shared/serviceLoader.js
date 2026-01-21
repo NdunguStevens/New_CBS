@@ -129,6 +129,14 @@
   }
 
   /**
+   * Load transaction supervision service
+   * @returns {Promise} Resolves when transaction supervision service is loaded
+   */
+  async function loadTransactionSupervisionService() {
+    await loadCore();
+    await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
+  
+   /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
    */
@@ -205,6 +213,7 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadTransactionSupervisionService,
     loadSystemAuditService,
     loadCommonServices,
     loadUIComponents,
