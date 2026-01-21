@@ -120,6 +120,15 @@
   }
 
   /**
+   * Load letter of guarantee service
+   * @returns {Promise} Resolves when letter of guarantee service is loaded
+   */
+  async function loadLetterOfGuaranteeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/letterOfGuarantee/letterOfGuaranteeService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -186,6 +195,7 @@
     loadSearchService,
     loadLoansService,
     loadCollateralService,
+    loadLetterOfGuaranteeService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

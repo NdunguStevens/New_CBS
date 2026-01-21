@@ -49,7 +49,7 @@
                 <div class="cbs-field" style="grid-column: span 2;">
                   <label class="cbs-label required" for="BranchID">Branch ID</label>
                   <div class="input-group">
-                    <input type="text" class="form-control cbs-lookup-id" id="BranchID" name="BranchID" placeholder="e.g. 0101" required data-editable="true" />
+                    <input type="text" class="form-control cbs-lookup-id" id="BranchID" name="BranchID" placeholder="e.g. 0101" required />
                     <button class="btn btn-outline-primary" type="button" data-lookup="branch" aria-label="Search branch">
                       <i class="bi bi-search"></i>
                     </button>
@@ -60,7 +60,7 @@
                 <div class="cbs-field">
                   <label class="cbs-label required" for="ApplicationID">Application ID</label>
                   <div class="input-group">
-                    <input type="text" class="form-control" id="ApplicationID" name="ApplicationID" required data-editable="true" />
+                    <input type="text" class="form-control" id="ApplicationID" name="ApplicationID" required />
                     <button class="btn btn-outline-primary" type="button" data-lookup="application" aria-label="Search application">
                       <i class="bi bi-search"></i>
                     </button>
@@ -233,10 +233,10 @@
         </div>
 
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action" data-lg-mode="view">View</button>
+          <button type="button" class="cm-shell__action" id="viewBtn" data-lg-mode="view">View</button>
           <button type="button" class="cm-shell__action" data-lg-mode="add">Add</button>
-          <button type="button" class="cm-shell__action" data-lg-mode="edit">Edit</button>
-          <button type="button" class="cm-shell__action" data-lg-action="delete">Delete</button>
+          <button type="button" class="cm-shell__action" data-lg-mode="edit" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" data-lg-action="delete" disabled>Delete</button>
           <button type="button" class="cm-shell__action cm-shell__action--success" data-lg-action="save" disabled>Save</button>
           <button type="button" class="cm-shell__action cm-shell__action--danger" data-lg-action="cancel" disabled>Cancel</button>
         </div>
@@ -244,14 +244,114 @@
     </form>
   </div>
 
+  <!-- Lookup Modal -->
+  <div class="modal fade" id="lookupModal" tabindex="-1" aria-labelledby="lookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="lookupModalLabel">Lookup</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 align-items-end mb-3">
+            <div class="col-12 col-md-8">
+              <label for="lookupSearchInput" class="form-label mb-1">Search</label>
+              <input type="text" class="form-control" id="lookupSearchInput" placeholder="Type to search..." />
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+              <button type="button" class="btn btn-primary flex-fill" id="lookupSearchBtn">Search</button>
+              <button type="button" class="btn btn-outline-secondary flex-fill" id="lookupClearBtn">Clear</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle" id="lookupResultsTable">
+              <thead>
+                <tr id="lookupResultsHeader"></tr>
+              </thead>
+              <tbody id="lookupResultsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="text-muted small" id="lookupResultsMeta"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/config.js"></script>
-  <script src="../../../assets/js/auth/auth.config.js"></script>
-  <script src="../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../assets/js/app.js"></script>
-  <script src="../../../assets/js/pages/customer-management/lg-application.js"></script>
-  <script src="../js/lg-account-application.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script>
+    console.log('[LGAccountApplication] HTML loaded:', window.location.href);
+  </script>
+  <script>
+    // Ensure View/Add are usable immediately on page load.
+    // Some legacy shells temporarily disable action panels until page JS initializes.
+    (function () {
+      function enableButtons() {
+        try {
+          var form = document.getElementById('lg-application-form');
+          if (form && form.hasAttribute('inert')) form.removeAttribute('inert');
+
+          // Some shells mark action panels inert/disabled; clear that too.
+          var actionPanel = document.querySelector('.cm-legacy-actions');
+          if (actionPanel) {
+            if (actionPanel.hasAttribute('inert')) actionPanel.removeAttribute('inert');
+            actionPanel.removeAttribute('aria-disabled');
+            if (actionPanel.classList) actionPanel.classList.remove('disabled');
+            if (actionPanel.style) {
+              actionPanel.style.pointerEvents = 'auto';
+              actionPanel.style.opacity = '1';
+            }
+          }
+
+          var viewBtn = document.querySelector('[data-lg-mode="view"]');
+          var addBtn = document.querySelector('[data-lg-mode="add"]');
+
+          [viewBtn, addBtn].forEach(function (btn) {
+            if (!btn) return;
+            btn.disabled = false;
+            btn.removeAttribute('disabled');
+            btn.removeAttribute('aria-disabled');
+            if (btn.classList) btn.classList.remove('disabled');
+            if (btn.style) {
+              btn.style.pointerEvents = 'auto';
+              btn.style.opacity = '1';
+            }
+          });
+
+          // Clear any inert attribute that might have been applied elsewhere.
+          document.querySelectorAll('[inert]').forEach(function (el) {
+            try { el.removeAttribute('inert'); } catch (e) { }
+          });
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enableButtons);
+      } else {
+        enableButtons();
+      }
+
+      window.addEventListener('load', enableButtons);
+      setTimeout(enableButtons, 0);
+      setTimeout(enableButtons, 50);
+      setTimeout(enableButtons, 250);
+      setTimeout(enableButtons, 1000);
+    })();
+  </script>
+  <script
+    src="../js/lg-account-application.js?v=20260121-6"
+    onload="console.log('[LGAccountApplication] Module JS loaded')"
+    onerror="console.error('[LGAccountApplication] Failed to load module JS:', this.src)"
+  ></script>
 </body>
 
 </html>

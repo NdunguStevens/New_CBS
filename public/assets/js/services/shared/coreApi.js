@@ -71,11 +71,14 @@
   const normalizeResponse = (data) => {
     // Handle response with ResponseCode (standard format)
     if (data.ResponseCode !== undefined) {
+      const hasAdditionalDetailsSections = Object.keys(data).some((key) => /^Details\d+$/i.test(key));
       return {
         success: data.ResponseCode === "00",
         code: data.ResponseCode,
         message: data.ResponseMessage || "",
-        data: data.Details || null,
+        // If this response includes Details01/02/etc, keep the full payload as `data`
+        // so callers can bind from multiple datasets.
+        data: hasAdditionalDetailsSections ? data : (data.Details || null),
         Details: data.Details // Keep original Details for backward compatibility
       };
     }
