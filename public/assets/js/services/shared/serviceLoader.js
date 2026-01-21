@@ -153,6 +153,24 @@
   }
 
   /**
+   * Load user service
+   * @returns {Promise} Resolves when user service is loaded
+   */
+  async function loadUserService() {
+    await loadCore();
+    await loadScript('/assets/js/services/user/userService.js');
+  }
+
+  /**
+   * Load role service
+   * @returns {Promise} Resolves when role service is loaded
+   */
+  async function loadRoleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/role/roleService.js');
+  }
+  
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -220,6 +238,8 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadUserService,
+    loadRoleService,
     loadOtherModulesService,
     loadTransactionSupervisionService,
     loadSystemAuditService,
