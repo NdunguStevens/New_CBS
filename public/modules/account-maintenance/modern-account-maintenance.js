@@ -168,12 +168,323 @@
         });
     }
 
+    function resolveLookupInput(btn) {
+        if (!btn) return null;
+
+        const targetId = btn.getAttribute('data-target-input');
+        if (targetId) {
+            const explicit = document.getElementById(targetId);
+            if (explicit) return explicit;
+        }
+
+        const clientWrapper = btn.closest('[data-kairo-client-control]');
+        if (clientWrapper) {
+            const clientIdInput = clientWrapper.querySelector('#ClientID');
+            if (clientIdInput) return clientIdInput;
+        }
+
+        const productWrapper = btn.closest('[data-kairo-product-control]');
+        if (productWrapper) {
+            const productIdInput = productWrapper.querySelector('#ProductID');
+            if (productIdInput) return productIdInput;
+        }
+
+        const branchWrapper = btn.closest('[data-kairo-branch-control]');
+        if (branchWrapper) {
+            const branchIdInput = branchWrapper.querySelector('#BranchID');
+            if (branchIdInput) return branchIdInput;
+        }
+
+        const accountWrapper = btn.closest('[data-kairo-account-control]');
+        if (accountWrapper) {
+            const accountIdInput = accountWrapper.querySelector('#AccountID');
+            if (accountIdInput) return accountIdInput;
+        }
+
+        const prev = btn.previousElementSibling;
+        if (prev && prev.tagName === 'INPUT') return prev;
+
+        return null;
+    }
+
     function wireLookupButtons() {
         document.querySelectorAll('.btn-lookup').forEach(btn => {
             btn.addEventListener('click', function () {
-                const input = this.previousElementSibling;
+                const input = resolveLookupInput(this);
+                if (input && input.id === 'ClientID') {
+                    openClientSearchPanel();
+                    return;
+                }
                 alert('Lookup for: ' + (input ? input.value || 'Search' : 'Search'));
             });
+        });
+    }
+
+    function wireClientControl() {
+        const clientIdInput = document.getElementById('ClientID');
+        const clientNameInput = document.getElementById('ClientName');
+        if (!clientIdInput || !clientNameInput) return;
+
+        clientIdInput.addEventListener('input', () => {
+            if (!clientIdInput.value.trim()) clientNameInput.value = '';
+        });
+    }
+
+    function wireProductControl() {
+        const productIdInput = document.getElementById('ProductID');
+        const productNameInput = document.getElementById('ProductName');
+        if (!productIdInput || !productNameInput) return;
+
+        productIdInput.addEventListener('input', () => {
+            if (!productIdInput.value.trim()) productNameInput.value = '';
+        });
+    }
+
+    function wireBranchControl() {
+        const branchIdInput = document.getElementById('BranchID');
+        const branchNameInput = document.getElementById('BranchName');
+        if (!branchIdInput || !branchNameInput) return;
+
+        branchIdInput.addEventListener('input', () => {
+            if (!branchIdInput.value.trim()) branchNameInput.value = '';
+        });
+    }
+
+    function wireAccountControl() {
+        const accountIdInput = document.getElementById('AccountID');
+        const accountNameInput = document.getElementById('AccountName');
+        if (!accountIdInput || !accountNameInput) return;
+
+        accountIdInput.addEventListener('input', () => {
+            if (!accountIdInput.value.trim()) accountNameInput.value = '';
+
+            function formatMoney(value) {
+                if (!value) return '';
+                const num = typeof value === 'string' ? parseFloat(value.replace(/,/g, '')) : value;
+                if (isNaN(num)) return value;
+                return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function parseMoneyInput(value) {
+                if (!value) return '';
+                return value.replace(/,/g, '');
+            }
+
+            function wireMoneyFields() {
+                const moneySelectors = [
+                    'input[id*="Balance"]',
+                    'input[id*="balance"]',
+                    'input[id*="Amount"]',
+                    'input[id*="amount"]',
+                    'input[id*="Credits"]',
+                    'input[id*="Debits"]',
+                    'input[id*="Interest"]',
+                    'input[id*="Power"]',
+                    'input.money-field',
+                    'input[data-format="money"]',
+                    'input[data-format="currency"]'
+                ];
+
+                const moneyFields = document.querySelectorAll(moneySelectors.join(','));
+        
+                moneyFields.forEach(field => {
+                    if (field.readOnly || field.disabled) return;
+
+                    field.addEventListener('blur', function() {
+                        const raw = parseMoneyInput(this.value);
+                        if (raw) {
+                            this.value = formatMoney(raw);
+                        }
+                    });
+
+                    field.addEventListener('focus', function() {
+                        const raw = parseMoneyInput(this.value);
+                        if (raw) {
+                            this.value = raw;
+                        }
+                    });
+
+                    // Format existing value if any
+                    if (field.value) {
+                        const raw = parseMoneyInput(field.value);
+                        if (raw) {
+                            field.value = formatMoney(raw);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    function openClientSearchPanel() {
+        const modalElement = document.getElementById('clientLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+            console.error('[AccountMaintenance] Bootstrap Modal not available');
+            return;
+        }
+        
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+        
+        const idInput = document.getElementById('clientSearchId');
+        if (idInput) {
+            setTimeout(() => idInput.focus(), 300);
+        }
+        resetClientSearchPanel();
+    }
+
+    function closeClientSearchPanel() {
+        const modalElement = document.getElementById('clientLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+            const modalInstance = ModalCtor.getInstance(modalElement);
+            if (modalInstance) modalInstance.hide();
+        }
+    }
+
+    function resetClientSearchPanel() {
+        const form = document.getElementById('clientLookupForm');
+        const results = document.getElementById('clientSearchResults');
+        const empty = document.getElementById('clientSearchEmpty');
+        const loading = document.getElementById('clientSearchLoading');
+        if (form) form.reset();
+        if (results) results.innerHTML = '';
+        if (empty) {
+            empty.style.display = 'block';
+            empty.textContent = 'Enter at least one filter above and click Search to query Core Banking clients.';
+        }
+        if (loading) loading.classList.add('d-none');
+    }
+
+    async function performClientSearch(event) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('clientSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('clientSearchName')?.value || '').trim();
+        const idMode = document.getElementById('clientSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('clientSearchModeName')?.value || 'Like';
+        const results = document.getElementById('clientSearchResults');
+        const empty = document.getElementById('clientSearchEmpty');
+        const loading = document.getElementById('clientSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('clientId', idMode, idValue);
+        const nameClause = buildClause('Name', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+        if (!whereStmt) {
+            if (loading) loading.style.display = 'none';
+            if (empty) {
+                empty.textContent = 'Enter at least one filter above and click Search.';
+                empty.style.display = 'block';
+            }
+            return;
+        }
+
+        const payload = {
+            TableID: 'clientId',
+            WhereStmt: whereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            const service = window.ClientService || window.SearchService;
+            if (!service || typeof service.searchClients !== 'function' && typeof service.search !== 'function') {
+                throw new Error('Client search service not available');
+            }
+            const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No clients matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const cid = r.ClientID || r.clientId || '';
+                    const name = r.Name || r.fullName || r.Description || '';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${cid}</td>
+                        <td>${name}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const cid = row?.ClientID || row?.clientId || '';
+                        const cname = row?.Name || row?.fullName || row?.Description || '';
+                        const input = document.getElementById('ClientID');
+                        if (input) input.value = cid;
+                        const nameInput = document.getElementById('ClientName');
+                        if (nameInput) nameInput.value = cname;
+                        closeClientSearchPanel();
+                    });
+                });
+                results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('dblclick', () => {
+                        const idx = Number(tr.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const cid = row?.ClientID || row?.clientId || '';
+                        const cname = row?.Name || row?.fullName || row?.Description || '';
+                        const input = document.getElementById('ClientID');
+                        if (input) input.value = cid;
+                        const nameInput = document.getElementById('ClientName');
+                        if (nameInput) nameInput.value = cname;
+                        closeClientSearchPanel();
+                    });
+                });
+            }
+        } catch (err) {
+            console.error('[AccountMaintenance] Client search failed:', err);
+            if (empty) {
+                empty.textContent = err?.message || 'Search failed';
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function wireClientSearchPanel() {
+        const form = document.getElementById('clientLookupForm');
+        const submitBtn = document.getElementById('clientSearchSubmit');
+        const resetBtn = document.getElementById('clientSearchReset');
+        
+        if (form) form.addEventListener('submit', performClientSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performClientSearch);
+        if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetClientSearchPanel(); });
+        
+        document.addEventListener('keydown', (e) => {
+            const modalElement = document.getElementById('clientLookupModal');
+            if (!modalElement) return;
+            const isVisible = modalElement.classList.contains('show');
+            if (e.key === 'Escape' && isVisible) closeClientSearchPanel();
         });
     }
 
@@ -738,9 +1049,20 @@
         wireSidebar();
         wireOverlayClose();
         wireLookupButtons();
+        wireClientSearchPanel();
+        wireBranchControl();
+        wireClientControl();
+        wireProductControl();
+        wireAccountControl();
+        wireMoneyFields();
         wirePlusButtons();
         wireNavButtons();
         wireActionButtons();
+
+        const refreshBtn = document.querySelector('.title-btn.refresh');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => window.location.reload());
+        }
         
         // Populate City and Country dropdowns
         populateDropdowns();
