@@ -1,0 +1,180 @@
+(function (global) {
+    const CoreApi = global.CoreApi;
+    const Environment = global.Environment || {};
+
+    if (!CoreApi) {
+        console.error("CoreApi is not loaded. Ensure services/shared/coreApi.js is included before billAccountService.js.");
+        return;
+    }
+
+    // Using baseUrlCommon as default fallback if specific bill url isn't defined, or localhost
+    const BASE_URL = (Environment.baseUrlCommon || "http://localhost:3306").replace(/\/+$/, "");
+
+    const BillAccountService = {
+        /**
+         * Get Bill Account Application details
+         * @param {object} requestData - { ApplicationID, AccountID, OperatorID, Direction, OurBranchID, BankID }
+         * @returns {Promise} Normalized response
+         */
+        getAccountApplication(requestData) {
+            // FormID matches the stored procedure name as per user request
+            console.log("[BillAccountService] getAccountApplication called with:", requestData);
+            const envelope = CoreApi.makeRequestEnvelope("p_GetAccountApplication", requestData);
+            console.log("[BillAccountService] Request envelope:", envelope);
+            console.log("[BillAccountService] Posting to:", `${BASE_URL}/api/OldAPI`);
+
+            const promise = CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] getAccountApplication response:", response);
+            }).catch(error => {
+                console.error("[BillAccountService] getAccountApplication error:", error);
+            });
+
+            return promise;
+        },
+
+        /**
+         * Builds the correct search request envelope using p_GetSearchResult procedure
+         * @param {string} tableId - Table identifier (ApplicationID, ClientID, BranchID, ProductID, AccountID)
+         * @param {string} searchTerm - Search term to use in WHERE clause (empty for all)
+         * @param {string} appName - Application name for search
+         * @returns {object} Search request envelope
+         */
+        buildSearchEnvelope(tableId, searchTerm, appName, prevOrNext = 0) {
+            const operatorId = this.getOperatorId();
+            const branchId = this.getBranchId();
+
+            // Build WHERE clause
+            let whereStmt = "";
+            // Only add WHERE clause if searchTerm is not empty/null/undefined and not "%"
+            if (searchTerm && searchTerm.trim() !== "" && searchTerm !== "%") {
+                whereStmt = `${tableId} like '%${searchTerm}%'`;
+            } else {
+                whereStmt = ""; // As per user snippet @WhereStmt=N''
+            }
+
+            // AdvFilterString: The user provided an example with empty string, which implies no additional filtering.
+            // Previous hardcoded `OurBranchID='${branchId}'` might be filtering out valid results.
+            const advFilterString = "";
+
+            const requestData = {
+                TableID: tableId,
+                AdvFilterString: advFilterString,
+                WhereStmt: whereStmt,
+                PrevOrNext: prevOrNext,
+                RefID: null,
+                SearchKey: null,
+                OperatorID: operatorId,
+                ModuleID: 8437,
+                OurBranchID: branchId,
+                LanguageID: "en"
+            };
+
+            console.log("[BillAccountService] built requestData:", JSON.stringify(requestData, null, 2));
+
+            const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+            // Log the actual envelope to verify against user snippet (though envelope structure depends on CoreApi)
+            console.log("[BillAccountService] Search envelope generated");
+            return envelope;
+        },
+
+        getOperatorId() {
+            try {
+                const session = global.AuthService?.getSession?.();
+                const rawSession = session || JSON.parse(localStorage.getItem('nimble_auth_session') || '{}');
+
+                const opId = rawSession?.operatorId ||
+                    rawSession?.operatorID ||
+                    rawSession?.OperatorId ||
+                    rawSession?.OperatorID ||
+                    rawSession?.UserID ||
+                    rawSession?.userId ||
+                    localStorage.getItem("OperatorID");
+
+                if (!opId) {
+                    console.warn("[BillAccountService] Warning: No OperatorID found in session ('nimble_auth_session').");
+                }
+                return opId;
+            } catch (err) {
+                console.error("[BillAccountService] Error getting OperatorID:", err);
+                return null;
+            }
+        },
+
+        getBranchId() {
+            try {
+                const session = global.AuthService?.getSession?.();
+                return session?.branchId || session?.branchID || "0101";
+            } catch {
+                return "0101";
+            }
+        },
+
+        searchBranches(searchTerm, prevOrNext = 0) {
+            console.log("[BillAccountService] searchBranches called with:", searchTerm, "prevOrNext:", prevOrNext);
+            const envelope = this.buildSearchEnvelope("branchId", searchTerm, "BRANCH_DATA", prevOrNext);
+            console.log("[BillAccountService] searchBranches envelope:", JSON.stringify(envelope, null, 2));
+            const promise = CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] searchBranches response:", JSON.stringify(response, null, 2));
+            }).catch(error => {
+                console.error("[BillAccountService] searchBranches error:", error);
+            });
+            return promise;
+        },
+
+        searchClients(searchTerm, prevOrNext = 0) {
+            console.log("[BillAccountService] searchClients called with:", searchTerm, "prevOrNext:", prevOrNext);
+            const envelope = this.buildSearchEnvelope("clientId", searchTerm, "CLIENT_DATA", prevOrNext);
+            console.log("[BillAccountService] searchClients envelope:", JSON.stringify(envelope, null, 2));
+            const promise = CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] searchClients response:", JSON.stringify(response, null, 2));
+            }).catch(error => {
+                console.error("[BillAccountService] searchClients error:", error);
+            });
+            return promise;
+        },
+
+        searchProducts(searchTerm, prevOrNext = 0) {
+            console.log("[BillAccountService] searchProducts called with:", searchTerm, "prevOrNext:", prevOrNext);
+            const envelope = this.buildSearchEnvelope("productId", searchTerm, "PRODUCT_DATA", prevOrNext);
+            console.log("[BillAccountService] searchProducts envelope:", JSON.stringify(envelope, null, 2));
+            const promise = CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] searchProducts response:", JSON.stringify(response, null, 2));
+            }).catch(error => {
+                console.error("[BillAccountService] searchProducts error:", error);
+            });
+            return promise;
+        },
+
+        searchAccounts(searchTerm, prevOrNext = 0) {
+            console.log("[BillAccountService] searchAccounts called with:", searchTerm, "prevOrNext:", prevOrNext);
+            const envelope = this.buildSearchEnvelope("accountId", searchTerm, "ACCOUNT_DATA", prevOrNext);
+            console.log("[BillAccountService] searchAccounts envelope:", JSON.stringify(envelope, null, 2));
+            const promise = CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] searchAccounts response:", JSON.stringify(response, null, 2));
+            }).catch(error => {
+                console.error("[BillAccountService] searchAccounts error:", error);
+            });
+            return promise;
+        },
+
+        searchApplications(searchTerm, prevOrNext = 0) {
+            console.log("[BillAccountService] searchApplications called with:", searchTerm, "prevOrNext:", prevOrNext);
+            const envelope = this.buildSearchEnvelope("ApplicationID", searchTerm, "BILL_APPLICATION", prevOrNext);
+            console.log("[BillAccountService] searchApplications envelope:", JSON.stringify(envelope, null, 2));
+            const promise = CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] searchApplications response:", JSON.stringify(response, null, 2));
+            }).catch(error => {
+                console.error("[BillAccountService] searchApplications error:", error);
+            });
+            return promise;
+        }
+    };
+
+    global.BillAccountService = BillAccountService;
+})(window);
