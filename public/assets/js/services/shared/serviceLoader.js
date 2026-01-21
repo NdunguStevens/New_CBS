@@ -120,6 +120,15 @@
   }
 
   /**
+   * Load system audit service
+   * @returns {Promise} Resolves when system audit service is loaded
+   */
+  async function loadSystemAuditService() {
+    await loadCore();
+    await loadScript('/assets/js/services/System_Audit/systemAuditService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -186,6 +195,7 @@
     loadSearchService,
     loadLoansService,
     loadOverdraftService,
+    loadSystemAuditService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

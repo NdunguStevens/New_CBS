@@ -1,0 +1,537 @@
+1.
+p_v1_GetClientAddress:
+
+REQUEST STRUCTURE:
+{
+  "RequestID": "p_v1_GetClientAddress",
+  "FormId": "p_v1_GetClientAddress",
+  "RequestData": {
+    "ClientID": "varchar",
+     "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+EXPECTED RESPONSE:
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": [
+        {
+          "ClientID": "2350005187",
+          "AddressTypeID": "R",
+          "Address1": "SOMALI",
+          "CityID": "506",
+          "CountryID": "ET",
+          "Mobile": "0915444281",
+          "IsMailingAddress": true,
+          "CreatedBy": "EB2326002872",
+          "CreatedOn": "2025-05-19T10:52:00",
+          "SupervisedBy": "KM2326002873",
+          "SupervisedOn": "2025-05-19T10:52:00",
+          "UpdateCount": 2,
+          "SubCityID": "24",
+          "RegionID": "09",
+          "Wereda": "SHINILE",
+          "Kebele": "01",
+          "HouseNo": "01209",
+          "TINNumber": "0054918381",
+          "Subcitydescription": "SITI",
+          "citydescription": "SOMALI"
+        }
+      ]
+    }
+  ]
+}
+
+2.
+
+REQUEST STRUCTURE:
+p_v1_GetClientBasicDetails:
+
+{
+  "RequestID": "p_v1_GetClientBasicDetails",
+  "FormId": "p_v1_GetClientBasicDetails",
+  "RequestData": {
+    "ClientID": "varchar",
+     "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:30:08",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": {
+        "ClientID": "2350005187",
+        "ClientTypeID": "I",
+        "Name": "GOULED MOUHAMED SOUGUEH",
+        "TitleID": "",
+        "OpenedBy": "EB2326002872",
+        "OpenedDate": "2025-05-19T00:00:00",
+        "ClientStatusID": "A",
+        "CreatedBy": "EB2326002872",
+        "CreatedOn": "2025-05-19T10:52:00",
+        "UpdateCount": 2,
+        "WorkFlowID": "CLWF",
+        "PhotoID": 44042068526203,
+        "SignID": 44042068526204,
+        "IdentificationTypeID": "",
+        "AMLStatusID": ""
+      }
+    }
+  ]
+}
+
+
+3.p_v1_GetClientCorporate:
+
+{
+  "RequestID": "p_v1_GetClientCorporate",
+  "FormId": "p_v1_GetClientCorporate",
+  "RequestData": {
+    "ClientID": "2368002204",
+    "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": [
+        {
+          "ClientID": "2368002204",
+          "CompanyName": "MABRFYD PLC",
+          "RegistrationDate": "2004-12-21T00:00:00",
+          "RegistrationNumber": "KIK/AA/2/0000493/2004",
+          "IdentificationTypeID": "REG CERT",
+          "CorporateIssueBy": "FAYDA",
+          "CorporateIssueDate": "2024-12-19T00:00:00",
+          "CorporateExpireDate": "2034-12-19T00:00:00",
+          "Countryofincorporation": "ETHIOPIA",
+          "corporateTinnumber": "0000012309",
+          "BusinessLineID": "21",
+          "BusinessOwnershipID": "PR"
+        }
+      ]
+    }
+  ]
+}
+
+
+4:
+p_v1_GetClientDocuments:
+
+SAMPLE REQUEST:
+{
+  "RequestID": "p_v1_GetClientDocuments",
+  "FormId": "p_v1_GetClientDocuments",
+  "RequestData": {
+    "ClientID": "2350005187",
+    "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": [
+ {
+    "ClientID": "string",
+    "DocumentID": "string",
+    "DocumentTypeID": "string",
+    "ReceivedBy": "string",
+    "ReceivedDate": "datetime",
+    "LocationID": "string",
+    "Remarks": "string",
+    "CreatedBy": "string",
+    "CreatedOn": "datetime",
+    "ModifiedBy": "string",
+    "ModifiedOn": "datetime",
+    "UpdateCount": "tinyint",
+    "ImageID": "int",
+    "DeletedOn": "datetime",
+    "DeletedBy": "string",
+    "sImage": "base64string",
+    "DocumentReferenceNo": "string",
+    "DocumentDate": "datetime",
+    "SendingBank": "string"
+}
+      ]
+    }
+  ]
+}
+
+
+
+
+5:
+
+p_v1_GetClientEmployment:
+Sample Request:
+{
+  "RequestID": "p_v1_GetClientEmployment",
+  "FormId": "p_v1_GetClientEmployment",
+  "RequestData": {
+    "ClientID": "2350005187",
+     "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": [
+{
+    "ClientID": "string",
+    "EmployerID":"string",
+    "DepartmentCodeID":"string",
+    "WorkingSince":"date",
+    "Salary":"number",
+    "FamilyIncome":"number",
+    "OtherIncome":"number",
+    "RentExpense":"number",
+    "OtherExpenses":"number",
+    "WorkPermitNo":"string",
+    "EmployerCode":"string",
+    "AverageMonthlyIncome":"number",
+    "AverageAnnualIncome":"number",
+    "Occupationdescription":"string",
+    "DesignationDescription":"string",
+    "CompanytypeDescription":"string",
+    "CreatedBy":"string",
+    "CreatedOn":"datetime",
+    "ModifiedBy":"string",
+    "ModifiedOn":"datetime",
+    "SupervisedBy":"string",
+    "SupervisedOn":"datetime",
+    "UpdateCount":"tinyint"
+}
+
+       ]
+    }
+  ]
+}
+
+
+
+6:
+p_v1_GetClientIndividual
+
+{
+  "RequestID": "p_v1_GetClientIndividual",
+  "FormId": "p_v1_GetClientIndividual",
+  "RequestData": {
+    "ClientID": "2350005187",
+    "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": [
+        {
+          "ClientID": "2350005187",
+          "TitleID": "MR",
+          "FirstName": "GOULED",
+          "LastName": "SOUGUEH",
+          "MiddleName": "MOUHAMED",
+          "GenderID": "M",
+          "NationalityID": "ET",
+          "DateOfBirth": "1991-06-11T00:00:00",
+          "IsDOBGiven": true,
+          "Age": 33,
+          "CanDonateBlood": false,
+          "ResidentID": "R",
+          "LiteracyLevelID": "DG",
+          "PassportNo": "0054918381",
+          "PassportIssuedCityID": "ESRSRA",
+          "PassportExpiryDate": "2029-09-04T00:00:00",
+          "MaritalStatusID": "M",
+          "NumberOfHouseMembers": 4,
+          "NumberOfChildren": 2,
+          "NumberOfDependents": 0,
+          "IsSalaried": false,
+          "OccupationID": "B",
+          "DesignationID": "OTH",
+          "CompanyTypeID": "PV",
+          "EmployerName": "EN-",
+          "Salary": 30000,
+          "FamilyIncome": 360000,
+          "OtherIncome": 0,
+          "RentExpense": 0,
+          "OtherExpenses": 0,
+          "IdentificationTypeID": "TIN",
+          "PassportIssueDate": "2024-09-04T00:00:00",
+          "designationdescription": "MERCHANT"
+        }
+      ]
+    }
+  ]
+}
+
+7:
+p_v1_GetClientRelation(NEXT OF KIN)
+
+SAMPLE REQUEST:
+{
+  "RequestID": "p_v1_GetClientRelation",
+  "FormId": "p_v1_GetClientRelation",
+  "RequestData": {
+    "ClientID": "6711000477",
+    "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": [
+        {
+          "ID": 36,
+          "ClientID": "0603020059",
+          "RelatedClientID": "0603015060",
+          "RelationID": "I",
+          "RelationRefNo": 5,
+          "SharePercent": 0,
+          "CreatedBy": "AM0603036465",
+          "CreatedOn": "2025-05-24T00:00:00",
+          "UpdateCount": 2
+        },
+        {
+          "ID": 37,
+          "ClientID": "0603020059",
+          "RelatedClientID": "0603094182",
+          "RelationID": "I",
+          "RelationRefNo": 3,
+          "SharePercent": 0,
+          "CreatedBy": "AM0603036465",
+          "CreatedOn": "2025-05-24T00:00:00",
+          "UpdateCount": 2
+        },
+        {
+          "ID": 38,
+          "ClientID": "0603020059",
+          "RelatedClientID": "0603014494",
+          "RelationID": "I",
+          "RelationRefNo": 4,
+          "SharePercent": 0,
+          "CreatedBy": "AM0603036465",
+          "CreatedOn": "2025-05-24T00:00:00",
+          "UpdateCount": 2
+        }
+      ]
+    }
+  ]
+}
+
+
+8:
+p_v1_GetSpecialOffers
+EXPECTED REQUEST:
+
+{
+  "RequestID": "p_v1_GetSpecialOffers",
+  "FormId": "p_v1_GetSpecialOffers",
+  "RequestData": {
+    "ClientID": "0603020059",
+     "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": {
+        "ClientID": "0603020059",
+        "CanSendAssociateSpecialOffer": true,
+        "CanSendGreetings": true,
+        "CanSendOurSpecialOffers": true,
+        "eStatementRequired": false,
+        "MobileAlertRequired": ""
+      }
+    }
+  ]
+}
+
+
+9:
+p_v1_GetOtherDetails
+EXPECTED REQUEST:
+
+{
+  "RequestID": "p_v1_GetOtherDetails",
+  "FormId": "p_v1_GetOtherDetails",
+  "RequestData": {
+    "ClientID": "0603020059",
+     "RequestID": ""
+  },
+  "RequestTime": "01/19/2026 11:14:41",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": {
+        "ClientID": "0603020059",
+        "ExtraDetails": {
+          "ClientArea": "R",
+          "CNFSO": "A",
+          "PersonalStatus": "01",
+          "SwiftCodeID": "",
+          "Closelawsuit": "CLient",
+          "NBENoImport": "",
+          "NBENBENoExport": "",
+          "TradeLicenseNo": "",
+          "BlackList": false,
+          "Lawsuit": false,
+          "GLAccountID": "",
+          "ispoliticallyexposed": "0",
+          "isuscitizen": "0",
+          "txtpeporganizationname": "",
+          "txtpepposition": "",
+          "txtSpouse": "",
+          "txtchildname": "",
+          "txtssnno": "",
+          "txteidno": "",
+          "txtustin": "",
+          "isdatacleansed": "1"
+        }
+      }
+    }
+  ]
+}
+
+
+
+10:
+:
+EXPECTED REQUEST:
+{
+  "RequestID": "p_v1_GetProductAndServices",
+  "FormId": "p_v1_GetProductAndServices",
+  "RequestData": {
+    "RequestID": "",
+    "ClientID": "0603025157"
+  },
+  "RequestTime": "01/20/2026 08:52:45",
+  "AppName": "PROJECT_KAIRO",
+  "Checksum": ""
+}
+
+EXPECTED RESPONSE:
+
+{
+  "Details": [
+    {
+      "ResponseCode": "00",
+      "ResponseMessage": "Success",
+      "Details": {
+        "Products": [
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 53,
+            "ProductTypeID": "BD",
+            "ProductID": "IBU",
+            "Description": "Import Bill Under LC USD",
+            "IsSelected": 1,
+            "IsDefault": null,
+            "CreatedBy": "AM0603036465",
+            "CreatedOn": null,
+            "ModifiedBy": "AM0603036465",
+            "ModifiedOn": null,
+            "SupervisedBy": null,
+            "SupervisedOn": null
+          },
+
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 1,
+            "ProductTypeID": "CA",
+            "ProductID": "AOS",
+            "Description": "Advance on Salary",
+            "IsSelected": 0,
+            "IsDefault": null,
+            "CreatedBy": null,
+            "CreatedOn": null,
+            "ModifiedBy": null,
+            "ModifiedOn": null,
+            "SupervisedBy": null,
+            "SupervisedOn": null
+          }
+        ],
+        "Services": [
+          {
+            "ClientID": "0603025157",
+            "SerialNo": 1,
+            "ID": "TypeOfServiceID",
+            "SubCodeID": "CP",
+            "CreatedBy": "AM0603036465",
+            "ModifiedOn": null,
+            "ModifiedBy": "AM0603036465",
+            "StatusID": 0,
+            "SupervisedBy": null,
+            "SupervisedOn": null,
+            "CreatedOn": null
+          }
+        ]
+      }
+    }
+  ]
+}
