@@ -10,8 +10,9 @@
 </head>
 <body>
   <div class="dataentry-container">
-    <div class="dataentry-content">
-      <form id="blockingForm" class="form" novalidate>
+    <div class="dataentry-main">
+      <div class="dataentry-content">
+        <form id="blockingForm" class="form" novalidate>
           <section class="card">
             <div class="card-header">
               <i class="bi bi-lock" aria-hidden="true"></i>
@@ -96,7 +97,8 @@
             </div>
           </section>
         </form>
-
+      </div>
+      <div class="dataentry-sidebar">
         <div class="dataentry-actions">
           <button type="button" class="action-btn edit" data-ub-de-action="hide">
             <i class="bi bi-eye-slash-fill" aria-hidden="true"></i>
@@ -125,6 +127,7 @@
         </div>
       </div>
     </div>
+  </div>
 
   <script>
     (function () {

@@ -11,11 +11,18 @@
     const UserService = window.UserService;
     const LookupService = window.LookupService;
     
+    // ═══════════════════════════════════════════════════════════════
+    // EXPOSE STATE GLOBALLY FOR CHILD WINDOWS (iframes)
+    // ═══════════════════════════════════════════════════════════════
+    window.currentUser = null;  // ⚠️ CRITICAL: Expose to child windows
+    
     // Module state
     let currentUser = null;
     let isEditMode = false;
     let selectedUserIndex = -1;
     let userNotFound = false; // Track if search returned no user
+    let isUserClosed = false; // Track if user is closed/expired
+    let statusTimeout = null; // Track status message timeout
 
     // Initialize the module
     async function initializeUserMaintenance() {
@@ -166,20 +173,31 @@
                     showStatus(`User '${loginId}' not found, Click 'Add' to create a new user`, 'error');
                     clearFormFields(true); // Preserve login ID for Add action
                     currentUser = null;
+                    window.currentUser = null;  // ⚠️ SYNC
                     userNotFound = true;
                     updateButtonStates();
                     return;
                 }
 
                 currentUser = result.data;
+                window.currentUser = result.data;  // ⚠️ SYNC
                 userNotFound = false;
                 populateForm(result.data);
                 setEditMode(false);
-                showStatus(`User loaded successfully`, 'success');
+                
+                // Check if user is closed and show appropriate message
+                const operatorData = result.data.Details02?.[0] || {};
+                const personalData = result.data.Details01?.[0] || {};
+                if (operatorData.ClosedDate || personalData.ClosedDate) {
+                    showStatus(`User '${loginId}' has already been closed`, 'warning');
+                } else {
+                    showStatus(`User loaded successfully`, 'success');
+                }
             } else {
                 showStatus(result.message || `User '${loginId}' not found`, 'error');
                 clearFormFields(true); // Preserve login ID for Add action
                 currentUser = null;
+                window.currentUser = null;  // ⚠️ SYNC
                 userNotFound = true; // Set flag to activate Add button
                 // No user found, activate Add button
                 updateButtonStates();
@@ -189,6 +207,7 @@
             showStatus('Failed to fetch user data. Please try again.', 'error');
             clearFormFields();
             currentUser = null;
+            window.currentUser = null;  // ⚠️ SYNC
         }
     }
 
@@ -271,12 +290,16 @@
             status = 'locked';
         } else if (personalData.IsLoginDisabled) {
             status = 'inactive';
-        } else if (personalData.ClosedDate) {
+        } else if (operatorData.ClosedDate || personalData.ClosedDate) {
             status = 'expired';
         } else {
             status = 'active';
         }
         document.getElementById('accountStatus').value = status;
+        
+        // Check if user is closed and apply closed state styling
+        isUserClosed = !!(operatorData.ClosedDate || personalData.ClosedDate);
+        applyClosedUserStyling(isUserClosed);
         
         document.getElementById('lockReason').value = personalData.BlockedReason || '';
         document.getElementById('remarks').value = operatorData.Remarks || '';
@@ -288,6 +311,48 @@
         document.getElementById('modifiedOn').value = formatDateTime(operatorData.ModifiedOn);
         document.getElementById('supervisedBy').value = operatorData.SupervisedBy || '-';
         document.getElementById('supervisedOn').value = formatDateTime(operatorData.SupervisedOn);
+    }
+
+    /**
+     * Apply visual styling for closed/expired users
+     * @param {boolean} isClosed - Whether the user is closed
+     */
+    function applyClosedUserStyling(isClosed) {
+        const form = document.getElementById('userMaintenanceForm');
+        const content = document.querySelector('.content');
+        
+        if (isClosed) {
+            // Add closed user class to form and content
+            form?.classList.add('user-closed');
+            content?.classList.add('user-closed-state');
+            
+            // Add closed badge/banner if not exists
+            let closedBanner = document.getElementById('closedUserBanner');
+            if (!closedBanner) {
+                closedBanner = document.createElement('div');
+                closedBanner.id = 'closedUserBanner';
+                closedBanner.className = 'closed-user-banner';
+                closedBanner.innerHTML = `
+                    <i class="bi bi-x-circle-fill"></i>
+                    <span>This user account has been closed</span>
+                `;
+                content?.insertBefore(closedBanner, content.firstChild);
+            }
+            closedBanner.style.display = 'flex';
+        } else {
+            // Remove closed user styling
+            form?.classList.remove('user-closed');
+            content?.classList.remove('user-closed-state');
+            
+            // Hide closed banner
+            const closedBanner = document.getElementById('closedUserBanner');
+            if (closedBanner) {
+                closedBanner.style.display = 'none';
+            }
+        }
+        
+        // Update button states
+        updateButtonStates();
     }
 
     function clearFormFields(preserveLoginId = false) {
@@ -323,7 +388,12 @@
         document.getElementById('supervisedBy').value = '';
         document.getElementById('supervisedOn').value = '';
         currentUser = null;
+        window.currentUser = null;  // ⚠️ SYNC
         selectedUserIndex = -1;
+        
+        // Reset closed user state and styling
+        isUserClosed = false;
+        applyClosedUserStyling(false);
     }
 
     async function handleView() {
@@ -467,31 +537,41 @@
             return;
         }
         const operatorId = document.getElementById('loginId').value.trim();
-        const userId = document.getElementById('userId').value.trim();
-        // Map dropdown value to display
-        let closeReasonDisplay = '';
-        if (closeReasonId === 'superannuation') closeReasonDisplay = 'Superannuation';
-        else if (closeReasonId === 'resigned') closeReasonDisplay = 'Resigned';
-        else if (closeReasonId === 'terminated') closeReasonDisplay = 'Terminated';
-
-        // Prepare request body
+        const currentOperator = window.Environment?.operatorId || 'CSADM';
+        
+        // Map dropdown value to ClosedReasonID code (single character)
+        let closeReasonCode = '';
+        if (closeReasonId === 'superannuation') closeReasonCode = 'S';
+        else if (closeReasonId === 'resigned') closeReasonCode = 'R';
+        else if (closeReasonId === 'terminated') closeReasonCode = 'T';
+        
+        // Format date as 'YYYY-MM-DD 00:00:00'
+        const today = new Date();
+        const closedDate = today.toISOString().split('T')[0] + ' 00:00:00';
+    
+        // Prepare request body matching p_CloseUser procedure
         const requestData = {
-            OperatorID: operatorId,
-            ClosedBy: operatorId,
-            ClosedDate: new Date().toISOString(),
-            ClosedReasonID: closeReasonId,
-            ClosedReason: closeReasonText,
-            SupervisedBy: operatorId,
-            NewRecord: 0
+            OperatorID: operatorId,           // User being closed
+            ClosedBy: currentOperator,        // Operator performing the close
+            ClosedDate: closedDate,           // Date with time as 00:00:00
+            ClosedReasonID: closeReasonCode,  // Single character code (S, R, T)
+            ClosedReason: closeReasonText,    // Free text reason
+            SupervisedBy: null,               // NULL as per proc
+            NewRecord: 2                      // 2 for close operation
         };
         try {
             showStatus('Closing user...', 'info');
+            console.log('Close user request data:', requestData);
             const result = await UserService.closeUser(requestData);
+            console.log('Close user result:', result);
             if (result.success) {
-                showStatus('User closed successfully', 'success');
                 hideCloseUserModal();
-                // Optionally refresh user data
-                await handleLoginSearch();
+                // Clear form and reset state after close
+                clearFormFields();
+                setEditMode(false);
+                userNotFound = false;
+                updateButtonStates();
+                showStatus('User closed successfully', 'success');
             } else {
                 showStatus(result.message || 'Failed to close user', 'error', result.Details || result.data || null);
             }
@@ -677,7 +757,11 @@
         const buttons = document.querySelectorAll('.action-btn');
         buttons.forEach(btn => {
             const action = btn.dataset.action;
-            if (isEditMode) {
+            if (isUserClosed) {
+                // User is closed: only Cancel is active
+                btn.style.opacity = (action === 'cancel') ? '1' : '0.5';
+                btn.disabled = !(action === 'cancel');
+            } else if (isEditMode) {
                 // In edit mode: only Save and Cancel are active
                 btn.style.opacity = (action === 'save' || action === 'cancel') ? '1' : '0.5';
                 btn.disabled = !(action === 'save' || action === 'cancel');
@@ -704,33 +788,75 @@
 
     function showStatus(message, type = 'info', details = null) {
         const statusDiv = document.getElementById('statusMessage');
-        const statusText = statusDiv.querySelector('.status-text');
-        const statusIcon = statusDiv.querySelector('.bi');
-
+        if (!statusDiv) {
+            console.warn('Status message element not found:', message);
+            return;
+        }
+        
         let fullMessage = message;
         // If error and details provided, append Status and Message from details
         if (type === 'error' && details && (details.Status || details.Message)) {
             fullMessage += `\n[${details.Status || ''}] ${details.Message || ''}`;
         }
-        statusText.textContent = fullMessage;
-        statusDiv.className = `status ${type}`;
-
-        // Update icon based on type
-        statusIcon.className = 'bi ' + (
-            type === 'success' ? 'bi-check-circle-fill' :
-            type === 'error' ? 'bi-x-circle-fill' :
-            type === 'warning' ? 'bi-exclamation-triangle-fill' :
-            'bi-info-circle-fill'
-        );
         
-        // Auto-hide after 5 seconds
-        setTimeout(() => {
-            statusDiv.classList.add('hidden');
-        }, 5000);
+        // Map type to appropriate icon and color
+        const typeConfig = {
+            'info': { icon: 'bi-info-circle-fill', class: 'alert-info' },
+            'success': { icon: 'bi-check-circle-fill', class: 'alert-success' },
+            'warning': { icon: 'bi-exclamation-triangle-fill', class: 'alert-warning' },
+            'error': { icon: 'bi-x-circle-fill', class: 'alert-danger' },
+            'loading': { icon: 'bi-hourglass-split', class: 'alert-info' }
+        };
+        
+        const config = typeConfig[type] || typeConfig['info'];
+        
+        // Create snackbar content with icon
+        statusDiv.innerHTML = `
+            <i class="bi ${config.icon}" style="margin-right: 8px;"></i>
+            <span>${fullMessage}</span>
+            <button type="button" class="btn-close btn-close-white ms-auto" aria-label="Close"></button>
+        `;
+        
+        statusDiv.className = `alert ${config.class} d-flex align-items-center`;
+        statusDiv.style.display = 'flex';
         
         // Close button functionality
-        const closeBtn = statusDiv.querySelector('.status-close');
-        closeBtn.onclick = () => statusDiv.classList.add('hidden');
+        const closeBtn = statusDiv.querySelector('.btn-close');
+        if (closeBtn) {
+            closeBtn.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (statusTimeout) {
+                    clearTimeout(statusTimeout);
+                    statusTimeout = null;
+                }
+                statusDiv.classList.add('hiding');
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                    statusDiv.classList.remove('hiding');
+                    statusDiv.className = 'alert';
+                    statusDiv.innerHTML = '';
+                }, 300);
+            };
+        }
+        
+        // Clear any existing timeout to prevent repeated animations
+        if (statusTimeout) {
+            clearTimeout(statusTimeout);
+            statusTimeout = null;
+        }
+        
+        // Auto-hide after 3 seconds
+        statusTimeout = setTimeout(() => {
+            statusDiv.classList.add('hiding');
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+                statusDiv.classList.remove('hiding');
+                statusDiv.className = 'alert';
+                statusDiv.innerHTML = '';
+                statusTimeout = null;
+            }, 300);
+        }, 3000);
     }
 
     // Initialize when DOM is loaded
@@ -739,5 +865,127 @@
     } else {
         initializeUserMaintenance();
     }
+
+    // Add snackbar styling
+    const style = document.createElement('style');
+    style.textContent = `
+        /* Snackbar/Toast Notification Styles */
+        #statusMessage {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 500px;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            display: none !important;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            animation: slideInLeft 0.3s ease-out;
+            border: none;
+        }
+        
+        #statusMessage.d-flex {
+            display: flex !important;
+        }
+        
+        #statusMessage i {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        #statusMessage span {
+            flex: 1;
+            line-height: 1.5;
+        }
+        
+        #statusMessage .btn-close {
+            flex-shrink: 0;
+            opacity: 1;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            background: transparent;
+            background-size: 12px;
+            filter: brightness(0) invert(1);
+            border: none;
+        }
+        
+        #statusMessage .btn-close:hover {
+            opacity: 0.8;
+            transform: scale(1.1);
+        }
+        
+        /* Alert color overrides for better snackbar appearance */
+        #statusMessage.alert-success {
+            background-color: #28a745;
+            color: white;
+            border-left: 4px solid #1e7e34;
+        }
+        
+        #statusMessage.alert-danger {
+            background-color: #dc3545;
+            color: white;
+            border-left: 4px solid #bd2130;
+        }
+        
+        #statusMessage.alert-warning {
+            background-color: #ffc107;
+            color: #212529;
+            border-left: 4px solid #d39e00;
+        }
+        
+        #statusMessage.alert-warning .btn-close {
+            filter: brightness(0) invert(0);
+        }
+        
+        #statusMessage.alert-info {
+            background-color: #17a2b8;
+            color: white;
+            border-left: 4px solid #117a8b;
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOutLeft {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+        }
+        
+        #statusMessage.hiding {
+            animation: slideOutLeft 0.3s ease-in;
+        }
+        
+        /* Responsive design for mobile */
+        @media (max-width: 768px) {
+            #statusMessage {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+        }
+    `;
+    document.head.appendChild(style);
 
 })();

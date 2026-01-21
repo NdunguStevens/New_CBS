@@ -74,13 +74,8 @@
 </head>
 <body>
   <div class="dataentry-container">
-    <div class="dataentry-content">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-          <span>Close</span>
-        </button>
-      </aside>
-
-      <main class="content" role="main">
+    <div class="dataentry-main">
+      <div class="dataentry-content">
         <form id="timeRestrictionsForm" class="form" novalidate>
           <section class="card">
             <div class="card-header">
@@ -347,8 +342,8 @@
             </div>
           </section>
         </form>
-      </main>
-
+      </div>
+      <div class="dataentry-sidebar">
         <div class="dataentry-actions">
           <button type="button" class="action-btn edit" data-tr-de-action="edit">
             <i class="bi bi-pencil-fill" aria-hidden="true"></i>
@@ -369,6 +364,7 @@
         </div>
       </div>
     </div>
+  </div>
 
   <script>
     (function () {
