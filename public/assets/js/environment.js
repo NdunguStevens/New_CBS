@@ -15,6 +15,7 @@
     // If your Auth session does not include BankID, set this to your bank code.
     // Branch is usually sourced from the Auth session; set only if needed.
     defaultBankId: "00",
+    OurbranchId: "0603",
     defaultOurBranchId: "0101"
   };
 
