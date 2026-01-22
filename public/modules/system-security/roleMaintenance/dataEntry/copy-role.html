@@ -48,50 +48,7 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
-
-      const newRoleIdEl = document.getElementById('NewRoleId');
-      const newRoleNameEl = document.getElementById('NewRoleName');
-      const saveBtn = document.querySelector('[data-rm-de-action="save"]');
-      const cancelBtn = document.querySelector('[data-rm-de-action="cancel"]');
-
-      const updateButtons = () => {
-        const hasRoleId = Boolean(newRoleIdEl?.value?.trim());
-        const hasAnyValue = newRoleIdEl?.value || newRoleNameEl?.value;
-        if (saveBtn) saveBtn.style.opacity = hasRoleId ? '1' : '0.5';
-        if (cancelBtn) cancelBtn.style.opacity = hasAnyValue ? '1' : '0.5';
-      };
-
-      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
-        btn.addEventListener('click', () => close());
-      });
-
-      if (newRoleIdEl) newRoleIdEl.addEventListener('input', updateButtons);
-      if (newRoleNameEl) newRoleNameEl.addEventListener('input', updateButtons);
-
-      if (saveBtn) {
-        saveBtn.addEventListener('click', () => {
-          const hasRoleId = Boolean(newRoleIdEl?.value?.trim());
-          if (!hasRoleId) return;
-          window.alert('Save is a UI stub in this prototype.');
-        });
-      }
-
-      if (cancelBtn) {
-        cancelBtn.addEventListener('click', () => {
-          const hasAnyValue = newRoleIdEl?.value || newRoleNameEl?.value;
-          if (!hasAnyValue) return;
-          if (newRoleIdEl) newRoleIdEl.value = '';
-          if (newRoleNameEl) newRoleNameEl.value = '';
-          updateButtons();
-        });
-      }
-
-      updateButtons();
-    })();
-  </script>
+  <script src="../../../../assets/js/pages/system-security/roleMaintenance/dataEntry/copy-role.embedded.js"></script>
 </body>
 
 </html>
