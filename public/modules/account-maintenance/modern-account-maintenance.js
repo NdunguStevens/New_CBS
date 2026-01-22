@@ -269,7 +269,7 @@
     }
 
     function formatMoney(value) {
-        if (value === null || value === undefined || value === '') return '';
+        if (value === null || value === undefined || value === '') return '0.00';
         
         // Handle numeric values directly
         let num;
@@ -285,7 +285,7 @@
         
         if (isNaN(num)) {
             console.warn('[formatMoney] Invalid number:', value);
-            return value;
+            return '0.00';
         }
         
         return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
