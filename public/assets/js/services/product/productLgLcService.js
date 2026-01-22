@@ -33,6 +33,28 @@
       const formId = "dbo.p_GetProductBranchDetail";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or Edit LG/LC Product.
+     * Stored procedure: dbo.p_AddEditLGLCProducts
+     * @param {object} requestData - All product fields including BankID, ProductID, Description, etc.
+     */
+    addEditProduct(requestData) {
+      const formId = "dbo.p_AddEditLGLCProducts";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Delete LG/LC Product.
+     * Stored procedure: dbo.p_DeleteLGLCProduct
+     * @param {object} requestData - { BankID, ProductID, UpdateCount }
+     */
+    deleteProduct(requestData) {
+      const formId = "dbo.p_DeleteLGLCProduct";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     }
   };
 

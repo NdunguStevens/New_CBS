@@ -217,6 +217,18 @@
       return getSystemCodeOptions("MoneyMarketPurposeID");
     }
 
+    async getBuySellTypes() {
+      return getSystemCodeOptions("BuySellID");
+    }
+
+    async getTransactionModes() {
+      return getSystemCodeOptions("TrxModeID");
+    }
+
+    async getDealTypes() {
+      return getSystemCodeOptions("DealTypeID");
+    }
+
     /**
      * Generic search/lookup method
      * @param {string} term - Search term

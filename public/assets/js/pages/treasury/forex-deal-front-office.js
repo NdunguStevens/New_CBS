@@ -1,436 +1,690 @@
-(function () {
-  // Page-specific wiring for Forex Deal - Front Office
-  const formEl = document.getElementById('fx-front-office-form');
-  if (!formEl) return;
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("fx-front-office-form");
+  // Button selectors
+  const viewBtn = document.querySelector('[data-fx-action="view"]');
+  const addBtn = document.querySelector('[data-fx-action="add"]');
+  const editBtn = document.querySelector('[data-fx-action="edit"]');
+  const deleteBtn = document.querySelector('[data-fx-action="delete"]');
+  const saveBtn = document.querySelector('[data-fx-action="save"]');
+  const cancelBtn = document.querySelector('[data-fx-action="cancel"]');
+  if (!form || !viewBtn || !addBtn || !editBtn || !deleteBtn || !saveBtn || !cancelBtn) return;
 
-  const $ = (selector, root = formEl) => root.querySelector(selector);
-  const $$ = (selector, root = formEl) => Array.from(root.querySelectorAll(selector));
+  // State tracking
+  let currentRecord = null;      // Holds the currently loaded record data
+  let isEditMode = false;        // Tracks if in Add or Edit mode
+  let recordNotFound = false;    // Tracks if last search returned no data
+  let mode = 'default';          // 'default' | 'notFound' | 'found' | 'add' | 'edit'
 
-  const actionButtons = $$('aside.cm-legacy-actions button.cm-shell__action');
-  const getActionButton = (label) =>
-    actionButtons.find((b) => (b.textContent || '').trim().toLowerCase() === label.toLowerCase()) || null;
+  // ===== Button State Logic =====
+  function setButtonState(btn, active) {
+    if (!btn) return;
+    btn.style.opacity = active ? '1' : '0.5';
+    btn.disabled = !active;
+  }
 
-  const btnSupervise = getActionButton('Supervise');
-  const btnView = getActionButton('View');
-  const btnAdd = getActionButton('Add');
-  const btnEdit = getActionButton('Edit');
-  const btnDelete = getActionButton('Delete');
-  const btnSave = getActionButton('Save');
-  const btnCancel = getActionButton('Cancel');
+  function updateButtonStates() {
+    switch (mode) {
+      case 'default':
+        // Default State (Page Load): View ✅, Cancel ✅
+        setButtonState(viewBtn, true);
+        setButtonState(addBtn, false);
+        setButtonState(editBtn, false);
+        setButtonState(deleteBtn, false);
+        setButtonState(saveBtn, false);
+        setButtonState(cancelBtn, true);
+        break;
 
-  const dealsTable = $('section[aria-label="Unsupervised deals"] table');
-  const dealsTbody = dealsTable ? dealsTable.querySelector('tbody') : null;
+      case 'notFound':
+        // Record Not Found State: View ✅, Add ✅, Cancel ✅
+        setButtonState(viewBtn, true);
+        setButtonState(addBtn, true);
+        setButtonState(editBtn, false);
+        setButtonState(deleteBtn, false);
+        setButtonState(saveBtn, false);
+        setButtonState(cancelBtn, true);
+        break;
 
-  let selectedRow = null;
-  let mode = 'browse'; // browse | add | edit
-  let formSnapshot = null;
+      case 'found':
+        // Record Found State: View ✅, Edit ✅, Delete ✅, Cancel ✅
+        setButtonState(viewBtn, true);
+        setButtonState(addBtn, false);
+        setButtonState(editBtn, true);
+        setButtonState(deleteBtn, true);
+        setButtonState(saveBtn, false);
+        setButtonState(cancelBtn, true);
+        break;
 
-  const setDisabled = (el, disabled) => {
-    if (!el) return;
-    el.disabled = Boolean(disabled);
-  };
+      case 'add':
+        // Add Mode State: Save ✅, Cancel ✅
+        setButtonState(viewBtn, false);
+        setButtonState(addBtn, false);
+        setButtonState(editBtn, false);
+        setButtonState(deleteBtn, false);
+        setButtonState(saveBtn, true);
+        setButtonState(cancelBtn, true);
+        break;
 
-  const hasRealRows = () => {
-    if (!dealsTbody) return false;
-    const rows = Array.from(dealsTbody.querySelectorAll('tr'));
-    if (rows.length === 0) return false;
-
-    if (rows.length === 1) {
-      const cells = rows[0].querySelectorAll('td');
-      if (cells.length === 1 && Number(cells[0].getAttribute('colspan') || 0) > 1) return false;
+      case 'edit':
+        // Edit Mode State: Save ✅, Cancel ✅
+        setButtonState(viewBtn, false);
+        setButtonState(addBtn, false);
+        setButtonState(editBtn, false);
+        setButtonState(deleteBtn, false);
+        setButtonState(saveBtn, true);
+        setButtonState(cancelBtn, true);
+        break;
     }
 
-    return rows.some((r) => {
-      const cells = r.querySelectorAll('td');
-      return !(cells.length === 1 && Number(cells[0].getAttribute('colspan') || 0) > 1);
+    isEditMode = (mode === 'add' || mode === 'edit');
+    recordNotFound = (mode === 'notFound');
+  }
+
+  // ===== Form Field Enable/Disable =====
+  const setFormFieldsReadonly = (readonly) => {
+    // Select all input, select, textarea elements (not just those without readonly)
+    const fields = form.querySelectorAll('input, select, textarea');
+    fields.forEach(field => {
+      // Skip DealNo and Behind The Scene fields
+      if (field.id === 'DealNo' || 
+          field.id === 'Status' || field.id === 'CreatedBy' || field.id === 'CreatedOn' ||
+          field.id === 'ModifiedBy' || field.id === 'ModifiedOn' ||
+          field.id === 'SupervisedBy' || field.id === 'SupervisedOn') {
+        return;
+      }
+      if (readonly) {
+        field.setAttribute('readonly', 'readonly');
+        if (field.tagName === 'SELECT') {
+          field.disabled = true;
+        }
+      } else {
+        field.removeAttribute('readonly');
+        if (field.tagName === 'SELECT') {
+          field.disabled = false;
+        }
+      }
     });
   };
 
-  const ensureEmptyMessageRow = () => {
-    if (!dealsTbody) return;
-    const rows = Array.from(dealsTbody.querySelectorAll('tr'));
-    const realRows = rows.filter((r) => {
-      const cells = r.querySelectorAll('td');
-      return !(cells.length === 1 && Number(cells[0].getAttribute('colspan') || 0) > 1);
+  // ===== Clear Form Fields =====
+  function clearFormFields(preserveDealNo = false) {
+    Array.from(form.elements).forEach((el) => {
+      if (el.tagName === 'BUTTON') return;
+      if (preserveDealNo && (el.id === 'DealNo' || el.name === 'DealNo')) return;
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
     });
-    if (realRows.length > 0) return;
-    dealsTbody.innerHTML = '<tr><td colspan="7" class="text-muted">No records to display.</td></tr>';
-  };
+  }
 
-  const clearSelection = () => {
-    if (selectedRow) selectedRow.classList.remove('table-active');
-    selectedRow = null;
-  };
-
-  const getSessionUserLabel = () => {
-    try {
-      const session = window.AuthService?.getSession?.();
-      return (
-        session?.operatorID ||
-        session?.operatorId ||
-        session?.operatorName ||
-        session?.username ||
-        session?.userName ||
-        ''
-      );
-    } catch {
-      return '';
+  // ===== Cancel Handler =====
+  function handleCancel() {
+    if (mode === 'edit') {
+      // Revert to last loaded record
+      if (currentRecord) {
+        bindRecordToForm(form, currentRecord, {});
+        mode = 'found';
+        setFormFieldsReadonly(true);
+      }
+    } else {
+      // Clear form and return to default state
+      clearFormFields(false);
+      currentRecord = null;
+      mode = 'default';
+      setFormFieldsReadonly(true);
     }
-  };
+    updateButtonStates();
+    console.info('[Forex Deal FO] Cancelled, returned to:', mode);
+  }
 
-  const nowLabel = () => {
-    const d = new Date();
-    return d.toLocaleString();
-  };
+  // ===== Add Handler =====
+  function handleAdd() {
+    currentRecord = null;
+    mode = 'add';
+    clearFormFields(true); // Preserve DealNo when coming from notFound state
+    setFormFieldsReadonly(false);
+    updateButtonStates();
+    console.info('[Forex Deal FO] Add mode activated.');
+  }
 
-  const getField = (id) => document.getElementById(id);
-  const setFieldValue = (id, value) => {
-    const el = getField(id);
-    if (!el) return;
-    el.value = value ?? '';
-  };
-
-  const readForm = () => {
-    const data = {};
-    const fd = new FormData(formEl);
-    for (const [k, v] of fd.entries()) data[k] = v;
-    return data;
-  };
-
-  const restoreForm = (snapshot) => {
-    if (!snapshot) return;
-    for (const [name, value] of Object.entries(snapshot)) {
-      const field = formEl.elements?.namedItem?.(name);
-      if (!field) continue;
-      if (field instanceof RadioNodeList) {
-        // Not used on this page currently.
-        continue;
-      }
-      try {
-        field.value = value;
-      } catch {
-        // ignore
-      }
+  // ===== Edit Handler =====
+  function handleEdit() {
+    if (!currentRecord) {
+      alert('No record loaded to edit.');
+      return;
     }
-  };
+    mode = 'edit';
+    setFormFieldsReadonly(false);
+    updateButtonStates();
+    console.info('[Forex Deal FO] Edit mode activated.');
+  }
 
-  const clearEditableFields = () => {
-    const preserve = new Set(['BranchId', 'BranchName']);
-    const controls = $$('input, select, textarea');
-    for (const el of controls) {
-      const id = el.id || '';
-      if (preserve.has(id)) continue;
-      if (el.hasAttribute('readonly')) continue;
-      if (el.type === 'checkbox' || el.type === 'radio') {
-        el.checked = false;
-        continue;
-      }
-      if (el.tagName === 'SELECT') {
-        el.selectedIndex = 0;
-        continue;
-      }
-      el.value = '';
+  // ===== Delete Handler =====
+  async function handleDelete() {
+    if (!currentRecord) {
+      alert('No record loaded to delete.');
+      return;
+    }
+    
+    const dealNo = document.getElementById('DealNo')?.value || 'this deal';
+    const confirmed = confirm(`Are you sure you want to delete deal ${dealNo}?`);
+    
+    if (!confirmed) return;
+
+    if (!window.ServiceLoader?.loadTreasuryService) {
+      console.error("[Forex Deal FO] ServiceLoader.loadTreasuryService is not available.");
+      return;
     }
 
-    // Clear system/readonly fields explicitly
-    setFieldValue('Status', '');
-    setFieldValue('CreatedBy', '');
-    setFieldValue('CreatedOn', '');
-    setFieldValue('ModifiedBy', '');
-    setFieldValue('ModifiedOn', '');
-    setFieldValue('SupervisedBy', '');
-    setFieldValue('SupervisedOn', '');
-  };
+    await window.ServiceLoader.loadTreasuryService();
+    if (!window.TreasuryService?.deleteFxDealFrontOfficeCustom) {
+      console.error("[Forex Deal FO] TreasuryService.deleteFxDealFrontOfficeCustom is not available.");
+      return;
+    }
 
-  const getRowData = (row) => {
-    if (!row) return null;
-    const cells = Array.from(row.querySelectorAll('td'));
-    // expected: [checkbox, dealNo, dealDate, clientId, tradeTypeId, baseCurrencyId, baseAmount]
-    if (cells.length < 7) return null;
-
-    const text = (idx) => (cells[idx]?.textContent || '').trim();
-    return {
-      dealNo: text(1),
-      dealDate: text(2),
-      clientId: text(3),
-      tradeTypeId: text(4),
-      baseCurrencyId: text(5),
-      baseAmount: text(6)
+    const requestData = {
+      DealNumber: dealNo,
+      OurBranchID: currentRecord.OurBranchID || '0325',
+      OperatorID: 'JOY_WANJA',
+      UpdateCount: currentRecord.UpdateCount || 1
     };
-  };
 
-  const populateFormFromRow = (row) => {
-    const d = getRowData(row);
-    if (!d) return;
+    console.log('[Forex Deal FO] DeleteFxDealFrontOfficeCustom requestData:', requestData);
 
-    setFieldValue('DealNo', d.dealNo);
-    // DealDate is a select with placeholder option; try best-effort match
-    const dealDateEl = getField('DealDate');
-    if (dealDateEl && d.dealDate) {
-      const options = Array.from(dealDateEl.options || []);
-      const match = options.find((o) => (o.textContent || '').trim() === d.dealDate || (o.value || '').trim() === d.dealDate);
-      if (match) dealDateEl.value = match.value;
-    }
-    setFieldValue('ClientId', d.clientId);
-    // TradeTypeId isn't a direct field; map to DealType if present.
-    const dealTypeEl = getField('DealType');
-    if (dealTypeEl && d.tradeTypeId) {
-      const options = Array.from(dealTypeEl.options || []);
-      const match = options.find((o) => (o.textContent || '').trim() === d.tradeTypeId || (o.value || '').trim() === d.tradeTypeId);
-      if (match) dealTypeEl.value = match.value;
-    }
-    setFieldValue('BaseCurrencyId', d.baseCurrencyId);
-    setFieldValue('BaseAmount', d.baseAmount);
-  };
-
-  const setMode = (nextMode) => {
-    mode = nextMode;
-    formEl.dataset.mode = mode;
-    updateButtons();
-  };
-
-  const updateButtons = () => {
-    const editing = mode === 'add' || mode === 'edit';
-    const selectionOk = Boolean(selectedRow);
-    const anyRows = hasRealRows();
-
-    // Primary edit actions
-    setDisabled(btnSave, !editing);
-    setDisabled(btnCancel, false);
-
-    // Browsing actions
-    setDisabled(btnAdd, editing);
-    setDisabled(btnView, editing || !selectionOk || !anyRows);
-    setDisabled(btnEdit, editing || !selectionOk || !anyRows);
-    setDisabled(btnDelete, editing || !selectionOk || !anyRows);
-    setDisabled(btnSupervise, editing || !selectionOk || !anyRows);
-  };
-
-  const appendDealRow = (data) => {
-    if (!dealsTbody) return null;
-
-    // Remove placeholder empty message row
-    const rows = Array.from(dealsTbody.querySelectorAll('tr'));
-    if (rows.length === 1) {
-      const cells = rows[0].querySelectorAll('td');
-      if (cells.length === 1 && Number(cells[0].getAttribute('colspan') || 0) > 1) dealsTbody.innerHTML = '';
-    }
-
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td style="width:32px"><input class="form-check-input" type="checkbox" aria-label="Select deal" /></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    `;
-
-    const cells = tr.querySelectorAll('td');
-    cells[1].textContent = data.dealNo || '';
-    cells[2].textContent = data.dealDate || '';
-    cells[3].textContent = data.clientId || '';
-    cells[4].textContent = data.tradeTypeId || '';
-    cells[5].textContent = data.baseCurrencyId || '';
-    cells[6].textContent = data.baseAmount || '';
-
-    dealsTbody.appendChild(tr);
-    return tr;
-  };
-
-  const closeContainingModal = () => {
     try {
-      const parentWin = window.parent;
-      if (!parentWin || parentWin === window) return false;
-      if (typeof parentWin.closeModalWindow !== 'function') return false;
+      const response = await window.TreasuryService.deleteFxDealFrontOfficeCustom(requestData);
+      console.log('[Forex Deal FO] DeleteFxDealFrontOfficeCustom response:', response);
 
-      const parentDoc = parentWin.document;
-      if (!parentDoc) return false;
+      const status = response?.Details?.Status || response?.data?.Status || response?.code;
+      const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
+      
+      const isSuccess = response?.success === true || 
+                       response?.success === 'true' ||
+                       response?.code === '00' ||
+                       response?.code === 0 ||
+                       status === '00' ||
+                       status === '0' ||
+                       status === 0;
 
-      const iframes = Array.from(parentDoc.querySelectorAll('iframe'));
-      const hostIframe = iframes.find((f) => f.contentWindow === window);
-      if (!hostIframe) return false;
-
-      const modalEl = hostIframe.closest('.legacy-modal');
-      if (!modalEl) return false;
-
-      parentWin.closeModalWindow(modalEl);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  // --- Event wiring ---
-  if (dealsTable && dealsTbody) {
-    // Row selection (delegated)
-    dealsTbody.addEventListener('click', (e) => {
-      if (mode === 'add' || mode === 'edit') return;
-
-      const target = e.target;
-      if (target && (target.matches('input[type="checkbox"]') || target.closest('input[type="checkbox"]'))) {
-        // let checkbox clicks work without affecting row selection
+      if (!isSuccess) {
+        console.error('[Forex Deal FO] DeleteFxDealFrontOfficeCustom failed:', response);
+        const errorMsg = apiMessage || response?.message || response?.Message || response?.error || 'Unknown error';
+        alert(`Failed to delete deal: ${errorMsg}`);
         return;
       }
 
-      const row = e.target?.closest?.('tr');
-      if (!row) return;
+      alert(`Deal ${dealNo} deleted successfully!`);
+      console.info('[Forex Deal FO] Deal deleted successfully.');
 
-      // ignore empty message row
-      const cells = row.querySelectorAll('td');
-      if (cells.length === 1 && Number(cells[0].getAttribute('colspan') || 0) > 1) return;
-
-      if (selectedRow && selectedRow !== row) selectedRow.classList.remove('table-active');
-      selectedRow = row;
-      selectedRow.classList.add('table-active');
-      updateButtons();
-    });
-
-    // Select-all checkbox (header)
-    const selectAll = dealsTable.querySelector('thead input[type="checkbox"]');
-    if (selectAll) {
-      selectAll.addEventListener('change', () => {
-        const checked = Boolean(selectAll.checked);
-        for (const cb of dealsTbody.querySelectorAll('input[type="checkbox"]')) cb.checked = checked;
-      });
+      // Clear form and return to default state
+      clearFormFields(false);
+      currentRecord = null;
+      mode = 'default';
+      setFormFieldsReadonly(true);
+      updateButtonStates();
+    } catch (error) {
+      console.error('[Forex Deal FO] Delete error:', error);
+      alert(`Error deleting deal: ${error.message || error}`);
     }
   }
 
-  btnView?.addEventListener('click', () => {
-    if (!selectedRow) {
-      window.alert('Please select a deal from the Unsupervised Deals list.');
-      return;
+  // ===== Save Handler =====
+  function parseDateForAPI(displayDate) {
+    if (!displayDate) return '';
+    const text = String(displayDate).trim();
+    // Already in ISO format
+    if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
+      return text.substring(0, 10);
     }
-    populateFormFromRow(selectedRow);
-    setMode('browse');
-  });
+    // Parse dd/MMM/yyyy format
+    const match = text.match(/^(\d{1,2})\/(\w{3})\/(\d{4})/);
+    if (!match) return '';
+    const [, day, monthName, year] = match;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthIdx = months.findIndex(m => m.toLowerCase() === monthName.toLowerCase());
+    if (monthIdx === -1) return '';
+    const mm = String(monthIdx + 1).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    return `${year}-${mm}-${dd}`;
+  }
 
-  btnAdd?.addEventListener('click', () => {
-    formSnapshot = readForm();
-    clearSelection();
-    clearEditableFields();
+  function getCurrentDateTime() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
 
-    // Seed metadata
-    const user = getSessionUserLabel();
-    if (user) setFieldValue('CreatedBy', user);
-    setFieldValue('CreatedOn', nowLabel());
-    setFieldValue('Status', 'New');
+  async function handleSave() {
+    if (!window.ServiceLoader?.loadTreasuryService) return alert('Service not loaded');
+    await window.ServiceLoader.loadTreasuryService();
+    if (!window.TreasuryService?.addEditFxDealFrontOfficeCustom) return alert('Save service not available');
 
-    setMode('add');
-  });
+    // Get session/operator
+    const session = window.AuthService?.getSession?.() || {};
+    const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || 'JOY_WANJA';
 
-  btnEdit?.addEventListener('click', () => {
-    if (!selectedRow) {
-      window.alert('Please select a deal to edit.');
-      return;
-    }
-    formSnapshot = readForm();
-    populateFormFromRow(selectedRow);
-
-    const user = getSessionUserLabel();
-    if (user) setFieldValue('ModifiedBy', user);
-    setFieldValue('ModifiedOn', nowLabel());
-    setFieldValue('Status', 'Editing');
-
-    setMode('edit');
-  });
-
-  btnDelete?.addEventListener('click', () => {
-    if (!selectedRow) {
-      window.alert('Please select a deal to delete.');
-      return;
-    }
-    const d = getRowData(selectedRow);
-    const ok = window.confirm(`Delete deal ${d?.dealNo || ''}?`);
-    if (!ok) return;
-
-    selectedRow.remove();
-    clearSelection();
-    ensureEmptyMessageRow();
-
-    setFieldValue('Status', 'Deleted');
-    updateButtons();
-  });
-
-  btnSupervise?.addEventListener('click', () => {
-    if (!selectedRow) {
-      window.alert('Please select a deal to supervise.');
-      return;
-    }
-    const user = getSessionUserLabel();
-    if (user) setFieldValue('SupervisedBy', user);
-    setFieldValue('SupervisedOn', nowLabel());
-    setFieldValue('Status', 'Supervised');
-
-    // Since this is "Unsupervised Deals", remove it from the list.
-    selectedRow.remove();
-    clearSelection();
-    ensureEmptyMessageRow();
-    updateButtons();
-  });
-
-  btnSave?.addEventListener('click', () => {
-    if (mode !== 'add' && mode !== 'edit') return;
-
-    const dealNo = (getField('DealNo')?.value || '').trim() || `D${Date.now()}`;
-    const dealDate = (getField('DealDate')?.value || '').trim();
-    const dealDateLabel = getField('DealDate')?.selectedOptions?.[0]?.textContent?.trim() || dealDate;
-
-    const data = {
-      dealNo,
-      dealDate: dealDateLabel,
-      clientId: (getField('ClientId')?.value || '').trim(),
-      tradeTypeId: (getField('DealType')?.selectedOptions?.[0]?.textContent || '').trim(),
-      baseCurrencyId: (getField('BaseCurrencyId')?.value || '').trim(),
-      baseAmount: (getField('BaseAmount')?.value || '').trim()
+    // Map form fields to API fields
+    const getField = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value?.trim() : '';
     };
 
-    if (mode === 'add') {
-      const newRow = appendDealRow(data);
-      if (newRow) {
-        selectedRow = newRow;
-        selectedRow.classList.add('table-active');
+    const currentDateTime = getCurrentDateTime();
+    const requestData = {
+      DealNumber: getField('DealNo'),
+      DealDate: parseDateForAPI(getField('DealDate')),
+      OurBranchID: getField('BranchId'),
+      ClientID: getField('ClientId'),
+      TradeTypeID: getField('DealType'),
+      TrxModeID: getField('TrxMode'),
+      DealTypeID: getField('DealType'),
+      ValueDate: parseDateForAPI(getField('ValueDate')),
+      BaseCurrency: getField('BaseCurrencyId'),
+      CounterCurrency: getField('CounterCurrencyId'),
+      BaseAmount: getField('BaseAmount') ? parseFloat(getField('BaseAmount')) : 0,
+      CounterAmount: getField('CounterAmount') ? parseFloat(getField('CounterAmount')) : 0,
+      ExchangeRate: getField('ExchangeRate') ? parseFloat(getField('ExchangeRate')) : 0,
+      MeanRate: getField('MeanRate') ? parseFloat(getField('MeanRate')) : 0,
+      Profit: getField('ProfitLoss') ? parseFloat(getField('ProfitLoss')) : 0,
+      Status: getField('Status'),
+      CreatedBy: operatorId,
+      CreatedOn: currentDateTime,
+      ModifiedBy: operatorId,
+      ModifiedOn: currentDateTime,
+      SupervisedBy: '',
+      SupervisedOn: '',
+      UpdateCount: '1',
+      DetailRecord: ''
+    };
+
+    try {
+      const response = await window.TreasuryService.addEditFxDealFrontOfficeCustom(requestData);
+      console.log('[Forex Deal FO] AddEditFxDealFrontOfficeCustom response:', response);
+      
+      // Log the full Details and data to see what the API actually returned
+      if (response?.Details) {
+        console.log('[Forex Deal FO] Details:', JSON.stringify(response.Details, null, 2));
       }
-      setFieldValue('Status', 'Saved');
+      if (response?.data) {
+        console.log('[Forex Deal FO] data:', JSON.stringify(response.data, null, 2));
+      }
+
+      const status = response?.Details?.Status || response?.data?.Status || response?.code;
+      const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
+      
+      const isSuccess = response?.success === true || 
+                       response?.success === 'true' ||
+                       response?.code === '00' ||
+                       response?.code === 0 ||
+                       status === '00' ||
+                       status === '0' ||
+                       status === 0;
+
+      if (!isSuccess) {
+        console.error('[Forex Deal FO] AddEditFxDealFrontOfficeCustom failed:', response);
+        const errorMsg = apiMessage || response?.message || response?.Message || response?.error || 'Unknown error';
+        alert(`Failed to ${mode === 'add' ? 'create' : 'update'} deal: ${errorMsg}`);
+        return;
+      }
+
+      alert(`Deal ${mode === 'add' ? 'created' : 'updated'} successfully!`);
+      console.info(`[Forex Deal FO] Deal ${mode === 'add' ? 'created' : 'updated'} successfully.`);
+
+      currentRecord = requestData;
+      mode = 'found';
+      setFormFieldsReadonly(true);
+      updateButtonStates();
+    } catch (error) {
+      console.error('[Forex Deal FO] Save error:', error);
+      alert(`Error saving deal: ${error.message || error}`);
+    }
+  }
+
+  // ===== Add Event Listeners =====
+  addBtn.addEventListener('click', handleAdd);
+  editBtn.addEventListener('click', handleEdit);
+  deleteBtn.addEventListener('click', handleDelete);
+  saveBtn.addEventListener('click', handleSave);
+  cancelBtn.addEventListener('click', handleCancel);
+
+  // ===== Initial State =====
+  setFormFieldsReadonly(true);
+  updateButtonStates();
+
+  // ===== Helper Functions =====
+
+  // Normalize keys for case-insensitive matching
+  const normalizeKey = (value) => {
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  };
+
+  // Build index for fast lookup
+  const buildRecordIndex = (record) => {
+    const index = new Map();
+    if (!record || typeof record !== "object") return index;
+    Object.keys(record).forEach((key) => index.set(normalizeKey(key), key));
+    return index;
+  };
+
+  // Convert various formats to boolean
+  const coerceBoolean = (value) => {
+    if (typeof value === "boolean") return value;
+    if (typeof value === "number") return value === 1;
+    const text = String(value ?? "").trim().toLowerCase();
+    return text === "y" || text === "yes" || text === "true" || text === "1";
+  };
+
+  // Extract ISO date from various formats
+  const formatDateISO = (value) => {
+    if (!value) return "";
+    const text = String(value);
+    const match = text.match(/^\d{4}-\d{2}-\d{2}/);
+    return match ? match[0] : text;
+  };
+
+  // Format date for display (dd/MMM/yyyy)
+  const formatDateDisplay = (value) => {
+    const iso = formatDateISO(value);
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+    const [yyyy, mm, dd] = iso.split("-");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthIdx = Math.max(0, Math.min(11, Number(mm) - 1));
+    return `${dd}/${months[monthIdx]}/${yyyy}`;
+  };
+
+  // Add option to select if it doesn't exist
+  const addSelectOptionIfMissing = (selectEl, value) => {
+    if (!selectEl || selectEl.tagName !== "SELECT") return;
+    const v = value == null ? "" : String(value);
+    if (v === "") return;
+    const exists = Array.from(selectEl.options).some((o) => o.value === v);
+    if (exists) return;
+    const opt = document.createElement("option");
+    opt.value = v;
+    opt.textContent = /^\d{4}-\d{2}-\d{2}/.test(v) ? formatDateDisplay(v) : v;
+    selectEl.appendChild(opt);
+  };
+
+  // Get array of key candidates from keyMap
+  const getMappedKeyCandidates = (keyMapValue) => {
+    if (!keyMapValue) return [];
+    if (Array.isArray(keyMapValue)) return keyMapValue;
+    return [keyMapValue];
+  };
+
+  // Extract main record from response
+  const extractMergedRecord = (response) => {
+    // For responses with Details01 as main dataset
+    if (Array.isArray(response?.data?.Details01) && response.data.Details01.length) {
+      return response.data.Details01[0];
     }
 
-    if (mode === 'edit') {
-      if (!selectedRow) {
-        window.alert('No selected deal row to update.');
-      } else {
-        const cells = selectedRow.querySelectorAll('td');
-        if (cells.length >= 7) {
-          cells[1].textContent = data.dealNo;
-          cells[2].textContent = data.dealDate;
-          cells[3].textContent = data.clientId;
-          cells[4].textContent = data.tradeTypeId;
-          cells[5].textContent = data.baseCurrencyId;
-          cells[6].textContent = data.baseAmount;
+    // For responses with data as main dataset
+    if (Array.isArray(response?.data) && response.data.length) return response.data[0];
+    
+    // For responses with Details as main dataset
+    if (Array.isArray(response?.Details) && response.Details.length) return response.Details[0];
+
+    // Fallback: merge multiple Details datasets
+    const payload = response?.data && typeof response.data === "object" ? response.data : response;
+    const merged = {};
+    const detailKeys = Object.keys(payload || {}).filter((k) => /^Details\d*$/i.test(k));
+    detailKeys.sort((a, b) => {
+      const an = a.toLowerCase() === "details" ? 0 : Number(a.replace(/\D/g, "") || "0");
+      const bn = b.toLowerCase() === "details" ? 0 : Number(b.replace(/\D/g, "") || "0");
+      return an - bn;
+    });
+
+    const isNonEmpty = (v) => {
+      if (v == null) return false;
+      if (typeof v === "string") return v.trim() !== "";
+      return true;
+    };
+
+    const mergeRecord = (record) => {
+      if (!record || typeof record !== "object") return;
+      for (const [k, v] of Object.entries(record)) {
+        if (!k) continue;
+        if (!isNonEmpty(merged[k]) && isNonEmpty(v)) merged[k] = v;
+        if (merged[k] === undefined) merged[k] = v;
+      }
+    };
+
+    for (const key of detailKeys) {
+      const value = payload[key];
+      if (Array.isArray(value)) value.forEach((row) => mergeRecord(row));
+      else mergeRecord(value);
+    }
+
+    if (!Object.keys(merged).length && payload && typeof payload === "object") {
+      Object.assign(merged, payload);
+    }
+
+    return Object.keys(merged).length ? merged : null;
+  };
+
+  // Bind record data to form fields
+  const bindRecordToForm = (formEl, record, keyMap = {}) => {
+    if (!formEl || !record || typeof record !== "object") return;
+
+    const recordIndex = buildRecordIndex(record);
+    const fields = Array.from(formEl.querySelectorAll("input, select, textarea"));
+
+    fields.forEach((field) => {
+      const rawKey = field.id || field.name;
+      if (!rawKey) return;
+
+      const mapped = keyMap[rawKey] || keyMap[field.id] || keyMap[field.name] || null;
+      let recordKey = null;
+
+      // Try mapped candidates first
+      for (const candidate of getMappedKeyCandidates(mapped)) {
+        const k = recordIndex.get(normalizeKey(candidate));
+        if (k) {
+          recordKey = k;
+          break;
         }
-        setFieldValue('Status', 'Saved');
       }
-    }
 
-    setMode('browse');
-  });
+      // Fallback to direct match
+      if (!recordKey) recordKey = recordIndex.get(normalizeKey(rawKey)) || null;
+      if (!recordKey) return;
 
-  btnCancel?.addEventListener('click', () => {
-    if (mode === 'add' || mode === 'edit') {
-      restoreForm(formSnapshot);
-      setFieldValue('Status', 'Cancelled');
-      setMode('browse');
+      const value = record[recordKey];
+      
+      // Handle checkbox
+      if (field.type === "checkbox") {
+        field.checked = coerceBoolean(value);
+        return;
+      }
+      
+      // Handle select
+      if (field.tagName === "SELECT") {
+        const nextValue = value == null ? "" : String(value);
+        addSelectOptionIfMissing(field, nextValue);
+        field.value = nextValue;
+        return;
+      }
+
+      // Handle text/number/date inputs
+      const stringValue = value == null ? "" : String(value);
+      const shouldFormatDate =
+        /^\d{4}-\d{2}-\d{2}/.test(stringValue) && 
+        /(date|from|to|upto|tender|maturity|value)/i.test(rawKey);
+      field.value = shouldFormatDate ? formatDateDisplay(stringValue) : stringValue;
+    });
+  };
+
+  // ===== Populate Lookup Dropdowns =====
+  const populateLookupDropdowns = async () => {
+    if (!window.ServiceLoader?.loadLookupService) {
+      console.warn("[Forex Deal FO] ServiceLoader.loadLookupService not available.");
       return;
     }
 
-    // In browse mode: close the window/modal when embedded; otherwise clear selection and reset fields
-    if (closeContainingModal()) return;
-    clearSelection();
-    clearEditableFields();
-    setFieldValue('Status', '');
-    updateButtons();
-  });
+    await window.ServiceLoader.loadLookupService();
+    if (!window.LookupService) {
+      console.warn("[Forex Deal FO] LookupService not available.");
+      return;
+    }
 
-  // Initial button state
-  updateButtons();
-})();
+    const lookupFields = form.querySelectorAll("[data-lookup]");
+    const lookupPromises = [];
+
+    lookupFields.forEach((field) => {
+      const lookupKey = field.getAttribute("data-lookup");
+      if (!lookupKey) return;
+
+      // Convert lookupKey to method name (e.g., "buySellTypes" -> "getBuySellTypes")
+      const methodName = `get${lookupKey.charAt(0).toUpperCase()}${lookupKey.slice(1)}`;
+      const lookupMethod = window.LookupService[methodName];
+
+      if (typeof lookupMethod !== "function") {
+        console.warn(`[Forex Deal FO] LookupService.${methodName} not found for ${lookupKey}`);
+        return;
+      }
+
+      const promise = lookupMethod.call(window.LookupService).then((options) => {
+        if (!Array.isArray(options)) return;
+        options.forEach((opt) => {
+          const option = document.createElement("option");
+          option.value = opt.value;
+          option.textContent = opt.label;
+          field.appendChild(option);
+        });
+      }).catch((err) => {
+        console.error(`[Forex Deal FO] Failed to load ${lookupKey}:`, err);
+      });
+
+      lookupPromises.push(promise);
+    });
+
+    await Promise.all(lookupPromises);
+    console.info("[Forex Deal FO] Lookup dropdowns populated.");
+  };
+
+  // Call on page load
+  populateLookupDropdowns();
+
+  // ===== View Button Handler =====
+  const getSession = () => window.AuthService?.getSession?.() || null;
+
+  viewBtn.addEventListener("click", async () => {
+    // Load service
+    if (!window.ServiceLoader?.loadTreasuryService) {
+      console.error("[Forex Deal FO] ServiceLoader.loadTreasuryService is not available.");
+      return;
+    }
+
+    await window.ServiceLoader.loadTreasuryService();
+    if (!window.TreasuryService?.getFxDealFrontOfficeCustom) {
+      console.error("[Forex Deal FO] TreasuryService.getFxDealFrontOfficeCustom is not available.");
+      return;
+    }
+
+    // Get session data
+    const session = getSession();
+    const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+    const ourBranchId =
+      session?.ourBranchID ||
+      session?.OurBranchID ||
+      session?.branchID ||
+      session?.BranchID ||
+      window.Environment?.OurBranchID ||
+      window.Environment?.ourBranchID ||
+      "";
+
+    // Get search criteria from form
+    const dealNumber = String(document.getElementById("DealNo")?.value || "").trim();
+
+    if (!dealNumber) {
+      console.warn("[Forex Deal FO] Enter Deal Number first.");
+      alert("Please enter a Deal Number to view.");
+      return;
+    }
+
+    // Build request data based on sample request
+    const requestData = {
+      OurBranchID: '0325',
+      DealNumber: dealNumber,
+      OperatorID: 'JOY_WANJA',
+      Direction: 0 // smallint - assuming 1 for view/forward direction
+    };
+
+    // Store for debugging
+    window.__fxFrontOfficeLastRequestData = requestData;
+    console.log("[Forex Deal FO] Request:", requestData);
+
+    // Call service
+    const response = await window.TreasuryService.getFxDealFrontOfficeCustom(requestData);
+    window.__fxFrontOfficeLastResponse = response;
+    console.log("[Forex Deal FO] Response:", response);
+
+    if (!response?.success) {
+      console.error("[Forex Deal FO] Request failed:", response);
+      alert("Failed to load deal. Check console for details.");
+      return;
+    }
+
+    // Extract and bind
+    const record = extractMergedRecord(response);
+    window.__fxFrontOfficeLastRecord = record;
+    
+    // Check if record has meaningful data (API returns empty object for non-existing records)
+    const hasData = record && (
+      record.DealNumber || 
+      record.DealDate || 
+      record.ClientID ||
+      record.CreatedBy
+    );
+    
+    if (!record || !hasData) {
+      console.warn("[Forex Deal FO] No record returned or record is empty.");
+      // UX: Not found state - clear form, preserve DealNo, enable Add
+      clearFormFields(true); // preserve DealNo
+      mode = 'notFound';
+      currentRecord = null;
+      updateButtonStates();
+      alert("Deal not found. You can click Add to create a new deal with this Deal Number.");
+      // Optionally, focus Add button
+      addBtn?.focus();
+      return;
+    }
+
+    // Record found successfully
+    currentRecord = record;
+    mode = 'found';
+    setFormFieldsReadonly(true);
+
+    // Create keyMap for field mapping
+    // Map form field IDs to potential backend field names
+    const keyMap = {
+      DealNo: ["DealNumber", "DealNo", "Deal_Number"],
+      DealDate: ["DealDate", "Deal_Date"],
+      BranchId: ["BranchID", "OurBranchID", "Branch_ID"],
+      BranchName: ["BranchName", "Branch_Name"],
+      ClientId: ["ClientID", "Client_ID"],
+      BuySell: ["BuySell", "Buy_Sell", "BuySellID"],
+      TrxMode: ["TrxMode", "TransactionMode", "TrxModeID"],
+      DealType: ["DealType", "DealTypeID", "Deal_Type"],
+      ValueDate: ["ValueDate", "Value_Date"],
+      BaseCurrencyId: ["BaseCurrencyID", "Base_Currency_ID", "BaseCurrency"],
+      CounterCurrencyId: ["CounterCurrencyID", "Counter_Currency_ID", "CounterCurrency"],
+      BaseAmount: ["BaseAmount", "Base_Amount"],
+      MeanRate: ["MeanRate", "Mean_Rate"],
+      ExchangeRate: ["ExchangeRate", "Exchange_Rate"],
+      ProfitLoss: ["ProfitLoss", "Profit_Loss", "PL"],
+      CounterAmount: ["CounterAmount", "Counter_Amount"]
+    };
+
+    bindRecordToForm(form, record, keyMap);
+    console.info("[Forex Deal FO] Record loaded.");
+  });
+});
+

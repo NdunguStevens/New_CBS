@@ -32,7 +32,7 @@
                 <label class="cbs-label" for="DealNo">DealNo#</label>
                 <div class="input-group">
                   <input type="text" class="form-control" id="DealNo" name="DealNo" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search deal"><i class="bi bi-search"></i></button>
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search deal" data-fx-action="search"><i class="bi bi-search"></i></button>
                 </div>
               </div>
 
@@ -45,7 +45,7 @@
                 <label class="cbs-label" for="BranchId">Branch ID</label>
                 <div class="input-group">
                   <input type="text" class="form-control" id="BranchId" name="BranchId" value="0101" />
-                  <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly />
+                  <input type="text" class="form-control" id="BranchName" name="BranchName" value="" readonly />
                   <button class="btn btn-outline-primary" type="button" aria-label="Search branch"><i class="bi bi-search"></i></button>
                 </div>
               </div>
@@ -60,21 +60,21 @@
 
               <div class="cbs-field">
                 <label class="cbs-label" for="BuySell">Buy/Sell</label>
-                <select class="form-select" id="BuySell" name="BuySell">
+                <select class="form-select" id="BuySell" name="BuySell" data-lookup="buySellTypes">
                   <option value="">--Select--</option>
                 </select>
               </div>
 
               <div class="cbs-field">
                 <label class="cbs-label" for="TrxMode">Trx Mode</label>
-                <select class="form-select" id="TrxMode" name="TrxMode">
+                <select class="form-select" id="TrxMode" name="TrxMode" data-lookup="transactionModes">
                   <option value=""></option>
                 </select>
               </div>
 
               <div class="cbs-field">
                 <label class="cbs-label" for="DealType">Deal Type</label>
-                <select class="form-select" id="DealType" name="DealType">
+                <select class="form-select" id="DealType" name="DealType" data-lookup="dealTypes">
                   <option value=""></option>
                 </select>
               </div>
@@ -202,16 +202,16 @@
 
       <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action" disabled>Supervise</button>
+          <button type="button" class="cm-shell__action" data-fx-action="supervise" disabled>Supervise</button>
         </div>
 
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action">View</button>
-          <button type="button" class="cm-shell__action">Add</button>
-          <button type="button" class="cm-shell__action" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" disabled>Delete</button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+          <button type="button" class="cm-shell__action" data-fx-action="view">View</button>
+          <button type="button" class="cm-shell__action" data-fx-action="add">Add</button>
+          <button type="button" class="cm-shell__action" data-fx-action="edit" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" data-fx-action="delete" disabled>Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-fx-action="save" disabled>Save</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-fx-action="cancel">Cancel</button>
         </div>
       </aside>
     </form>
@@ -222,6 +222,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/pages/treasury/forex-deal-front-office.js"></script>
 </body>
