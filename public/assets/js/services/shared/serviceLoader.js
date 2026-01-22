@@ -142,6 +142,20 @@
     await loadCore();
     await loadScript(assetUrl('services/shared/lookupService.js'));
   }
+  
+  /**
+   * Load custom dropdown codes lookup service
+   * @returns {Promise} Resolves when custom codes lookup service is loaded
+   */
+  async function loadCustomCodesLookupService() {
+    await loadCore();
+    await loadScript(assetUrl('services/shared/customCodesLookupService.js'));
+  }
+
+  // Backward-compatible alias (older mixed-case name)
+  async function loadCustomCodesLookUPSERCH() {
+    return loadCustomCodesLookupService();
+  }
 
   /**
    * Load search service
@@ -380,6 +394,8 @@
     loadClientService,
     loadBillAccountService,
     loadLookupService,
+    loadCustomCodesLookUPSERCH,
+    loadCustomCodesLookupService,
     loadSearchService,
     loadLoansService,
     loadProductService,
