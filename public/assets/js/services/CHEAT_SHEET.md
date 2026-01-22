@@ -42,7 +42,10 @@ global.ServiceLoader = {
   
   await ServiceLoader.loadCore();
   await ServiceLoader.loadYourModuleService();
-  await ServiceLoader.loadLookupService();  // If using dropdowns
+  // If using dropdowns, load ONE of these depending on where the codes live:
+  await ServiceLoader.loadLookupService();  // Standard System Codes
+  // await ServiceLoader.loadCustomCodesLookupService(); // Custom dropdown codes
+  // await ServiceLoader.loadCustomCodesLookUPSERCH(); // Legacy alias
   await ServiceLoader.loadSearchService();   // If using search
   
   // Your page logic here
@@ -79,6 +82,28 @@ select.innerHTML = '<option value="">Select...</option>';
 options.forEach(opt => {
   select.innerHTML += `<option value="${opt.value}">${opt.label}</option>`;
 });
+```
+
+### Dropdowns (Custom Codes)
+Use this when the codes you need are not present in the standard System Codes table.
+
+```javascript
+await ServiceLoader.loadCustomCodesLookupService();
+
+const customCodesLookupService = window.customCodesLookupService;
+const options = await customCodesLookupService.getCustomCodeOptions("DepreciationRateID");
+// Returns: [{ value, label, order }, ...]
+```
+
+Direct call (if you need the raw normalized response):
+
+```javascript
+const resp = await customCodesLookupService.getCustomDropDownCodes({
+  CodeID: "DepreciationRateID"
+});
+if (resp.success) {
+  console.log(resp.data); // usually the array of rows (Details)
+}
 ```
 
 ### Search
@@ -236,6 +261,7 @@ const envelope = CoreApi.makeRequestEnvelope("FormID", { your: "data" });
 ### Dropdowns empty?
 - Verify CodeID matches backend
 - Check baseUrlSystemCodes in environment.js
+- If the code is not in System Codes, use `customCodesLookupService` (legacy alias: `customCodesLookUPSERCH`)
 - Check network tab for API errors
 - Ensure LookupService loaded before calling
 

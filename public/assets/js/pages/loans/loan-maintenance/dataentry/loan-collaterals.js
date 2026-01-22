@@ -1,4 +1,16 @@
-(function () {
+(async function () {
+  // Load required services
+  const { ServiceLoader } = window;
+  
+  await ServiceLoader.loadCore();
+  await ServiceLoader.loadLoanCollateralsService();
+  await ServiceLoader.loadLookupService();
+  
+  // Get services
+  const LoanCollateralsService = window.LoanCollateralsService;
+  const LookupService = window.LookupService;
+  const CoreApi = window.CoreApi;
+
   const root = document.querySelector("[data-lcol-root]");
   if (!root) return;
 
@@ -16,6 +28,180 @@
 
   let mode = "view"; // view | add | edit
   let selectedRowId = null;
+  let currentApplicationID = "";
+  let collateralsList = [];
+
+  // ========== DATABASE FUNCTIONS ==========
+  
+  /**
+   * Load collaterals data from database
+   * @param {string} applicationID - Application ID to fetch collaterals for
+   * @param {string} direction - Direction: 1 for forward, 0 for backward
+   */
+  async function loadCollateralsData(applicationID, direction = "1") {
+    try {
+      const requestData = {
+        ModuleID: "1",
+        OurBranchID: window.sessionStorage.getItem("branchID") || "0603",
+        ApplicationID: applicationID,
+        CollateralID: "",
+        OperatorID: window.sessionStorage.getItem("operatorID") || "web_portal",
+        Direction: direction
+      };
+
+      console.log("[Loan Collaterals] Fetching data:", requestData);
+      
+      const result = await LoanCollateralsService.getWFAdvCollaterals(requestData);
+      
+      if (result.success && result.data) {
+        console.log("[Loan Collaterals] Response:", result.data);
+        
+        // Parse response data
+        parseCollateralsResponse(result.data);
+        
+        return true;
+      } else {
+        console.error("[Loan Collaterals] Error:", result.message);
+        alert(result.message || "Failed to load collaterals data");
+        return false;
+      }
+    } catch (error) {
+      console.error("[Loan Collaterals] Exception:", error);
+      alert("Error loading collaterals: " + error.message);
+      return false;
+    }
+  }
+
+  /**
+   * Parse collaterals response and populate UI
+   * @param {Object} data - Response data from API
+   */
+  function parseCollateralsResponse(data) {
+    // Expected structure: Details01 (collateral details), Details02 (loan details), Details03 (assigned collaterals)
+    
+    // Clear existing rows
+    if (rowsBody) {
+      rowsBody.innerHTML = "";
+    }
+    
+    // Populate collateral details if available
+    if (data.Details01 && data.Details01.length > 0) {
+      const details = data.Details01[0];
+      populateCollateralDetails(details);
+    }
+    
+    // Populate loan details if available
+    if (data.Details02 && data.Details02.length > 0) {
+      const loanDetails = data.Details02[0];
+      populateLoanDetails(loanDetails);
+    }
+    
+    // Populate assigned collaterals grid
+    if (data.Details03 && data.Details03.length > 0) {
+      collateralsList = data.Details03;
+      populateCollateralsGrid(data.Details03);
+    } else {
+      collateralsList = [];
+    }
+    
+    ensureEmptyState();
+  }
+
+  /**
+   * Populate collateral details section
+   */
+  function populateCollateralDetails(details) {
+    const fields = {
+      Owner: details.Owner || details.OwnerName || "",
+      CollateralType: details.CollateralType || details.CollateralTypeName || "",
+      CollateralValue: formatNumber(details.CollateralValue) || "",
+      CurrencyID: details.CurrencyID || "",
+      UsedCollateralValue: formatNumber(details.UsedCollateralValue) || ""
+    };
+    
+    Object.entries(fields).forEach(([key, value]) => {
+      const field = root.querySelector(`#${key}`);
+      if (field) field.value = value;
+    });
+  }
+
+  /**
+   * Populate loan details section
+   */
+  function populateLoanDetails(details) {
+    const fields = {
+      SanctionAmount: formatNumber(details.SanctionAmount) || formatNumber(details.LoanAmount) || "",
+      LoanCurrencyID: details.CurrencyID || details.LoanCurrencyID || ""
+    };
+    
+    Object.entries(fields).forEach(([key, value]) => {
+      const field = root.querySelector(`#${key}`);
+      if (field) field.value = value;
+    });
+  }
+
+  /**
+   * Populate collaterals grid
+   */
+  function populateCollateralsGrid(collaterals) {
+    if (!rowsBody) return;
+    
+    collaterals.forEach((item, index) => {
+      const row = document.createElement("tr");
+      row.setAttribute("data-row-id", item.CollateralID || index);
+      row.innerHTML = `
+        <td class="lcol-col-id">${item.CollateralID || ""}</td>
+        <td class="lcol-col-val text-end">${formatNumber(item.ApportionedValue) || ""}</td>
+        <td class="lcol-col-mgn text-end">${formatNumber(item.Margin) || ""}</td>
+      `;
+      
+      row.addEventListener("click", () => {
+        selectedRowId = item.CollateralID || index;
+        Array.from(rowsBody.querySelectorAll("tr")).forEach((r) => r.classList.remove("is-selected"));
+        row.classList.add("is-selected");
+        
+        // Populate form with selected row data
+        populateFormWithRowData(item);
+        setMode("view");
+      });
+      
+      rowsBody.appendChild(row);
+    });
+  }
+
+  /**
+   * Populate form fields with selected row data
+   */
+  function populateFormWithRowData(item) {
+    const fields = {
+      CollateralID: item.CollateralID || "",
+      ApportionedRatio: item.ApportionedRatio || "",
+      ApportionedValue: formatNumber(item.ApportionedValue) || "",
+      Margin: formatNumber(item.Margin) || "",
+      ApportionedCollateralValue: formatNumber(item.ApportionedCollateralValue) || "",
+      LoanCollateralValue: formatNumber(item.LoanCollateralValue) || "",
+      ReferenceNo: item.ReferenceNo || item.RefNo || "",
+      AssignedDate: item.AssignedDate || "",
+      ExchangeRate: item.ExchangeRate || ""
+    };
+    
+    Object.entries(fields).forEach(([key, value]) => {
+      const field = root.querySelector(`#${key}`);
+      if (field) field.value = value;
+    });
+  }
+
+  /**
+   * Format number with thousand separators
+   */
+  function formatNumber(value) {
+    if (!value) return "";
+    const num = parseFloat(value);
+    if (isNaN(num)) return value;
+    return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ========== UI HELPER FUNCTIONS ==========
 
   function ensureEmptyState() {
     if (!rowsBody || !emptyEl) return;
@@ -192,7 +378,32 @@
     });
   });
 
-  // Init
-  ensureEmptyState();
-  setMode("view");
+  // ========== INITIALIZATION ==========
+  
+  /**
+   * Initialize the page
+   */
+  async function initPage() {
+    // Get ApplicationID from URL params or sessionStorage
+    const urlParams = new URLSearchParams(window.location.search);
+    currentApplicationID = urlParams.get("ApplicationID") || 
+                          urlParams.get("applicationID") || 
+                          window.sessionStorage.getItem("currentApplicationID") ||
+                          "";
+    
+    console.log("[Loan Collaterals] Current ApplicationID:", currentApplicationID);
+    
+    // Load data if ApplicationID is available
+    if (currentApplicationID) {
+      await loadCollateralsData(currentApplicationID);
+    } else {
+      console.warn("[Loan Collaterals] No ApplicationID found. Data will not be loaded.");
+    }
+    
+    ensureEmptyState();
+    setMode("view");
+  }
+
+  // Start initialization
+  initPage();
 })();

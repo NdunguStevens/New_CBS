@@ -15,6 +15,7 @@
     --radius: 3px;
     --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
     --transition: all 0.2s ease;
+    --title-bar-height: 22px;
 }
 
 * {
@@ -26,7 +27,7 @@
 body {
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     font-size: 11px;
-    background: var(--kairo-form-canvas-bg, #f4f5f7);
+    background: #F5F6F8;
     color: var(--text-dark);
 }
 
@@ -46,7 +47,7 @@ body {
 .kairo-toast-container {
     position: fixed;
     top: 14px;
-    right: 14px;
+    left: 14px;
     z-index: 99999;
     display: flex;
     flex-direction: column;
@@ -126,7 +127,7 @@ body {
 
 /* Window */
 .window {
-    background: var(--kairo-form-canvas-bg, #f4f5f7);
+    background: #F5F6F8;
     border: none;
     border-radius: 0;
     box-shadow: none;
@@ -141,25 +142,26 @@ body {
 .title-bar {
     background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
     color: var(--white);
-    padding: 10px 12px;
+    padding: 5px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    min-height: var(--title-bar-height);
 }
 
 .title-bar-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .title-icon {
-    font-size: 14px;
+    font-size: 12px;
 }
 
 .title-text {
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .title-bar-right {
@@ -171,12 +173,13 @@ body {
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: var(--white);
-    width: 26px;
-    height: 22px;
+    width: 20px;
+    height: 18px;
     border-radius: 2px;
     cursor: pointer;
     font-size: 10px;
     transition: var(--transition);
+    line-height: 1;
 }
 
 .title-btn:hover {
@@ -189,13 +192,17 @@ body {
     border-color: var(--danger);
 }
 
+.title-btn.refresh {
+    font-size: 11px;
+}
+
 /* Main Container */
 .main-container {
     display: flex;
     background: transparent;
     position: relative;
     --sidebar-width: 200px;
-    min-height: calc(100vh - 42px);
+    min-height: calc(100vh - var(--title-bar-height));
 }
 
 /* Sidebar */
@@ -205,7 +212,7 @@ body {
     border-right: 1px solid var(--border);
     padding: 10px;
     overflow-y: auto;
-    height: calc(100vh - 42px);
+    height: calc(100vh - var(--title-bar-height));
 }
 
 .nav-section {
@@ -335,7 +342,7 @@ body {
     padding: 10px 10px;
     background: transparent;
     overflow-y: auto;
-    height: calc(100vh - 42px);
+    height: calc(100vh - var(--title-bar-height));
 }
 
 /* Child form overlay (iframe host) */
@@ -361,7 +368,7 @@ body {
     min-height: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--kairo-form-canvas-bg, #f4f5f7);
+    background: #F5F6F8;
     box-shadow: var(--shadow-sm);
     overflow: hidden;
 }
@@ -391,7 +398,7 @@ body {
 
 .label-blue {
     color: var(--primary) !important;
-    font-weight: 600;
+    font-weight: 800;
 }
 
 .form-row input[type="text"],
@@ -402,12 +409,220 @@ body {
     border-radius: 4px;
     font-size: 10px;
     font-family: inherit;
-    font-weight: 600; /* bold input values */
+    font-weight: 800; /* bold input values */
     background: var(--white);
     color: var(--text-dark);
     transition: var(--transition);
     width: 80%;
     max-width: none;
+}
+
+/* Client lookup control (ID + Name + search icon) */
+.kairo-client-control {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+}
+
+.kairo-client-control input[type="text"] {
+    width: 100%;
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+}
+
+.kairo-client-control__id {
+    min-width: 120px;
+    max-width: 180px;
+    background: var(--white);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+.kairo-client-control__name {
+    min-width: 220px;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    border-color: #a5bcd6;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid #8aa4c0;
+    margin-left: 0;
+}
+
+.kairo-client-control__name[readonly] {
+    cursor: default;
+}
+
+.kairo-client-control .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
+    border-radius: 3px;
+    margin-left: 4px;
+}
+
+/* Product lookup control (ID + Name + search icon) */
+.kairo-product-control {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+}
+
+.kairo-product-control input[type="text"] {
+    width: 100%;
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+}
+
+.kairo-product-control__id {
+    min-width: 120px;
+    max-width: 180px;
+    background: var(--white);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+.kairo-product-control__name {
+    min-width: 220px;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    border-color: #a5bcd6;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid #8aa4c0;
+    margin-left: 0;
+}
+
+.kairo-product-control__name[readonly] {
+    cursor: default;
+}
+
+.kairo-product-control .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
+    border-radius: 3px;
+    margin-left: 4px;
+}
+
+/* Branch lookup control (ID + Name + search icon) */
+.kairo-branch-control {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+}
+
+.kairo-branch-control input[type="text"] {
+    width: 100%;
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+}
+
+.kairo-branch-control__id {
+    min-width: 120px;
+    max-width: 180px;
+    background: var(--white);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+.kairo-branch-control__name {
+    min-width: 220px;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    border-color: #a5bcd6;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid #8aa4c0;
+    margin-left: 0;
+}
+
+.kairo-branch-control__name[readonly] {
+    cursor: default;
+}
+
+.kairo-branch-control .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
+    border-radius: 3px;
+    margin-left: 4px;
+}
+
+/* Account lookup control (ID + Name + search icon) */
+.kairo-account-control {
+    display: grid;
+    grid-template-columns: 140px 1fr auto;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+}
+
+.kairo-account-control input[type="text"] {
+    width: 100%;
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+}
+
+.kairo-account-control__id {
+    min-width: 120px;
+    max-width: 180px;
+    background: var(--white);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+.kairo-account-control__name {
+    min-width: 220px;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    border-color: #a5bcd6;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid #8aa4c0;
+    margin-left: 0;
+}
+
+.kairo-account-control__name[readonly] {
+    cursor: default;
+}
+
+.kairo-account-control .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
+    border-radius: 3px;
+    margin-left: 4px;
 }
 
 .form-row input[type="text"]:focus,
@@ -440,15 +655,6 @@ body {
     width: 300px;
 }
 
-/* Header specific widths */
-#BranchID {
-    width: 50px;
-}
-
-#BranchName {
-    width: 250px;
-}
-
 .checkbox {
     width: 14px;
     height: 14px;
@@ -476,6 +682,24 @@ body {
 .form-row.two-col .col select {
     flex: 0 0 180px;
     max-width: 180px;
+}
+
+/* Money/Balance fields - right align */
+input[id*="Balance"],
+input[id*="balance"],
+input[id*="Amount"],
+input[id*="amount"],
+input[id*="Credits"],
+input[id*="Debits"],
+input[id*="Interest"],
+input[id*="Power"],
+input[id*="Rate"],
+input[id*="Charges"],
+.money-field,
+input[data-format="money"],
+input[data-format="currency"] {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Buttons */
@@ -594,6 +818,7 @@ body {
     padding: 6px 8px;
     border: 1px solid var(--border);
     font-size: 11px;
+    font-weight: 800;
     background: var(--secondary);
     border-radius: var(--radius);
     color: var(--text-gray);
@@ -608,7 +833,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: calc(100vh - 42px);
+    height: calc(100vh - var(--title-bar-height));
     overflow-y: auto;
 }
 
@@ -665,9 +890,14 @@ body {
     transition: var(--transition);
 }
 
-.btn-action:hover {
+.btn-action:hover:not(:disabled) {
     background: var(--primary);
     color: var(--white);
+}
+
+.btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .btn-action.underline {
@@ -681,7 +911,7 @@ body {
     color: var(--info);
 }
 
-.action-buttons .btn-action:nth-child(1):hover {
+.action-buttons .btn-action:nth-child(1):hover:not(:disabled) {
     background: var(--info);
     color: var(--white);
 }
@@ -691,7 +921,7 @@ body {
     color: var(--success);
 }
 
-.action-buttons .btn-action:nth-child(2):hover {
+.action-buttons .btn-action:nth-child(2):hover:not(:disabled) {
     background: var(--success);
     color: var(--white);
 }
@@ -701,7 +931,7 @@ body {
     color: var(--warning);
 }
 
-.action-buttons .btn-action:nth-child(3):hover {
+.action-buttons .btn-action:nth-child(3):hover:not(:disabled) {
     background: var(--warning);
     color: var(--white);
 }
@@ -711,7 +941,7 @@ body {
     color: var(--primary);
 }
 
-.action-buttons .btn-action:nth-child(4):hover {
+.action-buttons .btn-action:nth-child(4):hover:not(:disabled) {
     background: var(--primary);
     color: var(--white);
 }

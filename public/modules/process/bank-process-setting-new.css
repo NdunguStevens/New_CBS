@@ -25,7 +25,7 @@
 
 body {
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    background: #ffffff;
     color: var(--text-dark);
     min-height: 100vh;
     padding: 16px;
@@ -120,6 +120,14 @@ body {
     font-weight: 600;
     font-size: 14px;
     letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header > i {
+    font-size: 14px;
+    line-height: 1;
 }
 
 .card-body {
@@ -155,6 +163,35 @@ body {
     font-weight: 600;
     font-size: 13px;
     color: var(--text-dark);
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+}
+
+.field-label > i {
+    color: var(--primary-dark);
+    font-size: 12px;
+}
+
+.input-group-icon {
+    border: none;
+    border-left: 1px solid var(--border);
+    background: var(--primary);
+    color: #ffffff;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.input-group-icon:hover {
+    background: var(--primary-dark);
+}
+
+.input-group-icon:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
 }
 
 .field-label.required::after {
@@ -235,6 +272,11 @@ table thead th {
     white-space: nowrap;
 }
 
+table thead th > i {
+    color: var(--primary-dark);
+    margin-right: 6px;
+}
+
 table tbody tr {
     border-bottom: 1px solid var(--border);
     transition: var(--transition);
@@ -294,7 +336,8 @@ table tbody td {
 }
 
 .action-button.view:hover:not(:disabled) {
-    background: rgba(52, 152, 219, 0.1);
+    background: var(--info);
+    color: #ffffff;
 }
 
 .action-button.edit {
@@ -303,7 +346,8 @@ table tbody td {
 }
 
 .action-button.edit:hover:not(:disabled) {
-    background: rgba(243, 156, 18, 0.1);
+    background: var(--warning);
+    color: #ffffff;
 }
 
 .action-button.delete {
@@ -312,7 +356,8 @@ table tbody td {
 }
 
 .action-button.delete:hover:not(:disabled) {
-    background: rgba(231, 76, 60, 0.1);
+    background: var(--danger);
+    color: #ffffff;
 }
 
 .action-button.save {
@@ -322,7 +367,8 @@ table tbody td {
 }
 
 .action-button.save:hover:not(:disabled) {
-    background: rgba(39, 174, 96, 0.1);
+    background: var(--success);
+    color: #ffffff;
 }
 
 .action-button.cancel {
@@ -331,7 +377,8 @@ table tbody td {
 }
 
 .action-button.cancel:hover:not(:disabled) {
-    background: rgba(231, 76, 60, 0.1);
+    background: var(--danger);
+    color: #ffffff;
 }
 
 /* Responsive Design */

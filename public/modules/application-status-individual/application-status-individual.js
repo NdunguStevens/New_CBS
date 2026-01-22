@@ -3,8 +3,18 @@
  * Following Kairo Banking Application Standards
  */
 
-(function() {
+(async function() {
     'use strict';
+
+    // Load services
+    const { ServiceLoader } = window;
+    await ServiceLoader.loadCore();
+    await ServiceLoader.loadApplicationStatusIndividualService();
+    await ServiceLoader.loadSearchService();
+
+    // Get services
+    const ApplicationStatusIndividualService = window.ApplicationStatusIndividualService;
+    const SearchService = window.SearchService;
 
     // State Management Variables
     let currentApplication = null;
@@ -89,26 +99,69 @@
     }
 
     // View Function
-    function handleView() {
-        if (!elements.branchId.value) {
+    async function handleView() {
+        if (!elements.branchId.value || !elements.branchId.value.trim()) {
             showStatusMessage('Please enter a Branch ID to view application status.', 'warning');
             elements.branchId.focus();
             return;
         }
 
-        if (!elements.applicationId.value) {
+        if (!elements.applicationId.value || !elements.applicationId.value.trim()) {
             showStatusMessage('Please enter an Application ID to view application status.', 'warning');
             elements.applicationId.focus();
             return;
         }
         
-        // TODO: Fetch data from backend
-        showStatusMessage('Loading application status...', 'info');
+        async function fetchApplicationStatus() {
+            try {
+                const requestData = {
+                    OurBranchID: elements.branchId.value.trim(),
+                    ApplicationID: elements.applicationId.value.trim(),
+                    OperatorID: "web_portal" // Get from logged-in user context
+                };
+
+                showStatusMessage('Loading application status...', 'info');
+
+                const result = await ApplicationStatusIndividualService.getIndApplPendingDetail(requestData);
+
+                if (result.success) {
+                    // Backend returns Details, Details01, Details02
+                    const applicationData = result.data.Details || result.data;
+                    const clientData = result.data.Details01 ? result.data.Details01[0] : null;
+                    const statusReasons = result.data.Details02 || [];
+                    
+                    if (applicationData && applicationData.length > 0) {
+                        currentApplication = applicationData[0];
+                        populateApplicationDetails(currentApplication, clientData);
+                        
+                        statusReasonsData = statusReasons;
+                        populateStatusReasonsTable(statusReasonsData);
+                        
+                        showStatusMessage('Application status loaded successfully.', 'success');
+                    } else {
+                        showStatusMessage('No application found for the specified criteria.', 'info');
+                        clearApplicationDetails();
+                        clearTable();
+                    }
+                } else {
+                    // Handle specific error codes
+                    if (result.code === '091') {
+                        showStatusMessage('Application not found. Please check and try again.', 'warning');
+                    } else {
+                        showStatusMessage(result.message || 'Failed to load application status', 'error');
+                    }
+                    clearApplicationDetails();
+                    clearTable();
+                }
+            } catch (error) {
+                console.error('Error loading application status:', error);
+                showStatusMessage('Error loading application status: ' + error.message, 'error');
+                clearApplicationDetails();
+                clearTable();
+            }
+        }
         
-        // Simulate loading data
-        setTimeout(() => {
-            loadApplicationStatus();
-        }, 500);
+        fetchApplicationStatus();
     }
 
     // Cancel Function
@@ -148,44 +201,28 @@
         console.log('Application Status - Individual module initialized');
     }
 
-    // Load Application Status
-    function loadApplicationStatus() {
-        // TODO: Replace with actual API call
-        // Simulated data
-        currentApplication = null;
-        statusReasonsData = [];
-        
-        // Clear application details
-        clearApplicationDetails();
-        
-        if (!currentApplication) {
-            showStatusMessage('No application found for the specified criteria.', 'warning');
-            clearTable();
-        } else {
-            populateApplicationDetails(currentApplication);
-            populateStatusReasonsTable(statusReasonsData);
-            showStatusMessage('Application status loaded successfully.', 'success');
-        }
-    }
-
     // Populate Application Details
-    function populateApplicationDetails(application) {
-        elements.clientId.value = application.clientId || '';
-        elements.mailingAddress.value = application.mailingAddress || '';
-        elements.city.value = application.city || '';
-        elements.phone.value = application.phone || '';
-        elements.accountId.value = application.accountId || '';
-        elements.productId.value = application.productId || '';
-        elements.loanAmount.value = application.loanAmount || '';
-        elements.currencyId.value = application.currencyId || '';
-        elements.term.value = application.term || '';
-        elements.repaymentTerm.value = application.repaymentTerm || '';
-        elements.interestRate.value = application.interestRate || '';
-        elements.interestRateType.value = application.interestRateType || '';
-        elements.installmentAmount.value = application.installmentAmount || '';
-        elements.calculationMethod.value = application.calculationMethod || '';
-        elements.netCollateralValue.value = application.netCollateralValue || '';
-        elements.applicationStatus.value = application.applicationStatus || '';
+    function populateApplicationDetails(application, clientData) {
+        elements.clientId.value = application.ClientID || '';
+        elements.accountId.value = application.AccountID || '';
+        elements.productId.value = application.ProductID || '';
+        elements.loanAmount.value = application.LoanAmount || '';
+        elements.currencyId.value = application.CurrencyID || '';
+        elements.term.value = application.LoanTerm || '';
+        elements.repaymentTerm.value = application.RepaymentTerm || '';
+        elements.interestRate.value = application.InterestRate || '';
+        elements.interestRateType.value = application.InterestRateType || '';
+        elements.installmentAmount.value = application.InstallmentAmount || '';
+        elements.calculationMethod.value = application.CalculationMethod || '';
+        elements.netCollateralValue.value = application.NetCollateralValue || '';
+        elements.applicationStatus.value = application.WFAppStatus || application.ApplicationStatus || '';
+        
+        // Populate client data if available
+        if (clientData) {
+            elements.mailingAddress.value = clientData.Address1 || '';
+            elements.city.value = clientData.City || '';
+            elements.phone.value = clientData.Mobile || clientData.Phone1 || '';
+        }
     }
 
     // Clear Application Details
@@ -224,10 +261,10 @@
         reasons.forEach(reason => {
             const row = document.createElement('tr');
             row.innerHTML = `
-                <td>${reason.ruleName || ''}</td>
-                <td>${reason.ruleType || ''}</td>
-                <td>${reason.isPassed || ''}</td>
-                <td>${reason.remarks || ''}</td>
+                <td>${reason.RuleName || ''}</td>
+                <td>${reason.RuleType || ''}</td>
+                <td>${reason.IsPassed || ''}</td>
+                <td>${reason.Remarks || ''}</td>
             `;
             elements.statusReasonsTableBody.appendChild(row);
         });

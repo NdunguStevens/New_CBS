@@ -123,8 +123,9 @@
 
                   <div class="acl-row acl-row--lookup">
                     <label class="acl-label" for="accountId">Account ID</label>
-                    <input id="accountId" name="accountId" type="text" class="acl-input" />
-                    <button class="acl-btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account ID">🔍</button>
+                    <input id="accountId" name="accountId" type="text" class="acl-input" style="width: 40%;" />
+                    <input id="accountName" name="accountName" type="text" class="acl-input" style="width: 40%;" readonly />
+                    <button class="acl-btn-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup Account ID">🔍</button>
                   </div>
 
                   <div class="acl-row">
@@ -186,7 +187,11 @@
                   </div>
                   <div class="acl-row">
                     <label class="acl-label" for="productId">Product ID</label>
-                    <input id="productId" name="productId" type="text" class="acl-input" />
+                    <div class="acl-row acl-row--lookup" style="display: flex; gap: 4px; align-items: center;">
+                      <input id="productId" name="productId" type="text" class="acl-input" style="width: 40%;" />
+                      <input id="productName" name="productName" type="text" class="acl-input" style="width: 40%;" readonly />
+                      <button class="acl-btn-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup Product ID">🔍</button>
+                    </div>
                   </div>
 
                   <div class="acl-row">
@@ -236,6 +241,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-closing.js"></script>
 </body>
 </html>
