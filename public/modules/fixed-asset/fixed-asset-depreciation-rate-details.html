@@ -34,7 +34,8 @@
                   <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="cm-nav-items">
-                  <button type="button" class="cm-legacy-nav__item is-active" aria-current="page" data-fa-nav-target="rate-details">
+                  <button type="button" class="cm-legacy-nav__item is-active" aria-current="page"
+                    data-fa-nav-target="rate-details">
                     <span>Rate Details</span>
                   </button>
                 </div>
@@ -47,12 +48,15 @@
                   <label class="fa-rd-label" for="EffectiveDate">Effective Date</label>
                   <div class="fa-rd-effective-controls">
                     <div class="input-group">
-                      <input type="text" class="form-control" id="EffectiveDate" name="EffectiveDate" data-always-enabled />
-                      <button class="btn btn-outline-primary" type="button" aria-label="Select Effective Date" data-always-enabled>
+                      <input type="text" class="form-control" id="EffectiveDate" name="EffectiveDate"
+                        data-always-enabled />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Select Effective Date"
+                        data-always-enabled>
                         <i class="bi bi-caret-down-fill"></i>
                       </button>
                     </div>
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search Effective Date" data-always-enabled>
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Effective Date"
+                      data-always-enabled>
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -136,7 +140,6 @@
                 </div>
               </div>
             </div>
-            <div class="fa-rd-note" role="note">No details Found [No:1011]</div>
             <div id="faRdToast" class="alert alert-info mt-3 d-none" role="alert"></div>
           </section>
         </div>
@@ -150,8 +153,9 @@
             <button type="button" class="cm-shell__action" data-shell-mode="Add" disabled>Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update" disabled>Edit</button>
             <button type="button" class="cm-shell__action" data-fa-action="delete" disabled>Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-fa-action="cancel" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-action="save"
+              disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-fa-action="cancel" data-always-enabled>Cancel</button>
             <button type="button" class="cm-shell__action" data-fa-action="back">Back</button>
           </div>
         </div>
@@ -164,6 +168,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/pages/fixed-asset/fixed-asset-depreciation-rate-details.js"></script>
 </body>

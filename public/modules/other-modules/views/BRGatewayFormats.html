@@ -11,7 +11,7 @@
 </head>
 
 <body class="br-gateway-formats copilot-theme" data-page="br-gateway-formats">
-  <div class="cm-react-orbs" aria-hidden="true">
+  <div class="cm-react-orbs d-none" aria-hidden="true">
     <span class="cm-react-orb cm-react-orb--primary"></span>
     <span class="cm-react-orb cm-react-orb--secondary"></span>
     <span class="cm-react-orb cm-react-orb--accent"></span>
@@ -260,34 +260,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    (function initBrGatewayFormatsRouting() {
-      document.querySelectorAll('[data-brgf-route]').forEach((btn) => {
-        btn.addEventListener('click', (event) => {
-          event.preventDefault();
-          const route = btn.dataset.brgfRoute;
-          if (route) {
-            window.location.href = route;
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-brgf-toggle]').forEach((btn) => {
-        btn.addEventListener('click', (event) => {
-          event.preventDefault();
-          const toggleKey = btn.dataset.brgfToggle;
-          if (!toggleKey) return;
-          const target = document.querySelector(`[data-brgf-subnav="${toggleKey}"]`);
-          if (!target) return;
-
-          const willOpen = target.hidden;
-          target.hidden = !willOpen;
-          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-          btn.classList.toggle('is-open', willOpen);
-        });
-      });
-    })();
-  </script>
+  <script src="../../../assets/js/pages/other-modules/views/BRGatewayFormats.embedded.js"></script>
 </body>
 
 </html>

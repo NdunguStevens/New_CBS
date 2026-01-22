@@ -51,7 +51,7 @@
     const saveBtn = qs('[data-fa-gl-action="save"]');
     const cancelBtn = qs('[data-fa-gl-action="cancel"]');
     if (saveBtn) saveBtn.disabled = !isEditable;
-    if (cancelBtn) cancelBtn.disabled = !isEditable;
+    if (cancelBtn) cancelBtn.disabled = false;
   }
 
   function bindModeButtons() {
@@ -92,8 +92,20 @@
       setMode(MODES.VIEW);
     });
 
-    qs('[data-fa-gl-action="cancel"]')?.addEventListener("click", () => {
-      setToast("Cancelled.", "info");
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest('[data-fa-gl-action="cancel"]');
+      if (!target) return;
+
+      e.preventDefault();
+      const form = document.getElementById("fa-gl-form");
+      if (form) {
+        form.reset();
+        form.querySelectorAll("input, select, textarea").forEach(el => {
+          if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+          else el.value = "";
+        });
+      }
+      setToast("Screen cleared", "success");
       setMode(MODES.VIEW);
     });
 
