@@ -41,6 +41,7 @@
         .main-wrapper {
             display: grid;
             grid-template-columns: 200px 1fr 180px;
+            grid-template-rows: 1fr;
             gap: 15px;
             width: 100%;
             height: 100%;
@@ -112,53 +113,11 @@
             flex-direction: column;
             gap: 15px;
             overflow-y: auto;
+            overflow-x: hidden;
             padding-right: 5px;
-        }
-
-        /* Top Search Section */
-        .search-section {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            padding: 12px;
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-        }
-
-        .search-label {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--primary);
-            white-space: nowrap;
-        }
-
-        .search-input-group {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex: 1;
-            max-width: 600px;
-        }
-
-        .search-control {
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 5px 12px;
-            font-size: 13px;
-            height: 32px;
-            flex: 1;
-        }
-
-        .search-btn {
-            background: none;
-            border: none;
-            color: var(--primary);
-            cursor: pointer;
-            font-size: 16px;
-            padding: 0 5px;
+            min-height: 0;
+            padding-bottom: 80px;
+            height: 100%;
         }
 
         /* Table Section */
@@ -166,13 +125,19 @@
             background: white;
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            overflow: hidden;
-            flex: 0 0 200px;
+            overflow-y: auto;
+            min-height: 150px;
+            /* removed fixed flex height to allow modest growth if needed,
+               but typically we want it to be scrollable if too long.
+               Let's set a max-height or flex basis */
+            flex: 0 0 auto;
+            max-height: 300px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            flex-shrink: 0;
         }
 
         .table-responsive {
-            height: 100%;
+            width: 100%;
         }
 
         table {
@@ -183,19 +148,37 @@
 
         th {
             background: #f8fafc;
-            color: var(--text-muted);
-            font-weight: 600;
+            color: var(--primary);
+            /* Blue headers per common kairo style */
+            font-weight: 700;
             text-align: left;
-            padding: 10px 15px;
+            padding: 12px 20px;
             border-bottom: 2px solid var(--border-color);
             position: sticky;
             top: 0;
+            z-index: 10;
         }
 
         td {
-            padding: 10px 15px;
+            padding: 12px 20px;
             border-bottom: 1px solid var(--border-color);
             color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #f0f9ff;
+            cursor: pointer;
+        }
+
+        /* Scrollbar styling for table section */
+        .table-section::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .table-section::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
         }
 
         /* Behind The Scene Grid */
@@ -203,8 +186,11 @@
             border: 1px solid var(--border-color);
             border-radius: 12px;
             background: white;
-            overflow: hidden;
+            /* overflow: hidden; Removed to prevent clipping */
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
         }
 
         .bts-header {
@@ -216,49 +202,56 @@
         }
 
         .bts-grid {
-            padding: 20px;
+            padding: 25px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 25px;
+            gap: 40px;
         }
 
         .bts-column {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 15px;
         }
 
         .bts-field {
             display: grid;
-            grid-template-columns: 150px 1fr 32px;
+            grid-template-columns: 140px 1fr 36px;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .bts-field.no-plus {
-            grid-template-columns: 150px 1fr;
+            grid-template-columns: 140px 1fr;
         }
 
         .bts-label {
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 600;
-            color: var(--text-main);
+            color: var(--text-muted);
             text-align: right;
-            white-space: nowrap;
         }
 
         .bts-input {
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            padding: 4px 10px;
-            font-size: 11px;
-            height: 28px;
-            background: #f8fafc;
+            padding: 6px 12px;
+            font-size: 13px;
+            height: 36px;
+            background: white;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .bts-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
         .plus-btn {
-            width: 32px;
-            height: 28px;
+            width: 36px;
+            height: 36px;
             border: 1px solid var(--border-color);
             background: #f8fafc;
             border-radius: 6px;
@@ -268,50 +261,128 @@
             color: var(--text-muted);
             font-size: 14px;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
         .plus-btn:hover {
-            background: #f1f5f9;
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Top Search Section */
+        .search-section {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 20px;
+            padding: 10px 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            flex-shrink: 0;
+        }
+
+        .search-label {
+            font-size: 13px;
+            font-weight: 700;
             color: var(--primary);
+            white-space: nowrap;
+            min-width: 140px;
+            text-align: right;
+        }
+
+        .search-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            max-width: 800px;
+        }
+
+        .search-control {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-size: 13px;
+            height: 40px;
+            flex: 1;
+            background: white;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .search-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-control:read-only {
+            background-color: #f8fafc;
+        }
+
+        .search-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0 10px;
+            transition: transform 0.2s;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.1);
+            color: var(--primary-hover);
         }
 
         /* Bottom Audit Section */
         .audit-section {
-            padding: 15px;
+            padding: 20px;
             border-top: 1px solid var(--border-color);
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            gap: 20px;
             background: #f8fafc;
         }
 
         .audit-group {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
         }
 
         .audit-row {
             display: grid;
-            grid-template-columns: 80px 1fr;
+            grid-template-columns: 90px 1fr;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
         }
 
         .audit-label {
             font-size: 10px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-muted);
             text-align: right;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .audit-input {
             border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 2px 8px;
-            font-size: 10px;
-            height: 22px;
+            border-radius: 6px;
+            padding: 4px 12px;
+            font-size: 11px;
+            height: 30px;
             background: white;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .audit-input:read-only {
+            background-color: #f1f5f9;
+            color: #64748b;
         }
 
         /* Right Sidebar Actions */
@@ -489,21 +560,21 @@
                 <div class="audit-section">
                     <div class="audit-group">
                         <div class="audit-row"><label class="audit-label">Created By</label><input type="text"
-                                class="audit-input" id="txtCreatedBy"></div>
+                                class="audit-input" id="txtCreatedBy" readonly></div>
                         <div class="audit-row"><label class="audit-label">Created On</label><input type="text"
-                                class="audit-input" id="txtCreatedOn"></div>
+                                class="audit-input" id="txtCreatedOn" readonly></div>
                     </div>
                     <div class="audit-group">
                         <div class="audit-row"><label class="audit-label">Modified By</label><input type="text"
-                                class="audit-input" id="txtModifiedBy"></div>
+                                class="audit-input" id="txtModifiedBy" readonly></div>
                         <div class="audit-row"><label class="audit-label">Modified On</label><input type="text"
-                                class="audit-input" id="txtModifiedOn"></div>
+                                class="audit-input" id="txtModifiedOn" readonly></div>
                     </div>
                     <div class="audit-group">
                         <div class="audit-row"><label class="audit-label">Supervised By</label><input type="text"
-                                class="audit-input" id="txtSupervisedBy"></div>
+                                class="audit-input" id="txtSupervisedBy" readonly></div>
                         <div class="audit-row"><label class="audit-label">Supervised On</label><input type="text"
-                                class="audit-input" id="txtSupervisedOn"></div>
+                                class="audit-input" id="txtSupervisedOn" readonly></div>
                     </div>
                 </div>
             </div>
