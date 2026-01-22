@@ -253,8 +253,16 @@
         productIdInput.addEventListener('blur', async () => {
             const clientIdVal = document.getElementById('ClientID')?.value?.trim() || '';
             const productIdVal = productIdInput.value.trim();
-            if (currentMode !== 'ADD') return;
-            if (!clientIdVal || !productIdVal) return;
+            console.log('[wireProductControl] Blur event - Mode:', currentMode, 'ClientID:', clientIdVal, 'ProductID:', productIdVal);
+            if (currentMode !== 'ADD') {
+                console.log('[wireProductControl] Not in ADD mode, skipping fetch');
+                return;
+            }
+            if (!clientIdVal || !productIdVal) {
+                console.log('[wireProductControl] Missing ClientID or ProductID, skipping fetch');
+                return;
+            }
+            console.log('[wireProductControl] Calling fetchAccountOpeningDetails...');
             try {
                 await fetchAccountOpeningDetails();
             } catch (error) {
@@ -948,9 +956,13 @@
                         if (nameInput) nameInput.value = desc;
                         closeProductSearchPanel();
                         // Trigger opening details fetch after product selection
+                        console.log('[Product Search Button] Product selected, Mode:', currentMode, 'ProductID:', pid);
                         setTimeout(() => {
                             if (currentMode === 'ADD') {
+                                console.log('[Product Search Button] Calling fetchAccountOpeningDetails...');
                                 fetchAccountOpeningDetails();
+                            } else {
+                                console.log('[Product Search Button] Not in ADD mode, skipping fetch');
                             }
                         }, 100);
                     });
@@ -967,9 +979,13 @@
                         if (nameInput) nameInput.value = desc;
                         closeProductSearchPanel();
                         // Trigger opening details fetch after product selection
+                        console.log('[Product Search DblClick] Product selected, Mode:', currentMode, 'ProductID:', pid);
                         setTimeout(() => {
                             if (currentMode === 'ADD') {
+                                console.log('[Product Search DblClick] Calling fetchAccountOpeningDetails...');
                                 fetchAccountOpeningDetails();
+                            } else {
+                                console.log('[Product Search DblClick] Not in ADD mode, skipping fetch');
                             }
                         }, 100);
                     });
@@ -1288,10 +1304,24 @@
         // Disable all form controls
         disableFormControls();
         
+        // Reset action buttons to original state
+        const actionButtons = document.querySelectorAll('.btn-action');
+        actionButtons.forEach(btn => {
+            const action = btn.textContent.trim();
+            // Enable View and Add buttons, disable Edit and Save
+            if (action === 'View' || action === 'Add') {
+                btn.disabled = false;
+                btn.classList.add('underline');
+            } else if (action === 'Edit' || action === 'Save') {
+                btn.disabled = false;
+                btn.classList.remove('underline');
+            }
+        });
+        
         // Show confirmation toast
         showToast('Form refreshed successfully', 'success');
         
-        console.log('[AccountMaintenance] Form refreshed - all controls cleared except branch, mode reset to VIEW');
+        console.log('[AccountMaintenance] Form refreshed - all controls cleared except branch, buttons reset, mode reset to VIEW');
     }
 
     // Expose refreshForm to parent window for dashboard refresh button
@@ -1701,9 +1731,11 @@
     }
 
     async function fetchAccountOpeningDetails() {
+        console.log('[fetchAccountOpeningDetails] Function called');
         const AccountService = await ensureAccountServiceLoaded();
         if (!AccountService?.getAccountOpeningDetails) {
             console.error('[AccountMaintenance] Account service is not available');
+            showToast('Account service not available', 'error');
             return;
         }
 
@@ -1712,8 +1744,11 @@
         const productId = document.getElementById('ProductID')?.value?.trim() || '';
         const branchId = branchIdInput ? String(branchIdInput.value || '').trim() : '';
 
+        console.log('[fetchAccountOpeningDetails] Values - ClientID:', clientId, 'ProductID:', productId, 'BranchID:', branchId);
+
         if (!clientId || !productId) {
             console.warn('[AccountMaintenance] Missing required fields for opening details fetch');
+            showToast('ClientID and ProductID are required', 'warning');
             return;
         }
 
@@ -1728,8 +1763,11 @@
             console.log('[AccountMaintenance] Fetching opening details with payload:', payload);
             const result = await AccountService.getAccountOpeningDetails(payload);
             
+            console.log('[AccountMaintenance] Opening details raw result:', result);
+            
             if (!result?.success) {
                 console.error('[AccountMaintenance] GetAccountOpeningDetails failed:', result);
+                showToast(result?.message || 'Failed to fetch opening details', 'error');
                 return;
             }
 
@@ -1842,10 +1880,12 @@
             });
         }
 
-        // Enable specific fields for Add mode
+        // Enable specific fields for Add mode that user can initially enter
         const fieldsToEnable = [
             'ClientID', 'ProductID', 'LiquidationAccountID', 'SalesOfficer',
-            'AccountClassID', 'OperatingModeID', 'AccountOfficerID'
+            'AccountClassID', 'OperatingModeID', 'AccountOfficerID',
+            // Add lookup buttons
+            'btnClientLookup', 'btnProductLookup'
         ];
         
         fieldsToEnable.forEach(fieldId => {
