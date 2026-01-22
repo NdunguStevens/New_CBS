@@ -32,6 +32,7 @@
         setupEventListeners();
         setupModalEventListeners();
         initializeFormState();
+        setupMessageListeners();
         console.log('✅ User Maintenance initialized with UserService');
     }
 
@@ -93,6 +94,41 @@
         updateButtonStates();
     }
 
+    /**
+     * Setup message listeners for iframe communication
+     */
+    function setupMessageListeners() {
+        window.addEventListener('message', (event) => {
+            if (event.data?.type === 'CLIENT_SELECTED') {
+                const clientId = event.data.clientId;
+                const clientData = event.data.data;
+                if (clientId) {
+                    document.getElementById('userId').value = clientId;
+                    // Close the modal
+                    hideClientSearchModal();
+                    // Fetch client details
+                    fetchClientDetails(clientId);
+                }
+            }
+            if (event.data?.type === 'USER_SELECTED') {
+                const loginId = event.data.loginId;
+                const userData = event.data.data;
+                if (loginId) {
+                    document.getElementById('loginId').value = loginId;
+                    // Close the modal
+                    hideUserSearchModal();
+                    // Fetch user details
+                    handleLoginSearch();
+                }
+            }
+            // Also listen for kairo-dataentry-close to close the modal
+            if (event.data?.type === 'kairo-dataentry-close') {
+                hideClientSearchModal();
+                hideUserSearchModal();
+            }
+        });
+    }
+
     function setupEventListeners() {
         const loginIdInput = document.getElementById('loginId');
         
@@ -119,6 +155,20 @@
             if (clientId) {
                 fetchClientDetails(clientId);
             }
+        });
+        
+        // Add click event for search button next to Client ID
+        const clientIdSearchButton = document.querySelector('#userId').parentElement.querySelector('.btn-inline-search');
+        clientIdSearchButton?.addEventListener('click', (event) => {
+            event.preventDefault();
+            showClientSearchModal();
+        });
+        
+        // Add click event for search button next to Login ID
+        const loginIdSearchButton = document.querySelector('#loginId').parentElement.querySelector('.btn-inline-search');
+        loginIdSearchButton?.addEventListener('click', (event) => {
+            event.preventDefault();
+            showUserSearchModal();
         });
         
         // Action bar buttons
@@ -152,6 +202,127 @@
     }
 
     /**
+     * Show the client search modal
+     */
+    function showClientSearchModal() {
+        const modal = document.getElementById('userMaintenanceClientSearchModal');
+        const frame = document.getElementById('userMaintenanceClientSearchFrame');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+        if (frame) {
+            frame.src = '../common/client-search.html';
+        }
+    }
+
+    /**
+     * Hide the client search modal
+     */
+    function hideClientSearchModal() {
+        const modal = document.getElementById('userMaintenanceClientSearchModal');
+        const frame = document.getElementById('userMaintenanceClientSearchFrame');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        if (frame) {
+            frame.src = 'about:blank';
+        }
+    }
+
+    /**
+     * Show the user search modal
+     */
+    function showUserSearchModal() {
+        const modal = document.getElementById('userMaintenanceUserSearchModal');
+        const frame = document.getElementById('userMaintenanceUserSearchFrame');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+        if (frame) {
+            frame.src = '../common/user-search.html';
+        }
+    }
+
+    /**
+     * Hide the user search modal
+     */
+    function hideUserSearchModal() {
+        const modal = document.getElementById('userMaintenanceUserSearchModal');
+        const frame = document.getElementById('userMaintenanceUserSearchFrame');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+        if (frame) {
+            frame.src = 'about:blank';
+        }
+    }
+
+    /**
+     * Fetch client details using ClientService.getClient
+     * @param {string} clientId - The client ID to fetch
+     */
+    async function fetchClientDetails(clientId) {
+        try {
+            const operatorId = window.Environment?.operatorId || 'CSADM';
+            const branchId = window.Environment?.branchId || '0101';
+            
+            const requestData = {
+                ClientID: clientId,
+                OurBranchID: '0101',
+                OperatorID: 'CSADM',
+                Direction: 0
+            };
+            
+            const response = await ClientService.getClient(requestData);
+            console.log('Client details response:', response);
+            
+            if (response.success && response.data) {
+                // Check if client data exists
+                const hasClientData = response.data.Details01?.length > 0 || response.data.Details02?.length > 0;
+                
+                if (hasClientData) {
+                    // Extract client data from Details01 and Details02
+                    const clientData = response.data.Details01?.[0];
+                    const personalData = response.data.Details02?.[0];
+                    
+                    if (clientData) {
+                        // Populate fields from Details01
+                        document.getElementById('fullName').value = clientData.Name || '';
+                        document.getElementById('address').value = clientData.Address1 || '';
+                        document.getElementById('city').value = clientData.CityID || '';
+                        document.getElementById('country').value = clientData.CountryID || '';
+                        document.getElementById('phone').value = clientData.Phone1 || '';
+                        document.getElementById('mobile').value = clientData.Mobile || '';
+                        document.getElementById('email').value = clientData.Email || '';
+                    }
+                    
+                    if (personalData) {
+                        // Populate fields from Details02
+                        document.getElementById('title').value = personalData.TitleID || '';
+                        document.getElementById('gender').value = personalData.GenderID || '';
+                        
+                        // Format date for date input
+                        if (personalData.DateOfBirth) {
+                            const date = new Date(personalData.DateOfBirth);
+                            const formattedDate = date.toISOString().split('T')[0];
+                            document.getElementById('dateOfBirth').value = formattedDate;
+                        }
+                    }
+                    
+                    showStatus(`Client details loaded for ${clientId}`, 'success');
+                } else {
+                    showStatus(`Client ${clientId} not found`, 'error');
+                }
+            } else {
+                showStatus(`Client ${clientId} not found`, 'error');
+            }
+        } catch (error) {
+            console.error('Error fetching client details:', error);
+            showStatus(`Error fetching client ${clientId}: ${error.message}`, 'error');
+        }
+    }
+
+    /**
      * Fetch user from API using loginId (OperatorID)
      */
     async function handleLoginSearch() {
@@ -168,7 +339,7 @@
             // Call UserService with appropriate parameters
             const result = await UserService.getUsers({
                 LoginOperatorID: loginId,
-                OurBranchID: "002", // TODO: Get from session/context
+                OurBranchID: "0603", // TODO: Get from session/context
                 RequireOperatorID: loginId,
                 Direction: 0 // 0 for exact match, could be 1 for next, -1 for previous
             });
@@ -415,6 +586,22 @@
                 content?.insertBefore(closedBanner, content.firstChild);
             }
             closedBanner.style.display = 'flex';
+            
+            // Make ALL form fields readonly/disabled for closed accounts
+            const allInputs = form.querySelectorAll('input, select, textarea');
+            allInputs.forEach(el => {
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    el.disabled = true;
+                } else {
+                    el.readOnly = true;
+                }
+                // Apply disabled styling
+                el.style.backgroundColor = '#f5f5f5';
+                el.style.cursor = 'not-allowed';
+                if (el.type === 'checkbox') {
+                    el.style.opacity = '0.5';
+                }
+            });
         } else {
             // Remove closed user styling
             form?.classList.remove('user-closed');
@@ -425,6 +612,9 @@
             if (closedBanner) {
                 closedBanner.style.display = 'none';
             }
+            
+            // Re-enable fields based on current edit mode
+            setEditMode(isEditMode);
         }
         
         // Update button states
@@ -594,6 +784,20 @@
             hideCloseUserConfirmModal();
             showCloseUserModal();
         });
+
+        // Client Search Modal
+        const clientSearchCloseBtn = document.getElementById('userMaintenanceClientSearchModalCloseBtn');
+        if (clientSearchCloseBtn) clientSearchCloseBtn.addEventListener('click', () => {
+            console.log('Client search modal close button clicked');
+            hideClientSearchModal();
+        });
+
+        // User Search Modal
+        const userSearchCloseBtn = document.getElementById('userMaintenanceUserSearchModalCloseBtn');
+        if (userSearchCloseBtn) userSearchCloseBtn.addEventListener('click', () => {
+            console.log('User search modal close button clicked');
+            hideUserSearchModal();
+        });
     }
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -633,7 +837,7 @@
             ClosedReasonID: closeReasonCode,  // Single character code (S, R, T)
             ClosedReason: closeReasonText,    // Free text reason
             SupervisedBy: null,               // NULL as per proc
-            NewRecord: 2                      // 2 for close operation
+            NewRecord: currentUser?.Details02?.[0]?.UpdateCount || 0  // Use UpdateCount for optimistic locking
         };
         try {
             showStatus('Closing user...', 'info');
@@ -720,13 +924,14 @@
                 IsBiometric: 0, // Default to non-biometric
                 Remarks: document.getElementById('remarks').value.trim() || null,
                 ShowTips: document.getElementById('allowPopupAlerts').checked ? 1 : 0,
-                CreatedBy: currentUser ? (currentUser.Details02?.[0]?.CreatedBy || loginId) : loginId,
+                CreatedBy: currentUser ? (currentUser.Details02?.[0]?.CreatedBy || 'CSADM') : 'CSADM',
                 CreatedOn: currentUser ? (currentUser.Details02?.[0]?.CreatedOn || new Date().toISOString()) : new Date().toISOString(),
-                ModifiedBy: loginId, // Current operator
+                ModifiedBy: 'CSADM  ', // Current operator
                 ModifiedOn: new Date().toISOString(),
                 SupervisedBy: null,
-                NewRecord: currentUser ? 0 : 1 // 1 for new, 0 for edit
+                NewRecord: currentUser ? (currentUser.Details02?.[0]?.UpdateCount || 0) : 0, // 0 for add, UpdateCount for edit
             };
+            console.log('Save user request data:', requestData);
             
             const result = await UserService.addEditUser(requestData);
             
@@ -757,19 +962,37 @@
 
     function setEditMode(enabled) {
         isEditMode = enabled;
-        // Only allow editing of password, employeeId, languageId in edit mode. All fields in add mode.
+        
+        // If user is closed, keep all fields readonly regardless of edit mode
+        if (isUserClosed) {
+            const allInputs = document.querySelectorAll('#userMaintenanceForm input, #userMaintenanceForm select, #userMaintenanceForm textarea');
+            allInputs.forEach(el => {
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    el.disabled = true;
+                } else {
+                    el.readOnly = true;
+                }
+                el.style.backgroundColor = '#f5f5f5';
+                el.style.cursor = 'not-allowed';
+                if (el.type === 'checkbox') {
+                    el.style.opacity = '0.5';
+                }
+            });
+            updateButtonStates();
+            return;
+        }
+        
+        // Personal details fields should not be editable in add/edit modes
         let editableFields;
         if (enabled && currentUser) {
-            // Edit mode: only allow password, employeeId, languageId
-            editableFields = ['password', 'confirmPassword', 'employeeId', 'languageId'];
+            // Edit mode: only allow password, employeeId, languageId, remarks
+            editableFields = ['password', 'confirmPassword', 'employeeId', 'languageId', 'remarks'];
         } else {
-            // Add mode: allow all fields
+            // Add mode: allow login and advanced settings, but not personal details
             editableFields = [
-                'userId', 'password', 'confirmPassword', 'employeeId', 'languageId',
-                'fullName', 'title', 'address', 'city', 'country', 'phone', 'mobile',
-                'email', 'gender', 'dateOfBirth', 'cannotChangePassword',
-                'mustChangeNextLogin', 'allowPopupAlerts', 'accountStatus',
-                'lockReason', 'remarks'
+                'password', 'confirmPassword', 'employeeId', 'languageId',
+                'cannotChangePassword', 'mustChangeNextLogin', 'allowPopupAlerts',
+                'accountStatus', 'lockReason', 'remarks'
             ];
         }
 
@@ -825,6 +1048,13 @@
                 element.style.cursor = 'not-allowed';
             }
         });
+
+        // Disable search button in edit mode only
+        const clientIdSearchButton = document.querySelector('#userId').parentElement.querySelector('.btn-inline-search');
+        if (clientIdSearchButton) {
+            clientIdSearchButton.disabled = enabled && currentUser;
+            clientIdSearchButton.style.opacity = (enabled && currentUser) ? '0.5' : '1';
+        }
 
         updateButtonStates();
     }

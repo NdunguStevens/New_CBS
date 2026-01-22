@@ -17341,9 +17341,10 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   width: 100%;
 }
 
-max-width: 1280px;
-width: 100%;
-margin: 0 auto;
+body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .cm-workspace {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .cm-legacy-content {
@@ -17516,7 +17517,6 @@ body.brown-theme .form-control:focus,
 body.brown-theme .form-select:focus {
   border-color: #8d6e63 !important;
   box-shadow: 0 0 0 0.25rem rgba(141, 110, 99, 0.15) !important;
-}
 }
 
 :root {
