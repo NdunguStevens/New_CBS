@@ -8,6 +8,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="loan-application.css">
+    <link rel="stylesheet" href="client-search-modal.css">
+    <link rel="stylesheet" href="application-search-modal.css">
+    <link rel="stylesheet" href="center-search-modal.css">
+    <link rel="stylesheet" href="group-search-modal.css">
 </head>
 <body>
     <div class="loan-container">
@@ -36,9 +40,9 @@
                         <div class="form-group">
                             <label for="branchId"><i class="bi bi-building"></i> Branch ID</label>
                             <div class="input-display-group">
-                                <input type="text" id="branchId" class="form-input-segment-id" value="0101" placeholder="ID" readonly>
+                                <input type="text" id="branchId" class="form-input-segment-id" placeholder="ID">
                                 <span class="segment-divider"></span>
-                                <input type="text" id="branchName" class="form-input-segment-name" value="Head Office" readonly>
+                                <input type="text" id="branchName" class="form-input-segment-name" placeholder="Branch Name" readonly>
                                 <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -72,7 +76,7 @@
                         <div class="form-group">
                             <label for="applicationId"><i class="bi bi-file-text"></i> Application ID</label>
                             <div class="input-display-group">
-                                <input type="text" id="applicationId" class="form-input-segment-id" placeholder="ID" readonly>
+                                <input type="text" id="applicationId" class="form-input-segment-id" placeholder="ID">
                                 <span class="segment-divider"></span>
                                 <input type="text" id="applicationName" class="form-input-segment-name" placeholder="Description" readonly>
                                 <button class="search-icon-btn-inline" id="searchApplicationBtn" title="Search Application">
@@ -83,7 +87,7 @@
 
                         <div class="form-group">
                             <label for="applicationDate"><i class="bi bi-calendar-check"></i> Date</label>
-                            <input type="date" id="applicationDate" class="form-input" value="2025-08-29">
+                            <input type="date" id="applicationDate" class="form-input">
                         </div>
                     </div>
                 </div>
@@ -94,9 +98,9 @@
                         <div class="form-group">
                             <label for="clientBranchId"><i class="bi bi-building"></i> Client Branch ID</label>
                             <div class="input-display-group">
-                                <input type="text" id="clientBranchId" class="form-input-segment-id" value="0101" placeholder="ID" readonly>
+                                <input type="text" id="clientBranchId" class="form-input-segment-id" placeholder="ID">
                                 <span class="segment-divider"></span>
-                                <input type="text" id="clientBranchName" class="form-input-segment-name" value="Head Office" readonly>
+                                <input type="text" id="clientBranchName" class="form-input-segment-name" placeholder="Branch Name" readonly>
                                 <button class="search-icon-btn-inline" id="searchClientBranchBtn" title="Search Branch">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -468,7 +472,27 @@
         </div>
     </div>
 
+    <!-- Client Search Modal -->
+    <div id="clientSearchModalContainer"></div>
+
+    <!-- Application Search Modal -->
+    <div id="applicationSearchModalContainer"></div>
+
+    <!-- Center Search Modal -->
+    <div id="centerSearchModalContainer"></div>
+
+    <!-- Group Search Modal -->
+    <div id="groupSearchModalContainer"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ONLY 2 scripts needed following the cheat sheet pattern -->
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="centerSearchService.js"></script>
+    <script src="groupSearchService.js"></script>
+    <script src="client-search-modal.js"></script>
+    <script src="application-search-modal.js"></script>
+    <script src="center-search-modal.js"></script>
+    <script src="group-search-modal.js"></script>
     <script src="loan-application.js"></script>
 </body>
 </html>

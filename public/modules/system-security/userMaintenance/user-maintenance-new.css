@@ -1099,8 +1099,8 @@ textarea.form-control {
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
-    border: 1px solid #ef5350;
+    background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+    border: 1px solid #8b0000;
     border-radius: var(--radius);
     margin-bottom: 12px;
     animation: closedBannerPulse 2s ease-in-out infinite;
@@ -1108,28 +1108,29 @@ textarea.form-control {
 
 .closed-user-banner i {
     font-size: 18px;
-    color: #c62828;
+    color: #ffffff;
 }
 
 .closed-user-banner span {
     font-weight: 600;
     font-size: 12px;
-    color: #c62828;
+    color: #ffffff;
 }
 
 @keyframes closedBannerPulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 83, 80, 0.4); }
-    50% { box-shadow: 0 0 0 6px rgba(239, 83, 80, 0); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(139, 0, 0, 0); }
 }
 
 .user-closed-state .card {
-    border-color: #ef5350 !important;
-    box-shadow: 0 0 0 2px rgba(239, 83, 80, 0.15);
+    border-color: #8b0000 !important;
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.15);
 }
 
 .user-closed-state .card-header {
-    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%) !important;
-    border-bottom-color: #ef5350 !important;
+    background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%) !important;
+    border-bottom-color: #8b0000 !important;
+    color: #ffffff !important;
 }
 
 .user-closed-state .form-control,
@@ -1137,8 +1138,9 @@ textarea.form-control {
 .user-closed-state input,
 .user-closed-state select,
 .user-closed-state textarea {
-    background-color: #fff5f5 !important;
-    border-color: #ffcdd2 !important;
+    background-color: #ffebee !important;
+    border-color: #d32f2f !important;
+    color: #2c3e50 !important;
 }
 
 .user-closed-state .form-control:disabled,
@@ -1146,6 +1148,6 @@ textarea.form-control {
 .user-closed-state input:disabled,
 .user-closed-state select:disabled,
 .user-closed-state textarea:disabled {
-    background-color: #ffebee !important;
-    color: #b71c1c !important;
+    background-color: #ffcdd2 !important;
+    color: #8b0000 !important;
 }
