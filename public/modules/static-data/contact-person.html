@@ -36,7 +36,7 @@
                   <input type="text" class="form-control" id="ContactPersonID" name="ContactPersonID" required
                     data-always-enabled />
                   <button class="btn btn-outline-primary" type="button" aria-label="Search contact person"
-                    data-always-enabled>
+                    data-always-enabled data-contact-action="search">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
@@ -46,10 +46,14 @@
                 <label class="cbs-label" for="Title">Title</label>
                 <select id="Title" name="Title" class="form-select">
                   <option value="">--Select--</option>
-                  <option>Mr</option>
-                  <option>Mrs</option>
-                  <option>Ms</option>
-                  <option>Dr</option>
+                  <option value="Doctor">Doctor</option>
+                  <option value="Mr">Mr</option>
+                  <option value="Ms">Ms</option>
+                  <option value="Mrs">Mrs</option>
+                  <option value="Not-Specified">Not-Specified</option>
+                  <option value="Professor">Professor</option>
+                  <option value="Ambassador">Ambassador</option>
+                  <option value="Priest">Priest</option>
                 </select>
               </div>
 
@@ -88,19 +92,19 @@
             <div class="cp-fields-grid cp-fields-grid--audit">
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="CreatedBy">Created By</label>
-                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" disabled />
               </div>
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" disabled />
               </div>
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="CreatedOn">Created On</label>
-                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" disabled />
               </div>
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" disabled />
               </div>
             </div>
 
@@ -131,6 +135,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/contact-person.js"></script>
 </body>
 

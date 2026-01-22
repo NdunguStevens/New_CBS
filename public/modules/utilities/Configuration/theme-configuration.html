@@ -16,14 +16,14 @@
 </head>
 
 <body class="copilot-theme" data-page="theme-configuration">
-  <main class="container-fluid p-3">
-    <div class="card-surface p-3">
+  <main class="container-xl py-3 theme-shell">
+    <div class="card-surface theme-panel p-3 p-md-4">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
           <h5 class="mb-1"><i class="fa-solid fa-palette me-2"></i>Theme Configuration</h5>
           <div class="text-muted">Configure typography and system colors. Changes apply system-wide.</div>
         </div>
-        <button class="btn btn-outline-secondary" type="button" data-action="reset">
+        <button class="btn btn-outline-secondary btn-sm" type="button" data-action="reset">
           Reset to Default
         </button>
       </div>
@@ -34,20 +34,24 @@
         <div class="col-12 col-md-4">
           <label class="form-label fw-semibold">Font</label>
           <select class="form-select" data-font-family>
-            <option value="Montserrat, sans-serif">Montserrat (Default)</option>
+            <option value="Arial, sans-serif">Arial (Default)</option>
+            <option value="Roboto, system-ui, -apple-system, sans-serif">Roboto</option>
+            <option value="'Times New Roman', serif">Times New Roman</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Courier New', monospace">Courier New</option>
+            <option value="Montserrat, sans-serif">Montserrat</option>
             <option value="Segoe UI, system-ui, -apple-system, sans-serif">Segoe UI</option>
             <option value="Inter, system-ui, -apple-system, sans-serif">Inter</option>
-            <option value="Roboto, system-ui, -apple-system, sans-serif">Roboto</option>
           </select>
         </div>
         <div class="col-12 col-md-4">
           <label class="form-label fw-semibold">Base Font Size</label>
           <select class="form-select" data-font-size>
             <option value="12px">12px</option>
-            <option value="13px">13px</option>
-            <option value="14px" selected>14px</option>
-            <option value="15px">15px</option>
-            <option value="16px">16px</option>
+            <option value="14px">14px</option>
+            <option value="16px" selected>16px</option>
+            <option value="18px">18px</option>
+            <option value="20px">20px</option>
           </select>
         </div>
         <div class="col-12 col-md-4">
@@ -61,7 +65,7 @@
         </div>
 
         <div class="col-12 d-flex gap-2 justify-content-end">
-          <button class="btn btn-primary" type="button" data-action="apply-theme-model">
+          <button class="btn btn-primary btn-sm" type="button" data-action="apply-theme-model">
             Apply Theme Settings
           </button>
         </div>
@@ -69,7 +73,7 @@
 
       <hr class="my-3" />
 
-      <div class="card-surface p-3">
+      <div class="card-surface p-3 compact-section">
         <h6 class="mb-2">Account Maintenance</h6>
         <div class="text-muted mb-3">Theme the Account Maintenance canvas and its embedded Data Entry + View forms.</div>
 
@@ -77,6 +81,29 @@
           <div class="col-12 col-md-4">
             <label class="form-label fw-semibold">Form Background</label>
             <input class="form-control form-control-color" type="color" data-color-form-canvas />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">Page Background</label>
+            <input class="form-control form-control-color" type="color" data-color-page-bg />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label fw-semibold">Primary Button Color</label>
+            <input class="form-control form-control-color" type="color" data-color-primary />
+          </div>
+        </div>
+      </div>
+
+      <div class="card-surface p-3 mt-3 compact-section">
+        <h6 class="mb-2">Live Preview</h6>
+        <div class="text-muted mb-3">Adjust settings to see instant changes.</div>
+        <div id="themePreview" class="preview-pane p-3 p-md-4 border rounded" style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div class="mb-1 fw-semibold">Sample Text</div>
+            <p class="m-0">The quick brown fox jumps over the lazy dog.</p>
+          </div>
+          <div>
+            <button class="btn btn-primary me-2" type="button">Primary Button</button>
+            <button class="btn btn-secondary" type="button">Secondary Button</button>
           </div>
         </div>
       </div>

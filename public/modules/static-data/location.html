@@ -34,7 +34,7 @@
                 <label class="cbs-label required" for="LocationID">Location ID</label>
                 <div class="input-group">
                   <input type="text" class="form-control" id="LocationID" name="LocationID" required data-always-enabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search location" data-always-enabled>
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search location" data-always-enabled data-location-action="search">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
@@ -75,19 +75,19 @@
             <div class="cp-fields-grid cp-fields-grid--audit">
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="CreatedBy">Created By</label>
-                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" disabled />
               </div>
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" disabled />
               </div>
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="CreatedOn">Created On</label>
-                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" disabled />
               </div>
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" disabled />
               </div>
             </div>
 
@@ -118,6 +118,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/location.js"></script>
 </body>
 

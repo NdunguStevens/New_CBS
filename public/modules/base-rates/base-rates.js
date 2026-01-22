@@ -11,13 +11,34 @@ let baseRateData = [];
 // INITIALIZATION
 // ========================================
 document.addEventListener('DOMContentLoaded', function() {
+    // Check if loaded in iframe/modal and hide header
+    if (window.self !== window.top || window.opener) {
+        document.body.classList.add('in-modal');
+    }
+    
     initializeForm();
     loadBaseRateData();
+    initializeTableRows();
 });
 
 function initializeForm() {
     disableFormFields();
     console.log('Base Rates form initialized');
+}
+
+function initializeTableRows() {
+    // Make existing table rows selectable
+    const tableRows = document.querySelectorAll('#baseRateTableBody tr');
+    tableRows.forEach(row => {
+        row.addEventListener('click', function() {
+            // Remove selection from other rows
+            document.querySelectorAll('#baseRateTableBody tr').forEach(r => {
+                r.classList.remove('selected');
+            });
+            // Add selection to clicked row
+            this.classList.add('selected');
+        });
+    });
 }
 
 // ========================================
@@ -69,6 +90,119 @@ window.closeModal = closeModal;
 // ========================================
 // CRUD OPERATIONS
 // ========================================
+
+// New button - Prepare form for new entry
+function handleNew() {
+    currentMode = 'new';
+    enableFormFields();
+    document.getElementById('baseRateId').disabled = true;
+    document.getElementById('currencyId').disabled = true;
+    document.getElementById('baseRateType').disabled = true;
+    
+    // Enable only Effective Date and Base Rate
+    document.getElementById('effectiveDate').disabled = false;
+    document.getElementById('baseRate').disabled = false;
+    
+    showStatusMessage('Enter effective date and base rate', 'info');
+}
+
+// Alter button - Enable editing of selected row
+function handleAlter() {
+    const selectedRow = document.querySelector('#baseRateTableBody tr.selected');
+    if (!selectedRow) {
+        showStatusMessage('Please select a row from the table to alter', 'warning');
+        return;
+    }
+    
+    currentMode = 'alter';
+    document.getElementById('effectiveDate').disabled = false;
+    document.getElementById('baseRate').disabled = false;
+    
+    showStatusMessage('You can now edit the selected record', 'info');
+}
+
+// Update button - Save changes and add to datagrid
+function handleUpdate() {
+    const effectiveDate = document.getElementById('effectiveDate').value;
+    const baseRate = document.getElementById('baseRate').value;
+    
+    if (!effectiveDate || !baseRate) {
+        showStatusMessage('Please enter effective date and base rate', 'error');
+        return;
+    }
+    
+    // Add new row to datagrid
+    addRowToDatagrid(effectiveDate, baseRate);
+    
+    // Clear the input fields
+    document.getElementById('effectiveDate').value = '';
+    document.getElementById('baseRate').value = '';
+    
+    showStatusMessage('Record added to datagrid successfully', 'success');
+}
+
+// Remove button - Delete selected row from datagrid
+function handleRemove() {
+    const selectedRow = document.querySelector('#baseRateTableBody tr.selected');
+    if (!selectedRow) {
+        showStatusMessage('Please select a row from the table to remove', 'warning');
+        return;
+    }
+    
+    if (confirm('Are you sure you want to remove this record?')) {
+        selectedRow.remove();
+        showStatusMessage('Record removed from datagrid', 'success');
+    }
+}
+
+// Clear button - Reset form fields
+function handleClear() {
+    document.getElementById('effectiveDate').value = '';
+    document.getElementById('baseRate').value = '';
+    document.getElementById('baseRateId').value = '';
+    document.getElementById('currencyId').value = '';
+    document.getElementById('baseRateType').selectedIndex = 0;
+    
+    const selectedRow = document.querySelector('#baseRateTableBody tr.selected');
+    if (selectedRow) {
+        selectedRow.classList.remove('selected');
+    }
+    
+    disableFormFields();
+    showStatusMessage('Form cleared', 'info');
+}
+
+// Add row to datagrid
+function addRowToDatagrid(effectiveDate, baseRate) {
+    const tableBody = document.getElementById('baseRateTableBody');
+    const newRow = document.createElement('tr');
+    
+    // Format date
+    const date = new Date(effectiveDate);
+    const formattedDate = date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    }).replace(/ /g, '/');
+    
+    newRow.innerHTML = `
+        <td>${formattedDate}</td>
+        <td>${baseRate}</td>
+    `;
+    
+    // Make row selectable
+    newRow.addEventListener('click', function() {
+        // Remove selection from other rows
+        document.querySelectorAll('#baseRateTableBody tr').forEach(row => {
+            row.classList.remove('selected');
+        });
+        // Add selection to clicked row
+        this.classList.add('selected');
+    });
+    
+    tableBody.appendChild(newRow);
+}
+
 function handleView() {
     if (!selectedBaseRateId) {
         showStatusMessage('Please select a base rate record to view', 'info');

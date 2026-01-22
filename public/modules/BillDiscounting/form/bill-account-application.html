@@ -64,9 +64,9 @@
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-bank"></i><span>Branch ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="0101">
+                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="Branch ID">
                   <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Head Office"
+                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name"
                     readonly>
                   <button type="button" class="btn-inline-search" data-branch-search><i
                       class="bi bi-search"></i></button>
@@ -86,7 +86,8 @@
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-activity"></i><span>Application Status</span></label>
-                <input type="text" class="form-control" name="ApplicationStatus" value="Pending" readonly>
+                <input type="text" class="form-control" name="ApplicationStatus" placeholder="Application Status"
+                  readonly>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-person-badge"></i><span>Client ID</span></label>
@@ -223,39 +224,7 @@
   <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../js/bill-account-application.js"></script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Sidebar Toggles
-      document.querySelectorAll('.nav-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const section = btn.closest('.nav-section');
-          const items = section.querySelector('.nav-items');
-          const icon = btn.querySelector('.nav-chevron');
-
-          items.classList.toggle('collapsed');
-          if (icon) {
-            icon.style.transform = items.classList.contains('collapsed') ? 'rotate(-90deg)' : 'rotate(0deg)';
-          }
-        });
-      });
-
-      // Modal Trigger handling
-      const openParentModal = (modalId) => {
-        if (window.parent && window.parent.bootstrap && window.parent.document.getElementById(modalId)) {
-          const el = window.parent.document.getElementById(modalId);
-          const modal = window.parent.bootstrap.Modal.getOrCreateInstance(el);
-          modal.show();
-        }
-      };
-
-      document.querySelectorAll('[data-open-parent-modal]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          openParentModal(btn.dataset.openParentModal);
-        });
-      });
-    });
-  </script>
+  <script src="../../../assets/js/pages/BillDiscounting/form/bill-account-application.embedded.js"></script>
 </body>
 
 </html>

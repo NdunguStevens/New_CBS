@@ -43,426 +43,295 @@
         </div>
       </aside>
 
-      <section class="cm-legacy-content" style="display: flex; flex-direction: column;">
+      <section class="cm-legacy-content">
         <div id="main-product-content" style="height: 100%; display: flex; flex-direction: column;">
+
+          <!-- Top Identifiers Section -->
           <section class="cm-top-identifiers card-surface">
-          <div class="cm-top-identifiers__grid">
-            <div class="cbs-field">
-              <label class="cbs-label required" for="ProductID">Product</label>
-              <div class="input-group">
-                <input type="text" class="form-control" id="ProductID" name="ProductID" required />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search product">
-                  <i class="bi bi-search"></i>
-                </button>
+            <!-- Row 1: Product & Product Types -->
+            <div class="cbs-grid cbs-grid--two cbs-grid--tight mb-2">
+              <div class="cbs-field">
+                <label class="cbs-label required" for="ProductID">Product</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="ProductID" name="ProductID" required />
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search product">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label required" for="ProductTypes">Product Types</label>
+                <select class="form-select" id="ProductTypes" name="ProductTypes" required>
+                  <option value="">--Select--</option>
+                </select>
               </div>
             </div>
-            <div class="cbs-field">
-              <label class="cbs-label required" for="ProductTypes">Product Types</label>
-              <select class="form-select" id="ProductTypes" name="ProductTypes" required>
-                <option value="">--Select--</option>
-              </select>
-            </div>
-            <div class="cbs-field cm-top-identifiers__full">
-              <label class="cbs-label" for="FormName">Form</label>
-              <input type="text" class="form-control" id="FormName" value="Product Bill Contract" readonly />
-            </div>
-          </div>
-        </section>
 
-        <div class="cm-scroll-region">
-          <section class="card-surface">
-            <div class="p-3">
-
-              <!-- Main Product Fields -->
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <div class="form-group row mb-3">
-                    <label class="col-sm-5 col-form-label">Currency</label>
-                    <div class="col-sm-7">
-                      <div class="input-group">
-                        <input type="text" class="form-control">
-                        <button class="btn btn-outline-primary" type="button" aria-label="Search currency">
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="form-group row mb-3">
-                    <label class="col-sm-5 col-form-label">Product Code</label>
-                    <div class="col-sm-7">
-                      <input type="text" class="form-control">
-                    </div>
-                  </div>
-                  <div class="form-group row mb-3">
-                    <label class="col-sm-5 col-form-label">Valid From</label>
-                    <div class="col-sm-7">
-                      <input type="text" class="form-control" value="01/Jan/0001">
-                    </div>
-                  </div>
+            <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+              <!-- Row 2 -->
+              <div class="cbs-field">
+                <label class="cbs-label" for="CurrencyID">Currency</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="CurrencyID" name="CurrencyID">
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search currency">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
-                <div class="col-md-6">
-                  <div class="form-group row mb-3">
-                    <label class="col-sm-5 col-form-label">Accounting Rule</label>
-                    <div class="col-sm-7">
-                      <select class="form-control">
-                        <option>--Select--</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="form-group row mb-3">
-                    <label class="col-sm-5 col-form-label">Product Category</label>
-                    <div class="col-sm-7">
-                      <div class="input-group">
-                        <select class="form-control">
-                          <option>--Select--</option>
-                        </select>
-                        <button class="btn btn-outline-primary" type="button" aria-label="Search category">
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="form-group row mb-3">
-                    <label class="col-sm-5 col-form-label">Valid To</label>
-                    <div class="col-sm-7">
-                      <input type="text" class="form-control" value="01/Jan/0001">
-                    </div>
-                  </div>
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="AccountingRuleID">Accounting Rule</label>
+                <select class="form-select" id="AccountingRuleID" name="AccountingRuleID">
+                  <option>--Select--</option>
+                </select>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="cbs-field">
+                <label class="cbs-label" for="ProductCodeID">Product Code</label>
+                <input type="text" class="form-control" id="ProductCodeID" name="ProductCodeID">
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="ProductCategoryID">Product Category</label>
+                <div class="input-group">
+                  <select class="form-select" id="ProductCategoryID" name="ProductCategoryID">
+                    <option>--Select--</option>
+                  </select>
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search category">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
-              <!-- Debit Interest Procedure Section -->
-              <div class="card mt-3">
-                <div class="card-header bg-primary text-white">
-                  <h5 class="mb-0">Debit Interest Procedure</h5>
-                </div>
-                <div class="card-body">
-                  <div class="row">
-                    <div class="col-md-6">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Interest Type</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Interest Calculation Rule</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Int. Appl. Frequency</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="isInterestTaxable">
-                            <label class="form-check-label" for="isInterestTaxable">
-                              Is Interest Taxable
-                            </label>
-                          </div>
-                          <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="accrueInterest">
-                            <label class="form-check-label" for="accrueInterest">
-                              Accrue Interest
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Interest Rate ID</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Interest Rounding</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>Nearest 0.01</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Interest Start Month</label>
-                        <div class="col-sm-7">
-                          <input type="text" class="form-control">
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Tax Rule</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <label class="col-sm-5 col-form-label">Int. Accrual Frequency</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <!-- Row 4 -->
+              <div class="cbs-field">
+                <label class="cbs-label" for="ValidFromID">Valid From</label>
+                <input type="text" class="form-control" id="ValidFromID" name="ValidFromID" value="01/Jan/0001">
               </div>
-
-              <!-- Other Details Section -->
-              <div class="card mt-3">
-                <div class="card-header bg-primary text-white">
-                  <h5 class="mb-0">Other Details</h5>
-                </div>
-                <div class="card-body">
-                  <div class="row">
-                    <div class="col-md-6">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Document Type</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Inco Terms</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="allowAdvance">
-                            <label class="form-check-label" for="allowAdvance">
-                              Allow Advance
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="discountToCollect">
-                            <label class="form-check-label" for="discountToCollect">
-                              Discount To Collect
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="discountToForfeit">
-                            <label class="form-check-label" for="discountToForfeit">
-                              Discount to Forfeit
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-6">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-5 col-form-label">Tenor Type</label>
-                        <div class="col-sm-7">
-                          <select class="form-control">
-                            <option>--Select--</option>
-                          </select>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="allowDiscount">
-                            <label class="form-check-label" for="allowDiscount">
-                              Allow Discount
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="allowForfeiting">
-                            <label class="form-check-label" for="allowForfeiting">
-                              Allow Forfeiting
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="form-group row mb-3">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="collectToTransfer">
-                            <label class="form-check-label" for="collectToTransfer">
-                              Collect To Transfer
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <div class="col-sm-7 offset-sm-5">
-                          <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="allowBrokerage">
-                            <label class="form-check-label" for="allowBrokerage">
-                              Allow Brokerage
-                            </label>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="ValidToID">Valid To</label>
+                <input type="text" class="form-control" id="ValidToID" name="ValidToID" value="01/Jan/0001">
               </div>
-
-              <!-- Behind The Scene Section -->
-              <div class="card mt-3">
-                <div class="card-header bg-primary text-white">
-                  <h5 class="mb-0">Behind The Scene</h5>
-                </div>
-                <div class="card-body">
-                  <div class="row">
-                    <div class="col-md-4">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-6 col-form-label">Created By</label>
-                        <div class="col-sm-6">
-                          <input type="text" class="form-control" readonly>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <label class="col-sm-6 col-form-label">Created On</label>
-                        <div class="col-sm-6">
-                          <input type="text" class="form-control" readonly>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-4">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-6 col-form-label">Modified By</label>
-                        <div class="col-sm-6">
-                          <input type="text" class="form-control" readonly>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <label class="col-sm-6 col-form-label">Modified On</label>
-                        <div class="col-sm-6">
-                          <input type="text" class="form-control" readonly>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="col-md-4">
-                      <div class="form-group row mb-3">
-                        <label class="col-sm-6 col-form-label">Supervised By</label>
-                        <div class="col-sm-6">
-                          <input type="text" class="form-control" readonly>
-                        </div>
-                      </div>
-                      <div class="form-group row">
-                        <label class="col-sm-6 col-form-label">Supervised On</label>
-                        <div class="col-sm-6">
-                          <input type="text" class="form-control" readonly>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
             </div>
           </section>
-        </div>
+
+          <div class="cm-scroll-region">
+            <!-- Debit Interest Procedure Section -->
+            <section class="card-surface mb-3">
+              <header class="cm-step__header d-flex align-items-center gap-0">
+                <input class="form-check-input mt-0 me-0" type="checkbox" id="isInterestApplicable">
+                <h3 class="section-title mb-0 ms-2">Debit Interest Procedure</h3>
+              </header>
+
+              <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                <!-- Left Column -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="InterestTypeID">Interest Type</label>
+                    <select class="form-select" id="InterestTypeID" name="InterestTypeID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="InterestCalculationRuleID">Interest Calculation Rule</label>
+                    <select class="form-select" id="InterestCalculationRuleID" name="InterestCalculationRuleID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="IntAppFrequencyID">Int. Appl. Frequency</label>
+                    <select class="form-select" id="IntAppFrequencyID" name="IntAppFrequencyID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="isInterestTaxable">Is Interest Taxable</label>
+                    <input class="form-check-input" type="checkbox" id="isInterestTaxable" name="isInterestTaxable">
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="accrueInterest">Accrue Interest</label>
+                    <input class="form-check-input" type="checkbox" id="accrueInterest" name="accrueInterest">
+                  </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="InterestRateID">Interest Rate ID</label>
+                    <select class="form-select" id="InterestRateID" name="InterestRateID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="InterestRoundingID">Interest Rounding</label>
+                    <select class="form-select" id="InterestRoundingID" name="InterestRoundingID">
+                      <option>Nearest 0.01</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="InterestStartMonthID">Interest Start Month</label>
+                    <input type="text" class="form-control" id="InterestStartMonthID" name="InterestStartMonthID">
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="TaxRuleID">Tax Rule</label>
+                    <select class="form-select" id="TaxRuleID" name="TaxRuleID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="IntAccrualFrequencyID">Int. Accrual Frequency</label>
+                    <select class="form-select" id="IntAccrualFrequencyID" name="IntAccrualFrequencyID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Other Details Section -->
+            <section class="card-surface mb-3">
+              <header class="cm-step__header d-flex align-items-center gap-0">
+                <input class="form-check-input mt-0 me-0" type="checkbox" id="isOtherDetailsApplicable">
+                <h3 class="section-title mb-0 ms-2">Other Details</h3>
+              </header>
+
+              <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+                <!-- Left Column -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="DocumentTypeID">Document Type</label>
+                    <select class="form-select" id="DocumentTypeID" name="DocumentTypeID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="IncoTermsID">Inco Terms</label>
+                    <select class="form-select" id="IncoTermsID" name="IncoTermsID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="allowAdvance">Allow Advance</label>
+                    <input class="form-check-input" type="checkbox" id="allowAdvance" name="allowAdvance">
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="discountToCollect">Discount To Collect</label>
+                    <input class="form-check-input" type="checkbox" id="discountToCollect" name="discountToCollect">
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="discountToForfeit">Discount to Forfeit</label>
+                    <input class="form-check-input" type="checkbox" id="discountToForfeit" name="discountToForfeit">
+                  </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="TenorTypeID">Tenor Type</label>
+                    <select class="form-select" id="TenorTypeID" name="TenorTypeID">
+                      <option>--Select--</option>
+                    </select>
+                  </div>
+                  <div class="cbs-field"></div> <!-- Spacer -->
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="allowDiscount">Allow Discount</label>
+                    <input class="form-check-input" type="checkbox" id="allowDiscount" name="allowDiscount">
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="allowForfeiting">Allow Forfeiting</label>
+                    <input class="form-check-input" type="checkbox" id="allowForfeiting" name="allowForfeiting">
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="collectToTransfer">Collect To Transfer</label>
+                    <input class="form-check-input" type="checkbox" id="collectToTransfer" name="collectToTransfer">
+                  </div>
+                  <div class="cbs-field cbs-inline">
+                    <label class="cbs-label" for="allowBrokerage">Allow Brokerage</label>
+                    <input class="form-check-input" type="checkbox" id="allowBrokerage" name="allowBrokerage">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Behind The Scene Section -->
+            <section class="card-surface mb-3">
+              <header class="cm-step__header d-flex align-items-center gap-0">
+                <h3 class="section-title mb-0">Behind The Scene</h3>
+              </header>
+
+              <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+                <!-- Column 1 -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="CreatedByID">Created By</label>
+                    <input type="text" class="form-control" id="CreatedByID" name="CreatedByID" readonly>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="CreatedOnID">Created On</label>
+                    <input type="text" class="form-control" id="CreatedOnID" name="CreatedOnID" readonly>
+                  </div>
+                </div>
+
+                <!-- Column 2 -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="ModifiedByID">Modified By</label>
+                    <input type="text" class="form-control" id="ModifiedByID" name="ModifiedByID" readonly>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="ModifiedOnID">Modified On</label>
+                    <input type="text" class="form-control" id="ModifiedOnID" name="ModifiedOnID" readonly>
+                  </div>
+                </div>
+
+                <!-- Column 3 -->
+                <div class="d-flex flex-column gap-2">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="SupervisedByID">Supervised By</label>
+                    <input type="text" class="form-control" id="SupervisedByID" name="SupervisedByID" readonly>
+                  </div>
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="SupervisedOnID">Supervised On</label>
+                    <input type="text" class="form-control" id="SupervisedOnID" name="SupervisedOnID" readonly>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
 
-        <div id="data-entry-container" class="d-none" style="height: 100%; border-left: 1px solid #dee2e6; flex: 1; display: flex; flex-direction: column;">
-          <iframe id="data-entry-iframe" style="width: 100%; height: 100%; min-height: 600px; border: none; flex: 1;"></iframe>
+        <!-- Inline frame container (hidden by default) -->
+        <div id="data-entry-container" class="d-none"
+          style="height: 100%; border-left: 1px solid #dee2e6; flex: 1; display: flex; flex-direction: column;">
+          <iframe id="data-entry-iframe"
+            style="width: 100%; height: 100%; min-height: 600px; border: none; flex: 1;"></iframe>
         </div>
       </section>
 
       <aside class="cm-legacy-actions card-surface">
-        <button type="button" class="btn-close" id="closeBtn" title="Close and return to parent form">Close</button>
-        <button type="button" class="cm-shell__action">View</button>
-        <button type="button" class="cm-shell__action">Add</button>
-        <button type="button" class="cm-shell__action">Edit</button>
-        <button type="button" class="cm-shell__action cm-shell__action--danger">Delete</button>
-        <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
-        <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Delete" disabled>Delete</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save" disabled>
+            Save
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel" disabled>
+            Cancel
+          </button>
+        </div>
       </aside>
     </form>
   </div>
 
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/app.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Helper to open inline "modal"
-      function openInlineModal(url) {
-        const mainContent = document.getElementById('main-product-content');
-        const container = document.getElementById('data-entry-container');
-        const iframe = document.getElementById('data-entry-iframe');
-
-        if (mainContent && container && iframe) {
-          mainContent.classList.add('d-none');
-          container.classList.remove('d-none');
-          // Append ?inline=true to URL
-          const separator = url.includes('?') ? '&' : '?';
-          iframe.src = url + separator + 'inline=true';
-        }
-      }
-
-      // Exposed global for child pages to call
-      window.closeModalWindow = function () {
-        const mainContent = document.getElementById('main-product-content');
-        const container = document.getElementById('data-entry-container');
-        const iframe = document.getElementById('data-entry-iframe');
-
-        if (mainContent && container && iframe) {
-          container.classList.add('d-none');
-          mainContent.classList.remove('d-none');
-          iframe.src = ''; // Clear source to stop processing
-        }
-      };
-
-      // Get all Data Entry nav items
-      const navItems = document.querySelectorAll('.cm-legacy-nav__item');
-
-      const subModules = [
-        { name: 'Product GL Interface', url: 'product-gl-interface.html', modalId: 'productGLInterfaceModal' },
-        { name: 'Product Documents', url: 'product-documents.html', modalId: 'productDocumentsModal' },
-        { name: 'User Defined Fields', url: 'user-defined-fields.html', modalId: 'userDefinedFieldsModal' },
-        { name: 'Product Charges', url: 'product-charges.html', modalId: 'productChargesModal' }
-      ];
-
-      navItems.forEach(btn => {
-        const foundModule = subModules.find(m => btn.textContent.includes(m.name));
-        if (foundModule) {
-          btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('Opening inline:', foundModule.name);
-            openInlineModal(foundModule.url);
-          });
-        }
-      });
-    });
-  </script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/pages/products/product-bill-contract.js"></script>
+  <script src="../../assets/js/pages/product-management/product-bill-contract.embedded.js"></script>
 </body>
 
 </html>
