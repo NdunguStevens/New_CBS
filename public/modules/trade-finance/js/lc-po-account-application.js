@@ -278,7 +278,15 @@
       purposeId: data.PurposeID || data.AgreementTypeID || "",
       referenceNo: data.ReferenceNumber || data.LCNumber || "",
       remarks: data.Remarks || data.AdditionalConditions || "",
-      applicationStatus: data.LCApplnStatusID || ""
+      applicationStatus: data.LCApplnStatusID || "",
+      // Behind-the-scenes fields
+      rejectionReason: data.RejectionReason || "",
+      createdBy: data.CreatedBy || "",
+      modifiedBy: data.ModifiedBy || "",
+      supervisedBy: data.SupervisedBy || "",
+      createdOn: formatDate(data.CreatedOn),
+      modifiedOn: formatDate(data.ModifiedOn),
+      supervisedOn: formatDate(data.SupervisedOn)
     };
 
     Object.keys(fieldMap).forEach((fieldId) => {
