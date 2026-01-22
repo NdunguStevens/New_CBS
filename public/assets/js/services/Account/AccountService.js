@@ -10,6 +10,12 @@
       const formId = "dbo.p_GetAccountCustomers";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    saveAccount(requestData) {
+      const formId = "dbo.p_AddEditAccountCustomers";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
