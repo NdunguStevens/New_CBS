@@ -693,6 +693,8 @@ input[id*="Credits"],
 input[id*="Debits"],
 input[id*="Interest"],
 input[id*="Power"],
+input[id*="Rate"],
+input[id*="Charges"],
 .money-field,
 input[data-format="money"],
 input[data-format="currency"] {
