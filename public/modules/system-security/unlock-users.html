@@ -8,83 +8,88 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="unlock-users.css" />
 </head>
 
-<body class="unlock-users copilot-theme" data-page="unlock-users">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body>
+  <div class="module-shell">
+    <div class="module-layout">
+      <aside class="sidebar" aria-label="Section navigation">
+        <div class="sidebar-title">Unlock Users</div>
+      </aside>
 
-  <div class="cm-workspace">
-    <form id="unlock-users-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <section class="cm-legacy-content">
-        <section class="cm-top-identifiers card-surface" aria-label="Branch selection">
-          <div class="uu-form-band" aria-hidden="true"></div>
-          <div class="row g-3 align-items-end">
-            <div class="col-12 col-md-3 col-xl-2">
-              <div class="cbs-field">
-                <label class="cbs-label" for="BranchId">Branch ID</label>
-                <input type="text" class="form-control" id="BranchId" name="BranchId" value="0101" />
-              </div>
+      <main class="content" role="main">
+        <form id="unlock-users-form" class="form" autocomplete="off" novalidate>
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-building" aria-hidden="true"></i>
+              <span>Branch Selection</span>
             </div>
-
-            <div class="col-12 col-md-9 col-xl-10">
-              <div class="cbs-field">
-                <label class="cbs-label" for="BranchName">&nbsp;</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search branch" data-uu-branch-search>
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label for="branchId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Branch ID</span></label>
+                <input type="text" id="branchId" name="branchId" class="form-control" value="0101" placeholder="Enter branch ID">
+              </div>
+              <div class="form-control-group">
+                <label for="branchName" class="form-label"><i class="bi bi-shop" aria-hidden="true"></i><span>Branch Name</span></label>
+                <div class="input-with-action">
+                  <input type="text" id="branchName" name="branchName" class="form-control" value="Head Office" readonly>
+                  <button type="button" class="action-icon-btn" data-uu-branch-search aria-label="Search branch">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <div class="cm-scroll-region">
-          <section class="card-surface" aria-label="Logged in operators">
-            <div class="table-responsive uu-table-wrap">
-              <table class="table table-sm table-hover align-middle uu-table mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Operator ID</th>
-                    <th scope="col">Time Logged In</th>
-                    <th scope="col">IP Address</th>
-                    <th scope="col" class="text-center" style="width: 3rem;">
-                      <input class="form-check-input" type="checkbox" aria-label="Select all" data-uu-select-all disabled />
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colspan="4" class="text-muted py-3">No records to display.</td>
-                  </tr>
-                </tbody>
-              </table>
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <span>Logged In Operators</span>
+            </div>
+            <div class="card-body">
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Operator ID</th>
+                      <th>Time Logged In</th>
+                      <th>IP Address</th>
+                      <th style="width: 3rem; text-align: center;">
+                        <input type="checkbox" class="table-checkbox" aria-label="Select all" data-uu-select-all disabled />
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="4" style="text-align: center; padding: 20px; color: var(--text-light);">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </section>
-        </div>
-      </section>
+        </form>
+      </main>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action" data-uu-action="view">View</button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-uu-action="process" disabled>Process</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-uu-action="cancel">Cancel</button>
-        </div>
+      <aside class="action-bar" aria-label="Actions">
+        <button type="button" class="action-btn view" data-uu-action="view">
+          <i class="bi bi-eye-fill" aria-hidden="true"></i>
+          <span>View</span>
+        </button>
+        <button type="button" class="action-btn process" data-uu-action="process" disabled>
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          <span>Process</span>
+        </button>
+        <button type="button" class="action-btn cancel" data-uu-action="cancel">
+          <i class="bi bi-x-circle" aria-hidden="true"></i>
+          <span>Cancel</span>
+        </button>
       </aside>
-    </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/environment.js"></script>
-  <script src="../../assets/js/auth/auth.config.js"></script>
-  <script src="../../assets/js/auth/auth.service.js"></script>
-  <script src="../../assets/js/app.js"></script>
   <script>
     (function () {
       const form = document.getElementById("unlock-users-form");

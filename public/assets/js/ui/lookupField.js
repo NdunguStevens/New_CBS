@@ -11,6 +11,7 @@
     residentStatuses: "getResidentStatuses",
     relationshipManagers: "getRelationshipManagers",
     relations: "getRelations",
+    relationTypes: "getRelationTypes",
     countries: "getCountries",
     cities: "getCities",
     titles: "getTitles",
@@ -32,7 +33,11 @@
     companyTypes: "getCompanyTypes",
     groupTypes: "getGroupTypes",
     meetingDays: "getMeetingDays",
-    contributionCycles: "getContributionCycles"
+    contributionCycles: "getContributionCycles",
+    clientAreas: "getClientAreas",
+    personalStatuses: "getPersonalStatuses",
+    closeLawSuits: "getCloseLawSuits",
+    cnfsoStatuses: "getCnfsoStatuses"
   };
 
   function buildOption(option) {

@@ -130,6 +130,10 @@
       return getSystemCodeOptions("RelationID");
     }
 
+    async getRelationTypes() {
+      return getSystemCodeOptions(resolveCodeId("relationTypes", "RelationTypeID"));
+    }
+
     async getCountries() {
       return getSystemCodeOptions("CountryID");
     }
@@ -194,12 +198,38 @@
       return getSystemCodeOptions("AddressTypeID");
     }
 
+    /**
+     * Generic method to get any system code options
+     * @param {string} codeId - The system code identifier
+     * @returns {Promise<Array>} Array of { value, label, order } objects
+     */
+    async getSystemCodeOptions(codeId) {
+      return getSystemCodeOptions(codeId);
+    }
+
     async getDocuments() {
       return getSystemCodeOptions("DocumentID");
     }
 
     async getDocumentTypes() {
       return getSystemCodeOptions("DocumentTypeID");
+    }
+
+    // Client Maintenance (Other Details / KYC) lookups
+    async getClientAreas() {
+      return getSystemCodeOptions(resolveCodeId("clientAreas", "ClientArea"));
+    }
+
+    async getPersonalStatuses() {
+      return getSystemCodeOptions(resolveCodeId("personalStatuses", "PersonalStatusID"));
+    }
+
+    async getCloseLawSuits() {
+      return getSystemCodeOptions(resolveCodeId("closeLawSuits", "CloseLawSuitID"));
+    }
+
+    async getCnfsoStatuses() {
+      return getSystemCodeOptions(resolveCodeId("cnfsoStatuses", "CNFSO"));
     }
 
 
