@@ -61,6 +61,39 @@
       const formId = "dbo.p_GetMoneyMarketDealCustom";
       const envelope = makeTreasuryEnvelope(formId, requestData);
       return CoreApi.post(TREASURY_ENDPOINT, envelope);
+    },
+
+    /**
+     * Forex Deal Front Office: Get Forex Deal Details (Custom)
+     * Stored procedure: dbo.p_getFxDealFrontOfficeCustom
+     * @param {object} requestData - { OurBranchID, DealNumber, OperatorID, Direction }
+     */
+    getFxDealFrontOfficeCustom(requestData) {
+      const formId = "dbo.p_getFxDealFrontOfficeCustom";
+      const envelope = makeTreasuryEnvelope(formId, requestData);
+      return CoreApi.post(TREASURY_ENDPOINT, envelope);
+    },
+
+    /**
+     * Security Maintenance: Add or Edit Security Master (Custom)
+     * Stored procedure: dbo.p_AddEditSecurityMasterCustom
+     * @param {object} requestData - Security master data including all fields
+     */
+    addEditSecurityMasterCustom(requestData) {
+      const formId = "dbo.p_AddEditSecurityMasterCustom";
+      const envelope = makeTreasuryEnvelope(formId, requestData);
+      return CoreApi.post(TREASURY_ENDPOINT, envelope);
+    },
+
+    /**
+     * Security Maintenance: Delete Security Master (Custom)
+     * Stored procedure: dbo.p_DeleteSecurityMasterCustom
+     * @param {object} requestData - { BankID, OurBranchID, IssueNumber, UpdateCount }
+     */
+    deleteSecurityMasterCustom(requestData) {
+      const formId = "dbo.p_DeleteSecurityMasterCustom";
+      const envelope = makeTreasuryEnvelope(formId, requestData);
+      return CoreApi.post(TREASURY_ENDPOINT, envelope);
     }
   };
 
