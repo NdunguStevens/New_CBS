@@ -9,7 +9,7 @@
     baseUrlClient: "http://172.17.50.10:6902",
     baseUrlSystemCodes: "http://172.16.2.31:3306",
     baseUrlCommon: "http://172.16.2.31:3306",
-    baseUrlProduct: "http://172.16.2.31:3306"
+    baseUrlProduct: "http://172.16.2.31:3306",
     baseUrlOtherModules: "http://172.16.2.31:3306", // Bank Account Maintenance, etc.
     baseUrlCharges: "http://172.16.2.31:3306",
 

@@ -238,7 +238,14 @@
     }
 
     // Common alternative success shapes
-    const isSuccessful = data?.IsSuccessful ?? data?.isSuccessful ?? data?.IsSuccess ?? data?.isSuccess ?? data?.Success ?? data?.success;
+    const isSuccessful =
+      data?.IsSuccessful ??
+      data?.isSuccessful ??
+      data?.IsSuccess ??
+      data?.isSuccess ??
+      data?.Success ??
+      data?.success;
+
     if (typeof isSuccessful === "boolean") {
       return {
         success: isSuccessful,
@@ -252,7 +259,7 @@
     const status = data?.Status ?? data?.status;
     if (typeof status === "string") {
       const s = status.trim().toLowerCase();
-      const ok = s === "ok" || s === "success" || s === "succeeded" || s === "00" || s === "0" || s === "true";
+      const ok = ["ok", "success", "succeeded", "00", "0", "true"].includes(s);
       return {
         success: ok,
         code: ok ? "00" : "XX",
@@ -262,7 +269,39 @@
       };
     }
 
-    // Fallback for unexpected formats - If it's an array, it's likely the data itself
+    // ENJUKI fallback: detect error indicators in plain objects
+    if (typeof data === "object" && data !== null) {
+      const hasError =
+        data.error ||
+        data.Error ||
+        data.ErrorMessage ||
+        data.success === false ||
+        data.Success === false;
+
+      if (hasError) {
+        return {
+          success: false,
+          code: data.code || data.Code || data.ErrorCode || "ERROR",
+          message:
+            data.message ||
+            data.Message ||
+            data.ErrorMessage ||
+            data.error ||
+            "An error occurred",
+          data,
+          Details: data.Details || data
+        };
+      }
+
+      return {
+        success: true,
+        code: "00",
+        message: data.message || data.Message || "Success",
+        data,
+        Details: data.Details || data
+      };
+    }
+
     return {
       success: true, // Assume success if we got data back in a non-standard format
       code: "00",
@@ -289,8 +328,18 @@
       throw error;
     }
 
+    if (CONFIG.enableLogging) {
+      console.log("[CoreApi] Raw response:", payload);
+    }
+
     // Normalize the response before returning
-    return normalizeResponse(payload);
+    const normalized = normalizeResponse(payload);
+
+    if (CONFIG.enableLogging) {
+      console.log("[CoreApi] Normalized response:", normalized);
+    }
+
+    return normalized;
   };
 
   const request = async (url, options = {}) => {
