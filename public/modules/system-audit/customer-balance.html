@@ -101,8 +101,9 @@
     input[type="password"],
     select,
     textarea {
-      padding: 8px 10px;
+      padding: 4px 8px;
       font-size: 13px;
+      line-height: 1.2;
       border: 1.5px solid rgba(15, 23, 42, 0.25);
       border-radius: 0.5rem;
       font-family: inherit;
@@ -175,7 +176,7 @@
     }
 
     .data-table th {
-      padding: 12px;
+      padding: 8px 10px;
       text-align: left;
       color: #0066cc;
       font-size: 12px;
@@ -186,7 +187,7 @@
     }
 
     .data-table td {
-      padding: 10px 12px;
+      padding: 6px 10px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.1);
       font-size: 13px;
       color: #475569;
@@ -251,8 +252,8 @@
     .filter-section {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
     .filter-field {
@@ -269,7 +270,63 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 20px;
+      margin-top: 4px;
+    }
+
+    /* Compact inputs (match legacy form feel) */
+    .input-xs {
+      width: 90px;
+      max-width: 90px;
+      flex: 0 0 90px;
+    }
+
+    .input-sm {
+      width: 160px;
+      max-width: 160px;
+    }
+
+    .grid-toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+      margin-bottom: 6px;
+    }
+
+    .grid-toolbar .grid-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-toolbar .grid-label {
+      color: #0066cc;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .grid-toolbar input[type="text"] {
+      max-width: 260px;
+    }
+
+    .grid-meta {
+      font-size: 12px;
+      color: #475569;
+      padding-bottom: 4px;
+      white-space: nowrap;
+    }
+
+    .grid-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 0.375rem;
+    }
+
+    .full-span {
+      grid-column: 1 / -1;
     }
   </style>
 </head>
@@ -286,7 +343,7 @@
                 <div class="filter-input field-col">
                   <label for="branchId">Branch ID</label>
                   <div class="field-row">
-                    <input type="text" id="branchId" name="branchId" placeholder="" value="">
+                    <input type="text" id="branchId" name="branchId" class="input-xs" placeholder="" value="">
                     <button type="button" class="search-icon" title="Search">
                       <i class="fas fa-search"></i>
                     </button>
@@ -295,22 +352,23 @@
               </div>
               <div class="filter-field">
                 <div class="filter-input field-col">
-                  <label for="headOffice">Head Office</label>
-                  <input type="text" id="headOffice" name="headOffice" disabled>
+                  <label for="branchNameID">Branch Name</label>
+                  <input type="text" id="branchNameID" name="branchNameID" disabled>
                 </div>
               </div>
             </div>
 
             <div class="filter-section">
-              <div class="filter-field">
+              <div class="filter-field full-span">
                 <div class="filter-input field-col">
                   <label for="years">Year(S)</label>
-                  <input type="text" id="years" name="years" placeholder="">
+                  <input type="text" id="years" name="years" class="input-sm" placeholder="">
+
+                  <div class="checkbox-field">
+                    <input type="checkbox" id="allProducts" name="allProducts" checked>
+                    <label for="allProducts" style="margin: 0;">All Products</label>
+                  </div>
                 </div>
-              </div>
-              <div class="checkbox-field">
-                <input type="checkbox" id="allProducts" name="allProducts" checked>
-                <label for="allProducts" style="margin: 0;">All Products</label>
               </div>
             </div>
 
@@ -320,7 +378,7 @@
                   <label for="productId">Product ID</label>
                   <div class="field-row">
                     <input type="text" id="productId" name="productId" placeholder="">
-                    <button type="button" class="search-icon" title="Search">
+                    <button type="button" class="search-icon" title="Search" data-role="product-search">
                       <i class="fas fa-search"></i>
                     </button>
                   </div>
@@ -330,6 +388,29 @@
           </div>
 
           <!-- Data Table -->
+          <div class="grid-toolbar" role="region" aria-label="Grid controls">
+            <div class="grid-group">
+              <div class="field-col">
+                <label class="grid-label" for="gridSearch">Search</label>
+                <input type="text" id="gridSearch" name="gridSearch" placeholder="Search in grid..." data-role="grid-search">
+              </div>
+            </div>
+
+            <div class="grid-group">
+              <div class="field-col">
+                <label class="grid-label" for="pageSize">Rows</label>
+                <select id="pageSize" name="pageSize" data-role="page-size">
+                  <option value="50" selected>50</option>
+                  <option value="100">100</option>
+                </select>
+              </div>
+
+              <button type="button" class="sidebar-btn grid-btn" data-role="page-prev">Prev</button>
+              <div class="grid-meta" data-role="page-info">Page 1 of 1</div>
+              <button type="button" class="sidebar-btn grid-btn" data-role="page-next">Next</button>
+            </div>
+          </div>
+
           <table class="data-table">
             <thead>
               <tr>
@@ -356,11 +437,14 @@
     <!-- Sidebar -->
     <div class="sidebar">
       <button type="button" class="sidebar-btn">Print</button>
-      <button type="button" class="sidebar-btn">Process</button>
+      <button type="button" class="sidebar-btn" data-role="process">Process</button>
       <button type="button" class="sidebar-btn">Rectify</button>
       <button type="button" class="sidebar-btn">Cancel</button>
     </div>
   </div>
+
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/pages/system-audit/customer-balance.js"></script>
 </body>
 
 </html>

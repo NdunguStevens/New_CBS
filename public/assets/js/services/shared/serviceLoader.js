@@ -111,6 +111,24 @@
   }
 
   /**
+   * Load System Auditing: Customer Balance service
+   * @returns {Promise} Resolves when CustomerBalanceService is loaded
+   */
+  async function loadCustomerBalanceService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-audit/customerBalanceService.js');
+  }
+
+  /**
+   * Load System Branches service
+   * @returns {Promise} Resolves when SystemBranchesService is loaded
+   */
+  async function loadSystemBranchesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-audit/systemBranchesService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +194,8 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadCustomerBalanceService,
+    loadSystemBranchesService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
