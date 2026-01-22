@@ -8608,7 +8608,14 @@ body[data-page="client-maintenance"] .cbs-label {
 
 body[data-page="client-maintenance"] .cbs-label.required,
 body[data-page="client-maintenance"] .cbs-label.required::after {
-  color: #0066cc;
+  color: #0066cc !important;
+}
+
+body[data-page="client-maintenance"] .cbs-label.required::after {
+  content: ' *';
+  color: #0066cc !important;
+  font-weight: bold;
+  margin-left: 2px;
 }
 
 body[data-page="client-maintenance"] .cm-stepper__panel {

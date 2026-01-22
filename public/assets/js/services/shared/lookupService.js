@@ -286,9 +286,30 @@
     async searchClients(term) {
       return this.performLookup(term, "CLIENT_MAINTENANCE");
     }
+        async searchUsers(term) {
+      return this.performLookup(term, "USER_MAINTENANCE");
+    }
+
 
     async searchAccounts(term) {
       return this.performLookup(term, "ACCOUNT_MAINTENANCE");
+    }
+
+    /**
+     * Search for operators (login IDs)
+     * @param {object} criteria - Search criteria { WhereStmt, OperatorID, OurBranchID, etc. }
+     * @returns {Promise} Search results
+     */
+    async searchOperators(criteria) {
+      const requestData = {
+        ...criteria,
+        TableID: 'OperatorID',
+        AdvFilterString: 'IsLoginDeleted = 0',
+        ModuleID: 2315,
+        LanguageID: 'en'
+      };
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 
     /**
