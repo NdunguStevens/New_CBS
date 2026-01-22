@@ -61,16 +61,36 @@
     return '/assets/js/';
   }
 
+  function resolveCoreScriptsToLoad() {
+    const scripts = [];
+
+    // Some pages include these scripts via relative paths (e.g. ../../assets/js/environment.js)
+    // which bypasses our internal caching (different URL string). Avoid re-loading by checking globals.
+    if (!global.Environment) scripts.push('/assets/js/environment.js');
+    if (!global.CoreBankingConfig) scripts.push('/assets/js/config.js');
+    if (!global.CoreApi) scripts.push('/assets/js/services/shared/coreApi.js');
+
+    return scripts;
+  }
+
   /**
    * Load core dependencies (Environment, Config, CoreApi)
    * @returns {Promise} Resolves when core dependencies are loaded
    */
   async function loadCore() {
-    await loadScripts([
-      '/assets/js/environment.js',
-      '/assets/js/config.js',
-      '/assets/js/services/shared/coreApi.js'
-    ]);
+    const scripts = resolveCoreScriptsToLoad();
+    if (scripts.length) {
+      await loadScripts(scripts);
+    }
+  }
+
+  /**
+   * Load Auth service
+   * @returns {Promise} Resolves when auth service is loaded
+   */
+  async function loadAuthService() {
+    await loadCore();
+    await loadScript('/assets/js/auth/auth.service.js');
   }
 
   /**
@@ -109,6 +129,50 @@
     await loadCore();
     await loadScript('/assets/js/services/loans/loansService.js');
   }
+  /**
+   * Load other modules service (Bank Account Maintenance, etc.)
+   * @returns {Promise} Resolves when other modules service is loaded
+   */
+  async function loadOtherModulesService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/otherModules/otherModulesService.js`);
+  }
+
+  /**
+   * Load bill account service
+   * @returns {Promise} Resolves when bill account service is loaded
+   */
+  async function loadBillAccountService() {
+    await loadCore();
+    await loadScript('/assets/js/services/bill/billAccountService.js');
+  }
+
+  /**
+   * Load charges and rates service
+   * @returns {Promise} Resolves when charges and rates service is loaded
+   */
+  async function loadChargesRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
+  }
+
+  /**
+   * Load transaction supervision service
+   * @returns {Promise} Resolves when transaction supervision service is loaded
+   */
+  async function loadTransactionSupervisionService() {
+    await loadCore();
+    await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
+  }
+
+  /**
+   * Load charge service
+   * @returns {Promise} Resolves when charge service is loaded
+   */
+  async function loadChargeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges/chargeService.js');
+  }
 
   /**
    * Load system audit service
@@ -117,6 +181,44 @@
   async function loadSystemAuditService() {
     await loadCore();
     await loadScript('/assets/js/services/System_Audit/systemAuditService.js');
+  }
+
+  /**
+   * Load user service
+   * @returns {Promise} Resolves when user service is loaded
+   */
+  async function loadUserService() {
+    await loadCore();
+    await loadScript('/assets/js/services/user/userService.js');
+  }
+
+  /**
+   * Load role service
+   * @returns {Promise} Resolves when role service is loaded
+   */
+  async function loadRoleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/role/roleService.js');
+  }
+
+  /**
+   * Load Static Data service
+   * @returns {Promise} Resolves when static data service is loaded
+   */
+  async function loadStaticDataService() {
+    await loadCore();
+    // Consolidated static-data service (covers all static-data submodules)
+    await loadScript('/assets/js/services/static-data/staticDataService.js');
+  }
+
+  /**
+   * Load System Utilities service
+   * @returns {Promise} Resolves when system utilities service is loaded
+   */
+  async function loadSystemUtilitiesService() {
+    await loadCore();
+    // Consolidated system-utilities service (covers all system-utilities submodules)
+    await loadScript('/assets/js/services/system-utilities/systemUtilitiesService.js');
   }
 
   /**
@@ -181,11 +283,21 @@
     loadScript,
     loadScripts,
     loadCore,
+    loadAuthService,
     loadClientService,
+    loadBillAccountService,
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadUserService,
+    loadRoleService,
+    loadChargesRatesService,
+    loadOtherModulesService,
+    loadTransactionSupervisionService,
+    loadChargeService,
     loadSystemAuditService,
+    loadStaticDataService,
+    loadSystemUtilitiesService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

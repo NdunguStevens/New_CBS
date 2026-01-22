@@ -48,11 +48,12 @@
                 <div class="nmo-pairs-grid" aria-label="Registration">
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="EstablishedDate">Established Date</label>
-                    <select class="form-select" id="EstablishedDate" name="EstablishedDate">
-                      <option value="" selected>--Select--</option>
-                      <option>01-Jan-2024</option>
-                      <option>01-Jan-2025</option>
-                    </select>
+                    <div class="input-group">
+                      <input type="date" class="form-control" id="EstablishedDate" name="EstablishedDate" />
+                      <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                      </span>
+                    </div>
                   </div>
 
                   <div class="cbs-field cm-compact-field">
@@ -67,11 +68,12 @@
 
                   <div class="cbs-field cm-compact-field">
                     <label class="cbs-label" for="AffiliatedDate">Affiliated Date</label>
-                    <select class="form-select" id="AffiliatedDate" name="AffiliatedDate">
-                      <option value="" selected>--Select--</option>
-                      <option>01-Feb-2024</option>
-                      <option>01-Feb-2025</option>
-                    </select>
+                    <div class="input-group">
+                      <input type="date" class="form-control" id="AffiliatedDate" name="AffiliatedDate" />
+                      <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                      </span>
+                    </div>
                   </div>
                 </div>
 
@@ -226,6 +228,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
   <script src="../../assets/js/pages/static-data/ngo-maintenance.js"></script>
 </body>
 

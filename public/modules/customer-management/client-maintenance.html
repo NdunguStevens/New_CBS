@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/client-maintenance.css" />
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
@@ -147,13 +148,12 @@
                   <span class="cm-stepper__pill">Corporate Bank</span>
                 </div>
               </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="directors" data-step-index="3"
-                data-step-scope="corporate,bank" data-client-scope="corporate,bank"
-                data-step-order="corporate:4;bank:4">
+              <button type="button" class="cm-stepper__trigger" data-step-id="relations" data-step-index="3"
+                data-client-scope="all" data-step-order="corporate:4;bank:4;individual:4.5;minor:4.5;employee:4.5;group:4.5">
                 <span class="cm-stepper__index" aria-hidden="true">3</span>
                 <div class="cm-stepper__text">
-                  <span class="cm-stepper__label">Directors</span>
-                  <span class="cm-stepper__pill">Corporate</span>
+                  <span class="cm-stepper__label">Client Relations</span>
+                  <span class="cm-stepper__pill">All Clients</span>
                 </div>
               </button>
               <button type="button" class="cm-stepper__trigger" data-step-id="address" data-step-index="4"
@@ -162,15 +162,6 @@
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Address</span>
                   <span class="cm-stepper__pill">All Clients</span>
-                </div>
-              </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="kin" data-step-index="5"
-                data-step-scope="individual,minor" data-client-scope="individual,minor"
-                data-step-order="individual:5;minor:5">
-                <span class="cm-stepper__index" aria-hidden="true">5</span>
-                <div class="cm-stepper__text">
-                  <span class="cm-stepper__label">Next of Kin</span>
-                  <span class="cm-stepper__pill">Individual Minor</span>
                 </div>
               </button>
               <button type="button" class="cm-stepper__trigger" data-step-id="employment" data-step-index="6"
@@ -475,44 +466,123 @@
                   <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
                 </div>
               </article>
-              <article class="cm-stepper__panel" data-step-panel="directors" data-step-scope="corporate,bank"
-                data-client-scope="corporate,bank">
-                <div class="cm-panel-card" data-collection="directors">
+              <article class="cm-stepper__panel" data-step-panel="relations" data-client-scope="all">
+                <div class="cm-panel-card" data-relations-form>
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight">
-                    <div class="cbs-field cm-compact-field">
-                      <label class="cbs-label required" for="directorName">Director Name</label>
-                      <input type="text" id="directorName" class="form-control" data-director-field="clientName" />
-                    </div>
-                    <div class="cbs-field cm-compact-field">
-                      <label class="cbs-label required" for="directorRelation">Relation</label>
-                      <input type="text" id="directorRelation" class="form-control" data-director-field="relation" />
-                    </div>
-                    <div class="cbs-field cm-compact-field">
-                      <label class="cbs-label required" for="directorShare">Share %</label>
-                      <input type="number" min="0" max="100" step="0.01" id="directorShare" class="form-control"
-                        data-director-field="share" />
+                    <div class="cbs-field cbs-full">
+                      <label class="cbs-label required" for="relationRelatedClientId">Client Relation</label>
+                      <div class="input-group">
+                        <input type="text" id="relationRelatedClientId" class="form-control" data-relation-field="RelatedClientID"
+                          placeholder="Related Client ID" />
+                        <button class="btn btn-outline-secondary" type="button" data-relation-action="lookup"
+                          aria-label="Find related client">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <div class="cm-inline-actions">
-                    <button type="button" class="btn btn-primary" data-director-action="save">Add / Update</button>
-                    <button type="button" class="btn btn-outline-secondary"
-                      data-director-action="cancel">Cancel</button>
+
+                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-2">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationTitle">Title</label>
+                      <select id="relationTitle" class="form-select" data-relation-field="TitleID" data-lookup="titles"
+                        data-placeholder="--Select--"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationFirstName">First Name</label>
+                      <input type="text" id="relationFirstName" class="form-control" data-relation-field="FirstName" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationMiddleName">Middle Name</label>
+                      <input type="text" id="relationMiddleName" class="form-control" data-relation-field="MiddleName" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationLastName">Last Name</label>
+                      <input type="text" id="relationLastName" class="form-control" data-relation-field="LastName" />
+                    </div>
+                  </div>
+
+                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-2">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationEmail">Email</label>
+                      <input type="email" id="relationEmail" class="form-control" data-relation-field="Email" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationGender">Gender</label>
+                      <select id="relationGender" class="form-select" data-relation-field="GenderID" data-lookup="genders"
+                        data-placeholder="--Select--"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationMobile">Mobile</label>
+                      <input type="tel" id="relationMobile" class="form-control" data-relation-field="Mobile" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationType">Relation Type</label>
+                      <select id="relationType" class="form-select" data-relation-field="RelationTypeID" data-lookup="relationTypes"
+                        data-placeholder="--Select--"></select>
+                    </div>
+                  </div>
+
+                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-2">
+                    <div class="cbs-field">
+                      <label class="cbs-label required" for="relationRelation">Relation</label>
+                      <select id="relationRelation" class="form-select" data-relation-field="RelationID" data-lookup="relations"
+                        data-placeholder="--Select--" aria-label="Relation" title="Relation"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationIdentificationType">Identification Type</label>
+                      <select id="relationIdentificationType" class="form-select" data-relation-field="IdentificationTypeID"
+                        data-lookup="identificationTypes" data-placeholder="--Select--"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationIdentificationNo">Identification No</label>
+                      <input type="text" id="relationIdentificationNo" class="form-control" data-relation-field="IdentificationNo" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="relationShare">Share Percentage</label>
+                      <input type="number" min="0" max="100" step="0.01" id="relationShare" class="form-control"
+                        data-relation-field="SharePercent" />
+                    </div>
+                  </div>
+
+                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-2">
+                    <div class="cbs-field cbs-full">
+                      <label class="cbs-label" for="relationRemarks">Remarks</label>
+                      <input type="text" id="relationRemarks" class="form-control" data-relation-field="Remarks" />
+                    </div>
+                  </div>
+
+                  <div class="cm-inline-actions cm-relations__actions">
+                    <button type="button" class="btn btn-outline-secondary" data-relation-action="new">New</button>
+                    <button type="button" class="btn btn-outline-secondary" data-relation-action="alter">Alter</button>
+                    <button type="button" class="btn btn-outline-danger" data-relation-action="remove">Remove</button>
+                    <button type="button" class="btn btn-primary" data-relation-action="update">Update</button>
+                    <button type="button" class="btn btn-outline-secondary" data-relation-action="clear">Clear</button>
                   </div>
                 </div>
+
                 <div class="table-responsive mt-3">
-                  <table class="table table-sm cm-table" data-table="directors">
+                  <table class="table table-sm cm-table" data-table="relations">
                     <thead>
                       <tr>
-                        <th>#</th>
-                        <th>Director</th>
+                        <th>Title</th>
+                        <th>First Name</th>
+                        <th>Middle Name</th>
+                        <th>Last Name</th>
+                        <th>Gender</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Relation Type</th>
                         <th>Relation</th>
-                        <th>Share %</th>
-                        <th></th>
+                        <th>ID Type</th>
+                        <th>ID No</th>
+                        <th>Share (%)</th>
                       </tr>
                     </thead>
                     <tbody></tbody>
                   </table>
                 </div>
+
                 <div class="cm-stepper__actions">
                   <button type="button" class="btn btn-outline-secondary" data-stepper-action="prev">Back</button>
                   <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
@@ -523,78 +593,6 @@
                 <div data-collection="addresses">
                   <div data-collection-items class="cm-collection__items"></div>
                 </div>
-                <div class="cm-stepper__actions">
-                  <button type="button" class="btn btn-outline-secondary" data-stepper-action="prev">Back</button>
-                  <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
-                </div>
-              </article>
-
-              <article class="cm-stepper__panel" data-step-panel="kin" data-step-scope="individual,minor"
-                data-client-scope="individual,minor">
-                <div class="cm-panel-card" data-kin-summary>
-                  <div class="cbs-grid cbs-grid--three cbs-grid--tight">
-                    <div class="cbs-field">
-                      <label class="cbs-label">Records</label>
-                      <div class="cbs-value" data-kin-total="records">0</div>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label">Allocated %</label>
-                      <div class="cbs-value" data-kin-total="allocated">0%</div>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label">Remaining %</label>
-                      <div class="cbs-value" data-kin-total="remaining">100%</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="cm-panel-card" data-kin-form>
-                  <div class="cbs-grid cbs-grid--four cbs-grid--tight">
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kinRelatedClientId">Related Client ID</label>
-                      <input type="text" id="kinRelatedClientId" class="form-control" data-kin-field="RelatedClientID" required />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kinRelation">Relation</label>
-                      <select id="kinRelation" class="form-select" data-kin-field="RelationID" data-lookup="relations"
-                        data-placeholder="--Select--" required aria-label="Kin Relation" title="Kin Relation"></select>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kinRef">Reference #</label>
-                      <input type="number" min="1" id="kinRef" class="form-control" data-kin-field="RelationRefNo"
-                        required />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kinShare">Share %</label>
-                      <input type="number" min="0" max="100" step="0.01" id="kinShare" class="form-control"
-                        data-kin-field="SharePercent" required />
-                    </div>
-                    <div class="cbs-field cbs-full">
-                      <label class="cbs-label required" for="kinRemarks">Remarks</label>
-                      <input type="text" id="kinRemarks" class="form-control" data-kin-field="Remarks" required />
-                    </div>
-                  </div>
-                  <div class="cm-inline-actions">
-                    <button type="button" class="btn btn-primary" data-kin-action="save">Add / Update</button>
-                    <button type="button" class="btn btn-outline-secondary" data-kin-action="cancel">Cancel</button>
-                  </div>
-                </div>
-
-                <div class="table-responsive mt-3">
-                  <table class="table table-sm cm-table" data-table="kin">
-                    <thead>
-                      <tr>
-                        <th>Related Client ID</th>
-                        <th>Relation</th>
-                        <th>Remarks</th>
-                        <th>Share %</th>
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody></tbody>
-                  </table>
-                </div>
-
                 <div class="cm-stepper__actions">
                   <button type="button" class="btn btn-outline-secondary" data-stepper-action="prev">Back</button>
                   <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
@@ -778,140 +776,131 @@
 
               <article class="cm-stepper__panel" data-step-panel="kyc" data-client-scope="all">
                 <div class="cm-panel-card">
-                  <h4 class="mb-3">KYC &amp; Regulatory Declarations</h4>
-                  <div class="cbs-grid cbs-grid--three cbs-grid--tight mb-3">
-                    <div class="cbs-field">
-                      <label class="cbs-label required" for="kraPin">KRA PIN</label>
-                      <input type="text" id="kraPin" name="KRAPin" class="form-control" />
-                    </div>
-                  </div>
-                  <div class="cbs-grid cbs-grid--three cbs-grid--tight">
-                    <div class="cbs-field">
-                      <label class="cbs-label required">PEP Status</label>
-                      <div class="btn-group" role="group">
-                        <input type="radio" class="btn-check" name="IsPEP" id="pepYes" value="Y"
-                          data-legacy-id="IsPEP" />
-                        <label class="btn btn-outline-primary" for="pepYes">Yes</label>
-                        <input type="radio" class="btn-check" name="IsPEP" id="pepNo" value="N"
-                          data-legacy-id="IsPEP" />
-                        <label class="btn btn-outline-primary" for="pepNo">No</label>
-                      </div>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required">US Person</label>
-                      <div class="btn-group" role="group">
-                        <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonYes" value="Y"
-                          data-legacy-id="IsUSPerson" />
-                        <label class="btn btn-outline-primary" for="usPersonYes">Yes</label>
-                        <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonNo" value="N"
-                          data-legacy-id="IsUSPerson" />
-                        <label class="btn btn-outline-primary" for="usPersonNo">No</label>
-                      </div>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label required">Data Cleansed</label>
-                      <div class="btn-group" role="group">
-                        <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedYes" value="Y"
-                          data-legacy-id="IsDataCleansed" />
-                        <label class="btn btn-outline-primary" for="dataCleansedYes">Yes</label>
-                        <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedNo" value="N"
-                          data-legacy-id="IsDataCleansed" />
-                        <label class="btn btn-outline-primary" for="dataCleansedNo">No</label>
-                      </div>
-                    </div>
-                  </div>
+                  <h4 class="cm-other-details__title mb-3">Other Details</h4>
 
-                  <div class="cbs-grid cbs-grid--three cbs-grid--tight mt-3">
-                    <div class="cbs-field" data-kyc-section="pep-details">
-                      <label class="cbs-label" for="pepOrg">PEP Organization</label>
-                      <input type="text" id="pepOrg" name="PEPOrganization" class="form-control"
-                        data-legacy-id="PEPOrganization" />
-                    </div>
-                    <div class="cbs-field" data-kyc-section="pep-details">
-                      <label class="cbs-label" for="pepPosition">PEP Position</label>
-                      <input type="text" id="pepPosition" name="PEPPosition" class="form-control"
-                        data-legacy-id="PEPPosition" />
-                    </div>
-                    <div class="cbs-field">
-                      <div class="form-check mt-4">
-                        <input class="form-check-input" type="checkbox" id="ceoInfo" name="chkceoinfos"
-                          data-legacy-id="chkceoinfos" />
-                        <label class="form-check-label" for="ceoInfo">Capture extended PEP / CEO info</label>
-                      </div>
-                    </div>
-                    <div class="cbs-field" data-kyc-section="pep-extended">
-                      <label class="cbs-label" for="pepSpouse">PEP Spouse Name</label>
-                      <input type="text" id="pepSpouse" name="PEPSpouseName" class="form-control"
-                        data-legacy-id="PEPSpouseName" />
-                    </div>
-                    <div class="cbs-field" data-kyc-section="pep-extended">
-                      <label class="cbs-label" for="pepChild">PEP Child Name</label>
-                      <input type="text" id="pepChild" name="PEPChildName" class="form-control"
-                        data-legacy-id="PEPChildName" />
-                    </div>
-                  </div>
+                  <div class="row g-4 cm-other-details__grid">
+                    <div class="col-lg-6">
+                      <div class="cm-other-details__card">
+                        <div class="cm-other-details__row">
+                          <label class="cm-other-details__label" for="blackList">Black List</label>
+                          <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="blackList" name="BlackList" />
+                          </div>
+                        </div>
 
-                  <div class="cbs-grid cbs-grid--three cbs-grid--tight mt-3" data-kyc-section="us-details">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="ssn">SSN</label>
-                      <input type="text" id="ssn" name="SSN" class="form-control" data-legacy-id="SSN" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="eid">EID</label>
-                      <input type="text" id="eid" name="EID" class="form-control" data-legacy-id="EID" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="ustin">US TIN</label>
-                      <input type="text" id="ustin" name="USTIN" class="form-control" data-legacy-id="USTIN" />
-                    </div>
-                  </div>
+                        <div class="cm-other-details__row">
+                          <label class="cm-other-details__label" for="underLawSuit">Under Law suit</label>
+                          <div class="form-check form-switch m-0">
+                            <input class="form-check-input" type="checkbox" id="underLawSuit" name="UnderLawSuit" />
+                          </div>
+                        </div>
 
-                  <hr class="my-3" />
-                  <h5 class="mb-2">Other Details</h5>
-                  <div class="cbs-grid cbs-grid--three cbs-grid--tight">
-                    <div class="cbs-field">
-                      <div class="form-check mt-4">
-                        <input class="form-check-input" type="checkbox" id="blackList" name="BlackList" />
-                        <label class="form-check-label" for="blackList">Black List</label>
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="closeLawSuit">Close Law suit</label>
+                          <select id="closeLawSuit" name="CloseLawSuit" class="form-select form-select-sm" data-lookup="closeLawSuits"
+                            data-placeholder="--Select--" aria-label="Close Law suit" title="Close Law suit"></select>
+                        </div>
+
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="cnfso">CNFSO</label>
+                          <select id="cnfso" name="CNFSO" class="form-select form-select-sm" data-lookup="cnfsoStatuses"
+                            data-placeholder="--Select--" aria-label="CNFSO" title="CNFSO"></select>
+                        </div>
+
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="nbeImportAccount">NBE Import AccountID</label>
+                          <input type="text" id="nbeImportAccount" name="NBEImportAccountID" class="form-control form-control-sm" />
+                        </div>
+
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="tradeLicenseNo">Trade License No</label>
+                          <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="form-control form-control-sm" />
+                        </div>
                       </div>
                     </div>
-                    <div class="cbs-field">
-                      <div class="form-check mt-4">
-                        <input class="form-check-input" type="checkbox" id="underLawSuit" name="UnderLawSuit" />
-                        <label class="form-check-label" for="underLawSuit">Under Law Suit</label>
+
+                    <div class="col-lg-6">
+                      <div class="cm-other-details__card">
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="clientArea">Client Area</label>
+                          <select id="clientArea" name="ClientArea" class="form-select form-select-sm" data-lookup="clientAreas"
+                            data-placeholder="--Select--" aria-label="Client Area" title="Client Area"></select>
+                        </div>
+
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="personalStatus">Personal Status</label>
+                          <select id="personalStatus" name="PersonalStatus" class="form-select form-select-sm" data-lookup="personalStatuses"
+                            data-placeholder="--Select--" aria-label="Personal Status" title="Personal Status"></select>
+                        </div>
+
+                        <div class="cm-other-details__field">
+                          <label class="cbs-label" for="nbeExportAccount">NBE Export AccountID</label>
+                          <input type="text" id="nbeExportAccount" name="NBEExportAccountID" class="form-control form-control-sm" />
+                        </div>
+
+                        <div class="cm-other-details__toggle">
+                          <div class="cm-other-details__toggle-label">Politically Exposed Person</div>
+                          <div class="btn-group" role="group" aria-label="Politically Exposed Person">
+                            <input type="radio" class="btn-check" name="IsPEP" id="pepYes" value="Y" />
+                            <label class="btn btn-outline-primary btn-sm" for="pepYes">Yes</label>
+                            <input type="radio" class="btn-check" name="IsPEP" id="pepNo" value="N" />
+                            <label class="btn btn-outline-primary btn-sm" for="pepNo">No</label>
+                          </div>
+                        </div>
+
+                        <div class="cm-other-details__inline d-none" data-kyc-section="pep-details" aria-label="PEP Details">
+                          <div class="cm-other-details__cond-grid">
+                            <label class="cm-other-details__cond-label" for="pepOrg">PEP Organization Name</label>
+                            <input type="text" id="pepOrg" name="PEPOrganization" class="form-control form-control-sm" />
+                            <span class="cm-other-details__cond-spacer"></span>
+                            <span class="cm-other-details__cond-spacer"></span>
+
+                            <label class="cm-other-details__cond-label" for="pepPosition">PEP Position</label>
+                            <input type="text" id="pepPosition" name="PEPPosition" class="form-control form-control-sm" />
+                            <label class="cm-other-details__cond-label" for="pepSpouse">Spouse Name</label>
+                            <input type="text" id="pepSpouse" name="PEPSpouseName" class="form-control form-control-sm" />
+
+                            <label class="cm-other-details__cond-label" for="pepChild">Pep Childs Name</label>
+                            <input type="text" id="pepChild" name="PEPChildName" class="form-control form-control-sm" />
+                            <span class="cm-other-details__cond-spacer"></span>
+                            <span class="cm-other-details__cond-spacer"></span>
+                          </div>
+                        </div>
+
+                        <div class="cm-other-details__toggle">
+                          <div class="cm-other-details__toggle-label">US Person</div>
+                          <div class="btn-group" role="group" aria-label="US Person">
+                            <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonYes" value="Y" />
+                            <label class="btn btn-outline-primary btn-sm" for="usPersonYes">Yes</label>
+                            <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonNo" value="N" />
+                            <label class="btn btn-outline-primary btn-sm" for="usPersonNo">No</label>
+                          </div>
+                        </div>
+
+                        <div class="cm-other-details__inline d-none" data-kyc-section="us-details" aria-label="US Person Details">
+                          <div class="cm-other-details__cond-grid">
+                            <label class="cm-other-details__cond-label" for="ssn">Social Security Number</label>
+                            <input type="text" id="ssn" name="SSN" class="form-control form-control-sm" />
+                            <label class="cm-other-details__cond-label" for="eid">EmployeeID Number</label>
+                            <input type="text" id="eid" name="EID" class="form-control form-control-sm" />
+
+                            <label class="cm-other-details__cond-label" for="ustin">US TIN</label>
+                            <input type="text" id="ustin" name="USTIN" class="form-control form-control-sm" />
+                            <span class="cm-other-details__cond-spacer"></span>
+                            <span class="cm-other-details__cond-spacer"></span>
+                          </div>
+                        </div>
+
+                        <div class="cm-other-details__toggle">
+                          <div class="cm-other-details__toggle-label">Data Cleansed</div>
+                          <div class="btn-group" role="group" aria-label="Data Cleansed">
+                            <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedYes" value="Y" />
+                            <label class="btn btn-outline-primary btn-sm" for="dataCleansedYes">Yes</label>
+                            <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedNo" value="N" />
+                            <label class="btn btn-outline-primary btn-sm" for="dataCleansedNo">No</label>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div class="cbs-field">
-                      <div class="form-check mt-4">
-                        <input class="form-check-input" type="checkbox" id="closeLawSuit" name="CloseLawSuit" />
-                        <label class="form-check-label" for="closeLawSuit">Close Law Suit</label>
-                      </div>
-                    </div>
-                    <div class="cbs-field">
-                      <div class="form-check mt-4">
-                        <input class="form-check-input" type="checkbox" id="cnfso" name="CNFSO" />
-                        <label class="form-check-label" for="cnfso">CNFSO</label>
-                      </div>
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="clientArea">Client Area</label>
-                      <input type="text" id="clientArea" name="ClientArea" class="form-control" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="personalStatus">Personal Status</label>
-                      <input type="text" id="personalStatus" name="PersonalStatus" class="form-control" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="nbeImportAccount">NBE Import Account ID</label>
-                      <input type="text" id="nbeImportAccount" name="NBEImportAccountID" class="form-control" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="nbeExportAccount">NBE Export Account ID</label>
-                      <input type="text" id="nbeExportAccount" name="NBEExportAccountID" class="form-control" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="tradeLicenseNo">Trade License No</label>
-                      <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="form-control" />
                     </div>
                   </div>
                 </div>
