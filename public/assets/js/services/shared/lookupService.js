@@ -75,6 +75,15 @@
     }
 
     /**
+     * Get system code options with caching
+     * @param {string} codeId - The system code identifier (e.g., "ClientTypeID")
+     * @returns {Promise<Array>} Array of { value, label, order } objects
+     */
+    async getSystemCodeOptions(codeId) {
+      return getSystemCodeOptions(codeId);
+    }
+
+    /**
      * Search/lookup functionality
      * @param {object} requestData - Search criteria { SearchTerm, Module, etc. }
      * @returns {Promise} Normalized response

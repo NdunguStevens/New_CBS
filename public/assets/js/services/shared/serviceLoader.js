@@ -6,6 +6,40 @@
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
+  function getAssetsJsBaseUrl() {
+    const current = document.currentScript && document.currentScript.src;
+    if (current) {
+      try {
+        // serviceLoader.js: .../assets/js/services/shared/serviceLoader.js
+        // Need to go up 2 levels: shared -> services, then back to assets/js
+        return new URL('../../', current).href;
+      } catch {
+        // ignore
+      }
+    }
+
+    const scripts = Array.from(document.getElementsByTagName('script'));
+    const match = scripts
+      .map(s => s.src)
+      .find(src => src && src.includes('assets/js/services/shared/serviceLoader.js'));
+
+    if (match) {
+      try {
+        return new URL('../../', match).href;
+      } catch {
+        // ignore
+      }
+    }
+
+    return '/assets/js/';
+  }
+
+  const ASSETS_JS_BASE = getAssetsJsBaseUrl();
+
+  function assetUrl(pathWithinAssetsJs) {
+    return new URL(String(pathWithinAssetsJs).replace(/^\/+/, ''), ASSETS_JS_BASE).href;
+  }
+
   /**
    * Load a JavaScript file dynamically
    * @param {string} src - Script source path
@@ -57,8 +91,7 @@
    * @returns {string} Base path (absolute from root)
    */
   function getBasePath() {
-    // Use absolute path from root to avoid path calculation issues
-    return '/assets/js/';
+    return ASSETS_JS_BASE;
   }
 
   function resolveCoreScriptsToLoad() {
@@ -77,7 +110,7 @@
    * Load core dependencies (Environment, Config, CoreApi)
    * @returns {Promise} Resolves when core dependencies are loaded
    */
-  async function loadCore() {
+async function loadCore() {
     const scripts = resolveCoreScriptsToLoad();
     if (scripts.length) {
       await loadScripts(scripts);
@@ -86,7 +119,6 @@
 
   /**
    * Load Auth service
-   * @returns {Promise} Resolves when auth service is loaded
    */
   async function loadAuthService() {
     await loadCore();
@@ -100,7 +132,7 @@
   async function loadClientService() {
     await loadCore();
     const basePath = getBasePath();
-    await loadScript('/assets/js/services/client/clientService.js');
+    await loadScript(assetUrl('services/client/clientService.js'));
   }
 
   /**
@@ -109,7 +141,7 @@
    */
   async function loadLookupService() {
     await loadCore();
-    await loadScript('/assets/js/services/shared/lookupService.js');
+    await loadScript(assetUrl('services/shared/lookupService.js'));
   }
 
   /**
@@ -118,7 +150,7 @@
    */
   async function loadSearchService() {
     await loadCore();
-    await loadScript('/assets/js/services/shared/searchService.js');
+    await loadScript(assetUrl('services/shared/searchService.js'));
   }
 
   /**
@@ -127,7 +159,43 @@
    */
   async function loadLoansService() {
     await loadCore();
-    await loadScript('/assets/js/services/loans/loansService.js');
+    await loadScript(assetUrl('services/loans/loansService.js'));
+  }
+
+  /**
+   * Load Product service (FD, RD, SC)
+   * @returns {Promise} Resolves when Product service is loaded
+   */
+  async function loadProductService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productService.js'));
+  }
+
+  /**
+   * Load Product Loan service
+   * @returns {Promise} Resolves when Product Loan service is loaded
+   */
+  async function loadProductLoanService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productLoanService.js'));
+  }
+
+  /**
+   * Load Product Bill Contract service
+   * @returns {Promise} Resolves when Product Bill Contract service is loaded
+   */
+  async function loadProductBillContractService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productBillContractService.js'));
+  }
+
+  /**
+   * Load Product (SB, CA, CS, SH) service
+   * @returns {Promise} Resolves when Product (SB, CA, CS, SH) service is loaded
+   */
+  async function loadProductSBCACSService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productSBCACSService.js'));
   }
   /**
    * Load other modules service (Bank Account Maintenance, etc.)
@@ -228,9 +296,9 @@
   async function loadCommonServices() {
     await loadCore();
     await loadScripts([
-      '/assets/js/services/client/clientService.js',
-      '/assets/js/services/shared/lookupService.js',
-      '/assets/js/services/shared/searchService.js'
+      assetUrl('services/client/clientService.js'),
+      assetUrl('services/shared/lookupService.js'),
+      assetUrl('services/shared/searchService.js')
     ]);
   }
 
@@ -240,7 +308,7 @@
    * @returns {Promise} Resolves when all components are loaded
    */
   async function loadUIComponents(components = []) {
-    const scripts = components.map(comp => `/assets/js/ui/${comp}.js`);
+    const scripts = components.map(comp => assetUrl(`ui/${comp}.js`));
     await loadScripts(scripts);
   }
 
@@ -289,6 +357,10 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadProductService,
+    loadProductLoanService,
+    loadProductBillContractService,
+    loadProductSBCACSService,
     loadUserService,
     loadRoleService,
     loadChargesRatesService,
