@@ -10,120 +10,176 @@
     <link rel="stylesheet" href="cost-center.css">
 </head>
 <body>
+    <div class="cc-menu-bar" style="display: flex; align-items: center; background: linear-gradient(90deg, #357ABD 0%, #4A90E2 100%); border-bottom: 2px solid #357ABD; padding: 0; min-width: 260px; height: 48px;">
+        <button id="ccMenuView" class="cc-menu-btn active" type="button" style="border: none; background: transparent; color: #fff; font-family: 'Segoe UI', Arial, sans-serif; font-weight: 600; padding: 0 32px; height: 100%; font-size: 16px; outline: none; cursor: pointer; transition: background 0.2s, color 0.2s; border-bottom: 3px solid #fff;">View</button>
+        <button id="ccMenuRecent" class="cc-menu-btn" type="button" style="border: none; background: transparent; color: #e0e7ef; font-family: 'Segoe UI', Arial, sans-serif; font-weight: 600; padding: 0 32px; height: 100%; font-size: 16px; outline: none; cursor: pointer; transition: background 0.2s, color 0.2s; border-bottom: 3px solid transparent;">Recent Activities</button>
+        <div style="flex:1;"></div>
+        <button id="ccRefreshBtn" class="btn btn-light btn-sm" type="button" title="Refresh" style="box-shadow: none; border: 1px solid #d1d5db; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; margin-right: 18px; margin-top: 8px;">
+            <i class="bi bi-arrow-clockwise" style="font-size: 18px;"></i>
+        </button>
+    </div>
     <div class="cc-container">
         <!-- Left Sidebar -->
-        <div class="cc-sidebar">
-            <div class="cc-sidebar-section">
-                <label class="cc-sidebar-label">Recent Activities</label>
-                <select class="cc-sidebar-select">
-                    <option>Recent Activities</option>
-                </select>
-            </div>
-        </div>
+        <div class="cc-sidebar" id="ccSidebar" style="display: none;"></div>
 
         <!-- Main Content -->
         <div class="cc-main-content">
-            <!-- Header Section -->
-            <div class="cc-header-section">
-                <div class="cc-header-row">
-                    <div class="cc-form-group">
-                        <label class="cc-label">Branch ID</label>
-                        <input type="text" class="cc-input-readonly" value="0101" readonly>
+            <div id="ccTabDetails">
+                <!-- Card: Cost Center Details -->
+                <section class="card">
+                    <div class="card-header">
+                        <i class="bi bi-ui-checks-grid"></i>
+                        <span>Cost Center Details</span>
                     </div>
-                    <div class="cc-form-group">
-                        <input type="text" class="cc-input-large" value="Head Office" readonly>
+                    <div class="card-body">
+                        <div class="form-grid two-col">
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccBranchId"><i class="bi bi-hash"></i>Branch ID</label>
+                                <input id="ccBranchId" type="text" class="cc-input-readonly form-control bs-input bs-input-readonly" value="0101" readonly>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccBranchName"><i class="bi bi-building"></i>Branch Name</label>
+                                <input id="ccBranchName" type="text" class="cc-input-large form-control bs-input bs-input-large" value="Head Office" readonly>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccCostCenterId"><i class="bi bi-123"></i>CostCenter ID</label>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <input id="ccCostCenterId" type="text" class="cc-input form-control bs-input" placeholder="Enter CostCenter ID">
+                                    <button class="cc-btn-lookup bs-btn bs-btn-lookup btn btn-outline-secondary" type="button" title="Lookup"><i class="bi bi-search"></i></button>
+                                </div>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccName"><i class="bi bi-card-heading"></i>Name</label>
+                                <input id="ccName" type="text" class="cc-input-full form-control bs-input bs-input-full" placeholder="Enter Name">
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccStatus"><i class="bi bi-badge-ad"></i>Status</label>
+                                <input id="ccStatus" type="text" class="cc-input-full form-control bs-input bs-input-full" placeholder="Enter Status">
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <div class="cc-header-row">
-                    <div class="cc-form-group">
-                        <label class="cc-label">CostCenter ID</label>
-                        <input type="text" class="cc-input" placeholder="Enter CostCenter ID">
-                        <button class="cc-btn-lookup" type="button" title="Lookup"><i class="bi bi-search"></i></button>
+                <!-- Card: Behind The Scene -->
+                <section class="card">
+                    <div class="card-header">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Behind The Scene</span>
                     </div>
-                </div>
-
-                <div class="cc-header-row">
-                    <div class="cc-form-group">
-                        <label class="cc-label">Name</label>
-                        <input type="text" class="cc-input-full" placeholder="Enter Name">
+                    <div class="card-body form-grid three-col">
+                        <div class="form-control-group">
+                            <label class="cc-label bs-label" for="ccCreatedBy"><i class="bi bi-person-badge"></i>Created By</label>
+                            <input id="ccCreatedBy" type="text" class="cc-audit-input form-control bs-input bs-input-audit" readonly>
+                        </div>
+                        <div class="form-control-group">
+                            <label class="cc-label bs-label" for="ccModifiedBy"><i class="bi bi-person-gear"></i>Modified By</label>
+                            <input id="ccModifiedBy" type="text" class="cc-audit-input form-control bs-input bs-input-audit" readonly>
+                        </div>
+                        <div class="form-control-group">
+                            <label class="cc-label bs-label" for="ccSupervisedBy"><i class="bi bi-person-check"></i>Supervised By</label>
+                            <input id="ccSupervisedBy" type="text" class="cc-audit-input form-control bs-input bs-input-audit" readonly>
+                        </div>
+                        <div class="form-control-group">
+                            <label class="cc-label bs-label" for="ccCreatedOn"><i class="bi bi-calendar-event"></i>Created On</label>
+                            <input id="ccCreatedOn" type="text" class="cc-audit-input form-control bs-input bs-input-audit" readonly>
+                        </div>
+                        <div class="form-control-group">
+                            <label class="cc-label bs-label" for="ccModifiedOn"><i class="bi bi-calendar-range"></i>Modified On</label>
+                            <input id="ccModifiedOn" type="text" class="cc-audit-input form-control bs-input bs-input-audit" readonly>
+                        </div>
+                        <div class="form-control-group">
+                            <label class="cc-label bs-label" for="ccSupervisedOn"><i class="bi bi-calendar2-check"></i>Supervised On</label>
+                            <input id="ccSupervisedOn" type="text" class="cc-audit-input form-control bs-input bs-input-audit" readonly>
+                        </div>
                     </div>
-                </div>
-
-                <div class="cc-header-row">
-                    <div class="cc-form-group">
-                        <label class="cc-label">Status</label>
-                        <input type="text" class="cc-input-full" placeholder="Enter Status">
-                    </div>
-                </div>
+                </section>
             </div>
-
-            <!-- Behind The Scene Section -->
-            <div class="cc-audit-section">
-                <div class="cc-section-header">Behind The Scene</div>
-                
-                <div class="cc-audit-content">
-                    <div class="cc-audit-row">
-                        <div class="cc-audit-item">
-                            <label>Created By</label>
-                            <input type="text" class="cc-audit-input" readonly>
+            <div id="ccTabStatement" style="display: none;">
+                <!-- Card: Cost Center Statement -->
+                <section class="card">
+                    <div class="card-header">
+                        <i class="bi bi-file-earmark-bar-graph"></i>
+                        <span>Cost Center Statement For</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid two-col" style="margin-bottom: 12px;">
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccStatementFor">Statement For</label>
+                                <select id="ccStatementFor" class="form-select bs-input">
+                                    <option>~Select~</option>
+                                    <option>Cost Center 1</option>
+                                    <option>Cost Center 2</option>
+                                </select>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccReportCurrency">Report Currency</label>
+                                <select id="ccReportCurrency" class="form-select bs-input">
+                                    <option>~Select~</option>
+                                    <option>UGX</option>
+                                    <option>USD</option>
+                                </select>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccFromDate">From Date</label>
+                                <input id="ccFromDate" type="date" class="form-control bs-input">
+                            </div>
+                            <div class="form-control-group">
+                                <label class="cc-label bs-label" for="ccToDate">To Date</label>
+                                <input id="ccToDate" type="date" class="form-control bs-input">
+                            </div>
                         </div>
-                        <div class="cc-audit-item">
-                            <label>Modified By</label>
-                            <input type="text" class="cc-audit-input" readonly>
-                        </div>
-                        <div class="cc-audit-item">
-                            <label>Supervised By</label>
-                            <input type="text" class="cc-audit-input" readonly>
+                        <div style="overflow-x: auto;">
+                            <table class="table table-bordered table-sm" style="font-size: 13px; margin-bottom: 0;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tx Date</th>
+                                        <th>Particulars</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                        <th>Balance</th>
+                                        <th>Tr.Ref</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">No records to display.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-
-                    <div class="cc-audit-row">
-                        <div class="cc-audit-item">
-                            <label>Created On</label>
-                            <input type="text" class="cc-audit-input" readonly>
-                        </div>
-                        <div class="cc-audit-item">
-                            <label>Modified On</label>
-                            <input type="text" class="cc-audit-input" readonly>
-                        </div>
-                        <div class="cc-audit-item">
-                            <label>Supervised On</label>
-                            <input type="text" class="cc-audit-input" readonly>
-                        </div>
-                    </div>
-                </div>
+                </section>
             </div>
         </div>
 
         <!-- Right Action Panel -->
         <div class="cc-action-panel">
             <div class="cc-action-buttons">
-                <button class="cc-btn-action" type="button" data-action="view">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-primary" type="button" data-action="view">
                     <i class="bi bi-eye"></i>
                     View
                 </button>
-                <button class="cc-btn-action" type="button" data-action="add">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-success" type="button" data-action="add">
                     <i class="bi bi-plus-lg"></i>
                     Add
                 </button>
-                <button class="cc-btn-action" type="button" data-action="edit">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-warning" type="button" data-action="edit">
                     <i class="bi bi-pencil"></i>
                     Edit
                 </button>
-                <button class="cc-btn-action" type="button" data-action="delete">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-danger" type="button" data-action="delete">
                     <i class="bi bi-trash"></i>
                     Delete
                 </button>
-                <button class="cc-btn-action" type="button" data-action="save">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-success" type="button" data-action="save">
                     <i class="bi bi-check-lg"></i>
                     Save
                 </button>
-                <button class="cc-btn-action" type="button" data-action="cancel" onclick="try{window.parent.closeCostCenter();}catch(e){}">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-secondary" type="button" data-action="cancel" onclick="try{window.parent.closeCostCenter();}catch(e){}">
                     <i class="bi bi-x-lg"></i>
                     Cancel
                 </button>
-                <button class="cc-btn-action" type="button" data-action="activate">
+                <button class="cc-btn-action bs-btn bs-btn-action btn btn-outline-info" type="button" data-action="activate">
                     <i class="bi bi-play-circle"></i>
                     Activate
                 </button>
@@ -132,6 +188,65 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="cost-center.js"></script>
+    <script src="../../assets/js/services/shared/serviceLoader.js?v=20260122"></script>
+    <script src="cost-center.js?v=20260122"></script>
+    <script>
+    // Refresh button handler
+    document.getElementById('ccRefreshBtn').addEventListener('click', function() {
+        if (typeof window.location.reload === 'function') {
+            window.location.reload();
+        } else {
+            if (typeof clearFormFields === 'function') clearFormFields();
+        }
+    });
+
+    // Menu bar tab switching
+    const ccMenuView = document.getElementById('ccMenuView');
+    const ccMenuRecent = document.getElementById('ccMenuRecent');
+    const ccTabDetails = document.getElementById('ccTabDetails');
+    const ccTabStatement = document.getElementById('ccTabStatement');
+    const ccSidebar = document.getElementById('ccSidebar');
+
+    // Sidebar menu for Recent Activities
+    const sidebarMenu = [
+        { label: 'View', action: 'view' },
+        { label: 'Cost Center Statement', action: 'statement' },
+        { label: 'Recent Activities', action: 'recent' }
+    ];
+    function renderSidebar(active) {
+        ccSidebar.innerHTML = '<div class="cc-sidebar-section">' +
+            sidebarMenu.map(item => `<button class="cc-sidebar-btn${active===item.action?' active':''}" style="display:block;width:100%;text-align:left;padding:8px 10px;border:none;background:${active===item.action?'#fff':'#f3f4f6'};color:${active===item.action?'#2563eb':'#374151'};font-weight:600;font-size:13px;cursor:pointer;border-radius:4px;margin-bottom:2px;">${item.label}</button>`).join('') +
+            '</div>';
+    }
+    renderSidebar('view');
+    ccSidebar.style.display = 'block';
+
+    ccMenuView.addEventListener('click', function() {
+        ccMenuView.classList.add('active');
+        ccMenuRecent.classList.remove('active');
+        ccTabDetails.style.display = '';
+        ccTabStatement.style.display = 'none';
+        renderSidebar('view');
+    });
+    ccMenuRecent.addEventListener('click', function() {
+        ccMenuRecent.classList.add('active');
+        ccMenuView.classList.remove('active');
+        ccTabDetails.style.display = 'none';
+        ccTabStatement.style.display = '';
+        renderSidebar('statement');
+    });
+
+    // Sidebar button switching
+    ccSidebar.addEventListener('click', function(e) {
+        if (e.target.classList.contains('cc-sidebar-btn')) {
+            const idx = Array.from(ccSidebar.querySelectorAll('.cc-sidebar-btn')).indexOf(e.target);
+            if (idx === 0) { // View
+                ccMenuView.click();
+            } else if (idx === 1) { // Cost Center Statement
+                ccMenuRecent.click();
+            } // else: Recent Activities (future)
+        }
+    });
+    </script>
 </body>
 </html>
