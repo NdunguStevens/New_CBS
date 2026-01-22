@@ -125,6 +125,40 @@ body.center-loan-scheme.copilot-theme .cm-shell__action:disabled:hover {
   transform: none;
 }
 
+/* Labels: match Overdraft label sizing + icon spacing */
+body.center-loan-scheme.copilot-theme .cbs-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--od-primary);
+}
+
+body.center-loan-scheme.copilot-theme .cbs-label.text-primary {
+  color: var(--od-primary) !important;
+}
+
+/* Section headers: mimic Overdraft card-header (gradient + white text) */
+body.center-loan-scheme.copilot-theme .mcs-section-band {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, var(--od-primary) 0%, var(--od-primary-dark) 100%);
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-top-left-radius: var(--od-radius);
+  border-top-right-radius: var(--od-radius);
+}
+
+/* Action buttons with icons (Overdraft-like) */
+body.center-loan-scheme.copilot-theme .cm-shell__action i {
+  font-size: 12px;
+  line-height: 1;
+}
+
 /* Action variants (match Overdraft action bar semantics) */
 body.center-loan-scheme.copilot-theme .cm-shell__action[data-mcs-action="view"] {
   color: var(--od-info);

@@ -41,12 +41,22 @@
                     <div class="rd-form-grid">
                       <div class="rd-field">
                         <label class="rd-label" for="RdPortfolioFromDate"><span>From Date</span></label>
-                        <input class="form-control" id="RdPortfolioFromDate" type="date" />
+                        <div class="input-group">
+                          <input class="form-control" id="RdPortfolioFromDate" type="date" />
+                          <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                          </span>
+                        </div>
                       </div>
 
                       <div class="rd-field">
                         <label class="rd-label" for="RdPortfolioToDate"><span>To Date</span></label>
-                        <input class="form-control" id="RdPortfolioToDate" type="date" />
+                        <div class="input-group">
+                          <input class="form-control" id="RdPortfolioToDate" type="date" />
+                          <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -121,6 +131,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
   <script src="../../assets/js/pages/recurring-deposit/recurring-deposit.js"></script>
 </body>
 

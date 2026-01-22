@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>System Auditing: Customer Balance</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     * {
       margin: 0;
@@ -13,10 +14,9 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       background-color: #f8fafc;
       color: #1e293b;
-      line-height: 1.5;
     }
 
     .audit-wrapper {
@@ -25,73 +25,48 @@
       gap: 16px;
       padding: 16px;
       height: 100vh;
-      overflow: hidden;
     }
 
     .audit-main {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
       background-color: #ffffff;
       border-radius: 0.5rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1);
     }
 
-    .section-header {
-      background-color: #e8f1ff;
-      padding: 12px 16px;
-      border-bottom: 1px solid #d0e0f5;
-      color: #003d82;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    .audit-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: auto;
     }
 
     .section-body {
-      flex: 1;
-      overflow: auto;
       padding: 16px;
     }
 
-    .audit-form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .filter-section {
+      margin-bottom: 20px;
     }
 
-    .form-section {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 12px;
-      background-color: #f8fafc;
-      border-radius: 0.375rem;
-    }
-
-    .form-grid {
+    .filter-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
 
-    .field-col {
+    .form-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
-    .field-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    label {
+    .form-label {
       color: #0066cc;
       font-size: 13px;
       font-weight: 600;
-      display: block;
+      text-transform: capitalize;
     }
 
     input[type="text"],
@@ -106,83 +81,69 @@
       line-height: 1.2;
       border: 1.5px solid rgba(15, 23, 42, 0.25);
       border-radius: 0.5rem;
-      font-family: inherit;
-      background-color: #ffffff;
+      font-size: 13px;
       color: #1e293b;
+      background-color: #ffffff;
       transition: all 0.2s ease;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
     }
 
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    input[type="date"]:focus,
-    input[type="email"]:focus,
-    input[type="password"]:focus,
-    select:focus,
-    textarea:focus {
+    .form-input:focus {
       outline: none;
       border-color: #3b82f6;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
     }
 
-    input[type="text"]:disabled,
-    input[type="number"]:disabled,
-    select:disabled {
+    .form-input:readonly {
       background-color: #f1f5f9;
       color: #64748b;
       cursor: not-allowed;
     }
 
-    input[type="checkbox"] {
-      accent-color: #0066cc;
-      cursor: pointer;
-      width: 16px;
-      height: 16px;
+    .form-input:disabled {
+      background-color: #f1f5f9;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .form-input-search {
+      padding-right: 32px;
     }
 
     .search-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      background-color: #e8f1ff;
-      border: 1.5px solid #d0e0f5;
-      border-radius: 0.375rem;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
       color: #0066cc;
       cursor: pointer;
-      transition: all 0.2s ease;
       font-size: 14px;
     }
 
-    .search-icon:hover {
-      background-color: #d0e0f5;
-      border-color: #0066cc;
+    .data-table-wrapper {
+      overflow-x: auto;
+      margin-top: 20px;
     }
 
     .data-table {
       width: 100%;
       border-collapse: collapse;
       background-color: #ffffff;
-      border: 1.5px solid rgba(15, 23, 42, 0.1);
-      border-radius: 0.375rem;
-      overflow: hidden;
-      margin-top: 12px;
     }
 
     .data-table thead {
       background-color: #e8f1ff;
-      border-bottom: 1px solid #d0e0f5;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
 
     .data-table th {
       padding: 8px 10px;
       text-align: left;
       color: #0066cc;
-      font-size: 12px;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-size: 13px;
+      border-bottom: 1.5px solid rgba(15, 23, 42, 0.1);
       white-space: nowrap;
     }
 
@@ -190,7 +151,10 @@
       padding: 6px 10px;
       border-bottom: 1px solid rgba(15, 23, 42, 0.1);
       font-size: 13px;
-      color: #475569;
+    }
+
+    .data-table tbody td:first-child {
+      text-align: center;
     }
 
     .data-table tbody tr:hover {
@@ -201,52 +165,70 @@
       border-bottom: none;
     }
 
-    .no-records {
-      padding: 40px;
-      text-align: center;
-      color: #64748b;
-      font-size: 14px;
+    .data-table input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #0066cc;
     }
 
-    .checkbox-col {
-      width: 40px;
-      text-align: center;
+    .checkbox-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 12px 16px;
+      background-color: #e8f1ff;
+      border-radius: 0.5rem;
+    }
+
+    .checkbox-wrapper input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #0066cc;
+    }
+
+    .checkbox-wrapper label {
+      color: #1e293b;
+      font-size: 13px;
+      cursor: pointer;
+      margin: 0;
     }
 
     .sidebar {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 16px;
+      gap: 10px;
       background-color: #ffffff;
+      padding: 16px;
       border-radius: 0.5rem;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1);
+      height: fit-content;
     }
 
     .sidebar-btn {
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1.5px solid #e0e7ff;
-      border-radius: 0.375rem;
+      padding: 10px 12px;
+      border: 1.5px solid rgba(15, 23, 42, 0.15);
+      border-radius: 0.5rem;
       background-color: #f8fafc;
-      color: #475569;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       transition: all 0.2s ease;
       text-align: center;
-      white-space: nowrap;
     }
 
     .sidebar-btn:hover {
       background-color: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #1e293b;
+      border-color: rgba(15, 23, 42, 0.25);
     }
 
-    .sidebar-btn:active {
-      transform: scale(0.98);
+    .sidebar-btn.btn-primary {
+      background-color: #4f9cff;
+      color: #ffffff;
+      border-color: #4f9cff;
     }
 
     .filter-section {
@@ -256,14 +238,16 @@
       margin-bottom: 8px;
     }
 
-    .filter-field {
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
+    .sidebar-btn.btn-emphasis {
+      background-color: #f8fafc;
+      color: #003d82;
+      border-color: rgba(15, 23, 42, 0.15);
+      font-weight: 600;
     }
 
-    .filter-input {
-      flex: 1;
+    .sidebar-btn.btn-emphasis:hover {
+      background-color: #e8f1ff;
+      border-color: #003d82;
     }
 
     .checkbox-field {
@@ -334,8 +318,8 @@
 <body>
   <div class="audit-wrapper">
     <div class="audit-main">
-      <div class="audit-scroll section-body">
-        <form class="audit-form">
+      <div class="audit-scroll">
+        <div class="section-body">
           <!-- Filter Section -->
           <div class="form-section">
             <div class="filter-section">
@@ -348,6 +332,8 @@
                       <i class="fas fa-search"></i>
                     </button>
                   </div>
+                  <input type="text" id="txtBranchDescription" class="form-input"
+                    style="flex: 2; background-color: #f1f5f9; color: #64748b;" readonly placeholder="Branch Name">
                 </div>
               </div>
               <div class="filter-field">
