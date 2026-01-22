@@ -10,6 +10,30 @@
       const formId = "dbo.p_GetAccountCustomers";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    saveAccount(requestData) {
+      const formId = "dbo.p_AddEditAccountCustomers";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getAccountOpeningDetails(requestData) {
+      const formId = "dbo.p_GetAccountOpeningDetails";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getAccountDocuments(requestData) {
+      const formId = "dbo.p_GetAccountDocuments";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    addEditAccountDocuments(requestData) {
+      const formId = "dbo.p_AddEditAccountDocuments";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 

@@ -61,11 +61,14 @@
                 <div class="cbs-field cm-compact-field fat-type-id">
                   <label class="cbs-label" for="FixedAssetType">Fixed Asset Type</label>
                   <div class="input-group">
-                    <input type="text" class="form-control" id="FixedAssetType" name="FixedAssetType" data-always-enabled />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Select Fixed Asset Type" data-always-enabled>
+                    <input type="text" class="form-control" id="FixedAssetType" name="FixedAssetType"
+                      data-always-enabled />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Select Fixed Asset Type"
+                      data-always-enabled>
                       <i class="bi bi-caret-down-fill"></i>
                     </button>
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search Fixed Asset Type" data-always-enabled>
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Fixed Asset Type"
+                      data-always-enabled>
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -208,7 +211,7 @@
                 <div class="fat-bts-row">
                   <label class="fat-bts-label" for="SupervisedBy">Supervised By</label>
                   <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
-                  
+
                 </div>
                 <div class="fat-bts-row">
                   <label class="fat-bts-label" for="SupervisedOn">Supervised On</label>
@@ -230,8 +233,10 @@
             <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
             <button type="button" class="cm-shell__action" data-fa-type-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-type-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-fa-type-action="cancel" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-type-action="save"
+              disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-fa-type-action="cancel"
+              data-always-enabled>Cancel</button>
           </div>
         </div>
       </aside>
@@ -243,6 +248,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/pages/fixed-asset/fixed-asset-type.js"></script>
 </body>

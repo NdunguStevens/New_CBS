@@ -38,7 +38,16 @@
               <label class="spv-label spv-label--blue" for="accountId">Account ID</label>
               <div class="spv-input-group">
                 <input id="accountId" class="spv-input" type="text" />
-                <button class="spv-lookup" type="button" data-spv-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="spv-input" type="text" readonly />
+                <button
+                  class="spv-lookup"
+                  type="button"
+                  data-spv-account-lookup
+                  data-lookup-type="account"
+                  data-lookup-target="accountId"
+                  data-lookup-target-name="accountName"
+                  aria-label="Lookup account"
+                >🔍</button>
               </div>
             </div>
 
@@ -130,7 +139,18 @@
                 <div class="spv-col">
                   <div class="spv-row">
                     <label class="spv-label" for="clientId">Client ID</label>
-                    <input id="clientId" class="spv-input spv-input--fixed" type="text" />
+                    <div class="spv-input-group">
+                      <input id="clientId" class="spv-input spv-input--fixed" type="text" />
+                      <input id="clientName" class="spv-input spv-input--fixed" type="text" readonly />
+                      <button
+                        class="spv-lookup"
+                        type="button"
+                        data-lookup-type="client"
+                        data-lookup-target="clientId"
+                        data-lookup-target-name="clientName"
+                        aria-label="Lookup client"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="spv-row">
                     <label class="spv-label" for="address1">Address 1</label>
@@ -153,7 +173,18 @@
                 <div class="spv-col">
                   <div class="spv-row">
                     <label class="spv-label" for="productId">Product ID</label>
-                    <input id="productId" class="spv-input spv-input--fixed" type="text" />
+                    <div class="spv-input-group">
+                      <input id="productId" class="spv-input spv-input--fixed" type="text" />
+                      <input id="productName" class="spv-input spv-input--fixed" type="text" readonly />
+                      <button
+                        class="spv-lookup"
+                        type="button"
+                        data-lookup-type="product"
+                        data-lookup-target="productId"
+                        data-lookup-target-name="productName"
+                        aria-label="Lookup product"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="spv-row">
                     <label class="spv-label" for="address2">Address 2</label>
@@ -220,6 +251,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-stop-payment-void.js"></script>
 </body>
 </html>
