@@ -38,7 +38,16 @@
               <label class="ad-label ad-label--blue" for="accountId">Account ID</label>
               <div class="ad-input-group">
                 <input id="accountId" class="ad-input" type="text" />
-                <button class="ad-lookup" type="button" data-ad-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="ad-input" type="text" readonly />
+                <button
+                  class="ad-lookup"
+                  type="button"
+                  data-ad-account-lookup
+                  data-lookup-type="account"
+                  data-lookup-target="accountId"
+                  data-lookup-target-name="accountName"
+                  aria-label="Lookup account"
+                >🔍</button>
               </div>
             </div>
           </div>
@@ -68,11 +77,33 @@
                   </div>
                   <div class="ad-row">
                     <label class="ad-label" for="originalProductId">Original Product ID</label>
-                    <input id="originalProductId" class="ad-input ad-input--fixed" type="text" />
+                    <div class="ad-input-group">
+                      <input id="originalProductId" class="ad-input ad-input--fixed" type="text" />
+                      <input id="originalProductName" class="ad-input ad-input--fixed" type="text" readonly />
+                      <button
+                        class="ad-lookup"
+                        type="button"
+                        data-lookup-type="product"
+                        data-lookup-target="originalProductId"
+                        data-lookup-target-name="originalProductName"
+                        aria-label="Lookup original product"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="ad-row">
                     <label class="ad-label" for="dormantProductId">Dormant Product ID</label>
-                    <input id="dormantProductId" class="ad-input ad-input--fixed" type="text" />
+                    <div class="ad-input-group">
+                      <input id="dormantProductId" class="ad-input ad-input--fixed" type="text" />
+                      <input id="dormantProductName" class="ad-input ad-input--fixed" type="text" readonly />
+                      <button
+                        class="ad-lookup"
+                        type="button"
+                        data-lookup-type="product"
+                        data-lookup-target="dormantProductId"
+                        data-lookup-target-name="dormantProductName"
+                        aria-label="Lookup dormant product"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="ad-row">
                     <label class="ad-label" for="balance">Balance</label>
@@ -116,6 +147,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-activate-dormant.js"></script>
 </body>
 </html>

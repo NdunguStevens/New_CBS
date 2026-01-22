@@ -38,7 +38,16 @@
               <label class="rd-label rd-label--blue" for="accountId">Account ID</label>
               <div class="rd-input-group">
                 <input id="accountId" class="rd-input" type="text" />
-                <button class="rd-lookup" type="button" data-rd-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="rd-input" type="text" readonly />
+                <button
+                  class="rd-lookup"
+                  type="button"
+                  data-rd-account-lookup
+                  data-lookup-type="account"
+                  data-lookup-target="accountId"
+                  data-lookup-target-name="accountName"
+                  aria-label="Lookup account"
+                >🔍</button>
               </div>
             </div>
 
@@ -88,7 +97,18 @@
                 <div class="rd-bts-col">
                   <div class="rd-row">
                     <label class="rd-label" for="clientId">Client ID</label>
-                    <input id="clientId" class="rd-input rd-input--fixed" type="text" />
+                    <div class="rd-input-group">
+                      <input id="clientId" class="rd-input rd-input--fixed" type="text" />
+                      <input id="clientName" class="rd-input rd-input--fixed" type="text" readonly />
+                      <button
+                        class="rd-lookup"
+                        type="button"
+                        data-lookup-type="client"
+                        data-lookup-target="clientId"
+                        data-lookup-target-name="clientName"
+                        aria-label="Lookup client"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="rd-row">
                     <label class="rd-label" for="address2">Address 2</label>
@@ -181,6 +201,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-reminders.js"></script>
 </body>
 </html>

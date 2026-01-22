@@ -3,18 +3,22 @@
   const environment = {
     production: false,
     name: 'LOCAL',
-    
+
     // Base URLs for different services
     baseUrlAuth: "http://172.17.50.10:6802",
     baseUrlClient: "http://172.17.50.10:6902",
     baseUrlSystemCodes: "http://172.16.2.31:3306",
     baseUrlCommon: "http://172.16.2.31:3306",
-    
-    // Default operational values
-    bankID: "00",
-    branchID: "0325",
-    operatorID: "CYNTHIA_WANJIRU",
-    moduleID: 1000
+    baseUrlProduct: "http://172.16.2.31:3306",
+    baseUrlOtherModules: "http://172.16.2.31:3306", // Bank Account Maintenance, etc.
+    baseUrlCharges: "http://172.16.2.31:3306",
+
+
+    defaultBankId: "00",
+
+ 
+    OurBranchID: "0603",
+    defaultOurBranchId: "0101"
   };
 
   // ============================

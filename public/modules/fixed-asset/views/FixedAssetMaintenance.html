@@ -21,8 +21,7 @@
     <form class="cm-shell-form" autocomplete="off" novalidate>
       <aside class="cm-legacy-nav card-surface" aria-label="Maintenance views">
         <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+          <button type="button" class="cm-nav-toggle">
             <span class="cm-nav-toggle__label">View</span>
             <i class="bi bi-chevron-down"></i>
           </button>
@@ -364,36 +363,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    (function () {
-      const buttons = Array.from(document.querySelectorAll('[data-fam-nav]'));
-
-      const navigateTo = (fileName) => {
-        const url = new URL(fileName, window.location.href);
-        url.searchParams.set('t', String(Date.now()));
-        window.location.href = url.toString();
-      };
-
-      const setActive = (activeBtn) => {
-        buttons.forEach((b) => {
-          const isActive = b === activeBtn;
-          b.classList.toggle('is-active', isActive);
-          b.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        });
-      };
-
-      buttons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.famNav;
-          if (target === 'asset-cost-history') {
-            navigateTo('../data-entry/AssetCostHistory.html');
-          } else if (target === 'depreciation-schedule') {
-            navigateTo('../data-entry/DepreciationSchedule.html');
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="../../../assets/js/pages/fixed-asset/fixed-asset-maintenance-nav.js"></script>
 </body>
 
 </html>
