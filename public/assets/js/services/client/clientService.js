@@ -31,8 +31,7 @@
      * @returns {Promise} Normalized response with { success, code, message, data }
      */
     getClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("GetClient", requestData);
-      return CoreApi.post(endpoints.getClient, envelope);
+      return postOldApi("dbo.p_GetClient", requestData);
     },
 
     /**
