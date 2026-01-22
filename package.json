@@ -10,6 +10,7 @@
     "live-server": "^1.2.2"
   },
   "dependencies": {
+    "sweetalert2": "^11.26.17",
     "tall": "^8.0.0"
   }
 }

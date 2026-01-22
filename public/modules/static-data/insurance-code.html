@@ -11,14 +11,14 @@
   <link rel="stylesheet" href="./static-data.css" />
 </head>
 
-<body class="client-maintenance insurance-code copilot-theme" data-page="client-maintenance">
+<body class="client-maintenance insurance-code copilot-theme" data-page="client-maintenance" style="background: #fff;">
   <div class="cm-react-orbs" aria-hidden="true">
     <span class="cm-react-orb cm-react-orb--primary"></span>
     <span class="cm-react-orb cm-react-orb--secondary"></span>
     <span class="cm-react-orb cm-react-orb--accent"></span>
   </div>
 
-  <div class="cm-workspace">
+  <div class="cm-workspace" style="background: #fff;">
     <form id="insurance-code-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
 
       <section class="cm-legacy-content">
@@ -32,23 +32,23 @@
             <div class="cp-fields-grid" style="grid-template-columns: 1fr;">
               <div class="cbs-field cm-compact-field">
                 <label class="cbs-label required" for="InsuranceCode">Insurance Code</label>
-                <div class="input-group">
+                <div class="input-group mb-3">
                   <input type="text" class="form-control" id="InsuranceCode" name="InsuranceCode" required data-always-enabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search insurance code" data-always-enabled>
+                  <button class="btn btn-outline-primary ms-2" type="button" aria-label="Search insurance code" data-insurance-code-action="search" data-always-enabled>
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
               </div>
 
-              <div class="cbs-field cm-compact-field">
+              <div class="cbs-field cm-compact-field mb-3">
                 <label class="cbs-label" for="Description">Description</label>
                 <input type="text" class="form-control" id="Description" name="Description" />
               </div>
 
-              <div class="cbs-field cm-compact-field" style="max-width: 280px;">
+              <div class="cbs-field cm-compact-field mb-3" style="max-width: 280px;">
                 <label class="cbs-label" for="IsActive">Is Active</label>
                 <div class="form-check m-0 cp-toggle-check">
-                  <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" checked />
+                  <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" />
                   <label class="form-check-label" for="IsActive">Active</label>
                 </div>
               </div>
@@ -63,21 +63,21 @@
             </header>
 
             <div class="cp-fields-grid cp-fields-grid--audit">
-              <div class="cbs-field cm-compact-field">
+              <div class="cbs-field cm-compact-field mb-3">
                 <label class="cbs-label" for="CreatedBy">Created By</label>
-                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly />
               </div>
-              <div class="cbs-field cm-compact-field">
+              <div class="cbs-field cm-compact-field mb-3">
                 <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly />
               </div>
-              <div class="cbs-field cm-compact-field">
+              <div class="cbs-field cm-compact-field mb-3">
                 <label class="cbs-label" for="CreatedOn">Created On</label>
-                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly />
               </div>
-              <div class="cbs-field cm-compact-field">
+              <div class="cbs-field cm-compact-field mb-3">
                 <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly />
               </div>
             </div>
 
@@ -90,12 +90,12 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Actions</p>
           <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-insurance-code-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-insurance-code-action="save">Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" data-insurance-code-action="cancel">Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--view" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+            <button type="button" class="cm-shell__action cm-shell__action--add" data-shell-mode="Add"><i class="bi bi-plus-square"></i> Add</button>
+            <button type="button" class="cm-shell__action cm-shell__action--edit" data-shell-mode="Update"><i class="bi bi-pencil"></i> Edit</button>
+            <button type="button" class="cm-shell__action cm-shell__action--delete" data-insurance-code-action="delete"><i class="bi bi-trash"></i> Delete</button>
+            <button type="button" class="cm-shell__action cm-shell__action--save" data-insurance-code-action="save"><i class="bi bi-download"></i> Save</button>
+            <button type="button" class="cm-shell__action cm-shell__action--cancel" data-insurance-code-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
           </div>
         </div>
       </aside>
@@ -108,6 +108,9 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/static-data/staticDataService.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/insurance-code.js"></script>
 </body>
 
