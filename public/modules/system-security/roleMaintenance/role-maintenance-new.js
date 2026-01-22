@@ -389,7 +389,7 @@ async function confirmDeleteRole() {
         
         const requestData = {
             RoleID: roleId,
-            NewRecord: 0  // 0 indicates existing record being deleted
+            NewRecord: currentRole?.UpdateCount || 0  // Use UpdateCount for optimistic locking
         };
         
         console.log('Deleting role with data:', requestData);
@@ -470,12 +470,12 @@ async function handleSave() {
             RoleName: roleName,
             AccessLevel: numericAccessLevel,
             IsCashier: isCashier ? 1 : 0,
-            CreatedBy: currentRole?.CreatedBy || window.Environment?.operatorId || 'web_portal',
+            CreatedBy: currentRole?.CreatedBy || window.Environment?.operatorId || 'CSADM',
             CreatedOn: currentRole?.CreatedOn || now,
-            ModifiedBy: window.Environment?.operatorId || 'web_portal',
+            ModifiedBy: window.Environment?.operatorId || 'CSADM',
             ModifiedOn: now,
-            SupervisedBy: window.Environment?.operatorId || 'web_portal',
-            NewRecord: isNewRecord ? 1 : 0
+            SupervisedBy: window.Environment?.operatorId || 'CSADM',
+            NewRecord: isNewRecord ? 1 : (currentRole?.UpdateCount || 0)
         };
         
         console.log('Saving role with data:', requestData);
