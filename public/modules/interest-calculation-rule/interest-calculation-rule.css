@@ -16,6 +16,18 @@ body {
   overflow: hidden;
 }
 
+/* Hide header when loaded in modal/iframe from dashboard */
+body.in-modal .kairo-header,
+body.modal-mode .kairo-header {
+  display: none !important;
+}
+
+/* Hide section header when in modal */
+body.in-modal .card-header,
+body.modal-mode .card-header {
+  display: none !important;
+}
+
 /* ========== LAYOUT STRUCTURE ========== */
 .kairo-container {
   display: flex;

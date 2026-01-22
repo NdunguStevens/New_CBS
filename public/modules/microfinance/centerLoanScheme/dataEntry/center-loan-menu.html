@@ -8,24 +8,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../center-loan-scheme-overdraft.css?v=20260116" />
   <style>
-    /* Match parent form styling */
-    .clm-main .form-control,
-    .clm-main .form-select {
-      min-height: 2.5rem;
-      padding: 0.5rem 0.75rem;
-    }
-    
-    .clm-main .input-group > .form-control,
-    .clm-main .input-group > .form-select {
-      min-height: 2.5rem;
-    }
-    
-    .clm-main .btn {
-      min-height: 2.5rem;
-      padding: 0.5rem 0.75rem;
-    }
-    
+    /* Keep the modal spacing compact; actual control/button styling comes from center-loan-scheme-overdraft.css */
     .clm-main .cbs-field {
       margin-bottom: 0.25rem;
     }
@@ -68,7 +53,7 @@
                 <div class="row g-3">
                   <div class="col-12">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="LoanCycleNo">Loan Cycle No.</label>
+                      <label class="cbs-label text-primary" for="LoanCycleNo"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Loan Cycle No.</span></label>
                       <div class="input-group">
                         <input class="form-control" id="LoanCycleNo" name="LoanCycleNo" />
                         <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-cycle" aria-label="Lookup loan cycle">
@@ -80,7 +65,7 @@
 
                   <div class="col-12">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="LoanLevelNo">Loan Level No</label>
+                      <label class="cbs-label text-primary" for="LoanLevelNo"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i><span>Loan Level No</span></label>
                       <div class="input-group">
                         <input class="form-control" id="LoanLevelNo" name="LoanLevelNo" />
                         <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-level" aria-label="Lookup loan level">
@@ -92,7 +77,7 @@
 
                   <div class="col-12">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="EffectiveDate">Effective Date</label>
+                      <label class="cbs-label text-primary" for="EffectiveDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Effective Date</span></label>
                       <div class="input-group">
                         <select class="form-select" id="EffectiveDate" name="EffectiveDate">
                           <option value="" selected>--Select--</option>
@@ -110,40 +95,40 @@
             </section>
 
             <section class="card-surface clm-block" aria-label="Menu details">
-              <div class="mcs-section-band">Menu Details</div>
+              <div class="mcs-section-band"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span>Menu Details</span></div>
               <div class="clm-section-body">
                 <div class="row g-3">
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="MinimumLoanAmount">Minimum Loan Amount</label>
+                      <label class="cbs-label text-primary" for="MinimumLoanAmount"><i class="bi bi-cash" aria-hidden="true"></i><span>Minimum Loan Amount</span></label>
                       <input class="form-control" id="MinimumLoanAmount" name="MinimumLoanAmount" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="MaximumLoanAmount">Maximum Loan Amount</label>
+                      <label class="cbs-label text-primary" for="MaximumLoanAmount"><i class="bi bi-cash-stack" aria-hidden="true"></i><span>Maximum Loan Amount</span></label>
                       <input class="form-control" id="MaximumLoanAmount" name="MaximumLoanAmount" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="DefaultLoanAmount">Default Loan Amount</label>
+                      <label class="cbs-label text-primary" for="DefaultLoanAmount"><i class="bi bi-currency-exchange" aria-hidden="true"></i><span>Default Loan Amount</span></label>
                       <input class="form-control" id="DefaultLoanAmount" name="DefaultLoanAmount" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="Term">Term</label>
+                      <label class="cbs-label text-primary" for="Term"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Term</span></label>
                       <input class="form-control" id="Term" name="Term" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="InterestMenuId">Interest Menu ID</label>
+                      <label class="cbs-label text-primary" for="InterestMenuId"><i class="bi bi-percent" aria-hidden="true"></i><span>Interest Menu ID</span></label>
                       <select class="form-select" id="InterestMenuId" name="InterestMenuId">
                         <option value="" selected>--Select--</option>
                         <option>Standard</option>
@@ -154,14 +139,14 @@
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="InstallmentGracePeriod">Installment Grace Period</label>
+                      <label class="cbs-label" for="InstallmentGracePeriod"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Installment Grace Period</span></label>
                       <input class="form-control" id="InstallmentGracePeriod" name="InstallmentGracePeriod" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MaxAdjustmentDays">Max. Adjustment Days</label>
+                      <label class="cbs-label" for="MaxAdjustmentDays"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Max. Adjustment Days</span></label>
                       <input class="form-control" id="MaxAdjustmentDays" name="MaxAdjustmentDays" />
                     </div>
                   </div>
@@ -170,19 +155,19 @@
             </section>
 
             <section class="card-surface clm-block" aria-label="Collateral details">
-              <div class="mcs-section-band">Collateral Details</div>
+              <div class="mcs-section-band"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Collateral Details</span></div>
               <div class="clm-section-body">
                 <div class="row g-3">
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSavingToLoanRatio">Saving To Loan Ratio</label>
+                      <label class="cbs-label" for="MenuSavingToLoanRatio"><i class="bi bi-percent" aria-hidden="true"></i><span>Saving To Loan Ratio</span></label>
                       <input class="form-control" id="MenuSavingToLoanRatio" name="MenuSavingToLoanRatio" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSLRecoveryType">S/L Recovery Type</label>
+                      <label class="cbs-label" for="MenuSLRecoveryType"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>S/L Recovery Type</span></label>
                       <select class="form-select" id="MenuSLRecoveryType" name="MenuSLRecoveryType">
                         <option value="" selected>--Select--</option>
                         <option>Installment</option>
@@ -200,7 +185,7 @@
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSavingsCollectionType">Savings Collection Type</label>
+                      <label class="cbs-label" for="MenuSavingsCollectionType"><i class="bi bi-wallet2" aria-hidden="true"></i><span>Savings Collection Type</span></label>
                       <select class="form-select" id="MenuSavingsCollectionType" name="MenuSavingsCollectionType">
                         <option value="" selected>--Select--</option>
                         <option>Fixed</option>
@@ -211,7 +196,7 @@
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSavingsValue">Savings Value</label>
+                      <label class="cbs-label" for="MenuSavingsValue"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Savings Value</span></label>
                       <input class="form-control" id="MenuSavingsValue" name="MenuSavingsValue" />
                     </div>
                   </div>
@@ -220,40 +205,40 @@
             </section>
 
             <section class="card-surface clm-block" aria-label="Behind the scene">
-              <div class="mcs-section-band">Behind The Scene</div>
+              <div class="mcs-section-band"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Behind The Scene</span></div>
               <div class="clm-section-body">
                 <div class="row g-3">
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuLoanProductId">Loan Product ID</label>
+                      <label class="cbs-label" for="MenuLoanProductId"><i class="bi bi-tag" aria-hidden="true"></i><span>Loan Product ID</span></label>
                       <input class="form-control" id="MenuLoanProductId" name="MenuLoanProductId" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCurrencyId">Currency ID</label>
+                      <label class="cbs-label" for="MenuCurrencyId"><i class="bi bi-currency-dollar" aria-hidden="true"></i><span>Currency ID</span></label>
                       <input class="form-control" id="MenuCurrencyId" name="MenuCurrencyId" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuTermExcludesGracePeriod">Term Excludes Grace Period</label>
+                      <label class="cbs-label" for="MenuTermExcludesGracePeriod"><i class="bi bi-slash-circle" aria-hidden="true"></i><span>Term Excludes Grace Period</span></label>
                       <input class="form-control" id="MenuTermExcludesGracePeriod" name="MenuTermExcludesGracePeriod" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuLoanPeriod">Loan Period</label>
+                      <label class="cbs-label" for="MenuLoanPeriod"><i class="bi bi-calendar2-range" aria-hidden="true"></i><span>Loan Period</span></label>
                       <input class="form-control" id="MenuLoanPeriod" name="MenuLoanPeriod" />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-6">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCalculationMethod">Calculation Method</label>
+                      <label class="cbs-label" for="MenuCalculationMethod"><i class="bi bi-calculator" aria-hidden="true"></i><span>Calculation Method</span></label>
                       <input class="form-control" id="MenuCalculationMethod" name="MenuCalculationMethod" />
                     </div>
                   </div>
@@ -264,38 +249,38 @@
                 <div class="row g-3">
                   <div class="col-12 col-lg-4">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCreatedBy">Created By</label>
+                      <label class="cbs-label" for="MenuCreatedBy"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
                       <input class="form-control" id="MenuCreatedBy" name="MenuCreatedBy" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-lg-4">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuModifiedBy">Modified By</label>
+                      <label class="cbs-label" for="MenuModifiedBy"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
                       <input class="form-control" id="MenuModifiedBy" name="MenuModifiedBy" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-lg-4">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSupervisedBy">Supervised By</label>
+                      <label class="cbs-label" for="MenuSupervisedBy"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
                       <input class="form-control" id="MenuSupervisedBy" name="MenuSupervisedBy" disabled />
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-4">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCreatedOn">Created On</label>
+                      <label class="cbs-label" for="MenuCreatedOn"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
                       <input class="form-control" id="MenuCreatedOn" name="MenuCreatedOn" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-lg-4">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuModifiedOn">Modified On</label>
+                      <label class="cbs-label" for="MenuModifiedOn"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
                       <input class="form-control" id="MenuModifiedOn" name="MenuModifiedOn" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-lg-4">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSupervisedOn">Supervised On</label>
+                      <label class="cbs-label" for="MenuSupervisedOn"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
                       <input class="form-control" id="MenuSupervisedOn" name="MenuSupervisedOn" disabled />
                     </div>
                   </div>
@@ -306,13 +291,13 @@
 
           <aside class="clm-actions" aria-label="Center loan menu actions">
             <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action" data-clm-action="view">View</button>
-              <button type="button" class="cm-shell__action" data-clm-action="add" disabled>Add</button>
-              <button type="button" class="cm-shell__action" data-clm-action="edit" disabled>Edit</button>
-              <button type="button" class="cm-shell__action" data-clm-action="delete" disabled>Delete</button>
+              <button type="button" class="cm-shell__action" data-clm-action="view"><i class="bi bi-eye-fill" aria-hidden="true"></i><span>View</span></button>
+              <button type="button" class="cm-shell__action" data-clm-action="add" disabled><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Add</span></button>
+              <button type="button" class="cm-shell__action" data-clm-action="edit" disabled><i class="bi bi-pencil-fill" aria-hidden="true"></i><span>Edit</span></button>
+              <button type="button" class="cm-shell__action" data-clm-action="delete" disabled><i class="bi bi-trash-fill" aria-hidden="true"></i><span>Delete</span></button>
               <hr class="my-2" />
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-clm-action="save" disabled>Save</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-clm-action="cancel" data-dataentry-close>Cancel</button>
+              <button type="button" class="cm-shell__action cm-shell__action--success" data-clm-action="save" disabled><i class="bi bi-save-fill" aria-hidden="true"></i><span>Save</span></button>
+              <button type="button" class="cm-shell__action cm-shell__action--danger" data-clm-action="cancel" data-dataentry-close><i class="bi bi-x-circle" aria-hidden="true"></i><span>Cancel</span></button>
             </div>
           </aside>
         </div>

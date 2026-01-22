@@ -1,0 +1,18 @@
+(function (global) {
+  const CoreApi = global.CoreApi;
+  const Environment = global.Environment || {};
+
+  const BASE_URL = (Environment.baseUrlAccount || Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
+  const ACCOUNT_ENDPOINT = `${BASE_URL}/api/OldAPI`;
+
+  const AccountService = {
+    getAccount(requestData) {
+      const formId = "dbo.p_GetAccountCustomers";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    }
+  };
+
+  global.AccountService = AccountService;
+})(window);
+

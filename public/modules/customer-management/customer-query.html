@@ -402,8 +402,9 @@
             <div class="search-section">
                 <div class="search-label">Client ID</div>
                 <div class="search-input-group">
-                    <input type="text" class="search-control">
-                    <input type="text" class="search-control">
+                    <input type="text" id="txtClientId" class="search-control">
+                    <input type="text" id="txtClientDescription" class="search-control" readonly
+                        placeholder="Client Name">
                     <button class="search-btn"><i class="fas fa-search"></i></button>
                 </div>
             </div>
@@ -437,50 +438,50 @@
                     <!-- Left Column -->
                     <div class="bts-column">
                         <div class="bts-field"><label class="bts-label">Clear Balance</label><input type="text"
-                                class="bts-input">
+                                class="bts-input" id="txtClearBalance">
                             <div class="plus-btn">+</div>
                         </div>
                         <div class="bts-field"><label class="bts-label">Unclear Balance</label><input type="text"
-                                class="bts-input">
+                                class="bts-input" id="txtUnclearBalance">
                             <div class="plus-btn">+</div>
                         </div>
                         <div class="bts-field"><label class="bts-label">Un Supervised Credits</label><input type="text"
-                                class="bts-input">
+                                class="bts-input" id="txtUnSupervisedCredits">
                             <div class="plus-btn">+</div>
                         </div>
                         <div class="bts-field"><label class="bts-label">Un Supervised Debits</label><input type="text"
-                                class="bts-input">
+                                class="bts-input" id="txtUnSupervisedDebits">
                             <div class="plus-btn">+</div>
                         </div>
                         <div class="bts-field"><label class="bts-label">Drawing Power</label><input type="text"
-                                class="bts-input">
+                                class="bts-input" id="txtDrawingPower">
                             <div class="plus-btn">+</div>
                         </div>
                         <div class="bts-field"><label class="bts-label">Freezed Amount</label><input type="text"
-                                class="bts-input">
+                                class="bts-input" id="txtFreezedAmount">
                             <div class="plus-btn">+</div>
                         </div>
                         <div class="bts-field no-plus"><label class="bts-label">Minimum Balance</label><input
-                                type="text" class="bts-input"></div>
+                                type="text" class="bts-input" id="txtMinimumBalance"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Deposit Balance</label><input
-                                type="text" class="bts-input"></div>
+                                type="text" class="bts-input" id="txtDepositBalance"></div>
                     </div>
                     <!-- Right Column -->
                     <div class="bts-column">
                         <div class="bts-field no-plus"><label class="bts-label">Currency ID</label><input type="text"
-                                class="bts-input"></div>
+                                class="bts-input" id="txtCurrencyID"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Available Balance</label><input
-                                type="text" class="bts-input"></div>
+                                type="text" class="bts-input" id="txtAvailableBalance"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Total Balance</label><input type="text"
-                                class="bts-input"></div>
+                                class="bts-input" id="txtTotalBalance"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Credit Interest</label><input
-                                type="text" class="bts-input"></div>
+                                type="text" class="bts-input" id="txtCreditInterest"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Debit Interest</label><input type="text"
-                                class="bts-input"></div>
+                                class="bts-input" id="txtDebitInterest"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Open Date</label><input type="text"
-                                class="bts-input"></div>
+                                class="bts-input" id="txtOpenDate"></div>
                         <div class="bts-field no-plus"><label class="bts-label">Status</label><input type="text"
-                                class="bts-input"></div>
+                                class="bts-input" id="txtStatus"></div>
                     </div>
                 </div>
 
@@ -488,21 +489,21 @@
                 <div class="audit-section">
                     <div class="audit-group">
                         <div class="audit-row"><label class="audit-label">Created By</label><input type="text"
-                                class="audit-input"></div>
+                                class="audit-input" id="txtCreatedBy"></div>
                         <div class="audit-row"><label class="audit-label">Created On</label><input type="text"
-                                class="audit-input"></div>
+                                class="audit-input" id="txtCreatedOn"></div>
                     </div>
                     <div class="audit-group">
                         <div class="audit-row"><label class="audit-label">Modified By</label><input type="text"
-                                class="audit-input"></div>
+                                class="audit-input" id="txtModifiedBy"></div>
                         <div class="audit-row"><label class="audit-label">Modified On</label><input type="text"
-                                class="audit-input"></div>
+                                class="audit-input" id="txtModifiedOn"></div>
                     </div>
                     <div class="audit-group">
                         <div class="audit-row"><label class="audit-label">Supervised By</label><input type="text"
-                                class="audit-input"></div>
+                                class="audit-input" id="txtSupervisedBy"></div>
                         <div class="audit-row"><label class="audit-label">Supervised On</label><input type="text"
-                                class="audit-input"></div>
+                                class="audit-input" id="txtSupervisedOn"></div>
                     </div>
                 </div>
             </div>
@@ -518,76 +519,8 @@
             </button>
         </aside>
     </div>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const accountStatementLink = document.querySelector('.nav-item-link'); // First link is Account Statement
-            if (accountStatementLink && accountStatementLink.textContent.trim() === 'Account Statement') {
-                accountStatementLink.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    loadAccountStatement();
-                });
-            }
-
-            function loadAccountStatement() {
-                // Create overlay
-                const overlay = document.createElement('div');
-                overlay.style.cssText = `
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
-                    background: rgba(0, 0, 0, 0.4);
-                    backdrop-filter: blur(4px);
-                    z-index: 9999;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    padding: 20px;
-                `;
-
-                // Create modal container
-                const modal = document.createElement('div');
-                modal.style.cssText = `
-                    width: 95%;
-                    height: 90vh;
-                    background: white;
-                    border-radius: 16px;
-                    overflow: hidden;
-                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-                    display: flex;
-                    flex-direction: column;
-                `;
-
-                // Add Iframe
-                const iframe = document.createElement('iframe');
-                iframe.src = 'account-statement.html';
-                iframe.style.cssText = `
-                    flex: 1;
-                    width: 100%;
-                    border: none;
-                `;
-
-                modal.appendChild(iframe);
-                overlay.appendChild(modal);
-                document.body.appendChild(overlay);
-
-                // Close on overlay click (optional, but good for UX in prototype)
-                overlay.addEventListener('click', (e) => {
-                    if (e.target === overlay) {
-                        overlay.remove();
-                    }
-                });
-
-                // Also handle messages from iframe if needed
-                window.addEventListener('message', (event) => {
-                    if (event.data === 'close-account-statement') {
-                        overlay.remove();
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../assets/js/pages/customer-management/customer-query.js"></script>
 </body>
 
 </html>

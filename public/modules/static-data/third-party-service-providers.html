@@ -38,7 +38,7 @@
                     <input type="text" class="form-control" id="ServiceProvider" name="ServiceProvider"
                       data-always-enabled />
                     <button class="btn btn-outline-primary" type="button" aria-label="Search service provider"
-                      data-always-enabled>
+                      data-always-enabled data-tpsp-action="search">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -156,6 +156,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
           </section>
         </div>
       </section>
@@ -183,6 +185,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/third-party-service-providers.js"></script>
 </body>
 

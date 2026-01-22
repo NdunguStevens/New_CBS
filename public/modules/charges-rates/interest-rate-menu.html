@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interest Rate Menu · Charges & Rates</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="interest-rate-menu.css">
+</head>
+<body>
+  <div class="kairo-container">
+    <!-- Left Sidebar Navigation -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-section">
+        <button type="button" class="sidebar-toggle" onclick="toggleSubmenu(this)">
+          <i class="bi bi-caret-down-fill"></i>
+          <span>DataEntry</span>
+        </button>
+        <div class="sidebar-submenu">
+          <button type="button" class="sidebar-subitem" onclick="openModal('slabDetailsModal')">
+            <i class="bi bi-layout-text-sidebar"></i>
+            <span>Slab Details</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="kairo-content">
+      <form id="interestRateForm" autocomplete="off" novalidate>
+        <!-- Interest Rate Menu Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-percent"></i>
+            <span>Interest Rate Menu</span>
+          </div>
+          <div class="card-body">
+            <div class="form-layout">
+              <div class="form-row">
+                <div class="form-group form-group-half">
+                  <label for="rateMenuId">
+                    <i class="bi bi-hash"></i>
+                    <span>Rate Menu ID</span>
+                  </label>
+                  <div class="input-with-search">
+                    <input type="text" id="rateMenuId" name="rateMenuId" required>
+                    <button type="button" class="btn-search" onclick="searchRateMenu()">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-group-full">
+                  <label for="description">
+                    <i class="bi bi-file-text"></i>
+                    <span>Description</span>
+                  </label>
+                  <input type="text" id="description" name="description" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-group-half">
+                  <label for="interestType">
+                    <i class="bi bi-tag"></i>
+                    <span>Interest Type</span>
+                  </label>
+                  <select id="interestType" name="interestType">
+                    <option value="">--Select--</option>
+                    <option value="simple">Simple Interest</option>
+                    <option value="compound">Compound Interest</option>
+                    <option value="reducing">Reducing Balance</option>
+                  </select>
+                </div>
+                <div class="form-group form-group-half">
+                  <label for="rateType">
+                    <i class="bi bi-graph-up"></i>
+                    <span>Rate Type</span>
+                  </label>
+                  <select id="rateType" name="rateType">
+                    <option value="">Advance Type</option>
+                    <option value="fixed">Fixed Rate</option>
+                    <option value="floating">Floating Rate</option>
+                    <option value="variable">Variable Rate</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-group-full">
+                  <label for="currencyId">
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Currency ID</span>
+                  </label>
+                  <div class="input-with-search">
+                    <input type="text" id="currencyId" name="currencyId" required>
+                    <button type="button" class="btn-search" onclick="searchCurrency()">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-group-full">
+                  <label for="baseRateId">
+                    <i class="bi bi-speedometer"></i>
+                    <span>Base Rate ID</span>
+                  </label>
+                  <div class="input-with-search">
+                    <input type="text" id="baseRateId" name="baseRateId">
+                    <button type="button" class="btn-search" onclick="searchBaseRate()">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-group-half">
+                  <label for="lowerVariance">
+                    <i class="bi bi-arrow-down-circle"></i>
+                    <span>Lower Variance</span>
+                  </label>
+                  <input type="number" id="lowerVariance" name="lowerVariance" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group form-group-half">
+                  <label for="upperVariance">
+                    <i class="bi bi-arrow-up-circle"></i>
+                    <span>Upper Variance</span>
+                  </label>
+                  <input type="number" id="upperVariance" name="upperVariance" step="0.01" placeholder="0.00">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group form-group-half">
+                  <label for="termPeriod">
+                    <i class="bi bi-calendar-range"></i>
+                    <span>Term Period</span>
+                  </label>
+                  <select id="termPeriod" name="termPeriod">
+                    <option value="">--Select--</option>
+                    <option value="daily">Daily</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly</option>
+                    <option value="semiannual">Semi-Annual</option>
+                    <option value="annual">Annual</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tier Based Checkbox -->
+            <div class="form-row">
+              <div class="checkbox-group">
+                <input type="checkbox" id="tierBased" name="tierBased">
+                <label for="tierBased">Tier Based</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <div class="kairo-card">
+          <div class="card-header">
+            <i class="bi bi-info-circle"></i>
+            <span>Behind The Scene</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid-3col">
+              <div class="form-group">
+                <label for="createdBy">
+                  <i class="bi bi-person-fill"></i>
+                  <span>Created By</span>
+                </label>
+                <input type="text" id="createdBy" name="createdBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedBy">
+                  <i class="bi bi-person-gear"></i>
+                  <span>Modified By</span>
+                </label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedBy">
+                  <i class="bi bi-person-check"></i>
+                  <span>Supervised By</span>
+                </label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="createdOn">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Created On</span>
+                </label>
+                <input type="text" id="createdOn" name="createdOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="modifiedOn">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>Modified On</span>
+                </label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly>
+              </div>
+
+              <div class="form-group">
+                <label for="supervisedOn">
+                  <i class="bi bi-calendar-check-fill"></i>
+                  <span>Supervised On</span>
+                </label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <!-- Right Action Sidebar -->
+    <aside class="kairo-actions">
+      <div class="nav-arrows">
+        <button type="button" class="btn-nav-arrow" onclick="handlePrevious()">
+          <i class="bi bi-arrow-left-circle-fill"></i>
+        </button>
+        <button type="button" class="btn-nav-arrow" onclick="handleNext()">
+          <i class="bi bi-arrow-right-circle-fill"></i>
+        </button>
+      </div>
+      <button type="button" class="btn-action btn-view" onclick="handleView()">
+        <i class="bi bi-eye-fill"></i>
+        <span>View</span>
+      </button>
+      <button type="button" class="btn-action btn-add" onclick="handleAdd()">
+        <i class="bi bi-plus-circle"></i>
+        <span>Add</span>
+      </button>
+      <button type="button" class="btn-action btn-edit" onclick="handleEdit()">
+        <i class="bi bi-pencil-fill"></i>
+        <span>Edit</span>
+      </button>
+      <button type="button" class="btn-action btn-delete" onclick="handleDelete()">
+        <i class="bi bi-trash-fill"></i>
+        <span>Delete</span>
+      </button>
+      <button type="button" class="btn-action btn-save" onclick="handleSave()">
+        <i class="bi bi-save-fill"></i>
+        <span>Save</span>
+      </button>
+      <button type="button" class="btn-action btn-cancel" onclick="handleCancel()">
+        <i class="bi bi-x-circle"></i>
+        <span>Cancel</span>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Modal Overlays -->
+  <div id="slabDetailsModal" class="kairo-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span>Slab Details</span>
+        <button type="button" class="modal-close" onclick="closeModal('slabDetailsModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <iframe src="slab-details.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="interest-rate-menu.js"></script>
+</body>
+</html>
