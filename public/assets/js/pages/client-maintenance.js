@@ -22,64 +22,13 @@ const CLIENT_TYPE_SCOPE_MAP = {
   default: [CLIENT_SCOPE.INDIVIDUAL]
 };
 
-const RELATIONS = {
-  S: "Spouse",
-  P: "Parent / Guardian",
-  C: "Child",
-  O: "Other"
-};
 
-const PRODUCT_CATALOG = [
-  {
-    id: "CASA_CURR",
-    productTypeId: "CASA",
-    productTypeLabel: "CASA",
-    description: "Current / Savings Account",
-    clientTypes: ["I", "C", "G", "M", "E", "N", "NC", "B"],
-    isDefault: true
-  },
-  {
-    id: "TERM_DEP",
-    productTypeId: "TD",
-    productTypeLabel: "Term Deposit",
-    description: "Fixed / Term Deposit",
-    clientTypes: ["I", "C", "G", "E", "N", "B"],
-    isDefault: false
-  },
-  {
-    id: "ESCROW",
-    productTypeId: "ESC",
-    productTypeLabel: "Escrow",
-    description: "Escrow Account",
-    clientTypes: ["C", "G", "B"],
-    isDefault: false
-  },
-  {
-    id: "LOAN_STD",
-    productTypeId: "LN",
-    productTypeLabel: "Loan",
-    description: "Standard Loan Facility",
-    clientTypes: ["I", "C", "G", "E", "N"],
-    isDefault: false
-  }
-];
 
-const filterProductsForClientType = (clientTypeId) => {
-  const type = (clientTypeId || "").trim().toUpperCase();
-  return PRODUCT_CATALOG.filter((product) => {
-    if (!product.clientTypes || !product.clientTypes.length) return true;
-    if (!type) return true;
-    return product.clientTypes.includes(type);
-  });
-};
 
-const SERVICE_CATALOG = [
-  { id: "MOBILE", name: "Mobile Banking", category: "Digital" },
-  { id: "INTERNET", name: "Internet Banking", category: "Digital" },
-  { id: "ATM", name: "ATM / Card Access", category: "Cards" },
-  { id: "ALERTS", name: "SMS / Email Alerts", category: "Notifications" },
-  { id: "AGENCY", name: "Agency Banking", category: "Branchless" }
-];
+
+
+
+
 
 const MIME_EXTENSION_MAP = {
   pdf: "application/pdf",
@@ -89,6 +38,23 @@ const MIME_EXTENSION_MAP = {
   gif: "image/gif",
   doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+};
+
+const coerceBool = (value) => {
+  if (value === true || value === false) return value;
+  if (value === 1 || value === "1") return true;
+  if (value === 0 || value === "0") return false;
+  if (typeof value === "string") {
+    const v = value.trim().toLowerCase();
+    if (v === "true" || v === "yes" || v === "y") return true;
+    if (v === "false" || v === "no" || v === "n") return false;
+  }
+  return Boolean(value);
+};
+
+const extractOldApiInnerDetails = (response) => {
+  const wrapper = response?.data?.[0] ?? response?.Details?.[0] ?? response?.[0];
+  return wrapper?.Details ?? null;
 };
 
 const STEP_SCOPE_ATTR = "stepScope";
@@ -601,12 +567,15 @@ class ClientMaintenancePage {
 
     this.products = [];
     this.services = [];
+    this._productsServicesCatalogLoaded = false;
     this.productsBody = this.form.querySelector("[data-products-body]");
     this.servicesBody = this.form.querySelector("[data-services-body]");
     this.selectAllServicesCheckbox = this.form.querySelector("[data-services-select-all]");
     this.productsClientTypeBadge = this.form.querySelector("[data-products-client-type]");
 
     this.session = window.getAuthSession?.() || null;
+    this.lookupService = window.LookupService || null;
+    this.relationsById = new Map();
     this.model = window.ClientFormModel ? new window.ClientFormModel() : null;
     this.state = {
       scope: CLIENT_SCOPE.INDIVIDUAL,
@@ -615,7 +584,8 @@ class ClientMaintenancePage {
       editing: { kin: null, employment: null, directors: null },
       pageFunction: "Add",
       requestCode: "",
-      prefillClientId: ""
+      prefillClientId: "",
+      stepperRequestId: ""
     };
 
     this.collections = {
@@ -638,6 +608,95 @@ class ClientMaintenancePage {
     });
 
     this.init();
+  }
+
+  getOrCreateStepperRequestId() {
+    if (!this.state.stepperRequestId) {
+      this.state.stepperRequestId = generateRandomId();
+    }
+    return this.state.stepperRequestId;
+  }
+
+  async loadAuxLookups() {
+    if (!this.lookupService?.getRelations) return;
+    try {
+      const options = await this.lookupService.getRelations();
+      this.relationsById = new Map((options || []).map((o) => [String(o.value), o.label]));
+    } catch (error) {
+      console.warn("[ClientMaintenance] Failed to load relation lookups", error);
+    }
+  }
+
+  resolveRelationLabel(relationId) {
+    const key = relationId == null ? "" : String(relationId);
+    return this.relationsById.get(key) || key || "-";
+  }
+
+  applyProductAndServicesItems(itemsOrDetails) {
+    const details = Array.isArray(itemsOrDetails)
+      ? { Products: itemsOrDetails, Services: [] }
+      : itemsOrDetails;
+
+    const products = Array.isArray(details?.Products) ? details.Products : [];
+    const services = Array.isArray(details?.Services) ? details.Services : [];
+
+    if (products.length) {
+      this.products = products.map((item, index) => ({
+        serialNo: Number(item.SerialNo) || index + 1,
+        id: item.ProductID || "",
+        productTypeId: item.ProductTypeID || "",
+        productTypeLabel: item.ProductTypeID || "",
+        description: item.Description || "",
+        isSelected: coerceBool(item.IsSelected),
+        isDefault: coerceBool(item.IsDefault)
+      }));
+    }
+
+    if (services.length) {
+      this.services = services.map((svc, index) => ({
+        id: svc.SubCodeID || svc.ServiceID || String(index + 1),
+        name: svc.Description || "",
+        category: svc.ID || "TypeOfServiceID",
+        serialNo: Number(svc.SerialNo) || index + 1,
+        status: Number(svc.StatusID) === 1 || coerceBool(svc.StatusID)
+      }));
+    }
+  }
+
+  async loadProductsAndServicesCatalog(force = false) {
+    if (!this.clientService?.getProductAndServices) return;
+    if (this._productsServicesCatalogLoaded && !force) return;
+    try {
+      const response = await this.clientService.getProductAndServices({
+        RequestID: this.getOrCreateStepperRequestId(),
+        ClientID: ""
+      });
+      const details = extractOldApiInnerDetails(response);
+      if (!details || typeof details !== "object") return;
+      this.applyProductAndServicesItems(details);
+      this._productsServicesCatalogLoaded = true;
+    } catch (error) {
+      console.warn("[ClientMaintenance] Unable to load Products & Services catalog", error);
+    }
+  }
+
+  async loadProductsAndServicesStep(clientId) {
+    if (!this.clientService?.getProductAndServices) return;
+    const normalizedClientId = (clientId || "").trim();
+    if (!normalizedClientId) return;
+
+    try {
+      await this.loadProductsAndServicesCatalog();
+      const response = await this.clientService.getProductAndServices({
+        ClientID: normalizedClientId,
+        RequestID: this.getOrCreateStepperRequestId()
+      });
+      const details = extractOldApiInnerDetails(response);
+      if (!details || typeof details !== "object") return;
+      this.applyProductAndServicesItems(details);
+    } catch (error) {
+      console.warn("[ClientMaintenance] Unable to load Products & Services step", error);
+    }
   }
 
   bindShellChromeEvents() {
@@ -737,11 +796,6 @@ class ClientMaintenancePage {
   refreshProductsForClientType() {
     if (!this.productsBody) return;
     const clientTypeId = this.getCurrentClientType();
-    const products = filterProductsForClientType(clientTypeId).map((product, index) => ({
-      ...product,
-      serialNo: index + 1
-    }));
-    this.products = products;
 
     if (this.productsClientTypeBadge) {
       const label = clientTypeId || "--";
@@ -753,12 +807,6 @@ class ClientMaintenancePage {
 
   refreshServices() {
     if (!this.servicesBody) return;
-    if (!this.services || !this.services.length) {
-      this.services = SERVICE_CATALOG.map((service) => ({
-        ...service,
-        status: false
-      }));
-    }
     this.renderServices();
   }
 
@@ -804,8 +852,8 @@ class ClientMaintenancePage {
             service.status ? "checked" : ""
           } />
         </td>
-        <td>${service.name}</td>
-        <td>${service.category || "-"}</td>
+        <td>${service.name || service.description || "-"}</td>
+        <td>${service.category || service.typeId || "-"}</td>
       `;
       this.servicesBody.appendChild(row);
     });
@@ -1027,12 +1075,14 @@ class ClientMaintenancePage {
 
   async init() {
     await window.initLookupFields?.(this.form);
+    await this.loadAuxLookups();
     this.parseQueryParams();
     this.bindEvents();
     this.initKycBehaviour();
     this.initWindowMenus();
     this.initCollapsiblePanels();
     this.bootstrapAddresses();
+    await this.loadProductsAndServicesCatalog();
     this.resetProductsAndServices();
     this.setMetaDefaults();
     this.updateScope();
@@ -1388,7 +1438,7 @@ class ClientMaintenancePage {
     this.collections.kin.forEach((entry, index) => {
       const row = document.createElement("tr");
       row.dataset.index = String(index);
-      const relationLabel = RELATIONS[entry.RelationID] || entry.RelationID || "-";
+      const relationLabel = this.resolveRelationLabel(entry.RelationID);
       row.innerHTML = `
         <td>${entry.RelatedClientID}</td>
         <td>${relationLabel}</td>
@@ -1747,19 +1797,8 @@ class ClientMaintenancePage {
 
     // Restore products and services into the Products & Services step
     const clientTypeId = payload.ClientTypeID || this.form.elements.ClientTypeID?.value || "";
-    this.products = filterProductsForClientType(clientTypeId).map((product, index) => ({
-      ...product,
-      serialNo: index + 1
-    }));
-    this.services = SERVICE_CATALOG.map((service) => {
-      const matched = (payload.Services || []).find((item) => item.ServiceID === service.id);
-      return {
-        ...service,
-        status: Boolean(matched?.IsSelected)
-      };
-    });
-    this.renderProducts();
-    this.renderServices();
+    void clientTypeId;
+    void this.loadProductsAndServicesStep(payload.ClientID || "");
 
     this.updateScope();
     this.updateClientName();
@@ -2039,39 +2078,31 @@ class ClientMaintenancePage {
     if (this.state.posting) return;
     try {
       this.state.posting = true;
-      if (window.LegacyClientValidator && this.form) {
-        const legacyResult = window.LegacyClientValidator.validateMandatory(this.form);
-        if (!legacyResult.valid) {
-          const first = legacyResult.errors[0];
-          if (first?.element && typeof first.element.focus === "function") {
-            this.ensureCollapsibleVisibleFor(first.element);
-            first.element.focus();
-          }
-          throw new Error(legacyResult.errors.map((e) => e.message).join(" | "));
-        }
-      }
-      const payload = this.buildPayload();
-      const validatedPayload = this.validateBeforeSubmit(payload, action);
+      // Only send the unified finalization request
+      const clientId = this.form.elements.ClientID?.value || "";
+      const requestId = this.getOrCreateStepperRequestId();
       const envelope = {
-        RequestID: generateRandomId(),
-        RequestData: validatedPayload,
+        RequestID: "p_v1_FinalizeClient",
+        FormId: "p_v1_FinalizeClient",
+        RequestData: {
+          RequestID: requestId,
+          ClientID: clientId
+        },
         RequestTime: new Date().toISOString(),
-        AppName: window.CoreBankingConfig?.appName || "CLIENT_DATA"
+        AppName: "PROJECT_KAIRO",
+        Checksum: ""
       };
-      const serviceCall = this.resolveServiceCall(action);
-      if (!serviceCall) throw new Error("No service available for this action.");
-      this.showToast("Posting client request...", "info");
-      const response = await serviceCall(envelope);
-      const isSuccess = response?.ResponseCode === "00";
-      this.showToast(response?.ResponseMessage || (isSuccess ? "Request complete." : "Check service response."), isSuccess ? "success" : "warning");
-      if (isSuccess) {
-        this.state.requestCode = validatedPayload.ClientID;
-        if (action !== "approve" && this.state.pageFunction === "Add") {
-          this.state.pageFunction = "Update";
-          this.syncActionButtons();
+      if (window.CoreApi && typeof window.CoreApi.post === "function") {
+        this.showToast("Saving client...", "info");
+        const response = await window.CoreApi.post("/api/OldAPI", envelope);
+        const isSuccess = response?.ResponseCode === "00";
+        this.showToast(response?.ResponseMessage || (isSuccess ? "Client saved." : "Check service response."), isSuccess ? "success" : "warning");
+        if (isSuccess) {
+          this.state.requestCode = clientId;
+          this.updateSummaryMeta();
         }
-        this.populateClientSummary(validatedPayload, validatedPayload.ClientID);
-        this.updateSummaryMeta();
+      } else {
+        throw new Error("CoreApi not available");
       }
     } catch (error) {
       console.error(error);

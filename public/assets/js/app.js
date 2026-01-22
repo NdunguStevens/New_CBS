@@ -88,7 +88,7 @@ const START_MENU_REGISTRY = {
       { label: "Loan Application Syndicate", icon: "fas fa-building-columns", modalId: "loanApplicationSyndicateModal" },
       { label: "Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "loanAppraisalModal" },
       { label: "Loan Approvals", icon: "fas fa-clipboard-check", modalId: "loanApprovalsModal" },
-      { label: "Credit Score", icon: "fas fa-chart-line" },
+      { label: "Credit Score", icon: "fas fa-chart-line", modalId: "creditScoreModal" },
       { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
       { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
       { label: "Application Status - Individual", icon: "fas fa-user", modalId: "applicationStatusIndividualModal" },
@@ -225,6 +225,8 @@ const START_MENU_REGISTRY = {
       { label: "Advance Payment Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "advancePaymentMaintenanceModal" },
       { label: "Sales Contract Registration", icon: "fas fa-file-signature", modalId: "salesContractRegistrationModal" },
       { label: "LC Facility Application", icon: "fas fa-file-signature", modalId: "lcFacilityApplicationModal" },
+      { label: "LC/PO Approval", icon: "fas fa-user-check", modalId: "lcpoApprovalModal" },
+      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar", modalId: "lcpoMaintenanceSettlementCancellationModal" },
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines", modalId: "billInOutDocumentaryApplicationModal" },
@@ -879,6 +881,9 @@ function initLegacyModuleDashboard() {
     console.warn(`[StartMenu] Modal not found: ${modalId}`);
   };
 
+  // Expose openModal globally for iframe communication
+  window.openKairoModal = openModal;
+
   const closeStartMenu = () => {
     if (!startMenu) return;
     startMenu.classList.remove("is-visible");
@@ -1475,6 +1480,51 @@ window.addEventListener('message', function (event) {
       keyboard: true
     });
     modalInstance.show();
+  }
+  
+  // Handle kairo-open-modal message type
+  if (event.data && event.data.type === 'kairo-open-modal' && event.data.modalId) {
+    const modalId = event.data.modalId;
+    
+    // Try to use window.openKairoModal or fallback to bootstrap
+    if (typeof window.openKairoModal === 'function') {
+      window.openKairoModal(modalId);
+    } else {
+      // Fallback to direct bootstrap modal opening
+      const bootstrapLib = window.bootstrap;
+      if (!bootstrapLib?.Modal) {
+        console.error("Bootstrap Modal not available");
+        return;
+      }
+
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) {
+        console.error("Modal not found:", modalId);
+        return;
+      }
+
+      const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
+        backdrop: false,
+        focus: false,
+        keyboard: true
+      });
+      modalInstance.show();
+    }
+  }
+  
+  // Handle close modal message from iframes
+  if (event.data && (event.data.action === 'closeModal' || event.data.type === 'kairo-close-modal')) {
+    const bootstrapLib = window.bootstrap;
+    if (!bootstrapLib?.Modal) return;
+    
+    // Find the modal containing the iframe that sent the message
+    const modals = document.querySelectorAll('.legacy-modal');
+    modals.forEach(modalEl => {
+      const iframe = modalEl.querySelector('iframe');
+      if (iframe && iframe.contentWindow === event.source) {
+        bootstrapLib.Modal.getOrCreateInstance(modalEl).hide();
+      }
+    });
   }
 });
 

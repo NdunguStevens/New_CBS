@@ -31,8 +31,7 @@
      * @returns {Promise} Normalized response with { success, code, message, data }
      */
     getClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("GetClient", requestData);
-      return CoreApi.post(endpoints.getClient, envelope);
+      return postOldApi("dbo.p_GetClient", requestData);
     },
 
     /**
@@ -61,7 +60,7 @@
      * NOTE: For onboarding steppers, pass a stable linking RequestID via requestData.RequestID.
      */
     getProductAndServices(requestData) {
-      return postOldApi("p_v1_GetProductAndServices", requestData);
+      return postOldApi("p_v1_GetClientProductAndServices", requestData);
     },
 
     // Stepper GETs (OldAPI)
@@ -94,11 +93,11 @@
     },
 
     getSpecialOffers(requestData) {
-      return postOldApi("p_v1_GetSpecialOffers", requestData);
+      return postOldApi("p_v1_GetClientSpecialOffers", requestData);
     },
 
     getOtherDetails(requestData) {
-      return postOldApi("p_v1_GetOtherDetails", requestData);
+      return postOldApi("p_v1_GetClientOtherDetails", requestData);
     },
 
     // Stepper SAVEs (OldAPI)
@@ -202,6 +201,19 @@
       // Support old format where payload might have RequestData wrapper
       const requestData = payload.RequestData || payload;
       return postOldApi("p_GetSearchResult", requestData);
+    },
+
+    /**
+     * Get Customer Query details
+     * @param {Object} requestData - { OurBranchID, ClientID, OperatorID }
+     * @returns {Promise<Object>}
+     */
+    getCustomerQuery(requestData) {
+      const formId = "dbo.p_GetCustomerQuery";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      // Using common base URL for OldAPI procedures
+      const BASE_URL = (Environment.baseUrlCommon || Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 

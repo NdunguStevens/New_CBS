@@ -1,5 +1,35 @@
 // Interest Calculation Rule - Kairo Banking Application
 
+// ========== MODAL CLOSE FUNCTION ==========
+function closeParentModal() {
+  try {
+    // Try to find and click the close button in parent window
+    const closeBtn = window.parent.document.querySelector('#interestCalculationRuleModal .window-control--close');
+    if (closeBtn) {
+      closeBtn.click();
+    } else {
+      // Fallback: hide modal using Bootstrap
+      const modal = window.parent.document.getElementById('interestCalculationRuleModal');
+      if (modal) {
+        const bsModal = window.parent.bootstrap.Modal.getInstance(modal);
+        if (bsModal) {
+          bsModal.hide();
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Error closing modal:', e);
+  }
+}
+
+// ========== INITIALIZATION ==========
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if loaded in iframe/modal and hide header
+  if (window.self !== window.top || window.opener) {
+    document.body.classList.add('in-modal');
+  }
+});
+
 // ========== SIDEBAR TOGGLE FUNCTIONALITY ==========
 function toggleSubmenu(btn) {
   const submenu = btn.nextElementSibling;

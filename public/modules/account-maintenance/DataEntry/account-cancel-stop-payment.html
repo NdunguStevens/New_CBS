@@ -38,7 +38,16 @@
               <label class="csp-label csp-label--blue" for="accountId">Account ID</label>
               <div class="csp-input-group">
                 <input id="accountId" class="csp-input" type="text" />
-                <button class="csp-lookup" type="button" data-csp-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="csp-input" type="text" readonly />
+                <button
+                  class="csp-lookup"
+                  type="button"
+                  data-csp-account-lookup
+                  data-lookup-type="account"
+                  data-lookup-target="accountId"
+                  data-lookup-target-name="accountName"
+                  aria-label="Lookup account"
+                >🔍</button>
               </div>
             </div>
 
@@ -123,7 +132,18 @@
                 <div class="csp-col">
                   <div class="csp-row">
                     <label class="csp-label" for="clientId">Client ID</label>
-                    <input id="clientId" class="csp-input csp-input--fixed" type="text" />
+                    <div class="csp-input-group">
+                      <input id="clientId" class="csp-input csp-input--fixed" type="text" />
+                      <input id="clientName" class="csp-input csp-input--fixed" type="text" readonly />
+                      <button
+                        class="csp-lookup"
+                        type="button"
+                        data-lookup-type="client"
+                        data-lookup-target="clientId"
+                        data-lookup-target-name="clientName"
+                        aria-label="Lookup client"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="csp-row">
                     <label class="csp-label" for="address1">Address 1</label>
@@ -146,7 +166,18 @@
                 <div class="csp-col">
                   <div class="csp-row">
                     <label class="csp-label" for="productId">Product ID</label>
-                    <input id="productId" class="csp-input csp-input--fixed" type="text" />
+                    <div class="csp-input-group">
+                      <input id="productId" class="csp-input csp-input--fixed" type="text" />
+                      <input id="productName" class="csp-input csp-input--fixed" type="text" readonly />
+                      <button
+                        class="csp-lookup"
+                        type="button"
+                        data-lookup-type="product"
+                        data-lookup-target="productId"
+                        data-lookup-target-name="productName"
+                        aria-label="Lookup product"
+                      >🔍</button>
+                    </div>
                   </div>
                   <div class="csp-row">
                     <label class="csp-label" for="address2">Address 2</label>
@@ -213,6 +244,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-cancel-stop-payment.js"></script>
 </body>
 </html>

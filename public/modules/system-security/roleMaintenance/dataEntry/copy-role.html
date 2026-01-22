@@ -5,98 +5,50 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Copy Role · Data Entry</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../role-maintenance-new.css" />
 </head>
 
-<body class="role-maintenance copilot-theme" data-page="role-maintenance">
-  <div class="mcs-dataentry-shell" aria-label="Copy Role">
-    <div class="cm-lookup">
-      <div class="cm-lookup__body">
-        <div class="clm-layout">
-          <div class="clm-main">
-            <section class="card-surface" aria-label="Copy role">
-              <div class="p-2" style="min-height: 62vh; display: flex; align-items: center; justify-content: center;">
-                <div class="border rounded" style="width: 100%; max-width: 980px; background: rgba(255,255,255,0.4);">
-                  <div class="p-4" style="min-height: 26vh; display: grid; align-content: center; gap: 22px;">
-                    <div class="row g-3 align-items-center justify-content-center">
-                      <div class="col-12 col-md-4 text-md-end">
-                        <label class="cbs-label required" for="NewRoleId">New Role ID</label>
-                      </div>
-                      <div class="col-12 col-md-6">
-                        <input class="form-control" id="NewRoleId" name="NewRoleId" autocomplete="off" />
-                      </div>
-                    </div>
-
-                    <div class="row g-3 align-items-center justify-content-center">
-                      <div class="col-12 col-md-4 text-md-end">
-                        <label class="cbs-label" for="NewRoleName">New Role Name</label>
-                      </div>
-                      <div class="col-12 col-md-6">
-                        <input class="form-control" id="NewRoleName" name="NewRoleName" autocomplete="off" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+<body>
+  <div class="dataentry-container">
+    <div class="dataentry-main">
+      <div class="dataentry-content">
+        <form id="copyRoleForm" class="form" novalidate>
+          <section class="card">
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label for="NewRoleId" class="form-label required"><i class="bi bi-hash" aria-hidden="true"></i><span>New Role ID</span></label>
+                <input type="text" id="NewRoleId" name="NewRoleId" class="form-control" placeholder="Enter new role ID" />
               </div>
-            </section>
-          </div>
-
-          <aside class="clm-actions" aria-label="Actions">
-            <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-rm-de-action="save" disabled>Save</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-rm-de-action="cancel" disabled>Cancel</button>
-              <hr class="my-2" />
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-dataentry-close>Back</button>
+              <div class="form-control-group">
+                <label for="NewRoleName" class="form-label"><i class="bi bi-tag" aria-hidden="true"></i><span>New Role Name</span></label>
+                <input type="text" id="NewRoleName" name="NewRoleName" class="form-control" placeholder="Enter new role name" />
+              </div>
             </div>
-          </aside>
+          </section>
+        </form>
+      </div>
+      <div class="dataentry-sidebar">
+        <div class="dataentry-actions">
+          <button type="button" class="action-btn save" data-rm-de-action="save" style="opacity: 0.5;">
+            <i class="bi bi-save-fill" aria-hidden="true"></i>
+            <span>Save</span>
+          </button>
+          <button type="button" class="action-btn cancel" data-rm-de-action="cancel" style="opacity: 0.5;">
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
+            <span>Cancel</span>
+          </button>
+          <button type="button" class="action-btn back" data-dataentry-close>
+            <i class="bi bi-arrow-left-circle" aria-hidden="true"></i>
+            <span>Back</span>
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <script>
-    (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
-
-      const newRoleIdEl = document.getElementById('NewRoleId');
-      const newRoleNameEl = document.getElementById('NewRoleName');
-      const saveBtn = document.querySelector('[data-rm-de-action="save"]');
-      const cancelBtn = document.querySelector('[data-rm-de-action="cancel"]');
-
-      const updateButtons = () => {
-        const hasRoleId = Boolean(newRoleIdEl?.value?.trim());
-        if (saveBtn) saveBtn.disabled = !hasRoleId;
-        if (cancelBtn) cancelBtn.disabled = !(newRoleIdEl?.value || newRoleNameEl?.value);
-      };
-
-      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
-        btn.addEventListener('click', () => close());
-      });
-
-      if (newRoleIdEl) newRoleIdEl.addEventListener('input', updateButtons);
-      if (newRoleNameEl) newRoleNameEl.addEventListener('input', updateButtons);
-
-      if (saveBtn) {
-        saveBtn.addEventListener('click', () => {
-          if (saveBtn.disabled) return;
-          window.alert('Save is a UI stub in this prototype.');
-        });
-      }
-
-      if (cancelBtn) {
-        cancelBtn.addEventListener('click', () => {
-          if (cancelBtn.disabled) return;
-          if (newRoleIdEl) newRoleIdEl.value = '';
-          if (newRoleNameEl) newRoleNameEl.value = '';
-          updateButtons();
-        });
-      }
-
-      updateButtons();
-    })();
-  </script>
+  <script src="../../../../assets/js/pages/system-security/roleMaintenance/dataEntry/copy-role.embedded.js"></script>
 </body>
 
 </html>

@@ -9,6 +9,41 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <link rel="stylesheet" href="bank-account-maintenance.css" />
+  <style>
+    /* Toast Notification Styles */
+    .bam-toast {
+      position: fixed;
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 10000;
+      transition: bottom 0.3s ease-in-out;
+      max-width: 500px;
+      text-align: center;
+    }
+    .bam-toast--show {
+      bottom: 30px;
+    }
+    .bam-toast--success {
+      background-color: #28a745;
+    }
+    .bam-toast--error {
+      background-color: #dc3545;
+    }
+    .bam-toast--warning {
+      background-color: #ffc107;
+      color: #000;
+    }
+    .bam-toast--info {
+      background-color: #17a2b8;
+    }
+  </style>
 </head>
 
 <body class="client-maintenance copilot-theme bank-account-maintenance" data-page="client-maintenance">
@@ -23,13 +58,22 @@
       <section class="cm-legacy-content">
         <div class="cm-scroll-region">
           <section class="card-surface bam-main-form">
+            <div class="bam-card-header">
+              <div class="bam-card-header__title">
+                <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
+                <span>Application Details</span>
+              </div>
+              <button type="button" class="bam-refresh-btn bs-btn" id="refreshBtn" aria-label="Refresh">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+              </button>
+            </div>
             <div class="cbs-grid cbs-grid--two cbs-grid--tight">
               <!-- GL Account ID -->
               <div class="cbs-field cbs-full">
-                <label class="cbs-label" for="glAccountId">GL Account ID</label>
+                <label class="cbs-label bs-label" for="glAccountId"><i class="bi bi-journal-text" aria-hidden="true"></i><span>GL Account ID</span></label>
                 <div class="input-group">
-                  <input id="glAccountId" type="text" class="form-control" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup GL Account">
+                  <input id="glAccountId" type="text" class="form-control bs-input-text" />
+                  <button class="btn btn-outline-primary bs-btn" type="button" aria-label="Lookup GL Account">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
@@ -37,10 +81,10 @@
 
               <!-- Base Branch -->
               <div class="cbs-field cbs-full">
-                <label class="cbs-label" for="baseBranch">Base Branch</label>
+                <label class="cbs-label bs-label" for="baseBranch"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>Base Branch</span></label>
                 <div class="input-group">
-                  <input id="baseBranch" type="text" class="form-control" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Base Branch">
+                  <input id="baseBranch" type="text" class="form-control bs-input-text" />
+                  <button class="btn btn-outline-primary bs-btn" type="button" aria-label="Lookup Base Branch">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
@@ -48,29 +92,29 @@
 
               <!-- Bank Account No -->
               <div class="cbs-field">
-                <label class="cbs-label" for="bankAccountNo">Bank Account No</label>
-                <input id="bankAccountNo" type="text" class="form-control" />
+                <label class="cbs-label bs-label" for="bankAccountNo"><i class="bi bi-credit-card" aria-hidden="true"></i><span>Bank Account No</span></label>
+                <input id="bankAccountNo" type="text" class="form-control bs-input-text" />
               </div>
 
               <!-- Bank Account Name -->
               <div class="cbs-field">
-                <label class="cbs-label" for="bankAccountName">Bank Account Name</label>
-                <input id="bankAccountName" type="text" class="form-control" />
+                <label class="cbs-label bs-label" for="bankAccountName"><i class="bi bi-bank" aria-hidden="true"></i><span>Bank Account Name</span></label>
+                <input id="bankAccountName" type="text" class="form-control bs-input-text" />
               </div>
             </div>
 
             <!-- Reconciliation Keys Section -->
             <div class="bam-reconciliation-section mt-3">
-              <p class="bam-section-label">Reconciliation keys</p>
+              <p class="bam-section-label"><i class="bi bi-key" aria-hidden="true"></i><span>Reconciliation keys</span></p>
               <div class="bam-reconciliation-options">
                 <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="checkIdAmount" />
+                  <input class="form-check-input bs-checkbox" type="checkbox" id="checkIdAmount" />
                   <label class="form-check-label" for="checkIdAmount">
                     Cheque ID + Amount
                   </label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="referenceNoAmount" />
+                  <input class="form-check-input bs-checkbox" type="checkbox" id="referenceNoAmount" />
                   <label class="form-check-label" for="referenceNoAmount">
                     Reference No + Amount
                   </label>
@@ -81,66 +125,61 @@
             <!-- Start Date and Balance Section -->
             <div class="cbs-grid cbs-grid--two cbs-grid--tight mt-3">
               <div class="cbs-field">
-                <label class="cbs-label" for="startDate">Start Date</label>
-                <select id="startDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <label class="cbs-label bs-label" for="startDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Start Date</span></label>
+                <input id="startDate" type="date" class="form-control bs-input-date" />
               </div>
 
               <div class="cbs-field">
-                <label class="cbs-label" for="bankOpeningBalance">Bank Opening Balance</label>
-                <input id="bankOpeningBalance" type="text" class="form-control" />
+                <label class="cbs-label bs-label" for="bankOpeningBalance"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Bank Opening Balance</span></label>
+                <input id="bankOpeningBalance" type="text" class="form-control bs-input-text" />
               </div>
 
               <div class="cbs-field">
-                <label class="cbs-label" for="bankOpeningBalanceDate">Bank Opening Balance Date</label>
-                <select id="bankOpeningBalanceDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <label class="cbs-label bs-label" for="bankOpeningBalanceDate"><i class="bi bi-calendar2-event" aria-hidden="true"></i><span>Bank Opening Balance Date</span></label>
+                <input id="bankOpeningBalanceDate" type="date" class="form-control bs-input-date" />
               </div>
             </div>
           </section>
 
           <!-- Behind The Scene Section -->
           <section class="card-surface bam-behind-scene-section">
-            <h3 class="bam-section-title">Behind The Scene</h3>
+            <div class="bam-section-title"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Behind The Scene</span></div>
             <div class="cbs-grid cbs-grid--two cbs-grid--tight">
               <div class="cbs-field">
-                <label class="cbs-label" for="glSyncDate">GL Sync Date</label>
-                <input id="glSyncDate" type="text" class="form-control" />
+                <label class="cbs-label bs-label" for="glSyncDate"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>GL Sync Date</span></label>
+                <input id="glSyncDate" type="text" class="form-control bs-input-text" />
               </div>
 
               <div class="cbs-field">
-                <label class="cbs-label" for="reconciliationDate">Reconciliation Date</label>
-                <input id="reconciliationDate" type="text" class="form-control" />
+                <label class="cbs-label bs-label" for="reconciliationDate"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Reconciliation Date</span></label>
+                <input id="reconciliationDate" type="text" class="form-control bs-input-text" />
               </div>
             </div>
           </section>
 
           <!-- BR.Net Web Banking Section -->
           <section class="card-surface bam-web-banking-section">
-            <h3 class="bam-section-title">BR.Net Web Banking</h3>
+            <div class="bam-section-title"><i class="bi bi-globe2" aria-hidden="true"></i><span>BR.Net Web Banking</span></div>
           </section>
         </div>
       </section>
 
       <aside class="cm-legacy-actions card-surface">
-        <div class="cm-legacy-actions__group bam-actions-left">
-          <button type="button" class="cm-shell__action" id="synchronizeBtn">Synchronize</button>
-          <button type="button" class="cm-shell__action" id="editBtn">Edit</button>
-          <button type="button" class="cm-shell__action" id="deleteBtn">Delete</button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" id="saveBtn">Save</button>
-          <button type="button" class="cm-shell__action" id="cancelBtn">Cancel</button>
-        </div>
-        <div class="cm-legacy-actions__group bam-actions-right">
-          <button type="button" class="cm-shell__action" id="viewBtn">View</button>
-          <button type="button" class="cm-shell__action" id="addBtn">Add</button>
+        <div class="cm-legacy-actions__group bam-actions-main">
+          <button type="button" class="cm-shell__action bs-btn" id="viewBtn"><i class="bi bi-eye" aria-hidden="true"></i><span>View</span></button>
+          <button type="button" class="cm-shell__action bs-btn" id="addBtn"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Add</span></button>
+          <button type="button" class="cm-shell__action bs-btn" id="synchronizeBtn"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Synchronize</span></button>
+          <button type="button" class="cm-shell__action bs-btn" id="editBtn"><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Edit</span></button>
+          <button type="button" class="cm-shell__action bs-btn" id="deleteBtn"><i class="bi bi-trash" aria-hidden="true"></i><span>Delete</span></button>
+          <button type="button" class="cm-shell__action cm-shell__action--success bs-btn" id="saveBtn"><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Save</span></button>
+          <button type="button" class="cm-shell__action bs-btn" id="cancelBtn"><i class="bi bi-x-circle" aria-hidden="true"></i><span>Cancel</span></button>
         </div>
       </aside>
     </form>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="bank-account-maintenance.js"></script>
 </body>
 

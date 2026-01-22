@@ -32,7 +32,7 @@
               <label class="la-label" for="LoanAnalysisId">Loan Analysis ID</label>
               <div class="la-lookup">
                 <input type="text" class="form-control" id="LoanAnalysisId" name="LoanAnalysisId" data-always-enabled />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search Loan Analysis" data-always-enabled>
+                <button class="btn btn-outline-primary" type="button" aria-label="Search Loan Analysis" data-always-enabled data-la-action="search">
                   <i class="bi bi-search"></i>
                 </button>
               </div>
@@ -111,6 +111,21 @@
             <div class="la-audit" aria-label="Audit">
               <div class="la-audit-row">
                 <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="BankID">Bank ID</label>
+                  <input type="text" class="form-control" id="BankID" name="BankID" data-always-enabled />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="OurBranchID">Our Branch ID</label>
+                  <input type="text" class="form-control" id="OurBranchID" name="OurBranchID" data-always-enabled />
+                </div>
+                <div class="cbs-field cm-compact-field">
+                  <label class="cbs-label" for="OperatorID">Operator ID</label>
+                  <input type="text" class="form-control" id="OperatorID" name="OperatorID" data-always-enabled />
+                </div>
+              </div>
+
+              <div class="la-audit-row">
+                <div class="cbs-field cm-compact-field">
                   <label class="cbs-label" for="CreatedBy">Created By</label>
                   <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
                 </div>
@@ -139,6 +154,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
           </section>
         </div>
       </section>
@@ -165,6 +182,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/loan-analysis.js"></script>
 </body>
 

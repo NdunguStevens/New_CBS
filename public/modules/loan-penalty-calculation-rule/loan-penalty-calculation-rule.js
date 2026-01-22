@@ -1,5 +1,27 @@
 // Loan Penalty Calculation Rule - Kairo Banking Application
 
+// ========== MODAL CLOSE FUNCTION ==========
+function closeParentModal() {
+  try {
+    // Try to find and click the close button in parent window
+    const closeBtn = window.parent.document.querySelector('#loanPenaltyCalculationRuleModal .window-control--close');
+    if (closeBtn) {
+      closeBtn.click();
+    } else {
+      // Fallback: hide modal using Bootstrap
+      const modal = window.parent.document.getElementById('loanPenaltyCalculationRuleModal');
+      if (modal) {
+        const bsModal = window.parent.bootstrap.Modal.getInstance(modal);
+        if (bsModal) {
+          bsModal.hide();
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Error closing modal:', e);
+  }
+}
+
 // ========== SIDEBAR TOGGLE FUNCTIONALITY ==========
 function toggleSubmenu(btn) {
   const submenu = btn.nextElementSibling;

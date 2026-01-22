@@ -1,9 +1,91 @@
 // Collateral Modal JavaScript
 
+// Service references
+let LoanCollateralsService = null;
+let CoreApi = null;
+
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+    // Load services
+    await loadServices();
     initializeCollateralModal();
 });
+
+/**
+ * Load required services
+ */
+async function loadServices() {
+    try {
+        const { ServiceLoader } = window;
+        
+        if (!ServiceLoader) {
+            console.error('ServiceLoader not available');
+            return;
+        }
+
+        await ServiceLoader.loadCore();
+        await ServiceLoader.loadLoanCollateralsService();
+        
+        LoanCollateralsService = window.LoanCollateralsService;
+        CoreApi = window.CoreApi;
+        
+        console.log('[Collateral Modal] Services loaded successfully');
+    } catch (error) {
+        console.error('[Collateral Modal] Error loading services:', error);
+        showMessage('Error loading services: ' + error.message, 'error');
+    }
+}
+
+/**
+ * Get value from parent form field
+ * @param {string} fieldId - The ID of the field in parent form
+ * @returns {string} Field value or empty string
+ */
+function getParentFormValue(fieldId) {
+    try {
+        if (window.parent && window.parent !== window) {
+            const field = window.parent.document.getElementById(fieldId);
+            if (field && field.value) {
+                return field.value.trim();
+            }
+        }
+    } catch (error) {
+        console.warn(`[Collateral Modal] Could not access parent form field: ${fieldId}`, error);
+    }
+    return "";
+}
+
+/**
+ * Get ApplicationID from parent form or sessionStorage
+ * @returns {string} ApplicationID
+ */
+function getApplicationID() {
+    // Try parent form first
+    let applicationID = getParentFormValue('applicationId');
+    
+    // Fallback to sessionStorage
+    if (!applicationID) {
+        applicationID = window.sessionStorage.getItem("currentApplicationID") || "";
+    }
+    
+    return applicationID;
+}
+
+/**
+ * Get BranchID from parent form or sessionStorage
+ * @returns {string} BranchID
+ */
+function getBranchID() {
+    // Try parent form first
+    let branchID = getParentFormValue('branchId');
+    
+    // Fallback to sessionStorage
+    if (!branchID) {
+        branchID = window.sessionStorage.getItem("branchID") || "0603";
+    }
+    
+    return branchID;
+}
 
 // Initialize modal handlers
 function initializeCollateralModal() {
@@ -44,7 +126,7 @@ function initializeCollateralModal() {
 }
 
 // Handle search collateral
-function handleSearchCollateral() {
+async function handleSearchCollateral() {
     const collateralId = document.getElementById('collateralId').value;
     
     if (!collateralId) {
@@ -52,16 +134,140 @@ function handleSearchCollateral() {
         return;
     }
 
-    // TODO: Implement API call to search collateral
-    console.log('Searching for collateral:', collateralId);
-    showMessage('Collateral search - connect to backend', 'info');
+    // Trigger view to fetch data
+    await handleView();
 }
 
 // Handle view
-function handleView() {
+async function handleView() {
     console.log('View collateral');
-    showMessage('View mode activated', 'info');
-    disableEdit();
+    
+    const collateralId = document.getElementById('collateralId').value;
+    
+    if (!collateralId) {
+        showMessage('Please enter a Collateral ID to view', 'warning');
+        return;
+    }
+
+    try {
+        showMessage('Loading collateral data...', 'info');
+        
+        // Get ApplicationID from parent loan application form
+        const applicationID = getApplicationID();
+        
+        if (!applicationID) {
+            showMessage('Application ID not found in the main form. Please ensure you have a valid loan application open.', 'error');
+            return;
+        }
+
+        console.log('[Collateral Modal] Using ApplicationID from parent form:', applicationID);
+
+        const requestData = {
+            ModuleID: "1",
+            OurBranchID: getBranchID(),
+            ApplicationID: applicationID,
+            CollateralID: collateralId,
+            OperatorID: window.sessionStorage.getItem("operatorID") || "web_portal",
+            Direction: "1"
+        };
+
+        console.log('[Collateral Modal] Fetching data:', requestData);
+
+        const result = await LoanCollateralsService.getWFAdvCollaterals(requestData);
+
+        if (result.success && result.data) {
+            console.log('[Collateral Modal] Response:', result.data);
+            populateCollateralData(result.data);
+            showMessage('Collateral data loaded successfully', 'success');
+            disableEdit();
+        } else {
+            showMessage(result.message || 'Failed to load collateral data', 'error');
+        }
+    } catch (error) {
+        console.error('[Collateral Modal] Error fetching data:', error);
+        showMessage('Error loading collateral: ' + error.message, 'error');
+    }
+}
+
+/**
+ * Populate form with collateral data from API response
+ */
+function populateCollateralData(data) {
+    // Populate collateral details (Details01)
+    if (data.Details01 && data.Details01.length > 0) {
+        const details = data.Details01[0];
+        
+        document.getElementById('owner').value = details.Owner || details.OwnerName || '';
+        document.getElementById('collateralType').value = details.CollateralType || details.CollateralTypeName || '';
+        document.getElementById('collateralValue').value = formatNumber(details.CollateralValue) || '';
+        document.getElementById('currencyId').value = details.CurrencyID || '';
+        document.getElementById('usedCollateralValue').value = formatNumber(details.UsedCollateralValue) || '';
+    }
+
+    // Populate loan details (Details02)
+    if (data.Details02 && data.Details02.length > 0) {
+        const loanDetails = data.Details02[0];
+        
+        document.getElementById('sanctionAmount').value = formatNumber(loanDetails.SanctionAmount || loanDetails.LoanAmount) || '';
+        document.getElementById('loanCurrencyId').value = loanDetails.CurrencyID || loanDetails.LoanCurrencyID || '';
+    }
+
+    // Populate assigned collateral details (Details03)
+    if (data.Details03 && data.Details03.length > 0) {
+        const assignedData = data.Details03[0];
+        
+        document.getElementById('collateralId').value = assignedData.CollateralID || '';
+        document.getElementById('apportionedRatio').value = assignedData.ApportionedRatio || '';
+        document.getElementById('apportionedValue').value = formatNumber(assignedData.ApportionedValue) || '';
+        document.getElementById('margin').value = formatNumber(assignedData.Margin) || '';
+        document.getElementById('apportionedCollateralValue').value = formatNumber(assignedData.ApportionedCollateralValue) || '';
+        document.getElementById('loanCollateralValue').value = formatNumber(assignedData.LoanCollateralValue) || '';
+        document.getElementById('assignedDate').value = formatDate(assignedData.AssignedDate) || '';
+        document.getElementById('exchangeRate').value = assignedData.ExchangeRate || '';
+        
+        // Behind the scene fields
+        document.getElementById('applicationStatus').value = assignedData.Status || assignedData.ApplicationStatus || '';
+        document.getElementById('createdBy').value = assignedData.CreatedBy || '';
+        document.getElementById('modifiedBy').value = assignedData.ModifiedBy || '';
+        document.getElementById('createdOn').value = formatDateTime(assignedData.CreatedOn) || '';
+        document.getElementById('modifiedOn').value = formatDateTime(assignedData.ModifiedOn) || '';
+    }
+}
+
+/**
+ * Format number with thousand separators
+ */
+function formatNumber(value) {
+    if (!value) return '';
+    const num = parseFloat(value);
+    if (isNaN(num)) return value;
+    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/**
+ * Format date to YYYY-MM-DD
+ */
+function formatDate(dateString) {
+    if (!dateString) return '';
+    try {
+        const date = new Date(dateString);
+        return date.toISOString().split('T')[0];
+    } catch {
+        return dateString;
+    }
+}
+
+/**
+ * Format datetime
+ */
+function formatDateTime(dateString) {
+    if (!dateString) return '';
+    try {
+        const date = new Date(dateString);
+        return date.toLocaleString('en-US');
+    } catch {
+        return dateString;
+    }
 }
 
 // Handle add
