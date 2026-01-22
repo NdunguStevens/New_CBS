@@ -56,6 +56,8 @@
         '--kairo-form-actions-bg'
     ];
 
+    let currentMode = 'VIEW';
+
     function copyThemeVarsToDocument(targetDoc) {
         if (!targetDoc || !targetDoc.documentElement) return;
         const computed = getComputedStyle(document.documentElement);
@@ -246,6 +248,19 @@
         productIdInput.addEventListener('input', () => {
             if (!productIdInput.value.trim()) productNameInput.value = '';
         });
+
+        // Fetch opening details on blur when in ADD mode and both ClientID and ProductID have values
+        productIdInput.addEventListener('blur', async () => {
+            const clientIdVal = document.getElementById('ClientID')?.value?.trim() || '';
+            const productIdVal = productIdInput.value.trim();
+            if (currentMode !== 'ADD') return;
+            if (!clientIdVal || !productIdVal) return;
+            try {
+                await fetchAccountOpeningDetails();
+            } catch (error) {
+                console.error('[AccountMaintenance] Opening details fetch failed', error);
+            }
+        });
     }
 
     function wireBranchControl() {
@@ -269,7 +284,7 @@
     }
 
     function formatMoney(value) {
-        if (value === null || value === undefined || value === '') return '';
+        if (value === null || value === undefined || value === '') return '0.00';
         
         // Handle numeric values directly
         let num;
@@ -285,7 +300,7 @@
         
         if (isNaN(num)) {
             console.warn('[formatMoney] Invalid number:', value);
-            return value;
+            return '0.00';
         }
         
         return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -427,12 +442,10 @@
         ];
 
         document.querySelectorAll(moneySelectors.join(',')).forEach(field => {
-            if (field.value !== null && field.value !== undefined && field.value !== '') {
-                console.log(`[reformatAllFields] Formatting ${field.id}:`, field.value);
-                const formatted = formatMoney(field.value);
-                console.log(`[reformatAllFields] Formatted ${field.id}:`, formatted);
-                field.value = formatted;
-            }
+            console.log(`[reformatAllFields] Formatting ${field.id}:`, field.value);
+            const formatted = formatMoney(field.value);
+            console.log(`[reformatAllFields] Formatted ${field.id}:`, formatted);
+            field.value = formatted;
         });
 
         // Reformat all date fields
@@ -934,6 +947,12 @@
                         const nameInput = document.getElementById('ProductName');
                         if (nameInput) nameInput.value = desc;
                         closeProductSearchPanel();
+                        // Trigger opening details fetch after product selection
+                        setTimeout(() => {
+                            if (currentMode === 'ADD') {
+                                fetchAccountOpeningDetails();
+                            }
+                        }, 100);
                     });
                 });
                 results.querySelectorAll('tr[data-result-index]').forEach(tr => {
@@ -947,6 +966,12 @@
                         const nameInput = document.getElementById('ProductName');
                         if (nameInput) nameInput.value = desc;
                         closeProductSearchPanel();
+                        // Trigger opening details fetch after product selection
+                        setTimeout(() => {
+                            if (currentMode === 'ADD') {
+                                fetchAccountOpeningDetails();
+                            }
+                        }, 100);
                     });
                 });
             }
@@ -1079,6 +1104,18 @@
             return typeof el.value === 'string' ? el.value.trim() : el.value;
         };
 
+        // Get current datetime for audit fields
+        const now = new Date();
+        const currentDateTime = now.toLocaleString('en-US', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        }).replace(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+):(\d+)/, '$3/$1/$2 $4:$5:$6');
+
         return {
             OurBranchID: getVal('BranchID'),
             AccountID: getVal('AccountID'),
@@ -1108,9 +1145,9 @@
             OpenedBy: getVal('CreatedBy') || getVal('OpenedBy') || getVal('OperatorID'),
             ApprovedBy: getVal('ApprovedBy'),
             CreatedBy: getVal('CreatedBy') || getVal('OperatorID'),
-            CreatedOn: getVal('CreatedOn'),
+            CreatedOn: currentDateTime,
             ModifiedBy: getVal('ModifiedBy') || getVal('OperatorID'),
-            ModifiedOn: getVal('ModifiedOn'),
+            ModifiedOn: currentDateTime,
             SupervisedBy: getVal('SupervisedBy'),
             NewRecord: 1,
             BiometricsEnabled: getVal('BiometricsEnabled') || 0,
@@ -1145,8 +1182,50 @@
         if (saveBtn) saveBtn.disabled = true;
         try {
             const response = await AccountService.saveAccount(payload);
-            const message = response?.Message || response?.message || 'Account saved successfully.';
+            
+            // Log the full database response
+            console.log('[AccountMaintenance] Save response from database:', response);
+            
+            // Extract Account ID from response Details array
+            let accountId = '';
+            if (response?.Details && Array.isArray(response.Details) && response.Details.length > 0) {
+                // Try to get the account ID from the first detail object
+                const firstDetail = response.Details[0];
+                // The account ID might be in an empty key "" or under AccountID property
+                accountId = firstDetail[''] || firstDetail.AccountID || firstDetail.accountId || '';
+            }
+            
+            // Build the success message with Account ID if available
+            let message = 'Account saved successfully.';
+            if (accountId) {
+                message = `Account Added Successfully. Account ID is ${accountId}`;
+                console.log('[AccountMaintenance] Account created with ID:', accountId);
+            }
+            
             showToast(message, { title: 'Save', variant: 'success' });
+            
+            // Populate the AccountID field with the newly created account ID
+            if (accountId) {
+                const accountIdInput = document.getElementById('AccountID');
+                if (accountIdInput) {
+                    accountIdInput.value = accountId;
+                    accountIdInput.disabled = false; // Keep AccountID enabled
+                    console.log('[AccountMaintenance] Populated AccountID field with:', accountId);
+                }
+            }
+            
+            // Set mode to VIEW and trigger the View button to load the newly created account
+            currentMode = 'VIEW';
+            console.log('[AccountMaintenance] Triggering automatic View to display newly created account');
+            try {
+                await tryGetAccount(0);
+            } catch (error) {
+                console.error('[AccountMaintenance] Auto-view failed after save', error);
+                // Still clear the form even if view fails
+                clearMainFormControls();
+                disableFormControls();
+            }
+            
         } catch (error) {
             console.error('[AccountMaintenance] Save failed', error);
             showToast(error?.message || 'Unable to save account.', { title: 'Error', variant: 'danger' });
@@ -1168,6 +1247,56 @@
         console.log('[AccountMaintenance] Disabled', controls.length, 'form controls');
     }
 
+    function clearMainFormControls() {
+        const formContent = document.querySelector('.form-content');
+        if (!formContent) return;
+
+        // Clear all input fields except BranchID and BranchName
+        formContent.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input[type="tel"]').forEach(input => {
+            if (input.id !== 'BranchID' && input.id !== 'BranchName') {
+                input.value = '';
+            }
+        });
+
+        // Clear all textareas
+        formContent.querySelectorAll('textarea').forEach(textarea => {
+            textarea.value = '';
+        });
+
+        // Reset all selects to first option
+        formContent.querySelectorAll('select').forEach(select => {
+            select.selectedIndex = 0;
+        });
+
+        // Uncheck all checkboxes
+        formContent.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        console.log('[AccountMaintenance] Cleared main form controls');
+    }
+
+    function refreshForm() {
+        console.log('[AccountMaintenance] Refreshing form...');
+        
+        // Clear all controls except branch
+        clearMainFormControls();
+        
+        // Reset to VIEW mode
+        currentMode = 'VIEW';
+        
+        // Disable all form controls
+        disableFormControls();
+        
+        // Show confirmation toast
+        showToast('Form refreshed successfully', 'success');
+        
+        console.log('[AccountMaintenance] Form refreshed - all controls cleared except branch, mode reset to VIEW');
+    }
+
+    // Expose refreshForm to parent window for dashboard refresh button
+    window.refreshForm = refreshForm;
+
     function ensureToastContainer() {
         let el = document.querySelector('[data-kairo-toast-container]');
         if (el) return el;
@@ -1180,7 +1309,7 @@
         return el;
     }
 
-    function showToast(message, { title = 'Validation', variant = 'danger', timeoutMs = 4500 } = {}) {
+    function showToast(message, { title = 'Validation', variant = 'danger', timeoutMs = 9000 } = {}) {
         const container = ensureToastContainer();
 
         const toast = document.createElement('div');
@@ -1342,39 +1471,39 @@
         if (Array.isArray(data)) return data[0] || null;
         if (typeof data !== 'object') return null;
 
-        // If CoreApi returned a payload containing DetailsXX arrays, merge all of them.
-        // Look for Details01, Details02, Details03, etc. up to Details99
-        const detailArrays = [];
+        // Start with a merged object to collect all detail arrays
+        const merged = {};
+
+        // First, include the main "Details" array if it exists
+        const mainDetailsArr = data.Details || data.details;
+        if (Array.isArray(mainDetailsArr) && mainDetailsArr.length && mainDetailsArr[0]) {
+            console.log('[AccountMaintenance] Found main Details array:', mainDetailsArr[0]);
+            Object.assign(merged, mainDetailsArr[0]);
+        }
+
+        // Then, look for Details01, Details02, Details03, etc. up to Details99
         for (let i = 1; i <= 99; i++) {
             const key = `Details${String(i).padStart(2, '0')}`;
             const arr = data[key];
-            if (Array.isArray(arr) && arr.length) {
-                detailArrays.push(arr[0]);
+            if (Array.isArray(arr) && arr.length && arr[0]) {
+                console.log(`[AccountMaintenance] Found ${key} array:`, arr[0]);
+                Object.assign(merged, arr[0]);
             }
         }
 
-        // If we found detail arrays, merge them all into one record
-        if (detailArrays.length > 0) {
-            const merged = {};
-            detailArrays.forEach(detail => {
-                if (detail && typeof detail === 'object') {
-                    Object.assign(merged, detail);
-                }
-            });
-            return Object.keys(merged).length > 0 ? merged : null;
+        // If we found any detail arrays, return the merged record
+        if (Object.keys(merged).length > 0) {
+            console.log('[AccountMaintenance] Merged record from all Details arrays:', merged);
+            return merged;
         }
 
-        // Fallback: look for any array property
-        const preferredKeys = ['Details', 'details'];
-        for (const key of preferredKeys) {
-            const arr = data[key];
-            if (Array.isArray(arr) && arr.length) return arr[0];
-        }
-
-        // Otherwise, if any property is an array, take its first element.
+        // Fallback: if no Details or DetailsXX arrays, look for any other array property
         for (const k of Object.keys(data)) {
             const v = data[k];
-            if (Array.isArray(v) && v.length) return v[0];
+            if (Array.isArray(v) && v.length && v[0]) {
+                console.log(`[AccountMaintenance] Found fallback array ${k}:`, v[0]);
+                return v[0];
+            }
         }
 
         return data;
@@ -1571,7 +1700,122 @@
         showToast('Account details loaded.', { title: 'View', variant: 'success', timeoutMs: 2500 });
     }
 
+    async function fetchAccountOpeningDetails() {
+        const AccountService = await ensureAccountServiceLoaded();
+        if (!AccountService?.getAccountOpeningDetails) {
+            console.error('[AccountMaintenance] Account service is not available');
+            return;
+        }
+
+        const { branchIdInput } = findBranchInputs();
+        const clientId = document.getElementById('ClientID')?.value?.trim() || '';
+        const productId = document.getElementById('ProductID')?.value?.trim() || '';
+        const branchId = branchIdInput ? String(branchIdInput.value || '').trim() : '';
+
+        if (!clientId || !productId) {
+            console.warn('[AccountMaintenance] Missing required fields for opening details fetch');
+            return;
+        }
+
+        try {
+            // Pass only the data fields - CoreApi.makeRequestEnvelope will wrap them properly
+            const payload = {
+                OurBranchID: branchId,
+                ClientID: clientId,
+                ProductID: productId
+            };
+
+            console.log('[AccountMaintenance] Fetching opening details with payload:', payload);
+            const result = await AccountService.getAccountOpeningDetails(payload);
+            
+            if (!result?.success) {
+                console.error('[AccountMaintenance] GetAccountOpeningDetails failed:', result);
+                return;
+            }
+
+            console.log('[AccountMaintenance] Opening details response:', result.data);
+
+            // Extract the first record from potentially nested response structure
+            const record = extractFirstRecord(result.data);
+            if (!record) {
+                console.warn('[AccountMaintenance] No record found in opening details response');
+                return;
+            }
+
+            console.log('[AccountMaintenance] Extracted record:', record);
+            console.log('[AccountMaintenance] Available fields in record:', Object.keys(record));
+
+            // Populate all address and account details fields (from both Details and Details01 arrays)
+            // Map response field names to form element IDs
+            const fieldMappings = {
+                // From Details array (customer information)
+                'Name': 'ShortName',
+                'Address1': 'Address1',
+                'Address2': 'Address2',
+                'CityID': 'CityID',
+                'CountryID': 'CountryID',
+                'Phone1': 'PhoneHome',
+                'Phone2': 'PhoneWork',
+                'Fax': 'FaxNo',
+                'Mobile': 'Mobile',
+                'Email': 'EmailID',
+                'ClientStatusID': 'ClientStatusID',
+                // From Details01 array (product/account information)
+                'AccountPrefix': 'AccountPrefix',
+                'AccountID': 'AccountID',
+                'ProductName': 'ProductName',
+                'MinimumBalance': 'MinimumBalance',
+                'CurrencyID': 'CurrencyID',
+                'ProductTypeID': 'ProductTypeID',
+                'ProductClassID': 'ProductClassID',
+                'IsRetentionAccount': 'IsRetentionAccount',
+                'OpenedDate': 'OpenedDate',
+                'Status': 'Status',
+                // Additional fields that might exist
+                'ClearBalance': 'ClearBalance',
+                'UnClearBalance': 'UnClearBalance',
+                'DrawingPower': 'DrawingPower',
+                'AvailableBalance': 'AvailableBalance',
+                'TotalBalance': 'TotalBalance',
+                'OperatingModeID': 'OperatingModeID',
+                'AccountClassID': 'AccountClassID',
+                'AccountOfficerID': 'AccountOfficerID'
+            };
+
+            let populatedCount = 0;
+            Object.entries(fieldMappings).forEach(([sourceField, targetFieldId]) => {
+                const element = document.getElementById(targetFieldId);
+                if (!element) {
+                    // Field not present in this form, skip silently
+                    return;
+                }
+
+                // Try the source field name first, then the target name (they're often the same)
+                let value = record[sourceField];
+                if (value === undefined || value === null) {
+                    value = record[targetFieldId];
+                }
+
+                if (value !== undefined && value !== null && value !== '') {
+                    setControlValue(element, value);
+                    populatedCount++;
+                    console.log(`[AccountMaintenance] Populated ${targetFieldId} (from ${sourceField}) =`, value);
+                }
+            });
+
+            console.log(`[AccountMaintenance] Successfully populated ${populatedCount} fields from opening details`);
+            
+            // Reformat all fields (dates, currency, etc.)
+            reformatAllFields();
+            console.log('[AccountMaintenance] Opening details loaded and formatted successfully');
+            
+        } catch (error) {
+            console.error('[AccountMaintenance] Exception fetching opening details:', error);
+        }
+    }
+
     function enableAddMode() {
+        currentMode = 'ADD';
         // Clear all form fields except Branch (which should remain)
         const formContent = document.querySelector('.form-content');
         if (formContent) {
@@ -1599,7 +1843,10 @@
         }
 
         // Enable specific fields for Add mode
-        const fieldsToEnable = ['ClientID', 'ProductID', 'LiquidationAccountID', 'SalesOfficer'];
+        const fieldsToEnable = [
+            'ClientID', 'ProductID', 'LiquidationAccountID', 'SalesOfficer',
+            'AccountClassID', 'OperatingModeID', 'AccountOfficerID'
+        ];
         
         fieldsToEnable.forEach(fieldId => {
             const field = document.getElementById(fieldId);
@@ -1645,6 +1892,7 @@
                 console.log('Action: ' + action);
 
                 if (action === 'View') {
+                    currentMode = 'VIEW';
                     const result = validateViewAction();
                     if (!result.ok) {
                         // Clear previous invalid markers
@@ -1668,6 +1916,7 @@
                 }
 
                 if (action === 'Save') {
+                    currentMode = 'VIEW';
                     try {
                         await saveAccount();
                     } catch (error) {
