@@ -55,6 +55,10 @@
             <i class="bi bi-chevron-down nav-chevron"></i>
           </button>
           <div class="nav-items">
+            <button type="button" class="nav-item" data-open-parent-modal="billSanctionDetailsModal">
+              <i class="bi bi-info-circle"></i>
+              <span>Sanction Details</span>
+            </button>
             <button type="button" class="nav-item" data-open-parent-modal="billPortfolioModal">
               <i class="bi bi-briefcase"></i>
               <span>Bill Portfolio</span>
@@ -77,22 +81,22 @@
                 <label class="form-label"><i class="bi bi-bank"></i><span>Branch ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="BranchID" placeholder="0101" readonly>
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" value="Head Office" readonly>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-hash"></i><span>Application ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="ApplicationID">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-inline-search" data-application-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-credit-card"></i><span>Account ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="AccountID">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-inline-search" data-account-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
@@ -116,22 +120,25 @@
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-person"></i><span>Client ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ClientID">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                    <input type="text" class="form-control segment-id" name="ClientID" placeholder="Client ID" style="flex: 0 0 140px;">
+                  <button type="button" class="btn-inline-search" data-client-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-box"></i><span>Product ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="ProductID">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-inline-search" data-product-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-currency-exchange"></i><span>Currency ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="CurrencyID">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-inline-search" data-currency-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
@@ -155,7 +162,8 @@
                 <label class="form-label"><i class="bi bi-card-checklist"></i><span>Debit Account</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="DebitAccount">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-inline-search" data-debit-account-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
@@ -188,7 +196,8 @@
                 <label class="form-label"><i class="bi bi-wallet2"></i><span>Loan Account ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="LoanAccountID">
-                  <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-inline-search" data-loan-account-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
@@ -202,19 +211,19 @@
             </div>
             <div class="card-body form-grid two-col">
               <div class="form-control-group">
-                <label class="form-label">Client Limit</label>
+                <label class="form-label"><i class="bi bi-shield-check"></i><span>Client Limit</span></label>
                 <input type="text" class="form-control text-end" name="ClientLimit" readonly placeholder="0.00">
               </div>
               <div class="form-control-group">
-                <label class="form-label">Account Limit</label>
+                <label class="form-label"><i class="bi bi-person-check"></i><span>Account Limit</span></label>
                 <input type="text" class="form-control text-end" name="AccountLimit" readonly placeholder="0.00">
               </div>
               <div class="form-control-group">
-                <label class="form-label">Drawing Power</label>
+                <label class="form-label"><i class="bi bi-lightning-charge"></i><span>Drawing Power</span></label>
                 <input type="text" class="form-control text-end" name="DrawingPower" readonly placeholder="0.00">
               </div>
               <div class="form-control-group">
-                <label class="form-label">Client Limit Expiry</label>
+                <label class="form-label"><i class="bi bi-calendar-x"></i><span>Client Limit Expiry</span></label>
                 <input type="date" class="form-control" name="ClientLimitExpiry" readonly>
               </div>
             </div>
@@ -233,32 +242,35 @@
               </div>
               <div class="form-grid two-col">
                 <div class="form-control-group">
-                  <label class="form-label">Margin Type</label>
+                  <label class="form-label"><i class="bi bi-list-stars"></i><span>Margin Type</span></label>
                   <select class="form-control professional-select" name="MarginType">
                     <option value="">--Select--</option>
                   </select>
                 </div>
                 <div class="form-control-group">
-                  <label class="form-label">Margin Account</label>
+                  <label class="form-label"><i class="bi bi-credit-card-2-front"></i><span>Margin Account</span></label>
                   <div class="input-segmented">
                     <input type="text" class="form-control segment-id" name="MarginAccount">
-                    <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                    <button type="button" class="btn-inline-search" data-margin-account-search><i
+                        class="bi bi-search"></i></button>
                   </div>
                 </div>
                 <div class="form-control-group">
-                  <label class="form-label">Margin Amount/Percentage</label>
+                  <label class="form-label"><i class="bi bi-calculator"></i><span>Margin
+                      Amount/Percentage</span></label>
                   <input type="text" class="form-control text-end" name="MarginAmount">
                 </div>
                 <div class="form-control-group">
-                  <label class="form-label">Account Margin Amount</label>
+                  <label class="form-label"><i class="bi bi-cash-stack"></i><span>Account Margin Amount</span></label>
                   <input type="text" class="form-control text-end" name="AccountMarginAmount" readonly
                     placeholder="0.00">
                 </div>
                 <div class="form-control-group full-row">
-                  <label class="form-label">Margin Currency</label>
+                  <label class="form-label"><i class="bi bi-currency-exchange"></i><span>Margin Currency</span></label>
                   <div class="input-segmented">
                     <input type="text" class="form-control segment-id" name="MarginCurrency">
-                    <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                    <button type="button" class="btn-inline-search" data-margin-currency-search><i
+                        class="bi bi-search"></i></button>
                   </div>
                 </div>
               </div>
@@ -266,51 +278,35 @@
           </section>
 
           <!-- Behind The Scene Card -->
-          <section class="card shadow-sm">
+          <section class="card shadow-sm mb-1">
             <div class="card-header bg-secondary bg-opacity-10 border-bottom">
               <i class="bi bi-gear-fill text-dark"></i>
-              <span class="text-dark">Admin & Audit Details</span>
+              <span class="text-dark">Audit & Behind The Scene</span>
             </div>
-            <div class="card-body form-grid three-col">
+            <div class="card-body form-grid three-col p-2">
               <div class="form-control-group">
-                <label class="form-label text-muted small">Application Status</label>
-                <input type="text" name="ApplicationStatus" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small">Cancelled Amount</label>
-                <input type="text" name="CancelledAmount" class="form-control form-control-sm" readonly>
+                <label class="form-label text-muted small">Created By</label>
+                <input type="text" name="CreatedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Outstanding Amount</label>
-                <input type="text" name="OutstandingAmount" class="form-control form-control-sm" readonly>
+                <label class="form-label text-muted small">Created On</label>
+                <input type="text" name="CreatedOn" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Settled Amount</label>
-                <input type="text" name="SettledAmount" class="form-control form-control-sm" readonly>
+                <label class="form-label text-muted small">Modified By</label>
+                <input type="text" name="ModifiedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Sanctioned By</label>
-                <input type="text" name="SanctionedBy" class="form-control form-control-sm" readonly>
+                <label class="form-label text-muted small">Modified On</label>
+                <input type="text" name="ModifiedOn" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Sanctioned Date</label>
-                <input type="text" name="SanctionedDate" class="form-control form-control-sm" readonly>
+                <label class="form-label text-muted small">Supervised By</label>
+                <input type="text" name="SupervisedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Cancelled By</label>
-                <input type="text" name="CancelledBy" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small">Cancelled On</label>
-                <input type="text" name="CancelledOn" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group full-row">
-                <label class="form-label text-muted small">Rejection Reason</label>
-                <textarea name="RejectionReason" class="form-control form-control-sm" rows="1" readonly></textarea>
-              </div>
-              <div class="form-control-group full-row">
-                <label class="form-label text-muted small">Cancellation Reason</label>
-                <textarea name="CancellationReason" class="form-control form-control-sm" rows="2"></textarea>
+                <label class="form-label text-muted small">Supervised On</label>
+                <input type="text" name="SupervisedOn" class="form-control form-control-sm" readonly>
               </div>
             </div>
           </section>
@@ -340,6 +336,10 @@
             <i class="bi bi-eye-fill"></i>
             <span>View</span>
           </button>
+          <button type="button" class="action-btn add" data-shell-mode="Add">
+            <i class="bi bi-plus-circle-fill"></i>
+            <span>Add</span>
+          </button>
           <button type="button" class="action-btn edit" data-shell-mode="Update">
             <i class="bi bi-pencil-square"></i>
             <span>Edit</span>
@@ -357,6 +357,10 @@
             style="background: var(--danger); color: white; border: none; font-weight: bold;">
             <i class="bi bi-x-circle-fill"></i>
             <span>Cancel</span>
+          </button>
+          <button type="button" class="action-btn" data-submit-action="clear" data-visible-when="add">
+            <i class="bi bi-eraser-fill"></i>
+            <span>Clear</span>
           </button>
         </div>
       </aside>

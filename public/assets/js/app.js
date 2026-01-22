@@ -291,9 +291,9 @@ const START_MENU_REGISTRY = {
   product: {
     title: "Product",
     items: [
-      { 
-        label: "Product (SB,CA,CS,SH)", 
-        icon: "fas fa-coins", 
+      {
+        label: "Product (SB,CA,CS,SH)",
+        icon: "fas fa-coins",
         modalId: "productModal",
         submenu: [
           { label: "Product GL Interface", icon: "fas fa-link", modalId: "productGLInterfaceModal" }
@@ -1217,7 +1217,7 @@ function initLegacyModuleDashboard() {
     button.type = "button";
     button.className = "taskbar-item";
     button.dataset.taskbarModal = modalEl.id;
-    button.innerHTML = `<i class="${iconClass}"></i> ${title}`;
+    button.innerHTML = `<i class="${iconClass}"></i> <span>${title}</span>`;
     button.addEventListener("click", () => {
       const isVisible = modalEl.classList.contains("show");
       if (isVisible) {
@@ -1272,13 +1272,13 @@ function initLegacyModuleDashboard() {
   document.addEventListener("click", (event) => {
     const control = event.target.closest("[data-window-action]");
     if (!control) return;
-    
+
     event.preventDefault();
     event.stopPropagation();
-    
+
     const modalEl = control.closest(".legacy-modal");
     if (!modalEl) return;
-    
+
     const action = control.dataset.windowAction;
     if (action === "minimize") {
       minimizeModal(modalEl);
