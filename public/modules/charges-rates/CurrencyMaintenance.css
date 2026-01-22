@@ -1,125 +1,249 @@
-/* Currency Maintenance intentionally reuses the Client Maintenance theme.
-    Only apply small, local overrides here. */
+/* CurrencyMaintenance.css - Adapted from System Audit (GL vs Sub Ledger) */
 
-.currency-maintenance .cm-shell__action {
-   padding: 0.42rem 0.7rem;
-   font-size: 0.72rem;
-   border-radius: 0.35rem;
+body.currency-maintenance {
+   background-color: #f8fafc;
+   color: #1e293b;
 }
 
-/* Match legacy light sidebar (avoid the dark gradient used in client maintenance).
-    Use higher specificity than `body[data-page="client-maintenance"] .cm-legacy-actions` */
-body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-actions,
-body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
-   background: #ffffff;
-   border: 1px solid #e5e7eb;
-   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+/* Layout Wrapper */
+.cm-workspace {
+   display: grid;
+   grid-template-columns: 200px 1fr 180px;
+   /* Nav | Content | Actions */
+   gap: 16px;
+   padding: 16px;
+   height: 100vh;
 }
 
-/* Reduce sidebar visual height: don't stretch with the main content */
-body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-actions,
-body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
-   align-self: start;
+/* Override existing shell form layout */
+.cm-shell-form {
+   display: contents;
+   /* Let children participate in grid */
+}
+
+/* Left Navigation (Legacy Nav) - Keeping existing functional style but matching aesthetic */
+body .cm-legacy-nav {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   background-color: #ffffff !important;
+   padding: 16px;
+   border-radius: 0.5rem;
+   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1);
    height: fit-content;
-   max-height: unset;
-   overflow: visible;
-   padding: 0.75rem;
+   border: none;
 }
 
-body.currency-maintenance[data-page="client-maintenance"] .cm-legacy-actions__title {
-   color: #5b9fd9;
+/* Main Content Area */
+.cm-legacy-content {
+   display: flex;
+   flex-direction: column;
+   background-color: #ffffff;
+   border-radius: 0.5rem;
+   padding: 16px;
+   overflow-y: auto;
+   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1);
+   border: none;
 }
 
-/* Left nav header buttons: shrink text so it fits */
-body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle {
-   padding: 0.65rem 0.75rem;
-   font-size: 0.82rem;
+.card-surface {
+   border: none;
+   box-shadow: none;
+   background: transparent;
+   padding: 0;
 }
 
-body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle__label {
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap;
+/* Right Sidebar Actions - MATCHING SYSTEM AUDIT STYLE */
+body.client-maintenance.currency-maintenance .cm-legacy-actions,
+.cm-legacy-actions {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   background-color: #ffffff !important;
+   /* Force White */
+   color: #1e293b !important;
+   padding: 16px;
+   border-radius: 0.5rem;
+   box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.1);
+   height: fit-content;
+   border: none;
+   background: #ffffff !important;
+   /* redundant for safety */
 }
 
-body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle .bi {
-   font-size: 1rem;
+/* Remove internal headers/titles for cleaner look if desired, or style them subtle */
+.cm-legacy-actions__title {
+   display: none;
+   /* System audit example removes labels, just buttons */
 }
 
-/* Screen switching */
-.currency-maintenance .is-hidden {
+.cm-legacy-actions__group {
+   display: contents;
+   /* Flatten structure */
+}
+
+/* Sidebar Buttons - Exact match to .sidebar-btn from audit */
+body.client-maintenance.currency-maintenance .cm-shell__action,
+.cm-shell__action {
+   padding: 10px 12px;
+   border: 1.5px solid rgba(15, 23, 42, 0.15) !important;
+   border-radius: 0.5rem;
+   background-color: #f8fafc !important;
+   color: #1e293b !important;
+   font-size: 13px !important;
+   font-weight: 500;
+   cursor: pointer;
+   transition: all 0.2s ease;
+   text-align: center;
+   width: 100%;
+   box-shadow: none !important;
+}
+
+body.client-maintenance.currency-maintenance .cm-shell__action:hover:not(:disabled),
+.cm-shell__action:hover:not(:disabled) {
+   background-color: #f1f5f9 !important;
+   border-color: rgba(15, 23, 42, 0.25) !important;
+   color: #0f172a !important;
+}
+
+/* Specific Button Colors based on audit example */
+
+/* Neutralize 'Save' (submit) default styles explicitly */
+.cm-legacy-actions button[type="submit"]:not(.cm-btn-primary),
+body.client-maintenance.currency-maintenance .cm-legacy-actions button[type="submit"]:not(.cm-btn-primary) {
+   background-color: #f8fafc !important;
+   border: 1.5px solid rgba(15, 23, 42, 0.15) !important;
+   color: #1e293b !important;
+   background-image: none !important;
+   /* Remove gradients */
+   box-shadow: none !important;
+}
+
+.cm-legacy-actions button[type="submit"]:disabled:not(.cm-btn-primary),
+body.client-maintenance.currency-maintenance .cm-legacy-actions button[type="submit"]:disabled:not(.cm-btn-primary) {
+   background-color: #f1f5f9 !important;
+   /* Disabled gray */
+   color: #94a3b8 !important;
+   border-color: rgba(15, 23, 42, 0.15) !important;
+   opacity: 0.8 !important;
+   /* Ensure visibility match */
+   cursor: not-allowed !important;
+}
+
+/* Primary Blue Button (Dynamic Class) */
+body.client-maintenance.currency-maintenance .cm-btn-primary,
+.cm-btn-primary {
+   background-color: #4f9cff !important;
+   color: #ffffff !important;
+   border-color: #4f9cff !important;
+}
+
+body.client-maintenance.currency-maintenance .cm-btn-primary:hover:not(:disabled),
+.cm-btn-primary:hover:not(:disabled) {
+   background-color: #3b7fd1 !important;
+   border-color: #3b7fd1 !important;
+   color: #ffffff !important;
+}
+
+/* Secondary Strong Button (e.g. Rectify -> maybe Edit/Delete?) */
+/* Let's make View blue as it matches "Process" action of fetching? Or keep neutral. */
+
+/* Disabled State */
+.cm-shell__action:disabled {
+   opacity: 0.6;
+   cursor: not-allowed;
+   background-color: #f1f5f9;
+   color: #94a3b8;
+   border-color: rgba(15, 23, 42, 0.1);
+}
+
+/* Input Fields Styling to match Audit */
+.form-control,
+.form-select,
+textarea {
+   width: 100%;
+   padding: 8px 10px;
+   border: 1.5px solid rgba(15, 23, 42, 0.25) !important;
+   border-radius: 0.5rem !important;
+   font-size: 13px !important;
+   color: #1e293b;
+   background-color: #ffffff;
+   min-height: unset;
+}
+
+.form-control:focus {
+   outline: none;
+   border-color: #3b82f6 !important;
+   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.cbs-label {
+   color: #0066cc;
+   font-size: 13px;
+   font-weight: 600;
+   text-transform: capitalize;
+   margin-bottom: 6px;
+   display: block;
+}
+
+/* Search Input Styling */
+.input-group>.form-control {
+   border-top-right-radius: 0 !important;
+   border-bottom-right-radius: 0 !important;
+}
+
+.input-group>.btn {
+   border: 1.5px solid rgba(15, 23, 42, 0.25);
+   border-left: none;
+   border-top-left-radius: 0;
+   border-bottom-left-radius: 0;
+   padding: 0 12px;
+   color: #0066cc;
+}
+
+/* Hide Orbs */
+.cm-react-orbs {
+   display: none;
+}
+
+/* Screen visibility */
+.is-hidden {
    display: none !important;
 }
 
-body.currency-maintenance[data-page="client-maintenance"] .cm-nav-toggle.is-active {
-   filter: brightness(0.98);
-   box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.22);
+/* Denomination Table Override */
+.cm-denomination__frame {
+   border: none;
+   background: transparent;
+   padding: 0;
 }
 
-/* Denomination table (legacy look) */
-.currency-maintenance .cm-denomination {
-   padding: 0.85rem;
+.cm-denomination__bar {
+   display: none;
 }
 
-.currency-maintenance .cm-denomination__frame {
-   border: 1px solid #2b7ecb;
-   background: #eef6ff;
-   padding: 0.75rem;
+.cm-denomination__tablewrap {
+   border: none;
+   overflow-x: auto;
 }
 
-.currency-maintenance .cm-denomination__bar {
-   height: 28px;
-   background: #2b7ecb;
-   margin-bottom: 0.65rem;
+.table {
+   border-collapse: collapse;
+   width: 100%;
 }
 
-.currency-maintenance .cm-denomination__tablewrap {
-   background: #ffffff;
-   border: 1px solid #8bb9e6;
-}
-
-.currency-maintenance .cm-denomination__table th {
+.table thead th {
+   background-color: #e8f1ff;
+   padding: 12px;
+   text-align: left;
+   color: #0066cc;
    font-weight: 600;
-   color: #1f2937;
-   background: #f7fbff;
-   border-bottom: 1px solid #c9dff5;
+   font-size: 13px;
+   border-bottom: 1.5px solid rgba(15, 23, 42, 0.1);
 }
 
-.currency-maintenance .cm-denomination__table td {
-   border-top: 1px solid #e5edf7;
-}
-
-.currency-maintenance .cm-denomination__empty {
-   padding: 0.9rem;
-   color: #111827;
-}
-
-.currency-maintenance .cm-legacy-actions__title {
-   font-size: 0.65rem;
-}
-
-/* Smaller icon buttons (lookup/search, nav arrows) */
-.currency-maintenance .input-group .btn,
-.currency-maintenance .cm-shell__action i {
-   font-size: 0.72rem;
-}
-
-/* Search input groups: keep input & button same height */
-.currency-maintenance .input-group > .form-control,
-.currency-maintenance .input-group > .form-select,
-.currency-maintenance .input-group > .btn {
-   height: 2.15rem;
-}
-
-.currency-maintenance .input-group > .btn {
-   padding: 0 0.65rem;
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-}
-
-.currency-maintenance .form-control,
-.currency-maintenance .form-select,
-.currency-maintenance textarea {
-   min-height: 2.15rem;
+.table tbody td {
+   padding: 10px 12px;
+   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+   font-size: 13px;
 }

@@ -446,16 +446,19 @@ class ClientLookupModal {
     const criteria = this.collectCriteria();
     const clauses = criteria.map((entry) => this.buildClause(entry.column, entry.mode, entry.value)).filter(Boolean);
     const whereStmt = clauses.length ? clauses.join(" AND ") : "";
+
+      const envBranchId = window.Environment?.OurBranchID || window.Environment?.ourBranchId || "";
+      const ourBranchId = this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0101";
     return {
       TableID: "clientId",
       AdvFilterString: "",
       WhereStmt: whereStmt,
-      OrderBy: "order by clientId asc",
+     // OrderBy: "order by clientId asc",
       PrevOrNext: "1",
       RefID: "",
       OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
       ModuleID: 1000,
-      OurBranchID: "002"
+        OurBranchID: ourBranchId
     };
   }
 
@@ -753,6 +756,9 @@ class ClientMaintenancePage {
     if (!this.services || !this.services.length) {
       this.services = SERVICE_CATALOG.map((service) => ({
         ...service,
+        code: service.id,
+        description: service.name,
+        typeId: service.category || "TypeOfServiceID",
         status: false
       }));
     }
@@ -793,6 +799,8 @@ class ClientMaintenancePage {
     }
 
     this.services.forEach((service, index) => {
+      const serviceLabel = service?.code || service?.SubCodeID || service?.id || "-";
+      const categoryLabel = service?.description || service?.Description || service?.category || service?.typeId || "-";
       const row = document.createElement("tr");
       row.dataset.index = String(index);
       row.innerHTML = `
@@ -801,8 +809,8 @@ class ClientMaintenancePage {
             service.status ? "checked" : ""
           } />
         </td>
-        <td>${service.name}</td>
-        <td>${service.category || "-"}</td>
+        <td>${serviceLabel}</td>
+        <td>${categoryLabel}</td>
       `;
       this.servicesBody.appendChild(row);
     });

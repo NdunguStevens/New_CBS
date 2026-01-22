@@ -6,6 +6,40 @@
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
+  function getAssetsJsBaseUrl() {
+    const current = document.currentScript && document.currentScript.src;
+    if (current) {
+      try {
+        // serviceLoader.js: .../assets/js/services/shared/serviceLoader.js
+        // Need to go up 2 levels: shared -> services, then back to assets/js
+        return new URL('../../', current).href;
+      } catch {
+        // ignore
+      }
+    }
+
+    const scripts = Array.from(document.getElementsByTagName('script'));
+    const match = scripts
+      .map(s => s.src)
+      .find(src => src && src.includes('assets/js/services/shared/serviceLoader.js'));
+
+    if (match) {
+      try {
+        return new URL('../../', match).href;
+      } catch {
+        // ignore
+      }
+    }
+
+    return '/assets/js/';
+  }
+
+  const ASSETS_JS_BASE = getAssetsJsBaseUrl();
+
+  function assetUrl(pathWithinAssetsJs) {
+    return new URL(String(pathWithinAssetsJs).replace(/^\/+/, ''), ASSETS_JS_BASE).href;
+  }
+
   /**
    * Load a JavaScript file dynamically
    * @param {string} src - Script source path
@@ -57,20 +91,38 @@
    * @returns {string} Base path (absolute from root)
    */
   function getBasePath() {
-    // Use absolute path from root to avoid path calculation issues
-    return '/assets/js/';
+    return ASSETS_JS_BASE;
+  }
+
+  function resolveCoreScriptsToLoad() {
+    const scripts = [];
+
+    // Some pages include these scripts via relative paths (e.g. ../../assets/js/environment.js)
+    // which bypasses our internal caching (different URL string). Avoid re-loading by checking globals.
+    if (!global.Environment) scripts.push('/assets/js/environment.js');
+    if (!global.CoreBankingConfig) scripts.push('/assets/js/config.js');
+    if (!global.CoreApi) scripts.push('/assets/js/services/shared/coreApi.js');
+
+    return scripts;
   }
 
   /**
    * Load core dependencies (Environment, Config, CoreApi)
    * @returns {Promise} Resolves when core dependencies are loaded
    */
-  async function loadCore() {
-    await loadScripts([
-      '/assets/js/environment.js',
-      '/assets/js/config.js',
-      '/assets/js/services/shared/coreApi.js'
-    ]);
+async function loadCore() {
+    const scripts = resolveCoreScriptsToLoad();
+    if (scripts.length) {
+      await loadScripts(scripts);
+    }
+  }
+
+  /**
+   * Load Auth service
+   */
+  async function loadAuthService() {
+    await loadCore();
+    await loadScript('/assets/js/auth/auth.service.js');
   }
 
   /**
@@ -80,7 +132,7 @@
   async function loadClientService() {
     await loadCore();
     const basePath = getBasePath();
-    await loadScript('/assets/js/services/client/clientService.js');
+    await loadScript(assetUrl('services/client/clientService.js'));
   }
 
   /**
@@ -89,7 +141,7 @@
    */
   async function loadLookupService() {
     await loadCore();
-    await loadScript('/assets/js/services/shared/lookupService.js');
+    await loadScript(assetUrl('services/shared/lookupService.js'));
   }
 
   /**
@@ -98,7 +150,7 @@
    */
   async function loadSearchService() {
     await loadCore();
-    await loadScript('/assets/js/services/shared/searchService.js');
+    await loadScript(assetUrl('services/shared/searchService.js'));
   }
 
   /**
@@ -107,7 +159,43 @@
    */
   async function loadLoansService() {
     await loadCore();
-    await loadScript('/assets/js/services/loans/loansService.js');
+    await loadScript(assetUrl('services/loans/loansService.js'));
+  }
+
+  /**
+   * Load Product service (FD, RD, SC)
+   * @returns {Promise} Resolves when Product service is loaded
+   */
+  async function loadProductService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productService.js'));
+  }
+
+  /**
+   * Load Product Loan service
+   * @returns {Promise} Resolves when Product Loan service is loaded
+   */
+  async function loadProductLoanService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productLoanService.js'));
+  }
+
+  /**
+   * Load Product Bill Contract service
+   * @returns {Promise} Resolves when Product Bill Contract service is loaded
+   */
+  async function loadProductBillContractService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productBillContractService.js'));
+  }
+
+  /**
+   * Load Product (SB, CA, CS, SH) service
+   * @returns {Promise} Resolves when Product (SB, CA, CS, SH) service is loaded
+   */
+  async function loadProductSBCACSService() {
+    await loadCore();
+    await loadScript(assetUrl('services/products/productSBCACSService.js'));
   }
   /**
    * Load other modules service (Bank Account Maintenance, etc.)
@@ -117,6 +205,99 @@
     await loadCore();
     return loadScript(`${getBasePath()}services/otherModules/otherModulesService.js`);
   }
+
+  /**
+   * Load bill account service
+   * @returns {Promise} Resolves when bill account service is loaded
+   */
+  async function loadBillAccountService() {
+    await loadCore();
+    await loadScript('/assets/js/services/bill/billAccountService.js');
+  }
+
+  /**
+   * Load charges and rates service
+   * @returns {Promise} Resolves when charges and rates service is loaded
+   */
+  async function loadChargesRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges-rates/chargesRatesService.js');
+  }
+
+  /**
+   * Load transaction supervision service
+   * @returns {Promise} Resolves when transaction supervision service is loaded
+   */
+  async function loadTransactionSupervisionService() {
+    await loadCore();
+    await loadScript('/assets/js/services/transactionSupervision/transactionSupervisionService.js');
+  }
+
+  /**
+   * Load charge service
+   * @returns {Promise} Resolves when charge service is loaded
+   */
+  async function loadChargeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/charges/chargeService.js');
+  }
+
+  /**
+   * Load overdraft service
+   * @returns {Promise} Resolves when overdraft service is loaded
+   */
+  async function loadOverdraftService() {
+    await loadCore();
+    await loadScript('/assets/js/services/Overdraft/overdraftService.js');
+  }
+
+  /**
+   * Load system audit service
+   * @returns {Promise} Resolves when system audit service is loaded
+   */
+  async function loadSystemAuditService() {
+    await loadCore();
+    await loadScript('/assets/js/services/System_Audit/systemAuditService.js');
+  }
+
+  /**
+   * Load user service
+   * @returns {Promise} Resolves when user service is loaded
+   */
+  async function loadUserService() {
+    await loadCore();
+    await loadScript('/assets/js/services/user/userService.js');
+  }
+
+  /**
+   * Load role service
+   * @returns {Promise} Resolves when role service is loaded
+   */
+  async function loadRoleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/role/roleService.js');
+  }
+
+  /**
+   * Load Static Data service
+   * @returns {Promise} Resolves when static data service is loaded
+   */
+  async function loadStaticDataService() {
+    await loadCore();
+    // Consolidated static-data service (covers all static-data submodules)
+    await loadScript('/assets/js/services/static-data/staticDataService.js');
+  }
+
+  /**
+   * Load System Utilities service
+   * @returns {Promise} Resolves when system utilities service is loaded
+   */
+  async function loadSystemUtilitiesService() {
+    await loadCore();
+    // Consolidated system-utilities service (covers all system-utilities submodules)
+    await loadScript('/assets/js/services/system-utilities/systemUtilitiesService.js');
+  }
+
   /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
@@ -124,9 +305,9 @@
   async function loadCommonServices() {
     await loadCore();
     await loadScripts([
-      '/assets/js/services/client/clientService.js',
-      '/assets/js/services/shared/lookupService.js',
-      '/assets/js/services/shared/searchService.js'
+      assetUrl('services/client/clientService.js'),
+      assetUrl('services/shared/lookupService.js'),
+      assetUrl('services/shared/searchService.js')
     ]);
   }
 
@@ -136,7 +317,7 @@
    * @returns {Promise} Resolves when all components are loaded
    */
   async function loadUIComponents(components = []) {
-    const scripts = components.map(comp => `/assets/js/ui/${comp}.js`);
+    const scripts = components.map(comp => assetUrl(`ui/${comp}.js`));
     await loadScripts(scripts);
   }
 
@@ -179,11 +360,26 @@
     loadScript,
     loadScripts,
     loadCore,
+    loadAuthService,
     loadClientService,
+    loadBillAccountService,
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadProductService,
+    loadProductLoanService,
+    loadProductBillContractService,
+    loadProductSBCACSService,
+    loadUserService,
+    loadRoleService,
+    loadChargesRatesService,
     loadOtherModulesService,
+    loadTransactionSupervisionService,
+    loadChargeService,
+    loadOverdraftService,
+    loadSystemAuditService,
+    loadStaticDataService,
+    loadSystemUtilitiesService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
