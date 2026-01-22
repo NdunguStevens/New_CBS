@@ -229,42 +229,46 @@ body {
     min-height: 30px;
     font-size: 11px;
     font-weight: 700;
-    color: var(--text-dark);
-    background: linear-gradient(180deg, #ffffff, #f3f7fc);
-    border: 1px solid rgba(10, 107, 165, 0.28);
-    border-radius: 2px;
+    color: var(--white);
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: 1px solid var(--primary-dark);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(53, 122, 189, 0.15);
     transition: var(--transition);
 }
 
 .nav-header:hover {
-    border-color: rgba(10, 107, 165, 0.45);
+    filter: brightness(1.02);
 }
 
 .nav-label {
     flex: 1;
     padding: 7px 10px;
     user-select: none;
+    display: flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .nav-arrow {
     width: 30px;
     height: 30px;
     border: none;
-    border-left: 1px solid rgba(10, 107, 165, 0.22);
-    background: linear-gradient(180deg, #f7fbff, #e8f1fb);
-    color: #2f5f93;
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
     cursor: pointer;
     font-size: 12px;
     line-height: 1;
-    border-top-right-radius: 2px;
-    border-bottom-right-radius: 2px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
     transition: var(--transition);
 }
 
 .nav-arrow:hover {
-    color: var(--primary);
-    background: linear-gradient(180deg, #eef6ff, #dcebff);
-    border-left-color: rgba(10, 107, 165, 0.35);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .nav-section.is-open .nav-header {
@@ -273,11 +277,19 @@ body {
 }
 
 .nav-section.is-open .nav-label {
-    color: var(--primary);
+    color: rgba(255, 255, 255, 0.90);
 }
 
 .nav-section.is-open .nav-arrow {
-    color: var(--primary);
+    color: rgba(255, 255, 255, 0.90);
+}
+
+.nav-arrow i {
+    transition: transform 0.2s ease;
+}
+
+.nav-section.is-open .nav-arrow i {
+    transform: rotate(180deg);
 }
 
 .nav-items {
@@ -285,10 +297,11 @@ body {
     flex-direction: column;
     gap: 0;
     padding: 0;
-    margin-top: 4px;
+    margin-top: 6px;
     background: var(--white);
-    border: 1px solid rgba(10, 107, 165, 0.20);
-    border-radius: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.06);
 }
 
 /* Ensure collapsed sections are actually hidden (author CSS overrides UA [hidden] otherwise) */
@@ -297,6 +310,9 @@ body {
 }
 
 .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 8px 10px;
     cursor: pointer;
     font-size: 11px;
@@ -304,7 +320,7 @@ body {
     white-space: nowrap;
     background: transparent;
     border: none;
-    border-bottom: 1px solid rgba(10, 107, 165, 0.12);
+    border-bottom: 1px solid rgba(10, 107, 165, 0.10);
     border-radius: 0;
     transition: var(--transition);
 }
@@ -329,6 +345,15 @@ body {
 .sidebar-item.sidebar-item--static {
     cursor: default;
     color: var(--text-dark);
+}
+.sidebar-item i {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.nav-label i {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.80);
 }
 
 .sidebar-item.sidebar-item--static:hover {
