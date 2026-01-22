@@ -71,6 +71,7 @@
    * @param {object} data - Parsed JSON response
    * @returns {object} Normalized response with success flag and data
    */
+  // Parse and normalize API response
   const normalizeResponse = (data) => {
     // Some endpoints/proxies return an empty 200 body.
     if (data === null || data === undefined || data === "") {
@@ -159,13 +160,76 @@
       };
     }
 
+    // Handle response with Status/Message format
+    if (data.Status !== undefined) {
+      return {
+        success: data.Status === "00" || data.Status === "0" || data.Status === 0,
+        code: data.Status,
+        message: data.Message || "",
+        data: data,
+        Details: data.Details
+      };
+    }
+
     // Handle response that includes Details (and possibly Details01/Details02/...)
     if (detailsValue !== undefined) {
-      const hasAdditionalDetailsSections = Object.keys(data).some((key) => /^Details\d+$/i.test(key));
+      const detailsKeys = Object.keys(data).filter((key) => /^Details(\d+)?$/i.test(key));
+      const hasAdditionalDetailsSections = detailsKeys.some((key) => /^Details\d+$/i.test(key));
+
+      // OldAPI responses often look like:
+      // { Details: [ { ResponseCode, ResponseMessage, Details } ] }
+      // But some procedures nest the status row inside wrapper.Details, e.g.:
+      // { Details: [ { Details: [ { ResponseCode, ResponseMessage } ] } ] }
+      // Some procedures also put the status row in Details01/Details02/etc.
+      const findStatusRow = () => {
+        const seen = new Set();
+
+        const tryGetStatus = (value) => {
+          if (!value) return null;
+          if (typeof value !== "object") return null;
+          if (seen.has(value)) return null;
+          seen.add(value);
+
+          if (value.ResponseCode !== undefined) return value;
+
+          if (Array.isArray(value)) {
+            for (const item of value) {
+              const found = tryGetStatus(item);
+              if (found) return found;
+            }
+            return null;
+          }
+
+          // Common nested slot for OldAPI wrappers
+          if (value.Details !== undefined) {
+            const found = tryGetStatus(value.Details);
+            if (found) return found;
+          }
+
+          // Shallow scan of object properties (avoid deep recursion into huge payloads)
+          for (const prop of Object.keys(value)) {
+            if (prop === "Details") continue;
+            const found = tryGetStatus(value[prop]);
+            if (found) return found;
+          }
+
+          return null;
+        };
+
+        for (const key of detailsKeys) {
+          const found = tryGetStatus(data[key]);
+          if (found) return found;
+        }
+        return null;
+      };
+
+      const statusRow = findStatusRow();
+      const code = statusRow?.ResponseCode;
+      const message = statusRow?.ResponseMessage || responseMessage || "";
       return {
-        success: true,
-        code: "00",
-        message: "Success",
+        success: code !== undefined ? String(code) === "00" : true,
+        code: code !== undefined ? String(code) : "00",
+        message: code !== undefined ? message : "Success",
         // If this response includes Details01/02/etc, keep the full payload as `data`
         // so callers can bind from multiple datasets while still exposing `Details`.
         data: hasAdditionalDetailsSections ? data : detailsValue,
@@ -174,7 +238,14 @@
     }
 
     // Common alternative success shapes
-    const isSuccessful = data?.IsSuccessful ?? data?.isSuccessful ?? data?.IsSuccess ?? data?.isSuccess ?? data?.Success ?? data?.success;
+    const isSuccessful =
+      data?.IsSuccessful ??
+      data?.isSuccessful ??
+      data?.IsSuccess ??
+      data?.isSuccess ??
+      data?.Success ??
+      data?.success;
+
     if (typeof isSuccessful === "boolean") {
       return {
         success: isSuccessful,
@@ -188,7 +259,7 @@
     const status = data?.Status ?? data?.status;
     if (typeof status === "string") {
       const s = status.trim().toLowerCase();
-      const ok = s === "ok" || s === "success" || s === "succeeded" || s === "00" || s === "0" || s === "true";
+      const ok = ["ok", "success", "succeeded", "00", "0", "true"].includes(s);
       return {
         success: ok,
         code: ok ? "00" : "XX",
@@ -198,11 +269,43 @@
       };
     }
 
-    // Fallback for unexpected formats
+    // ENJUKI fallback: detect error indicators in plain objects
+    if (typeof data === "object" && data !== null) {
+      const hasError =
+        data.error ||
+        data.Error ||
+        data.ErrorMessage ||
+        data.success === false ||
+        data.Success === false;
+
+      if (hasError) {
+        return {
+          success: false,
+          code: data.code || data.Code || data.ErrorCode || "ERROR",
+          message:
+            data.message ||
+            data.Message ||
+            data.ErrorMessage ||
+            data.error ||
+            "An error occurred",
+          data,
+          Details: data.Details || data
+        };
+      }
+
+      return {
+        success: true,
+        code: "00",
+        message: data.message || data.Message || "Success",
+        data,
+        Details: data.Details || data
+      };
+    }
+
     return {
-      success: false,
-      code: "UNKNOWN",
-      message: "Unexpected response format",
+      success: true, // Assume success if we got data back in a non-standard format
+      code: "00",
+      message: "Success",
       data: data,
       Details: data
     };
@@ -224,9 +327,18 @@
       error.status = response.status;
       throw error;
     }
-    
+
+    if (CONFIG.enableLogging) {
+      console.log("[CoreApi] Raw response:", payload);
+    }
     // Normalize the response before returning
-    return normalizeResponse(payload);
+    const normalized = normalizeResponse(payload);
+
+    if (CONFIG.enableLogging) {
+      console.log("[CoreApi] Normalized response:", normalized);
+    }
+
+    return normalized;
   };
 
   const request = async (url, options = {}) => {
@@ -275,7 +387,7 @@
     normalizeResponse,
     parseResponse,
     request,
-    
+
     // Convenience methods
     get(url, headers = {}) {
       return request(url, { method: "GET", headers });

@@ -36,7 +36,7 @@ body {
 
 .module-layout {
   display: grid;
-  grid-template-columns: 200px 1fr 120px;
+  grid-template-columns: 1fr 120px;
   min-height: 100vh;
 }
 
@@ -411,12 +411,7 @@ textarea.form-control {
 @media (max-width: 768px) {
   .module-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto;
-  }
-
-  .sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+    grid-template-rows: 1fr auto;
   }
 
   .action-bar {

@@ -26,7 +26,7 @@ body {
 }
 
 .acl-title-bar {
-  background: linear-gradient(180deg, #6b9cd4 0%, #4a7fc4 50%, #3a6fb4 100%);
+  background: linear-gradient(180deg, #97BAE6 0%, #97BAE6 50%, #97BAE6 100%);
   color: white;
   padding: 4px 8px;
   display: flex;
@@ -397,3 +397,4 @@ body {
     row-gap: 12px;
   }
 }
+

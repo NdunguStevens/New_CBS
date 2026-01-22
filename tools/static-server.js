@@ -1,10 +1,52 @@
 const http = require('http');
+const https = require('https');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const port = Number(process.env.PORT || 8086);
-const root = path.join(process.cwd(), 'public');
+function parseProxyTarget(value) {
+  if (!value) return null;
+  try {
+    const u = new URL(value);
+    return {
+      protocol: u.protocol,
+      hostname: u.hostname,
+      port: u.port || (u.protocol === 'https:' ? '443' : '80'),
+      base: `${u.protocol}//${u.host}`
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseArgs(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--port' || a === '-p') {
+      out.port = argv[i + 1];
+      i++;
+      continue;
+    }
+    if (a === '--root' || a === '-r') {
+      out.root = argv[i + 1];
+      i++;
+      continue;
+    }
+    if (a === '--proxy-oldapi') {
+      out.proxyOldApi = argv[i + 1];
+      i++;
+      continue;
+    }
+  }
+  return out;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const defaultPort = Number(args.port || process.env.PORT || 8086);
+const root = path.resolve(process.cwd(), args.root || process.env.ROOT || 'public');
+
+const oldApiProxyTarget = parseProxyTarget(args.proxyOldApi || process.env.PROXY_OLDAPI || '');
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -45,9 +87,56 @@ function openBrowser(url) {
   }
 }
 
-http
-  .createServer((req, res) => {
+function proxyOldApi(req, res) {
+  if (!oldApiProxyTarget) {
+    res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({
+      success: false,
+      message: 'OldAPI proxy target not configured. Start server with --proxy-oldapi http://HOST:PORT or set PROXY_OLDAPI.'
+    }));
+    return;
+  }
+
+  const upstream = oldApiProxyTarget.protocol === 'https:' ? https : http;
+  const upstreamUrl = `${oldApiProxyTarget.base}${req.url}`;
+
+  const headers = { ...req.headers };
+  headers.host = `${oldApiProxyTarget.hostname}:${oldApiProxyTarget.port}`;
+
+  const upstreamReq = upstream.request(
+    upstreamUrl,
+    {
+      method: req.method,
+      headers,
+    },
+    (upstreamRes) => {
+      res.writeHead(upstreamRes.statusCode || 500, upstreamRes.headers);
+      upstreamRes.pipe(res);
+    }
+  );
+
+  upstreamReq.on('error', (err) => {
+    res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({
+      success: false,
+      message: 'OldAPI proxy error',
+      error: err?.message || String(err)
+    }));
+  });
+
+  req.pipe(upstreamReq);
+}
+
+function createServer() {
+  return http.createServer((req, res) => {
     const url = (req.url || '/').split('?')[0];
+
+    // Same-origin proxy for OldAPI to avoid CORS/Private Network Access blocks in browsers.
+    if (url.startsWith('/api/OldAPI')) {
+      proxyOldApi(req, res);
+      return;
+    }
+
     const rawPath = url === '/' ? '/index.html' : url;
 
     let filePath = safeJoin(root, rawPath);
@@ -78,9 +167,39 @@ http
         res.end(data);
       });
     });
-  })
-  .listen(port, () => {
+  });
+}
+
+function startServer(startPort) {
+  let port = startPort;
+  const server = createServer();
+
+  server.on('error', (err) => {
+    if (err && err.code === 'EADDRINUSE') {
+      const nextPort = port + 1;
+      if (nextPort > startPort + 50) {
+        console.error(`Port ${port} is already in use, and no free port was found in the range ${startPort}-${startPort + 50}.`);
+        console.error('Tip: pick a different port via PORT, e.g. PowerShell: $env:PORT=8090; npm run dev');
+        process.exit(1);
+      }
+
+      console.warn(`Port ${port} is already in use. Retrying on ${nextPort}...`);
+      server.close(() => startServer(nextPort));
+      return;
+    }
+
+    console.error(err);
+    process.exit(1);
+  });
+
+  server.listen(port, () => {
     const url = `http://localhost:${port}`;
     console.log(`Serving ${root} on ${url}`);
+    if (oldApiProxyTarget) {
+      console.log(`Proxying /api/OldAPI -> ${oldApiProxyTarget.base}/api/OldAPI`);
+    }
     openBrowser(url);
   });
+}
+
+startServer(defaultPort);

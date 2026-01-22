@@ -96,8 +96,8 @@
     AlternativeEmail: "",
     BlackList: false,
     UnderLawSuit: false,
-    CloseLawSuit: false,
-    CNFSO: false,
+    CloseLawSuit: "",
+    CNFSO: "",
     ClientArea: "",
     PersonalStatus: "",
     NBEImportAccountID: "",
@@ -272,8 +272,8 @@
       normalized.AlternativeEmail = normalizeString(payload.AlternativeEmail);
       normalized.BlackList = normalizeBoolean(payload.BlackList);
       normalized.UnderLawSuit = normalizeBoolean(payload.UnderLawSuit);
-      normalized.CloseLawSuit = normalizeBoolean(payload.CloseLawSuit);
-      normalized.CNFSO = normalizeBoolean(payload.CNFSO);
+      normalized.CloseLawSuit = normalizeString(payload.CloseLawSuit);
+      normalized.CNFSO = normalizeString(payload.CNFSO);
       normalized.ClientArea = normalizeString(payload.ClientArea);
       normalized.PersonalStatus = normalizeString(payload.PersonalStatus);
       normalized.NBEImportAccountID = normalizeString(payload.NBEImportAccountID);
