@@ -80,14 +80,7 @@
     </div>
   </div>
 
-  <script>
-    (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
-      document.querySelectorAll('[data-view-close]').forEach((btn) => {
-        btn.addEventListener('click', () => close());
-      });
-    })();
-  </script>
+  <script src="../../../../assets/js/pages/microfinance/centerMaintenance/view/center-members.embedded.js"></script>
 </body>
 
 </html>

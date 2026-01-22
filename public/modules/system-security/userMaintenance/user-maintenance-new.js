@@ -6,10 +6,12 @@
     await ServiceLoader.loadCore();
     await ServiceLoader.loadUserService();
     await ServiceLoader.loadLookupService();
+    await ServiceLoader.loadClientService();
     
     // Get services
     const UserService = window.UserService;
     const LookupService = window.LookupService;
+    const ClientService = window.ClientService;
     
     // ═══════════════════════════════════════════════════════════════
     // EXPOSE STATE GLOBALLY FOR CHILD WINDOWS (iframes)
@@ -108,6 +110,15 @@
         
         loginIdInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') handleLoginSearch();
+        });
+        
+        // Add blur event for Client ID field
+        const userIdInput = document.getElementById('userId');
+        userIdInput.addEventListener('blur', () => {
+            const clientId = userIdInput.value.trim();
+            if (clientId) {
+                fetchClientDetails(clientId);
+            }
         });
         
         // Action bar buttons
@@ -222,6 +233,71 @@
         // For now, use loginId field to search
         document.getElementById('loginId').value = userId;
         handleLoginSearch();
+    }
+
+    /**
+     * Fetch client details using ClientService.getClient
+     * @param {string} clientId - The client ID to fetch
+     */
+    async function fetchClientDetails(clientId) {
+        try {
+            const operatorId = window.Environment?.operatorId || 'CSADM';
+            const branchId = window.Environment?.branchId || '0101';
+            
+            const requestData = {
+                ClientID: clientId,
+                OurBranchID: '0101',
+                OperatorID: 'CSADM',
+                Direction: 0
+            };
+            
+            const response = await ClientService.getClient(requestData);
+            console.log('Client details response:', response);
+            
+            if (response.success && response.data) {
+                // Check if client data exists
+                const hasClientData = response.data.Details01?.length > 0 || response.data.Details02?.length > 0;
+                
+                if (hasClientData) {
+                    // Extract client data from Details01 and Details02
+                    const clientData = response.data.Details01?.[0];
+                    const personalData = response.data.Details02?.[0];
+                    
+                    if (clientData) {
+                        // Populate fields from Details01
+                        document.getElementById('fullName').value = clientData.Name || '';
+                        document.getElementById('address').value = clientData.Address1 || '';
+                        document.getElementById('city').value = clientData.CityID || '';
+                        document.getElementById('country').value = clientData.CountryID || '';
+                        document.getElementById('phone').value = clientData.Phone1 || '';
+                        document.getElementById('mobile').value = clientData.Mobile || '';
+                        document.getElementById('email').value = clientData.Email || '';
+                    }
+                    
+                    if (personalData) {
+                        // Populate fields from Details02
+                        document.getElementById('title').value = personalData.TitleID || '';
+                        document.getElementById('gender').value = personalData.GenderID || '';
+                        
+                        // Format date for date input
+                        if (personalData.DateOfBirth) {
+                            const date = new Date(personalData.DateOfBirth);
+                            const formattedDate = date.toISOString().split('T')[0];
+                            document.getElementById('dateOfBirth').value = formattedDate;
+                        }
+                    }
+                    
+                    showStatus(`Client details loaded for ${clientId}`, 'success');
+                } else {
+                    showStatus(`Client ${clientId} not found`, 'error');
+                }
+            } else {
+                showStatus(`Client ${clientId} not found`, 'error');
+            }
+        } catch (error) {
+            console.error('Error fetching client details:', error);
+            showStatus(`Error fetching client ${clientId}: ${error.message}`, 'error');
+        }
     }
 
     /**

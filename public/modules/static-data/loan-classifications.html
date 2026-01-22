@@ -477,20 +477,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-      document.addEventListener('DOMContentLoaded', function() {
-          const detailBtn = document.getElementById('btnLoanClassDetail');
-          const detailModalEl = document.getElementById('detailModal');
-
-          if(detailBtn && detailModalEl) {
-              const detailModal = new bootstrap.Modal(detailModalEl);
-
-              detailBtn.addEventListener('click', function(e) {
-                  e.preventDefault();
-                  detailModal.show();
-              });
-          }
-      });
-  </script>
+  <script src="../../assets/js/pages/static-data/loan-classifications.embedded.js"></script>
 </body>
 </html>
