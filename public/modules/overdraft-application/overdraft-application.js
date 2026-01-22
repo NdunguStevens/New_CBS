@@ -556,18 +556,42 @@
     }
 
     // Documents Modal Functions
-    function openDocumentsModal() {
-        const documentsModal = document.getElementById('documentsModal');
-        if (documentsModal) {
-            documentsModal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
+    async function openDocumentsModal() {
+        try {
+            showStatusInModal('Loading documents...', 'info', 'documentsStatusMessage');
             
-            const firstInput = documentsModal.querySelector('select, input:not([readonly])');
-            if (firstInput) {
-                setTimeout(() => firstInput.focus(), 100);
+            // Get values from main form fields
+            const branchId = form.branchId?.value?.trim() || '';
+            const accountId = form.accountId?.value?.trim() || '';
+            const applicationId = form.applicationId?.value?.trim() || '';
+            
+            console.log('Opening documents modal with:', { branchId, accountId, applicationId });
+            
+            // Set context in OverdraftState so documents service can use these values
+            OverdraftService.setContext({
+                OurBranchID: branchId,
+                AccountID: accountId,
+                ApplicationID: applicationId,
+                OperatorID: getUserContext() || 'web_portal'
+            });
+            
+            console.log('Context set, calling openDocumentsModal...');
+            
+            // Call the service to open the modal and load documents
+            const result = await OverdraftService.openDocumentsModal();
+            
+            console.log('Documents modal result:', result);
+            
+            if (result.success) {
+                showStatusInModal('Documents loaded successfully', 'success', 'documentsStatusMessage');
+            } else {
+                showStatusInModal(`Error: ${result.message}`, 'error', 'documentsStatusMessage');
             }
-            
-            showStatusInModal('Documents module opened', 'info', 'documentsStatusMessage');
+        } catch (error) {
+            console.error('Error opening documents modal:', error);
+            console.error('Error stack:', error.stack);
+            showStatusInModal(`Failed to load documents: ${error.message}`, 'error', 'documentsStatusMessage');
+            alert(`An error occurred while loading documents data\n\nDetails: ${error.message}`);
         }
     }
 
@@ -923,8 +947,25 @@
     }
 
     if (documentsViewBtn) {
-        documentsViewBtn.addEventListener('click', () => {
-            showStatusInModal('Viewing document details', 'info', 'documentsStatusMessage');
+        documentsViewBtn.addEventListener('click', async () => {
+            try {
+                showStatusInModal('Loading document details...', 'info', 'documentsStatusMessage');
+                
+                // Get DocumentID from the form if available
+                const documentId = document.getElementById('documentId')?.value || '';
+                
+                // Call the service to load documents
+                const result = await OverdraftService.openDocumentsModal(documentId);
+                
+                if (result.success) {
+                    showStatusInModal('Document details loaded successfully', 'success', 'documentsStatusMessage');
+                } else {
+                    showStatusInModal(`Error: ${result.message}`, 'error', 'documentsStatusMessage');
+                }
+            } catch (error) {
+                console.error('Error viewing documents:', error);
+                showStatusInModal('Failed to load document details', 'error', 'documentsStatusMessage');
+            }
         });
     }
 
@@ -1063,18 +1104,51 @@
 
     if (guarantorViewBtn) {
         guarantorViewBtn.addEventListener('click', async () => {
-            // Fetch guarantor data using values from main form
-            const applicationId = form.applicationId?.value?.trim();
-            const accountId = form.accountId?.value?.trim();
-            const branchId = form.branchId?.value?.trim();
-            const guarantorForm = document.getElementById('guarantorForm');
-            const guarantorId = guarantorForm?.guarantorIdModal?.value?.trim();
+            // Get values from main form
+            const clientId = form.clientId?.value?.trim();
+            const branchId = form.branchId?.value?.trim() || '';
+            const accountId = form.accountId?.value?.trim() || '';
+            const applicationId = form.applicationId?.value?.trim() || '';
             
-            await fetchGuarantorData(applicationId, accountId, branchId, guarantorId);
+            if (!clientId) {
+                showStatusInModal('Please enter a Client ID in the main form first', 'error', 'guarantorStatusMessage');
+                return;
+            }
             
-            // Set form to read-only after fetching
-            const formElements = guarantorForm.querySelectorAll('input, select, textarea');
-            formElements.forEach(element => element.disabled = true);
+            console.log('Opening guarantor modal with:', { clientId, branchId, accountId, applicationId });
+            
+            try {
+                // Set context from main form before opening guarantor modal
+                OverdraftService.setContext({
+                    OurBranchID: branchId,
+                    AccountID: accountId,
+                    ApplicationID: applicationId,
+                    OperatorID: getUserContext() || 'web_portal'
+                });
+                
+                console.log('Context set for guarantor, calling openGuarantorModal...');
+                
+                // Use OverdraftService to open guarantor modal with ClientID
+                // This will:
+                // 1. Fetch guarantor data using ClientID as GuarantorID
+                // 2. Populate the modal with the data
+                // 3. Open the modal automatically
+                await OverdraftService.openGuarantorModal(clientId, 'guarantorModal', (data) => {
+                    console.log('Guarantor data loaded:', data);
+                    
+                    // Set form to read-only after fetching
+                    const guarantorForm = document.getElementById('guarantorForm');
+                    if (guarantorForm) {
+                        const formElements = guarantorForm.querySelectorAll('input, select, textarea');
+                        formElements.forEach(element => {
+                            element.disabled = true;
+                        });
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading guarantor:', error);
+                showStatusInModal('Failed to load guarantor data: ' + error.message, 'error', 'guarantorStatusMessage');
+            }
         });
     }
 

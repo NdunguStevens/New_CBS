@@ -147,7 +147,34 @@
       };
     }
 
-    // Fallback for unexpected formats
+    // Fallback: treat any other object as success if it doesn't have error indicators
+    // This handles cases where API returns plain objects without ResponseCode
+    if (typeof data === 'object' && data !== null) {
+      // Check for common error indicators
+      const hasError = data.error || data.Error || data.ErrorMessage || 
+                      (data.success === false) || (data.Success === false);
+      
+      if (hasError) {
+        return {
+          success: false,
+          code: data.code || data.Code || data.ErrorCode || "ERROR",
+          message: data.message || data.Message || data.ErrorMessage || data.error || "An error occurred",
+          data: data,
+          Details: data.Details || data
+        };
+      }
+
+      // Treat as success - return the full data
+      return {
+        success: true,
+        code: "00",
+        message: data.message || data.Message || "Success",
+        data: data,
+        Details: data.Details || data
+      };
+    }
+
+    // Final fallback for non-object responses
     return {
       success: false,
       code: "UNKNOWN",
@@ -174,8 +201,19 @@
       throw error;
     }
     
+    // Log the raw payload if logging is enabled
+    if (CONFIG.enableLogging) {
+      console.log("[CoreApi] Raw response:", payload);
+    }
+    
     // Normalize the response before returning
-    return normalizeResponse(payload);
+    const normalized = normalizeResponse(payload);
+    
+    if (CONFIG.enableLogging) {
+      console.log("[CoreApi] Normalized response:", normalized);
+    }
+    
+    return normalized;
   };
 
   const request = async (url, options = {}) => {
