@@ -686,7 +686,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ModifiedOn: currentDateTime,
       SupervisedBy: currentRecord?.SupervisedBy || '',
       SupervisedOn: currentRecord?.SupervisedOn || '',
-      UpdateCount: '1',
+      UpdateCount: currentRecord?.UpdateCount || 1,
       DetailRecord: ''
     };
 
