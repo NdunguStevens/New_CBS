@@ -331,7 +331,6 @@
     if (CONFIG.enableLogging) {
       console.log("[CoreApi] Raw response:", payload);
     }
-
     // Normalize the response before returning
     const normalized = normalizeResponse(payload);
 

@@ -24,12 +24,12 @@
   const cache = new Map();
 
   const mapSystemCodeDetails = (details = []) =>
-    details.map((row) => ({ 
-      value: row.SubCodeID, 
-      label: row.CodeDescription, 
-      order: row.DisplayOrder ?? 0 
+    details.map((row) => ({
+      value: row.SubCodeID,
+      label: row.CodeDescription,
+      order: row.DisplayOrder ?? 0
     }))
-    .sort((a, b) => a.order - b.order);
+      .sort((a, b) => a.order - b.order);
 
   /**
    * Get system code options with caching
@@ -47,7 +47,7 @@
 
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
-      
+
       if (!response.success) {
         console.error("SystemCode lookup failed for", codeId, response.message);
         return [];
@@ -215,6 +215,22 @@
       return getSystemCodeOptions("DocumentTypeID");
     }
 
+    async getDepreciationMethods() {
+      return getSystemCodeOptions("DepreciationMethodID");
+    }
+
+    async getDepreciationRateTypes() {
+      return getSystemCodeOptions("DepreciationRateTypeID");
+    }
+
+    async getRevaluationTypes() {
+      return getSystemCodeOptions("RevaluationTypeID");
+    }
+
+    async getDepreciationFrequencies() {
+      return getSystemCodeOptions("FrequencyID");
+    }
+
     // Client Maintenance (Other Details / KYC) lookups
     async getClientAreas() {
       return getSystemCodeOptions(resolveCodeId("clientAreas", "ClientArea"));
@@ -232,8 +248,7 @@
       return getSystemCodeOptions(resolveCodeId("cnfsoStatuses", "CNFSO"));
     }
 
-
-       async getOperatingModes() {
+    async getOperatingModes() {
       return getSystemCodeOptions("OperatingModeID");
     }
 
@@ -255,7 +270,7 @@
 
       try {
         const response = await this.getSystemSearch(requestData);
-        
+
         if (!response.success) {
           console.error(`${module} search failed:`, response.message);
           return [];

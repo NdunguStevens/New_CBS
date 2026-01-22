@@ -43,7 +43,7 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const port = Number(args.port || process.env.PORT || 8086);
+const defaultPort = Number(args.port || process.env.PORT || 8086);
 const root = path.resolve(process.cwd(), args.root || process.env.ROOT || 'public');
 
 const oldApiProxyTarget = parseProxyTarget(args.proxyOldApi || process.env.PROXY_OLDAPI || '');
@@ -127,8 +127,8 @@ function proxyOldApi(req, res) {
   req.pipe(upstreamReq);
 }
 
-http
-  .createServer((req, res) => {
+function createServer() {
+  return http.createServer((req, res) => {
     const url = (req.url || '/').split('?')[0];
 
     // Same-origin proxy for OldAPI to avoid CORS/Private Network Access blocks in browsers.
@@ -167,8 +167,32 @@ http
         res.end(data);
       });
     });
-  })
-  .listen(port, () => {
+  });
+}
+
+function startServer(startPort) {
+  let port = startPort;
+  const server = createServer();
+
+  server.on('error', (err) => {
+    if (err && err.code === 'EADDRINUSE') {
+      const nextPort = port + 1;
+      if (nextPort > startPort + 50) {
+        console.error(`Port ${port} is already in use, and no free port was found in the range ${startPort}-${startPort + 50}.`);
+        console.error('Tip: pick a different port via PORT, e.g. PowerShell: $env:PORT=8090; npm run dev');
+        process.exit(1);
+      }
+
+      console.warn(`Port ${port} is already in use. Retrying on ${nextPort}...`);
+      server.close(() => startServer(nextPort));
+      return;
+    }
+
+    console.error(err);
+    process.exit(1);
+  });
+
+  server.listen(port, () => {
     const url = `http://localhost:${port}`;
     console.log(`Serving ${root} on ${url}`);
     if (oldApiProxyTarget) {
@@ -176,3 +200,6 @@ http
     }
     openBrowser(url);
   });
+}
+
+startServer(defaultPort);
