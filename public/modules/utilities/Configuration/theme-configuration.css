@@ -1,0 +1,44 @@
+@import url("../identity-settings.css");
+
+/* Theme Configuration page tweaks (keep consistent with System Utilities screens) */
+
+body[data-page="theme-configuration"] .section-title {
+  margin: 14px 0 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-dark);
+}
+
+body[data-page="theme-configuration"] .color-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+body[data-page="theme-configuration"] .color-swatch {
+  width: 44px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+}
+
+body[data-page="theme-configuration"] .hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-gray);
+}
+
+body[data-page="theme-configuration"] .theme-toolbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  body[data-page="theme-configuration"] .theme-toolbar {
+    grid-template-columns: 1fr;
+  }
+}

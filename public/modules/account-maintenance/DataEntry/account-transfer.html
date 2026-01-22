@@ -39,7 +39,16 @@
                 <label class="at-label at-label--blue" for="productId">Product ID</label>
                 <div class="at-input-group">
                   <input id="productId" class="at-input" type="text" />
-                  <button class="at-lookup" type="button" data-at-product-lookup aria-label="Lookup product">🔍</button>
+                  <input id="productName" class="at-input" type="text" readonly />
+                  <button
+                    class="at-lookup"
+                    type="button"
+                    data-at-product-lookup
+                    data-lookup-type="product"
+                    data-lookup-target="productId"
+                    data-lookup-target-name="productName"
+                    aria-label="Lookup product"
+                  >🔍</button>
                 </div>
               </div>
 
@@ -112,6 +121,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-transfer.js"></script>
 </body>
 </html>

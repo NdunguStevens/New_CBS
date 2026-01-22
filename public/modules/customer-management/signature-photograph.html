@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature/Photograph</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #0f172a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-body: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --border-color: #e2e8f0;
+            --input-focus: #3b82f6;
+            --input-focus-rgba: rgba(59, 130, 246, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .screen-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 120px;
+            gap: 20px;
+            width: 100%;
+            height: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            overflow-y: auto;
+            padding-right: 8px;
+            height: 100%;
+        }
+
+        .main-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .panel-container {
+            border: 1px solid #99c2ff;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: #007acc;
+            /* Solid Blue as per screenshot */
+            color: white;
+            padding: 6px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .header-tools {
+            display: flex;
+            gap: 4px;
+        }
+
+        .tool-btn {
+            background: #e1e1e1;
+            border: 1px solid #999;
+            border-radius: 3px;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #333;
+            font-size: 11px;
+        }
+
+        .tool-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .image-area {
+            flex: 1;
+            background: white;
+            /* Empty white space for image */
+            min-height: 250px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .panel-fields {
+            padding: 12px;
+            background: #f0f8ff;
+            /* Light blue tint for bottom area */
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .field-label {
+            text-align: right;
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .field-input {
+            height: 24px;
+            border: 1px solid #a3b8cc;
+            font-size: 12px;
+            padding: 2px 6px;
+            background: white;
+            width: 100%;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px;
+            height: 100%;
+            justify-content: center;
+            /* Centered like in screenshot? Actually looks centered vertically relative to content */
+            margin-top: auto;
+            justify-content: center;
+        }
+
+        .sidebar-btn {
+            padding: 8px 12px;
+            border: 1px solid #a0a0a0;
+            border-radius: 3px;
+            background: linear-gradient(to bottom, #f0f0f0 0%, #dcdcdc 100%);
+            color: #000;
+            font-size: 13px;
+            font-weight: 700;
+            /* Bold text for Print/Back */
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .sidebar-btn:hover {
+            background: linear-gradient(to bottom, #e0e0e0 0%, #cdcdcd 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="screen-wrapper">
+        <div class="main-content">
+
+            <!-- Signature Panel -->
+            <div class="panel-container">
+                <div class="panel-header">
+                    <span>Signature</span>
+                    <div class="header-tools">
+                        <button class="tool-btn" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+                        <button class="tool-btn" title="Zoom In"><i class="fas fa-search-plus"></i></button>
+                        <button class="tool-btn" title="Zoom Out"><i class="fas fa-search-minus"></i></button>
+                    </div>
+                </div>
+                <div class="image-area"></div>
+                <div class="panel-fields">
+                    <div class="field-row">
+                        <label class="field-label">Scanned By</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                    <div class="field-row">
+                        <label class="field-label">Scanned On</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                    <div class="field-row">
+                        <label class="field-label">Supervised By</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                    <div class="field-row">
+                        <label class="field-label">Supervised On</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Photo Panel -->
+            <div class="panel-container">
+                <div class="panel-header">
+                    <span>Photo</span>
+                    <div class="header-tools">
+                        <button class="tool-btn" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+                        <button class="tool-btn" title="Zoom In"><i class="fas fa-search-plus"></i></button>
+                        <button class="tool-btn" title="Zoom Out"><i class="fas fa-search-minus"></i></button>
+                    </div>
+                </div>
+                <div class="image-area"></div>
+                <div class="panel-fields">
+                    <div class="field-row">
+                        <label class="field-label">Scanned By</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                    <div class="field-row">
+                        <label class="field-label">Scanned On</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                    <div class="field-row">
+                        <label class="field-label">Supervised By</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                    <div class="field-row">
+                        <label class="field-label">Supervised On</label>
+                        <input type="text" class="field-input" readonly>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="sidebar">
+            <button class="sidebar-btn">Print</button>
+            <button class="sidebar-btn" style="border: 2px solid #333;">Back</button>
+        </div>
+    </div>
+</body>
+
+</html>

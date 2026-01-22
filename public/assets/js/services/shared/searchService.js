@@ -19,7 +19,26 @@
      */
     async searchClients(requestData = {}) {
       const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
-      return CoreApi.post(SEARCH_ENDPOINT, envelope);
+
+      // Add a timeout wrapper to prevent hanging
+      const timeoutPromise = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error(`Search request timeout (>${5000}ms)`)), 5000)
+      );
+
+      try {
+        const result = await Promise.race([
+          CoreApi.post(SEARCH_ENDPOINT, envelope),
+          timeoutPromise
+        ]);
+
+        // Log result for debugging
+        console.log('[SearchService] Response:', result);
+
+        return result;
+      } catch (error) {
+        console.error('[SearchService] Request error:', error.message);
+        throw error;
+      }
     }
   };
 

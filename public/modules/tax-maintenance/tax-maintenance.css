@@ -58,6 +58,12 @@ body {
     font-size: var(--font-size-base);
     color: var(--text-dark);
     background-color: var(--bg-gray);
+}
+
+/* Hide header when loaded in modal/iframe from dashboard */
+body.in-modal .kairo-header,
+body.modal-mode .kairo-header {
+    display: none !important;
     overflow: hidden;
 }
 

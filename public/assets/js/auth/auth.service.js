@@ -121,3 +121,4 @@ class AuthService {
         return response;
     }
 }
+window.AuthService = AuthService;

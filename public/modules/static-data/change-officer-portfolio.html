@@ -106,11 +106,12 @@
 
                 <div class="cop-row">
                   <label class="cop-label" for="EffectiveDate">Effective Date</label>
-                  <select class="form-select cop-field--medium" id="EffectiveDate" name="EffectiveDate">
-                    <option value="" selected>--Select--</option>
-                    <option>01-Jan-2026</option>
-                    <option>01-Feb-2026</option>
-                  </select>
+                  <div class="input-group cop-field--medium">
+                    <input type="date" class="form-control" id="EffectiveDate" name="EffectiveDate" />
+                    <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
+                      <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                    </span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -161,6 +162,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
   <script src="../../assets/js/pages/static-data/change-officer-portfolio.js"></script>
 </body>
 
