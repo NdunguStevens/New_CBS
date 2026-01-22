@@ -38,7 +38,16 @@
               <label class="fr-label fr-label--blue" for="accountId">Account ID</label>
               <div class="fr-input-group">
                 <input id="accountId" class="fr-input" type="text" />
-                <button class="fr-lookup" type="button" data-fr-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="fr-input" type="text" readonly />
+                <button
+                  class="fr-lookup"
+                  type="button"
+                  data-fr-account-lookup
+                  data-lookup-type="account"
+                  data-lookup-target="accountId"
+                  data-lookup-target-name="accountName"
+                  aria-label="Lookup account"
+                >🔍</button>
               </div>
             </div>
 
@@ -109,11 +118,33 @@
               <div class="fr-bts-col">
                 <div class="fr-bts-row">
                   <label class="fr-label" for="productId">Product ID</label>
-                  <input id="productId" class="fr-input" type="text" />
+                  <div class="fr-input-group">
+                    <input id="productId" class="fr-input" type="text" />
+                    <input id="productName" class="fr-input" type="text" readonly />
+                    <button
+                      class="fr-lookup"
+                      type="button"
+                      data-lookup-type="product"
+                      data-lookup-target="productId"
+                      data-lookup-target-name="productName"
+                      aria-label="Lookup product"
+                    >🔍</button>
+                  </div>
                 </div>
                 <div class="fr-bts-row">
                   <label class="fr-label" for="loanAccountId">Loan Account ID</label>
-                  <input id="loanAccountId" class="fr-input" type="text" />
+                  <div class="fr-input-group">
+                    <input id="loanAccountId" class="fr-input" type="text" />
+                    <input id="loanAccountName" class="fr-input" type="text" readonly />
+                    <button
+                      class="fr-lookup"
+                      type="button"
+                      data-lookup-type="account"
+                      data-lookup-target="loanAccountId"
+                      data-lookup-target-name="loanAccountName"
+                      aria-label="Lookup loan account"
+                    >🔍</button>
+                  </div>
                 </div>
                 <div class="fr-bts-row">
                   <label class="fr-label" for="currencyId">Currency ID</label>
@@ -186,6 +217,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-freeze-release.js"></script>
 </body>
 </html>

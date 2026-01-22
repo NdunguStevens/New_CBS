@@ -1,7 +1,20 @@
 // Loan Application - Main JavaScript
+(async function() {
+  const { ServiceLoader } = window;
+  
+  // Load dependencies
+  await ServiceLoader.loadCore();
+  await ServiceLoader.loadLoanApplicationService();
+  await ServiceLoader.loadSearchService();  // For search functionality
+  await ServiceLoader.loadApplicationSearchService(); // For application search modal
+  await ServiceLoader.loadClientSearchService(); // For client search modal
+  
+  // Get service
+  const LoanApplicationService = window.LoanApplicationService;
+  const SearchService = window.SearchService;
 
-// DOM Elements
-const sectionDropdown = document.getElementById('sectionDropdown');
+  // DOM Elements
+  const sectionDropdown = document.getElementById('sectionDropdown');
 
 // DOM Elements - Buttons
 const moreInfoBtn = document.getElementById('moreInfoBtn');
@@ -322,8 +335,56 @@ function showMoreInfo() {
 }
 
 function viewApplication() {
-    showMessage('View application feature - connect to backend', 'info');
-    // In real implementation, this would fetch application data from backend
+    // Check if Branch ID is provided
+    if (!branchId.value || branchId.value.trim() === '') {
+        showMessage('Please enter Branch ID first', 'warning');
+        branchId.focus();
+        return;
+    }
+
+    async function fetchApplicationData() {
+        try {
+            const requestData = {
+                OurBranchID: branchId.value.trim(),
+                OperatorID: "web_portal" // Get from logged-in user context
+            };
+
+            // Only add ApplicationID if it's provided
+            if (applicationId.value && applicationId.value.trim() !== '') {
+                requestData.ApplicationID = applicationId.value.trim();
+            } else {
+                requestData.ApplicationID = "";
+            }
+
+            const result = await LoanApplicationService.getWFLoanApplications(requestData);
+
+            if (result.success) {
+                // Backend returns Details02 array with application data
+                const applications = result.data.Details02 || result.data.Details || result.data;
+                
+                if (applications && applications.length > 0) {
+                    // Load the first application or show list to select
+                    loadApplicationData(applications[0]);
+                    currentApplication = applications[0];
+                    showMessage('Application loaded successfully', 'success');
+                } else {
+                    showMessage('No applications found', 'info');
+                }
+            } else {
+                // Handle specific error codes
+                if (result.code === '091') {
+                    showMessage('Application ID not found. Please check and try again.', 'warning');
+                } else {
+                    showMessage(result.message || 'Failed to load applications', 'error');
+                }
+            }
+        } catch (error) {
+            console.error('Error loading application:', error);
+            showMessage('Error loading application: ' + error.message, 'error');
+        }
+    }
+    
+    fetchApplicationData();
 }
 
 function enableAdd() {
@@ -367,8 +428,27 @@ function deleteApplication() {
     }
     
     if (confirm('Are you sure you want to delete this loan application?')) {
-        showMessage('Delete application feature - connect to backend', 'info');
-        // In real implementation, this would call DELETE endpoint
+        async function deleteApp() {
+            try {
+                const result = await LoanApplicationService.deleteLoanApplication({
+                    ApplicationID: applicationId.value,
+                    OurBranchID: branchId.value,
+                    OperatorID: "web_portal"
+                });
+
+                if (result.success) {
+                    clearForm();
+                    currentApplication = null;
+                    showMessage('Application deleted successfully', 'success');
+                } else {
+                    showMessage(result.message || 'Failed to delete application', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting application:', error);
+                showMessage('Error deleting application: ' + error.message, 'error');
+            }
+        }
+        deleteApp();
     }
 }
 
@@ -409,15 +489,30 @@ function saveApplication() {
         spread: spread.value,
         loanLimitType: loanLimitType.value,
         fileNumber: fileNumber.value,
-        salesOfficerId: salesOfficerId.value
+        salesOfficerId: salesOfficerId.value,
+        operatorID: "web_portal"
     };
     
-    showMessage('Save application feature - connect to backend', 'info');
-    // In real implementation, this would call POST/PUT endpoint
+    async function saveApp() {
+        try {
+            const result = currentApplication 
+                ? await LoanApplicationService.updateLoanApplication(applicationData)
+                : await LoanApplicationService.createLoanApplication(applicationData);
+
+            if (result.success) {
+                disableEdit();
+                currentApplication = applicationData;
+                showMessage(currentApplication ? 'Application updated successfully' : 'Application created successfully', 'success');
+            } else {
+                showMessage(result.message || 'Failed to save application', 'error');
+            }
+        } catch (error) {
+            console.error('Error saving application:', error);
+            showMessage('Error saving application: ' + error.message, 'error');
+        }
+    }
     
-    // After successful save
-    disableEdit();
-    currentApplication = applicationData;
+    saveApp();
 }
 
 function cancelOperation() {
@@ -440,8 +535,27 @@ function alterApplication() {
     }
     
     if (confirm('Are you sure you want to alter this loan application?')) {
-        showMessage('Alter application feature - connect to backend', 'info');
-        // In real implementation, this would modify application data
+        async function alterApp() {
+            try {
+                const result = await LoanApplicationService.alterLoanApplication({
+                    ApplicationID: applicationId.value,
+                    OurBranchID: branchId.value,
+                    OperatorID: "web_portal"
+                });
+
+                if (result.success) {
+                    showMessage('Application altered successfully', 'success');
+                    // Reload application data
+                    viewApplication();
+                } else {
+                    showMessage(result.message || 'Failed to alter application', 'error');
+                }
+            } catch (error) {
+                console.error('Error altering application:', error);
+                showMessage('Error altering application: ' + error.message, 'error');
+            }
+        }
+        alterApp();
     }
 }
 
@@ -452,8 +566,8 @@ function updateApplication() {
     }
     
     if (confirm('Are you sure you want to update this loan application?')) {
-        showMessage('Update application feature - connect to backend', 'info');
-        // In real implementation, this would refresh data from backend
+        // This uses the same logic as save for update
+        saveApplication();
     }
 }
 
@@ -645,39 +759,66 @@ function clearForm() {
 }
 
 function loadApplicationData(data) {
-    // Populate form with application data
-    branchId.value = data.branchId || '';
-    centerId.value = data.centerId || '';
-    groupId.value = data.groupId || '';
-    applicationId.value = data.applicationId || '';
-    applicationDate.value = data.applicationDate || '';
-    clientBranchId.value = data.clientBranchId || '';
-    clientId.value = data.clientId || '';
-    productId.value = data.productId || '';
-    repaymentAccountId.value = data.repaymentAccountId || '';
-    donorId.value = data.donorId || '';
-    lineOfBusiness.value = data.lineOfBusiness || '';
-    loanPurpose.value = data.loanPurpose || '';
-    officerId.value = data.officerId || '';
-    loanAmount.value = data.loanAmount || '';
-    currencyId.value = data.currencyId || '';
-    term.value = data.term || '';
-    interestRate.value = data.interestRate || '';
-    commissionRate.value = data.commissionRate || '';
-    taxRate.value = data.taxRate || '';
-    effectiveRate.value = data.effectiveRate || '';
-    disbursementDate.value = data.disbursementDate || '';
-    monthlyProfit.value = data.monthlyProfit || '';
-    monthlyTurnOver.value = data.monthlyTurnOver || '';
-    totalAssets.value = data.totalAssets || '';
-    businessLocation.value = data.businessLocation || '';
-    businessStatus.value = data.businessStatus || '';
-    startupCapital.value = data.startupCapital || '';
-    collateralType.value = data.collateralType || '';
-    spread.value = data.spread || '';
-    loanLimitType.value = data.loanLimitType || '';
-    fileNumber.value = data.fileNumber || '';
-    salesOfficerId.value = data.salesOfficerId || '';
+    // Populate form with application data from backend response
+    branchId.value = data.OurBranchID || '';
+    centerId.value = ''; // Not in response
+    groupId.value = data.GroupID || '';
+    applicationId.value = data.ApplicationID || '';
+    
+    // Format date for input field (YYYY-MM-DD)
+    if (data.ApplicationDate) {
+        const appDate = new Date(data.ApplicationDate);
+        applicationDate.value = appDate.toISOString().split('T')[0];
+    } else {
+        applicationDate.value = '';
+    }
+    
+    clientBranchId.value = data.ClientBranchID || '';
+    clientId.value = data.ClientID || '';
+    productId.value = data.ProductID || '';
+    repaymentAccountId.value = data.RepaymentAccountID || '';
+    donorId.value = data.DonorID || '';
+    lineOfBusiness.value = data.BusinessLineID || '';
+    loanPurpose.value = data.PurposeCodeID || '';
+    officerId.value = data.CreditOfficerID || '';
+    loanAmount.value = data.LoanAmount || '';
+    currencyId.value = data.CurrencyID || '';
+    term.value = data.LoanTerm || '';
+    interestRate.value = data.EffectiveRate || ''; // Use effective rate as interest rate
+    commissionRate.value = data.CommissionRate || '';
+    taxRate.value = data.TaxRate || '';
+    effectiveRate.value = data.EffectiveRate || '';
+    
+    // Format disbursement date
+    if (data.DisbursementDate) {
+        const disbDate = new Date(data.DisbursementDate);
+        disbursementDate.value = disbDate.toISOString().split('T')[0];
+    } else {
+        disbursementDate.value = '';
+    }
+    
+    // Parse BusinessDetails JSON string
+    if (data.BusinessDetails) {
+        try {
+            const businessDetails = JSON.parse(data.BusinessDetails);
+            monthlyProfit.value = businessDetails.MonthlyProfit || '';
+            monthlyTurnOver.value = businessDetails.MonthlyTurnOver || '';
+            totalAssets.value = businessDetails.TotalAssets || '';
+            businessLocation.value = businessDetails.BusinessLocation || '';
+            businessStatus.value = businessDetails.BusinessStatus || '';
+            startupCapital.value = businessDetails.StartUpCapitalCollatelar || '';
+            collateralType.value = businessDetails.CollateralType || '';
+            loanLimitType.value = businessDetails.LoanLimitType || '';
+        } catch (error) {
+            console.error('Error parsing BusinessDetails:', error);
+        }
+    }
+    
+    spread.value = ''; // Not in response
+    fileNumber.value = data.FileNumber || '';
+    applicationStatus.value = data.WFAppStatus || '';
+    salesOfficerId.value = data.SalesOfficerID || '';
+    salesOfficerName.value = data.SalesOfficerName || '';
 }
 
 // Search Handlers
@@ -686,15 +827,180 @@ function searchBranch() {
 }
 
 function searchCenter() {
-    showMessage('Center search feature - connect to backend', 'info');
+    console.log('searchCenter called');
+    // Open center search modal
+    if (window.CenterSearchModal) {
+        console.log('Opening CenterSearchModal');
+        CenterSearchModal.open((selectedCenter) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected center data:', selectedCenter);
+            
+            // Get elements directly to ensure they exist
+            const centerIdField = document.getElementById('centerId');
+            const centerNameField = document.getElementById('centerName');
+            
+            console.log('centerIdField:', centerIdField);
+            console.log('centerNameField:', centerNameField);
+            
+            if (!centerIdField || !centerNameField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            // Handle readonly attribute
+            const centerIdReadonly = centerIdField.hasAttribute('readonly');
+            const centerNameReadonly = centerNameField.hasAttribute('readonly');
+            
+            if (centerIdReadonly) centerIdField.removeAttribute('readonly');
+            if (centerNameReadonly) centerNameField.removeAttribute('readonly');
+            
+            // Set values
+            centerIdField.value = selectedCenter.centerId || '';
+            centerNameField.value = selectedCenter.centerName || '';
+            
+            // Restore readonly if needed
+            if (centerIdReadonly) centerIdField.setAttribute('readonly', 'readonly');
+            if (centerNameReadonly) centerNameField.setAttribute('readonly', 'readonly');
+            
+            // Dispatch events
+            centerIdField.dispatchEvent(new Event('input', { bubbles: true }));
+            centerIdField.dispatchEvent(new Event('change', { bubbles: true }));
+            centerNameField.dispatchEvent(new Event('input', { bubbles: true }));
+            centerNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            console.log('Center fields populated successfully');
+            showMessage('Center selected successfully', 'success');
+        });
+    } else {
+        console.error('CenterSearchModal not found');
+        showMessage('Center search modal not available', 'error');
+    }
 }
 
 function searchGroup() {
-    showMessage('Group search feature - connect to backend', 'info');
+    console.log('searchGroup called');
+    // Open group search modal
+    if (window.GroupSearchModal) {
+        console.log('Opening GroupSearchModal');
+        GroupSearchModal.open((selectedGroup) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected group data:', selectedGroup);
+            
+            // Get elements directly to ensure they exist
+            const groupIdField = document.getElementById('groupId');
+            const groupNameField = document.getElementById('groupName');
+            
+            console.log('groupIdField:', groupIdField);
+            console.log('groupNameField:', groupNameField);
+            
+            if (!groupIdField || !groupNameField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            // Handle readonly attribute
+            const groupIdReadonly = groupIdField.hasAttribute('readonly');
+            const groupNameReadonly = groupNameField.hasAttribute('readonly');
+            
+            if (groupIdReadonly) groupIdField.removeAttribute('readonly');
+            if (groupNameReadonly) groupNameField.removeAttribute('readonly');
+            
+            // Set values
+            groupIdField.value = selectedGroup.groupId || '';
+            groupNameField.value = selectedGroup.groupName || '';
+            
+            // Restore readonly if needed
+            if (groupIdReadonly) groupIdField.setAttribute('readonly', 'readonly');
+            if (groupNameReadonly) groupNameField.setAttribute('readonly', 'readonly');
+            
+            // Dispatch events
+            groupIdField.dispatchEvent(new Event('input', { bubbles: true }));
+            groupIdField.dispatchEvent(new Event('change', { bubbles: true }));
+            groupNameField.dispatchEvent(new Event('input', { bubbles: true }));
+            groupNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            console.log('Group fields populated successfully');
+            showMessage('Group selected successfully', 'success');
+        });
+    } else {
+        console.error('GroupSearchModal not found');
+        showMessage('Group search modal not available', 'error');
+    }
 }
 
 function searchApplication() {
-    showMessage('Application search feature - connect to backend', 'info');
+    console.log('searchApplication called');
+    // Open application search modal
+    if (window.ApplicationSearchModal) {
+        console.log('Opening ApplicationSearchModal');
+        ApplicationSearchModal.open((selectedApp) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected application data:', selectedApp);
+            
+            // Get elements directly to ensure they exist
+            const appIdField = document.getElementById('applicationId');
+            const clientIdField = document.getElementById('clientId');
+            const productIdField = document.getElementById('productId');
+            
+            console.log('appIdField:', appIdField);
+            console.log('clientIdField:', clientIdField);
+            console.log('productIdField:', productIdField);
+            
+            if (!appIdField || !clientIdField || !productIdField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            try {
+                // Temporarily remove readonly to allow setting values
+                const wasClientReadonly = clientIdField.hasAttribute('readonly');
+                const wasProductReadonly = productIdField.hasAttribute('readonly');
+                
+                if (wasClientReadonly) {
+                    clientIdField.removeAttribute('readonly');
+                    console.log('Removed readonly from clientId');
+                }
+                if (wasProductReadonly) {
+                    productIdField.removeAttribute('readonly');
+                    console.log('Removed readonly from productId');
+                }
+                
+                // Set values
+                appIdField.value = selectedApp.applicationId || '';
+                clientIdField.value = selectedApp.clientId || '';
+                productIdField.value = selectedApp.productId || '';
+                
+                console.log('Values set:');
+                console.log('  Application ID:', appIdField.value);
+                console.log('  Client ID:', clientIdField.value);
+                console.log('  Product ID:', productIdField.value);
+                
+                // Restore readonly
+                if (wasClientReadonly) {
+                    clientIdField.setAttribute('readonly', 'readonly');
+                }
+                if (wasProductReadonly) {
+                    productIdField.setAttribute('readonly', 'readonly');
+                }
+                
+                // Trigger change events
+                appIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                clientIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                productIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                
+                showMessage('Application fields populated successfully', 'success');
+            } catch (error) {
+                console.error('Error populating fields:', error);
+                showMessage('Error populating fields: ' + error.message, 'error');
+            }
+        });
+    } else {
+        console.error('ApplicationSearchModal not found on window');
+        showMessage('Application search modal not loaded', 'error');
+    }
 }
 
 function searchClientBranch() {
@@ -702,7 +1008,61 @@ function searchClientBranch() {
 }
 
 function searchClient() {
-    showMessage('Client search feature - connect to backend', 'info');
+    console.log('searchClient called');
+    // Open client search modal
+    if (window.ClientSearchModal) {
+        console.log('Opening ClientSearchModal');
+        window.ClientSearchModal.open((selectedClient) => {
+            console.log('=== CLIENT CALLBACK EXECUTED ===');
+            console.log('Selected client data:', selectedClient);
+            
+            // Get elements directly to ensure they exist
+            const clientIdField = document.getElementById('clientId');
+            const clientNameField = document.getElementById('clientName');
+            
+            console.log('clientIdField:', clientIdField);
+            console.log('clientNameField:', clientNameField);
+            
+            if (!clientIdField || !clientNameField) {
+                console.error('Client fields not found!');
+                showMessage('Error: Client fields not found', 'error');
+                return;
+            }
+            
+            try {
+                // Temporarily remove readonly to allow setting values
+                const wasClientIdReadonly = clientIdField.hasAttribute('readonly');
+                const wasClientNameReadonly = clientNameField.hasAttribute('readonly');
+                
+                if (wasClientIdReadonly) clientIdField.removeAttribute('readonly');
+                if (wasClientNameReadonly) clientNameField.removeAttribute('readonly');
+                
+                // Set values
+                clientIdField.value = selectedClient.ClientID || '';
+                clientNameField.value = selectedClient.Name || '';
+                
+                console.log('Values set:');
+                console.log('  Client ID:', clientIdField.value);
+                console.log('  Client Name:', clientNameField.value);
+                
+                // Restore readonly
+                if (wasClientIdReadonly) clientIdField.setAttribute('readonly', 'readonly');
+                if (wasClientNameReadonly) clientNameField.setAttribute('readonly', 'readonly');
+                
+                // Trigger change events
+                clientIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                clientNameField.dispatchEvent(new Event('change', { bubbles: true }));
+                
+                showMessage(`Client ${selectedClient.ClientID} selected`, 'success');
+            } catch (error) {
+                console.error('Error populating client fields:', error);
+                showMessage('Error populating fields: ' + error.message, 'error');
+            }
+        });
+    } else {
+        console.error('ClientSearchModal not found on window');
+        showMessage('Client search modal not loaded', 'error');
+    }
 }
 
 function searchProduct() {
@@ -804,3 +1164,4 @@ function getLoanApplicationData() {
         groupId: groupId.value
     };
 }
+})();

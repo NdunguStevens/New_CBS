@@ -24,6 +24,8 @@
   const getEditableControls = () => Array.from(form.querySelectorAll(editableSelector));
 
   const snapshot = new Map();
+  let isAddMode = false;
+  let hasLoadedData = false;
 
   const snapshotValues = () => {
     snapshot.clear();
@@ -58,50 +60,200 @@
     navButtons.next && (navButtons.next.disabled = isEditing);
   };
 
+  const clearForm = () => {
+    getEditableControls().forEach((el) => (el.value = el.tagName === "SELECT" ? "" : ""));
+    const auditFields = ["createdBy", "createdOn", "modifiedBy", "modifiedOn", "supervisedBy", "supervisedOn"];
+    auditFields.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    hasLoadedData = false;
+  };
+
+  const bindFormData = (data) => {
+    if (!data || typeof data !== "object") return;
+    
+    const getValue = (keys) => {
+      for (const k of keys) {
+        if (data[k] !== undefined && data[k] !== null) return String(data[k]);
+      }
+      return "";
+    };
+
+    document.getElementById("documentId") && (document.getElementById("documentId").value = getValue(["DocumentID", "DocumentId"]));
+    document.getElementById("documentId2") && (document.getElementById("documentId2").value = getValue(["DocumentID2", "DocumentId2"]));
+    document.getElementById("documentType") && (document.getElementById("documentType").value = getValue(["DocumentType", "Type"]));
+    document.getElementById("documentClass") && (document.getElementById("documentClass").value = getValue(["DocumentClass", "Class"]));
+    document.getElementById("receivedBy") && (document.getElementById("receivedBy").value = getValue(["ReceivedBy"]));
+    document.getElementById("receivedDate") && (document.getElementById("receivedDate").value = getValue(["ReceivedDate"]));
+    document.getElementById("location") && (document.getElementById("location").value = getValue(["Location"]));
+    document.getElementById("documentImage") && (document.getElementById("documentImage").value = getValue(["DocumentImage", "ImagePath"]));
+    document.getElementById("remarks") && (document.getElementById("remarks").value = getValue(["Remarks"]));
+
+    document.getElementById("createdBy") && (document.getElementById("createdBy").value = getValue(["CreatedBy"]));
+    document.getElementById("createdOn") && (document.getElementById("createdOn").value = getValue(["CreatedOn"]));
+    document.getElementById("modifiedBy") && (document.getElementById("modifiedBy").value = getValue(["ModifiedBy"]));
+    document.getElementById("modifiedOn") && (document.getElementById("modifiedOn").value = getValue(["ModifiedOn"]));
+    document.getElementById("supervisedBy") && (document.getElementById("supervisedBy").value = getValue(["SupervisedBy"]));
+    document.getElementById("supervisedOn") && (document.getElementById("supervisedOn").value = getValue(["SupervisedOn"]));
+
+    hasLoadedData = true;
+  };
+
+  const getFormData = () => {
+    const get = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value : "";
+    };
+
+    return {
+      DocumentID: get("documentId"),
+      DocumentID2: get("documentId2"),
+      DocumentType: get("documentType"),
+      DocumentClass: get("documentClass"),
+      ReceivedBy: get("receivedBy"),
+      ReceivedDate: get("receivedDate"),
+      Location: get("location"),
+      DocumentImage: get("documentImage"),
+      Remarks: get("remarks")
+    };
+  };
+
+  const showToast = (msg, type = "info") => {
+    console.log(`[AccountDocuments] ${type.toUpperCase()}: ${msg}`);
+    // TODO: Integrate with UI toast/notification if available.
+  };
+
+  const handleViewOrNavigate = async (direction = 0) => {
+    if (!window.AccountService?.getAccountDocuments) {
+      showToast("AccountService not available.", "error");
+      return;
+    }
+
+    const documentId = document.getElementById("documentId")?.value?.trim() || "";
+    if (!documentId && direction === 0) {
+      showToast("Enter Document ID to view.", "warning");
+      return;
+    }
+
+    const requestData = {
+      DocumentID: documentId,
+      Direction: direction
+    };
+
+    try {
+      const result = await window.AccountService.getAccountDocuments(requestData);
+      if (!result?.success) {
+        showToast(result?.message || "Record not found.", "warning");
+        clearForm();
+        setEditMode(false);
+        return;
+      }
+
+      const row = Array.isArray(result.data) && result.data.length > 0 ? result.data[0] :
+                  (result.Details && Array.isArray(result.Details) && result.Details.length > 0) ? result.Details[0] :
+                  (typeof result.data === "object") ? result.data : null;
+
+      if (!row) {
+        showToast("No data returned.", "warning");
+        clearForm();
+        setEditMode(false);
+        return;
+      }
+
+      bindFormData(row);
+      snapshotValues();
+      setEditMode(false);
+      isAddMode = false;
+      showToast("Loaded successfully.", "success");
+    } catch (err) {
+      console.error("[AccountDocuments] View/Navigate error:", err);
+      showToast(err?.message || "Failed to load document.", "error");
+      clearForm();
+      setEditMode(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!window.AccountService?.addEditAccountDocuments) {
+      showToast("AccountService not available.", "error");
+      return;
+    }
+
+    const formData = getFormData();
+    if (!formData.DocumentID) {
+      showToast("Document ID is required.", "warning");
+      return;
+    }
+
+    const requestData = {
+      ...formData,
+      Mode: isAddMode ? "Add" : "Edit"
+    };
+
+    try {
+      const result = await window.AccountService.addEditAccountDocuments(requestData);
+      if (!result?.success) {
+        showToast(result?.message || "Failed to save document.", "error");
+        return;
+      }
+
+      showToast("Saved successfully.", "success");
+      snapshotValues();
+      setEditMode(false);
+      isAddMode = false;
+    } catch (err) {
+      console.error("[AccountDocuments] Save error:", err);
+      showToast(err?.message || "Failed to save document.", "error");
+    }
+  };
+
   snapshotValues();
   setEditMode(false);
 
-  actionButtons.view?.addEventListener("click", () => {
-    restoreValues();
-    setEditMode(false);
-  });
+  actionButtons.view?.addEventListener("click", () => void handleViewOrNavigate(0));
 
   actionButtons.add?.addEventListener("click", () => {
     snapshotValues();
-    getEditableControls().forEach((el) => (el.value = el.tagName === "SELECT" ? "" : ""));
+    clearForm();
     setEditMode(true);
+    isAddMode = true;
     document.getElementById("documentId")?.focus();
   });
 
   actionButtons.edit?.addEventListener("click", () => {
+    if (!hasLoadedData) {
+      showToast("Load a record before editing.", "warning");
+      return;
+    }
     snapshotValues();
     setEditMode(true);
+    isAddMode = false;
     document.getElementById("documentType")?.focus();
   });
 
   actionButtons.cancel?.addEventListener("click", () => {
     restoreValues();
     setEditMode(false);
+    isAddMode = false;
   });
 
-  actionButtons.save?.addEventListener("click", () => {
-    snapshotValues();
-    setEditMode(false);
-  });
+  actionButtons.save?.addEventListener("click", () => void handleSave());
 
   actionButtons.delete?.addEventListener("click", () => {
-    snapshotValues();
-    getEditableControls().forEach((el) => (el.value = el.tagName === "SELECT" ? "" : ""));
-    setEditMode(false);
+    showToast("Delete not yet implemented.", "info");
   });
 
   actionButtons.showImage?.addEventListener("click", () => {
-    // Placeholder.
+    showToast("Show Image not yet implemented.", "info");
   });
 
   actionButtons.browse?.addEventListener("click", () => {
-    // Placeholder.
+    showToast("Browse not yet implemented.", "info");
   });
+
+  navButtons.prev?.addEventListener("click", () => void handleViewOrNavigate(-1));
+  navButtons.next?.addEventListener("click", () => void handleViewOrNavigate(1));
 
   document.querySelectorAll(".acd-btn-lookup").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -126,7 +278,6 @@
   });
 
   actionButtons.back?.addEventListener("click", () => {
-    // Close the host child window (Account Maintenance).
     window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
   });
 })();

@@ -16,31 +16,31 @@
 
                 <!-- Exception Details Card -->
                 <div class="card">
-                    <div class="card-header">Exception Details</div>
+                    <div class="card-header"><i class="bi bi-exclamation-triangle"></i> Exception Details</div>
                     <div class="card-body">
                         <div class="form-grid form-grid-2col">
                             <div class="field-row">
-                                <label class="field-label required" for="branchId">Branch ID</label>
+                                <label class="field-label required" for="branchId"><i class="bi bi-hash"></i> Branch ID</label>
                                 <div class="field-control">
                                     <input type="text" id="branchId" placeholder="Branch ID">
-                                    <span class="input-group-icon" onclick="handleBranchSearch()"><i class="bi bi-search"></i></span>
+                                    <button type="button" class="input-group-icon" onclick="handleBranchSearch()" aria-label="Search branch"><i class="bi bi-search"></i></button>
                                 </div>
                             </div>
                             <div class="field-row">
-                                <label class="field-label" for="branchName">Branch Name</label>
+                                <label class="field-label" for="branchName"><i class="bi bi-building"></i> Branch Name</label>
                                 <div class="field-control">
                                     <input type="text" id="branchName" placeholder="Branch Name" readonly>
                                 </div>
                             </div>
                             <div class="field-row">
-                                <label class="field-label required" for="processDate">Process Date</label>
+                                <label class="field-label required" for="processDate"><i class="bi bi-calendar3"></i> Process Date</label>
                                 <div class="field-control">
                                     <input type="date" id="processDate">
-                                    <span class="input-group-icon" onclick="openDatePicker()"><i class="bi bi-calendar-event"></i></span>
+                                    <button type="button" class="input-group-icon" onclick="openDatePicker()" aria-label="Open date picker"><i class="bi bi-calendar-event"></i></button>
                                 </div>
                             </div>
                             <div class="field-row">
-                                <label class="field-label" for="refId">Ref ID</label>
+                                <label class="field-label" for="refId"><i class="bi bi-tag"></i> Ref ID</label>
                                 <div class="field-control">
                                     <input type="text" id="refId" placeholder="Reference ID">
                                 </div>
@@ -51,17 +51,17 @@
 
                 <!-- Exception Override Card -->
                 <div class="card">
-                    <div class="card-header">Exception Override Settings</div>
+                    <div class="card-header"><i class="bi bi-shield-exclamation"></i> Exception Override Settings</div>
                     <div class="card-body">
                         <div class="form-grid form-grid-fullwidth">
                             <div class="field-row">
-                                <label class="field-label required" for="exception">Exception</label>
+                                <label class="field-label required" for="exception"><i class="bi bi-exclamation-circle"></i> Exception</label>
                                 <div class="field-control">
                                     <input type="text" id="exception" placeholder="Exception Description">
                                 </div>
                             </div>
                             <div class="field-row">
-                                <label class="field-label required" for="actionType">Type Of Action</label>
+                                <label class="field-label required" for="actionType"><i class="bi bi-sliders"></i> Type Of Action</label>
                                 <div class="field-control">
                                     <select id="actionType">
                                         <option value="">-- Select Action Type --</option>
@@ -78,11 +78,11 @@
 
             <!-- Action Bar -->
             <div class="action-bar">
-                <button class="action-button view" onclick="handleView()" title="View">View</button>
-                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled>Edit</button>
-                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled>Delete</button>
-                <button class="action-button save" onclick="handleSave()" title="Save" disabled>Save</button>
-                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+                <button class="action-button view" onclick="handleView()" title="View"><i class="bi bi-eye"></i> View</button>
+                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled><i class="bi bi-pencil-square"></i> Edit</button>
+                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled><i class="bi bi-trash"></i> Delete</button>
+                <button class="action-button save" onclick="handleSave()" title="Save" disabled><i class="bi bi-check2-circle"></i> Save</button>
+                <button class="action-button cancel" onclick="handleCancel()" title="Cancel"><i class="bi bi-x-circle"></i> Cancel</button>
             </div>
         </div>
     </div>

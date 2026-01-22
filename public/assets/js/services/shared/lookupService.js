@@ -10,6 +10,12 @@
   // Get base URL from environment
   const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
 
+  // Optional overrides for system-code IDs (lets backend differ by env without UI hardcoding)
+  // Example:
+  // Environment.systemCodeIds = { groupTypes: "GroupTypeID", meetingDays: "MeetingDayID" }
+  const SYSTEM_CODE_ID_OVERRIDES = Environment.systemCodeIds || Environment.systemCodes || {};
+  const resolveCodeId = (key, fallback) => SYSTEM_CODE_ID_OVERRIDES[key] || fallback;
+
   const endpoints = {
     getSystemCode: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
     getSystemSearch: `${SYSTEM_CODES_BASE_URL}/api/OldAPI`,
@@ -69,6 +75,15 @@
     }
 
     /**
+     * Get system code options with caching
+     * @param {string} codeId - The system code identifier (e.g., "ClientTypeID")
+     * @returns {Promise<Array>} Array of { value, label, order } objects
+     */
+    async getSystemCodeOptions(codeId) {
+      return getSystemCodeOptions(codeId);
+    }
+
+    /**
      * Search/lookup functionality
      * @param {object} requestData - Search criteria { SearchTerm, Module, etc. }
      * @returns {Promise} Normalized response
@@ -100,11 +115,11 @@
     }
 
     async getIdentificationTypes() {
-      return getSystemCodeOptions("IdentityTypeID");
+      return getSystemCodeOptions("IdentificationTypeID");
     }
 
     async getResidentStatuses() {
-      return getSystemCodeOptions("ResidentStatusID");
+      return getSystemCodeOptions("ResidentID");
     }
 
     async getRelationshipManagers() {
@@ -113,6 +128,10 @@
 
     async getRelations() {
       return getSystemCodeOptions("RelationID");
+    }
+
+    async getRelationTypes() {
+      return getSystemCodeOptions(resolveCodeId("relationTypes", "RelationTypeID"));
     }
 
     async getCountries() {
@@ -136,7 +155,7 @@
     }
 
     async getSubCityZones() {
-      return getSystemCodeOptions("SubCityZoneID");
+      return getSystemCodeOptions("SubCityID");
     }
 
     async getLanguages() {
@@ -155,6 +174,18 @@
       return getSystemCodeOptions("CompanyTypeID");
     }
 
+    async getGroupTypes() {
+      return getSystemCodeOptions(resolveCodeId("groupTypes", "GroupTypeID"));
+    }
+
+    async getMeetingDays() {
+      return getSystemCodeOptions(resolveCodeId("meetingDays", "MeetingDayID"));
+    }
+
+    async getContributionCycles() {
+      return getSystemCodeOptions(resolveCodeId("contributionCycles", "ContributionCycleID"));
+    }
+
     async getBusinessOwnerships() {
       return getSystemCodeOptions("BusinessOwnershipID");
     }
@@ -165,6 +196,15 @@
 
     async getAddressTypes() {
       return getSystemCodeOptions("AddressTypeID");
+    }
+
+    /**
+     * Generic method to get any system code options
+     * @param {string} codeId - The system code identifier
+     * @returns {Promise<Array>} Array of { value, label, order } objects
+     */
+    async getSystemCodeOptions(codeId) {
+      return getSystemCodeOptions(codeId);
     }
 
     async getDocuments() {
@@ -189,6 +229,27 @@
 
     async getDepreciationFrequencies() {
       return getSystemCodeOptions("FrequencyID");
+    }
+
+    // Client Maintenance (Other Details / KYC) lookups
+    async getClientAreas() {
+      return getSystemCodeOptions(resolveCodeId("clientAreas", "ClientArea"));
+    }
+
+    async getPersonalStatuses() {
+      return getSystemCodeOptions(resolveCodeId("personalStatuses", "PersonalStatusID"));
+    }
+
+    async getCloseLawSuits() {
+      return getSystemCodeOptions(resolveCodeId("closeLawSuits", "CloseLawSuitID"));
+    }
+
+    async getCnfsoStatuses() {
+      return getSystemCodeOptions(resolveCodeId("cnfsoStatuses", "CNFSO"));
+    }
+
+    async getOperatingModes() {
+      return getSystemCodeOptions("OperatingModeID");
     }
 
     /**
@@ -225,9 +286,30 @@
     async searchClients(term) {
       return this.performLookup(term, "CLIENT_MAINTENANCE");
     }
+        async searchUsers(term) {
+      return this.performLookup(term, "USER_MAINTENANCE");
+    }
+
 
     async searchAccounts(term) {
       return this.performLookup(term, "ACCOUNT_MAINTENANCE");
+    }
+
+    /**
+     * Search for operators (login IDs)
+     * @param {object} criteria - Search criteria { WhereStmt, OperatorID, OurBranchID, etc. }
+     * @returns {Promise} Search results
+     */
+    async searchOperators(criteria) {
+      const requestData = {
+        ...criteria,
+        TableID: 'OperatorID',
+        AdvFilterString: 'IsLoginDeleted = 0',
+        ModuleID: 2315,
+        LanguageID: 'en'
+      };
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 
     /**

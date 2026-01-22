@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="other-processes-overdraft.css?v=20260119" />
 </head>
 
 <body class="other-processes copilot-theme" data-page="other-processes">
@@ -21,12 +22,16 @@
     <form id="other-processes-form" class="cm-shell-form" autocomplete="off" novalidate>
       <section class="cm-legacy-content">
         <section class="cm-top-identifiers card-surface" aria-label="Other processes">
+          <div class="op-card-titlebar">
+            <i class="bi bi-diagram-3"></i>
+            <span>Other Processes</span>
+          </div>
           <div class="op-form-band" aria-hidden="true"></div>
 
           <div class="row g-3 align-items-center">
             <div class="col-12 col-xl-10">
               <div class="cbs-field">
-                <label class="cbs-label" for="Process">Process</label>
+                <label class="cbs-label" for="Process"><i class="bi bi-list-task"></i> Process</label>
                 <select class="form-select" id="Process" name="Process">
                   <option value="" selected></option>
                   <option value="processManagerModal">Process Manager</option>
@@ -41,13 +46,18 @@
         </section>
 
         <div class="cm-scroll-region">
-          <section class="card-surface" aria-label="Workspace" style="min-height: 52vh;"></section>
+          <section class="card-surface" aria-label="Workspace" style="min-height: 52vh;">
+            <div class="op-card-titlebar">
+              <i class="bi bi-window"></i>
+              <span>Workspace</span>
+            </div>
+          </section>
         </div>
       </section>
 
       <aside class="cm-legacy-actions card-surface" aria-label="Actions">
         <div class="cm-legacy-actions__group op-actions">
-          <button type="button" class="cm-shell__action" data-op-action="process">Process</button>
+          <button type="button" class="cm-shell__action" data-op-action="process"><i class="bi bi-play-circle"></i> Process</button>
         </div>
       </aside>
     </form>

@@ -10,6 +10,8 @@
 
   const state = {
     mode: MODES.VIEW,
+    hasLoadedPolicy: false,
+    canAddFromCurrentPolicyNo: false,
   };
 
   function qs(sel, root = document) {
@@ -29,7 +31,284 @@
     window.setTimeout(() => toast.classList.add("d-none"), 2500);
   }
 
-  function setMode(nextMode) {
+  function setButtonDisabled(buttonEl, disabled) {
+    if (!buttonEl) return;
+    buttonEl.disabled = !!disabled;
+    if (disabled) {
+      buttonEl.setAttribute("disabled", "");
+      buttonEl.setAttribute("aria-disabled", "true");
+      buttonEl.classList.add("is-disabled");
+    } else {
+      buttonEl.removeAttribute("disabled");
+      buttonEl.setAttribute("aria-disabled", "false");
+      buttonEl.classList.remove("is-disabled");
+    }
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.();
+      return session?.operatorId || session?.operatorID || session?.name || "web_portal";
+    } catch {
+      return "web_portal";
+    }
+  }
+
+  function formatMDY(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+    return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()}`;
+  }
+
+  function formatMDYHMS(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+    return `${formatMDY(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
+
+  function isoToMDY(isoDateString) {
+    const iso = String(isoDateString || "").trim();
+    if (!iso) return "";
+    // Accept YYYY-MM-DD or any parseable string.
+    const parts = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (parts) {
+      return `${parts[2]}/${parts[3]}/${parts[1]}`;
+    }
+    const dt = new Date(iso);
+    if (!Number.isNaN(dt.getTime())) return formatMDY(dt);
+    return iso;
+  }
+
+  function clearPolicyFormForAdd() {
+    const form = qs("#insurance-policy-form");
+    if (!form) return;
+    const keepPolicyNo = qs("#PolicyNo")?.value || "";
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.hasAttribute("data-always-enabled")) {
+        // Keep PolicyNo (and the search button) enabled. Preserve entered PolicyNo for Add.
+        if (el.id === "PolicyNo" || el.name === "PolicyNo") el.value = keepPolicyNo;
+        return;
+      }
+
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+
+      if (el.tagName === "SELECT") {
+        el.value = "";
+        return;
+      }
+
+      el.value = "";
+    });
+
+    state.hasLoadedPolicy = false;
+    // Still allow Add for the entered PolicyNo.
+    state.canAddFromCurrentPolicyNo = !!keepPolicyNo;
+  }
+
+  function clearPolicyFormAll() {
+    const form = qs("#insurance-policy-form");
+    if (!form) return;
+
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+
+      if (el.tagName === "SELECT") {
+        el.value = "";
+        return;
+      }
+
+      el.value = "";
+    });
+
+    state.hasLoadedPolicy = false;
+    state.canAddFromCurrentPolicyNo = false;
+  }
+
+  function buildAddEditRequestData() {
+    const now = new Date();
+    const policyNo = qs("#PolicyNo")?.value?.trim() || "";
+    const policyDateIso = qs("#PolicyDate")?.value || "";
+
+    const requestData = {
+      PolicyNo: policyNo,
+      PolicyDate: isoToMDY(policyDateIso),
+      InsuranceCode: qs("#InsuranceCode")?.value?.trim() || "",
+      Description: qs("#InsuranceCodeDesc")?.value?.trim() || "",
+      CompanyID: qs("#InsuranceCompanyId")?.value?.trim() || "",
+      CompanyName: qs("#InsuranceCompanyName")?.value?.trim() || "",
+      Address: qs("#Address")?.value?.trim() || "",
+      CityID: qs("#City")?.value?.trim() || "",
+      Phone: qs("#Phone")?.value?.trim() || "",
+      CountryID: qs("#Country")?.value?.trim() || "",
+      CountryName: qs("#CountryName")?.value?.trim() || "",
+      AgentName: qs("#AgentName")?.value?.trim() || "",
+      Status: qs("#IsActive")?.checked ? 1 : 0,
+      CreatedBy: qs("#CreatedBy")?.value?.trim() || getOperatorId(),
+      CreatedOn: qs("#CreatedOn")?.value?.trim() || formatMDYHMS(now),
+      ModifiedBy: getOperatorId(),
+      ModifiedOn: formatMDYHMS(now),
+      NewRecord: state.mode === MODES.ADD ? 1 : 0,
+    };
+
+    // In update mode, preserve existing CreatedOn if backend returned it.
+    if (state.mode === MODES.UPDATE) {
+      requestData.CreatedBy = qs("#CreatedBy")?.value?.trim() || requestData.CreatedBy;
+      requestData.CreatedOn = qs("#CreatedOn")?.value?.trim() || requestData.CreatedOn;
+    }
+
+    return requestData;
+  }
+
+  function toISODate(value) {
+    if (!value) return "";
+    if (value instanceof Date && !Number.isNaN(value.getTime())) {
+      return `${value.getFullYear()}-${pad2(value.getMonth() + 1)}-${pad2(value.getDate())}`;
+    }
+
+    const raw = String(value).trim();
+    if (!raw) return "";
+
+    // Already ISO-ish
+    const iso = raw.match(/^\d{4}-\d{2}-\d{2}/);
+    if (iso) return iso[0];
+
+    // 01/19/2026 or 19/01/2026
+    const slashed = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (slashed) {
+      const a = Number(slashed[1]);
+      const b = Number(slashed[2]);
+      const year = Number(slashed[3]);
+      // If first part > 12 it's definitely DD/MM; otherwise assume MM/DD (matches your RequestTime sample).
+      const month = a > 12 ? b : a;
+      const day = a > 12 ? a : b;
+      return `${year}-${pad2(month)}-${pad2(day)}`;
+    }
+
+    // 19-Jan-2026 / 01-Jan-2026
+    const named = raw.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+    if (named) {
+      const day = Number(named[1]);
+      const mon = named[2].toLowerCase();
+      const year = Number(named[3]);
+      const map = {
+        jan: 1,
+        feb: 2,
+        mar: 3,
+        apr: 4,
+        may: 5,
+        jun: 6,
+        jul: 7,
+        aug: 8,
+        sep: 9,
+        oct: 10,
+        nov: 11,
+        dec: 12,
+      };
+      const month = map[mon];
+      if (month) return `${year}-${pad2(month)}-${pad2(day)}`;
+    }
+
+    // Last resort: let Date try
+    const dt = new Date(raw);
+    if (!Number.isNaN(dt.getTime())) {
+      return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+    }
+
+    return "";
+  }
+
+  function coerceBool(value) {
+    if (typeof value === "boolean") return value;
+    const s = String(value ?? "").trim().toLowerCase();
+    return s === "1" || s === "true" || s === "y" || s === "yes" || s === "active";
+  }
+
+  function setSelectValue(selectEl, value) {
+    if (!selectEl) return;
+    const v = value == null ? "" : String(value);
+    const has = Array.from(selectEl.options).some((o) => o.value === v);
+    if (!has && v) {
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      selectEl.appendChild(opt);
+    }
+    selectEl.value = v;
+  }
+
+  function applyPolicyDataToForm(data) {
+    if (!data || typeof data !== "object") return;
+
+    // Prefer keys that match element IDs.
+    for (const [key, value] of Object.entries(data)) {
+      const el = document.getElementById(key);
+      if (!el) continue;
+
+      if (el.type === "date") {
+        el.value = toISODate(value);
+        continue;
+      }
+
+      if (el.type === "checkbox") {
+        el.checked = coerceBool(value);
+        continue;
+      }
+
+      if (el.tagName === "SELECT") {
+        setSelectValue(el, value);
+        continue;
+      }
+
+      el.value = value == null ? "" : String(value);
+    }
+  }
+
+  function setActionButtonsEnabled(nextMode, { initial = false } = {}) {
+    const viewBtn = qs('[data-shell-mode="View"]');
+    const addBtn = qs('[data-shell-mode="Add"]');
+    const updateBtn = qs('[data-shell-mode="Update"]');
+    const saveBtn = qs('[data-insurance-policy-action="save"]');
+    const cancelBtn = qs('[data-insurance-policy-action="cancel"]');
+    const deleteBtn = qs('[data-insurance-policy-action="delete"]');
+
+    const all = [viewBtn, addBtn, updateBtn, saveBtn, cancelBtn, deleteBtn].filter(Boolean);
+    for (const b of all) setButtonDisabled(b, true);
+
+    if (initial) {
+      if (viewBtn) setButtonDisabled(viewBtn, false);
+      return;
+    }
+
+    if (nextMode === MODES.VIEW) {
+      if (viewBtn) setButtonDisabled(viewBtn, false);
+      const canAdd = state.hasLoadedPolicy || state.canAddFromCurrentPolicyNo;
+      // Per spec: Add/Edit only become available after a successful View/Search load.
+      if (addBtn) setButtonDisabled(addBtn, !canAdd);
+      if (updateBtn) setButtonDisabled(updateBtn, !state.hasLoadedPolicy);
+      // Allow Cancel to act as a Clear button after a record is loaded OR a not-found lookup.
+      if (cancelBtn) setButtonDisabled(cancelBtn, !canAdd);
+      // Delete should only be available in Edit mode.
+      if (deleteBtn) setButtonDisabled(deleteBtn, true);
+      return;
+    }
+
+    if (nextMode === MODES.ADD || nextMode === MODES.UPDATE) {
+      if (saveBtn) setButtonDisabled(saveBtn, false);
+      if (cancelBtn) setButtonDisabled(cancelBtn, false);
+      // Allow delete only when editing an existing loaded record.
+      if (deleteBtn) setButtonDisabled(deleteBtn, !(state.hasLoadedPolicy && nextMode === MODES.UPDATE));
+    }
+  }
+
+  function setMode(nextMode, { initial = false } = {}) {
     state.mode = nextMode;
 
     const pill = qs("[data-page-function-pill]");
@@ -53,6 +332,12 @@
     for (const b of buttons) {
       if (b.hasAttribute("data-always-enabled")) b.disabled = false;
     }
+
+    setActionButtonsEnabled(nextMode, { initial });
+
+    if (!initial && nextMode === MODES.ADD) {
+      clearPolicyFormForAdd();
+    }
   }
 
   function bindModeButtons() {
@@ -66,33 +351,193 @@
   }
 
   function bindActions() {
+    const searchBtn = qs('[data-insurance-policy-action="search"]');
+    const viewBtn = qs('[data-insurance-policy-action="view"]');
     const saveBtn = qs('[data-insurance-policy-action="save"]');
     const cancelBtn = qs('[data-insurance-policy-action="cancel"]');
     const deleteBtn = qs('[data-insurance-policy-action="delete"]');
+
+    async function loadPolicyFromService({ intentLabel }) {
+      const policyNo = qs("#PolicyNo")?.value?.trim();
+      if (!policyNo) {
+        setToast("Enter Policy No.", "warning");
+        return;
+      }
+
+      const svc = window.StaticDataService;
+      if (!svc?.getInsurancePolicy) {
+        setToast("StaticDataService not loaded.", "danger");
+        return;
+      }
+
+      try {
+        setToast(`${intentLabel} policy...`, "info");
+        const result = await svc.getInsurancePolicy(policyNo);
+        if (!result?.success) {
+          setToast(result?.message || "Policy lookup failed.", "danger");
+          return;
+        }
+
+        const payload = result.data;
+        const row = Array.isArray(payload) ? payload[0] : payload;
+        if (!row) {
+          state.hasLoadedPolicy = false;
+          state.canAddFromCurrentPolicyNo = true;
+          setMode(MODES.VIEW);
+          setToast("No policy found. Click Add to create.", "warning");
+          return;
+        }
+
+        applyPolicyDataToForm(row);
+        setToast("Policy loaded.", "success");
+        state.hasLoadedPolicy = true;
+        state.canAddFromCurrentPolicyNo = false;
+        setMode(MODES.VIEW);
+      } catch (error) {
+        console.error("Policy lookup failed", error);
+        setToast("Policy lookup failed.", "danger");
+      }
+    }
+
+    searchBtn?.addEventListener("click", async () => {
+      await loadPolicyFromService({ intentLabel: "Searching" });
+    });
+
+    viewBtn?.addEventListener("click", async () => {
+      // View mode should become fully available after the user explicitly selects it.
+      setMode(MODES.VIEW);
+      await loadPolicyFromService({ intentLabel: "Loading" });
+    });
 
     saveBtn?.addEventListener("click", () => {
       if (state.mode === MODES.VIEW) {
         setToast("Switch to Add/Edit before saving.", "warning");
         return;
       }
-      setToast("Insurance Policy saved.", "success");
-      setMode(MODES.VIEW);
+
+      const form = qs("#insurance-policy-form");
+      if (form && !form.checkValidity()) {
+        form.reportValidity?.();
+        setToast("Please fill the required fields.", "warning");
+        return;
+      }
+
+      const svc = window.StaticDataService;
+      if (!svc?.addEditInsurancePolicy) {
+        setToast("StaticDataService not loaded.", "danger");
+        return;
+      }
+
+      (async () => {
+        try {
+          setToast("Saving policy...", "info");
+          const requestData = buildAddEditRequestData();
+          const result = await svc.addEditInsurancePolicy(requestData);
+          if (!result?.success) {
+            setToast(result?.message || "Save failed.", "danger");
+            return;
+          }
+
+          setToast("Insurance Policy saved.", "success");
+          state.hasLoadedPolicy = true;
+          setMode(MODES.VIEW);
+
+          // Refresh with latest server state (audit fields, normalized values), if available.
+          const policyNo = requestData.PolicyNo;
+          if (policyNo && svc.getInsurancePolicy) {
+            const refresh = await svc.getInsurancePolicy(policyNo);
+            const payload = refresh?.data;
+            const row = Array.isArray(payload) ? payload[0] : payload;
+            if (refresh?.success && row) applyPolicyDataToForm(row);
+          }
+        } catch (error) {
+          console.error("Save failed", error);
+          setToast("Save failed.", "danger");
+        }
+      })();
     });
 
     cancelBtn?.addEventListener("click", () => {
-      setToast("Changes cancelled.", "info");
-      setMode(MODES.VIEW);
+      clearPolicyFormAll();
+      setToast("Cleared.", "info");
+      // Return to initial View state (only View enabled).
+      setMode(MODES.VIEW, { initial: true });
     });
 
-    deleteBtn?.addEventListener("click", () => {
-      setToast("Insurance Policy deleted.", "danger");
-      setMode(MODES.VIEW);
+    deleteBtn?.addEventListener("click", async () => {
+      if (state.mode !== MODES.UPDATE) {
+        setToast("Switch to Edit before deleting.", "warning");
+        return;
+      }
+
+      const policyNo = qs("#PolicyNo")?.value?.trim();
+      if (!policyNo) {
+        setToast("Enter Policy No to delete.", "warning");
+        return;
+      }
+
+      if (!state.hasLoadedPolicy) {
+        setToast("Load the policy first.", "warning");
+        return;
+      }
+
+      const ok = window.confirm(`Delete Insurance Policy '${policyNo}'?`);
+      if (!ok) return;
+
+      const svc = window.StaticDataService;
+      if (!svc?.deleteInsurancePolicy) {
+        setToast("StaticDataService not loaded.", "danger");
+        return;
+      }
+
+      try {
+        setToast("Deleting policy...", "info");
+        const result = await svc.deleteInsurancePolicy(policyNo);
+        if (!result?.success) {
+          setToast(result?.message || "Delete failed.", "danger");
+          return;
+        }
+
+        setToast("Insurance Policy deleted.", "success");
+        clearPolicyFormAll();
+        // Return to initial View state (only View enabled).
+        setMode(MODES.VIEW, { initial: true });
+      } catch (error) {
+        console.error("Delete failed", error);
+        setToast("Delete failed.", "danger");
+      }
     });
   }
 
-  window.addEventListener("load", () => {
+  async function loadServices() {
+    const { ServiceLoader } = window;
+    if (!ServiceLoader) {
+      console.warn("ServiceLoader not found; running Insurance Policy page without service bootstrapping.");
+      return;
+    }
+
+    await ServiceLoader.loadCore();
+    await ServiceLoader.loadStaticDataService();
+  }
+
+  window.addEventListener("load", async () => {
+    try {
+      await loadServices();
+    } catch (error) {
+      console.warn("Failed to load Insurance Policy services", error);
+    }
+
     bindModeButtons();
     bindActions();
-    setMode(MODES.VIEW);
+    // Per spec: on first load only View is active.
+    setMode(MODES.VIEW, { initial: true });
+
+    // If user changes PolicyNo, require a fresh lookup before enabling Add/Edit.
+    const policyNoEl = qs("#PolicyNo");
+    policyNoEl?.addEventListener("input", () => {
+      state.hasLoadedPolicy = false;
+      state.canAddFromCurrentPolicyNo = false;
+      setMode(MODES.VIEW, { initial: true });
+    });
   });
 })();

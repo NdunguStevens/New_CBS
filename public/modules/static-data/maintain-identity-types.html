@@ -34,7 +34,7 @@
                   <label class="mit-label" for="IdentificationType">Identification Type</label>
                   <div class="mit-inline-controls">
                     <input type="text" class="form-control" id="IdentificationType" name="IdentificationType" data-always-enabled />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search Identification Type" data-always-enabled>
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search Identification Type" data-always-enabled data-mit-action="search">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -171,6 +171,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
           </section>
         </div>
       </section>
@@ -196,6 +198,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/maintain-identity-types.js"></script>
 </body>
 

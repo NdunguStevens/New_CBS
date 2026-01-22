@@ -34,7 +34,7 @@
                   <label class="cbs-label" for="VendorId">Vendor ID</label>
                   <div class="mv-id-row">
                     <input type="text" class="form-control" id="VendorId" name="VendorId" data-always-enabled />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search vendor" data-always-enabled>
+                    <button class="btn btn-outline-primary" type="button" aria-label="Search vendor" data-always-enabled data-mv-action="search">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -167,6 +167,8 @@
                 </div>
               </div>
             </div>
+
+            <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
           </section>
         </div>
       </section>
@@ -202,6 +204,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/maintain-vendors.js"></script>
 </body>
 
