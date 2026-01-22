@@ -6,6 +6,8 @@
   await ServiceLoader.loadCore();
   await ServiceLoader.loadLoanApplicationService();
   await ServiceLoader.loadSearchService();  // For search functionality
+  await ServiceLoader.loadApplicationSearchService(); // For application search modal
+  await ServiceLoader.loadClientSearchService(); // For client search modal
   
   // Get service
   const LoanApplicationService = window.LoanApplicationService;
@@ -825,15 +827,180 @@ function searchBranch() {
 }
 
 function searchCenter() {
-    showMessage('Center search feature - connect to backend', 'info');
+    console.log('searchCenter called');
+    // Open center search modal
+    if (window.CenterSearchModal) {
+        console.log('Opening CenterSearchModal');
+        CenterSearchModal.open((selectedCenter) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected center data:', selectedCenter);
+            
+            // Get elements directly to ensure they exist
+            const centerIdField = document.getElementById('centerId');
+            const centerNameField = document.getElementById('centerName');
+            
+            console.log('centerIdField:', centerIdField);
+            console.log('centerNameField:', centerNameField);
+            
+            if (!centerIdField || !centerNameField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            // Handle readonly attribute
+            const centerIdReadonly = centerIdField.hasAttribute('readonly');
+            const centerNameReadonly = centerNameField.hasAttribute('readonly');
+            
+            if (centerIdReadonly) centerIdField.removeAttribute('readonly');
+            if (centerNameReadonly) centerNameField.removeAttribute('readonly');
+            
+            // Set values
+            centerIdField.value = selectedCenter.centerId || '';
+            centerNameField.value = selectedCenter.centerName || '';
+            
+            // Restore readonly if needed
+            if (centerIdReadonly) centerIdField.setAttribute('readonly', 'readonly');
+            if (centerNameReadonly) centerNameField.setAttribute('readonly', 'readonly');
+            
+            // Dispatch events
+            centerIdField.dispatchEvent(new Event('input', { bubbles: true }));
+            centerIdField.dispatchEvent(new Event('change', { bubbles: true }));
+            centerNameField.dispatchEvent(new Event('input', { bubbles: true }));
+            centerNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            console.log('Center fields populated successfully');
+            showMessage('Center selected successfully', 'success');
+        });
+    } else {
+        console.error('CenterSearchModal not found');
+        showMessage('Center search modal not available', 'error');
+    }
 }
 
 function searchGroup() {
-    showMessage('Group search feature - connect to backend', 'info');
+    console.log('searchGroup called');
+    // Open group search modal
+    if (window.GroupSearchModal) {
+        console.log('Opening GroupSearchModal');
+        GroupSearchModal.open((selectedGroup) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected group data:', selectedGroup);
+            
+            // Get elements directly to ensure they exist
+            const groupIdField = document.getElementById('groupId');
+            const groupNameField = document.getElementById('groupName');
+            
+            console.log('groupIdField:', groupIdField);
+            console.log('groupNameField:', groupNameField);
+            
+            if (!groupIdField || !groupNameField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            // Handle readonly attribute
+            const groupIdReadonly = groupIdField.hasAttribute('readonly');
+            const groupNameReadonly = groupNameField.hasAttribute('readonly');
+            
+            if (groupIdReadonly) groupIdField.removeAttribute('readonly');
+            if (groupNameReadonly) groupNameField.removeAttribute('readonly');
+            
+            // Set values
+            groupIdField.value = selectedGroup.groupId || '';
+            groupNameField.value = selectedGroup.groupName || '';
+            
+            // Restore readonly if needed
+            if (groupIdReadonly) groupIdField.setAttribute('readonly', 'readonly');
+            if (groupNameReadonly) groupNameField.setAttribute('readonly', 'readonly');
+            
+            // Dispatch events
+            groupIdField.dispatchEvent(new Event('input', { bubbles: true }));
+            groupIdField.dispatchEvent(new Event('change', { bubbles: true }));
+            groupNameField.dispatchEvent(new Event('input', { bubbles: true }));
+            groupNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            console.log('Group fields populated successfully');
+            showMessage('Group selected successfully', 'success');
+        });
+    } else {
+        console.error('GroupSearchModal not found');
+        showMessage('Group search modal not available', 'error');
+    }
 }
 
 function searchApplication() {
-    showMessage('Application search feature - connect to backend', 'info');
+    console.log('searchApplication called');
+    // Open application search modal
+    if (window.ApplicationSearchModal) {
+        console.log('Opening ApplicationSearchModal');
+        ApplicationSearchModal.open((selectedApp) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected application data:', selectedApp);
+            
+            // Get elements directly to ensure they exist
+            const appIdField = document.getElementById('applicationId');
+            const clientIdField = document.getElementById('clientId');
+            const productIdField = document.getElementById('productId');
+            
+            console.log('appIdField:', appIdField);
+            console.log('clientIdField:', clientIdField);
+            console.log('productIdField:', productIdField);
+            
+            if (!appIdField || !clientIdField || !productIdField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            try {
+                // Temporarily remove readonly to allow setting values
+                const wasClientReadonly = clientIdField.hasAttribute('readonly');
+                const wasProductReadonly = productIdField.hasAttribute('readonly');
+                
+                if (wasClientReadonly) {
+                    clientIdField.removeAttribute('readonly');
+                    console.log('Removed readonly from clientId');
+                }
+                if (wasProductReadonly) {
+                    productIdField.removeAttribute('readonly');
+                    console.log('Removed readonly from productId');
+                }
+                
+                // Set values
+                appIdField.value = selectedApp.applicationId || '';
+                clientIdField.value = selectedApp.clientId || '';
+                productIdField.value = selectedApp.productId || '';
+                
+                console.log('Values set:');
+                console.log('  Application ID:', appIdField.value);
+                console.log('  Client ID:', clientIdField.value);
+                console.log('  Product ID:', productIdField.value);
+                
+                // Restore readonly
+                if (wasClientReadonly) {
+                    clientIdField.setAttribute('readonly', 'readonly');
+                }
+                if (wasProductReadonly) {
+                    productIdField.setAttribute('readonly', 'readonly');
+                }
+                
+                // Trigger change events
+                appIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                clientIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                productIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                
+                showMessage('Application fields populated successfully', 'success');
+            } catch (error) {
+                console.error('Error populating fields:', error);
+                showMessage('Error populating fields: ' + error.message, 'error');
+            }
+        });
+    } else {
+        console.error('ApplicationSearchModal not found on window');
+        showMessage('Application search modal not loaded', 'error');
+    }
 }
 
 function searchClientBranch() {
@@ -841,7 +1008,61 @@ function searchClientBranch() {
 }
 
 function searchClient() {
-    showMessage('Client search feature - connect to backend', 'info');
+    console.log('searchClient called');
+    // Open client search modal
+    if (window.ClientSearchModal) {
+        console.log('Opening ClientSearchModal');
+        window.ClientSearchModal.open((selectedClient) => {
+            console.log('=== CLIENT CALLBACK EXECUTED ===');
+            console.log('Selected client data:', selectedClient);
+            
+            // Get elements directly to ensure they exist
+            const clientIdField = document.getElementById('clientId');
+            const clientNameField = document.getElementById('clientName');
+            
+            console.log('clientIdField:', clientIdField);
+            console.log('clientNameField:', clientNameField);
+            
+            if (!clientIdField || !clientNameField) {
+                console.error('Client fields not found!');
+                showMessage('Error: Client fields not found', 'error');
+                return;
+            }
+            
+            try {
+                // Temporarily remove readonly to allow setting values
+                const wasClientIdReadonly = clientIdField.hasAttribute('readonly');
+                const wasClientNameReadonly = clientNameField.hasAttribute('readonly');
+                
+                if (wasClientIdReadonly) clientIdField.removeAttribute('readonly');
+                if (wasClientNameReadonly) clientNameField.removeAttribute('readonly');
+                
+                // Set values
+                clientIdField.value = selectedClient.ClientID || '';
+                clientNameField.value = selectedClient.Name || '';
+                
+                console.log('Values set:');
+                console.log('  Client ID:', clientIdField.value);
+                console.log('  Client Name:', clientNameField.value);
+                
+                // Restore readonly
+                if (wasClientIdReadonly) clientIdField.setAttribute('readonly', 'readonly');
+                if (wasClientNameReadonly) clientNameField.setAttribute('readonly', 'readonly');
+                
+                // Trigger change events
+                clientIdField.dispatchEvent(new Event('change', { bubbles: true }));
+                clientNameField.dispatchEvent(new Event('change', { bubbles: true }));
+                
+                showMessage(`Client ${selectedClient.ClientID} selected`, 'success');
+            } catch (error) {
+                console.error('Error populating client fields:', error);
+                showMessage('Error populating fields: ' + error.message, 'error');
+            }
+        });
+    } else {
+        console.error('ClientSearchModal not found on window');
+        showMessage('Client search modal not loaded', 'error');
+    }
 }
 
 function searchProduct() {

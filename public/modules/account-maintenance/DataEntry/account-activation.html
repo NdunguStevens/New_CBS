@@ -38,7 +38,16 @@
               <label class="aa-label aa-label--blue" for="accountId">Account ID</label>
               <div class="aa-input-group">
                 <input id="accountId" class="aa-input" type="text" />
-                <button class="aa-lookup" type="button" data-aa-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="aa-input" type="text" readonly />
+                <button
+                  class="aa-lookup"
+                  type="button"
+                  data-aa-account-lookup
+                  data-lookup-type="account"
+                  data-lookup-target="accountId"
+                  data-lookup-target-name="accountName"
+                  aria-label="Lookup account"
+                >🔍</button>
               </div>
             </div>
           </div>
@@ -67,9 +76,17 @@
                   </div>
                   <div class="aa-row aa-row--compact">
                     <label class="aa-label" for="productId">Product ID</label>
-                    <div class="aa-input-split">
+                    <div class="aa-input-group">
                       <input id="productId" class="aa-input aa-input--split-left" type="text" readonly />
-                      <input class="aa-input aa-input--split-right" type="text" readonly />
+                      <input id="productName" class="aa-input aa-input--split-right" type="text" readonly />
+                      <button
+                        class="aa-lookup"
+                        type="button"
+                        data-lookup-type="product"
+                        data-lookup-target="productId"
+                        data-lookup-target-name="productName"
+                        aria-label="Lookup product"
+                      >🔍</button>
                     </div>
                   </div>
                   <div class="aa-row aa-row--compact">
@@ -106,6 +123,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-activation.js"></script>
 </body>
 </html>
