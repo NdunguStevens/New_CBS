@@ -4676,6 +4676,7 @@
     const pageId = document.body.dataset.page;
     const supportedPages = ["client", "client-maintenance"];
     if (!supportedPages.includes(pageId)) return;
+
     new ClientMaintenancePage();
   }
 
