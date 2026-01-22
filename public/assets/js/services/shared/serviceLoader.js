@@ -243,6 +243,15 @@ async function loadCore() {
   }
 
   /**
+   * Load overdraft service
+   * @returns {Promise} Resolves when overdraft service is loaded
+   */
+  async function loadOverdraftService() {
+    await loadCore();
+    await loadScript('/assets/js/services/Overdraft/overdraftService.js');
+  }
+
+  /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
    */
@@ -367,6 +376,7 @@ async function loadCore() {
     loadOtherModulesService,
     loadTransactionSupervisionService,
     loadChargeService,
+    loadOverdraftService,
     loadSystemAuditService,
     loadStaticDataService,
     loadSystemUtilitiesService,
