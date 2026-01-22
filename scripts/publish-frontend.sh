@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
+
 IMAGE="${1:-jipheens/kairo_frontend:latest}"
 COMPOSE_FILE="${2:-docker-compose.yml}"
 SERVICE="${3:-frontend}"
 FORCE_LOGIN="${4:-false}"
+
+if [[ "$COMPOSE_FILE" != /* ]]; then
+	COMPOSE_FILE="$REPO_ROOT/$COMPOSE_FILE"
+fi
+
+if [[ ! -f "$COMPOSE_FILE" ]]; then
+	echo "Compose file not found: $COMPOSE_FILE" >&2
+	exit 1
+fi
 
 has_dockerhub_creds() {
 	local cfg="$HOME/.docker/config.json"
