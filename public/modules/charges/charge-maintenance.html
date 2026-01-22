@@ -6,6 +6,9 @@
   <title>Charge Maintenance · Kairo Banking</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="stylesheet" href="charge-maintenance.css">
+  
+  <!-- Service Layer Scripts -->
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
 </head>
 <body>
   <div class="kairo-container">
@@ -197,22 +200,6 @@
                   <option value="manual">Manual</option>
                 </select>
               </div>
-
-              <div class="form-group">
-                <label for="effectiveDate">
-                  <i class="bi bi-calendar-check"></i>
-                  <span>Effective Date</span>
-                </label>
-                <input type="date" id="effectiveDate" name="effectiveDate" required>
-              </div>
-
-              <div class="form-group">
-                <label for="expiryDate">
-                  <i class="bi bi-calendar-x"></i>
-                  <span>Expiry Date</span>
-                </label>
-                <input type="date" id="expiryDate" name="expiryDate">
-              </div>
             </div>
 
             <!-- Checkboxes Section -->
@@ -307,23 +294,56 @@
         <div class="kairo-card">
           <div class="card-header">
             <i class="bi bi-table"></i>
-            <span>Charge Records</span>
+            <span>Date History</span>
           </div>
           <div class="card-body">
+            <!-- Date Input Section -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; padding: 10px; background: #F5F7FA; border-radius: 4px;">
+              <div class="form-group" style="margin: 0;">
+                <label for="effectiveDate">
+                  <i class="bi bi-calendar-check"></i>
+                  <span>Effective Date</span>
+                </label>
+                <input type="date" id="effectiveDate" name="effectiveDate" required>
+              </div>
+
+              <div class="form-group" style="margin: 0;">
+                <label for="expiryDate">
+                  <i class="bi bi-calendar-x"></i>
+                  <span>Expiry Date</span>
+                </label>
+                <input type="date" id="expiryDate" name="expiryDate">
+              </div>
+            </div>
+
+            <div class="table-actions" style="margin-bottom: 10px; display: flex; gap: 8px;">
+              <button type="button" class="btn-table-action" onclick="handleNewDate()">
+                <i class="bi bi-plus-circle"></i> New
+              </button>
+              <button type="button" class="btn-table-action" onclick="handleAlterDate()">
+                <i class="bi bi-pencil"></i> Alter
+              </button>
+              <button type="button" class="btn-table-action" onclick="handleRemoveDate()">
+                <i class="bi bi-trash"></i> Remove
+              </button>
+              <button type="button" class="btn-table-action" onclick="handleUpdateDate()">
+                <i class="bi bi-arrow-clockwise"></i> Update
+              </button>
+              <button type="button" class="btn-table-action" onclick="handleClearDate()">
+                <i class="bi bi-x-circle"></i> Clear
+              </button>
+            </div>
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Charge ID</th>
-                  <th>Description</th>
-                  <th>Currency</th>
                   <th>Effective Date</th>
                   <th>Expiry Date</th>
                   <th>Status</th>
                 </tr>
               </thead>
-              <tbody id="chargeTableBody">
+              <tbody id="dateHistoryTableBody">
                 <tr class="empty-state">
-                  <td colspan="6">No records to display. Backend connection required.</td>
+                  <td colspan="3">No date records. Click "New" to add.</td>
                 </tr>
               </tbody>
             </table>
@@ -464,6 +484,142 @@
       </div>
       <div class="modal-body">
         <iframe src="exemption-settings.html" frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charge Search Modal -->
+  <div id="chargeSearchModal" class="kairo-modal">
+    <div class="modal-content modal-search-dialog">
+      <div class="modal-header-search">
+        <i class="bi bi-file-text"></i>
+        <span>Charge</span>
+        <button type="button" class="modal-close" onclick="closeModal('chargeSearchModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body-search">
+        <div class="search-criteria-grid">
+          <div class="search-row">
+            <label>Charge ID</label>
+            <select id="searchChargeIdOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchChargeIdValue" class="search-input">
+          </div>
+          
+          <div class="search-row">
+            <label>Description</label>
+            <select id="searchDescOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchDescValue" class="search-input">
+          </div>
+          
+          <div class="search-btn-container">
+            <button type="button" class="btn-execute-search" onclick="executeChargeSearch()">Search</button>
+          </div>
+        </div>
+
+        <div class="search-results-container">
+          <div class="results-label">Search Results</div>
+          <div class="results-table-wrapper">
+            <table class="search-results-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;"></th>
+                  <th style="width: 150px;">ChargeID</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="chargeSearchResultsBody">
+                <tr>
+                  <td colspan="3" class="no-results">No results. Enter search criteria and click Search.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="search-actions-bar">
+          <button type="button" class="btn-nav-arrow" onclick="navigatePrevious()">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="btn-ok-select" onclick="selectChargeAndClose()">OK</button>
+          <button type="button" class="btn-nav-arrow" onclick="navigateNext()">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Currency Search Modal -->
+  <div id="currencySearchModal" class="kairo-modal">
+    <div class="modal-content modal-search-dialog">
+      <div class="modal-header-search">
+        <i class="bi bi-cash-stack"></i>
+        <span>Currency</span>
+        <button type="button" class="modal-close" onclick="closeModal('currencySearchModal')">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body-search">
+        <div class="search-criteria-grid">
+          <div class="search-row">
+            <label>Currency ID</label>
+            <select id="searchCurrencyIdOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchCurrencyIdValue" class="search-input">
+          </div>
+          
+          <div class="search-row">
+            <label>Description</label>
+            <select id="searchCurrencyDescOp" class="search-operator">
+              <option value="like">Like</option>
+              <option value="equals">Equals</option>
+            </select>
+            <input type="text" id="searchCurrencyDescValue" class="search-input">
+          </div>
+          
+          <div class="search-btn-container">
+            <button type="button" class="btn-execute-search" onclick="executeCurrencySearch()">Search</button>
+          </div>
+        </div>
+
+        <div class="search-results-container">
+          <div class="results-label">Search Results</div>
+          <div class="results-table-wrapper">
+            <table class="search-results-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;"></th>
+                  <th style="width: 150px;">CurrencyID</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="currencySearchResultsBody">
+                <tr>
+                  <td colspan="3" class="no-results">No results. Enter search criteria and click Search.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="search-actions-bar">
+          <button type="button" class="btn-nav-arrow" onclick="navigateCurrencyPrevious()">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="btn-ok-select" onclick="selectCurrencyAndClose()">OK</button>
+          <button type="button" class="btn-nav-arrow" onclick="navigateCurrencyNext()">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>

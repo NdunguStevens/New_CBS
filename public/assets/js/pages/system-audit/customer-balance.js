@@ -57,22 +57,37 @@
 
     async function onBranchIdBlur(e) {
         const branchId = e.target.value.trim();
-        const txtHeadOffice = txtBranchId.parentElement.nextElementSibling; // Get the read-only input next to it
+        // Use more specific selection or ID if possible. Falling back to traversal if ID not present.
+        // But better to add ID in HTML for robustness especially if layout changes.
+        // Given current HTML structure: input#txtBranchId -> div -> div (flex parent) -> input (read-only)
 
-        if (!txtHeadOffice || txtHeadOffice.tagName !== 'INPUT') return;
+        let txtBranchDescription = document.getElementById('txtBranchDescription');
+
+        // Fallback if ID wasn't added yet, use traversal
+        if (!txtBranchDescription) {
+            const wrapper = document.getElementById('txtBranchId').closest('.form-group');
+            if (wrapper) {
+                const inputs = wrapper.querySelectorAll('input');
+                if (inputs.length >= 2) {
+                    txtBranchDescription = inputs[1]; // The second input in the group
+                }
+            }
+        }
+
+        if (!txtBranchDescription) return;
 
         if (!branchId) {
-            txtHeadOffice.value = '';
+            txtBranchDescription.value = '';
             return;
         }
 
-        txtHeadOffice.value = 'Loading...';
+        txtBranchDescription.value = 'Loading...';
 
         const SystemAuditService = global.SystemAuditService;
         if (!SystemAuditService) return;
 
         const payload = {
-            BankID: branchId
+            BankID: '00'
         };
 
         try {
@@ -85,16 +100,16 @@
 
                 if (branchInfo) {
                     const branchName = branchInfo.BranchName || branchInfo.Description || branchInfo.Name || "";
-                    txtHeadOffice.value = branchName;
+                    txtBranchDescription.value = branchName;
                 } else {
-                    txtHeadOffice.value = 'Branch not found';
+                    txtBranchDescription.value = 'Branch not found'; // Placeholder-like behavior as requested
                 }
             } else {
-                txtHeadOffice.value = '';
+                txtBranchDescription.value = '';
             }
         } catch (error) {
             console.error('[CustomerBalance] Branch search error:', error);
-            txtHeadOffice.value = 'Error';
+            txtBranchDescription.value = 'Error';
         }
     }
 
@@ -126,11 +141,11 @@
         // OurBranchID, ProductID, Year, Mode, Status, OperatorID
 
         const payload = {
-            OurBranchID: txtBranchId ? txtBranchId.value : "",
+            OurBranchID: '0101',
             ProductID: txtProductId ? txtProductId.value : "",
             Year: txtYear ? parseInt(txtYear.value, 10) || 0 : 0,
-            Mode: "Q", // Assuming 'Q' for Query/View
-            Status: true,
+            // Mode: "Q", // Assuming 'Q' for Query/View
+            // Status: true,
             OperatorID: "CSADM" // Hardcoded for testing as per SQL example
         };
 

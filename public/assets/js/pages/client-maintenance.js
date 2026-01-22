@@ -756,6 +756,9 @@ class ClientMaintenancePage {
     if (!this.services || !this.services.length) {
       this.services = SERVICE_CATALOG.map((service) => ({
         ...service,
+        code: service.id,
+        description: service.name,
+        typeId: service.category || "TypeOfServiceID",
         status: false
       }));
     }
@@ -796,6 +799,8 @@ class ClientMaintenancePage {
     }
 
     this.services.forEach((service, index) => {
+      const serviceLabel = service?.code || service?.SubCodeID || service?.id || "-";
+      const categoryLabel = service?.description || service?.Description || service?.category || service?.typeId || "-";
       const row = document.createElement("tr");
       row.dataset.index = String(index);
       row.innerHTML = `
@@ -804,8 +809,8 @@ class ClientMaintenancePage {
             service.status ? "checked" : ""
           } />
         </td>
-        <td>${service.name}</td>
-        <td>${service.category || "-"}</td>
+        <td>${serviceLabel}</td>
+        <td>${categoryLabel}</td>
       `;
       this.servicesBody.appendChild(row);
     });
