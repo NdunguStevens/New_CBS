@@ -11,78 +11,86 @@
 <body>
     <!-- Premature Clear Effect Container -->
     <div class="clear-effect-container">
-        <!-- Action Buttons Top -->
-        <div class="action-bar">
-            <button class="btn-action btn-primary" id="viewBtn">
-                <i class="bi bi-eye-fill"></i> View
-            </button>
-            <button class="btn-action btn-warning" id="editBtn">
-                <i class="bi bi-pencil-fill"></i> Edit
-            </button>
-            <button class="btn-action btn-success" id="saveBtn">
-                <i class="bi bi-save-fill"></i> Save
-            </button>
-            <button class="btn-action btn-secondary" id="cancelBtn">
-                <i class="bi bi-x-circle"></i> Cancel
-            </button>
+        <!-- Main Content -->
+        <div class="clear-effect-content">
+            <div class="content-scroll">
+                <!-- Account Details Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-building"></i> Account Details</h3>
+                    </div>
+                    
+                    <div class="form-grid-two">
+                        <div class="form-group">
+                            <label for="branchId"><i class="bi bi-building-fill"></i> Branch ID <span class="required">*</span></label>
+                            <div class="input-display-group">
+                                <input type="text" id="branchId" class="form-input-small" placeholder="ID" value="0101">
+                                <input type="text" id="branchName" class="form-input-flex" value="Head Office" readonly>
+                                <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="accountId"><i class="bi bi-wallet2"></i> Account ID <span class="required">*</span></label>
+                            <div class="input-display-group">
+                                <input type="text" id="accountId" class="form-input-flex" placeholder="Enter Account ID">
+                                <button class="search-icon-btn-inline" id="searchAccountBtn" title="Search Account">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cheques Table -->
+                <div class="table-card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Cheque ID</th>
+                                    <th>Cheque Date</th>
+                                    <th>Value Date</th>
+                                    <th>Amount</th>
+                                    <th>Account ID</th>
+                                    <th>Bank Name</th>
+                                </tr>
+                            </thead>
+                            <tbody id="chequesTableBody">
+                                <tr class="empty-row">
+                                    <td colspan="6">No records to display.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div class="clear-effect-content">
-            <!-- Account Details Section -->
-            <div class="form-card">
-                <div class="card-header">
-                    <h3><i class="bi bi-building"></i> Account Details</h3>
-                </div>
-                
-                <div class="form-grid-two">
-                    <div class="form-group">
-                        <label for="branchId"><i class="bi bi-building-fill"></i> Branch ID <span class="required">*</span></label>
-                        <div class="input-display-group">
-                            <input type="text" id="branchId" class="form-input-small" placeholder="ID" value="0101">
-                            <input type="text" id="branchName" class="form-input-flex" value="Head Office" readonly>
-                            <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="accountId"><i class="bi bi-wallet2"></i> Account ID <span class="required">*</span></label>
-                        <div class="input-display-group">
-                            <input type="text" id="accountId" class="form-input-flex" placeholder="Enter Account ID">
-                            <button class="search-icon-btn-inline" id="searchAccountBtn" title="Search Account">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Cheques Table -->
-            <div class="table-card">
-                <div class="table-container">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Cheque ID</th>
-                                <th>Cheque Date</th>
-                                <th>Value Date</th>
-                                <th>Amount</th>
-                                <th>Account ID</th>
-                                <th>Bank Name</th>
-                            </tr>
-                        </thead>
-                        <tbody id="chequesTableBody">
-                            <tr class="empty-row">
-                                <td colspan="6">No records to display.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <!-- Right Action Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-view" id="viewBtn" title="View Cheques">
+                <i class="bi bi-eye-fill"></i>
+                <span>View</span>
+            </button>
+            <button class="btn-sidebar btn-edit" id="editBtn" title="Edit">
+                <i class="bi bi-pencil-fill"></i>
+                <span>Edit</span>
+            </button>
+            <button class="btn-sidebar btn-save" id="saveBtn" title="Save">
+                <i class="bi bi-save-fill"></i>
+                <span>Save</span>
+            </button>
+            <button class="btn-sidebar btn-cancel" id="cancelBtn" title="Cancel">
+                <i class="bi bi-x-circle-fill"></i>
+                <span>Cancel</span>
+            </button>
         </div>
     </div>
 
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="premature-clear-effect.js"></script>
 </body>
 </html>
