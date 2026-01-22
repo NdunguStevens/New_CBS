@@ -183,6 +183,14 @@
     },
 
     /**
+     * Get Account Transactions
+     * @param {object} requestData - { OurBranchID, AccountID, FromDate, ToDate, OperatorID }
+     */
+    getAccountTransactions(requestData) {
+      return postOldApi("p_GetAccountTransactions", requestData);
+    },
+
+    /**
      * Legacy method for backward compatibility
      * @deprecated Use getSystemCode from LookupService instead
      */
