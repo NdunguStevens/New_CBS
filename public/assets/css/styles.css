@@ -17410,6 +17410,19 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   }
 }
 
+/* Global overrides to ensure consistent chrome backgrounds */
+.window {
+  background-color: #E9ECF2 !important;
+}
+
+.sidebar {
+  background-color: #E9ECF2 !important;
+}
+
+.action-panel {
+  background-color: #E9ECF2 !important;
+}
+
 /* Money/Currency Field Styles */
 .money-field,
 input[type="number"].money-field,
