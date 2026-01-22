@@ -3,7 +3,7 @@
   const environment = {
     production: false,
     name: 'LOCAL',
-    
+
     // Base URLs for different services
     baseUrlAuth: "http://172.17.50.10:6802",
     baseUrlClient: "http://172.17.50.10:6902",
@@ -14,6 +14,8 @@
     baseUrlCharges: "http://172.16.2.31:3306",
 
     // Optional defaults used by OldAPI screens that require Bank/Branch context.
+    // If your Auth session does not include BankID, set this to your bank code.
+    // Branch is usually sourced from the Auth session; set only if needed.
     defaultBankId: "00",
 
     // Temporary defaults until authentication/session wiring is complete.

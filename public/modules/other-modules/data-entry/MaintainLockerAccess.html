@@ -183,27 +183,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    (function initMaintainLockerAccess() {
-      document.querySelectorAll('[data-ml-route]').forEach((btn) => {
-        btn.addEventListener('click', (event) => {
-          event.preventDefault();
-          const route = btn.dataset.mlRoute;
-          if (route) {
-            window.location.href = route;
-          }
-        });
-      });
-
-      const back = document.querySelector('[data-ml-back]');
-      if (back) {
-        back.addEventListener('click', (event) => {
-          event.preventDefault();
-          window.location.href = '../views/MaintainLocker.html';
-        });
-      }
-    })();
-  </script>
+  <script src="../../../assets/js/pages/other-modules/data-entry/MaintainLockerAccess.embedded.js"></script>
 </body>
 
 </html>
