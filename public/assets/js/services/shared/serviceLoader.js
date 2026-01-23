@@ -405,7 +405,6 @@
     await loadCore();
     // Consolidated system-utilities service (covers all system-utilities submodules)
     await loadScript(assetUrl('services/system-utilities/systemUtilitiesService.js'));
-<<<<<<< HEAD
   }
 
   /**
@@ -415,8 +414,24 @@
   async function loadLimitsCollateralService() {
     await loadCore();
     await loadScript('/assets/js/services/limits-collateral/limitsCollateralService.js');
-=======
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
+  }
+
+  /**
+   * Load System Auditing: Customer Balance service
+   * @returns {Promise} Resolves when CustomerBalanceService is loaded
+   */
+  async function loadCustomerBalanceService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-audit/customerBalanceService.js');
+  }
+
+  /**
+   * Load System Branches service
+   * @returns {Promise} Resolves when SystemBranchesService is loaded
+   */
+  async function loadSystemBranchesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-audit/systemBranchesService.js');
   }
 
   /**
@@ -500,12 +515,9 @@
     loadCustomCodesLookupService,
     loadSearchService,
     loadLoansService,
-<<<<<<< HEAD
-<<<<<<< HEAD
+    loadCustomerBalanceService,
+    loadSystemBranchesService,
     loadLimitsCollateralService,
-=======
-=======
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
@@ -531,10 +543,6 @@
     loadStaticDataService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
-<<<<<<< HEAD
->>>>>>> 8ddcc41d999cc397e6dd61839667a4bfba249886
-=======
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
