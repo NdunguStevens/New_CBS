@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css?v=20260122" />
-  <link rel="stylesheet" href="../../assets/css/client-maintenance.css?v=20260122" />
+  <link rel="stylesheet" href="../../assets/css/client-maintenance.css?v=202601234" />
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
@@ -20,41 +20,51 @@
   <div class="cm-workspace">
     <form id="client-form" class="cm-shell-form" autocomplete="off" novalidate>
       <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-        <div class="cm-nav-section">
+        <div class="cm-nav-section is-open">
           <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Data Entry</span>
-            <i class="bi bi-chevron-down"></i>
+            onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+            <span class="cm-nav-toggle__label"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>DataEntry</span>
+            <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
           </button>
           <div class="cm-nav-items">
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address">
+              <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>
               <span>Address</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="introducer">
+              <i class="bi bi-person-vcard me-2" aria-hidden="true"></i>
               <span>Introducer Details</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="bank-accounts">
+              <i class="bi bi-bank me-2" aria-hidden="true"></i>
               <span>Bank Accounts</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="relation">
+              <i class="bi bi-people me-2" aria-hidden="true"></i>
               <span>Relation</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="client-profile">
+              <i class="bi bi-person-gear me-2" aria-hidden="true"></i>
               <span>Client Profile Change</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="demise">
+              <i class="bi bi-person-x me-2" aria-hidden="true"></i>
               <span>Demise Details</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf1">
+              <i class="bi bi-sliders me-2" aria-hidden="true"></i>
               <span>User Defined Fields 1</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf2">
+              <i class="bi bi-sliders me-2" aria-hidden="true"></i>
               <span>User Defined Fields 2</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf3">
+              <i class="bi bi-sliders me-2" aria-hidden="true"></i>
               <span>User Defined Fields 3</span>
             </button>
             <button type="button" class="cm-legacy-nav__item" data-dataentry-link="identity">
+              <i class="bi bi-card-list me-2" aria-hidden="true"></i>
               <span>Client Identity Types</span>
             </button>
           </div>
@@ -62,12 +72,13 @@
 
         <div class="cm-nav-section">
           <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">View</span>
-            <i class="bi bi-chevron-down"></i>
+            onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+            <span class="cm-nav-toggle__label"><i class="bi bi-eye me-2" aria-hidden="true"></i>View</span>
+            <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
           </button>
           <div class="cm-nav-items is-collapsed">
             <button type="button" class="cm-legacy-nav__item" data-view-link="signature-photo">
+              <i class="bi bi-image me-2" aria-hidden="true"></i>
               <span>Signature and Photograph</span>
             </button>
           </div>
@@ -75,9 +86,9 @@
 
         <div class="cm-nav-section">
           <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Recent Activities</span>
-            <i class="bi bi-chevron-down"></i>
+            onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+            <span class="cm-nav-toggle__label"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Recent Activities</span>
+            <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
           </button>
           <div class="cm-nav-items is-collapsed">
           </div>
@@ -1154,33 +1165,33 @@
       <aside class="cm-legacy-actions card-surface">
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
         </div>
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Navigation</p>
           <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev">
-            &lt;&lt; Previous
+            <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Previous
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next">
-            &gt;&gt; Next
+            Next<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
           </button>
         </div>
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Workflow</p>
           <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save">
-            Save
+            <i class="bi bi-save2 me-1" aria-hidden="true"></i>Save
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--accent" data-submit-action="approve" hidden>
-            Approve
+            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Approve
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="clear"
             data-visible-when="add">
-            Clear
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Clear
           </button>
           <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel">
-            Cancel
+            <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel
           </button>
         </div>
       </aside>
@@ -1416,7 +1427,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260122"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260123"></script>
 </body>
 
 </html>
