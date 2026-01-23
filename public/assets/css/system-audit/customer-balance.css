@@ -35,7 +35,7 @@ body.system-audit-customer-balance .window {
 
 body.system-audit-customer-balance .main-container {
   display: grid;
-  grid-template-columns: 1fr 160px;
+  grid-template-columns: 1fr 130px;
   gap: 10px;
   padding: 10px;
   align-items: start;
@@ -56,6 +56,12 @@ body.system-audit-customer-balance .form-row {
   align-items: center;
   gap: 3px;
   margin-bottom: 6px;
+}
+
+body.system-audit-customer-balance .year-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 body.system-audit-customer-balance .form-row label {
@@ -104,6 +110,23 @@ body.system-audit-customer-balance select:disabled {
 
 body.system-audit-customer-balance .input-small {
   width: 90px;
+}
+
+/* Match Branch ID textbox width (kairo-branch-control first column) */
+body.system-audit-customer-balance #years {
+  width: 140px;
+}
+
+body.system-audit-customer-balance #years:invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.18);
+}
+
+body.system-audit-customer-balance .field-error {
+  min-height: 12px;
+  font-size: 10px;
+  color: var(--danger);
+  padding-left: 2px;
 }
 
 body.system-audit-customer-balance .checkbox {
@@ -204,7 +227,7 @@ body.system-audit-customer-balance .grid-meta {
   white-space: nowrap;
 }
 
-body.system-audit-customer-balance .btn-action {
+body.system-audit-customer-balance .grid-toolbar .btn-action {
   height: 22px;
   padding: 0 8px;
   border: 1px solid var(--border);
@@ -216,7 +239,7 @@ body.system-audit-customer-balance .btn-action {
   font-weight: 700;
 }
 
-body.system-audit-customer-balance .btn-action:hover {
+body.system-audit-customer-balance .grid-toolbar .btn-action:hover {
   border-color: var(--primary);
   color: var(--primary);
   background: var(--secondary);
@@ -275,49 +298,36 @@ body.system-audit-customer-balance .no-records {
   font-size: 10px;
 }
 
-/* Right action panel */
-body.system-audit-customer-balance .actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: var(--secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px;
-  box-shadow: var(--shadow-sm);
+/* Right action panel buttons (match Account Maintenance action-panel / btn-action) */
+body.system-audit-customer-balance .action-panel {
+  width: 130px;
+  padding: 8px 6px;
 }
 
-body.system-audit-customer-balance .action-btn {
-  width: 100%;
-  height: 34px;
-  border-radius: 3px;
-  border: 1px solid rgba(10, 107, 165, 0.35);
-  background: var(--white);
-  color: var(--text-dark);
-  font-weight: 800;
-  font-size: 11px;
-  cursor: pointer;
-  transition: var(--transition);
+body.system-audit-customer-balance .action-buttons {
+  align-items: center;
 }
 
-body.system-audit-customer-balance .action-btn:hover {
-  border-color: rgba(10, 107, 165, 0.55);
-  background: #f3f7fc;
+body.system-audit-customer-balance .action-buttons .btn-action {
+  width: 112px;
 }
 
-body.system-audit-customer-balance .action-btn--primary {
-  border-color: rgba(10, 107, 165, 0.55);
-  color: #0a6ba5;
+body.system-audit-customer-balance .action-panel .btn-action {
+  justify-content: center;
 }
 
-body.system-audit-customer-balance .action-btn--warn {
-  border-color: rgba(243, 156, 18, 0.6);
-  color: #b26d00;
+body.system-audit-customer-balance .action-panel .btn-action i {
+  margin-right: 6px;
 }
 
-body.system-audit-customer-balance .action-btn--danger {
-  border-color: rgba(231, 76, 60, 0.55);
-  color: #b93a2e;
+body.system-audit-customer-balance .action-panel .btn-action.btn-action--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+body.system-audit-customer-balance .action-panel .btn-action.btn-action--danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--white);
 }
 
 @media (max-width: 980px) {
@@ -325,13 +335,22 @@ body.system-audit-customer-balance .action-btn--danger {
     grid-template-columns: 1fr;
   }
 
-  body.system-audit-customer-balance .actions {
+  body.system-audit-customer-balance .action-panel {
+    height: auto;
+    width: auto;
+    border-left: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  body.system-audit-customer-balance .action-buttons {
+    margin-top: 0;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: flex-start;
   }
 
-  body.system-audit-customer-balance .action-btn {
+  body.system-audit-customer-balance .action-buttons .btn-action {
     width: auto;
     min-width: 120px;
   }

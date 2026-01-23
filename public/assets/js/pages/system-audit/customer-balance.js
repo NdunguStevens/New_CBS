@@ -86,6 +86,42 @@
     return Number.isFinite(num) ? num : token;
   }
 
+  function setYearsError(message) {
+    const el = document.getElementById('yearsError');
+    if (el) el.textContent = message || '';
+  }
+
+  function validateYears({ report = false } = {}) {
+    const input = document.getElementById('years');
+    if (!input) return true;
+
+    const raw = String(input.value || '').trim();
+    setYearsError('');
+
+    if (!raw) {
+      input.setCustomValidity('');
+      return true;
+    }
+
+    if (!/^\d{4}$/.test(raw)) {
+      input.setCustomValidity('Enter a 4-digit year (YYYY).');
+      setYearsError('Enter a 4-digit year (YYYY).');
+      if (report) input.reportValidity();
+      return false;
+    }
+
+    const year = Number(raw);
+    if (!Number.isFinite(year) || year < 2000 || year > 2050) {
+      input.setCustomValidity('Year must be between 2000 and 2050.');
+      setYearsError('Year must be between 2000 and 2050.');
+      if (report) input.reportValidity();
+      return false;
+    }
+
+    input.setCustomValidity('');
+    return true;
+  }
+
   function pad2(n) {
     return String(n).padStart(2, '0');
   }
@@ -704,6 +740,11 @@
       return;
     }
 
+    if (!validateYears({ report: true })) {
+      console.warn(`${LOG_PREFIX} Year(s) validation failed; aborting Process.`);
+      return;
+    }
+
     const requestData = {
         OurBranchID: readValue('branchId'),
         ProductID: document.getElementById('allProducts')?.checked ? null: readValue('productId'),
@@ -861,6 +902,13 @@
       allProductsCheckbox.addEventListener('change', syncAllProductsUI);
     }
 
+    const yearsInput = document.getElementById('years');
+    if (yearsInput && yearsInput.dataset.cbBound !== '1') {
+      yearsInput.dataset.cbBound = '1';
+      yearsInput.addEventListener('input', () => validateYears({ report: false }));
+      yearsInput.addEventListener('blur', () => validateYears({ report: true }));
+    }
+
     // Sidebar Process button
     const processBtn = document.querySelector('[data-role="process"]');
     if (processBtn && processBtn.dataset.cbBound !== '1') {
@@ -897,6 +945,9 @@
 
     // keep product controls in sync on load
     syncAllProductsUI();
+
+    // validate Year(s) on load (clear any stale message)
+    validateYears({ report: false });
 
     // initialize grid meta
     renderGrid();
