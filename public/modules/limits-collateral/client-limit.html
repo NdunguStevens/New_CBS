@@ -1,337 +1,214 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Client Limit · Limits &amp; Collateral</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <link rel="stylesheet" href="client-limit.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Limit · Limits & Collateral</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="client-limit.css">
 </head>
 
-<body class="client-limit copilot-theme" data-page="client-limit">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body>
+  <div class="window">
+    <!-- Main Container -->
+    <div class="main-container">
 
-  <div class="cm-workspace">
-    <form class="cm-shell-form" autocomplete="off" novalidate>
-      <!-- Left nav intentionally hidden for this screen (CSS) -->
-      <aside class="cm-legacy-nav card-surface" aria-hidden="true"></aside>
+      <!-- Form Content -->
+      <div class="form-content">
+        <!-- Row 1: Branch ID -->
+        <div class="form-row">
+          <label class="label-blue">Branch ID</label>
+          <div class="lookup-group" style="width: 500px;">
+            <input type="text" id="BranchId" value="0325" style="width: 60px;">
+            <input type="text" id="BranchName" value="Tillil" style="flex: 1;" readonly>
+            <button class="btn-lookup">🔍</button>
+          </div>
+        </div>
 
-      <section class="cm-legacy-content">
-        <!-- Header Section: Client Limit -->
-        <section class="cm-top-identifiers card-surface" aria-label="Client limit header">
-          <div class="cl-header-grid">
-            <!-- Left Column -->
-            <div class="cl-column-left">
-              <div class="cbs-field">
-                <label class="cbs-label" for="BranchId">Branch ID</label>
-                <div class="input-group">
-                  <input id="BranchId" class="form-control" type="text" value="0303" aria-label="Branch ID" style="flex: 0 0 80px;" />
-                  <input id="BranchName" class="form-control" type="text" readonly aria-label="Branch Name" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search branch">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="LimitId">Limit ID</label>
-                <div class="input-group">
-                  <input id="LimitId" class="form-control" type="text" aria-label="Limit ID" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search limit">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="ClientId">Client ID</label>
-                <div class="input-group">
-                  <input id="ClientId" class="form-control" type="text" aria-label="Client ID" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search client">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="LimitLevel">Limit Level</label>
-                <select id="LimitLevel" class="form-select">
-                  <option value="">--Select--</option>
-                  <option value="Client" selected>Client</option>
-                  <option value="Account">Account</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="EffectiveDate">Effective Date</label>
-                <select id="EffectiveDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="SanctionedDate">Sanctioned Date</label>
-                <select id="SanctionedDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="DpDefinition">DP Definition</label>
-                <select id="DpDefinition" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="Remarks">Remarks</label>
-                <textarea id="Remarks" class="form-control" rows="3"></textarea>
-              </div>
-            </div>
-
-            <!-- Right Column -->
-            <div class="cl-column-right">
-              <div class="cbs-field">
-                <label class="cbs-label" for="ReferenceNo">Reference No.</label>
-                <input id="ReferenceNo" class="form-control" type="text" aria-label="Reference No." />
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="CurrencyId">Currency ID</label>
-                <div class="input-group">
-                  <input id="CurrencyId" class="form-control" type="text" aria-label="Currency ID" style="flex: 0 0 80px;" />
-                  <input id="CurrencyName" class="form-control" type="text" readonly aria-label="Currency Name" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search currency">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="LimitType">Limit Type</label>
-                <select id="LimitType" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="ExpiryDate">Expiry Date</label>
-                <select id="ExpiryDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="SanctionedLimit">Sanctioned Limit</label>
-                <input id="SanctionedLimit" class="form-control" type="text" aria-label="Sanctioned Limit" />
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="DrawingPower">Drawing Power</label>
-                <input id="DrawingPower" class="form-control" type="text" aria-label="Drawing Power" />
-              </div>
+        <!-- Row 2: Limit ID | Reference No. -->
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Limit ID</label>
+            <div class="lookup-group">
+              <input type="text" id="LimitId" class="input-full">
+              <button class="btn-lookup">🔍</button>
             </div>
           </div>
-        </section>
+          <div class="col">
+            <label>Reference No.</label>
+            <input type="text" id="ReferenceNo" class="input-full">
+          </div>
+        </div>
 
-        <!-- Limit Details Section -->
-        <section class="card-surface" aria-label="Limit details">
-          <div class="cl-section-title">Limit Details</div>
-
-          <div class="cl-limit-details-container">
-            <div class="table-responsive">
-              <table class="table table-sm table-bordered cl-limit-details-table">
-                <thead>
-                  <tr>
-                    <th>LimitID</th>
-                    <th>ProductID</th>
-                    <th>LimitAmount</th>
-                    <th>UtilizedAmount</th>
-                    <th>LimitTypeID</th>
-                    <th>LimitStatusID</th>
-                    <th>WithdrawnBy</th>
-                    <th>WithdrawnReason</th>
-                  </tr>
-                </thead>
-                <tbody id="limitDetailsTableBody">
-                  <!-- Data will be populated dynamically -->
-                  <tr>
-                    <td colspan="8" class="text-center text-muted">No limit details available</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="cl-limit-details-actions">
-              <button type="button" class="btn btn-outline-primary" id="btnAlter">Alter</button>
-              <button type="button" class="btn btn-outline-primary" id="btnUpdate">Update</button>
+        <!-- Row 3: Client ID | Currency ID -->
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Client ID</label>
+            <div class="lookup-group">
+              <input type="text" id="ClientId" style="width: 70px;">
+              <input type="text" id="ClientName" style="flex: 1;" readonly>
+              <button class="btn-lookup">🔍</button>
             </div>
           </div>
-        </section>
+          <div class="col">
+            <label class="label-blue">Currency ID</label>
+            <div class="lookup-group">
+              <input type="text" id="CurrencyId" style="width: 70px;">
+              <input type="text" id="CurrencyName" style="flex: 1;" readonly>
+              <button class="btn-lookup">🔍</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Limit Level | Limit Type -->
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Limit Level</label>
+            <select id="LimitLevel" class="input-full">
+              <option value="Client" selected>Client</option>
+              <option value="Account">Account</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Limit Type</label>
+            <select id="LimitType" class="input-full">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 5: Effective Date | Expiry Date -->
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Effective Date</label>
+            <select id="EffectiveDate" class="input-full">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Expiry Date</label>
+            <select id="ExpiryDate" class="input-full">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 6: Sanctioned Date | Sanctioned Limit -->
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Sanctioned Date</label>
+            <select id="SanctionedDate" class="input-full">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Sanctioned Limit</label>
+            <input type="text" id="SanctionedLimit" class="input-full money-field">
+          </div>
+        </div>
+
+        <!-- Row 7: DP Definition | Drawing Power -->
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">DP Definition</label>
+            <select id="DpDefinition" class="input-full">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>Drawing Power</label>
+            <input type="text" id="DrawingPower" class="input-full money-field">
+          </div>
+        </div>
+
+        <!-- Row 8: Remarks -->
+        <div class="form-row">
+          <label>Remarks</label>
+          <input type="text" id="Remarks" class="input-full" style="width: 100%; max-width: none;">
+        </div>
 
         <!-- Behind The Scene Section -->
-        <section class="card-surface" aria-label="Behind the scene">
-          <div class="cl-section-title">Behind The Scene</div>
-
-          <div class="cl-behind-grid">
-            <!-- Row 1 -->
-            <div class="cbs-field">
-              <label class="cbs-label" for="NetCollateralValue">Net Collateral Value</label>
-              <input id="NetCollateralValue" class="form-control" type="text" readonly />
+        <div class="section-title">Behind The Scene</div>
+        <div class="behind-scene">
+          <div class="form-row three-col">
+            <div class="col">
+              <label>Net Collateral Value</label>
+              <input type="text" id="NetCollateralValue" readonly>
             </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="Status">Status</label>
-              <input id="Status" class="form-control" type="text" readonly />
+            <div class="col">
+              <label>Status</label>
+              <input type="text" id="Status" readonly>
             </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="TotalApportionedValue">Total Apportioned Value</label>
-              <input id="TotalApportionedValue" class="form-control" type="text" readonly />
-            </div>
-
-            <!-- Row 2 -->
-            <div class="cbs-field">
-              <label class="cbs-label" for="WithdrawnDate">Withdrawn Date</label>
-              <input id="WithdrawnDate" class="form-control" type="text" readonly />
-            </div>
-
-            <div class="cbs-field cbs-field--span-2">
-              <label class="cbs-label" for="WithdrawnReason">Withdrawn Reason</label>
-              <textarea id="WithdrawnReason" class="form-control" rows="2" readonly></textarea>
-            </div>
-
-            <!-- Row 3 -->
-            <div class="cbs-field">
-              <label class="cbs-label" for="CreatedBy">Created By</label>
-              <input id="CreatedBy" class="form-control" type="text" readonly />
-            </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="ModifiedBy">Modified By</label>
-              <input id="ModifiedBy" class="form-control" type="text" readonly />
-            </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-              <input id="SupervisedBy" class="form-control" type="text" readonly />
-            </div>
-
-            <!-- Row 4 -->
-            <div class="cbs-field">
-              <label class="cbs-label" for="CreatedOn">Created On</label>
-              <input id="CreatedOn" class="form-control" type="text" readonly />
-            </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="ModifiedOn">Modified On</label>
-              <input id="ModifiedOn" class="form-control" type="text" readonly />
-            </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-              <input id="SupervisedOn" class="form-control" type="text" readonly />
+            <div class="col">
+              <label>Total Apportioned Value</label>
+              <input type="text" id="TotalApportionedValue" readonly>
             </div>
           </div>
-        </section>
-
-        <!-- Product Limits Section -->
-        <section class="card-surface" aria-label="Product limits">
-          <div class="cl-section-title">Product Limits</div>
-
-          <div class="table-responsive">
-            <table class="table table-sm table-striped table-bordered">
-              <thead class="table-light">
-                <tr>
-                  <th>Product ID</th>
-                  <th>Account ID</th>
-                  <th>Limit Amount</th>
-                  <th>Utilized Amount</th>
-                  <th>Available</th>
-                  <th>Limit Type</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="productLimitsTableBody">
-                <tr>
-                  <td colspan="7" class="text-center text-muted">No product limits available</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="form-row two-col">
+            <div class="col" style="flex: 0 0 33.33%;">
+              <label>Withdrawn Date</label>
+              <input type="text" id="WithdrawnDate" readonly>
+            </div>
+            <div class="col" style="flex: 1;">
+              <label>Withdrawn Reason</label>
+              <input type="text" id="WithdrawnReason" readonly style="width: 100%; max-width: none;">
+            </div>
           </div>
-        </section>
-
-        <!-- Collaterals Section -->
-        <section class="card-surface" aria-label="Limit collaterals">
-          <div class="cl-section-title">Limit Collaterals</div>
-
-          <div class="table-responsive">
-            <table class="table table-sm table-striped table-bordered">
-              <thead class="table-light">
-                <tr>
-                  <th>Collateral ID</th>
-                  <th>Collateral Type</th>
-                  <th>Collateral Value</th>
-                  <th>Apportioned Value</th>
-                  <th>Apportionment Rate</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="collateralsTableBody">
-                <tr>
-                  <td colspan="6" class="text-center text-muted">No collaterals available</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="form-row three-col">
+            <div class="col">
+              <label>Created By</label>
+              <input type="text" id="CreatedBy" readonly>
+            </div>
+            <div class="col">
+              <label>Modified By</label>
+              <input type="text" id="ModifiedBy" readonly>
+            </div>
+            <div class="col">
+              <label>Supervised By</label>
+              <input type="text" id="SupervisedBy" readonly>
+            </div>
           </div>
-        </section>
-      </section>
-
-      <!-- Right Actions Rail -->
-      <aside class="cm-legacy-actions card-surface" aria-label="Form actions">
-        <div class="cl-actions-container">
-          <div class="cl-action-arrows">
-            <button type="button" class="btn btn-sm btn-outline-success" id="btnPrevious">
-              <i class="bi bi-arrow-left"></i>
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-success" id="btnNext">
-              <i class="bi bi-arrow-right"></i>
-            </button>
+          <div class="form-row three-col">
+            <div class="col">
+              <label>Created On</label>
+              <input type="text" id="CreatedOn" readonly>
+            </div>
+            <div class="col">
+              <label>Modified On</label>
+              <input type="text" id="ModifiedOn" readonly>
+            </div>
+            <div class="col">
+              <label>Supervised On</label>
+              <input type="text" id="SupervisedOn" readonly>
+            </div>
           </div>
-          <button type="button" class="btn btn-secondary cl-action-btn" data-action="withdraw" id="btnWithdraw">
-            <span>Withdraw</span>
-          </button>
-          <button type="button" class="btn btn-primary cl-action-btn" data-action="view" id="btnView">
-            <span>View</span>
-          </button>
-          <button type="button" class="btn btn-primary cl-action-btn" data-action="add" id="btnAdd">
-            <span>Add</span>
-          </button>
-          <button type="button" class="btn btn-primary cl-action-btn" data-action="edit" id="btnEdit">
-            <span>Edit</span>
-          </button>
-          <button type="button" class="btn btn-primary cl-action-btn" data-action="save" id="btnSave">
-            <span>Save</span>
-          </button>
-          <button type="button" class="btn btn-secondary cl-action-btn" data-action="cancel" id="btnCancel">
-            <span>Cancel</span>
-          </button>
         </div>
-      </aside>
-    </form>
+      </div>
+
+      <!-- Right Action Panel -->
+      <div class="action-panel">
+        <div class="nav-group">
+          <button class="btn-nav" id="btnPrevious" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+          <button class="btn-nav" id="btnNext" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn-action" id="btnWithdraw"><i class="bi bi-arrow-down-circle me-2"></i>Withdraw</button>
+          <button class="btn-action" id="btnView"><i class="bi bi-eye me-2"></i>View</button>
+          <button class="btn-action" id="btnAdd"><i class="bi bi-plus-circle me-2"></i>Add</button>
+          <button class="btn-action" id="btnEdit" disabled><i class="bi bi-pencil-square me-2"></i>Edit</button>
+          <button class="btn-action" id="btnSave" disabled><i class="bi bi-save2 me-2"></i>Save</button>
+          <button class="btn-action" id="btnCancel" disabled><i class="bi bi-x-circle me-2"></i>Cancel</button>
+        </div>
+      </div>
+
+    </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="formToast" class="alert position-fixed bottom-0 end-0 m-3 d-none" role="alert" style="min-width: 300px; z-index: 9999;"></div>
+  <!-- Alert Message -->
+  <div id="formToast" class="alert-message"></div>
 
-  <!-- Scripts -->
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="client-limit.js"></script>
 </body>
