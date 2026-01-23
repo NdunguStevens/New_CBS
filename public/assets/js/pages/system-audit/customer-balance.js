@@ -24,7 +24,9 @@
     filteredRows: [],
     query: '',
     pageSize: 10,
-    pageIndex: 0
+    pageIndex: 0,
+    pageRows: [],
+    selectedIds: new Set()
   };
 
   const branchLookupState = {
@@ -84,9 +86,207 @@
     return Number.isFinite(num) ? num : token;
   }
 
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function formatLegacyDateTime(date = new Date()) {
+    const mm = pad2(date.getMonth() + 1);
+    const dd = pad2(date.getDate());
+    const yyyy = String(date.getFullYear());
+    const hh = pad2(date.getHours());
+    const min = pad2(date.getMinutes());
+    const ss = pad2(date.getSeconds());
+    return `${mm}/${dd}/${yyyy} ${hh}:${min}:${ss}`;
+  }
+
+  function safe(value) {
+    return value == null ? '' : String(value);
+  }
+
+  function tryParseNumber(value) {
+    if (value == null) return null;
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+
+    const raw = String(value).trim();
+    if (!raw) return null;
+
+    // Support negatives like (123.45)
+    const isParenNegative = /^\(.*\)$/.test(raw);
+    const withoutParens = isParenNegative ? raw.slice(1, -1) : raw;
+
+    // Keep digits, dot, comma, minus
+    let cleaned = withoutParens.replace(/[^0-9,.-]/g, '');
+    if (!cleaned) return null;
+
+    // If we have commas but no dot, treat comma as decimal separator.
+    if (cleaned.includes(',') && !cleaned.includes('.')) {
+      cleaned = cleaned.replace(/,/g, '.');
+    } else {
+      // Otherwise, treat commas as thousand separators.
+      cleaned = cleaned.replace(/,/g, '');
+    }
+
+    const num = Number.parseFloat(cleaned);
+    if (!Number.isFinite(num)) return null;
+    return isParenNegative ? -Math.abs(num) : num;
+  }
+
+  function format2(value) {
+    const num = tryParseNumber(value);
+    if (num == null) return safe(value);
+    try {
+      return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+    } catch {
+      return num.toFixed(2);
+    }
+  }
+
+  function pickByKey(row, candidates = []) {
+    for (const key of candidates) {
+      if (row && Object.prototype.hasOwnProperty.call(row, key) && row[key] != null && row[key] !== '') {
+        return row[key];
+      }
+    }
+    return '';
+  }
+
+  function pickByKeyRegex(row, regex) {
+    if (!row) return '';
+    for (const key of Object.keys(row)) {
+      if (regex.test(key) && row[key] != null && row[key] !== '') return row[key];
+    }
+    return '';
+  }
+
+  function extractAccountId(row) {
+    return safe(
+      pickByKey(row, ['AccountID', 'AccountId', 'accountId', 'accountID', 'AcctID', 'AcctId', 'AccountNo', 'AccountNumber']) ||
+        pickByKeyRegex(row, /(account).*id/i)
+    ).trim();
+  }
+
+  function extractNewBalanceRaw(row) {
+    return (
+      pickByKey(row, ['NewBalance', 'CurrentBalance', 'Balance', 'NewBal', 'ClosingBalance', 'BalanceAfter']) ||
+      pickByKeyRegex(row, /(new|current|closing).*bal/i)
+    );
+  }
+
+  function extractPrevBalanceRaw(row) {
+    return (
+      pickByKey(row, ['PreviousBalance', 'PrevBalance', 'OldBalance', 'PrevBal', 'OpeningBalance', 'BalanceBefore']) ||
+      pickByKeyRegex(row, /(prev|previous|old|opening).*bal/i)
+    );
+  }
+
+  function extractAccountTypeId(row) {
+    const value =
+      pickByKey(row, ['SystemSubID', 'SystemSubId', 'AccountTypeID', 'AccountTypeId', 'AccountType', 'AcctTypeID', 'AcctTypeId']) ||
+      pickByKeyRegex(row, /(system).*sub.*id/i);
+    return safe(value).trim();
+  }
+
+  function escapeXml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function buildCorrectionEntriesXml(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    return list
+      .map((row) => {
+        const accountId = extractAccountId(row);
+        if (!accountId) return '';
+
+        const prevBalRaw = extractPrevBalanceRaw(row);
+        const prevBalNum = tryParseNumber(prevBalRaw);
+        const prevBalance = prevBalNum == null ? String(prevBalRaw ?? '').trim() : String(prevBalNum);
+        if (!String(prevBalance).trim()) return '';
+
+        const newBalRaw = extractNewBalanceRaw(row);
+        const newBalNum = tryParseNumber(newBalRaw);
+        const newBalance = newBalNum == null ? String(newBalRaw ?? '').trim() : String(newBalNum);
+        if (!String(newBalance).trim()) return '';
+        return (
+          '<dt_CorrectionEntries>' +
+          `<AccountID>${escapeXml(accountId)}</AccountID>` +
+          `<PrevBalance>${escapeXml(prevBalance)}</PrevBalance>` +
+          `<NewBalance>${escapeXml(newBalance)}</NewBalance>` +
+          '</dt_CorrectionEntries>'
+        );
+      })
+      .filter(Boolean)
+      .join('');
+  }
+
   function normalizeRows(result) {
     const data = result?.data;
     if (Array.isArray(data)) return data;
+
+    function parseDetailRecordsXml(detailRecordsXml) {
+      const xml = String(detailRecordsXml || '').trim();
+      if (!xml) return [];
+
+      const wrapped = /<\s*DetailRecords\b/i.test(xml) ? xml : `<DetailRecords>${xml}</DetailRecords>`;
+
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(wrapped, 'text/xml');
+        const parseError = doc.getElementsByTagName('parsererror')[0];
+        if (parseError) {
+          console.warn(`${LOG_PREFIX} DetailRecords XML parse error`, parseError?.textContent);
+          return [];
+        }
+
+        const root = doc.getElementsByTagName('DetailRecords')[0] || doc.documentElement;
+        if (!root) return [];
+
+        const rows = [];
+        const children = Array.from(root.children || []);
+        for (const rowEl of children) {
+          const row = {};
+          for (const fieldEl of Array.from(rowEl.children || [])) {
+            const key = fieldEl.tagName;
+            const value = (fieldEl.textContent || '').trim();
+            row[key] = value;
+          }
+          if (Object.keys(row).length) rows.push(row);
+        }
+        return rows;
+      } catch (err) {
+        console.warn(`${LOG_PREFIX} DetailRecords XML parse failed`, err);
+        return [];
+      }
+    }
+
+    // Some OldAPI responses return rows under DetailRecords.
+    if (data && Array.isArray(data.DetailRecords)) {
+      console.log(`${LOG_PREFIX} Using data.DetailRecords for grid rows`);
+      return data.DetailRecords;
+    }
+    if (data && typeof data.DetailRecords === 'string') {
+      const rows = parseDetailRecordsXml(data.DetailRecords);
+      if (rows.length) {
+        console.log(`${LOG_PREFIX} Using parsed data.DetailRecords XML for grid rows`);
+        return rows;
+      }
+    }
+    if (data && Array.isArray(data.DetailsRecords)) {
+      console.log(`${LOG_PREFIX} Using data.DetailsRecords for grid rows`);
+      return data.DetailsRecords;
+    }
+    if (data && typeof data.DetailsRecords === 'string') {
+      const rows = parseDetailRecordsXml(data.DetailsRecords);
+      if (rows.length) {
+        console.log(`${LOG_PREFIX} Using parsed data.DetailsRecords XML for grid rows`);
+        return rows;
+      }
+    }
 
     // CoreApi.normalizeResponse can return full payload for multi-details responses.
     // For Customer Balance, Details01 contains the grid rows; Details is metadata.
@@ -107,6 +307,17 @@
       console.log(`${LOG_PREFIX} Using result.Details01 for grid rows`);
       return result.Details01;
     }
+    if (Array.isArray(result?.DetailRecords)) {
+      console.log(`${LOG_PREFIX} Using result.DetailRecords for grid rows`);
+      return result.DetailRecords;
+    }
+    if (typeof result?.DetailRecords === 'string') {
+      const rows = parseDetailRecordsXml(result.DetailRecords);
+      if (rows.length) {
+        console.log(`${LOG_PREFIX} Using parsed result.DetailRecords XML for grid rows`);
+        return rows;
+      }
+    }
     if (Array.isArray(result?.Details)) {
       console.log(`${LOG_PREFIX} Using result.Details for grid rows (fallback)`);
       return result.Details;
@@ -123,71 +334,95 @@
       return;
     }
 
-    const safe = (v) => (v == null ? '' : String(v));
-
-    const pickByKey = (row, candidates = []) => {
-      for (const key of candidates) {
-        if (row && Object.prototype.hasOwnProperty.call(row, key) && row[key] != null && row[key] !== '') {
-          return row[key];
-        }
-      }
-      return '';
-    };
-
-    const pickByKeyRegex = (row, regex) => {
-      if (!row) return '';
-      for (const key of Object.keys(row)) {
-        if (regex.test(key) && row[key] != null && row[key] !== '') return row[key];
-      }
-      return '';
-    };
-
     tbody.innerHTML = rows
       .map((row) => {
-        const accountId = safe(
-          pickByKey(row, ['AccountID', 'AccountId', 'accountId', 'accountID', 'AcctID', 'AcctId', 'AccountNo', 'AccountNumber']) ||
-          pickByKeyRegex(row, /(account).*id/i)
-        );
+        const accountId = extractAccountId(row);
+
+        const isSelected = accountId ? gridState.selectedIds.has(String(accountId)) : false;
 
         const name = safe(
           pickByKey(row, ['Name', 'CustomerName', 'Customer', 'AccountName', 'ClientName', 'Client']) ||
           pickByKeyRegex(row, /(name)$/i)
         );
 
-        const prevBal = safe(
+        const prevBal = format2(
           pickByKey(row, ['PreviousBalance', 'PrevBalance', 'OldBalance', 'PrevBal', 'OpeningBalance', 'BalanceBefore']) ||
           pickByKeyRegex(row, /(prev|previous|old|opening).*bal/i)
         );
 
-        const newBal = safe(
-          pickByKey(row, ['NewBalance', 'CurrentBalance', 'Balance', 'NewBal', 'ClosingBalance', 'BalanceAfter']) ||
-          pickByKeyRegex(row, /(new|current|closing).*bal/i)
+        const newBal = format2(
+          extractNewBalanceRaw(row)
         );
 
-        const diff = safe(
+        const diff = format2(
           pickByKey(row, ['Differences', 'Difference', 'Diff', 'Variance']) ||
           pickByKeyRegex(row, /(diff|variance)/i)
         );
 
-        const debugJson = (() => {
-          try {
-            return JSON.stringify(row);
-          } catch {
-            return '';
-          }
-        })();
-
         return `
           <tr>
-            <td class="checkbox-col"><input type="checkbox"></td>
-            <td title='${debugJson.replace(/'/g, '&apos;')}'>${accountId}</td>
-            <td title='${debugJson.replace(/'/g, '&apos;')}'>${name}</td>
-            <td title='${debugJson.replace(/'/g, '&apos;')}'>${prevBal}</td>
-            <td title='${debugJson.replace(/'/g, '&apos;')}'>${newBal}</td>
-            <td title='${debugJson.replace(/'/g, '&apos;')}'>${diff}</td>
+            <td class="checkbox-col"><input type="checkbox" data-role="row-select" data-account-id="${escapeXml(accountId)}" ${isSelected ? 'checked' : ''}></td>
+            <td>${accountId}</td>
+            <td>${name}</td>
+            <td class="num">${prevBal}</td>
+            <td class="num">${newBal}</td>
+            <td class="num">${diff}</td>
           </tr>`;
       })
       .join('');
+
+    // Bind selection events after each render.
+    bindGridSelection();
+  }
+
+  function bindGridSelection() {
+    const table = document.querySelector('.data-table');
+    if (!table) return;
+
+    const headerSelectAll = table.querySelector('thead input[type="checkbox"]');
+    const rowChecks = Array.from(table.querySelectorAll('tbody input[type="checkbox"][data-role="row-select"]'));
+
+    // Update header checkbox state based on visible rows.
+    if (headerSelectAll) {
+      const totalVisible = rowChecks.length;
+      const checkedVisible = rowChecks.filter((c) => c.checked).length;
+      headerSelectAll.checked = totalVisible > 0 && checkedVisible === totalVisible;
+      headerSelectAll.indeterminate = checkedVisible > 0 && checkedVisible < totalVisible;
+
+      if (headerSelectAll.dataset.cbBound !== '1') {
+        headerSelectAll.dataset.cbBound = '1';
+        headerSelectAll.addEventListener('change', () => {
+          const wantChecked = !!headerSelectAll.checked;
+          for (const cb of rowChecks) {
+            cb.checked = wantChecked;
+            const id = cb.getAttribute('data-account-id') || '';
+            if (!id) continue;
+            if (wantChecked) gridState.selectedIds.add(id);
+            else gridState.selectedIds.delete(id);
+          }
+          // Recompute indeterminate
+          headerSelectAll.indeterminate = false;
+        });
+      }
+    }
+
+    for (const cb of rowChecks) {
+      if (cb.dataset.cbBound === '1') continue;
+      cb.dataset.cbBound = '1';
+      cb.addEventListener('change', () => {
+        const id = cb.getAttribute('data-account-id') || '';
+        if (!id) return;
+        if (cb.checked) gridState.selectedIds.add(id);
+        else gridState.selectedIds.delete(id);
+
+        // Update header state
+        if (headerSelectAll) {
+          const checkedVisible = rowChecks.filter((c) => c.checked).length;
+          headerSelectAll.checked = rowChecks.length > 0 && checkedVisible === rowChecks.length;
+          headerSelectAll.indeterminate = checkedVisible > 0 && checkedVisible < rowChecks.length;
+        }
+      });
+    }
   }
 
   function getGridEls() {
@@ -245,6 +480,8 @@
     const end = start + size;
     const pageRows = (gridState.filteredRows || []).slice(start, end);
 
+    gridState.pageRows = pageRows;
+
     renderTable(pageRows);
 
     const els = getGridEls();
@@ -259,6 +496,31 @@
     renderGrid();
   }
 
+  function resetGridUI() {
+    gridState.allRows = [];
+    gridState.filteredRows = [];
+    gridState.query = '';
+    gridState.pageIndex = 0;
+    gridState.pageRows = [];
+    gridState.selectedIds = new Set();
+
+    const els = getGridEls();
+    if (els.search) els.search.value = '';
+    renderGrid();
+  }
+
+  function clearFormFields() {
+    setValue('branchId', '');
+    setBranchName('');
+    setValue('productId', '');
+    setValue('productName', '');
+    setValue('years', '');
+
+    const allProductsCheckbox = document.getElementById('allProducts');
+    if (allProductsCheckbox) allProductsCheckbox.checked = true;
+    syncAllProductsUI();
+  }
+
   function renderLoading() {
     const tbody = document.querySelector('.data-table tbody');
     if (!tbody) return;
@@ -269,10 +531,41 @@
     const data = result?.data;
     const pick = (arr) => (Array.isArray(arr) && arr.length ? arr[0] : null);
 
+    const parseDetailRecordsXml = (detailRecordsXml) => {
+      const xml = String(detailRecordsXml || '').trim();
+      if (!xml) return [];
+      const wrapped = /<\s*DetailRecords\b/i.test(xml) ? xml : `<DetailRecords>${xml}</DetailRecords>`;
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(wrapped, 'text/xml');
+        const parseError = doc.getElementsByTagName('parsererror')[0];
+        if (parseError) return [];
+        const root = doc.getElementsByTagName('DetailRecords')[0] || doc.documentElement;
+        if (!root) return [];
+        const rows = [];
+        for (const rowEl of Array.from(root.children || [])) {
+          const row = {};
+          for (const fieldEl of Array.from(rowEl.children || [])) {
+            row[fieldEl.tagName] = (fieldEl.textContent || '').trim();
+          }
+          if (Object.keys(row).length) rows.push(row);
+        }
+        return rows;
+      } catch {
+        return [];
+      }
+    };
+
     if (Array.isArray(data)) return pick(data);
+    if (data && Array.isArray(data.DetailRecords)) return pick(data.DetailRecords);
+    if (data && typeof data.DetailRecords === 'string') return pick(parseDetailRecordsXml(data.DetailRecords));
+    if (data && Array.isArray(data.DetailsRecords)) return pick(data.DetailsRecords);
+    if (data && typeof data.DetailsRecords === 'string') return pick(parseDetailRecordsXml(data.DetailsRecords));
     if (data && Array.isArray(data.Details01)) return pick(data.Details01);
     if (data && Array.isArray(data.Details)) return pick(data.Details);
     if (Array.isArray(result?.Details01)) return pick(result.Details01);
+    if (Array.isArray(result?.DetailRecords)) return pick(result.DetailRecords);
+    if (typeof result?.DetailRecords === 'string') return pick(parseDetailRecordsXml(result.DetailRecords));
     if (Array.isArray(result?.Details)) return pick(result.Details);
     return null;
   }
@@ -281,10 +574,42 @@
     const data = result?.data;
     if (Array.isArray(data)) return data;
 
+    const parseDetailRecordsXml = (detailRecordsXml) => {
+      const xml = String(detailRecordsXml || '').trim();
+      if (!xml) return [];
+      const wrapped = /<\s*DetailRecords\b/i.test(xml) ? xml : `<DetailRecords>${xml}</DetailRecords>`;
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(wrapped, 'text/xml');
+        const parseError = doc.getElementsByTagName('parsererror')[0];
+        if (parseError) return [];
+        const root = doc.getElementsByTagName('DetailRecords')[0] || doc.documentElement;
+        if (!root) return [];
+        const rows = [];
+        for (const rowEl of Array.from(root.children || [])) {
+          const row = {};
+          for (const fieldEl of Array.from(rowEl.children || [])) {
+            row[fieldEl.tagName] = (fieldEl.textContent || '').trim();
+          }
+          if (Object.keys(row).length) rows.push(row);
+        }
+        return rows;
+      } catch {
+        return [];
+      }
+    };
+
+    if (data && Array.isArray(data.DetailRecords)) return data.DetailRecords;
+    if (data && typeof data.DetailRecords === 'string') return parseDetailRecordsXml(data.DetailRecords);
+    if (data && Array.isArray(data.DetailsRecords)) return data.DetailsRecords;
+    if (data && typeof data.DetailsRecords === 'string') return parseDetailRecordsXml(data.DetailsRecords);
+
     // Prefer Details01 if present
     if (data && Array.isArray(data.Details01)) return data.Details01;
     if (data && Array.isArray(data.Details)) return data.Details;
     if (Array.isArray(result?.Details01)) return result.Details01;
+    if (Array.isArray(result?.DetailRecords)) return result.DetailRecords;
+    if (typeof result?.DetailRecords === 'string') return parseDetailRecordsXml(result.DetailRecords);
     if (Array.isArray(result?.Details)) return result.Details;
     return [];
   }
@@ -416,6 +741,70 @@
     setGridRows(rows);
   }
 
+  async function rectifySelected() {
+    if (!CustomerBalanceService?.updateAccountBalance) {
+      console.error(`${LOG_PREFIX} CustomerBalanceService.updateAccountBalance not loaded.`);
+      return;
+    }
+
+    const selected = Array.from(gridState.selectedIds || []);
+    if (!selected.length) {
+      console.warn(`${LOG_PREFIX} Rectify clicked but no rows selected.`);
+      return;
+    }
+
+    // Map selected IDs to source rows from allRows.
+    const selectedRows = (gridState.allRows || []).filter((row) => {
+      const id = extractAccountId(row);
+      return id && gridState.selectedIds.has(String(id));
+    });
+
+    // Per backend contract: AccountTypeID must be 'C' for this rectify request.
+    const accountTypeId = 'C';
+
+    const detailRecordsXml = buildCorrectionEntriesXml(selectedRows);
+    if (!detailRecordsXml) {
+      console.warn(`${LOG_PREFIX} No valid DetailRecords could be built from selected rows.`);
+      return;
+    }
+
+    const operatorId = getOperatorId();
+    const now = formatLegacyDateTime();
+
+    const requestData = {
+      OurBranchID: readValue('branchId'),
+      AccountTypeID: accountTypeId,
+      DetailRecords: detailRecordsXml,
+      CreatedBy: operatorId,
+      CreatedOn: now,
+      SupervisedBy: operatorId
+    };
+
+    renderLoading();
+
+    console.groupCollapsed(`${LOG_PREFIX} Rectify -> dbo.ch_UpdateAccountBalance`);
+    console.log('Selected count', selected.length);
+    console.log('DetailRecords (xml)', detailRecordsXml);
+    console.log('RequestData', requestData);
+
+    const result = await CustomerBalanceService.updateAccountBalance(requestData);
+    console.log('Raw result', result);
+
+    if (!result?.success) {
+      console.error(`${LOG_PREFIX} Rectify failed`, result);
+      console.groupEnd();
+      // restore previous rows
+      renderGrid();
+      return;
+    }
+
+    console.groupEnd();
+
+    // Clear selection and refresh the grid by re-running view mode.
+    gridState.selectedIds = new Set();
+    await fetchCustomerBalance();
+  }
+
   function bind() {
     // Grid controls
     const gridEls = getGridEls();
@@ -480,6 +869,29 @@
         e.preventDefault();
         console.log(`${LOG_PREFIX} Process clicked`);
         fetchCustomerBalance();
+      });
+    }
+
+    // Cancel button clears fields + grid
+    const cancelBtn = document.querySelector('[data-role="cancel"]');
+    if (cancelBtn && cancelBtn.dataset.cbBound !== '1') {
+      cancelBtn.dataset.cbBound = '1';
+      cancelBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log(`${LOG_PREFIX} Cancel clicked -> clear form + grid`);
+        clearFormFields();
+        resetGridUI();
+      });
+    }
+
+    // Rectify button
+    const rectifyBtn = document.querySelector('[data-role="rectify"]');
+    if (rectifyBtn && rectifyBtn.dataset.cbBound !== '1') {
+      rectifyBtn.dataset.cbBound = '1';
+      rectifyBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log(`${LOG_PREFIX} Rectify clicked`);
+        rectifySelected();
       });
     }
 

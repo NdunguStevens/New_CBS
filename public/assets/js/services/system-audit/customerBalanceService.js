@@ -5,6 +5,7 @@
   const BASE_URL = (Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
   const ENDPOINT = `${BASE_URL}/api/OldAPI`;
   const FORM_ID = "dbo.ch_AccountBalance";
+  const UPDATE_FORM_ID = "dbo.ch_UpdateAccountBalance";
   const APP_NAME = "PROJECT_KAIRO";
 
   function formatLegacyRequestTime(date = new Date()) {
@@ -33,6 +34,25 @@
       // fields to match the requested legacy shape for this stored procedure.
       const envelope = CoreApi.makeRequestEnvelope(FORM_ID, requestData, APP_NAME);
       envelope.RequestID = FORM_ID;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(ENDPOINT, envelope);
+    }
+    ,
+
+    /**
+     * Rectify/update account balances.
+     * Expected payload shape (RequestData):
+     * { OurBranchID, AccountTypeID, DetailRecords, CreatedBy, CreatedOn, SupervisedBy }
+     */
+    updateAccountBalance(requestData) {
+      if (!CoreApi) {
+        throw new Error("CoreApi not loaded. Ensure ServiceLoader.loadCore() ran first.");
+      }
+
+      const envelope = CoreApi.makeRequestEnvelope(UPDATE_FORM_ID, requestData, APP_NAME);
+      envelope.RequestID = UPDATE_FORM_ID;
+      envelope.FormId = UPDATE_FORM_ID;
       envelope.RequestTime = formatLegacyRequestTime();
 
       return CoreApi.post(ENDPOINT, envelope);
