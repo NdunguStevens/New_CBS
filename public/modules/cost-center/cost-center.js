@@ -25,7 +25,7 @@
      * Initialize button event listeners
      */
     function initializeButtons() {
-        const buttons = document.querySelectorAll('.cc-btn-action');
+        const buttons = document.querySelectorAll('.btn-action');
         
         buttons.forEach(button => {
             button.addEventListener('click', function() {
@@ -41,10 +41,10 @@
     async function handleActionButtonClick(action) {
         console.log('Action clicked:', action);
 
-        const branchId = document.getElementById('ccBranchId')?.value || '';
-        const costCenterId = document.getElementById('ccCostCenterId')?.value || '';
-        const name = document.getElementById('ccName')?.value || '';
-        const status = document.getElementById('ccStatus')?.value || '';
+        const branchId = document.getElementById('BranchID')?.value || '';
+        const costCenterId = document.getElementById('CostCenterID')?.value || '';
+        const name = document.getElementById('Name')?.value || '';
+        const status = document.getElementById('Status')?.value || '';
         
         switch(action) {
             case 'view':
@@ -61,6 +61,9 @@
                 break;
             case 'save':
                 handleSave(branchId, costCenterId, name, status);
+                break;
+            case 'cancel':
+                handleCancel();
                 break;
             case 'activate':
                 handleActivate(costCenterId);
@@ -89,7 +92,7 @@
             return;
         }
 
-        const viewBtn = document.querySelector('.cc-btn-action[data-action="view"]');
+        const viewBtn = document.querySelector('.btn-action[data-action="view"]');
 
         try {
             if (viewBtn) viewBtn.disabled = true;
@@ -197,11 +200,11 @@
         };
 
         // Keep the ID user typed (don’t overwrite with null)
-        if (record.CostCenterID) setValue('ccCostCenterId', record.CostCenterID);
+        if (record.CostCenterID) setValue('CostCenterID', record.CostCenterID);
 
         // Name field: prefer CostCenter, then others
         const name = record.CostCenter ?? record.CostCenterName ?? record.Name ?? record.CostCenterDesc ?? record.Description ?? '-';
-        setValue('ccName', name);
+        setValue('Name', name);
 
         // Status: prefer IsActive, then Status, then StatusName
         let status = record.IsActive;
@@ -213,17 +216,28 @@
                 status = status ? 'Active' : 'Inactive';
             }
         }
-        setValue('ccStatus', status ?? '-');
+        setValue('Status', status ?? '-');
 
-        // CreatedBy, ModifiedBy, SupervisedBy: fallback to '-' if missing
-        setValue('ccCreatedBy', record.CreatedBy ?? '-');
-        setValue('ccModifiedBy', record.ModifiedBy ?? record.CreatedBy ?? '-');
-        setValue('ccSupervisedBy', record.SupervisedBy ?? '-');
+        // CreatedBy, ModifiedBy, SupervisedBy: try multiple variations
+        const createdBy = record.CreatedBy ?? record.Created_User ?? record.CreatedByUser ?? record.Created ?? '-';
+        const modifiedBy = record.ModifiedBy ?? record.Modified_User ?? record.ModifiedByUser ?? record.Modified ?? record.CreatedBy ?? record.Created_User ?? record.CreatedByUser ?? record.Created ?? '-';
+        const supervisedBy = record.SupervisedBy ?? record.Supervised_User ?? record.SupervisedByUser ?? record.Supervised ?? '-';
+        
+        setValue('CreatedBy', createdBy);
+        setValue('ModifiedBy', modifiedBy);
+        setValue('SupervisedBy', supervisedBy);
 
-        // CreatedOn, ModifiedOn, SupervisedOn: fallback to '-' if missing
-        setValue('ccCreatedOn', record.CreatedOn ?? '-');
-        setValue('ccModifiedOn', record.ModifiedOn ?? record.CreatedOn ?? '-');
-        setValue('ccSupervisedOn', record.SupervisedOn ?? '-');
+        // CreatedOn, ModifiedOn, SupervisedOn: try multiple variations
+        const createdOn = record.CreatedOn ?? record.Created_Date ?? record.CreatedAt ?? record.Created ?? '-';
+        const modifiedOn = record.ModifiedOn ?? record.Modified_Date ?? record.ModifiedAt ?? record.Modified ?? record.CreatedOn ?? record.Created_Date ?? record.CreatedAt ?? record.Created ?? '-';
+        const supervisedOn = record.SupervisedOn ?? record.Supervised_Date ?? record.SupervisedAt ?? record.Supervised ?? '-';
+        
+        setValue('CreatedOn', createdOn);
+        setValue('ModifiedOn', modifiedOn);
+        setValue('SupervisedOn', supervisedOn);
+        
+        // Update activate button text based on status
+        updateActivateButtonText();
     }
 
     /**
@@ -232,6 +246,7 @@
     function handleAdd() {
         clearFormFields();
         showNotification('New Cost Center ready for entry', 'success');
+        updateActivateButtonText();
     }
 
     /**
@@ -259,7 +274,7 @@
             return;
         }
 
-        const branchId = document.getElementById('ccBranchId')?.value || '';
+        const branchId = document.getElementById('BranchID')?.value || '';
         const operatorId = 'CSADM';
         const requestData = {
             OurBranchID: branchId,
@@ -321,17 +336,42 @@
     }
 
     /**
+     * Handle Cancel action
+     */
+    function handleCancel() {
+        if (confirm('Are you sure you want to cancel? Any unsaved changes will be lost.')) {
+            // Reset form or close window
+            try {
+                window.parent.closeCostCenter();
+            } catch (e) {
+                // If not in iframe, just reset form
+                clearFormFields();
+                showNotification('Operation cancelled', 'info');
+            }
+        }
+    }
+
+    /**
      * Handle Activate action
      */
     function handleActivate(costCenterId) {
         if (!costCenterId) {
-            showNotification('Please select a Cost Center to activate', 'warning');
+            showNotification('Please select a Cost Center to activate/deactivate', 'warning');
             return;
         }
         
-        showNotification(`Cost Center ${costCenterId} activated successfully`, 'success');
-        const statusField = document.getElementById('ccStatus');
-        if (statusField) statusField.value = 'Active';
+        const statusField = document.getElementById('Status');
+        const currentStatus = statusField ? statusField.value.toLowerCase() : '';
+        const isActive = currentStatus === 'active';
+        
+        const newStatus = isActive ? 'Inactive' : 'Active';
+        const action = isActive ? 'deactivated' : 'activated';
+        
+        showNotification(`Cost Center ${costCenterId} ${action} successfully`, 'success');
+        if (statusField) statusField.value = newStatus;
+        
+        // Update button text
+        updateActivateButtonText();
     }
 
     /**
@@ -352,6 +392,25 @@
     }
 
     /**
+     * Update Activate button text based on current status
+     */
+    function updateActivateButtonText() {
+        const statusField = document.getElementById('Status');
+        const activateBtn = document.querySelector('.btn-action[data-action="activate"]');
+        
+        if (!statusField || !activateBtn) return;
+        
+        const currentStatus = statusField.value.toLowerCase();
+        const isActive = currentStatus === 'active';
+        
+        const buttonText = isActive ? 'Deactivate' : 'Activate';
+        const iconClass = isActive ? 'bi-pause-circle' : 'bi-play-circle';
+        
+        // Update text content, keeping the icon
+        activateBtn.innerHTML = `<i class="bi ${iconClass}"></i>\n                        ${buttonText}`;
+    }
+
+    /**
      * Enable form fields for editing
      */
     function enableFormFields() {
@@ -368,15 +427,15 @@
      */
     function clearFormFields() {
         const ids = [
-            'ccCostCenterId',
-            'ccName',
-            'ccStatus',
-            'ccCreatedBy',
-            'ccModifiedBy',
-            'ccSupervisedBy',
-            'ccCreatedOn',
-            'ccModifiedOn',
-            'ccSupervisedOn'
+            'CostCenterID',
+            'Name',
+            'Status',
+            'CreatedBy',
+            'ModifiedBy',
+            'SupervisedBy',
+            'CreatedOn',
+            'ModifiedOn',
+            'SupervisedOn'
         ];
         ids.forEach((id) => {
             const el = document.getElementById(id);
