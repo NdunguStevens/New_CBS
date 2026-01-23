@@ -408,6 +408,15 @@
   }
 
   /**
+   * Load limits & collateral service
+   * @returns {Promise} Resolves when limits & collateral service is loaded
+   */
+  async function loadLimitsCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/limits-collateral/limitsCollateralService.js');
+  }
+
+  /**
    * Load System Auditing: Customer Balance service
    * @returns {Promise} Resolves when CustomerBalanceService is loaded
    */
@@ -508,6 +517,7 @@
     loadLoansService,
     loadCustomerBalanceService,
     loadSystemBranchesService,
+    loadLimitsCollateralService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
