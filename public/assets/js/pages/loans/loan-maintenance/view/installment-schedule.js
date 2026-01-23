@@ -38,4 +38,85 @@
   global.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') requestClose();
   });
+
+  // ========== Installment Schedule Logic ===========
+  // Helper to get parent field value (from parent Loan Maintenance form)
+  function getParentFieldValue(id) {
+    try {
+      if (window.parent && window.parent.document) {
+        const el = window.parent.document.getElementById(id);
+        return el ? el.value?.trim?.() : '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  const statusEl = root.querySelector('.lmis-status');
+
+  // Render results in the grid
+  function renderGrid(rows) {
+    const tbody = root.querySelector('.lmis-table tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (!rows || !rows.length) {
+      if (statusEl) {
+        statusEl.textContent = 'No Details Found  [No:1011]';
+        statusEl.style.display = '';
+      }
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td colspan="12" class="text-start">No records to display.</td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.style.display = 'none';
+    }
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="fw-bold">${row.InstallmentNo ?? ''}</td>
+        <td>${row.InstallmentDueDate ? row.InstallmentDueDate.split('T')[0] : ''}</td>
+        <td class="fw-bold">${row.LoanBalance ?? ''}</td>
+        <td>${row.PrincipalBalance ?? ''}</td>
+        <td class="fw-bold">${row.InstallmentAmount ?? ''}</td>
+        <td>${row.PrincipalDue ?? ''}</td>
+        <td>${row.InterestRate ?? ''}</td>
+        <td>${row.InterestDue ?? ''}</td>
+        <td>${row.ExpectedInterest ?? ''}</td>
+        <td>${row.Tax ?? ''}</td>
+        <td>${row.Others ?? ''}</td>
+        <td>${row.PaidStatus ?? ''}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  // Fetch and display installments
+  async function loadInstallments() {
+    const OurBranchID = getParentFieldValue('BranchID');
+    const AccountID = getParentFieldValue('AccountID');
+    const LoanSeries = getParentFieldValue('LoanSeries');
+    if (!OurBranchID || !AccountID || !LoanSeries) {
+      renderGrid([]);
+      return;
+    }
+    // Use the new InstallmentScheduleService
+    if (!window.InstallmentScheduleService) {
+      console.error('InstallmentScheduleService not loaded');
+      renderGrid([]);
+      return;
+    }
+    const resp = await window.InstallmentScheduleService.getInstallments({ OurBranchID, AccountID, LoanSeries });
+    let rows = [];
+    if (resp && resp.success && Array.isArray(resp.data)) {
+      rows = resp.data;
+    } else if (resp && resp.success && Array.isArray(resp.Details)) {
+      rows = resp.Details;
+    }
+    renderGrid(rows);
+  }
+
+  // Auto-load on screen open
+  loadInstallments();
 })(window);
