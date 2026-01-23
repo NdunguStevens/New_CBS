@@ -170,9 +170,19 @@
       }
     });
 
-    // Always keep application ID editable for search/locate flows.
+    // Keep application ID and account ID disabled in add mode since they're auto-generated.
+    // In view mode, applicationId should be enabled for search/locate flows.
     const applicationId = document.getElementById("applicationId");
-    if (applicationId) applicationId.disabled = false;
+    const accountId = document.getElementById("accountId");
+    const currentMode = document.documentElement.dataset.lcpoMode;
+    
+    if (applicationId) {
+      applicationId.disabled = (currentMode === "add");
+    }
+    
+    if (accountId && currentMode === "add") {
+      accountId.disabled = true;
+    }
   }
 
   function setButtons(mode) {
@@ -185,20 +195,35 @@
       cancel: document.querySelector('[data-lcpo-action="cancel"]')
     };
 
-    const isEditLike = mode === "add" || mode === "edit";
-
+    // Initial state: Only Add and View are active
     if (buttons.view) buttons.view.disabled = false;
-    if (buttons.add) buttons.add.disabled = isEditLike;
+    if (buttons.add) buttons.add.disabled = false;
+    if (buttons.edit) buttons.edit.disabled = true;
+    if (buttons.del) buttons.del.disabled = true;
+    if (buttons.save) buttons.save.disabled = true;
+    if (buttons.cancel) buttons.cancel.disabled = true;
 
-    // Edit/Delete only make sense once an Application ID exists.
-    const applicationId = (document.getElementById("applicationId")?.value || "").trim();
-    const canEditDelete = mode === "view" && applicationId.length > 0;
-
-    if (buttons.edit) buttons.edit.disabled = !canEditDelete;
-    if (buttons.del) buttons.del.disabled = !canEditDelete;
-
-    if (buttons.save) buttons.save.disabled = !isEditLike;
-    if (buttons.cancel) buttons.cancel.disabled = !isEditLike;
+    if (mode === "add") {
+      // Add mode: Only Save and Cancel active
+      if (buttons.view) buttons.view.disabled = true;
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.save) buttons.save.disabled = false;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+    } else if (mode === "edit") {
+      // Edit mode: Only Edit and Cancel active (based on view with data)
+      if (buttons.view) buttons.view.disabled = true;
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.edit) buttons.edit.disabled = false;
+      if (buttons.save) buttons.save.disabled = false;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+    } else if (mode === "view-with-data") {
+      // After loading data from View: Only Edit and Cancel active
+      if (buttons.view) buttons.view.disabled = true;
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.edit) buttons.edit.disabled = false;
+      if (buttons.del) buttons.del.disabled = true;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+    }
   }
 
   function setMode(mode) {
@@ -262,6 +287,52 @@
         el.value = fieldMap[fieldId];
       }
     });
+
+    // If ProductName is missing but ProductID exists, fetch product details
+    if (data.ProductID && !data.ProductName) {
+      fetchProductName(data.ProductID);
+    }
+
+    // If AccountName is missing but AccountID exists, use ClientName as fallback
+    if (data.AccountID && !data.AccountName && data.ClientName) {
+      const accountNameField = document.getElementById("accountName");
+      if (accountNameField) {
+        accountNameField.value = data.ClientName;
+      }
+    }
+  }
+
+  async function fetchProductName(productId) {
+    try {
+      const response = await window.tradeFinanceService.search({
+        TableID: "ProductID",
+        AdvFilterString: `ProductID='${productId}'`,
+        WhereStmt: "",
+        PrevOrNext: "1",
+        RefID: "",
+        OperatorID: window.sessionStorage?.getItem?.("operatorId") || "web_portal",
+        ModuleID: 1821,
+        OurBranchID: document.getElementById("branchId")?.value || "002",
+        SearchKey: "",
+        LanguageID: "en"
+      });
+
+      let productData = null;
+      if (response?.data?.Details && response.data.Details.length > 0) {
+        productData = response.data.Details[0];
+      } else if (response?.Details && response.Details.length > 0) {
+        productData = response.Details[0];
+      }
+
+      if (productData && productData.Description) {
+        const productNameField = document.getElementById("productName");
+        if (productNameField) {
+          productNameField.value = productData.Description;
+        }
+      }
+    } catch (error) {
+      console.error("[LC-PO] Error fetching product name:", error);
+    }
 
     // Populate Behind The Scene fields
     const btsMap = {
@@ -345,7 +416,7 @@
         console.log("Application data:", applicationData);
         populateForm(applicationData);
         toast("Application loaded successfully.", "success");
-        setMode("view");
+        setMode("view-with-data");
       } else {
         toast("No application data found.", "warning");
       }
@@ -355,13 +426,169 @@
     }
   }
 
+  async function saveLCApplication() {
+    console.log("[LC-PO] saveLCApplication called");
+    
+    const form = document.getElementById("lcpo-form");
+    if (!form) {
+      toast("Form not found.", "danger");
+      return;
+    }
+
+    const operatorId = window.sessionStorage?.getItem?.("operatorId") || "SYSTEM";
+    const currentMode = document.documentElement.dataset.lcpoMode || "view";
+    
+    // Get form values
+    const branchId = document.getElementById("branchId")?.value?.trim() || "";
+    const applicationId = document.getElementById("applicationId")?.value?.trim() || "";
+    const applicationDate = document.getElementById("applicationDate")?.value || "";
+    const accountId = document.getElementById("accountId")?.value?.trim() || "";
+    const clientId = document.getElementById("clientId")?.value?.trim() || "";
+    const productId = document.getElementById("productId")?.value?.trim() || "";
+    const purposeId = document.getElementById("purposeId")?.value?.trim() || "";
+    const referenceNo = document.getElementById("referenceNo")?.value?.trim() || "";
+    const remarks = document.getElementById("remarks")?.value?.trim() || "";
+    
+    // Get behind-the-scenes fields
+    const createdBy = document.getElementById("createdBy")?.value || operatorId;
+    const createdOn = document.getElementById("createdOn")?.value || "";
+    const modifiedBy = document.getElementById("modifiedBy")?.value || "";
+    const modifiedOn = document.getElementById("modifiedOn")?.value || "";
+    
+    // Format dates for API (MM/DD/YYYY HH:mm:ss)
+    const formatApiDateTime = (dateStr) => {
+      if (!dateStr) return "";
+      try {
+        const date = new Date(dateStr);
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(date.getMonth() + 1);
+        const dd = pad2(date.getDate());
+        const yyyy = date.getFullYear();
+        const hh = pad2(date.getHours());
+        const mi = pad2(date.getMinutes());
+        const ss = pad2(date.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      } catch {
+        return "";
+      }
+    };
+
+    const requestData = {
+      OurBranchID: branchId,
+      ApplicationID: applicationId || "",
+      ApplicationDate: formatApiDateTime(applicationDate || new Date()),
+      AccountID: accountId,
+      ClientID: clientId,
+      ProductID: productId,
+      PurposeID: purposeId,
+      ReferenceNumber: referenceNo,
+      LimitAmount: "0",
+      ExpiryDate: "",
+      Remarks: remarks,
+      ApplStatusID: "P",
+      ExchangeRate: "1",
+      LocalAmount: "0",
+      CreatedBy: currentMode === "add" ? operatorId : createdBy,
+      CreatedOn: currentMode === "add" ? formatApiDateTime(new Date()) : createdOn,
+      ModifiedBy: currentMode === "edit" ? operatorId : "",
+      ModifiedOn: currentMode === "edit" ? formatApiDateTime(new Date()) : "",
+      SupervisedBy: "",
+      SupervisedOn: "",
+      UpdateCount: "1",
+      SerialID: "0",
+      NextKeyID: ""
+    };
+
+    console.log("[LC-PO] Current Mode:", currentMode);
+    console.log("[LC-PO] Request data:", requestData);
+
+    try {
+      toast("Saving application...", "info");
+
+      if (!window.tradeFinanceService) {
+        console.error("[LC-PO] tradeFinanceService not available");
+        toast("Service not available.", "danger");
+        return;
+      }
+
+      console.log("[LC-PO] Calling addEditLCApplication...");
+      const response = await window.tradeFinanceService.addEditLCApplication(requestData);
+      console.log("[LC-PO] API Response:", response);
+      console.log("[LC-PO] Response Details:", response?.Details);
+      console.log("[LC-PO] Response Data:", response?.data);
+
+      if (!response) {
+        console.error("[LC-PO] No response from server");
+        toast("No response from server.", "danger");
+        return;
+      }
+
+      // Check Details object for backend status (legacy format)
+      if (response.Details?.Status && response.Details.Status !== '00' && response.Details.Status !== '000') {
+        const errorMsg = response.Details.Message || "Failed to save application.";
+        console.error("[LC-PO] Backend Error Status:", response.Details.Status, errorMsg);
+        toast(`Error (${response.Details.Status}): ${errorMsg}`, "danger");
+        return;
+      }
+
+      // Check for error responses
+      if (response.success === false && response.code !== '00') {
+        // If success is false but we have Details with Status 00, it's actually success
+        if (response.Details?.Status === '00' || response.Details?.Status === '000') {
+          // Continue to success handling
+        } else {
+          const errorMsg = response.message || response.ErrorMessage || response.data?.Message || "Failed to save application.";
+          console.error("[LC-PO] API Error:", errorMsg, response);
+          toast(errorMsg, "danger");
+          return;
+        }
+      }
+
+      // Check for backend status codes in data
+      if (response.data?.Status && response.data.Status !== '00' && response.data.Status !== '000') {
+        const errorMsg = response.data.Message || "Failed to save application.";
+        console.error("[LC-PO] Backend Error Status:", response.data.Status, errorMsg);
+        toast(`Error (${response.data.Status}): ${errorMsg}`, "danger");
+        return;
+      }
+
+      // Extract the generated ApplicationID from response
+      let generatedAppId = null;
+      if (response.data?.Details01 && response.data.Details01.length > 0) {
+        generatedAppId = response.data.Details01[0].ApplicationID;
+      } else if (response.data?.ApplicationID) {
+        generatedAppId = response.data.ApplicationID;
+      }
+
+      // Show success message with ApplicationID
+      if (generatedAppId) {
+        toast(`Application saved successfully. ApplicationID: ${generatedAppId}`, "success");
+        // Update the ApplicationID field
+        const appIdField = document.getElementById("applicationId");
+        if (appIdField) appIdField.value = generatedAppId;
+      } else {
+        toast("Application saved successfully.", "success");
+      }
+
+      setMode("view");
+      
+      // Reload the data if we have an application ID
+      if (generatedAppId || applicationId) {
+        fetchLCApplication();
+      }
+    } catch (error) {
+      console.error("[LC-PO] Error saving application:", error);
+      toast(`Error: ${error.message || "Failed to save application."}`, "danger");
+    }
+  }
+
   function wireLookups() {
     const lookupMapping = {
       branch: { tableId: "BranchID", displayField: "BranchName", valueField: "OurBranchID", idKey: "OurBranchID", nameKey: "BranchName", moduleId: 1000 },
       application: { tableId: "LCApplicationID", displayField: "ApplicationID", valueField: "ApplicationID", idKey: "APPLICATIONID", nameKey: null, moduleId: 1821 },
-      client: { tableId: "ClientID", displayField: "ClientName", valueField: "ClientID", idKey: "ClientID", nameKey: "ClientName", moduleId: 1000 },
-      product: { tableId: "ProductID", displayField: "ProductName", valueField: "ProductID", idKey: "ProductID", nameKey: "ProductName", moduleId: 1000 },
-      account: { tableId: "AccountID", displayField: "AccountName", valueField: "AccountID", idKey: "AccountID", nameKey: "AccountName", moduleId: 1000 }
+      client: { tableId: "Client", displayField: "ClientName", valueField: "ClientID", idKey: "ClientID", nameKey: "ClientName", moduleId: 1821, advFilterString: "CloseDate Is NULL AND ClientStatusID='A'" },
+      product: { tableId: "ProductID", displayField: "ProductName", valueField: "ProductID", idKey: "ProductID", nameKey: "ProductName", moduleId: 1821, advFilterString: "BankID='00' AND ProductTypeID='LC'" },
+      account: { tableId: "AccountID", displayField: "AccountName", valueField: "AccountID", idKey: "AccountID", nameKey: "AccountName", moduleId: 1821, advFilterString: "dynamic" }
     };
 
     document.querySelectorAll("[data-lookup]").forEach((btn) => {
@@ -399,6 +626,14 @@
               ? `${config.valueField} like '%${searchValue}%'`
               : "";
 
+            // Build dynamic AdvFilterString for account lookup
+            let advFilterString = config.advFilterString;
+            if (lookupType === "account" && advFilterString === "dynamic") {
+              const formBranchId = document.getElementById("branchId")?.value || "";
+              const formClientId = document.getElementById("clientId")?.value || "";
+              advFilterString = `OurBranchID='${formBranchId}' AND ClientID='${formClientId}'`;
+            }
+
             let allResults = [];
             let refId = "";
             let hasMore = true;
@@ -409,7 +644,7 @@
               pageCount++;
               const requestData = {
                 TableID: config.tableId,
-                AdvFilterString: branchId ? `OurBranchID = '${branchId}'` : "",
+                AdvFilterString: advFilterString || (branchId ? `OurBranchID = '${branchId}'` : ""),
                 WhereStmt: whereStmt,
                 PrevOrNext: "1",
                 RefID: refId,
@@ -538,9 +773,9 @@
     const lookupMapping = {
       branch: { tableId: "BranchID", displayField: "BranchName", valueField: "OurBranchID", idKey: "OurBranchID", nameKey: "BranchName" },
       application: { tableId: "ApplicationID", displayField: "ApplicationID", valueField: "ApplicationID", idKey: "APPLICATIONID", nameKey: null },
-      client: { tableId: "ClientID", displayField: "ClientName", valueField: "ClientID", idKey: "ClientID", nameKey: "ClientName" },
-      product: { tableId: "ProductID", displayField: "ProductName", valueField: "ProductID", idKey: "ProductID", nameKey: "ProductName" },
-      account: { tableId: "AccountID", displayField: "AccountName", valueField: "AccountID", idKey: "AccountID", nameKey: "AccountName" }
+      client: { tableId: "Client", displayField: "ClientName", valueField: "ClientID", idKey: "ClientID", nameKey: "Name" },
+      product: { tableId: "ProductID", displayField: "ProductName", valueField: "ProductID", idKey: "ProductID", nameKey: "Description" },
+      account: { tableId: "AccountID", displayField: "AccountName", valueField: "AccountID", idKey: "AccountID", nameKey: "Name" }
     };
 
     const fieldMappings = {
@@ -555,15 +790,27 @@
     const mapping = fieldMappings[lookupType];
     if (!mapping || !config) return;
 
+    console.log(`Populating ${lookupType} fields with data:`, data);
+    console.log(`Using config:`, config);
+    console.log(`Using mapping:`, mapping);
+
     const idField = document.getElementById(mapping.id);
     if (idField && config.idKey) {
-      idField.value = data[config.idKey] || "";
+      const idValue = data[config.idKey] || "";
+      console.log(`Setting ${mapping.id} to ${idValue} (from ${config.idKey})`);
+      idField.value = idValue;
     }
 
     if (mapping.name && config.nameKey) {
       const nameField = document.getElementById(mapping.name);
       if (nameField) {
-        nameField.value = data[config.nameKey] || "";
+        const nameValue = data[config.nameKey] || "";
+        console.log(`Setting ${mapping.name} to ${nameValue} (from ${config.nameKey})`);
+        console.log(`Name field found:`, nameField);
+        console.log(`Name field disabled:`, nameField.disabled);
+        nameField.value = nameValue;
+      } else {
+        console.warn(`Name field not found: ${mapping.name}`);
       }
     }
 
@@ -584,76 +831,177 @@
 
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     const titleEl = document.getElementById("searchResultsTitle");
-    const headerEl = document.getElementById("searchResultsHeader");
-    const bodyEl = document.getElementById("searchResultsBody");
-    const emptyEl = document.getElementById("searchResultsEmpty");
-    const containerEl = document.getElementById("searchResultsContainer");
-    const filterInputEl = document.getElementById("searchResultsFilter");
+    const searchFiltersContainer = document.getElementById("searchFiltersContainer");
+    const searchButton = document.getElementById("searchButton");
 
-    // Store all results for filtering
+    // Store all results and config
     modalEl._allResults = results;
     modalEl._config = config;
     modalEl._lookupType = lookupType;
+    modalEl._currentFilters = {};
+
+    // Set modal title
+    if (titleEl) {
+      titleEl.textContent = lookupType.charAt(0).toUpperCase() + lookupType.slice(1);
+    }
+
+    // Generate dynamic search filters based on lookup type
+    generateSearchFilters(lookupType, searchFiltersContainer);
 
     // Render initial results
     renderFilteredResults(results, config, lookupType);
 
-    // Clear and setup filter input
-    if (filterInputEl) {
-      filterInputEl.value = "";
-      filterInputEl.oninput = function(e) {
-        const filterText = e.target.value.toLowerCase().trim();
-        
-        if (!filterText) {
-          // Show all results
-          renderFilteredResults(modalEl._allResults, modalEl._config, modalEl._lookupType);
-        } else {
-          // Filter results - search across all field values
-          const filtered = modalEl._allResults.filter(result => {
-            return Object.values(result).some(value => {
-              if (value === null || value === undefined) return false;
-              return String(value).toLowerCase().includes(filterText);
-            });
-          });
-          renderFilteredResults(filtered, modalEl._config, modalEl._lookupType);
-        }
+    // Wire search button
+    if (searchButton) {
+      searchButton.onclick = function() {
+        performFilteredSearch(modalEl);
       };
     }
 
     modal.show();
 
-    // Focus the filter input when modal is shown
+    // Focus first filter input when modal is shown
     modalEl.addEventListener('shown.bs.modal', function() {
-      if (filterInputEl) filterInputEl.focus();
+      const firstInput = searchFiltersContainer.querySelector('input');
+      if (firstInput) firstInput.focus();
     }, { once: true });
+  }
+
+  function generateSearchFilters(lookupType, container) {
+    if (!container) return;
+
+    // Define filter fields based on lookup type
+    const filterConfigs = {
+      client: [
+        { label: 'Client ID', field: 'ClientID', type: 'text' },
+        { label: 'Name', field: 'Name', type: 'text' }
+      ],
+      product: [
+        { label: 'Product ID', field: 'ProductID', type: 'text' },
+        { label: 'Description', field: 'Description', type: 'text' }
+      ],
+      account: [
+        { label: 'Account ID', field: 'AccountID', type: 'text' },
+        { label: 'Name', field: 'Name', type: 'text' }
+      ],
+      branch: [
+        { label: 'Branch ID', field: 'OurBranchID', type: 'text' },
+        { label: 'Branch Name', field: 'BranchName', type: 'text' }
+      ],
+      application: [
+        { label: 'Application ID', field: 'APPLICATIONID', type: 'text' }
+      ]
+    };
+
+    const operators = ['Like', 'Equal', 'Starts With', 'Ends With', 'Greater Than', 'Less Than'];
+    const fields = filterConfigs[lookupType] || [];
+
+    let filtersHtml = '';
+    fields.forEach(fieldConfig => {
+      filtersHtml += `
+        <div class="row mb-2">
+          <div class="col-md-3">
+            <label class="form-label small mb-1">${fieldConfig.label}</label>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select form-select-sm" data-filter-operator="${fieldConfig.field}">
+              ${operators.map(op => `<option value="${op}">${op}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <input type="${fieldConfig.type}" class="form-control form-control-sm" 
+                   data-filter-field="${fieldConfig.field}" 
+                   placeholder="Enter ${fieldConfig.label.toLowerCase()}">
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = filtersHtml;
+  }
+
+  function performFilteredSearch(modalEl) {
+    const allResults = modalEl._allResults;
+    const searchFiltersContainer = document.getElementById("searchFiltersContainer");
+    
+    if (!allResults || !searchFiltersContainer) return;
+
+    // Collect filter values
+    const filters = [];
+    const filterInputs = searchFiltersContainer.querySelectorAll('[data-filter-field]');
+    
+    filterInputs.forEach(input => {
+      const field = input.getAttribute('data-filter-field');
+      const value = input.value.trim();
+      const operatorSelect = searchFiltersContainer.querySelector(`[data-filter-operator="${field}"]`);
+      const operator = operatorSelect ? operatorSelect.value : 'Like';
+      
+      if (value) {
+        filters.push({ field, value, operator });
+      }
+    });
+
+    // Apply filters
+    let filtered = allResults;
+    
+    if (filters.length > 0) {
+      filtered = allResults.filter(result => {
+        return filters.every(filter => {
+          const fieldValue = result[filter.field];
+          if (fieldValue === null || fieldValue === undefined) return false;
+          
+          const resultStr = String(fieldValue).toLowerCase();
+          const filterStr = filter.value.toLowerCase();
+          
+          switch (filter.operator) {
+            case 'Equal':
+              return resultStr === filterStr;
+            case 'Like':
+              return resultStr.includes(filterStr);
+            case 'Starts With':
+              return resultStr.startsWith(filterStr);
+            case 'Ends With':
+              return resultStr.endsWith(filterStr);
+            case 'Greater Than':
+              return parseFloat(resultStr) > parseFloat(filterStr);
+            case 'Less Than':
+              return parseFloat(resultStr) < parseFloat(filterStr);
+            default:
+              return resultStr.includes(filterStr);
+          }
+        });
+      });
+    }
+
+    renderFilteredResults(filtered, modalEl._config, modalEl._lookupType);
   }
 
   function renderFilteredResults(results, config, lookupType) {
     const modalEl = document.getElementById("searchResultsModal");
-    const titleEl = document.getElementById("searchResultsTitle");
     const headerEl = document.getElementById("searchResultsHeader");
     const bodyEl = document.getElementById("searchResultsBody");
     const emptyEl = document.getElementById("searchResultsEmpty");
     const containerEl = document.getElementById("searchResultsContainer");
+    const countLabel = document.getElementById("searchResultsCountLabel");
     const totalResults = modalEl._allResults ? modalEl._allResults.length : results.length;
 
-    // Set title with filter count
-    if (titleEl) {
+    // Update results count label
+    if (countLabel) {
       if (modalEl._allResults && results.length < totalResults) {
-        titleEl.textContent = `${lookupType.charAt(0).toUpperCase() + lookupType.slice(1)} Search Results (${results.length} of ${totalResults})`;
+        countLabel.textContent = `Search Results (${results.length} of ${totalResults})`;
       } else {
-        titleEl.textContent = `${lookupType.charAt(0).toUpperCase() + lookupType.slice(1)} Search Results (${results.length} found)`;
+        countLabel.textContent = `Search Results (${results.length})`;
       }
     }
 
     if (results.length === 0) {
-      containerEl.style.display = "none";
-      emptyEl.style.display = "block";
+      if (containerEl) containerEl.style.display = "none";
+      if (emptyEl) emptyEl.style.display = "block";
       return;
     }
 
-    containerEl.style.display = "block";
-    emptyEl.style.display = "none";
+    if (containerEl) containerEl.style.display = "block";
+    if (emptyEl) emptyEl.style.display = "none";
 
     // Build table header dynamically from first result
     const firstResult = results[0];
@@ -663,32 +1011,84 @@
     columns.forEach(col => {
       headerHtml += `<th>${col}</th>`;
     });
-    headerHtml += "<th>Action</th></tr>";
-    headerEl.innerHTML = headerHtml;
+    headerHtml += "</tr>";
+    if (headerEl) headerEl.innerHTML = headerHtml;
 
-    // Build table body
+    // Build table body with double-click support
     let bodyHtml = "";
     results.forEach((result, index) => {
-      bodyHtml += "<tr>";
+      bodyHtml += `<tr style="cursor: pointer;" data-select-index="${index}">`;
       columns.forEach(col => {
         const value = result[col] !== null && result[col] !== undefined ? result[col] : "";
         bodyHtml += `<td>${value}</td>`;
       });
-      bodyHtml += `<td><button type="button" class="btn btn-sm btn-primary" data-select-index="${index}">Select</button></td>`;
       bodyHtml += "</tr>";
     });
-    bodyEl.innerHTML = bodyHtml;
+    if (bodyEl) bodyEl.innerHTML = bodyHtml;
 
-    // Wire up select buttons
-    bodyEl.querySelectorAll("[data-select-index]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const index = parseInt(btn.getAttribute("data-select-index"));
+    // Store filtered results for selection
+    modalEl._filteredResults = results;
+
+    // Wire up double-click and single-click row selection
+    bodyEl.querySelectorAll("tr[data-select-index]").forEach(row => {
+      // Single click for highlighting
+      row.addEventListener("click", function() {
+        bodyEl.querySelectorAll("tr").forEach(r => r.classList.remove("table-active"));
+        this.classList.add("table-active");
+      });
+
+      // Double click for selection
+      row.addEventListener("dblclick", function() {
+        const index = parseInt(this.getAttribute("data-select-index"));
         populateLookupFields(lookupType, results[index]);
         const modal = bootstrap.Modal.getInstance(modalEl);
         if (modal) modal.hide();
         toast("Record selected.", "success");
       });
     });
+  }
+
+  function wireSearchModalButtons() {
+    const modalEl = document.getElementById("searchResultsModal");
+    const okBtn = modalEl?.querySelector('.modal-footer button:nth-child(2)'); // OK button
+    const prevBtn = document.getElementById("prevPageBtn");
+    const nextBtn = document.getElementById("nextPageBtn");
+
+    // Wire OK button to select currently highlighted row
+    if (okBtn) {
+      okBtn.addEventListener("click", () => {
+        const bodyEl = document.getElementById("searchResultsBody");
+        const selectedRow = bodyEl?.querySelector("tr.table-active");
+        
+        if (selectedRow) {
+          const index = parseInt(selectedRow.getAttribute("data-select-index"));
+          const results = modalEl._filteredResults || modalEl._allResults || [];
+          const lookupType = modalEl._lookupType;
+          
+          if (results[index] && lookupType) {
+            populateLookupFields(lookupType, results[index]);
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+            toast("Record selected.", "success");
+          }
+        } else {
+          toast("Please select a row first.", "warning");
+        }
+      });
+    }
+
+    // Pagination support (for future multi-page results)
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        toast("Previous page functionality coming soon.", "info");
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        toast("Next page functionality coming soon.", "info");
+      });
+    }
   }
 
   function wireActions() {
@@ -720,7 +1120,8 @@
           dateEl.value = `${yyyy}-${mm}-${dd}`;
         }
 
-        setMode("add");
+        setMode("view");
+        setEditable(true);
         toast("Form cleared.", "info");
       });
     }
@@ -734,7 +1135,26 @@
     if (addBtn) {
       addBtn.addEventListener("click", () => {
         if (form) form.classList.remove("was-validated");
-        toast("Add mode.", "info");
+        
+        // Disable applicationId field since it's auto-generated
+        const applicationIdField = document.getElementById("applicationId");
+        if (applicationIdField) {
+          applicationIdField.disabled = true;
+        }
+        
+        // Disable accountId field since it's auto-generated in add mode
+        const accountIdField = document.getElementById("accountId");
+        if (accountIdField) {
+          accountIdField.disabled = true;
+        }
+        
+        // Set application status to Pending
+        const applicationStatusField = document.getElementById("applicationStatus");
+        if (applicationStatusField) {
+          applicationStatusField.value = "Pending";
+        }
+        
+        toast("ApplicationID generated automatically", "info");
         setMode("add");
       });
     }
@@ -753,7 +1173,7 @@
     }
 
     if (saveBtn) {
-      saveBtn.addEventListener("click", () => {
+      saveBtn.addEventListener("click", async () => {
         if (!form) return;
 
         form.classList.add("was-validated");
@@ -762,8 +1182,7 @@
           return;
         }
 
-        toast("Saved (prototype).", "success");
-        setMode("view");
+        await saveLCApplication();
       });
     }
 
@@ -948,8 +1367,10 @@
 
     wireLookups();
     wireActions();
+    wireSearchModalButtons();
     wireDataEntry();
     wirePopoutMessaging();
-    setMode("add");
+    setMode("view");
+    setEditable(true);
   });
 })();

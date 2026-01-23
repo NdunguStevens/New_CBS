@@ -11,13 +11,6 @@
 <body class="unsupervised-data-view">
     <!-- Unsupervised Data View Container -->
     <div class="unsupervised-container">
-        <!-- Action Buttons Top -->
-        <div class="action-bar">
-            <button class="btn-action btn-danger" id="rejectBtn">
-                <i class="bi bi-x-circle"></i> Reject
-            </button>
-        </div>
-
         <div class="unsupervised-content">
             <!-- Data Table -->
             <div class="table-card">
@@ -50,8 +43,17 @@
                 <span class="message-code" id="messageCode"></span>
             </div>
         </div>
+
+        <!-- Right Action Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-danger" id="rejectBtn">
+                <i class="bi bi-x-circle"></i> Reject
+            </button>
+        </div>
     </div>
 
+    <!-- ONLY 2 scripts needed following the cheat sheet pattern -->
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="unsupervised-data-view.js"></script>
 </body>
 </html>
