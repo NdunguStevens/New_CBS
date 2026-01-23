@@ -44,6 +44,11 @@
 
   const setEditMode = (isEditing) => {
     getEditableControls().forEach((el) => {
+      // Keep DocumentID fields always active for navigation/search
+      if (el.id === "documentId" || el.id === "documentId2") {
+        el.disabled = false;
+        return;
+      }
       el.disabled = !isEditing;
     });
 
