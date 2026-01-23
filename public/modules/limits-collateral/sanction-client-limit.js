@@ -1,6 +1,46 @@
 // Sanction Client Limit - Main JavaScript
 // Limits & Collateral Module
 
+(async function() {
+  console.log('🚀 Initializing Sanction Client Limit page...');
+  
+  const { ServiceLoader } = window;
+  
+  if (!ServiceLoader) {
+    console.error('❌ ServiceLoader not found! Make sure serviceLoader.js is loaded.');
+    return;
+  }
+  
+  // Load dependencies
+  console.log('📦 Loading core services...');
+  await ServiceLoader.loadCore();
+  console.log('✅ Core services loaded');
+  
+  console.log('📦 Loading LimitsCollateral service...');
+  await ServiceLoader.loadLimitsCollateralService();
+  console.log('✅ LimitsCollateral service loaded');
+  
+  console.log('📦 Loading Lookup service...');
+  await ServiceLoader.loadLookupService();
+  console.log('✅ Lookup service loaded');
+  
+  console.log('📦 Loading Search service...');
+  await ServiceLoader.loadSearchService();
+  console.log('✅ Search service loaded');
+  
+  // Get services
+  const LimitsCollateralService = window.LimitsCollateralService;
+  const LookupService = window.LookupService;
+  const SearchService = window.SearchService;
+  
+  if (!LimitsCollateralService) {
+    console.error('❌ LimitsCollateralService not available!');
+    return;
+  }
+  
+  console.log('✅ All services initialized successfully');
+  console.log('LimitsCollateralService methods:', Object.keys(LimitsCollateralService));
+
 // DOM Elements - Action Buttons
 const btnView = document.getElementById('btnView');
 const btnAdd = document.getElementById('btnAdd');
@@ -17,7 +57,7 @@ let currentData = null;
 let isDirty = false;
 
 // Event Listeners - Action Buttons
-if (btnView) btnView.addEventListener('click', () => switchMode('view'));
+if (btnView) btnView.addEventListener('click', handleViewClick);
 if (btnAdd) btnAdd.addEventListener('click', () => switchMode('add'));
 if (btnEdit) btnEdit.addEventListener('click', () => switchMode('edit'));
 if (btnSave) btnSave.addEventListener('click', saveSanctionClientLimit);
@@ -35,6 +75,52 @@ document.addEventListener('DOMContentLoaded', () => {
     searchButtons.forEach(btn => {
         btn.addEventListener('click', handleSearch);
     });
+    
+    // Auto-fetch data when LimitID is entered
+    const limitIdField = document.getElementById('LimitId');
+    if (limitIdField) {
+        limitIdField.addEventListener('blur', async function() {
+            const limitId = this.value.trim();
+            if (limitId && (currentMode === 'add' || currentMode === 'edit')) {
+                await fetchLimitCollaterals(limitId);
+            }
+        });
+        
+        // Also trigger on Enter key
+        limitIdField.addEventListener('keypress', async function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const limitId = this.value.trim();
+                if (limitId && (currentMode === 'add' || currentMode === 'edit')) {
+                    await fetchLimitCollaterals(limitId);
+                }
+            }
+        });
+    }
+    
+    // Auto-fetch client data when ClientID is entered
+    const clientIdField = document.getElementById('ClientId');
+    if (clientIdField) {
+        clientIdField.addEventListener('blur', async function() {
+            const clientId = this.value.trim();
+            const limitId = document.getElementById('LimitId')?.value.trim();
+            if (clientId && limitId && (currentMode === 'add' || currentMode === 'edit')) {
+                await fetchLimitClients(clientId, limitId);
+            }
+        });
+        
+        // Also trigger on Enter key
+        clientIdField.addEventListener('keypress', async function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const clientId = this.value.trim();
+                const limitId = document.getElementById('LimitId')?.value.trim();
+                if (clientId && limitId && (currentMode === 'add' || currentMode === 'edit')) {
+                    await fetchLimitClients(clientId, limitId);
+                }
+            }
+        });
+    }
     
     // Make calendar icons clickable to open date picker
     const calendarIconContainers = document.querySelectorAll('.input-group-text:has(.bi-calendar)');
@@ -130,9 +216,262 @@ function updateUIForMode() {
     }
 }
 
+/**
+ * Handle View button click - fetch data and switch to view mode
+ */
+async function handleViewClick() {
+    console.log('👁️ View button clicked');
+    
+    // Get LimitID and ClientID from the form
+    const limitId = document.getElementById('LimitId')?.value.trim();
+    const clientId = document.getElementById('ClientId')?.value.trim();
+    
+    if (!limitId) {
+        showMessage('Please enter a Limit ID to view data', 'warning');
+        return;
+    }
+    
+    // Fetch limit collaterals data
+    await fetchLimitCollaterals(limitId);
+    
+    // If ClientID is provided, also fetch client-specific data
+    if (clientId) {
+        await fetchLimitClients(clientId, limitId);
+    }
+    
+    // Switch to view mode
+    switchMode('view');
+}
+
 function loadSanctionClientLimit() {
     showMessage('Loading sanction client limit...', 'info');
     // In a real application, this would fetch data from the backend
+}
+
+/**
+ * Fetch limit collaterals from the database
+ * @param {string} limitId - The Limit ID to fetch data for
+ */
+async function fetchLimitCollaterals(limitId) {
+    try {
+        console.log('🔍 fetchLimitCollaterals called with LimitID:', limitId);
+        showMessage('Fetching limit collaterals...', 'info');
+        
+        // Get form values for the request
+        const branchId = document.getElementById('BranchId')?.value || '0325';
+        const refNo = document.getElementById('ReferenceNo')?.value || '0';
+        
+        // Prepare request data according to the SP requirements
+        const requestData = {
+            OurBranchID: branchId,
+            LimitID: limitId,
+            CollateralID: 'N',
+            RefNo: refNo,
+            OperatorID: 'STEVE', // TODO: Get from logged-in user
+            Direction: '0'
+        };
+        
+        console.log('📤 Sending request to p_GetLimitCollaterals:', requestData);
+        
+        // Call the service
+        const result = await LimitsCollateralService.getLimitCollaterals(requestData);
+        
+        console.log('📥 Received response from p_GetLimitCollaterals:', result);
+        
+        if (result.success) {
+            showMessage('Data fetched successfully', 'success');
+            currentData = result.data;
+            populateFormWithData(result.data);
+        } else {
+            showMessage(`Failed to fetch data: ${result.message}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error fetching limit collaterals:', error);
+        showMessage(`Error: ${error.message}`, 'error');
+    }
+}
+
+/**
+ * Populate form fields with fetched data
+ * @param {Object} data - The data returned from the API
+ */
+function populateFormWithData(data) {
+    if (!data) return;
+    
+    // The response structure has Details, Details01, Details02 arrays
+    // Details: Main limit information
+    // Details01: Collateral details (for the table)
+    // Details02: Additional metadata
+    
+    if (data.Details && data.Details.length > 0) {
+        const detail = data.Details[0];
+        
+        // Header Section - Limit Information
+        if (detail.OurBranchID) document.getElementById('BranchId').value = detail.OurBranchID;
+        if (detail.BranchName) document.getElementById('BranchName').value = detail.BranchName;
+        if (detail.LimitID) document.getElementById('LimitId').value = detail.LimitID;
+        if (detail.RefNo) document.getElementById('ReferenceNo').value = detail.RefNo;
+        if (detail.SanctionedDate) document.getElementById('SanctionedDate').value = formatDate(detail.SanctionedDate);
+        if (detail.SanctionedLimit) document.getElementById('SanctionedLimit').value = detail.SanctionedLimit;
+        
+        // Collateral Details Section
+        if (detail.ChargeAccountID) document.getElementById('ChargeAccountId').value = detail.ChargeAccountID;
+        if (detail.ChargeID) document.getElementById('ChargeId').value = detail.ChargeID;
+        if (detail.TotalCharge) document.getElementById('TotalCharge').value = detail.TotalCharge;
+        if (detail.ChargeAmount) document.getElementById('ChargeAmount').value = detail.ChargeAmount;
+        if (detail.TaxAmount) document.getElementById('TaxAmount').value = detail.TaxAmount;
+        
+        // Behind The Scene Section - Left Column
+        if (detail.ClientID) document.getElementById('ClientId').value = detail.ClientID;
+        if (detail.DrawingPower) document.getElementById('DrawingPower').value = detail.DrawingPower;
+        if (detail.DPDefinition) document.getElementById('DpDefinition').value = detail.DPDefinition;
+        if (detail.NetCollateralValue) document.getElementById('NetCollateralValue').value = detail.NetCollateralValue;
+        if (detail.WithdrawnDate) document.getElementById('WithdrawnDate').value = formatDate(detail.WithdrawnDate);
+        if (detail.CreatedBy || detail.OperatorID) document.getElementById('CreatedBy').value = detail.CreatedBy || detail.OperatorID;
+        if (detail.CreatedOn) document.getElementById('CreatedOn').value = formatDateTime(detail.CreatedOn);
+        
+        // Behind The Scene Section - Middle Column
+        if (detail.EffectiveDate) document.getElementById('EffectiveDate').value = formatDate(detail.EffectiveDate);
+        if (detail.Remarks) document.getElementById('Remarks').value = detail.Remarks;
+        if (detail.Status) document.getElementById('Status').value = detail.Status;
+        if (detail.WithdrawnReason) document.getElementById('WithdrawnReason').value = detail.WithdrawnReason;
+        if (detail.ModifiedBy) document.getElementById('ModifiedBy').value = detail.ModifiedBy;
+        if (detail.ModifiedOn) document.getElementById('ModifiedOn').value = formatDateTime(detail.ModifiedOn);
+        
+        // Behind The Scene Section - Right Column
+        if (detail.ExpiryDate) document.getElementById('ExpiryDate').value = formatDate(detail.ExpiryDate);
+        if (detail.LimitType) document.getElementById('LimitType').value = detail.LimitType;
+        if (detail.TotalApportionedValue) document.getElementById('TotalApportionedValue').value = detail.TotalApportionedValue;
+        if (detail.SupervisedBy) document.getElementById('SupervisedBy').value = detail.SupervisedBy;
+        if (detail.SupervisedOn) document.getElementById('SupervisedOn').value = formatDateTime(detail.SupervisedOn);
+    }
+    
+    // Handle Details01 array - Collateral table data
+    if (data.Details01 && data.Details01.length > 0) {
+        populateCollateralTable(data.Details01);
+    }
+    
+    // Handle Details02 array - Additional metadata
+    if (data.Details02 && data.Details02.length > 0) {
+        console.log('Additional metadata:', data.Details02);
+    }
+    
+    console.log('Form populated with limit collateral data:', data);
+}
+
+/**
+ * Fetch limit clients data from the database
+ * @param {string} clientId - The Client ID to fetch data for
+ * @param {string} limitId - The Limit ID to fetch data for
+ */
+async function fetchLimitClients(clientId, limitId) {
+    try {
+        console.log('🔍 fetchLimitClients called with ClientID:', clientId, 'LimitID:', limitId);
+        showMessage('Fetching limit client data...', 'info');
+        
+        // Get form values for the request
+        const branchId = document.getElementById('BranchId')?.value || '0325';
+        const refNo = document.getElementById('ReferenceNo')?.value || '0';
+        
+        // Prepare request data according to the SP requirements
+        const requestData = {
+            OurBranchID: branchId,
+            LimitID: limitId,
+            RefNo: refNo,
+            ClientID: clientId,
+            OperatorID: 'CYNTHIA_WANJIRU', // TODO: Get from logged-in user
+            Direction: '0'
+        };
+        
+        console.log('📤 Sending request to p_GetLimitClients2:', requestData);
+        
+        // Call the service
+        const result = await LimitsCollateralService.getLimitClients2(requestData);
+        
+        console.log('📥 Received response from p_GetLimitClients2:', result);
+        
+        if (result.success) {
+            showMessage('Client data fetched successfully', 'success');
+            // Merge with existing data
+            if (currentData) {
+                currentData = { ...currentData, ...result.data };
+            } else {
+                currentData = result.data;
+            }
+            populateFormWithClientData(result.data);
+        } else {
+            showMessage(`Failed to fetch client data: ${result.message}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error fetching limit clients:', error);
+        showMessage(`Error: ${error.message}`, 'error');
+    }
+}
+
+/**
+ * Populate form fields with fetched client data
+ * @param {Object} data - The data returned from the API
+ */
+function populateFormWithClientData(data) {
+    if (!data) return;
+    
+    // The response structure has Details, Details01, Details02 arrays
+    // Details: Client-specific limit information
+    // Details01: Client limit products/facilities
+    // Details02: Additional client metadata
+    
+    if (data.Details && data.Details.length > 0) {
+        const detail = data.Details[0];
+        
+        // Client-specific fields
+        if (detail.ClientID) document.getElementById('ClientId').value = detail.ClientID;
+        if (detail.OurBranchID) document.getElementById('BranchId').value = detail.OurBranchID;
+        if (detail.BranchName) document.getElementById('BranchName').value = detail.BranchName;
+        if (detail.LimitID) document.getElementById('LimitId').value = detail.LimitID;
+        if (detail.RefNo) document.getElementById('ReferenceNo').value = detail.RefNo;
+        
+        // Limit details
+        if (detail.SanctionedDate) document.getElementById('SanctionedDate').value = formatDate(detail.SanctionedDate);
+        if (detail.SanctionedLimit) document.getElementById('SanctionedLimit').value = detail.SanctionedLimit;
+        if (detail.EffectiveDate) document.getElementById('EffectiveDate').value = formatDate(detail.EffectiveDate);
+        if (detail.ExpiryDate) document.getElementById('ExpiryDate').value = formatDate(detail.ExpiryDate);
+        
+        // Drawing Power and Collateral
+        if (detail.DrawingPower) document.getElementById('DrawingPower').value = detail.DrawingPower;
+        if (detail.DPDefinition) document.getElementById('DpDefinition').value = detail.DPDefinition;
+        if (detail.NetCollateralValue) document.getElementById('NetCollateralValue').value = detail.NetCollateralValue;
+        if (detail.TotalApportionedValue) document.getElementById('TotalApportionedValue').value = detail.TotalApportionedValue;
+        
+        // Status and metadata
+        if (detail.Status) document.getElementById('Status').value = detail.Status;
+        if (detail.Remarks) document.getElementById('Remarks').value = detail.Remarks;
+        if (detail.LimitType) document.getElementById('LimitType').value = detail.LimitType;
+        
+        // Withdrawal information
+        if (detail.WithdrawnDate) document.getElementById('WithdrawnDate').value = formatDate(detail.WithdrawnDate);
+        if (detail.WithdrawnReason) document.getElementById('WithdrawnReason').value = detail.WithdrawnReason;
+        
+        // Audit fields
+        if (detail.CreatedBy || detail.OperatorID) document.getElementById('CreatedBy').value = detail.CreatedBy || detail.OperatorID;
+        if (detail.CreatedOn) document.getElementById('CreatedOn').value = formatDateTime(detail.CreatedOn);
+        if (detail.ModifiedBy) document.getElementById('ModifiedBy').value = detail.ModifiedBy;
+        if (detail.ModifiedOn) document.getElementById('ModifiedOn').value = formatDateTime(detail.ModifiedOn);
+        if (detail.SupervisedBy) document.getElementById('SupervisedBy').value = detail.SupervisedBy;
+        if (detail.SupervisedOn) document.getElementById('SupervisedOn').value = formatDateTime(detail.SupervisedOn);
+    }
+    
+    // Handle Details01 array - Client limit products/facilities
+    if (data.Details01 && data.Details01.length > 0) {
+        console.log('Client limit products:', data.Details01);
+        // Could populate additional product-specific information if needed
+    }
+    
+    // Handle Details02 array - Additional client metadata
+    if (data.Details02 && data.Details02.length > 0) {
+        console.log('Client metadata:', data.Details02);
+    }
+    
+    console.log('Form populated with client limit data:', data);
 }
 
 function saveSanctionClientLimit() {
@@ -273,3 +612,87 @@ function showMessage(message, type = 'info') {
     console.log(`[${type.toUpperCase()}] ${message}`);
     // In a real application, this would show a toast notification
 }
+
+/**
+ * Format date from various formats to YYYY-MM-DD
+ * @param {string} dateString - Date string in any format
+ * @returns {string} Formatted date string (YYYY-MM-DD) or empty string
+ */
+function formatDate(dateString) {
+    if (!dateString) return '';
+    
+    try {
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return '';
+        
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        
+        return `${year}-${month}-${day}`;
+    } catch (error) {
+        console.error('Error formatting date:', error);
+        return '';
+    }
+}
+
+/**
+ * Format datetime from various formats to readable format
+ * @param {string} dateTimeString - DateTime string in any format
+ * @returns {string} Formatted datetime string or empty string
+ */
+function formatDateTime(dateTimeString) {
+    if (!dateTimeString) return '';
+    
+    try {
+        const date = new Date(dateTimeString);
+        if (isNaN(date.getTime())) return '';
+        
+        // Return in format: YYYY-MM-DD HH:MM:SS
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        
+        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    } catch (error) {
+        console.error('Error formatting datetime:', error);
+        return '';
+    }
+}
+
+/**
+ * Populate the collateral table with data
+ * @param {Array} collaterals - Array of collateral objects
+ */
+function populateCollateralTable(collaterals) {
+    const tableBody = document.querySelector('.scl-table tbody');
+    if (!tableBody) return;
+    
+    // Clear existing rows
+    tableBody.innerHTML = '';
+    
+    if (!collaterals || collaterals.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" class="text-muted">No records to display.</td></tr>';
+        return;
+    }
+    
+    // Populate table with collateral data
+    collaterals.forEach(collateral => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${collateral.CollateralID || ''}</td>
+            <td>${collateral.RefNo || collateral.ReferenceNo || ''}</td>
+            <td>${collateral.ApportionedRatio || ''}</td>
+            <td>${collateral.ApportionedValue || ''}</td>
+            <td>${collateral.Margin || ''}</td>
+            <td>${collateral.NetCollateralValue || ''}</td>
+            <td>${collateral.CollateralStatus || collateral.Status || ''}</td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+})(); // End of async IIFE
