@@ -2083,7 +2083,91 @@
         }
     }
 
+    function applyBsUtilityClasses() {
+        const root = document.querySelector('.form-content');
+        if (!root) return;
+
+        const shouldSkip = (el) => {
+            if (!el) return true;
+            const className = el.className || '';
+            if (className.includes('kairo-')) return true;
+            if (el.closest('[data-kairo-branch-control]')) return true;
+            if (el.closest('[data-kairo-client-control]')) return true;
+            if (el.closest('[data-kairo-product-control]')) return true;
+            if (el.closest('[data-kairo-account-control]')) return true;
+            if (el.closest('.audit-section')) return true;
+            if (el.dataset && el.dataset.skipBs === 'true') return true;
+            return false;
+        };
+
+        const inputMappings = [
+            { selector: 'input[type="text"]', cls: 'bs-input-text' },
+            { selector: 'input[type="email"]', cls: 'bs-input-email' },
+            { selector: 'input[type="password"]', cls: 'bs-input-password' },
+            { selector: 'input[type="tel"]', cls: 'bs-input-tel' },
+            { selector: 'input[type="url"]', cls: 'bs-input-url' },
+            { selector: 'input[type="search"]', cls: 'bs-input-search' },
+            { selector: 'input[type="number"]', cls: 'bs-input-number' },
+            { selector: 'input[type="date"]', cls: 'bs-input-date' },
+            { selector: 'input[type="file"]', cls: 'bs-file' }
+        ];
+
+        inputMappings.forEach(({ selector, cls }) => {
+            root.querySelectorAll(selector).forEach((el) => {
+                if (shouldSkip(el)) return;
+                el.classList.add(cls);
+            });
+        });
+
+        root.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-checkbox');
+        });
+
+        root.querySelectorAll('input[type="radio"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-radio');
+        });
+
+        root.querySelectorAll('input[type="hidden"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-hidden');
+        });
+
+        root.querySelectorAll('select').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-select');
+        });
+
+        root.querySelectorAll('textarea').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-textarea');
+        });
+
+        root.querySelectorAll('label').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-label');
+        });
+
+        root.querySelectorAll('input[type="button"], button[type="button"], button:not([type])').forEach((el) => {
+            if (shouldSkip(el)) return;
+            if ((el.className || '').includes('btn-')) return;
+            el.classList.add('bs-btn');
+        });
+
+        root.querySelectorAll('input[type="submit"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-btn', 'bs-btn--primary');
+        });
+
+        root.querySelectorAll('input[type="reset"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-btn', 'bs-btn--danger');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        // applyBsUtilityClasses(); // Disabled - causing kairo control distortion
         wireNavSections();
         wireSidebar();
         wireOverlayClose();
