@@ -232,60 +232,12 @@
         </div>
     </div>
 
-    <script>
-        // Status message handler
-        function showStatus(message, type = 'info') {
-            const statusEl = document.getElementById('statusMessage');
-            const textEl = statusEl.querySelector('.status-text');
-            const iconEl = statusEl.querySelector('i:first-child');
-
-            statusEl.classList.remove('hidden', 'success', 'error', 'warning', 'info');
-            statusEl.classList.add(type);
-            textEl.textContent = message;
-
-            const icons = {
-                success: 'bi-check-circle',
-                error: 'bi-x-circle',
-                warning: 'bi-exclamation-triangle',
-                info: 'bi-info-circle'
-            };
-
-            iconEl.className = `bi ${icons[type] || icons.info}`;
-        }
-
-        // Close status message
-        document.querySelector('.status-close')?.addEventListener('click', () => {
-            document.getElementById('statusMessage').classList.add('hidden');
-        });
-
-        // Lookup buttons
-        document.querySelectorAll('.search-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                showStatus('Lookup functionality will be implemented', 'info');
-            });
-        });
-
-        // Generate button
-        document.querySelector('.btn-generate')?.addEventListener('click', () => {
-            showStatus('Generate functionality is a UI stub in this prototype', 'info');
-        });
-
-        // Action buttons
-        document.querySelectorAll('.action-panel .btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const action = e.currentTarget.textContent.trim();
-
-                if (action === 'Cancel') {
-                    const modalEl = window.frameElement?.closest?.('.modal');
-                    const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
-                    modal?.hide?.();
-                    return;
-                }
-
-                showStatus(`${action} action is a UI stub in this prototype`, 'warning');
-            });
-        });
-    </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/microfinance/change-installment-date.embedded.js"></script>
 </body>
 
 </html>

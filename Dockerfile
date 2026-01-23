@@ -1,26 +1,11 @@
-# Multi-stage build for production-ready Nginx container
-# Stage 1: Build stage (if needed for future enhancements)
-FROM node:18-alpine AS build
-
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
-RUN npm ci --only=production
-
-# Copy application files
-COPY . .
-
-# Stage 2: Production stage with Nginx
+# Production-ready Nginx container for static frontend
 FROM nginx:alpine
 
 # Copy custom nginx configuration
 COPY nginx.conf /etc/nginx/nginx.conf
 
-# Copy static files from build stage
-COPY --from=build /app/public /usr/share/nginx/html
+# Copy static files
+COPY public /usr/share/nginx/html
 
 # Expose port 80
 EXPOSE 80

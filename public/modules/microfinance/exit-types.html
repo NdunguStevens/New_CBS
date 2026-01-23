@@ -323,52 +323,12 @@
         </div>
     </div>
 
-    <script>
-        (function () {
-            const form = document.getElementById('exit-types-form');
-            if (!form) return;
-
-            // Lookup button handlers
-            form.querySelectorAll('[data-et-lookup]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const which = btn.getAttribute('data-et-lookup');
-                    window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
-                });
-            });
-
-            // Action button handlers
-            form.querySelectorAll('[data-et-action]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const type = btn.getAttribute('data-et-action');
-
-                    if (type === 'cancel') {
-                        const modalEl = window.frameElement?.closest?.('.modal');
-                        const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
-                        modal?.hide?.();
-                        return;
-                    }
-
-                    if (type === 'view') {
-                        window.alert('View is a UI stub in this prototype.');
-                        return;
-                    }
-
-                    window.alert(type + ' is disabled in this prototype.');
-                });
-            });
-
-            // Status message handler
-            const statusMessage = document.getElementById('statusMessage');
-            if (statusMessage) {
-                const closeBtn = statusMessage.querySelector('.status-close');
-                if (closeBtn) {
-                    closeBtn.addEventListener('click', () => {
-                        statusMessage.classList.add('hidden');
-                    });
-                }
-            }
-        })();
-    </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/microfinance/exit-types.embedded.js"></script>
 </body>
 
 </html>

@@ -17,15 +17,113 @@
 
 body.other-processes.copilot-theme {
   font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1.4;
   color: var(--od-text-dark);
-  background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%) !important;
+  background: #ffffff !important;
+}
+
+/* Remove tinted/orb background so the page stays OD-white */
+body.other-processes.copilot-theme .cm-react-orbs {
+  display: none !important;
+}
+
+/* Layout: mimic Overdraft Application grid (sidebar space + content + docked action bar) */
+body.other-processes.copilot-theme .cm-shell-form {
+  grid-template-columns: 200px minmax(0, 1fr) 120px;
+  align-items: start;
+}
+
+body.other-processes.copilot-theme .cm-legacy-content {
+  grid-column: 2;
+  min-width: 0;
+}
+
+body.other-processes.copilot-theme .cm-legacy-actions {
+  grid-column: 3;
+  align-self: flex-start;
+  justify-self: stretch;
+  position: sticky;
+  top: 0.6rem;
+  width: 120px;
+  background: var(--od-secondary);
+  border-left: 1px solid var(--od-border);
+  padding: 10px 6px;
+  border-radius: var(--od-radius);
+  box-shadow: none;
+}
+
+@media (max-width: 991.98px) {
+  body.other-processes.copilot-theme .cm-shell-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.other-processes.copilot-theme .cm-legacy-content {
+    grid-column: 1;
+  }
+
+  body.other-processes.copilot-theme .cm-legacy-actions {
+    grid-column: 1;
+    position: static;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    border-left: none;
+  }
+
+  body.other-processes.copilot-theme .cm-shell__action {
+    min-width: 110px;
+    flex: 0 1 auto;
+  }
+}
+
+/* Cards + OD-like title bars */
+body.other-processes.copilot-theme .card-surface {
+  border: 1px solid var(--od-border);
+  box-shadow: var(--od-shadow-sm);
+}
+
+body.other-processes.copilot-theme .op-card-titlebar {
+  background: linear-gradient(90deg, var(--od-primary) 0%, var(--od-primary-dark) 100%);
+  color: var(--od-white);
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--od-radius) var(--od-radius) 0 0;
+}
+
+body.other-processes.copilot-theme .op-card-titlebar > i {
+  font-size: 14px;
+  line-height: 1;
 }
 
 /* Remove the decorative blue band at the top of the form */
 body.other-processes.copilot-theme .op-form-band {
   display: none !important;
+}
+
+/* Form controls */
+body.other-processes.copilot-theme .form-select {
+  font-size: 13px;
+  padding: 6px 10px;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius);
+  color: var(--od-text-dark);
+  background: var(--od-white);
+  transition: var(--od-transition);
+}
+
+body.other-processes.copilot-theme .form-select:focus {
+  outline: none;
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
 }
 
 /* Main action button: Overdraft-like outline -> hover fill */
@@ -40,6 +138,15 @@ body.other-processes.copilot-theme .cm-shell__action {
   color: var(--od-text-dark) !important;
   cursor: pointer;
   transition: var(--od-transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+body.other-processes.copilot-theme .cm-shell__action > i {
+  font-size: 12px;
+  line-height: 1;
 }
 
 body.other-processes.copilot-theme .cm-shell__action:hover {
@@ -66,5 +173,13 @@ body.other-processes.copilot-theme .cm-shell__action[data-op-action="process"]:h
 
 /* Keep labels compact */
 body.other-processes.copilot-theme .cbs-label {
-  font-size: 11px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.other-processes.copilot-theme .cbs-label > i {
+  color: var(--od-primary-dark);
+  font-size: 12px;
 }

@@ -6,193 +6,271 @@
   const emptyEl = root.querySelector("[data-lcol-empty]");
 
   const actionButtons = Array.from(root.querySelectorAll("[data-action]"));
-  const lookupButtons = Array.from(root.querySelectorAll("[data-lookup]"));
 
   const editableFields = Array.from(
     root.querySelectorAll(
-      "#CollateralID,#ApportionedRatio,#ApportionedValue,#Margin,#ApportionedCollateralValue,#LoanCollateralValue,#ReferenceNo,#AssignedDate,#ExchangeRate"
+      "#CollateralID,#ApportionedRatio,#ApportionedValue,#Margin,#ApportionedCollateralValue,#LoanCollateralValue,#ReferenceNo,#AssignedDate,#ExchangeRate,#Owner,#CollateralType,#CollateralValue,#CurrencyID,#UsedCollateralValue,#LoanCurrencyID,#SanctionAmount"
     )
   );
 
-  let mode = "view"; // view | add | edit
-  let selectedRowId = null;
+    let mode = "view"; // view | add | edit
+    let selectedRowId = null;
+    let dataRows = [];
 
-  function ensureEmptyState() {
-    if (!rowsBody || !emptyEl) return;
-    const hasRows = rowsBody.children.length > 0;
-    emptyEl.toggleAttribute("hidden", hasRows);
-  }
-
-  function getAction(name) {
-    return root.querySelector(`[data-action="${name}"]`);
-  }
-
-  function setFieldsEnabled(enabled) {
-    editableFields.forEach((el) => {
-      if (!el) return;
-      el.disabled = !enabled;
-    });
-  }
-
-  function clearTopForm() {
-    editableFields.forEach((el) => {
-      if (!el) return;
-      el.value = "";
-    });
-  }
-
-  function readPayload() {
-    return {
-      collateralId: root.querySelector("#CollateralID")?.value || "",
-      apportionedRatio: root.querySelector("#ApportionedRatio")?.value || "",
-      apportionedValue: root.querySelector("#ApportionedValue")?.value || "",
-      margin: root.querySelector("#Margin")?.value || "",
-      referenceNo: root.querySelector("#ReferenceNo")?.value || "",
-      assignedDate: root.querySelector("#AssignedDate")?.value || "",
-      exchangeRate: root.querySelector("#ExchangeRate")?.value || "",
-    };
-  }
-
-  function setMode(nextMode) {
-    mode = nextMode;
-
-    const editBtn = getAction("edit");
-    const deleteBtn = getAction("delete");
-    const saveBtn = getAction("save");
-    const cancelBtn = getAction("cancel");
-
-    if (mode === "view") {
-      setFieldsEnabled(false);
-      if (editBtn) editBtn.disabled = !selectedRowId;
-      if (deleteBtn) deleteBtn.disabled = !selectedRowId;
-      if (saveBtn) saveBtn.disabled = true;
-      if (cancelBtn) cancelBtn.disabled = false;
-      return;
+    function ensureEmptyState() {
+      if (!rowsBody || !emptyEl) return;
+      const hasRows = rowsBody.children.length > 0;
+      emptyEl.toggleAttribute("hidden", hasRows);
     }
 
-    if (mode === "add") {
-      clearTopForm();
-      setFieldsEnabled(true);
-      if (editBtn) editBtn.disabled = true;
-      if (deleteBtn) deleteBtn.disabled = true;
-      if (saveBtn) saveBtn.disabled = false;
-      if (cancelBtn) cancelBtn.disabled = false;
-      return;
+    function getAction(name) {
+      return root.querySelector(`[data-action="${name}"]`);
     }
 
-    if (mode === "edit") {
-      setFieldsEnabled(true);
-      if (editBtn) editBtn.disabled = true;
-      if (deleteBtn) deleteBtn.disabled = true;
-      if (saveBtn) saveBtn.disabled = false;
-      if (cancelBtn) cancelBtn.disabled = false;
-    }
-  }
-
-  function addOrUpdateRow(payload) {
-    if (!rowsBody) return;
-
-    const id = payload.collateralId || "(new)";
-    selectedRowId = id;
-
-    let row = rowsBody.querySelector(`[data-row-id="${CSS.escape(id)}"]`);
-    if (!row) {
-      row = document.createElement("tr");
-      row.setAttribute("data-row-id", id);
-      row.innerHTML = `
-        <td class="lcol-col-id"></td>
-        <td class="lcol-col-val text-end"></td>
-        <td class="lcol-col-mgn text-end"></td>
-      `;
-      rowsBody.appendChild(row);
-
-      row.addEventListener("click", () => {
-        selectedRowId = id;
-        Array.from(rowsBody.querySelectorAll("tr")).forEach((r) => r.classList.remove("is-selected"));
-        row.classList.add("is-selected");
-        setMode("view");
+    function setFieldsEnabled(enabled) {
+      editableFields.forEach((el) => {
+        if (!el) return;
+        el.disabled = !enabled;
       });
     }
 
-    row.querySelector(".lcol-col-id").textContent = payload.collateralId;
-    row.querySelector(".lcol-col-val").textContent = payload.apportionedValue;
-    row.querySelector(".lcol-col-mgn").textContent = payload.margin;
+    function clearTopForm() {
+      editableFields.forEach((el) => {
+        if (!el) return;
+        el.value = "";
+      });
+    }
 
-    Array.from(rowsBody.querySelectorAll("tr")).forEach((r) => r.classList.remove("is-selected"));
-    row.classList.add("is-selected");
-
-    ensureEmptyState();
-  }
-
-  function deleteSelected() {
-    if (!rowsBody || !selectedRowId) return;
-    const row = rowsBody.querySelector(`[data-row-id="${CSS.escape(selectedRowId)}"]`);
-    if (!row) return;
-    if (!confirm("Delete selected collateral?")) return;
-    row.remove();
-    selectedRowId = null;
-    ensureEmptyState();
-    setMode("view");
-  }
-
-  function closeSubwindow() {
-    window.parent?.postMessage({ type: "lm-subwindow-close" }, "*");
-  }
-
-  actionButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const action = btn.getAttribute("data-action");
-
-      switch (action) {
-        case "prev":
-        case "next":
-          alert(`${action === "prev" ? "Previous" : "Next"} is a prototype stub.`);
-          break;
-        case "withdraw":
-          alert("Withdraw is a prototype stub.");
-          break;
-        case "add":
-          setMode("add");
-          break;
-        case "edit":
-          if (!selectedRowId) return;
-          setMode("edit");
-          break;
-        case "delete":
-          deleteSelected();
-          break;
-        case "save": {
-          const payload = readPayload();
-          console.log("[Loan Collaterals] Save", payload);
-          addOrUpdateRow(payload);
-          setMode("view");
-          break;
-        }
-        case "cancel":
-          // On legacy screens Cancel is often present; here it closes if in view mode.
-          if (mode === "view") {
-            closeSubwindow();
-            return;
-          }
-          if (confirm("Cancel changes?")) {
-            setMode("view");
-          }
-          break;
-        case "back":
-          closeSubwindow();
-          break;
+    function getContextFromParent() {
+      const parentDoc = window.parent?.document;
+      const read = (id) => parentDoc?.getElementById(id)?.value?.trim?.() || "";
+      const branchId = read("BranchID");
+      const accountId = read("AccountID");
+      const loanSeries = read("LoanSeries");
+      const loanRefNo = read("LoanRefNo");
+      if (window.LoanCollateralsService) {
+        window.LoanCollateralsService.setDynamicValue("BranchID", branchId);
       }
-    });
-  });
+      return { branchId, accountId, loanSeries, loanRefNo };
+    }
 
-  lookupButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-lookup") || "lookup";
-      alert(`Lookup (${key}) is a prototype stub.`);
-    });
-  });
+    function fillForm(row) {
+      if (!row) return;
+      const set = (id, val) => {
+        const el = root.querySelector(`#${id}`);
+        if (el) el.value = val == null ? "" : String(val);
+      };
 
-  // Init
+      set("CollateralID", row.CollateralID || row.collateralId);
+      set("ReferenceNo", row.RefNo || row.referenceNo);
+      set("AssignedDate", row.AssignedDate || row.assignedDate);
+      set("ApportionedRatio", row.ApportionedRatio || row.apportionedRatio);
+      set("ApportionedValue", row.ApportionedValue || row.apportionedValue);
+      set("Margin", row.Margin || row.margin);
+      set("ApportionedCollateralValue", row.ApportionedCollateralValue || row.apportionedCollateralValue);
+      set("LoanCollateralValue", row.LoanCollateralValue || row.loanCollateralValue);
+      set("ExchangeRate", row.ExchangeRate || row.exchangeRate);
+      set("Owner", row.Owner || row.OwnerClientID);
+      set("CollateralType", row.CollateralType || row.CollateralTypeName);
+      set("CollateralValue", row.CollateralValue);
+      set("CurrencyID", row.CurrencyID);
+      set("UsedCollateralValue", row.UsedCollateralValue);
+      set("LoanCurrencyID", row.AccountCurrencyID || row.LoanCurrencyID);
+      set("SanctionAmount", row.SanctionedAmount || row.SanctionAmount);
+    }
+
+    function readPayload(context) {
+      const read = (id) => root.querySelector(`#${id}`)?.value?.trim() || "";
+      return {
+        OurBranchID: context.branchId,
+        AccountID: context.accountId,
+        LoanSeries: context.loanSeries,
+        LoanRefNo: context.loanRefNo,
+        CollateralID: read("CollateralID"),
+        RefNo: read("ReferenceNo"),
+        AssignedDate: read("AssignedDate"),
+        ApportionedRatio: read("ApportionedRatio"),
+        ApportionedValue: read("ApportionedValue"),
+        Margin: read("Margin"),
+        ApportionedCollateralValue: read("ApportionedCollateralValue"),
+        LoanCollateralValue: read("LoanCollateralValue"),
+        ExchangeRate: read("ExchangeRate"),
+        Owner: read("Owner"),
+        CollateralType: read("CollateralType"),
+        CollateralValue: read("CollateralValue"),
+        CurrencyID: read("CurrencyID"),
+        UsedCollateralValue: read("UsedCollateralValue"),
+        LoanCurrencyID: read("LoanCurrencyID"),
+        SanctionAmount: read("SanctionAmount"),
+        Mode: mode,
+        OperatorID: window.LoanCollateralsService?.getOperatorId?.() || "web_portal"
+      };
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+
+      const editBtn = getAction("edit");
+      const deleteBtn = getAction("delete");
+      const saveBtn = getAction("save");
+      const cancelBtn = getAction("cancel");
+
+      if (mode === "view") {
+        setFieldsEnabled(false);
+        if (editBtn) editBtn.disabled = !selectedRowId;
+        if (deleteBtn) deleteBtn.disabled = !selectedRowId;
+        if (saveBtn) saveBtn.disabled = true;
+        if (cancelBtn) cancelBtn.disabled = false;
+        return;
+      }
+
+      if (mode === "add") {
+        clearTopForm();
+        setFieldsEnabled(true);
+        selectedRowId = null;
+        if (editBtn) editBtn.disabled = true;
+        if (deleteBtn) deleteBtn.disabled = true;
+        if (saveBtn) saveBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+        return;
+      }
+
+      if (mode === "edit") {
+        setFieldsEnabled(true);
+        if (editBtn) editBtn.disabled = true;
+        if (deleteBtn) deleteBtn.disabled = true;
+        if (saveBtn) saveBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+      }
+    }
+
+    function renderRows(rows) {
+      if (!rowsBody) return;
+      rowsBody.innerHTML = "";
+
+      rows.forEach((r) => {
+        const id = r.CollateralID || r.collateralId || "";
+        const rowEl = document.createElement("tr");
+        rowEl.setAttribute("data-row-id", id || "(new)");
+        rowEl.innerHTML = `
+          <td class="lcol-col-id"></td>
+          <td class="lcol-col-val text-end"></td>
+          <td class="lcol-col-mgn text-end"></td>
+        `;
+        rowEl.querySelector(".lcol-col-id").textContent = id;
+        rowEl.querySelector(".lcol-col-val").textContent = r.ApportionedValue || r.apportionedValue || "";
+        rowEl.querySelector(".lcol-col-mgn").textContent = r.Margin || r.margin || "";
+
+        rowEl.addEventListener("click", () => {
+          selectedRowId = id;
+          Array.from(rowsBody.querySelectorAll("tr")).forEach((x) => x.classList.remove("is-selected"));
+          rowEl.classList.add("is-selected");
+          fillForm(r);
+          setMode("view");
+        });
+
+        rowsBody.appendChild(rowEl);
+      });
+
+      ensureEmptyState();
+    }
+
+    function validatePayload(payload) {
+      if (!payload.CollateralID) {
+        alert("Collateral ID is required.");
+        return false;
+      }
+      if (!payload.ApportionedValue) {
+        alert("Apportioned Value is required.");
+        return false;
+      }
+      return true;
+    }
+
+    async function loadData() {
+      try {
+        const ctx = getContextFromParent();
+        const rows = await window.LoanCollateralsService.fetchCollaterals(ctx);
+        dataRows = rows || [];
+        renderRows(dataRows);
+        setMode("view");
+      } catch (err) {
+        console.error("[Loan Collaterals] loadData error", err);
+      }
+    }
+
+    async function handleSave() {
+      const ctx = getContextFromParent();
+      const payload = readPayload(ctx);
+      if (!validatePayload(payload)) return;
+      try {
+        await window.LoanCollateralsService.saveCollateral(payload);
+        await loadData();
+        setMode("view");
+      } catch (err) {
+        console.error("[Loan Collaterals] save error", err);
+        alert("Save failed: " + (err.message || "Unknown error"));
+      }
+    }
+
+    function closeSubwindow() {
+      window.parent?.postMessage({ type: "lm-subwindow-close" }, "*");
+    }
+
+    actionButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const action = btn.getAttribute("data-action");
+
+        switch (action) {
+          case "prev":
+          case "next":
+            alert(`${action === "prev" ? "Previous" : "Next"} not implemented.`);
+            break;
+          case "withdraw":
+            alert("Withdraw not implemented.");
+            break;
+          case "add":
+            setMode("add");
+            break;
+          case "edit":
+            if (!selectedRowId) return;
+            const row = dataRows.find((r) => (r.CollateralID || r.collateralId) === selectedRowId);
+            fillForm(row);
+            setMode("edit");
+            break;
+          case "delete":
+            alert("Delete not implemented.");
+            break;
+          case "save": {
+            handleSave();
+            break;
+          }
+          case "cancel":
+            if (mode === "view") {
+              closeSubwindow();
+              return;
+            }
+            setMode("view");
+            if (selectedRowId) {
+              const rowSel = dataRows.find((r) => (r.CollateralID || r.collateralId) === selectedRowId);
+              fillForm(rowSel);
+            } else {
+              clearTopForm();
+            }
+            break;
+          case "back":
+            closeSubwindow();
+            break;
+        }
+      });
+    });
+
+  // Lookup buttons use shared service wiring
+  if (window.LoanCollateralsService) {
+    window.LoanCollateralsService.initializeLookupButtons();
+  }
+
   ensureEmptyState();
   setMode("view");
+  loadData();
 })();

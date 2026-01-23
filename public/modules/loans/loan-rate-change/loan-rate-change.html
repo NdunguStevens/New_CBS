@@ -11,176 +11,227 @@
 </head>
 
 <body class="loan-rate-change copilot-theme" data-page="loan-rate-change">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
   <div class="cm-workspace">
     <form id="loanRateChangeForm" class="cm-shell-form" autocomplete="off" novalidate>
-      <section class="cm-legacy-content">
-        <div class="lrc-title" aria-label="Screen Title">Loan Rate Change</div>
-
-        <section class="lrc-panel" aria-label="Loan Identifiers">
-          <div class="lrc-identifiers">
-            <div class="lrc-row lrc-row--branch">
-              <label class="lrc-label required" for="BranchID">Branch ID</label>
-              <div class="lrc-input"><input type="text" class="form-control" id="BranchID" name="BranchID" value="0101" readonly title="Branch ID" /></div>
-              <div class="lrc-input"><input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly title="Branch Name" aria-label="Branch Name" /></div>
-              <button class="lrc-lookup" type="button" data-lookup="branch" aria-label="Lookup branch" title="Lookup branch"><i class="bi bi-search"></i></button>
+      <!-- TOP IDENTIFIERS SECTION -->
+      <section class="cm-top-identifiers card-surface" aria-label="Loan Rate Change Identifiers">
+        <div class="cm-top-identifiers__grid">
+          <!-- Branch ID -->
+          <div class="cbs-field">
+            <label class="cbs-label required" for="BranchID">Branch ID</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="BranchID" name="BranchID" readonly title="Branch ID" />
+              <button class="btn btn-outline-primary" type="button" data-action="search-branch" aria-label="Lookup branch" title="Lookup branch">
+                <i class="bi bi-search"></i>
+              </button>
             </div>
-
-            <div class="lrc-row lrc-row--wide">
-              <label class="lrc-label" for="ClientID">Client ID</label>
-              <div class="lrc-input lrc-span-2"><input type="text" class="form-control" id="ClientID" name="ClientID" title="Client ID" /></div>
-              <button class="lrc-lookup" type="button" data-lookup="client" aria-label="Lookup client" title="Lookup client"><i class="bi bi-search"></i></button>
-            </div>
-
-            <div class="lrc-row lrc-row--wide">
-              <label class="lrc-label" for="AccountID">Account ID</label>
-              <div class="lrc-input lrc-span-2"><input type="text" class="form-control" id="AccountID" name="AccountID" title="Account ID" /></div>
-              <button class="lrc-lookup" type="button" data-lookup="account" aria-label="Lookup account" title="Lookup account"><i class="bi bi-search"></i></button>
-            </div>
-
-            <div class="lrc-row">
-              <label class="lrc-label" for="LoanSeries">Loan Series</label>
-              <div class="lrc-input lrc-loanseries"><input type="text" class="form-control" id="LoanSeries" name="LoanSeries" title="Loan Series" /></div>
-            </div>
+            <small class="form-text text-muted" id="BranchIDDescription"></small>
           </div>
-        </section>
 
-        <section class="lrc-panel" aria-label="Change Rate">
-          <div class="lrc-change-rate">
-            <div class="lrc-change-rate__spacer"></div>
-            <div class="lrc-change-rate__label">Change Rate</div>
-            <div class="lrc-change-rate__right">
-              <label class="lrc-change-rate__right-label" for="ProposedInterestRate">Proposed Interest Rate</label>
-              <input type="text" class="form-control lrc-proposed" id="ProposedInterestRate" name="ProposedInterestRate" title="Proposed Interest Rate" />
+          <!-- Client ID -->
+          <div class="cbs-field">
+            <label class="cbs-label required" for="ClientID">Client ID</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="ClientID" name="ClientID" readonly title="Client ID" />
+              <button class="btn btn-outline-primary" type="button" data-action="search-client" aria-label="Lookup client" title="Lookup client">
+                <i class="bi bi-search"></i>
+              </button>
             </div>
+            <small class="form-text text-muted" id="ClientIDDescription"></small>
           </div>
-        </section>
 
-        <div class="cm-scroll-region">
-          <section class="lrc-panel" aria-label="Behind The Scene">
-            <div class="lrc-bar">Behind The Scene</div>
-
-            <div class="lrc-bts-grid">
-              <div class="lrc-bts-col">
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSLoanAmount">Loan Amount</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSLoanAmount" name="BTSLoanAmount" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSProductID">Product ID</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSProductID" name="BTSProductID" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSMaturityDate">Maturity Date</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSMaturityDate" name="BTSMaturityDate" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSCurrentInterestRate">Current Interest Rate</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSCurrentInterestRate" name="BTSCurrentInterestRate" readonly /></div>
-                </div>
-              </div>
-
-              <div class="lrc-bts-col">
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSOutstandingPrincipal">Outstanding Principal</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSOutstandingPrincipal" name="BTSOutstandingPrincipal" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSOverduePrincipal">Overdue Principal</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSOverduePrincipal" name="BTSOverduePrincipal" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSOverdueInterest">Overdue Interest</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSOverdueInterest" name="BTSOverdueInterest" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSCurrentInstallment">Current Installment</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSCurrentInstallment" name="BTSCurrentInstallment" readonly /></div>
-                </div>
-              </div>
-
-              <div class="lrc-bts-col">
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSTotalTerm">Total Term</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSTotalTerm" name="BTSTotalTerm" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSBalanceTerm">Balance Term</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSBalanceTerm" name="BTSBalanceTerm" readonly /></div>
-                </div>
-                <div class="lrc-row">
-                  <label class="lrc-label" for="BTSStatus">Status</label>
-                  <div class="lrc-input"><input type="text" class="form-control" id="BTSStatus" name="BTSStatus" readonly /></div>
-                </div>
-                <div class="lrc-row lrc-row--empty"></div>
-              </div>
+          <!-- Account ID -->
+          <div class="cbs-field">
+            <label class="cbs-label required" for="AccountID">Account ID</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="AccountID" name="AccountID" readonly title="Account ID" />
+              <button class="btn btn-outline-primary" type="button" data-action="search-account" aria-label="Lookup account" title="Lookup account">
+                <i class="bi bi-search"></i>
+              </button>
             </div>
-          </section>
+            <small class="form-text text-muted" id="AccountIDDescription"></small>
+          </div>
 
-          <section class="lrc-panel" aria-label="Schedules">
-            <div class="lrc-tabs" role="tablist" aria-label="Schedule Tabs">
-              <button type="button" class="lrc-tab is-active" role="tab" aria-selected="true" data-tab="current">Current Schedule</button>
-              <button type="button" class="lrc-tab" role="tab" aria-selected="false" data-tab="new">New Schedule</button>
-            </div>
-
-            <div class="lrc-tabpanel" data-tab-panel="current">
-              <div class="lrc-bar">Old Schedule</div>
-              <div class="table-responsive lrc-table" aria-label="Old Schedule Table">
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th class="lrc-col-120">Inst No.</th>
-                      <th class="lrc-col-180">Installment Date</th>
-                      <th class="lrc-col-160">Loan Balance</th>
-                      <th class="lrc-col-200">Installment Amount</th>
-                      <th class="lrc-col-160">Prn Amount</th>
-                      <th class="lrc-col-160">Int Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody data-old-rows></tbody>
-                </table>
-                <div class="p-3 text-muted" data-old-empty>No records to display.</div>
-              </div>
-            </div>
-
-            <div class="lrc-tabpanel d-none" data-tab-panel="new">
-              <div class="lrc-bar">New Schedule</div>
-              <div class="table-responsive lrc-table" aria-label="New Schedule Table">
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th class="lrc-col-120">Inst No.</th>
-                      <th class="lrc-col-180">Installment Date</th>
-                      <th class="lrc-col-160">Loan Balance</th>
-                      <th class="lrc-col-200">Installment Amount</th>
-                      <th class="lrc-col-160">Prn Amount</th>
-                      <th class="lrc-col-160">Int Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody data-new-rows></tbody>
-                </table>
-                <div class="p-3 text-muted" data-new-empty>No records to display.</div>
-              </div>
-            </div>
-          </section>
+          <!-- Loan Series (Display only) -->
+          <div class="cbs-field">
+            <label class="cbs-label" for="LoanSeries">Loan Series</label>
+            <input type="text" class="form-control" id="LoanSeries" name="LoanSeries" readonly title="Loan Series" />
+          </div>
         </div>
       </section>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action" data-action="view">View</button>
+      <!-- MAIN CONTENT -->
+      <section class="card-surface lrc-main-content">
+        <div class="row">
+          <!-- LEFT COLUMN: LOAN DETAILS -->
+          <div class="col-lg-6">
+            <div class="lrc-section">
+              <h5 class="lrc-section-title">Loan Details</h5>
+              
+              <div class="cbs-field-row">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="LoanAmount">Loan Amount</label>
+                  <input type="text" class="form-control" id="LoanAmount" name="LoanAmount" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="Currency">Currency</label>
+                  <input type="text" class="form-control" id="Currency" name="Currency" readonly />
+                </div>
+              </div>
+
+              <div class="cbs-field-row">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="ProductID">Product ID</label>
+                  <input type="text" class="form-control" id="ProductID" name="ProductID" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="LoanStatus">Loan Status</label>
+                  <input type="text" class="form-control" id="LoanStatus" name="LoanStatus" readonly />
+                </div>
+              </div>
+
+              <div class="cbs-field-row">
+                <div class="cbs-field">
+                  <label class="cbs-label" for="OutstandingPrincipal">Outstanding Principal</label>
+                  <input type="text" class="form-control" id="OutstandingPrincipal" name="OutstandingPrincipal" readonly />
+                </div>
+                <div class="cbs-field">
+                  <label class="cbs-label" for="MaturityDate">Maturity Date</label>
+                  <input type="text" class="form-control" id="MaturityDate" name="MaturityDate" readonly />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: RATE CHANGE DETAILS -->
+          <div class="col-lg-6">
+            <div class="lrc-section">
+              <h5 class="lrc-section-title">Rate Change Details</h5>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="CurrentInterestRate">Current Interest Rate (%)</label>
+                <input type="text" class="form-control" id="CurrentInterestRate" name="CurrentInterestRate" readonly />
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label required" for="ProposedInterestRate">Proposed Interest Rate (%)</label>
+                <input type="number" class="form-control" id="ProposedInterestRate" name="ProposedInterestRate" 
+                  step="0.01" min="0" max="100" placeholder="Enter new rate" disabled title="Proposed Interest Rate" />
+                <small class="form-text text-muted">Enter the new interest rate (0-100)</small>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="EffectiveFromDate">Effective From Date</label>
+                <input type="date" class="form-control" id="EffectiveFromDate" name="EffectiveFromDate" disabled title="Effective From Date" />
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="Remarks">Remarks</label>
+                <textarea class="form-control" id="Remarks" name="Remarks" rows="3" disabled placeholder="Enter remarks (max 500 characters)" maxlength="500" title="Remarks"></textarea>
+                <small class="form-text text-muted"><span id="remarksCount">0</span>/500</small>
+              </div>
+            </div>
+          </div>
         </div>
-      </aside>
+      </section>
+
+      <!-- SCHEDULE COMPARISON SECTION -->
+      <section class="card-surface lrc-schedule-section">
+        <h5 class="lrc-section-title">Schedule Comparison</h5>
+
+        <div class="row">
+          <!-- Current Schedule -->
+          <div class="col-lg-6">
+            <div class="lrc-schedule-container">
+              <h6 class="lrc-schedule-title">Current Schedule</h6>
+              <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-sm table-bordered">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 60px;">Inst #</th>
+                      <th class="text-end" style="width: 100px;">Principal</th>
+                      <th class="text-end" style="width: 100px;">Interest</th>
+                      <th class="text-end" style="width: 100px;">Amount</th>
+                      <th class="text-end" style="width: 100px;">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="currentScheduleBody">
+                    <tr id="currentScheduleEmpty">
+                      <td colspan="5" class="text-center text-muted p-3">No schedule data</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- New Schedule -->
+          <div class="col-lg-6">
+            <div class="lrc-schedule-container">
+              <h6 class="lrc-schedule-title">New Schedule (Preview)</h6>
+              <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-sm table-bordered">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 60px;">Inst #</th>
+                      <th class="text-end" style="width: 100px;">Principal</th>
+                      <th class="text-end" style="width: 100px;">Interest</th>
+                      <th class="text-end" style="width: 100px;">Amount</th>
+                      <th class="text-end" style="width: 100px;">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="newScheduleBody">
+                    <tr id="newScheduleEmpty">
+                      <td colspan="5" class="text-center text-muted p-3">Enter new rate and click Generate Schedule</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generate Schedule Button -->
+        <div class="lrc-schedule-actions mt-3 text-center">
+          <button type="button" class="btn btn-primary" id="btnGenerateSchedule" disabled title="Generate new schedule based on proposed rate">
+            <i class="bi bi-arrow-repeat"></i> Generate Schedule
+          </button>
+        </div>
+      </section>
+
+      <!-- ACTION BUTTONS -->
+      <section class="cm-form-actions card-surface" aria-label="Form Actions">
+        <div class="cm-form-actions__group">
+          <button type="button" class="btn btn-primary" data-shell-mode="View" title="View loan details">
+            <i class="bi bi-eye"></i> View
+          </button>
+          <button type="button" class="btn btn-primary" data-shell-mode="Add" title="Add new rate change" disabled>
+            <i class="bi bi-plus-circle"></i> Add
+          </button>
+          <button type="button" class="btn btn-success" data-submit-action="save" title="Save rate change" disabled>
+            <i class="bi bi-check-circle"></i> Save
+          </button>
+          <button type="button" class="btn btn-secondary" data-submit-action="cancel" title="Cancel operation">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+        </div>
+      </section>
+
+      <!-- HIDDEN FIELDS FOR STATE -->
+      <input type="hidden" id="IsSupervision" name="IsSupervision" value="0" />
+      <input type="hidden" id="CurrentMode" name="CurrentMode" value="view" />
     </form>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../assets/js/environment.js"></script>
-  <script src="../../../assets/js/config.js"></script>
-  <script src="../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../assets/js/auth/auth.config.js"></script>
-  <script src="../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../assets/js/app.js"></script>
-  <script src="../../../assets/js/pages/loans/loan-rate-change/loan-rate-change.js"></script>
+  <!-- Scripts -->
+  <script src="../../../assets/js/pages/Loans/Loan-Rate-Change/loan-rate-change-service.js"></script>
+  <script src="../../../assets/js/pages/Loans/Loan-Rate-Change/loan-rate-change.js"></script>
 </body>
 
 </html>

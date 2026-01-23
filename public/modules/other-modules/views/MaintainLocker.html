@@ -345,19 +345,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    (function initMaintainLockerRouting() {
-      document.querySelectorAll('[data-ml-route]').forEach((btn) => {
-        btn.addEventListener('click', (event) => {
-          event.preventDefault();
-          const route = btn.dataset.mlRoute;
-          if (route) {
-            window.location.href = route;
-          }
-        });
-      });
-    })();
-  </script>
+  <script src="../../../assets/js/pages/other-modules/views/MaintainLocker.embedded.js"></script>
 </body>
 
 </html>

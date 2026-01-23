@@ -2,11 +2,13 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Center Attendance · MicroFinance</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="center-attendance-new.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Center Attendance · MicroFinance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="center-attendance-overdraft.css?v=20260120" />
 </head>
 
 <body>
@@ -22,198 +24,120 @@
                     </button>
                 </div>
 
-                <!-- Center Identifiers -->
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-building"></i>
-                        Center Identifiers
-                    </div>
-                    <div class="card-body">
-                        <div class="form-grid two-col">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-building"></i>
-                                    Center ID
-                                </label>
-                                <div class="segmented-input">
-                                    <div class="id-part">
-                                        <input type="text" id="CenterId" placeholder="Center ID">
-                                    </div>
-                                    <div class="divider"></div>
-                                    <div class="description-part">
-                                        <input type="text" id="CenterName" placeholder="Center Name" disabled>
-                                    </div>
-                                    <button type="button" class="search-btn" aria-label="Search Center">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
+  <div class="cm-workspace">
+    <form id="center-attendance-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu"></aside>
 
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-calendar-check"></i>
-                                    Meeting Date
-                                </label>
-                                <div class="input-with-search">
-                                    <select class="form-control" id="MeetingDate">
-                                        <option selected>--Select--</option>
-                                        <option>12-Jan-2026</option>
-                                        <option>19-Jan-2026</option>
-                                    </select>
-                                    <button type="button" class="search-btn" aria-label="Search Meeting Date">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+      <section class="cm-legacy-content">
+        <section class="cm-top-identifiers card-surface" aria-label="Center attendance">
+          <div class="ca-form-band" aria-hidden="true"></div>
 
-                        <div class="form-grid two-col">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-person-badge"></i>
-                                    Officer ID
-                                </label>
-                                <div class="segmented-input">
-                                    <div class="id-part">
-                                        <input type="text" id="OfficerId" placeholder="Officer ID">
-                                    </div>
-                                    <div class="divider"></div>
-                                    <div class="description-part">
-                                        <input type="text" id="OfficerName" placeholder="Officer Name" disabled>
-                                    </div>
-                                    <button type="button" class="search-btn" aria-label="Search Officer">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
+          <div class="ca-section-band">
+            <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
+            <span>Attendance Details</span>
+          </div>
 
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-geo-alt"></i>
-                                    Meeting Place
-                                </label>
-                                <input type="text" class="form-control" id="MeetingPlace" placeholder="Meeting Place">
-                            </div>
-                        </div>
-
-                        <div class="form-control-group">
-                            <label class="form-label">
-                                <i class="bi bi-chat-left-text"></i>
-                                Remarks
-                            </label>
-                            <textarea class="form-control" id="Remarks" rows="3" placeholder="Enter remarks"></textarea>
-                        </div>
-                    </div>
+          <div class="p-3 pt-2">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="CenterId"><i class="bi bi-hash" aria-hidden="true"></i><span>Center ID</span></label>
+              </div>
+              <div class="col-12 col-md-10">
+                <div class="input-group">
+                  <input class="form-control" id="CenterId" name="CenterId" placeholder="Center ID" />
+                  <input class="form-control" id="CenterName" name="CenterName" placeholder="Center Name" />
+                  <button type="button" class="btn btn-outline-primary" data-ca-lookup="center" aria-label="Lookup Center">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
+              </div>
 
-                <!-- Attendance List -->
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-list-check"></i>
-                        Attendance List
-                    </div>
-                    <div class="card-body">
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Client ID</th>
-                                        <th>Client Name</th>
-                                        <th>Attendance Status</th>
-                                        <th>Payment Type Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr class="empty-row">
-                                        <td colspan="4">No records to display.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="MeetingDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Meeting Date</span></label>
+              </div>
+              <div class="col-12 col-md-10">
+                <div class="input-group">
+                  <select class="form-select" id="MeetingDate" name="MeetingDate">
+                    <option selected>--Select--</option>
+                    <option>12-Jan-2026</option>
+                    <option>19-Jan-2026</option>
+                  </select>
+                  <button type="button" class="btn btn-outline-primary" data-ca-lookup="meeting-date" aria-label="Lookup Meeting Date">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
-            </main>
+              </div>
 
-            <!-- Action Panel -->
-            <aside class="action-panel">
-                <button type="button" class="btn btn-view">
-                    <i class="bi bi-eye"></i>
-                    View
-                </button>
-                <button type="button" class="btn btn-edit">
-                    <i class="bi bi-pencil"></i>
-                    Edit
-                </button>
-                <button type="button" class="btn btn-delete">
-                    <i class="bi bi-trash"></i>
-                    Delete
-                </button>
-                <button type="button" class="btn btn-save">
-                    <i class="bi bi-check-circle"></i>
-                    Save
-                </button>
-                <button type="button" class="btn btn-cancel">
-                    <i class="bi bi-x-circle"></i>
-                    Cancel
-                </button>
-            </aside>
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="OfficerId"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Officer ID</span></label>
+              </div>
+              <div class="col-12 col-md-10">
+                <div class="input-group">
+                  <input class="form-control" id="OfficerId" name="OfficerId" placeholder="Officer ID" />
+                  <input class="form-control" id="OfficerName" name="OfficerName" placeholder="Officer Name" />
+                  <button type="button" class="btn btn-outline-primary" data-ca-lookup="officer" aria-label="Lookup Officer">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-2">
+                <label class="cbs-label text-primary" for="MeetingPlace"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Meeting Place</span></label>
+              </div>
+              <div class="col-12 col-md-10">
+                <input class="form-control" id="MeetingPlace" name="MeetingPlace" />
+              </div>
+
+              <div class="col-12 col-md-2">
+                <label class="cbs-label" for="Remarks"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Remarks</span></label>
+              </div>
+              <div class="col-12 col-md-10">
+                <textarea class="form-control" id="Remarks" name="Remarks" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="cm-scroll-region">
+          <section class="ca-grid bg-white mt-3" aria-label="Attendance list">
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 ca-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Client ID</th>
+                    <th scope="col">Client Name</th>
+                    <th scope="col">Attendance Status</th>
+                    <th scope="col">Payment Type Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="ca-empty" colspan="4">No records to display.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Actions</p>
+          <button type="button" class="cm-shell__action" data-ca-action="view"><i class="bi bi-eye" aria-hidden="true"></i><span>View</span></button>
+          <button type="button" class="cm-shell__action" data-ca-action="edit" disabled><i class="bi bi-pencil-square" aria-hidden="true"></i><span>Edit</span></button>
+          <button type="button" class="cm-shell__action" data-ca-action="delete" disabled><i class="bi bi-trash" aria-hidden="true"></i><span>Delete</span></button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-ca-action="save" disabled><i class="bi bi-check2-circle" aria-hidden="true"></i><span>Save</span></button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" data-ca-action="cancel"><i class="bi bi-x-circle" aria-hidden="true"></i><span>Cancel</span></button>
         </div>
     </div>
 
-    <script>
-        // Status message handler
-        function showStatus(message, type = 'info') {
-            const statusEl = document.getElementById('statusMessage');
-            const textEl = statusEl.querySelector('.status-text');
-            const iconEl = statusEl.querySelector('i:first-child');
-
-            statusEl.classList.remove('hidden', 'success', 'error', 'warning', 'info');
-            statusEl.classList.add(type);
-            textEl.textContent = message;
-
-            const icons = {
-                success: 'bi-check-circle',
-                error: 'bi-x-circle',
-                warning: 'bi-exclamation-triangle',
-                info: 'bi-info-circle'
-            };
-
-            iconEl.className = `bi ${icons[type] || icons.info}`;
-        }
-
-        // Close status message
-        document.querySelector('.status-close')?.addEventListener('click', () => {
-            document.getElementById('statusMessage').classList.add('hidden');
-        });
-
-        // Lookup buttons
-        document.querySelectorAll('.search-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                showStatus('Lookup functionality will be implemented', 'info');
-            });
-        });
-
-        // Action buttons
-        document.querySelectorAll('.action-panel .btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const action = e.currentTarget.textContent.trim();
-
-                if (action === 'Cancel') {
-                    const modalEl = window.frameElement?.closest?.('.modal');
-                    const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
-                    modal?.hide?.();
-                    return;
-                }
-
-                if (action === 'View') {
-                    showStatus('View action triggered', 'info');
-                    return;
-                }
-
-                showStatus(`${action} action is a UI stub in this prototype`, 'warning');
-            });
-        });
-    </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/pages/microfinance/center-attendance.embedded.js"></script>
 </body>
 
 </html>
