@@ -408,6 +408,33 @@
   }
 
   /**
+   * Load limits & collateral service
+   * @returns {Promise} Resolves when limits & collateral service is loaded
+   */
+  async function loadLimitsCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/limits-collateral/limitsCollateralService.js');
+  }
+
+  /**
+   * Load System Auditing: Customer Balance service
+   * @returns {Promise} Resolves when CustomerBalanceService is loaded
+   */
+  async function loadCustomerBalanceService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-audit/customerBalanceService.js');
+  }
+
+  /**
+   * Load System Branches service
+   * @returns {Promise} Resolves when SystemBranchesService is loaded
+   */
+  async function loadSystemBranchesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/system-audit/systemBranchesService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -488,6 +515,9 @@
     loadCustomCodesLookupService,
     loadSearchService,
     loadLoansService,
+    loadCustomerBalanceService,
+    loadSystemBranchesService,
+    loadLimitsCollateralService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
