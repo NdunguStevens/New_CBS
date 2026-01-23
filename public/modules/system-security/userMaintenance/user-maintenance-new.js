@@ -929,7 +929,7 @@
                 ModifiedBy: 'CSADM  ', // Current operator
                 ModifiedOn: new Date().toISOString(),
                 SupervisedBy: null,
-                NewRecord: currentUser ? (currentUser.Details02?.[0]?.UpdateCount || 0) : 0, // 0 for add, UpdateCount for edit
+                NewRecord: currentUser ? (currentUser.Details02?.[0]?.UpdateCount || 0) : 1, // 2 for add, UpdateCount for edit
             };
             console.log('Save user request data:', requestData);
             
