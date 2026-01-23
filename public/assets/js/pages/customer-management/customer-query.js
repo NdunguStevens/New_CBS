@@ -477,4 +477,9 @@
         };
         window.addEventListener('message', messageHandler);
     }
+
+    // Export refreshForm to global scope for shell integration
+    global.refreshForm = () => {
+        onView({ preventDefault: () => { } });
+    };
 })(window);
