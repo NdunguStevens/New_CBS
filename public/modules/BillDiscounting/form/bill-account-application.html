@@ -65,17 +65,15 @@
                 <label class="form-label"><i class="bi bi-bank"></i><span>Branch ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="BranchID" placeholder="Branch ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name"
-                    readonly>
                   <button type="button" class="btn-inline-search" data-branch-search><i
                       class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name" readonly>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-hash"></i><span>Application ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ApplicationID" placeholder="App ID">
+                  <input type="text" class="form-control segment-id" name="ApplicationID" placeholder="App ID" style="flex: 0 0 14ch; max-width: 14ch;">
                   <button type="button" class="btn-inline-search" data-application-search><i
                       class="bi bi-search"></i></button>
                 </div>
@@ -92,39 +90,36 @@
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-person-badge"></i><span>Client ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ClientID" placeholder="Client ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="ClientName" placeholder="Client Name"
-                    readonly>
+                  <input type="text" class="form-control segment-id" name="ClientID" placeholder="Client ID" style="flex: 0 0 14ch; max-width: 14ch;">
                   <button type="button" class="btn-inline-search" data-client-search><i
                       class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
+                <label class="form-label"><i class="bi bi-person"></i><span>Client Name</span></label>
+                <input type="text" class="form-control" name="ClientName" placeholder="Client Name" readonly>
+              </div>
+              <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-tag-fill"></i><span>Product ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ProductID" placeholder="Product ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="ProductName" placeholder="Product Name"
-                    readonly>
+                  <input type="text" class="form-control segment-id" name="ProductID" placeholder="Product ID" style="flex: 0 0 14ch; max-width: 14ch;">
                   <button type="button" class="btn-inline-search" data-product-search><i
                       class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-desc" name="ProductName" placeholder="Product Name" readonly>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><i class="bi bi-credit-card-2-front"></i><span>Account ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="AccountID" placeholder="Account ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="AccountName" placeholder="Account Name"
-                    readonly>
+                  <input type="text" class="form-control segment-id" name="AccountID" placeholder="Account ID" style="flex: 0 0 14ch; max-width: 14ch;">
                   <button type="button" class="btn-inline-search" data-account-search><i
                       class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-desc" name="AccountName" placeholder="Account Name" readonly>
                 </div>
               </div>
               <div class="form-control-group full-row">
                 <label class="form-label"><i class="bi bi-chat-left-dots"></i><span>Remarks</span></label>
-                <textarea class="form-control" name="Remarks" rows="2" placeholder="Enter remarks..."></textarea>
+                <textarea class="form-control" name="Remarks" rows="1" placeholder="Enter remarks..."></textarea>
               </div>
             </div>
           </section>
@@ -224,39 +219,7 @@
   <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../js/bill-account-application.js"></script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Sidebar Toggles
-      document.querySelectorAll('.nav-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const section = btn.closest('.nav-section');
-          const items = section.querySelector('.nav-items');
-          const icon = btn.querySelector('.nav-chevron');
-
-          items.classList.toggle('collapsed');
-          if (icon) {
-            icon.style.transform = items.classList.contains('collapsed') ? 'rotate(-90deg)' : 'rotate(0deg)';
-          }
-        });
-      });
-
-      // Modal Trigger handling
-      const openParentModal = (modalId) => {
-        if (window.parent && window.parent.bootstrap && window.parent.document.getElementById(modalId)) {
-          const el = window.parent.document.getElementById(modalId);
-          const modal = window.parent.bootstrap.Modal.getOrCreateInstance(el);
-          modal.show();
-        }
-      };
-
-      document.querySelectorAll('[data-open-parent-modal]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          openParentModal(btn.dataset.openParentModal);
-        });
-      });
-    });
-  </script>
+  <script src="../../../assets/js/pages/BillDiscounting/form/bill-account-application.embedded.js"></script>
 </body>
 
 </html>

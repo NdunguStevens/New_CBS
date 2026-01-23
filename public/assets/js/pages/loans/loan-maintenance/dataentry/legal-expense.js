@@ -214,6 +214,38 @@
       });
     });
 
+    // Initialize service
+    if (typeof LegalExpenseService !== "undefined") {
+      const service = new LegalExpenseService();
+
+      // Track dynamic values
+      const branchIDField = document.getElementById("BranchID");
+      const clientIDField = document.getElementById("ClientID");
+      const contraBranchIDField = document.getElementById("ContraBranchID");
+
+      if (branchIDField) {
+        service.setDynamicValue("BranchID", branchIDField.value);
+        branchIDField.addEventListener("change", () => {
+          service.setDynamicValue("BranchID", branchIDField.value);
+        });
+      }
+
+      if (clientIDField) {
+        clientIDField.addEventListener("change", () => {
+          service.setDynamicValue("ClientID", clientIDField.value);
+        });
+      }
+
+      if (contraBranchIDField) {
+        contraBranchIDField.addEventListener("change", () => {
+          service.setDynamicValue("ContraBranchID", contraBranchIDField.value);
+        });
+      }
+
+      // Initialize lookup buttons
+      service.initializeLookupButtons();
+    }
+
     render();
   }
 

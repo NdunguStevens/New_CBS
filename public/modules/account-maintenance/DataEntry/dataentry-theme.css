@@ -55,7 +55,7 @@ body {
 div[class$="-title-bar"],
 header[class$="-title-bar"],
 section[class$="-title-bar"] {
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  background: linear-gradient(90deg, #97BAE6 0%, #97BAE6 100%) !important;
   color: var(--white) !important;
 }
 
@@ -85,7 +85,7 @@ button.close[class*="title-btn"]:hover {
 [class*="-section-header"],
 [class*="-panel-title"],
 [class*="-panel-header"] {
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  background: linear-gradient(90deg, #97BAE6 0%, #97BAE6 100%) !important;
   color: var(--white) !important;
   border-color: var(--border) !important;
 }
@@ -95,7 +95,7 @@ button.close[class*="title-btn"]:hover {
 label[class*="label--blue"],
 span[class*="label--blue"],
 div[class*="label--blue"] {
-  color: var(--primary) !important;
+  color: #97BAE6 !important;
 }
 
 /* Default label tone */
@@ -111,6 +111,7 @@ select,
 textarea {
   font-family: inherit;
   font-size: inherit;
+  font-weight: 800;
   background: var(--white);
   color: var(--text-dark);
   border-color: var(--border);
@@ -120,8 +121,8 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+  border-color: #97BAE6;
+  box-shadow: 0 0 0 3px rgba(151, 186, 230, 0.18);
 }
 
 /* Action rails (right-side button strips) */
@@ -137,14 +138,14 @@ aside[class$="-actions"] button,
 div[class$="-actions"] button,
 section[class$="-actions"] button {
   background: var(--white) !important;
-  border: 1px solid var(--primary) !important;
-  color: var(--primary) !important;
+  border: 1px solid #97BAE6 !important;
+  color: #97BAE6 !important;
 }
 
 aside[class$="-actions"] button:hover:not(:disabled),
 div[class$="-actions"] button:hover:not(:disabled),
 section[class$="-actions"] button:hover:not(:disabled) {
-  background: var(--primary) !important;
+  background: #97BAE6 !important;
   color: var(--white) !important;
 }
 
@@ -159,9 +160,9 @@ body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-b
   font-size: inherit !important;
   line-height: 1.2 !important;
   border-radius: var(--radius, 3px) !important;
-  border: 1px solid var(--primary) !important;
+  border: 1px solid #97BAE6 !important;
   background: var(--white) !important;
-  color: var(--primary) !important;
+  color: #97BAE6 !important;
   padding: 0.35rem 0.65rem !important;
   cursor: pointer;
   transition: var(--transition, all 0.2s ease);
@@ -170,14 +171,14 @@ body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-b
 body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled),
 body button[class*="toolbar-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled),
 body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled) {
-  background: var(--primary) !important;
+  background: #97BAE6 !important;
   color: var(--white) !important;
 }
 
 body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible,
 body button[class*="toolbar-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible,
 body button[class*="action-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible {
-  outline: 2px solid rgba(74, 144, 226, 0.45) !important;
+  outline: 2px solid rgba(151, 186, 230, 0.45) !important;
   outline-offset: 2px !important;
 }
 
@@ -207,11 +208,11 @@ button [class$="-underline"] {
 /* Legacy blue button variants: force them into the new look */
 button[class*="--blue"] {
   background: var(--white) !important;
-  color: var(--primary) !important;
-  border-color: var(--primary) !important;
+  color: #97BAE6 !important;
+  border-color: #97BAE6 !important;
 }
 
 button[class*="--blue"]:hover:not(:disabled) {
-  background: var(--primary) !important;
+  background: #97BAE6 !important;
   color: var(--white) !important;
 }

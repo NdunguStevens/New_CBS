@@ -1,0 +1,772 @@
+(function () {
+  if (window.__FundSourceMaintenanceLoaded) {
+    console.warn('[FundSourceMaintenance] Script already loaded; skipping duplicate execution.');
+    return;
+  }
+  window.__FundSourceMaintenanceLoaded = true;
+
+  console.log('[FundSourceMaintenance] Script loaded');
+
+  (async function initFundSourceMaintenance() {
+    const { ServiceLoader } = window;
+    // Prefer direct script tags on the page. Only fall back to ServiceLoader when something is missing.
+    // This avoids blocking the whole screen when ServiceLoader fails (e.g., due to a 404 or base path issue).
+    const ensureDependencies = async () => {
+      const needCore = !window.CoreApi;
+      const needOtherModules = !window.OtherModulesService?.getDonors;
+      const needLookups = !window.LookupService?.getCities || !window.LookupService?.getCountries;
+      if (!needCore && !needOtherModules && !needLookups) return;
+
+      if (!ServiceLoader) {
+        console.error('[FundSourceMaintenance] Missing dependencies and ServiceLoader is not available.', {
+          needCore,
+          needOtherModules,
+          needLookups
+        });
+        return;
+      }
+
+      try {
+        if (needCore) await ServiceLoader.loadCore();
+        if (needOtherModules) await ServiceLoader.loadOtherModulesService();
+        if (needLookups && ServiceLoader.loadLookupService) {
+          await ServiceLoader.loadLookupService();
+        }
+        if (ServiceLoader.waitForService && needOtherModules) {
+          await ServiceLoader.waitForService('OtherModulesService', 5000);
+        }
+      } catch (error) {
+        console.error('[FundSourceMaintenance] ServiceLoader failed to load dependencies', error);
+      }
+    };
+
+    await ensureDependencies();
+
+    const byId = (id) => document.getElementById(id);
+
+    const fields = {
+      funderId: byId('funderId'),
+      funderName: byId('funderName'),
+      address1: byId('address1'),
+      address2: byId('address2'),
+      city: byId('city'),
+      country: byId('country'),
+      zipCode: byId('zipCode'),
+      emailId: byId('emailId'),
+      phone1: byId('phone1'),
+      phone2: byId('phone2'),
+      mobile: byId('mobile'),
+      faxNo: byId('faxNo'),
+      contactPerson: byId('contactPerson'),
+      remarks: byId('remarks'),
+
+      createdBy: byId('createdBy'),
+      createdOn: byId('createdOn'),
+      modifiedBy: byId('modifiedBy'),
+      modifiedOn: byId('modifiedOn'),
+      supervisedBy: byId('supervisedBy'),
+      supervisedOn: byId('supervisedOn')
+    };
+
+    function setToast(message, variant = "info") {
+      const toast = document.getElementById("fsmToast");
+      if (!toast) {
+        console.log(`[FundSourceMaintenance] Toast (${variant}): ${message}`);
+        return;
+      }
+      toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
+      toast.classList.add(`alert-${variant}`);
+      toast.textContent = message;
+      window.setTimeout(() => toast.classList.add("d-none"), 3000);
+    }
+
+    const populateSelectOptions = (selectEl, options = []) => {
+      if (!selectEl || selectEl.tagName !== 'SELECT') return;
+
+      const currentValue = String(selectEl.value ?? '').trim();
+
+      // Keep the first placeholder option if present, otherwise create one.
+      const firstOpt = selectEl.options?.[0];
+      selectEl.innerHTML = '';
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = firstOpt?.textContent?.trim() || '--Select--';
+      selectEl.appendChild(placeholder);
+
+      for (const opt of options || []) {
+        if (!opt) continue;
+        const value = opt.value ?? opt.SubCodeID ?? opt.CodeID;
+        const label = opt.label ?? opt.CodeDescription ?? opt.Description ?? value;
+        if (value === undefined || value === null) continue;
+
+        const optionEl = document.createElement('option');
+        optionEl.value = String(value);
+        optionEl.textContent = label == null ? String(value) : String(label);
+        selectEl.appendChild(optionEl);
+      }
+
+      // Restore selection if there was one
+      if (currentValue) {
+        selectEl.value = currentValue;
+      }
+    };
+
+    const loadCityCountryLookups = async () => {
+      const lookup = window.LookupService;
+      if (!lookup?.getCities || !lookup?.getCountries) {
+        console.warn('[FundSourceMaintenance] LookupService not available; City/Country dropdowns will not be populated.');
+        return;
+      }
+
+      try {
+        const [cities, countries] = await Promise.all([
+          lookup.getCities(),
+          lookup.getCountries()
+        ]);
+
+        populateSelectOptions(fields.city, Array.isArray(cities) ? cities : []);
+        populateSelectOptions(fields.country, Array.isArray(countries) ? countries : []);
+        console.log('[FundSourceMaintenance] City/Country lookups loaded');
+      } catch (error) {
+        console.error('[FundSourceMaintenance] Failed to load City/Country lookups', error);
+      }
+    };
+
+    await loadCityCountryLookups();
+
+    const getActionButton = (label) => {
+      const desired = String(label || '').trim().toLowerCase();
+      return Array.from(document.querySelectorAll('.cm-legacy-actions__group .cm-shell__action')).find(
+        (btn) => (btn.textContent || '').trim().toLowerCase() === desired
+      );
+    };
+
+    const addBtn = getActionButton('Add');
+    const editBtn = getActionButton('Edit');
+    const deleteBtn = getActionButton('Delete');
+    const saveBtn = getActionButton('Save');
+    const cancelBtn = getActionButton('Cancel');
+
+    const setButtonDisabled = (btn, disabled) => {
+      if (!btn) return;
+      btn.disabled = Boolean(disabled);
+    };
+
+    const setFormDisabled = (disabled, { keepFunderIdEnabled = false } = {}) => {
+      const editableEls = [
+        fields.funderId,
+        fields.funderName,
+        fields.address1,
+        fields.address2,
+        fields.city,
+        fields.country,
+        fields.zipCode,
+        fields.emailId,
+        fields.phone1,
+        fields.phone2,
+        fields.mobile,
+        fields.faxNo,
+        fields.contactPerson,
+        fields.remarks
+      ].filter(Boolean);
+
+      for (const el of editableEls) {
+        if (keepFunderIdEnabled && el === fields.funderId) {
+          el.disabled = false;
+          continue;
+        }
+        el.disabled = Boolean(disabled);
+      }
+    };
+
+    const prevBtn = document.querySelector('.fsm-actions-top .fsm-nav-btn[aria-label="Previous record"]');
+    const nextBtn = document.querySelector('.fsm-actions-top .fsm-nav-btn[aria-label="Next record"]');
+
+    const isViewButton = (target) => {
+      const btn = target?.closest?.('.cm-legacy-actions__group .cm-shell__action');
+      if (!btn) return null;
+      const text = (btn.textContent || '').trim().toLowerCase();
+      return text === 'view' ? btn : null;
+    };
+
+    const getFirstDefined = (obj, keys) => {
+      if (!obj) return undefined;
+      for (const key of keys) {
+        if (obj[key] !== undefined && obj[key] !== null) return obj[key];
+      }
+      return undefined;
+    };
+
+    const setValue = (el, value) => {
+      if (!el) return;
+      if (value === undefined || value === null) return;
+      el.value = String(value);
+    };
+
+    const ensureSelectValue = (el, value) => {
+      if (!el) return;
+      if (value === undefined || value === null) return;
+      const strValue = String(value);
+      if (!strValue) return;
+
+      // If the select doesn't already have this option, add it so the value displays.
+      if (el.tagName === 'SELECT') {
+        const exists = Array.from(el.options).some((o) => o.value === strValue);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = strValue;
+          opt.textContent = strValue;
+          el.appendChild(opt);
+        }
+      }
+
+      el.value = strValue;
+    };
+
+    const extractRows = (data) => {
+      if (!data) return [];
+      if (Array.isArray(data)) return data;
+
+      // Some endpoints return { Details: [...] } or multi-details payloads.
+      if (Array.isArray(data.Details)) return data.Details;
+
+      // Some OldAPI responses use Details01/Details02 instead of Details.
+      if (Array.isArray(data.Details01)) return data.Details01;
+      if (Array.isArray(data.Details1)) return data.Details1;
+
+      // If it's a single record object, treat as one-row.
+      if (typeof data === 'object') return [data];
+
+      return [];
+    };
+
+    let rows = [];
+    let rowIndex = 0;
+    let mode = 'view'; // 'view' | 'add' | 'edit'
+    let lastLoadedDonor = null;
+    let isSearching = false; // Flag to track if we're in search mode (view mode but no record loaded)
+
+    const updateActionState = () => {
+      const hasRecord = Boolean(lastLoadedDonor);
+
+      // View mode
+      if (mode === 'view') {
+        // Allow typing a DonorID to search in View mode.
+        setFormDisabled(true, { keepFunderIdEnabled: true });
+        
+        // Cancel is ALWAYS active (per BUTTON_GUIDE.MD)
+        setButtonDisabled(cancelBtn, false);
+        setButtonDisabled(saveBtn, true);
+        
+        if (isSearching && !hasRecord) {
+          // Role Not Found State: View ✅, Add ✅, Edit ❌, Delete ❌, Cancel ✅
+          setButtonDisabled(addBtn, false);
+          setButtonDisabled(editBtn, true);
+          setButtonDisabled(deleteBtn, true);
+        } else if (hasRecord) {
+          // Role Found State: View ✅, Edit ✅, Delete ✅, Add ❌, Cancel ✅
+          setButtonDisabled(addBtn, true);
+          setButtonDisabled(editBtn, false);
+          setButtonDisabled(deleteBtn, false);
+        } else {
+          // Default State (Page Load): View ✅, Cancel ✅, Add ❌, Edit ❌, Delete ❌
+          setButtonDisabled(addBtn, true);
+          setButtonDisabled(editBtn, true);
+          setButtonDisabled(deleteBtn, true);
+        }
+        return;
+      }
+
+      // Add Mode or Edit Mode
+      // In these modes, only Save and Cancel are active, all others disabled
+      setFormDisabled(false);
+      // Keep DonorID stable during Edit (but editable for Add).
+      if (fields.funderId) {
+        fields.funderId.disabled = mode === 'edit';
+      }
+      setButtonDisabled(addBtn, true);
+      setButtonDisabled(editBtn, true);
+      setButtonDisabled(deleteBtn, true);
+      setButtonDisabled(saveBtn, false);
+      setButtonDisabled(cancelBtn, false);
+    };
+
+    const renderRow = () => {
+      const row = rows[rowIndex];
+      if (!row) return;
+
+      lastLoadedDonor = row;
+
+      setValue(fields.funderId, getFirstDefined(row, ['FunderID', 'FunderId', 'FUNDERID', 'DonorID', 'DonorId', 'ID', 'Id']));
+      setValue(fields.funderName, getFirstDefined(row, ['FunderName', 'FUNDERNAME', 'DonorName', 'Donor', 'Name']));
+      setValue(fields.address1, getFirstDefined(row, ['Address1', 'ADDRESS1']));
+      setValue(fields.address2, getFirstDefined(row, ['Address2', 'ADDRESS2']));
+      setValue(fields.zipCode, getFirstDefined(row, ['ZipCode', 'ZIPCODE', 'Zip', 'PostalCode']));
+      setValue(fields.emailId, getFirstDefined(row, ['EmailID', 'EmailId', 'EMAILID', 'Email']));
+      setValue(fields.phone1, getFirstDefined(row, ['Phone1', 'PHONE1']));
+      setValue(fields.phone2, getFirstDefined(row, ['Phone2', 'PHONE2']));
+      setValue(fields.mobile, getFirstDefined(row, ['Mobile', 'MOBILE']));
+      setValue(fields.faxNo, getFirstDefined(row, ['FaxNo', 'Fax', 'FAXNO']));
+      setValue(fields.contactPerson, getFirstDefined(row, ['ContactPerson', 'CONTACTPERSON', 'Contact']));
+      setValue(fields.remarks, getFirstDefined(row, ['Remarks', 'REMARKS']));
+
+      setValue(fields.createdBy, getFirstDefined(row, ['CreatedBy', 'CREATEDBY']));
+      setValue(fields.createdOn, getFirstDefined(row, ['CreatedOn', 'CREATEDON']));
+      setValue(fields.modifiedBy, getFirstDefined(row, ['ModifiedBy', 'MODIFIEDBY']));
+      setValue(fields.modifiedOn, getFirstDefined(row, ['ModifiedOn', 'MODIFIEDON']));
+      setValue(fields.supervisedBy, getFirstDefined(row, ['SupervisedBy', 'SUPERVISEDBY']));
+      setValue(fields.supervisedOn, getFirstDefined(row, ['SupervisedOn', 'SUPERVISEDON']));
+
+      // City/Country are selects in the UI; ensure the option exists so it displays.
+      ensureSelectValue(fields.city, getFirstDefined(row, ['City', 'CITY', 'CityID', 'CityId', 'DonorCity', 'DonorCityID', 'DonorCityId']));
+      ensureSelectValue(fields.country, getFirstDefined(row, ['Country', 'COUNTRY', 'CountryID', 'CountryId', 'DonorCountry', 'DonorCountryID', 'DonorCountryId']));
+
+      updateActionState();
+    };
+
+    const clampIndex = () => {
+      if (!rows.length) {
+        rowIndex = 0;
+        return;
+      }
+      if (rowIndex < 0) rowIndex = 0;
+      if (rowIndex >= rows.length) rowIndex = rows.length - 1;
+    };
+
+    const updateNavDisabled = () => {
+      if (prevBtn) prevBtn.disabled = rows.length <= 1 || rowIndex <= 0;
+      if (nextBtn) nextBtn.disabled = rows.length <= 1 || rowIndex >= rows.length - 1;
+    };
+
+    prevBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      rowIndex -= 1;
+      clampIndex();
+      renderRow();
+      updateNavDisabled();
+    });
+
+    nextBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      rowIndex += 1;
+      clampIndex();
+      renderRow();
+      updateNavDisabled();
+    });
+
+    const getSession = () => {
+      try {
+        const key = window.CoreBankingConfig?.auth?.storageKey || 'nimble_auth_session';
+        const raw = window.localStorage?.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const CONTEXT_KEY = 'kairo_other_modules_context';
+    const getCachedContext = () => {
+      try {
+        const raw = window.localStorage?.getItem(CONTEXT_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    };
+
+    const setCachedContext = (next) => {
+      try {
+        window.localStorage?.setItem(CONTEXT_KEY, JSON.stringify(next || {}));
+      } catch {
+        // ignore
+      }
+    };
+
+    const getFirstNonEmpty = (...vals) => {
+      for (const v of vals) {
+        if (v === undefined || v === null) continue;
+        const s = String(v).trim();
+        if (s) return s;
+      }
+      return '';
+    };
+
+    function getOperatorId() {
+      try {
+        const session = window.AuthService?.getSession?.();
+        return session?.operatorId || session?.operatorID || 'CSADM';
+      } catch {
+        return 'CSADM';
+      }
+    }
+
+    const clearForm = () => {
+      console.log('[FundSourceMaintenance] Robustly clearing form...');
+      const form = document.getElementById('fund-source-form');
+      if (form) {
+        form.reset();
+        const allElements = form.querySelectorAll("input, select, textarea");
+        allElements.forEach(el => {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            el.checked = false;
+          } else {
+            el.value = "";
+          }
+        });
+        // Handle select2 or other dynamic selects if they exist
+        form.querySelectorAll("select").forEach(s => { s.selectedIndex = -1; });
+      } else {
+        // Fallback to manual clearing if form ID is somehow missing
+        Object.values(fields).forEach(field => {
+          if (field) field.value = '';
+        });
+        [fields.city, fields.country].forEach(select => {
+          if (select) select.selectedIndex = 0;
+        });
+      }
+      console.log('[FundSourceMaintenance] Form cleared');
+    };
+
+    const buildAddEditPayload = () => {
+      const session = getSession() || {};
+      const cached = getCachedContext();
+      const bankId = getFirstNonEmpty(
+        session.BankID,
+        session.BankId,
+        session.bankID,
+        session.bankId,
+        window.Environment?.bankId,
+        window.Environment?.bankID,
+        cached.BankID
+      );
+
+      return {
+        BankID: bankId,
+        DonorID: (fields.funderId?.value || '').trim(),
+        DonorName: (fields.funderName?.value || '').trim(),
+        ContactPerson: (fields.contactPerson?.value || '').trim(),
+        Address1: (fields.address1?.value || '').trim(),
+        Address2: (fields.address2?.value || '').trim(),
+        CityID: (fields.city?.value || '').trim(),
+        CountryID: (fields.country?.value || '').trim(),
+        ZipCode: (fields.zipCode?.value || '').trim(),
+        Phone1: (fields.phone1?.value || '').trim(),
+        Phone2: (fields.phone2?.value || '').trim(),
+        Mobile: (fields.mobile?.value || '').trim(),
+        Email: (fields.emailId?.value || '').trim(),
+        Fax: (fields.faxNo?.value || '').trim(),
+        Remarks: (fields.remarks?.value || '').trim(),
+        CreatedBy: getOperatorId(),
+        CreatedOn: (fields.createdOn?.value || '').trim(),
+        ModifiedBy: mode === 'edit' ? getOperatorId() : (fields.modifiedBy?.value || '').trim(),
+        ModifiedOn: (fields.modifiedOn?.value || '').trim(),
+        SupervisedBy: (fields.supervisedBy?.value || '').trim(),
+        NewRecord: mode === 'add' ? 1 : 0
+      };
+    };
+
+    const isActionButton = (target) => {
+      const btn = target?.closest?.('.cm-legacy-actions__group .cm-shell__action');
+      if (!btn) return null;
+      const text = (btn.textContent || '').trim().toLowerCase();
+      return { btn, text };
+    };
+
+    // Use event delegation so the handler still works even if the button is re-rendered/replaced.
+    document.addEventListener('click', async (e) => {
+      const action = isActionButton(e.target);
+      if (!action) return;
+
+      if (action.btn.disabled) return;
+      e.preventDefault();
+
+      if (action.text === 'add') {
+        // Preserve the Funder ID that was entered
+        const preservedFunderId = fields.funderId?.value || '';
+        
+        mode = 'add';
+        lastLoadedDonor = null;
+        isSearching = false;
+        clearForm();
+        
+        // Restore the Funder ID after clearing
+        if (fields.funderId && preservedFunderId) {
+          fields.funderId.value = preservedFunderId;
+        }
+        
+        updateActionState();
+        setToast("Add mode active", "info");
+        return;
+      }
+
+      if (action.text === 'edit') {
+        if (!lastLoadedDonor) {
+          window.alert('Load a record first (click View), then Edit.');
+          return;
+        }
+        mode = 'edit';
+        updateActionState();
+        setToast("Edit mode active", "info");
+        return;
+      }
+
+      if (action.text === 'cancel') {
+        console.log('[FundSourceMaintenance] Robust Cancel triggered');
+        clearForm();
+        lastLoadedDonor = null;
+        isSearching = false;
+        rows = [];
+        rowIndex = 0;
+        mode = 'view';
+        setToast("Screen cleared", "success");
+        updateActionState();
+        updateNavDisabled();
+        return;
+      }
+
+      if (action.text === 'save') {
+        if (!window.OtherModulesService?.addEditDonors) {
+          window.alert('OtherModulesService.addEditDonors is not available. Check service script loading.');
+          return;
+        }
+
+        const payload = buildAddEditPayload();
+        if (!payload.BankID) {
+          window.alert('Missing BankID.');
+          return;
+        }
+        if (!payload.DonorID) {
+          window.alert('DonorID (Funder ID) is required.');
+          return;
+        }
+
+        console.log('[FundSourceMaintenance] Calling dbo.p_AddEditDonors', payload);
+        const result = await window.OtherModulesService.addEditDonors(payload);
+        console.log('[FundSourceMaintenance] addEditDonors result', result);
+        if (!result?.success) {
+          setToast(result?.message || 'Save failed.', "danger");
+          return;
+        }
+
+        setToast("Record saved successfully", "success");
+
+        // After save: clear form and reset state
+        clearForm();
+        lastLoadedDonor = null;
+        isSearching = false;
+        rows = [];
+        rowIndex = 0;
+        mode = 'view';
+        updateActionState();
+        updateNavDisabled();
+        return;
+      }
+
+      if (action.text === 'delete') {
+        console.log('[FundSourceMaintenance] Delete clicked');
+
+        if (!lastLoadedDonor) {
+          alert('No record loaded to delete.');
+          return;
+        }
+
+        const donorId = (fields.funderId?.value || '').trim();
+        if (!donorId) {
+          alert('No Funder ID specified.');
+          return;
+        }
+
+        const confirmed = confirm(`Are you sure you want to delete Funder ID: ${donorId}?`);
+        if (!confirmed) return;
+
+        if (!window.OtherModulesService?.deleteDonors) {
+          alert('Delete service not available.');
+          return;
+        }
+
+        const session = getSession() || {};
+        const cached = getCachedContext();
+        const deletePayload = {
+          BankID: getFirstNonEmpty(session.BankID, session.BankId, window.Environment?.bankId, cached.BankID),
+          DonorID: donorId,
+          NewRecord: 0
+        };
+
+        console.log('[FundSourceMaintenance] Calling dbo.p_DeleteDonors', deletePayload);
+        const result = await window.OtherModulesService.deleteDonors(deletePayload);
+        console.log('[FundSourceMaintenance] deleteDonors result', result);
+
+        if (!result?.success) {
+          setToast(`Delete failed: ${result?.message || 'Unknown error'}`, "danger");
+          return;
+        }
+
+        setToast('Funder deleted successfully.', "success");
+        clearForm();
+        lastLoadedDonor = null;
+        rows = [];
+        rowIndex = 0;
+        mode = 'view';
+        updateActionState();
+        updateNavDisabled();
+        return;
+      }
+
+      if (action.text !== 'view') return;
+
+      console.log('[FundSourceMaintenance] View clicked');
+
+      // Defensive: if the service isn't loaded for any reason, attempt to load it now.
+      if (!window.OtherModulesService?.getDonors) {
+        try {
+          await ServiceLoader.loadOtherModulesService();
+          if (ServiceLoader.waitForService) {
+            await ServiceLoader.waitForService('OtherModulesService', 5000);
+          }
+        } catch (error) {
+          console.error('[FundSourceMaintenance] Unable to load OtherModulesService on demand', error);
+        }
+      }
+
+      if (!window.OtherModulesService?.getDonors) {
+        window.alert('OtherModulesService is not loaded; cannot call getDonors. Check Console (network/script load errors).');
+        return;
+      }
+
+      const session = getSession() || {};
+      const cached = getCachedContext();
+      const requestData = {
+        BankID: getFirstNonEmpty(session.BankID, session.BankId, session.bankID, session.bankId, window.Environment?.bankId, window.Environment?.bankID, cached.BankID),
+        // OurBranchID: getFirstNonEmpty(session.OurBranchID, session.OurBranchId, session.BranchID, session.BranchId, session.branchID, session.branchId, cached.OurBranchID),
+        OurBranchID: "0101",
+        DonorID: (fields.funderId?.value || '').trim(),
+        // OperatorID: getFirstNonEmpty(session.OperatorID, session.OperatorId, session.operatorID, session.operatorId, cached.OperatorID),
+        OperatorID: getOperatorId(),
+        Direction: 0
+      };
+
+      // If the auth session doesn't carry these (common in some environments), prompt once and cache.
+      if (!requestData.BankID) {
+        const v = window.prompt('Enter BankID (required):', cached.BankID || '');
+        requestData.BankID = (v || '').trim();
+      }
+      if (!requestData.OurBranchID) {
+        const v = window.prompt('Enter BranchID / OurBranchID (required):', cached.OurBranchID || '');
+        requestData.OurBranchID = (v || '').trim();
+      }
+      if (!requestData.OperatorID) {
+        const v = window.prompt('Enter OperatorID (required):', cached.OperatorID || '');
+        requestData.OperatorID = (v || '').trim();
+      }
+
+      if (!requestData.BankID || !requestData.OurBranchID || !requestData.OperatorID) {
+        window.alert('Cannot proceed without BankID, OurBranchID, and OperatorID.');
+        return;
+      }
+
+      setCachedContext({
+        BankID: requestData.BankID,
+        OurBranchID: requestData.OurBranchID,
+        OperatorID: requestData.OperatorID
+      });
+
+      console.log('[FundSourceMaintenance] Calling dbo.p_GetDonors', requestData);
+      const result = await window.OtherModulesService.getDonors(requestData);
+      console.log('[FundSourceMaintenance] getDonors result', result);
+
+      if (!result?.success) {
+        console.error('OtherModulesService.getDonors failed', result);
+        window.alert(result?.message || 'Failed to load fund sources.');
+        return;
+      }
+      // const address1 = result?.data?.Details01?.[0]?.Address1;
+
+      // if (address1 !== undefined) {
+      //   document.getElementById('address1').value = address1;
+      // }
+
+      const donor = result?.data?.Details01?.[0];
+      lastLoadedDonor = donor || null;
+      
+      // Check if no donor record was found
+      if (!donor) {
+        // Preserve the Funder ID before clearing the form
+        const preservedFunderId = fields.funderId?.value || '';
+        
+        isSearching = true;
+        setToast("Record doesn't exist", "warning");
+        clearForm();
+        
+        // Restore the Funder ID after clearing so user can add a new record with this ID
+        if (fields.funderId && preservedFunderId) {
+          fields.funderId.value = preservedFunderId;
+        }
+        
+        updateActionState();
+        return;
+      }
+
+      populateFundSourceForm(donor);
+
+      rows = extractRows(result.data);
+      rowIndex = 0;
+
+      if (!rows.length) {
+        window.alert('No records to display.');
+        updateNavDisabled();
+        return;
+      }
+
+      renderRow();
+      console.log('[FundSourceMaintenance] Bound row to form', rows[0]);
+      mode = 'view';
+      isSearching = true;
+      updateActionState();
+      updateNavDisabled();
+    });
+
+    function populateFundSourceForm(donor) {
+      if (!donor) return;
+
+      const fieldMap = {
+        DonorID: 'funderId',
+        DonorName: 'funderName',
+        Address1: 'address1',
+        Address2: 'address2',
+        CityID: 'city',
+        CountryID: 'country',
+        ZipCode: 'zipCode',
+        Email: 'emailId',
+        Phone1: 'phone1',
+        Phone2: 'phone2',
+        Mobile: 'mobile',
+        Fax: 'faxNo',
+        ContactPerson: 'contactPerson',
+        Remarks: 'remarks',
+        CreatedBy: 'createdBy',
+        CreatedOn: 'createdOn',
+        ModifiedBy: 'modifiedBy',
+        ModifiedOn: 'modifiedOn',
+        SupervisedBy: 'supervisedBy',
+        SupervisedOn: 'supervisedOn'
+      };
+
+      Object.entries(fieldMap).forEach(([dataKey, elementId]) => {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+
+        const value = donor[dataKey];
+
+        // handle null / undefined safely
+        el.value = value ?? '';
+      });
+    }
+
+
+
+    updateNavDisabled();
+    // Initial state
+    updateActionState();
+  })();
+})();

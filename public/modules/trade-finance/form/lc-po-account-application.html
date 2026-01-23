@@ -152,13 +152,14 @@
                 <div class="lcpo-control lcpo-purpose">
                   <select id="purposeId" name="PurposeID" class="form-select lcpo-select" data-editable="true">
                     <option value="" selected>--Select--</option>
-                    <option value="LC">LC</option>
-                    <option value="PO">PO</option>
+                    <option value="Business Need">Business Need</option>
+                    <option value="Applied For TOD">Applied For TOD</option>
+                    <option value="Cheque Clearing Purpose">Cheque Clearing Purpose</option>
                   </select>
 
                   <div class="lcpo-ref">
                     <label class="lcpo-ref__label" for="referenceNo">Reference No.</label>
-                    <input id="referenceNo" name="ReferenceNo" type="text" class="form-control lcpo-ref__input" data-editable="true" />
+                    <input id="referenceNo" name="ReferenceNo" type="text" class="form-control lcpo-ref__input" readonly />
                   </div>
                 </div>
               </div>
@@ -312,33 +313,54 @@
 
   <!-- Search Results Modal -->
   <div class="modal fade" id="searchResultsModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="searchResultsTitle">Search Results</h5>
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
+        <div class="modal-header" style="background: linear-gradient(to right, #f8f9fa, #e9ecef); border-bottom: 2px solid #dee2e6; padding: 0.75rem 1rem;">
+          <h5 class="modal-title fw-semibold" id="searchResultsTitle" style="color: #2c3e50; font-size: 0.95rem;">Search Results</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <input 
-              type="text" 
-              class="form-control" 
-              id="searchResultsFilter" 
-              placeholder="Type to filter results..."
-            >
+        <div class="modal-body" style="padding: 1.25rem; background: #f8f9fa;">
+          <!-- Search Filters Section -->
+          <div class="card mb-3" style="border: 1px solid #dee2e6; border-radius: 0;">
+            <div class="card-body" style="padding: 1rem;">
+              <div class="row g-3" id="searchFiltersContainer">
+                <!-- Dynamic search filters will be inserted here -->
+              </div>
+              <div class="mt-3 text-end">
+                <button type="button" class="btn btn-sm btn-primary" id="searchButton" style="padding: 0.375rem 1.5rem; border-radius: 0;">
+                  Search
+                </button>
+              </div>
+            </div>
           </div>
-          <div id="searchResultsContainer" class="table-responsive">
-            <table class="table table-hover table-sm">
-              <thead id="searchResultsHeader"></thead>
-              <tbody id="searchResultsBody"></tbody>
-            </table>
-          </div>
-          <div id="searchResultsEmpty" class="text-center text-muted py-4" style="display: none;">
-            No results found
+
+          <!-- Search Results Section -->
+          <div class="card" style="border: 1px solid #dee2e6; border-radius: 0;">
+            <div class="card-header" style="background: linear-gradient(to right, #e3f2fd, #bbdefb); padding: 0.5rem 1rem; border-bottom: 1px solid #90caf9;">
+              <strong id="searchResultsCountLabel" style="color: #1976d2; font-size: 0.9rem;">Search Results</strong>
+            </div>
+            <div class="card-body p-0">
+              <div id="searchResultsContainer" class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover table-sm mb-0" style="font-size: 0.875rem;">
+                  <thead id="searchResultsHeader" style="position: sticky; top: 0; background: #f8f9fa; z-index: 1; border-bottom: 2px solid #dee2e6;"></thead>
+                  <tbody id="searchResultsBody"></tbody>
+                </table>
+              </div>
+              <div id="searchResultsEmpty" class="text-center text-muted py-5" style="display: none;">
+                <i class="bi bi-search" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p class="mt-2 mb-0">No results found</p>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <div class="modal-footer" style="background: #f8f9fa; border-top: 2px solid #dee2e6; padding: 0.75rem 1rem; justify-content: center;">
+          <button type="button" class="btn btn-sm" id="prevPageBtn" style="padding: 0.375rem 0.75rem; border-radius: 0; background: #6c757d; color: white; min-width: 80px;">
+            <i class="bi bi-arrow-left"></i> Previous
+          </button>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal" style="padding: 0.375rem 1.5rem; border-radius: 0; min-width: 100px;">OK</button>
+          <button type="button" class="btn btn-sm" id="nextPageBtn" style="padding: 0.375rem 0.75rem; border-radius: 0; background: #6c757d; color: white; min-width: 80px;">
+            Next <i class="bi bi-arrow-right"></i>
+          </button>
         </div>
       </div>
     </div>
