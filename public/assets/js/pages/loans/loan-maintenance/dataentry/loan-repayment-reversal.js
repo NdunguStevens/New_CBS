@@ -91,12 +91,38 @@
       requestClose();
     });
 
-    $$('[data-lookup]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const kind = btn.getAttribute('data-lookup');
-        alert(`Lookup: ${kind} (prototype)`);
-      });
-    });
+    // Initialize service
+    let service;
+    if (typeof LoanRepaymentReversalService !== "undefined") {
+      service = new LoanRepaymentReversalService();
+
+      // Track dynamic values
+      const branchIDField = $('#BranchID');
+      const clientIDField = $('#ClientID');
+      const accountIDField = $('#AccountID');
+
+      if (branchIDField) {
+        service.setDynamicValue("BranchID", branchIDField.value);
+        branchIDField.addEventListener('change', () => {
+          service.setDynamicValue("BranchID", branchIDField.value);
+        });
+      }
+
+      if (clientIDField) {
+        clientIDField.addEventListener('change', () => {
+          service.setDynamicValue("ClientID", clientIDField.value);
+        });
+      }
+
+      if (accountIDField) {
+        accountIDField.addEventListener('change', () => {
+          service.setDynamicValue("AccountID", accountIDField.value);
+        });
+      }
+
+      // Initialize lookup buttons
+      service.initializeLookupButtons();
+    }
 
     seedBts();
     setUiState();
