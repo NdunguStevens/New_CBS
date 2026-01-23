@@ -67,12 +67,13 @@
               <table class="table table-sm bra-results-table">
                 <thead>
                   <tr>
+                    <th style="width: 40px;"><input type="checkbox" id="selectAllCheckbox" /></th>
                     <th>Batch No.</th>
-                    <th>Total Completed</th>
-                    <th>Total Pending</th>
-                    <th>No of Entries</th>
-                    <th>Recon Status</th>
-                    <th></th>
+                    <th>Account ID</th>
+                    <th>GL Name</th>
+                    <th>Statement From Date</th>
+                    <th>Statement To Date</th>
+                    <th>Closing Balance</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -97,22 +98,22 @@
             <div class="cbs-grid cbs-grid--two cbs-grid--tight">
               <div class="cbs-field">
                 <label class="cbs-label" for="stmtFromDate">Statement From Date</label>
-                <input id="stmtFromDate" type="text" class="form-control" />
+                <input id="stmtFromDate" type="text" class="form-control" readonly />
               </div>
 
               <div class="cbs-field">
                 <label class="cbs-label" for="stmtToDate">Statement To Date</label>
-                <input id="stmtToDate" type="text" class="form-control" />
+                <input id="stmtToDate" type="text" class="form-control" readonly />
               </div>
 
               <div class="cbs-field">
                 <label class="cbs-label" for="bankClosingBalance">Bank Closing Balance</label>
-                <input id="bankClosingBalance" type="text" class="form-control" />
+                <input id="bankClosingBalance" type="text" class="form-control" readonly />
               </div>
 
               <div class="cbs-field">
                 <label class="cbs-label" for="glClosingBalance">GL Closing Balance</label>
-                <input id="glClosingBalance" type="text" class="form-control" />
+                <input id="glClosingBalance" type="text" class="form-control" readonly />
               </div>
             </div>
           </section>
@@ -137,6 +138,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/otherModuleService/otherModuleService.js"></script>
   <script src="bank-reconciliation-auto.js"></script>
 </body>
 
