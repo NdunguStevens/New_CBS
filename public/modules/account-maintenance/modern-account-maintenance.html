@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Maintenance</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
     <link rel="stylesheet" href="modern-account-maintenance.css?v=20260121">
 </head>
 <body>
@@ -93,13 +94,13 @@
 
                 <div class="form-row">
                     <label>Exempt PassBook</label>
-                    <input type="checkbox" id="ExemptPassBook" class="checkbox">
+                    <input type="checkbox" id="ExemptPassBook" class="bs-checkbox">
                 </div>
 
                 <div class="form-row">
                     <label class="label-blue">Passbook Serial ID</label>
-                    <input type="text" class="input-full">
-                    <button class="btn-lookup">🔍</button>
+                    <input type="text" id="PassbookSerialID" class="input-full bs-input-text">
+                    <button class="btn-lookup" aria-label="Lookup Passbook Serial"><i class="bi bi-search"></i></button>
                 </div>
 
                 <div class="form-row">
@@ -113,17 +114,17 @@
 
                 <div class="form-row">
                     <label>Short Name</label>
-                    <input type="text" id="ShortName" class="input-full">
+                    <input type="text" id="ShortName" class="input-full bs-input-text">
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label class="label-blue">Address 1</label>
-                        <input type="text" id="Address1">
+                        <input type="text" id="Address1" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Address 2</label>
-                        <input type="text" id="Address2">
+                        <input type="text" id="Address2" class="bs-input-text">
                     </div>
                 </div>
 
@@ -145,33 +146,33 @@
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Phone(Home)</label>
-                        <input type="text" id="PhoneHome">
+                        <input type="text" id="PhoneHome" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Phone(Work)</label>
-                        <input type="text" id="PhoneWork">
+                        <input type="text" id="PhoneWork" class="bs-input-text">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Fax No</label>
-                        <input type="text" id="FaxNo">
+                        <input type="text" id="FaxNo" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Mobile</label>
-                        <input type="text" id="Mobile">
+                        <input type="text" id="Mobile" class="bs-input-text">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Email ID</label>
-                        <input type="text" id="EmailID">
+                        <input type="text" id="EmailID" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Contact Person</label>
-                        <input type="text" id="ContactPerson">
+                        <input type="text" id="ContactPerson" class="bs-input-text">
                     </div>
                 </div>
 
@@ -184,7 +185,7 @@
                     </div>
                     <div class="col">
                         <label>Operating Instructions</label>
-                        <input type="text" id="OperatingInstructions">
+                        <input type="text" id="OperatingInstructions" class="bs-input-text">
                     </div>
                 </div>
 
@@ -205,14 +206,14 @@
 
                 <div class="form-row">
                     <label>Liquidation AccountID</label>
-                    <input type="text" class="input-full">
-                    <button class="btn-lookup">🔍</button>
+                    <input type="text" id="LiquidationAccountID" class="input-full bs-input-text">
+                    <button class="btn-lookup" aria-label="Lookup Liquidation Account"><i class="bi bi-search"></i></button>
                 </div>
 
                 <div class="form-row">
                     <label>Sales Officer</label>
-                    <input type="text" class="input-full">
-                    <button class="btn-lookup">🔍</button>
+                    <input type="text" id="SalesOfficer" class="input-full bs-input-text">
+                    <button class="btn-lookup" aria-label="Lookup Sales Officer"><i class="bi bi-search"></i></button>
                 </div>
 
                 <!-- Behind The Scene Section -->
@@ -222,120 +223,120 @@
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Clear Balance</label>
-                            <input type="text" id="ClearBalance">
+                            <input type="text" id="ClearBalance" class="bs-input-text">
                         </div>
                         <div class="col">
                             <label>Currency ID</label>
-                            <input type="text" id="CurrencyID">
+                            <input type="text" id="CurrencyID" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Unclear Balance</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="UnclearBalance" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Unclear Balance"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Available Balance</label>
-                            <input type="text" id="AvailableBalance">
+                            <input type="text" id="AvailableBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Un Supervised Credits</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="UnSupervisedCredits" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Un Supervised Credits"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Total Balance</label>
-                            <input type="text" id="TotalBalance">
+                            <input type="text" id="TotalBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Un Supervised Debits</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="UnSupervisedDebits" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Un Supervised Debits"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Credit Interest</label>
-                            <input type="text" id="CreditInterest">
+                            <input type="text" id="CreditInterest" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Drawing Power</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="DrawingPower" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Drawing Power"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Debit Interest</label>
-                            <input type="text" id="DebitInterest">
+                            <input type="text" id="DebitInterest" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Freezed Amount</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="FreezedAmount" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Freezed Amount"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Minimum Balance</label>
-                            <input type="text" id="MinimumBalance">
+                            <input type="text" id="MinimumBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Credit Rate</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="CreditRate" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Credit Rate"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Deposit Balance</label>
-                            <input type="text" id="DepositBalance">
+                            <input type="text" id="DepositBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Debit Rate</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="DebitRate" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Debit Rate"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Open Date</label>
-                            <input type="text" id="OpenDate">
+                            <input type="text" id="OpenDate" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Penalty Rate</label>
-                            <input type="text" id="PenaltyRate">
+                            <input type="text" id="PenaltyRate" class="bs-input-text">
                         </div>
                         <div class="col">
                             <label>Status</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="Status" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Status"><i class="bi bi-plus-lg"></i></button>
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Pending Charges</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="PendingCharges" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add Pending Charges"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>System Lien</label>
-                            <input type="text">
-                            <button class="btn-plus">+</button>
+                            <input type="text" id="SystemLien" class="bs-input-text">
+                            <button class="btn-plus" aria-label="Add System Lien"><i class="bi bi-plus-lg"></i></button>
                         </div>
                     </div>
                 </div>
@@ -345,29 +346,29 @@
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created By</label>
-                            <input type="text" id="CreatedBy" readonly>
+                            <input type="text" id="CreatedBy" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified By</label>
-                            <input type="text" id="ModifiedBy" readonly>
+                            <input type="text" id="ModifiedBy" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised By</label>
-                            <input type="text" id="SupervisedBy" readonly>
+                            <input type="text" id="SupervisedBy" class="bs-input-text" readonly>
                         </div>
                     </div>
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created On</label>
-                            <input type="text" id="CreatedOn" readonly>
+                            <input type="text" id="CreatedOn" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified On</label>
-                            <input type="text" id="ModifiedOn" readonly>
+                            <input type="text" id="ModifiedOn" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised On</label>
-                            <input type="text" id="SupervisedOn" readonly>
+                            <input type="text" id="SupervisedOn" class="bs-input-text" readonly>
                         </div>
                     </div>
                 </div>
