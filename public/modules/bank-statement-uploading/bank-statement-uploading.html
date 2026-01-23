@@ -65,6 +65,7 @@
                 <label class="cbs-label" for="glAccountId">GL Account ID</label>
                 <div class="input-group">
                   <input id="glAccountId" type="text" class="form-control" />
+                  <input id="glAccountName" type="text" class="form-control" readonly />
                   <button class="btn btn-outline-primary" type="button" aria-label="Lookup GL Account">
                     <i class="bi bi-search"></i>
                   </button>
@@ -74,17 +75,13 @@
               <!-- Statement From Date -->
               <div class="cbs-field">
                 <label class="cbs-label" for="stmtFromDate">Statement From Date</label>
-                <select id="stmtFromDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <input id="stmtFromDate" type="date" class="form-control" />
               </div>
 
               <!-- Statement To Date -->
               <div class="cbs-field">
                 <label class="cbs-label" for="stmtToDate">Statement To Date</label>
-                <select id="stmtToDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <input id="stmtToDate" type="date" class="form-control" />
               </div>
 
               <!-- Closing Balance -->
@@ -126,7 +123,76 @@
     </form>
   </div>
 
+  <!-- Snackbar for notifications -->
+  <div id="snackbar" class="snackbar"></div>
+
+  <style>
+    /* Snackbar styles */
+    .snackbar {
+      visibility: hidden;
+      min-width: 250px;
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 4px;
+      padding: 16px;
+      position: fixed;
+      z-index: 9999;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%);
+      font-size: 14px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .snackbar.show {
+      visibility: visible;
+      animation: fadein 0.3s, fadeout 0.3s 2.7s;
+    }
+
+    .snackbar-error {
+      background-color: #dc3545;
+    }
+
+    .snackbar-success {
+      background-color: #28a745;
+    }
+
+    .snackbar-info {
+      background-color: #17a2b8;
+    }
+
+    @keyframes fadein {
+      from {
+        bottom: 0;
+        opacity: 0;
+      }
+      to {
+        bottom: 30px;
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeout {
+      from {
+        bottom: 30px;
+        opacity: 1;
+      }
+      to {
+        bottom: 0;
+        opacity: 0;
+      }
+    }
+  </style>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Shared Services -->
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/otherModuleService/otherModuleService.js"></script>
+  
+  <!-- Module Script -->
   <script src="bank-statement-uploading.js"></script>
 </body>
 

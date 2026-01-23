@@ -6,6 +6,12 @@
   const applyThemeBtn = document.querySelector("[data-action='apply-theme-model']");
 
   const formCanvasBgEl = document.querySelector("[data-color-form-canvas]");
+<<<<<<< HEAD
+=======
+  const pageBgEl = document.querySelector("[data-color-page-bg]");
+  const primaryColorEl = document.querySelector("[data-color-primary]");
+  const previewEl = document.getElementById("themePreview");
+>>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
 
   function getThemeApi() {
     // Prefer the dashboard (parent) theme engine so changes apply system-wide.
@@ -28,6 +34,17 @@
       const raw = model.formCanvasBg || "#f4f5f7";
       formCanvasBgEl.value = String(raw).trim().toLowerCase();
     }
+<<<<<<< HEAD
+=======
+    if (pageBgEl) {
+      const raw = model.bgStart || "#ffffff";
+      pageBgEl.value = String(raw).trim().toLowerCase();
+    }
+    if (primaryColorEl) {
+      const raw = model.primary || "#27ae60";
+      primaryColorEl.value = String(raw).trim().toLowerCase();
+    }
+>>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
   }
 
   function getDefaultThemeModel() {
@@ -81,7 +98,17 @@
             fontSize: fontSizeEl ? fontSizeEl.value : undefined,
 
             // Account Maintenance + embedded Data Entry/View
+<<<<<<< HEAD
             formCanvasBg: formCanvasBgEl ? formCanvasBgEl.value : undefined
+=======
+            formCanvasBg: formCanvasBgEl ? formCanvasBgEl.value : undefined,
+            // Map page background to bg stops for gradient
+            bgStart: pageBgEl ? pageBgEl.value : undefined,
+            bgMid: pageBgEl ? pageBgEl.value : undefined,
+            bgEnd: pageBgEl ? pageBgEl.value : undefined,
+            // Primary button color
+            primary: primaryColorEl ? primaryColorEl.value : undefined
+>>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
           });
           syncTypography(next.fontFamily || "Montserrat, sans-serif", next.fontSize || "14px");
           syncAccountMaintenance(next);
@@ -94,6 +121,34 @@
         }
       });
     }
+<<<<<<< HEAD
+=======
+    // Live preview updates
+    const applyPreview = () => {
+      if (!previewEl) return;
+      const fontFamily = fontFamilyEl ? fontFamilyEl.value : undefined;
+      const fontSize = fontSizeEl ? fontSizeEl.value : undefined;
+      const pageBg = pageBgEl ? pageBgEl.value : undefined;
+      const primary = primaryColorEl ? primaryColorEl.value : undefined;
+      if (fontFamily) previewEl.style.fontFamily = fontFamily;
+      if (fontSize) previewEl.style.fontSize = fontSize;
+      if (pageBg) previewEl.style.background = pageBg;
+      if (primary) {
+        // Update primary button color within preview
+        previewEl.querySelectorAll('.btn-primary').forEach(btn => {
+          btn.style.backgroundColor = primary;
+          btn.style.borderColor = primary;
+          btn.style.color = '#ffffff';
+        });
+      }
+    };
+    [fontFamilyEl, fontSizeEl, pageBgEl, primaryColorEl, formCanvasBgEl].forEach(el => {
+      if (!el) return;
+      el.addEventListener('input', applyPreview);
+      el.addEventListener('change', applyPreview);
+    });
+    applyPreview();
+>>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
 
     resetBtn.addEventListener("click", () => {
       if (api && typeof api.setTypography === "function") {

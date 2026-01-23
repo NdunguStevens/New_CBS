@@ -293,7 +293,7 @@
 
     function formatMoney(value) {
         if (value === null || value === undefined || value === '') return '0.00';
-        
+
         // Handle numeric values directly
         let num;
         if (typeof value === 'number') {
@@ -305,12 +305,12 @@
         } else {
             num = parseFloat(value);
         }
-        
+
         if (isNaN(num)) {
             console.warn('[formatMoney] Invalid number:', value);
             return '0.00';
         }
-        
+
         return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
@@ -341,14 +341,14 @@
         moneyFields.forEach(field => {
             if (field.readOnly || field.disabled) return;
 
-            field.addEventListener('blur', function() {
+            field.addEventListener('blur', function () {
                 const raw = parseMoneyInput(this.value);
                 if (raw !== '') {
                     this.value = formatMoney(raw);
                 }
             });
 
-            field.addEventListener('focus', function() {
+            field.addEventListener('focus', function () {
                 const raw = parseMoneyInput(this.value);
                 if (raw !== '') {
                     this.value = raw;
@@ -367,10 +367,10 @@
 
     function formatDate(value) {
         if (!value || value === '') return '';
-        
+
         // Try to parse the date - handle various formats
         let date;
-        
+
         // Handle ISO format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)
         if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
             date = new Date(value);
@@ -385,14 +385,14 @@
         else {
             date = new Date(value);
         }
-        
+
         if (isNaN(date.getTime())) return value;
-        
+
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         const day = date.getDate();
         const month = months[date.getMonth()];
         const year = date.getFullYear();
-        
+
         return `${day} ${month} ${year}`;
     }
 
@@ -419,13 +419,13 @@
                 return;
             }
 
-            field.addEventListener('blur', function() {
+            field.addEventListener('blur', function () {
                 if (this.value && this.value !== '') {
                     this.value = formatDate(this.value);
                 }
             });
 
-            field.addEventListener('focus', function() {
+            field.addEventListener('focus', function () {
                 // Keep formatted on focus for readonly fields, otherwise allow editing
                 if (!this.readOnly && !this.disabled) {
                     const current = this.value;
@@ -482,16 +482,16 @@
     function openClientSearchPanel() {
         const modalElement = document.getElementById('clientLookupModal');
         if (!modalElement) return;
-        
+
         const ModalCtor = window.bootstrap?.Modal;
         if (!ModalCtor) {
             console.error('[AccountMaintenance] Bootstrap Modal not available');
             return;
         }
-        
+
         const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
         modalInstance.show();
-        
+
         const idInput = document.getElementById('clientSearchId');
         if (idInput) {
             setTimeout(() => idInput.focus(), 300);
@@ -502,7 +502,7 @@
     function closeClientSearchPanel() {
         const modalElement = document.getElementById('clientLookupModal');
         if (!modalElement) return;
-        
+
         const ModalCtor = window.bootstrap?.Modal;
         if (ModalCtor) {
             const modalInstance = ModalCtor.getInstance(modalElement);
@@ -639,12 +639,12 @@
         const submitBtn = document.getElementById('clientSearchSubmit');
         const resetBtn = document.getElementById('clientSearchReset');
         const refreshBtn = document.getElementById('clientSearchRefresh');
-        
+
         if (form) form.addEventListener('submit', performClientSearch);
         if (submitBtn) submitBtn.addEventListener('click', performClientSearch);
         if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetClientSearchPanel(); });
         if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetClientSearchPanel(); });
-        
+
         document.addEventListener('keydown', (e) => {
             const modalElement = document.getElementById('clientLookupModal');
             if (!modalElement) return;
@@ -657,16 +657,16 @@
     function openAccountSearchPanel() {
         const modalElement = document.getElementById('accountLookupModal');
         if (!modalElement) return;
-        
+
         const ModalCtor = window.bootstrap?.Modal;
         if (!ModalCtor) {
             console.error('[AccountMaintenance] Bootstrap Modal not available');
             return;
         }
-        
+
         const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
         modalInstance.show();
-        
+
         const idInput = document.getElementById('accountSearchId');
         if (idInput) {
             setTimeout(() => idInput.focus(), 300);
@@ -677,7 +677,7 @@
     function closeAccountSearchPanel() {
         const modalElement = document.getElementById('accountLookupModal');
         if (!modalElement) return;
-        
+
         const ModalCtor = window.bootstrap?.Modal;
         if (ModalCtor) {
             const modalInstance = ModalCtor.getInstance(modalElement);
@@ -784,7 +784,7 @@
                         const nameInput = document.getElementById('AccountName');
                         if (nameInput) nameInput.value = desc;
                         closeAccountSearchPanel();
-                        
+
                         // Trigger tryGetAccount after selection
                         tryGetAccount(0);
                     });
@@ -800,7 +800,7 @@
                         const nameInput = document.getElementById('AccountName');
                         if (nameInput) nameInput.value = desc;
                         closeAccountSearchPanel();
-                        
+
                         // Trigger tryGetAccount after selection
                         tryGetAccount(0);
                     });
@@ -822,12 +822,12 @@
         const submitBtn = document.getElementById('accountSearchSubmit');
         const resetBtn = document.getElementById('accountSearchReset');
         const refreshBtn = document.getElementById('accountSearchRefresh');
-        
+
         if (form) form.addEventListener('submit', performAccountSearch);
         if (submitBtn) submitBtn.addEventListener('click', performAccountSearch);
         if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetAccountSearchPanel(); });
         if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetAccountSearchPanel(); });
-        
+
         document.addEventListener('keydown', (e) => {
             const modalElement = document.getElementById('accountLookupModal');
             if (!modalElement) return;
@@ -840,16 +840,16 @@
     function openProductSearchPanel() {
         const modalElement = document.getElementById('productLookupModal');
         if (!modalElement) return;
-        
+
         const ModalCtor = window.bootstrap?.Modal;
         if (!ModalCtor) {
             console.error('[AccountMaintenance] Bootstrap Modal not available');
             return;
         }
-        
+
         const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
         modalInstance.show();
-        
+
         const idInput = document.getElementById('productSearchId');
         if (idInput) {
             setTimeout(() => idInput.focus(), 300);
@@ -860,7 +860,7 @@
     function closeProductSearchPanel() {
         const modalElement = document.getElementById('productLookupModal');
         if (!modalElement) return;
-        
+
         const ModalCtor = window.bootstrap?.Modal;
         if (ModalCtor) {
             const modalInstance = ModalCtor.getInstance(modalElement);
@@ -1009,12 +1009,12 @@
         const submitBtn = document.getElementById('productSearchSubmit');
         const resetBtn = document.getElementById('productSearchReset');
         const refreshBtn = document.getElementById('productSearchRefresh');
-        
+
         if (form) form.addEventListener('submit', performProductSearch);
         if (submitBtn) submitBtn.addEventListener('click', performProductSearch);
         if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
         if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
-        
+
         document.addEventListener('keydown', (e) => {
             const modalElement = document.getElementById('productLookupModal');
             if (!modalElement) return;
@@ -1039,9 +1039,9 @@
                 const isPrevious = this.textContent.includes('◀');
                 const direction = isPrevious ? -1 : 1;
                 const directionLabel = isPrevious ? 'Previous' : 'Next';
-                
+
                 console.log(`${directionLabel} ${group} navigation (Direction: ${direction})`);
-                
+
                 // Only navigate for Account group
                 if (group.trim() === 'Account') {
                     try {
@@ -1205,10 +1205,10 @@
         if (saveBtn) saveBtn.disabled = true;
         try {
             const response = await AccountService.saveAccount(payload);
-            
+
             // Log the full database response
             console.log('[AccountMaintenance] Save response from database:', response);
-            
+
             // Extract Account ID from response Details array
             let accountId = '';
             if (response?.Details && Array.isArray(response.Details) && response.Details.length > 0) {
@@ -1217,16 +1217,16 @@
                 // The account ID might be in an empty key "" or under AccountID property
                 accountId = firstDetail[''] || firstDetail.AccountID || firstDetail.accountId || '';
             }
-            
+
             // Build the success message with Account ID if available
             let message = 'Account saved successfully.';
             if (accountId) {
                 message = `Account Added Successfully. Account ID is ${accountId}`;
                 console.log('[AccountMaintenance] Account created with ID:', accountId);
             }
-            
+
             showToast(message, { title: 'Save', variant: 'success' });
-            
+
             // Populate the AccountID field with the newly created account ID
             if (accountId) {
                 const accountIdInput = document.getElementById('AccountID');
@@ -1236,7 +1236,7 @@
                     console.log('[AccountMaintenance] Populated AccountID field with:', accountId);
                 }
             }
-            
+
             // Set mode to VIEW and trigger the View button to load the newly created account
             currentMode = 'VIEW';
             console.log('[AccountMaintenance] Triggering automatic View to display newly created account');
@@ -1248,7 +1248,7 @@
                 clearMainFormControls();
                 disableFormControls();
             }
-            
+
         } catch (error) {
             console.error('[AccountMaintenance] Save failed', error);
             showToast(error?.message || 'Unable to save account.', { title: 'Error', variant: 'danger' });
@@ -1303,16 +1303,16 @@
 
     function refreshForm() {
         console.log('[AccountMaintenance] Refreshing form...');
-        
+
         // Clear all controls except branch
         clearMainFormControls();
-        
+
         // Reset to VIEW mode
         currentMode = 'VIEW';
-        
+
         // Disable all form controls
         disableFormControls();
-        
+
         // Reset action buttons to original state
         const actionButtons = document.querySelectorAll('.btn-action');
         actionButtons.forEach(btn => {
@@ -1326,10 +1326,10 @@
                 btn.classList.remove('underline');
             }
         });
-        
+
         // Show confirmation toast
         showToast('Form refreshed successfully', 'success');
-        
+
         console.log('[AccountMaintenance] Form refreshed - all controls cleared except branch, buttons reset, mode reset to VIEW');
     }
 
@@ -1581,7 +1581,7 @@
 
         // Try finding by label text match
         const labels = Array.from(document.querySelectorAll('label'));
-        const matchingLabel = labels.find(label => 
+        const matchingLabel = labels.find(label =>
             normalizeKey(label.textContent) === normalizedField
         );
         if (matchingLabel) {
@@ -1781,9 +1781,9 @@
 
             console.log('[AccountMaintenance] Fetching opening details with payload:', payload);
             const result = await AccountService.getAccountOpeningDetails(payload);
-            
+
             console.log('[AccountMaintenance] Opening details raw result:', result);
-            
+
             if (!result?.success) {
                 console.error('[AccountMaintenance] GetAccountOpeningDetails failed:', result);
                 showToast(result?.message || 'Failed to fetch opening details', 'error');
@@ -1861,11 +1861,11 @@
             });
 
             console.log(`[AccountMaintenance] Successfully populated ${populatedCount} fields from opening details`);
-            
+
             // Reformat all fields (dates, currency, etc.)
             reformatAllFields();
             console.log('[AccountMaintenance] Opening details loaded and formatted successfully');
-            
+
         } catch (error) {
             console.error('[AccountMaintenance] Exception fetching opening details:', error);
         }
@@ -1907,7 +1907,7 @@
             // Add lookup buttons
             'btnClientLookup', 'btnProductLookup'
         ];
-        
+
         fieldsToEnable.forEach(fieldId => {
             const field = document.getElementById(fieldId);
             if (field) {
@@ -1931,9 +1931,9 @@
         const openDateField = document.getElementById('OpenDate');
         if (openDateField) {
             const today = new Date();
-            const formattedDate = (today.getMonth() + 1).toString().padStart(2, '0') + '/' + 
-                                 today.getDate().toString().padStart(2, '0') + '/' + 
-                                 today.getFullYear();
+            const formattedDate = (today.getMonth() + 1).toString().padStart(2, '0') + '/' +
+                today.getDate().toString().padStart(2, '0') + '/' +
+                today.getFullYear();
             openDateField.value = formattedDate;
             console.log('[AccountMaintenance] Set OpenDate to:', formattedDate);
         }
@@ -1941,7 +1941,7 @@
         // Disable View, Edit, and Add buttons (leave Save enabled for add mode)
         const actionButtons = document.querySelectorAll('.btn-action');
         console.log('[enableAddMode] Found', actionButtons.length, 'action buttons');
-        
+
         actionButtons.forEach(btn => {
             const action = btn.textContent.trim();
             console.log('[enableAddMode] Button text:', action);
@@ -2083,7 +2083,90 @@
         }
     }
 
+    function applyBsUtilityClasses() {
+        const root = document.querySelector('.form-content');
+        if (!root) return;
+
+        const shouldSkip = (el) => {
+            if (!el) return true;
+            const className = el.className || '';
+            if (className.includes('kairo-')) return true;
+            if (el.closest('[data-kairo-branch-control]')) return true;
+            if (el.closest('[data-kairo-client-control]')) return true;
+            if (el.closest('[data-kairo-product-control]')) return true;
+            if (el.closest('[data-kairo-account-control]')) return true;
+            if (el.closest('.audit-section')) return true;
+            if (el.dataset && el.dataset.skipBs === 'true') return true;
+            return false;
+        };
+
+        const inputMappings = [
+            { selector: 'input[type="text"]', cls: 'bs-input-text' },
+            { selector: 'input[type="email"]', cls: 'bs-input-email' },
+            { selector: 'input[type="password"]', cls: 'bs-input-password' },
+            { selector: 'input[type="tel"]', cls: 'bs-input-tel' },
+            { selector: 'input[type="url"]', cls: 'bs-input-url' },
+            { selector: 'input[type="search"]', cls: 'bs-input-search' },
+            { selector: 'input[type="number"]', cls: 'bs-input-number' },
+            { selector: 'input[type="date"]', cls: 'bs-input-date' },
+            { selector: 'input[type="file"]', cls: 'bs-file' }
+        ];
+
+        inputMappings.forEach(({ selector, cls }) => {
+            root.querySelectorAll(selector).forEach((el) => {
+                if (shouldSkip(el)) return;
+                el.classList.add(cls);
+            });
+        });
+
+        root.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-checkbox');
+        });
+
+        root.querySelectorAll('input[type="radio"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-radio');
+        });
+
+        root.querySelectorAll('input[type="hidden"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-hidden');
+        });
+
+        root.querySelectorAll('select').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-select');
+        });
+
+        root.querySelectorAll('textarea').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-textarea');
+        });
+
+        root.querySelectorAll('label').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-label');
+        });
+
+        root.querySelectorAll('input[type="button"], button[type="button"], button:not([type])').forEach((el) => {
+            if (shouldSkip(el)) return;
+            if ((el.className || '').includes('btn-')) return;
+            el.classList.add('bs-btn');
+        });
+
+        root.querySelectorAll('input[type="submit"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-btn', 'bs-btn--primary');
+        });
+
+        root.querySelectorAll('input[type="reset"]').forEach((el) => {
+            if (shouldSkip(el)) return;
+            el.classList.add('bs-btn', 'bs-btn--danger');
+        });
+    }
     document.addEventListener('DOMContentLoaded', function () {
+        // applyBsUtilityClasses(); // Disabled - causing kairo control distortion
         wireNavSections();
         wireSidebar();
         wireOverlayClose();
@@ -2100,13 +2183,13 @@
         wirePlusButtons();
         wireNavButtons();
         wireActionButtons();
-        
+
         // Populate City and Country dropdowns
         populateDropdowns();
 
         // Clear validation styling once the user starts correcting input.
         [
-            document.getElementById('ClientID'), 
+            document.getElementById('ClientID'),
             document.getElementById('AccountID'),
             document.getElementById('CityID'),
             document.getElementById('CountryID')
