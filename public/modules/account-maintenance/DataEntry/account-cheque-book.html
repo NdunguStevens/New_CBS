@@ -38,7 +38,8 @@
               <label class="cb-label cb-label--blue" for="accountId">Account ID</label>
               <div class="cb-input-group">
                 <input id="accountId" class="cb-input" type="text" />
-                <button class="cb-lookup" type="button" data-cb-account-lookup aria-label="Lookup account">🔍</button>
+                <input id="accountName" class="cb-input" type="text" readonly />
+                <button class="cb-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup account">🔍</button>
               </div>
             </div>
           </div>
@@ -111,7 +112,11 @@
                 <div class="cb-col">
                   <div class="cb-row">
                     <label class="cb-label" for="clientId">Client ID</label>
-                    <input id="clientId" class="cb-input cb-input--fixed" type="text" />
+                    <div class="cb-input-group">
+                      <input id="clientId" class="cb-input cb-input--fixed" type="text" />
+                      <input id="clientName" class="cb-input cb-input--fixed" type="text" readonly />
+                      <button class="cb-lookup" type="button" data-lookup-type="client" data-lookup-target="clientId" data-lookup-target-name="clientName" aria-label="Lookup client">🔍</button>
+                    </div>
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="address1">Address 1</label>
@@ -134,7 +139,11 @@
                 <div class="cb-col">
                   <div class="cb-row">
                     <label class="cb-label" for="productId">Product ID</label>
-                    <input id="productId" class="cb-input cb-input--fixed" type="text" />
+                    <div class="cb-input-group">
+                      <input id="productId" class="cb-input cb-input--fixed" type="text" />
+                      <input id="productName" class="cb-input cb-input--fixed" type="text" readonly />
+                      <button class="cb-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup product">🔍</button>
+                    </div>
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="address2">Address 2</label>
@@ -215,6 +224,9 @@
     </div>
   </div>
 
+  <script src="../../../coreApi.js"></script>
+  <script src="../../../clientService.js"></script>
+  <script src="dataentry-utils.js"></script>
   <script src="account-cheque-book.js"></script>
 </body>
 </html>

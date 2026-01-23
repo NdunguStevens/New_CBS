@@ -39,7 +39,8 @@
 
               <div class="fs-row">
                 <label class="fs-label" for="AssetIdLength">Asset ID Length</label>
-                <input type="text" class="form-control fs-input fs-input--short" id="AssetIdLength" name="AssetIdLength" />
+                <input type="text" class="form-control fs-input fs-input--short" id="AssetIdLength"
+                  name="AssetIdLength" />
               </div>
 
               <div class="fs-row">
@@ -122,12 +123,13 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Actions</p>
           <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
+            <!-- View button removed: data loads automatically on page load -->
             <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
             <button type="button" class="cm-shell__action" data-fs-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-fs-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-fs-action="cancel" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fs-action="save"
+              disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-fs-action="cancel" data-always-enabled>Cancel</button>
           </div>
         </div>
       </aside>
@@ -140,6 +142,7 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/fixed-asset/fixed-asset-settings.js"></script>
 </body>
 

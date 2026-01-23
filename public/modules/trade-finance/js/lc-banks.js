@@ -28,11 +28,11 @@
       }
     });
 
-    // Keep identifiers editable for locate flows.
+    // BranchID and ApplicationID should ALWAYS be disabled (not editable)
     const applicationId = document.getElementById("ApplicationID");
-    if (applicationId) applicationId.disabled = false;
+    if (applicationId) applicationId.disabled = true;
     const branchId = document.getElementById("BranchID");
-    if (branchId) branchId.disabled = false;
+    if (branchId) branchId.disabled = true;
   }
 
   function hasRecord() {
@@ -49,23 +49,57 @@
       edit: document.querySelector('[data-action="edit"]'),
       del: document.querySelector('[data-action="delete"]'),
       save: document.querySelector('[data-action="save"]'),
-      cancel: document.querySelector('[data-action="cancel"]')
+      cancel: document.querySelector('[data-action="cancel"]'),
+      newBtn: document.querySelector('[data-action="new"]'),
+      alter: document.querySelector('[data-action="alter"]'),
+      remove: document.querySelector('[data-action="remove"]'),
+      update: document.querySelector('[data-action="update"]'),
+      clear: document.querySelector('[data-action="clear"]')
     };
 
-    const isEditLike = mode === "add" || mode === "edit";
+    console.log("[LC-Banks] setButtons mode:", mode, "hasRecord:", hasRecord());
 
-    if (buttons.add) buttons.add.disabled = isEditLike;
-    if (buttons.save) buttons.save.disabled = !isEditLike;
-    if (buttons.cancel) buttons.cancel.disabled = !isEditLike;
+    // Default: disable all edit-like buttons
+    if (buttons.save) buttons.save.disabled = true;
+    if (buttons.cancel) buttons.cancel.disabled = true;
+    if (buttons.newBtn) buttons.newBtn.disabled = true;
+    if (buttons.alter) buttons.alter.disabled = true;
+    if (buttons.remove) buttons.remove.disabled = true;
+    if (buttons.update) buttons.update.disabled = true;
+    if (buttons.clear) buttons.clear.disabled = true;
 
-    const canEdit = mode === "view" && hasRecord();
-    if (buttons.edit) buttons.edit.disabled = !canEdit;
-    if (buttons.del) buttons.del.disabled = !canEdit;
+    if (mode === "view") {
+      const hasData = hasRecord();
+      // If has data: disable Add, enable Edit/Delete/Back
+      // If no data: enable Add, disable Edit/Delete
+      if (buttons.add) buttons.add.disabled = hasData;
+      if (buttons.edit) buttons.edit.disabled = !hasData;
+      if (buttons.del) buttons.del.disabled = !hasData;
+    } else if (mode === "edit") {
+      // Edit mode: enable New, Alter, Remove buttons
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.edit) buttons.edit.disabled = true;
+      if (buttons.del) buttons.del.disabled = true;
+      if (buttons.newBtn) buttons.newBtn.disabled = false;
+      if (buttons.alter) buttons.alter.disabled = false;
+      if (buttons.remove) buttons.remove.disabled = false;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+    } else if (mode === "add" || mode === "new") {
+      // Add/New mode: enable Update and Clear
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.edit) buttons.edit.disabled = true;
+      if (buttons.del) buttons.del.disabled = true;
+      if (buttons.update) buttons.update.disabled = false;
+      if (buttons.clear) buttons.clear.disabled = false;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+    }
   }
 
   function setMode(mode) {
+    console.log("[LC-Banks] setMode:", mode);
     document.documentElement.dataset.lcBanksMode = mode;
-    setEditable(mode === "add" || mode === "edit");
+    setEditable(mode === "add" || mode === "edit" || mode === "new");
     setButtons(mode);
   }
 
@@ -146,12 +180,33 @@
       }
 
       if (bankData && bankData.length > 0) {
-        console.log("[LC-Banks] Bank data found, populating:", bankData.length, "records");
-        populateBankDetails(bankData);
-        toast("Bank details loaded.", "success");
+        console.log("[LC-Banks] Bank data found, checking for actual data:", bankData.length, "records");
+        
+        // Check if this is actually meaningful data or just an empty placeholder
+        const firstBank = bankData[0];
+        const hasActualData = firstBank.BankID || 
+                             firstBank.BankName || 
+                             firstBank.Address1 || 
+                             firstBank.Phone ||
+                             firstBank.CreatedBy;
+        
+        if (hasActualData) {
+          console.log("[LC-Banks] Actual bank data found, populating");
+          populateBankDetails(bankData);
+          setHasRecord(true);
+          setMode("view");
+          toast("Bank details loaded.", "success");
+        } else {
+          console.warn("[LC-Banks] Empty record returned, treating as no data");
+          setHasRecord(false);
+          setMode("view");
+          toast("No Details Found", "warning");
+        }
       } else {
         console.warn("[LC-Banks] No bank data found in response");
-        toast("No bank details found.", "info");
+        setHasRecord(false);
+        setMode("view");
+        toast("No Details Found", "warning");
       }
     } catch (error) {
       console.error("[LC-Banks] Error fetching bank details:", error);
@@ -223,6 +278,38 @@
     console.log("[LC-Banks] Table population complete");
   }
 
+  function clearFormData() {
+    console.log("[LC-Banks] Clearing form data, maintaining BranchID and ApplicationID");
+    
+    // Store BranchID and ApplicationID
+    const branchId = document.getElementById("BranchID")?.value || "";
+    const applicationId = document.getElementById("ApplicationID")?.value || "";
+    
+    // Clear all input fields
+    const form = document.getElementById("lcBanksForm");
+    if (form) {
+      form.querySelectorAll("input, select, textarea").forEach((field) => {
+        if (field.type === "checkbox") {
+          field.checked = false;
+        } else if (field.id !== "BranchID" && field.id !== "ApplicationID") {
+          field.value = "";
+        }
+      });
+    }
+    
+    // Restore BranchID and ApplicationID
+    const branchIdField = document.getElementById("BranchID");
+    const applicationIdField = document.getElementById("ApplicationID");
+    if (branchIdField) branchIdField.value = branchId;
+    if (applicationIdField) applicationIdField.value = applicationId;
+    
+    // Clear the table
+    const tbody = document.querySelector(".lc-table tbody");
+    if (tbody) tbody.innerHTML = "";
+    
+    console.log("[LC-Banks] Form cleared");
+  }
+
   function wireLookups() {
     document.querySelectorAll("[data-lookup]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -240,30 +327,97 @@
     const saveBtn = document.querySelector('[data-action="save"]');
     const cancelBtn = document.querySelector('[data-action="cancel"]');
     const backBtn = document.querySelector('[data-action="back"]');
+    const newBtn = document.querySelector('[data-action="new"]');
+    const alterBtn = document.querySelector('[data-action="alter"]');
+    const removeBtn = document.querySelector('[data-action="remove"]');
+    const updateBtn = document.querySelector('[data-action="update"]');
+    const clearBtn = document.querySelector('[data-action="clear"]');
 
     if (addBtn) {
       addBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Add clicked");
         form?.classList.remove("was-validated");
-        toast("Add mode.", "info");
+        clearFormData();
+        toast("Add mode - Enter new bank details.", "info");
         setMode("add");
       });
     }
 
     if (editBtn) {
       editBtn.addEventListener("click", () => {
-        toast("Edit mode.", "info");
+        console.log("[LC-Banks] Edit clicked - activating New, Alter, Remove buttons");
+        toast("Edit mode - Use New, Alter, or Remove.", "info");
         setMode("edit");
+      });
+    }
+
+    if (newBtn) {
+      newBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] New clicked - clearing form");
+        form?.classList.remove("was-validated");
+        clearFormData();
+        toast("New mode - Form cleared, enter bank details.", "info");
+        setMode("new");
+      });
+    }
+
+    if (alterBtn) {
+      alterBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Alter clicked");
+        toast("Alter mode - Modify existing bank details.", "info");
+        setMode("new");
+      });
+    }
+
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Remove clicked");
+        if (!confirm("Are you sure you want to remove this bank record?")) {
+          return;
+        }
+        toast("Remove functionality not yet implemented.", "warning");
       });
     }
 
     if (deleteBtn) {
       deleteBtn.addEventListener("click", () => {
-        toast("Delete is not enabled in this prototype.", "warning");
+        console.log("[LC-Banks] Delete clicked");
+        if (!confirm("Are you sure you want to delete all bank records?")) {
+          return;
+        }
+        toast("Delete functionality not yet implemented.", "warning");
+      });
+    }
+
+    if (updateBtn) {
+      updateBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Update clicked");
+        if (!form) return;
+
+        form.classList.add("was-validated");
+        if (!form.checkValidity()) {
+          toast("Please fill the required fields.", "danger");
+          return;
+        }
+
+        toast("Bank details updated (prototype).", "success");
+        setHasRecord(true);
+        setMode("view");
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Clear clicked");
+        form?.classList.remove("was-validated");
+        clearFormData();
+        toast("Form cleared.", "info");
       });
     }
 
     if (saveBtn) {
       saveBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Save clicked");
         if (!form) return;
 
         form.classList.add("was-validated");
@@ -280,9 +434,18 @@
 
     if (cancelBtn) {
       cancelBtn.addEventListener("click", () => {
+        console.log("[LC-Banks] Cancel clicked");
         form?.classList.remove("was-validated");
         toast("Cancelled.", "info");
-        setMode("view");
+        
+        // Reload data if we have branchId and applicationId
+        const branchId = document.getElementById("BranchID")?.value;
+        const applicationId = document.getElementById("ApplicationID")?.value;
+        if (branchId && applicationId) {
+          fetchLCBankDetails(branchId, applicationId);
+        } else {
+          setMode("view");
+        }
       });
     }
 

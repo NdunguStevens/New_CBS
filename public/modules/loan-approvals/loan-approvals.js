@@ -1,8 +1,28 @@
 // Loan Approvals Module JavaScript
-// Matching Overdraft Applications functionality
+// Integrated with LoanApprovalsService
 
-(function() {
+(async function() {
     'use strict';
+
+    // Load required services
+    const { ServiceLoader } = window;
+    
+    try {
+        await ServiceLoader.loadCore();
+        await ServiceLoader.loadLoanApprovalsService();
+        await ServiceLoader.loadLookupService();
+        await ServiceLoader.loadSearchService();
+        console.log('✅ All services loaded successfully');
+    } catch (error) {
+        console.error('❌ Failed to load services:', error);
+        alert('Failed to load required services. Please refresh the page.');
+        return;
+    }
+
+    // Get service references
+    const LoanApprovalsService = window.LoanApprovalsService;
+    const LookupService = window.LookupService;
+    const SearchService = window.SearchService;
 
     // DOM Elements
     const form = document.getElementById('loanApprovalsForm');
@@ -68,12 +88,9 @@
 
     function searchApplication(e) {
         e.preventDefault();
-        showStatus('Search application functionality would open a dialog here', 'info');
         
-        // Simulate loading application data
-        setTimeout(() => {
-            loadApplicationData();
-        }, 500);
+        // Load application data using the service
+        loadApplicationData();
     }
 
     // Handle branch ID blur - auto-populate description
@@ -92,8 +109,109 @@
         }
     }
 
-    // Load application data (demo)
-    function loadApplicationData() {
+    // Load application data from API
+    async function loadApplicationData() {
+        try {
+            showStatus('Loading application data...', 'info');
+
+            // Get form values
+            const branchId = branchIdField?.value.trim() || '0101';
+            const applicationId = applicationIdField?.value.trim();
+
+            if (!applicationId) {
+                showStatus('Please enter an Application ID', 'warning');
+                return;
+            }
+
+            // Prepare request data for p_GetWFLoanApprovals
+            const requestData = {
+                OurBranchID: branchId,
+                LogInBranchID: branchId,
+                ApplicationID: applicationId,
+                RefNo: 1,
+                OperatorID: 'web_portal',
+                Direction: 1  // 1 for next, -1 for previous
+            };
+
+            console.log('📤 Fetching loan approval data:', requestData);
+
+            // Call the service
+            const result = await LoanApprovalsService.getWFLoanApprovals(requestData);
+
+            if (result.success && result.data) {
+                console.log('✅ Data loaded successfully:', result.data);
+                
+                // Extract data from response
+                const details01 = result.data.Details01 && result.data.Details01.length > 0 ? result.data.Details01[0] : null;
+                const details02 = result.data.Details02 && result.data.Details02.length > 0 ? result.data.Details02[0] : null;
+                
+                if (details01 && details02) {
+                    // Populate header fields from Details02
+                    if (details02.ApplicationDate) {
+                        applicationDateField.value = new Date(details02.ApplicationDate).toISOString().split('T')[0];
+                    }
+                    
+                    // Populate recommendation details - Applied (from Details01)
+                    document.getElementById('loanAmountApplied').value = formatNumber(details01.LoanAmount || 0);
+                    document.getElementById('termApplied').value = details01.LoanTerm || '';
+                    document.getElementById('repaymentFrequencyApplied').value = details02.RepaymentFrequencyID || '';
+                    document.getElementById('repaymentTermApplied').value = details02.RepaymentTerm || '';
+                    document.getElementById('interestRateApplied').value = details01.InterestRate || '';
+                    
+                    // Populate recommendation details - Recommended (from Details02)
+                    document.getElementById('loanAmountRecommended').value = formatNumber(details02.LoanAmount || 0);
+                    document.getElementById('termRecommended').value = details02.Term || '';
+                    document.getElementById('repaymentFrequencyRecommended').value = details02.RepaymentFrequencyID || '';
+                    document.getElementById('repaymentTermRecommended').value = details02.RepaymentTerm || '';
+                    
+                    // Populate extra recommended fields
+                    document.getElementById('interestRateType').value = details02.InterestType || '';
+                    document.getElementById('baseRate').value = details02.BaseRate || '0';
+                    document.getElementById('loanType').value = details01.LoanType || '';
+                    
+                    // Populate behind the scene fields
+                    document.getElementById('clientId').value = details01.ClientID || '';
+                    document.getElementById('mailingAddress').value = details01.Address1 || '';
+                    document.getElementById('city').value = details01.City || '';
+                    document.getElementById('phone').value = details01.Phone1 || '';
+                    document.getElementById('productId').value = details01.ProductID || '';
+                    document.getElementById('currencyId').value = details01.CurrencyID || '';
+                    document.getElementById('collateralValue').value = formatNumber(details01.CollateralValue || 0);
+                    document.getElementById('noOfGuarantors').value = details01.NoOfGuarantors || '0';
+                    document.getElementById('calculationMethod').value = details01.CalculationMethod || '';
+                    document.getElementById('applicationStatus').value = details01.WFAppStatus || details01.WFAppStatusID || '';
+                    
+                    // Populate approval details table if available
+                    const details03 = result.data.Details03 || [];
+                    if (details03.length > 0) {
+                        populateApprovalDetailsTable(details03);
+                    } else {
+                        // Clear table if no approval details
+                        approvalDetailsTableBody.innerHTML = '<tr class="empty-state"><td colspan="6">No approval details available.</td></tr>';
+                    }
+                    
+                    showStatus('Application data loaded successfully', 'success');
+                } else {
+                    showStatus('No application data found for this Application ID.', 'warning');
+                }
+            } else {
+                console.error('❌ Failed to load data:', result.message);
+                showStatus(`Error: ${result.message || 'No data returned'}`, 'error');
+            }
+        } catch (error) {
+            console.error('❌ Error loading application data:', error);
+            showStatus('Failed to load application data. Please try again.', 'error');
+        }
+    }
+
+    // Format number with commas
+    function formatNumber(num) {
+        if (!num || num === 0) return '0.00';
+        return parseFloat(num).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    // Load demo data (fallback)
+    function loadDemoData() {
         // Populate recommendation details
         document.getElementById('loanAmountApplied').value = '500,000.00';
         document.getElementById('termApplied').value = '12';
@@ -165,7 +283,7 @@
     }
 
     // Action handlers
-    function handleView(e) {
+    async function handleView(e) {
         e.preventDefault();
         
         const applicationId = applicationIdField?.value.trim();
@@ -175,12 +293,10 @@
             return;
         }
 
-        showStatus('Opening application details...', 'info');
+        showStatus('Loading application details...', 'info');
         
-        // Simulate loading data
-        setTimeout(() => {
-            loadApplicationData();
-        }, 300);
+        // Load data from API
+        await loadApplicationData();
     }
 
     function handleEdit(e) {
@@ -367,4 +483,4 @@
         init();
     }
 
-})();
+})(); // End of async IIFE

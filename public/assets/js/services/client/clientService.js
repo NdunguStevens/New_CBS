@@ -31,8 +31,7 @@
      * @returns {Promise} Normalized response with { success, code, message, data }
      */
     getClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("GetClient", requestData);
-      return CoreApi.post(endpoints.getClient, envelope);
+      return postOldApi("dbo.p_GetClient", requestData);
     },
 
     /**
@@ -183,6 +182,14 @@
     },
 
     /**
+     * Get Account Transactions
+     * @param {object} requestData - { OurBranchID, AccountID, FromDate, ToDate, OperatorID }
+     */
+    getAccountTransactions(requestData) {
+      return postOldApi("p_GetAccountTransactions", requestData);
+    },
+
+    /**
      * Legacy method for backward compatibility
      * @deprecated Use getSystemCode from LookupService instead
      */
@@ -201,7 +208,9 @@
       console.warn("ClientService.searchClients is deprecated. Use LookupService.searchClients instead.");
       // Support old format where payload might have RequestData wrapper
       const requestData = payload.RequestData || payload;
-      return postOldApi("p_GetSearchResult", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+      return CoreApi.post(`${SYSTEM_CODES_BASE_URL}/api/OldAPI`, envelope);
     },
 
     /**

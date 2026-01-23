@@ -14,6 +14,249 @@
   --dashboard-card: #ffffff;
 }
 
+/* -------------------------------------------------------------
+   Account Maintenance parity classes (global, high precedence)
+   Mirrors the current Account Maintenance look & feel
+-------------------------------------------------------------- */
+
+:root {
+  --bs-input-height: 18px;
+  --bs-input-padding: 1px 5px;
+  --bs-input-font-size: 10px;
+  --bs-input-font-weight: 800;
+  --bs-input-border: var(--kairo-border-color, #DDE6ED);
+  --bs-input-radius: 4px;
+  --bs-input-bg: #ffffff;
+  --bs-input-text: var(--copilot-text-main, #2C3E50);
+  --bs-focus-color: var(--copilot-primary, #4A90E2);
+}
+
+
+
+.bs-select {
+  height: var(--bs-input-height);
+  padding: 1px 5px;
+  border: 1px solid var(--bs-input-border);
+  border-radius: var(--bs-input-radius);
+  font-size: var(--bs-input-font-size);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-weight: var(--bs-input-font-weight);
+  background: var(--bs-input-bg);
+  color: var(--bs-input-text);
+  transition: all 0.2s ease;
+  width: 80%;
+  max-width: none;
+}
+
+.bs-textarea {
+  padding: 4px 6px;
+  border: 1px solid var(--bs-input-border);
+  border-radius: var(--bs-input-radius);
+  font-size: var(--bs-input-font-size);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-weight: var(--bs-input-font-weight);
+  background: var(--bs-input-bg);
+  color: var(--bs-input-text);
+  transition: all 0.2s ease;
+  width: 100%;
+  min-height: 60px;
+}
+
+.bs-input-text:focus,
+.bs-input-email:focus,
+.bs-input-password:focus,
+.bs-input-tel:focus,
+.bs-input-url:focus,
+.bs-input-search:focus,
+.bs-input-number:focus,
+.bs-input-date:focus,
+.bs-file:focus,
+.bs-select:focus,
+.bs-textarea:focus {
+  outline: none;
+  border-color: var(--bs-focus-color);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+.bs-checkbox,
+.bs-radio {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--bs-focus-color);
+}
+
+.bs-label {
+  min-width: 115px;
+  text-align: left;
+  padding-right: 0;
+  font-size: 11px;
+  color: var(--text-gray, var(--copilot-text-muted, #5A6C7D));
+  display: inline-block;
+  font-weight: 400;
+}
+
+.bs-label-mand {
+  color: var(--copilot-primary, #4A90E2);
+  font-weight: 800;
+  min-width: 115px;
+  text-align: right;
+  padding-right: 4px;
+  font-size: 10px;
+  display: inline-block;
+}
+
+.bs-label-conmand {
+  color: var(--warning, #F39C12);
+  font-weight: 800;
+  min-width: 115px;
+  text-align: right;
+  padding-right: 4px;
+  font-size: 10px;
+  display: inline-block;
+}
+
+.bs-btn {
+  padding: 8px 10px;
+  border: 1px solid var(--primary, var(--bs-focus-color));
+  background: var(--white, #fff);
+  color: var(--primary, var(--bs-focus-color));
+  border-radius: var(--radius, 3px);
+  cursor: pointer;
+  font-size: 11px;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.bs-btn:hover:not(:disabled) {
+  background: var(--primary, var(--bs-focus-color));
+  color: var(--white, #fff);
+}
+
+.bs-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bs-btn--primary {
+  border-color: var(--primary, var(--bs-focus-color));
+  color: var(--white, #fff);
+  background: var(--primary, var(--bs-focus-color));
+}
+
+.bs-btn--danger {
+  border-color: var(--danger, #E74C3C);
+  color: var(--white, #fff);
+  background: var(--danger, #E74C3C);
+}
+
+.bs-image-button {
+  border: 1px solid var(--bs-input-border);
+  background: var(--bs-input-bg);
+  border-radius: var(--bs-input-radius);
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.bs-hidden {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------
+   Kairo shared components (moved from Account Maintenance)
+-------------------------------------------------------------- */
+
+.kairo-invalid {
+  border-color: var(--danger, #E74C3C) !important;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.18) !important;
+}
+
+.kairo-invalid:focus {
+  outline: none;
+}
+
+.kairo-toast-container {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.kairo-toast {
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border, #DDE6ED);
+  border-left: 4px solid var(--primary, #4A90E2);
+  border-radius: 10px;
+  box-shadow: 0 14px 28px rgba(44, 62, 80, 0.18);
+  padding: 10px 12px;
+  color: var(--text-dark, #2C3E50);
+  transform: translateY(-6px);
+  opacity: 0;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.kairo-toast.is-show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.kairo-toast.kairo-toast--danger {
+  border-left-color: var(--danger, #E74C3C);
+}
+
+.kairo-toast.kairo-toast--danger .kairo-toast__title {
+  color: var(--danger, #E74C3C);
+}
+
+.kairo-toast.kairo-toast--danger .kairo-toast__body {
+  color: var(--danger, #E74C3C);
+}
+
+.kairo-toast.kairo-toast--success {
+  border-left-color: var(--success, #1F8A5B);
+}
+
+.kairo-toast.kairo-toast--success .kairo-toast__title {
+  color: var(--success, #1F8A5B);
+}
+
+.kairo-toast__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.kairo-toast__close {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #DDE6ED);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--text-gray, #5A6C7D);
+  cursor: pointer;
+}
+
+.kairo-toast__close:hover {
+  background: rgba(10, 107, 165, 0.06);
+  color: var(--text-dark, #2C3E50);
+}
+
+.kairo-toast__body {
+  color: var(--text-gray, #5A6C7D);
+  white-space: pre-line;
+  line-height: 1.35;
+}
+
+
+
 body {
   font-family: 'Montserrat', sans-serif;
   background: var(--copilot-bg-gradient);
@@ -8608,7 +8851,14 @@ body[data-page="client-maintenance"] .cbs-label {
 
 body[data-page="client-maintenance"] .cbs-label.required,
 body[data-page="client-maintenance"] .cbs-label.required::after {
-  color: #0066cc;
+  color: #0066cc !important;
+}
+
+body[data-page="client-maintenance"] .cbs-label.required::after {
+  content: ' *';
+  color: #0066cc !important;
+  font-weight: bold;
+  margin-left: 2px;
 }
 
 body[data-page="client-maintenance"] .cm-stepper__panel {
@@ -17341,9 +17591,10 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   width: 100%;
 }
 
-max-width: 1280px;
-width: 100%;
-margin: 0 auto;
+body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .cm-workspace {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .cm-legacy-content {
@@ -17400,6 +17651,19 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   body.system-codes .su-bts-label {
     text-align: left;
   }
+}
+
+/* Global overrides to ensure consistent chrome backgrounds */
+.window {
+  background-color: #E9ECF2 !important;
+}
+
+.sidebar {
+  background-color: #E9ECF2 !important;
+}
+
+.action-panel {
+  background-color: #E9ECF2 !important;
 }
 
 /* Money/Currency Field Styles */
@@ -17516,7 +17780,6 @@ body.brown-theme .form-control:focus,
 body.brown-theme .form-select:focus {
   border-color: #8d6e63 !important;
   box-shadow: 0 0 0 0.25rem rgba(141, 110, 99, 0.15) !important;
-}
 }
 
 :root {
@@ -25768,4 +26031,90 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
   body.system-codes .su-bts-label {
     text-align: left;
   }
+}
+
+
+
+/* Kairo Composite Controls - Module-specific */
+.kairo-client-control,
+.kairo-product-control,
+.kairo-branch-control,
+.kairo-account-control {
+    display: grid;
+    grid-template-columns: 90px 1fr 22px;
+    align-items: stretch;
+    gap: 3px;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.kairo-client-control input[type="text"],
+.kairo-product-control input[type="text"],
+.kairo-branch-control input[type="text"],
+.kairo-account-control input[type="text"] {
+    width: 100%;
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+    border-radius: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.kairo-client-control__id,
+.kairo-product-control__id,
+.kairo-branch-control__id,
+.kairo-account-control__id {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    background: var(--white, #fff);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+.kairo-client-control__name,
+.kairo-product-control__name,
+.kairo-branch-control__name,
+.kairo-account-control__name {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    border-color: #a5bcd6;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid #8aa4c0;
+    margin: 0;
+    padding: 2px 6px;
+}
+
+.kairo-client-control__name[readonly],
+.kairo-product-control__name[readonly],
+.kairo-branch-control__name[readonly],
+.kairo-account-control__name[readonly] {
+    cursor: default;
+}
+
+.kairo-client-control .btn-lookup,
+.kairo-product-control .btn-lookup,
+.kairo-branch-control .btn-lookup,
+.kairo-account-control .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
+    border-radius: 3px;
+    margin: 0;
+    border: 1px solid var(--primary);
+    background: var(--white);
+    color: var(--primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

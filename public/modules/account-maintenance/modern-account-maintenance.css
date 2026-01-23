@@ -31,99 +31,6 @@ body {
     color: var(--text-dark);
 }
 
-/* Validation */
-
-.kairo-invalid {
-    border-color: var(--danger, #E74C3C) !important;
-    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.18) !important;
-}
-
-.kairo-invalid:focus {
-    outline: none;
-}
-
-/* Toasts */
-
-.kairo-toast-container {
-    position: fixed;
-    top: 14px;
-    right: 14px;
-    z-index: 99999;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-width: min(420px, calc(100vw - 28px));
-    pointer-events: none;
-}
-
-.kairo-toast {
-    pointer-events: auto;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: 10px;
-    box-shadow: 0 14px 28px rgba(44, 62, 80, 0.18);
-    padding: 10px 12px;
-    color: var(--text-dark);
-    transform: translateY(-6px);
-    opacity: 0;
-    transition: transform 160ms ease, opacity 160ms ease;
-}
-
-.kairo-toast.is-show {
-    transform: translateY(0);
-    opacity: 1;
-}
-
-.kairo-toast.kairo-toast--danger {
-    border-left-color: var(--danger, #E74C3C);
-}
-
-.kairo-toast.kairo-toast--danger .kairo-toast__title {
-    color: var(--danger, #E74C3C);
-}
-
-.kairo-toast.kairo-toast--danger .kairo-toast__body {
-    color: var(--danger, #E74C3C);
-}
-
-.kairo-toast.kairo-toast--success {
-    border-left-color: var(--success, #1F8A5B);
-}
-
-.kairo-toast.kairo-toast--success .kairo-toast__title {
-    color: var(--success, #1F8A5B);
-}
-
-.kairo-toast__title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-weight: 700;
-    margin-bottom: 6px;
-}
-
-.kairo-toast__close {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.6);
-    color: var(--text-gray);
-    cursor: pointer;
-}
-
-.kairo-toast__close:hover {
-    background: rgba(10, 107, 165, 0.06);
-    color: var(--text-dark);
-}
-
-.kairo-toast__body {
-    color: var(--text-gray);
-    white-space: pre-line;
-    line-height: 1.35;
-}
 
 /* Window */
 .window {
@@ -229,42 +136,46 @@ body {
     min-height: 30px;
     font-size: 11px;
     font-weight: 700;
-    color: var(--text-dark);
-    background: linear-gradient(180deg, #ffffff, #f3f7fc);
-    border: 1px solid rgba(10, 107, 165, 0.28);
-    border-radius: 2px;
+    color: var(--white);
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: 1px solid var(--primary-dark);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(53, 122, 189, 0.15);
     transition: var(--transition);
 }
 
 .nav-header:hover {
-    border-color: rgba(10, 107, 165, 0.45);
+    filter: brightness(1.02);
 }
 
 .nav-label {
     flex: 1;
     padding: 7px 10px;
     user-select: none;
+    display: flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .nav-arrow {
     width: 30px;
     height: 30px;
     border: none;
-    border-left: 1px solid rgba(10, 107, 165, 0.22);
-    background: linear-gradient(180deg, #f7fbff, #e8f1fb);
-    color: #2f5f93;
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
     cursor: pointer;
     font-size: 12px;
     line-height: 1;
-    border-top-right-radius: 2px;
-    border-bottom-right-radius: 2px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
     transition: var(--transition);
 }
 
 .nav-arrow:hover {
-    color: var(--primary);
-    background: linear-gradient(180deg, #eef6ff, #dcebff);
-    border-left-color: rgba(10, 107, 165, 0.35);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .nav-section.is-open .nav-header {
@@ -273,11 +184,19 @@ body {
 }
 
 .nav-section.is-open .nav-label {
-    color: var(--primary);
+    color: rgba(255, 255, 255, 0.90);
 }
 
 .nav-section.is-open .nav-arrow {
-    color: var(--primary);
+    color: rgba(255, 255, 255, 0.90);
+}
+
+.nav-arrow i {
+    transition: transform 0.2s ease;
+}
+
+.nav-section.is-open .nav-arrow i {
+    transform: rotate(180deg);
 }
 
 .nav-items {
@@ -285,10 +204,11 @@ body {
     flex-direction: column;
     gap: 0;
     padding: 0;
-    margin-top: 4px;
+    margin-top: 6px;
     background: var(--white);
-    border: 1px solid rgba(10, 107, 165, 0.20);
-    border-radius: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.06);
 }
 
 /* Ensure collapsed sections are actually hidden (author CSS overrides UA [hidden] otherwise) */
@@ -297,6 +217,9 @@ body {
 }
 
 .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 8px 10px;
     cursor: pointer;
     font-size: 11px;
@@ -304,7 +227,7 @@ body {
     white-space: nowrap;
     background: transparent;
     border: none;
-    border-bottom: 1px solid rgba(10, 107, 165, 0.12);
+    border-bottom: 1px solid rgba(10, 107, 165, 0.10);
     border-radius: 0;
     transition: var(--transition);
 }
@@ -329,6 +252,15 @@ body {
 .sidebar-item.sidebar-item--static {
     cursor: default;
     color: var(--text-dark);
+}
+.sidebar-item i {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.nav-label i {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.80);
 }
 
 .sidebar-item.sidebar-item--static:hover {
@@ -401,8 +333,92 @@ body {
     font-weight: 800;
 }
 
-.form-row input[type="text"],
-.form-row select {
+/* Kairo Composite Controls - Module-specific */
+.kairo-client-control,
+.kairo-product-control,
+.kairo-branch-control,
+.kairo-account-control {
+    display: grid;
+    grid-template-columns: 90px 1fr 22px;
+    align-items: stretch;
+    gap: 3px;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.kairo-client-control input[type="text"],
+.kairo-product-control input[type="text"],
+.kairo-branch-control input[type="text"],
+.kairo-account-control input[type="text"] {
+    width: 100%;
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+    border-radius: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.kairo-client-control__id,
+.kairo-product-control__id,
+.kairo-branch-control__id,
+.kairo-account-control__id {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    background: var(--white, #fff);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+.kairo-client-control__name,
+.kairo-product-control__name,
+.kairo-branch-control__name,
+.kairo-account-control__name {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    border-color: #a5bcd6;
+    border-radius: 0 3px 3px 0;
+    border-left: 1px solid #8aa4c0;
+    margin: 0;
+    padding: 2px 6px;
+}
+
+.kairo-client-control__name[readonly],
+.kairo-product-control__name[readonly],
+.kairo-branch-control__name[readonly],
+.kairo-account-control__name[readonly] {
+    cursor: default;
+}
+
+.kairo-client-control .btn-lookup,
+.kairo-product-control .btn-lookup,
+.kairo-branch-control .btn-lookup,
+.kairo-account-control .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
+    border-radius: 3px;
+    margin: 0;
+    border: 1px solid var(--primary);
+    background: var(--white);
+    color: var(--primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-row input[type="text"]:not([class*="kairo-"]),
+.form-row select:not([class*="kairo-"]) {
     height: 18px;
     padding: 1px 5px;
     border: 1px solid var(--border);
@@ -417,213 +433,6 @@ body {
     max-width: none;
 }
 
-/* Client lookup control (ID + Name + search icon) */
-.kairo-client-control {
-    display: grid;
-    grid-template-columns: 140px 1fr auto;
-    align-items: center;
-    gap: 0;
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-}
-
-.kairo-client-control input[type="text"] {
-    width: 100%;
-    height: 22px;
-    padding: 2px 6px;
-    border: 1px solid #b4c8de;
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--text-dark);
-    background: #fdfefe;
-}
-
-.kairo-client-control__id {
-    min-width: 120px;
-    max-width: 180px;
-    background: var(--white);
-    border-radius: 3px 0 0 3px;
-    border-right: none;
-}
-
-.kairo-client-control__name {
-    min-width: 220px;
-    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
-    border-color: #a5bcd6;
-    border-radius: 0 3px 3px 0;
-    border-left: 1px solid #8aa4c0;
-    margin-left: 0;
-}
-
-.kairo-client-control__name[readonly] {
-    cursor: default;
-}
-
-.kairo-client-control .btn-lookup {
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    font-size: 11px;
-    border-radius: 3px;
-    margin-left: 4px;
-}
-
-/* Product lookup control (ID + Name + search icon) */
-.kairo-product-control {
-    display: grid;
-    grid-template-columns: 140px 1fr auto;
-    align-items: center;
-    gap: 0;
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-}
-
-.kairo-product-control input[type="text"] {
-    width: 100%;
-    height: 22px;
-    padding: 2px 6px;
-    border: 1px solid #b4c8de;
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--text-dark);
-    background: #fdfefe;
-}
-
-.kairo-product-control__id {
-    min-width: 120px;
-    max-width: 180px;
-    background: var(--white);
-    border-radius: 3px 0 0 3px;
-    border-right: none;
-}
-
-.kairo-product-control__name {
-    min-width: 220px;
-    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
-    border-color: #a5bcd6;
-    border-radius: 0 3px 3px 0;
-    border-left: 1px solid #8aa4c0;
-    margin-left: 0;
-}
-
-.kairo-product-control__name[readonly] {
-    cursor: default;
-}
-
-.kairo-product-control .btn-lookup {
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    font-size: 11px;
-    border-radius: 3px;
-    margin-left: 4px;
-}
-
-/* Branch lookup control (ID + Name + search icon) */
-.kairo-branch-control {
-    display: grid;
-    grid-template-columns: 140px 1fr auto;
-    align-items: center;
-    gap: 0;
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-}
-
-.kairo-branch-control input[type="text"] {
-    width: 100%;
-    height: 22px;
-    padding: 2px 6px;
-    border: 1px solid #b4c8de;
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--text-dark);
-    background: #fdfefe;
-}
-
-.kairo-branch-control__id {
-    min-width: 120px;
-    max-width: 180px;
-    background: var(--white);
-    border-radius: 3px 0 0 3px;
-    border-right: none;
-}
-
-.kairo-branch-control__name {
-    min-width: 220px;
-    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
-    border-color: #a5bcd6;
-    border-radius: 0 3px 3px 0;
-    border-left: 1px solid #8aa4c0;
-    margin-left: 0;
-}
-
-.kairo-branch-control__name[readonly] {
-    cursor: default;
-}
-
-.kairo-branch-control .btn-lookup {
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    font-size: 11px;
-    border-radius: 3px;
-    margin-left: 4px;
-}
-
-/* Account lookup control (ID + Name + search icon) */
-.kairo-account-control {
-    display: grid;
-    grid-template-columns: 140px 1fr auto;
-    align-items: center;
-    gap: 0;
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-}
-
-.kairo-account-control input[type="text"] {
-    width: 100%;
-    height: 22px;
-    padding: 2px 6px;
-    border: 1px solid #b4c8de;
-    font-size: 10px;
-    font-weight: 800;
-    color: var(--text-dark);
-    background: #fdfefe;
-}
-
-.kairo-account-control__id {
-    min-width: 120px;
-    max-width: 180px;
-    background: var(--white);
-    border-radius: 3px 0 0 3px;
-    border-right: none;
-}
-
-.kairo-account-control__name {
-    min-width: 220px;
-    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
-    border-color: #a5bcd6;
-    border-radius: 0 3px 3px 0;
-    border-left: 1px solid #8aa4c0;
-    margin-left: 0;
-}
-
-.kairo-account-control__name[readonly] {
-    cursor: default;
-}
-
-.kairo-account-control .btn-lookup {
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    font-size: 11px;
-    border-radius: 3px;
-    margin-left: 4px;
-}
 
 .form-row input[type="text"]:focus,
 .form-row select:focus {
@@ -653,6 +462,21 @@ body {
 
 .input-full {
     width: 300px;
+}
+
+/* Passbook Serial ID should match compact field sizing shown in UI */
+#PassbookSerialID {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+}
+
+/* Make the adjacent lookup button compact */
+#PassbookSerialID + .btn-lookup {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    font-size: 11px;
 }
 
 .checkbox {
@@ -693,6 +517,8 @@ input[id*="Credits"],
 input[id*="Debits"],
 input[id*="Interest"],
 input[id*="Power"],
+input[id*="Rate"],
+input[id*="Charges"],
 .money-field,
 input[data-format="money"],
 input[data-format="currency"] {

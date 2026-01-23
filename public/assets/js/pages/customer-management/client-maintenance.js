@@ -61,58 +61,6 @@
     default: [CLIENT_SCOPE.INDIVIDUAL]
   };
 
-  const PRODUCT_CATALOG = [
-    {
-      id: "CASA_CURR",
-      productTypeId: "CASA",
-      productTypeLabel: "CASA",
-      description: "Current / Savings Account",
-      clientTypes: ["I", "C", "G", "M", "E", "N", "NC", "B"],
-      isDefault: true
-    },
-    {
-      id: "TERM_DEP",
-      productTypeId: "TD",
-      productTypeLabel: "Term Deposit",
-      description: "Fixed / Term Deposit",
-      clientTypes: ["I", "C", "G", "E", "N", "B"],
-      isDefault: false
-    },
-    {
-      id: "ESCROW",
-      productTypeId: "ESC",
-      productTypeLabel: "Escrow",
-      description: "Escrow Account",
-      clientTypes: ["C", "G", "B"],
-      isDefault: false
-    },
-    {
-      id: "LOAN_STD",
-      productTypeId: "LN",
-      productTypeLabel: "Loan",
-      description: "Standard Loan Facility",
-      clientTypes: ["I", "C", "G", "E", "N"],
-      isDefault: false
-    }
-  ];
-
-  const filterProductsForClientType = (clientTypeId) => {
-    const type = (clientTypeId || "").trim().toUpperCase();
-    return PRODUCT_CATALOG.filter((product) => {
-      if (!product.clientTypes || !product.clientTypes.length) return true;
-      if (!type) return true;
-      return product.clientTypes.includes(type);
-    });
-  };
-
-  const SERVICE_CATALOG = [
-    { id: "MOBILE", name: "Mobile Banking", category: "Digital" },
-    { id: "INTERNET", name: "Internet Banking", category: "Digital" },
-    { id: "ATM", name: "ATM / Card Access", category: "Cards" },
-    { id: "ALERTS", name: "SMS / Email Alerts", category: "Notifications" },
-    { id: "AGENCY", name: "Agency Banking", category: "Branchless" }
-  ];
-
   const MIME_EXTENSION_MAP = {
     pdf: "application/pdf",
     jpg: "image/jpeg",
@@ -1525,13 +1473,6 @@
           if (action === "next") {
             if (!this.validateActiveStepPanel()) {
               this.showToast("Complete required fields before continuing.", "warning");
-              return;
-            }
-            const saved = await this.saveActiveStepDraft();
-            if (isOldApiFailure(saved)) {
-              const msg = saved?.message || "Unable to save this step.";
-              this.showToast(msg, "danger");
-              await showBlockingError("Unable to proceed", saved);
               return;
             }
             this.stepper?.next();
@@ -3842,32 +3783,41 @@
       if (this.state.posting) return;
       try {
         this.state.posting = true;
-        if (window.LegacyClientValidator && this.form) {
-          const legacyResult = window.LegacyClientValidator.validateMandatory(this.form);
-          if (!legacyResult.valid) {
-            const first = legacyResult.errors[0];
-            if (first?.element && typeof first.element.focus === "function") {
-              this.ensureCollapsibleVisibleFor(first.element);
-              first.element.focus();
-            }
-            throw new Error(legacyResult.errors.map((e) => e.message).join(" | "));
-          }
+
+        const clientId = this.form?.elements?.ClientID?.value?.trim() || "";
+        if (!clientId) {
+          throw new Error("ClientID is required before finalizing.");
         }
-        const payload = this.buildPayload();
-        const validatedPayload = this.validateBeforeSubmit(payload, action);
-        const serviceCall = this.resolveServiceCall(action);
-        if (!serviceCall) throw new Error("No service available for this action.");
-        this.showToast("Posting client request...", "info");
-        const response = await serviceCall(validatedPayload);
-        const isSuccess = Boolean(response?.success);
-        this.showToast(response?.message || (isSuccess ? "Request complete." : "Check service response."), isSuccess ? "success" : "warning");
+        if (!window.CoreApi || typeof window.CoreApi.post !== "function") {
+          throw new Error("CoreApi not available (window.CoreApi.post missing).");
+        }
+
+        const requestId = this.getOrCreateStepperRequestId();
+        const envelope = {
+          RequestID: "p_v1_FinalizeClient",
+          FormId: "p_v1_FinalizeClient",
+          RequestData: {
+            RequestID: requestId,
+            ClientID: clientId
+          },
+          RequestTime: new Date().toISOString(),
+          AppName: "PROJECT_KAIRO",
+          Checksum: ""
+        };
+
+        this.showToast("Finalizing client...", "info");
+        const response = await window.CoreApi.post("/api/OldAPI", envelope);
+        const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
+        this.showToast(
+          response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),
+          isSuccess ? "success" : "warning"
+        );
         if (isSuccess) {
-          this.state.requestCode = validatedPayload.ClientID;
-          if (action !== "approve" && this.state.pageFunction === "Add") {
+          this.state.requestCode = clientId;
+          if (this.state.pageFunction === "Add") {
             this.state.pageFunction = "Update";
             this.syncActionButtons();
           }
-          this.populateClientSummary(validatedPayload, validatedPayload.ClientID);
           this.updateSummaryMeta();
         }
       } catch (error) {
@@ -3891,25 +3841,9 @@
 
     async handlePrimaryAction(action) {
       if (action === "save") {
-        this.showToast("Saving onboarding steps...", "info");
-        const saved = await this.saveAllVisibleStepsDraft();
-        if (!saved) {
-          this.showToast("Unable to save one of the steps.", "danger");
-          return;
-        }
-        if (this.state.pageFunction === "Add") {
-          this.state.pageFunction = "Update";
-          this.syncActionButtons();
-        }
-        this.showToast("Steps saved.", "success");
+        await this.handleSubmit("save");
       } else if (action === "approve") {
-        // Stepper-only flow: persist stepper drafts (no legacy submit here).
-        const saved = await this.saveAllVisibleStepsDraft();
-        if (!saved) {
-          this.showToast("Unable to save one of the steps.", "danger");
-          return;
-        }
-        this.showToast("Steps saved.", "success");
+        await this.handleSubmit("approve");
       } else if (action === "cancel") {
         window.history.length > 1 ? window.history.back() : this.resetForm();
       } else if (action === "clear") {

@@ -107,25 +107,44 @@
         .filter-section {
             padding: 20px;
             display: flex;
-            justify-content: center;
-            gap: 40px;
+            justify-content: flex-start;
+            gap: 20px;
             background: #fff;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--border-color);
         }
 
-        .filter-select {
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .filter-select,
+        .filter-input {
             font-size: 13px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 6px;
             padding: 6px 12px;
-            min-width: 200px;
+            min-width: 180px;
             height: 36px;
             background: white;
             color: var(--text-main);
+        }
+
+        .filter-select {
             appearance: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 10px center;
             background-size: 16px;
+            padding-right: 30px;
         }
 
         /* Table Section */
@@ -270,12 +289,27 @@
 
             <!-- Filters -->
             <div class="filter-section">
-                <select class="filter-select">
-                    <option>--Select--</option>
-                </select>
-                <select class="filter-select">
-                    <option>--Select--</option>
-                </select>
+                <!-- Dropdown 1: Statement For -->
+                <div class="filter-group">
+                    <label class="filter-label">Statement For:</label>
+                    <select class="filter-select" id="ddlStatementFor">
+                        <option value="CurrentMonth">Current Month</option>
+                        <option value="CurrentPrevMonth">Current & previous Month</option>
+                        <option value="DateRange">Date Range</option>
+                    </select>
+                </div>
+
+                <!-- Dropdown 2: From Date -->
+                <div class="filter-group">
+                    <label class="filter-label">From Date:</label>
+                    <input type="date" class="filter-input" id="dtFromDate">
+                </div>
+
+                <!-- Dropdown 3: To Date -->
+                <div class="filter-group">
+                    <label class="filter-label">To Date:</label>
+                    <input type="date" class="filter-input" id="dtToDate">
+                </div>
             </div>
 
             <!-- Table -->
@@ -302,7 +336,6 @@
 
             <!-- Footer -->
             <div class="content-footer">
-                <div class="status-text">Undefined</div>
             </div>
         </main>
 
@@ -314,21 +347,20 @@
             <button class="action-btn">Unpay Trx</button>
             <button class="action-btn">Image</button>
             <button class="action-btn" disabled>Reverse</button>
-            <button class="action-btn primary">Cancel</button>
-            <button class="action-btn">Back</button>
+            <button class="action-btn primary" id="btnCancel">Cancel</button>
+            <button class="action-btn" id="btnBack">Back</button>
         </aside>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const closeButtons = document.querySelectorAll('.action-btn.primary, .action-btn:last-child');
-            closeButtons.forEach(btn => {
-                if (btn.textContent.trim() === 'Cancel' || btn.textContent.trim() === 'Back') {
-                    btn.addEventListener('click', () => {
-                        window.parent.postMessage('close-account-statement', '*');
-                    });
-                }
-            });
+            // Close logic for Back button
+            const btnBack = document.getElementById('btnBack');
+            if (btnBack) {
+                btnBack.addEventListener('click', () => {
+                    window.parent.postMessage('close-account-statement', '*');
+                });
+            }
 
             // Also the X button in the inner header
             const xButton = document.querySelector('.ctrl-btn .fa-times')?.parentElement;
@@ -339,6 +371,9 @@
             }
         });
     </script>
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../assets/js/pages/customer-management/account-statement.js"></script>
+    <script src="../../assets/js/pages/customer-management/account-statement.embedded.js"></script>
 </body>
 
 </html>

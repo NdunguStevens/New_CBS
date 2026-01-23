@@ -292,23 +292,92 @@
         }
     }
 
+    let selectedAccount = null;
+
+    function setupNavigation() {
+        const navLinks = document.querySelectorAll('.nav-item-link');
+        const actions = {
+            'Account Statement': 'account-statement.html',
+            'Loan Schedule': 'loan-schedule.html',
+            'Loan History': 'loan-history.html',
+            'Account Collaterals': 'account-collaterals.html',
+            'Account Guarantors': 'account-guarantors.html',
+            'Signature/Photograph': 'signature-photograph.html',
+            'Graphical Client': 'graphical-client.html',
+            'Portfolio': 'client-portfolio.html'
+        };
+
+        navLinks.forEach(link => {
+            const text = link.textContent.trim();
+            if (actions[text]) {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    let url = actions[text];
+
+                    // Pass context
+                    if (text === 'Account Statement') {
+                        const clientId = txtClientId ? txtClientId.value.trim() : "";
+                        if (clientId) {
+                            url += `?clientId=${clientId}`;
+                        }
+
+                        if (selectedAccount) {
+                            const accId = selectedAccount.AccountID || selectedAccount.AccountNumber || '';
+                            const brId = selectedAccount.OurBranchID || '';
+                            if (accId) {
+                                url += (url.includes('?') ? '&' : '?') + `accountId=${accId}&branchId=${brId}`;
+                            }
+                        }
+
+                        if (!clientId && (!selectedAccount || !(selectedAccount.AccountID || selectedAccount.AccountNumber))) {
+                            alert("Please load a client or select an account first.");
+                            return;
+                        }
+                    }
+
+                    openModal(url);
+                });
+            }
+        });
+    }
+
     function bindTable(rows) {
         if (!tableBody) return;
 
         if (rows.length === 0) {
             tableBody.innerHTML = '<tr><td colspan="5" class="text-muted italic text-center">No records to display.</td></tr>';
+            selectedAccount = null;
             return;
         }
 
-        tableBody.innerHTML = rows.map(row => `
-            <tr>
+        tableBody.innerHTML = rows.map((row, index) => {
+            const rowData = encodeURIComponent(JSON.stringify(row));
+            const activeClass = index === 0 ? 'table-active' : '';
+            if (index === 0) selectedAccount = row;
+
+            return `
+            <tr data-row="${rowData}" data-index="${index}" class="clickable-row ${activeClass}">
                 <td>${row.AccountType || row.Type || ''}</td>
                 <td>${row.OurBranchID || ''}</td>
                 <td>${row.ProductID || ''}</td>
-                <td>${row.AccountID || ''}</td>
+                <td>${row.AccountID || row.AccountNumber || ''}</td>
                 <td>${formatMoney(row.ClearBalance)}</td>
             </tr>
-        `).join('');
+        `}).join('');
+
+        const trs = tableBody.querySelectorAll('tr');
+        trs.forEach(tr => {
+            tr.addEventListener('click', () => {
+                trs.forEach(t => t.classList.remove('table-active'));
+                tr.classList.add('table-active');
+
+                try {
+                    const data = JSON.parse(decodeURIComponent(tr.dataset.row));
+                    selectedAccount = data;
+                    bindBTS(data);
+                } catch (e) { console.error(e); }
+            });
+        });
     }
 
     function bindBTS(record) {
@@ -369,32 +438,6 @@
             ClientID: clientId,
             OperatorID: operatorId
         };
-    }
-
-    function setupNavigation() {
-        // Find links by text content for robustness
-        const navLinks = document.querySelectorAll('.nav-item-link');
-
-        const actions = {
-            'Account Statement': 'account-statement.html',
-            'Loan Schedule': 'loan-schedule.html',
-            'Loan History': 'loan-history.html',
-            'Account Collaterals': 'account-collaterals.html',
-            'Account Guarantors': 'account-guarantors.html',
-            'Signature/Photograph': 'signature-photograph.html',
-            'Graphical Client': 'graphical-client.html',
-            'Portfolio': 'client-portfolio.html'
-        };
-
-        navLinks.forEach(link => {
-            const text = link.textContent.trim();
-            if (actions[text]) {
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    openModal(actions[text]);
-                });
-            }
-        });
     }
 
     function openModal(src) {

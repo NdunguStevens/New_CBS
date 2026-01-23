@@ -355,6 +355,72 @@
     },
 
     /**
+     * Add or Edit LC Account Application.
+     * RequestData:
+     * {
+     *   OurBranchID: "BranchID",
+     *   ApplicationID: "ApplicationID",
+     *   ApplicationDate: "datetime",
+     *   AccountID: "AccountID",
+     *   ClientID: "ClientID",
+     *   ProductID: "ProductID",
+     *   PurposeID: "UserSubID",
+     *   ReferenceNumber: "varchar",
+     *   LimitAmount: "Amount",
+     *   ExpiryDate: "smalldatetime",
+     *   Remarks: "Remarks",
+     *   ApplStatusID: "SystemSubID",
+     *   ExchangeRate: "money",
+     *   LocalAmount: "money",
+     *   CreatedBy: "OperatorID",
+     *   CreatedOn: "smalldatetime",
+     *   ModifiedBy: "OperatorID",
+     *   ModifiedOn: "smalldatetime",
+     *   SupervisedBy: "OperatorID",
+     *   SupervisedOn: "smalldatetime",
+     *   UpdateCount: "tinyint",
+     *   SerialID: "int",
+     *   NextKeyID: "varchar"
+     * }
+     */
+    addEditLCApplication(requestData) {
+      const formId = "dbo.p_AddEditLCAccountApplication";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
+
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[tradeFinanceService] addEditLCApplication");
+          console.info("Endpoint", resolveOldApiEndpoint());
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore
+      }
+
+      return CoreApi.post(resolveOldApiEndpoint(), envelope);
+    },
+
+    /**
      * Delete LC More Details.
      * RequestData:
      * {
