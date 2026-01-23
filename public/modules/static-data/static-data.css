@@ -1,3 +1,24 @@
+body.insurance-code .form-check-input[type="checkbox"] {
+  width: 1.3em;
+  height: 1.3em;
+  border: 2px solid var(--primary);
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(74,144,226,0.10);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+body.insurance-code .form-check-input[type="checkbox"]:checked {
+  background-color: var(--primary);
+  border-color: var(--primary-dark);
+  box-shadow: 0 0 12px 3px rgba(74,144,226,0.45), 0 0 0 3px rgba(74,144,226,0.18);
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+body.insurance-code .form-check-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  margin-left: 6px;
+}
 /* Make loaded field data text fully black for clarity */
 body.insurance-code input[type="text"],
 body.insurance-code input[type="number"],

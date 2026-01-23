@@ -241,6 +241,43 @@ body {
     text-decoration: none;
 }
 
+/* Ensure all action buttons are uniform in width and height, and aligned in a column */
+.cm-shell__action {
+  width: 100% !important;
+  min-width: 260px !important;
+  max-width: 420px !important;
+  height: 56px !important;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 19px;
+  font-weight: 500;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.cm-legacy-actions.card-surface {
+  min-width: 320px;
+  max-width: 420px;
+  width: 380px;
+}
+
+.cp-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+  align-items: stretch;
+}
+
+.cm-shell__action .bi {
+  font-size: 20px;
+  margin-right: 8px;
+}
+
 /* Status Bar */
 .status-bar {
     background: #e0f0ff;

@@ -22,13 +22,27 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
+  // Modern SweetAlert2 popup for all messages (top-right toast style)
   function setToast(message, variant = "success") {
-    const toast = qs("#formToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2500);
+    if (window.Swal) {
+      const icon = variant === "success" ? "success" : variant === "danger" ? "error" : variant === "warning" ? "warning" : "info";
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+    } else {
+      const toast = qs("#formToast");
+      if (!toast) return;
+      toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
+      toast.classList.add(`alert-${variant}`);
+      toast.textContent = message;
+      window.setTimeout(() => toast.classList.add("d-none"), 2500);
+    }
   }
 
   function setButtonDisabled(buttonEl, disabled) {

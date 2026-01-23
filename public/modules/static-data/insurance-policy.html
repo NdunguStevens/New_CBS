@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <link rel="stylesheet" href="./static-data.css" />
+  <link rel="stylesheet" href="./insurance-policy.css" />
 </head>
 
 <body class="client-maintenance insurance-policy copilot-theme" data-page="client-maintenance">
@@ -112,8 +113,8 @@
 
               <div class="cbs-field cm-compact-field" style="max-width: 280px;">
                 <label class="cbs-label" for="IsActive">Is Active</label>
-                <div class="form-check m-0 cp-toggle-check">
-                  <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" checked />
+                <div class="form-check m-0 cp-toggle-check glassy-checkbox">
+                  <input class="form-check-input glassy-checkbox-input" type="checkbox" id="IsActive" name="IsActive" checked />
                   <label class="form-check-label" for="IsActive">Active</label>
                 </div>
               </div>
@@ -155,14 +156,24 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Actions</p>
           <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View" data-insurance-policy-action="view">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-insurance-policy-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success"
-              data-insurance-policy-action="save">Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger"
-              data-insurance-policy-action="cancel">Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--view" data-shell-mode="View" data-insurance-policy-action="view">
+              <i class="bi bi-eye"></i> View
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--add" data-shell-mode="Add">
+              <i class="bi bi-plus-circle"></i> Add
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--edit" data-shell-mode="Update">
+              <i class="bi bi-pencil-square"></i> Edit
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--delete" data-insurance-policy-action="delete">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--save" data-insurance-policy-action="save">
+              <i class="bi bi-save"></i> Save
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--cancel" data-insurance-policy-action="cancel">
+              <i class="bi bi-x-circle"></i> Cancel
+            </button>
           </div>
         </div>
       </aside>
@@ -170,6 +181,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
