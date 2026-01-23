@@ -23,6 +23,14 @@
     addEditFASettings(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditFASettings", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    addEditFATypes(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditFATypes", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    deleteFATypes(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteFATypes", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 

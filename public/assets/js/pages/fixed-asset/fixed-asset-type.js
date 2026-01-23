@@ -99,13 +99,68 @@
     const deleteBtn = qs('[data-fa-type-action="delete"]');
 
     saveBtn?.addEventListener("click", () => {
+      handleSave();
+    });
+
+    async function handleSave() {
       if (state.mode === MODES.VIEW) {
         setToast("Switch to Add/Edit before saving.", "warning");
         return;
       }
-      setToast("Fixed Asset Type saved.", "success");
-      setMode(MODES.VIEW);
-    });
+
+      const typeId = qs("#FixedAssetType").value;
+      if (!typeId) {
+        setToast("Fixed Asset Type ID is required.", "warning");
+        return;
+      }
+
+      setToast("Saving...", "info");
+
+      const service = await loadFixedAssetsService();
+      if (!service) {
+        setToast("Service not available.", "danger");
+        return;
+      }
+
+      const now = new Date().toISOString();
+
+      const requestData = {
+        BankID: "00",
+        FixedAssetTypeID: typeId,
+        Description: qs('#Description').value,
+        RevaluationTypeID: qs('#RevaluationType').value,
+        AssetPrefix: qs('#AssetIdPrefix').value,
+        DepreciationMethodID: qs('#DepreciationMethod').value,
+        DepreciationFrequencyID: qs('#DepreciationFrequency').value,
+        DepreciationRateTypeID: qs('#DepreciationRateType').value,
+        DepreciationRateID: qs('#RateMenu').value,
+        DepreciationRate: qs('#DepreciationRate').value,
+        StartDate: now,
+        EndDate: now,
+        MaxExpectedAssetLife: qs('#MaxExpectedLife').value || 0,
+        GenerateSchedule: qs('#GenerateSchedule').checked ? 1 : 0,
+        SalvageRate: qs('#SalvageRate').value || 0,
+        CreatedBy: "CSADM",
+        CreatedOn: now,
+        ModifiedBy: "CSADM",
+        ModifiedOn: now,
+        SupervisedBy: "CSADM",
+        NewRecord: state.mode === MODES.ADD ? 1 : 0
+      };
+
+      try {
+        const resp = await service.addEditFATypes(requestData);
+        if (resp && resp.success) {
+          setToast("Fixed Asset Type saved successfully.", "success");
+          setMode(MODES.VIEW);
+        } else {
+          setToast(resp?.message || "Failed to save.", "danger");
+        }
+      } catch (err) {
+        console.error("Save error:", err);
+        setToast("An error occurred while saving.", "danger");
+      }
+    }
 
     // Use a direct listener for clarity
     document.addEventListener("click", (e) => {
@@ -137,9 +192,53 @@
     });
 
     deleteBtn?.addEventListener("click", () => {
-      setToast("Deleted (stub).", "danger");
-      setMode(MODES.VIEW);
+      handleDelete();
     });
+
+    async function handleDelete() {
+      const typeId = qs("#FixedAssetType").value;
+      if (!typeId) {
+        setToast("Please select a record to delete.", "warning");
+        return;
+      }
+
+      const confirmed = confirm(`Are you sure you want to delete Fixed Asset Type: ${typeId}?`);
+      if (!confirmed) return;
+
+      setToast("Deleting...", "info");
+
+      const service = await loadFixedAssetsService();
+      if (!service) {
+        setToast("Service not available.", "danger");
+        return;
+      }
+
+      const requestData = {
+        BankID: "00", // Hardcoded per user sample context
+        FixedAssetTypeID: typeId,
+        NewRecord: 0 // Typically 0 or null for delete, following sample pattern
+      };
+
+      try {
+        const resp = await service.deleteFATypes(requestData);
+        if (resp && resp.success) {
+          setToast("Fixed Asset Type deleted successfully.", "success");
+
+          // Clear form and reset mode
+          const form = qs("#fa-type-form");
+          if (form) {
+            form.reset();
+            qsa("select", form).forEach(s => { s.selectedIndex = -1; });
+          }
+          setMode(MODES.VIEW);
+        } else {
+          setToast(resp?.message || "Failed to delete.", "danger");
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        setToast("An error occurred while deleting.", "danger");
+      }
+    }
 
     const searchBtn = qs('button[aria-label="Search Fixed Asset Type"]');
     searchBtn?.addEventListener("click", () => loadAndPopulateFATypes());
@@ -224,8 +323,13 @@
 
   async function populateDropdowns() {
     try {
-      if (!window.LookupService && window.ServiceLoader?.loadLookupService) {
-        await window.ServiceLoader.loadLookupService();
+      if (window.ServiceLoader) {
+        if (!window.LookupService && window.ServiceLoader.loadLookupService) {
+          await window.ServiceLoader.loadLookupService();
+        }
+        if (!window.customCodesLookupService && window.ServiceLoader.loadCustomCodesLookupService) {
+          await window.ServiceLoader.loadCustomCodesLookupService();
+        }
       }
 
       if (window.LookupService) {
@@ -233,51 +337,74 @@
         const revalSelect = qs("#RevaluationType");
         if (revalSelect) {
           const revalOptions = await window.LookupService.getRevaluationTypes();
-          revalSelect.innerHTML = '<option value="">--Select--</option>';
-          revalOptions.forEach(opt => {
-            const option = document.createElement("option");
-            option.value = opt.value;
-            option.textContent = opt.label;
-            revalSelect.appendChild(option);
-          });
+          if (revalOptions && revalOptions.length > 0) {
+            revalSelect.innerHTML = '<option value="">--Select--</option>';
+            revalOptions.forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt.value;
+              option.textContent = opt.label;
+              revalSelect.appendChild(option);
+            });
+          }
         }
 
         // Populate Depreciation Frequency
         const freqSelect = qs("#DepreciationFrequency");
         if (freqSelect) {
           const freqOptions = await window.LookupService.getDepreciationFrequencies();
-          freqSelect.innerHTML = '<option value="">--Select--</option>';
-          freqOptions.forEach(opt => {
-            const option = document.createElement("option");
-            option.value = opt.value;
-            option.textContent = opt.label;
-            freqSelect.appendChild(option);
-          });
+          if (freqOptions && freqOptions.length > 0) {
+            freqSelect.innerHTML = '<option value="">--Select--</option>';
+            freqOptions.forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt.value;
+              option.textContent = opt.label;
+              freqSelect.appendChild(option);
+            });
+          }
         }
 
-        // Populate Depreciation Method (already exists in some screens, adding here for consistency)
+        // Populate Depreciation Method
         const methodSelect = qs("#DepreciationMethod");
         if (methodSelect) {
           const methodOptions = await window.LookupService.getDepreciationMethods();
-          methodSelect.innerHTML = '<option value="">--Select--</option>';
-          methodOptions.forEach(opt => {
-            const option = document.createElement("option");
-            option.value = opt.value;
-            option.textContent = opt.label;
-            methodSelect.appendChild(option);
-          });
+          if (methodOptions && methodOptions.length > 0) {
+            methodSelect.innerHTML = '<option value="">--Select--</option>';
+            methodOptions.forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt.value;
+              option.textContent = opt.label;
+              methodSelect.appendChild(option);
+            });
+          }
         }
 
         // Populate Depreciation Rate Type
         const rateTypeSelect = qs("#DepreciationRateType");
         if (rateTypeSelect) {
           const rateTypeOptions = await window.LookupService.getDepreciationRateTypes();
-          rateTypeSelect.innerHTML = '<option value="">--Select--</option>';
-          rateTypeOptions.forEach(opt => {
+          if (rateTypeOptions && rateTypeOptions.length > 0) {
+            rateTypeSelect.innerHTML = '<option value="">--Select--</option>';
+            rateTypeOptions.forEach(opt => {
+              const option = document.createElement("option");
+              option.value = opt.value;
+              option.textContent = opt.label;
+              rateTypeSelect.appendChild(option);
+            });
+          }
+        }
+      }
+
+      // Populate Rate Menu using CustomCodesLookupService
+      if (window.customCodesLookupService) {
+        const rateMenuSelect = qs("#RateMenu");
+        if (rateMenuSelect) {
+          const rateOptions = await window.customCodesLookupService.getCustomCodeOptions("DepreciationRateID");
+          rateMenuSelect.innerHTML = '<option value="">--Select--</option>';
+          rateOptions.forEach(opt => {
             const option = document.createElement("option");
             option.value = opt.value;
             option.textContent = opt.label;
-            rateTypeSelect.appendChild(option);
+            rateMenuSelect.appendChild(option);
           });
         }
       }
@@ -350,11 +477,23 @@
     });
   }
 
+  let dropdownsLoadedRegex = false;
+  let dropdownsPromise = null;
+
   window.addEventListener("load", () => {
     bindModeButtons();
     bindLeftNav();
     bindActions();
     setMode(MODES.VIEW);
-    populateDropdowns();
+    dropdownsPromise = populateDropdowns().then(() => {
+      dropdownsLoadedRegex = true;
+    });
   });
+
+  // Ensure loadAndPopulateFATypes waits for dropdowns
+  const originalLoadAndPopulate = loadAndPopulateFATypes;
+  loadAndPopulateFATypes = async function () {
+    if (dropdownsPromise) await dropdownsPromise;
+    return originalLoadAndPopulate.apply(this, arguments);
+  };
 })();
