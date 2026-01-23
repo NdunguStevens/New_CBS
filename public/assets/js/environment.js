@@ -8,24 +8,15 @@
     baseUrlAuth: "http://172.17.50.10:6802",
     baseUrlClient: "http://172.17.50.10:6902",
     baseUrlSystemCodes: "http://172.16.2.31:3306",
-<<<<<<< HEAD
-    baseUrlCommon :"http://172.16.2.31:3306",
-
-    // Temporary default until authentication/session wiring is complete
-    OurBranchID: "0603",
-=======
     baseUrlCommon: "http://172.16.2.31:3306",
     baseUrlProduct: "http://172.16.2.31:3306",
     baseUrlOtherModules: "http://172.16.2.31:3306", // Bank Account Maintenance, etc.
     baseUrlCharges: "http://172.16.2.31:3306",
 
-
+    // Temporary default until authentication/session wiring is complete
     defaultBankId: "00",
-
- 
     OurBranchID: "0603",
     defaultOurBranchId: "0101"
->>>>>>> f50a1dcd813ca8b315b2f1f37315ebca900732ab
   };
 
   // ============================
