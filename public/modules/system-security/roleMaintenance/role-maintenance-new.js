@@ -3,9 +3,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     const { ServiceLoader } = window;
     
     try {
+        console.log('Loading core services...');
         await ServiceLoader.loadCore();
+        console.log('Loading role service...');
         await ServiceLoader.loadRoleService();
+        console.log('Loading lookup service...');
         await ServiceLoader.loadLookupService(); // For dropdowns
+        console.log('Loading common services...');
+        await ServiceLoader.loadCommonServices(); // For SearchService
         
         initializeRoleMaintenance();
     } catch (error) {
@@ -66,6 +71,8 @@ let statusTimeout = null; // Track status message timeout
 // Initialize the module
 function initializeRoleMaintenance() {
     setupEventListeners();
+    setupModalEventListeners();
+    setupMessageListeners();
     initializeFormState();
 }
 
@@ -111,27 +118,56 @@ function setupEventListeners() {
 }
 
 function handleRoleSearch() {
-    const roleId = document.getElementById('roleId').value.trim();
-    
-    if (!roleId) {
-        showStatus('Please enter a Role ID to search', 'error');
-        return;
+    showRoleSearchModal();
+}
+
+/**
+ * Show the role search modal
+ */
+function showRoleSearchModal() {
+    const modal = document.getElementById('roleMaintenanceRoleSearchModal');
+    const frame = document.getElementById('roleMaintenanceRoleSearchFrame');
+    if (modal) {
+        modal.style.display = 'flex';
     }
-    
-    const role = rolesData.find(r => r.id === roleId || r.RoleID === roleId);
-    
-    if (!role) {
-        showStatus(`Role ID '${roleId}' not found`, 'error');
-        clearFormFields();
-        return;
+    if (frame) {
+        frame.src = '../common/role-search/role-search.html';
     }
-    
-    selectedRoleIndex = rolesData.indexOf(role);
-    currentRole = { ...role };
-    window.currentRole = currentRole;
-    populateForm(role);
-    setEditMode(false);
-    showStatus(`Role '${role.name || role.RoleName}' loaded successfully`, 'success');
+}
+
+window.hideRoleSearchModal = hideRoleSearchModal;
+
+/**
+ * Setup message listeners for iframe communication
+ */
+function setupMessageListeners() {
+    window.addEventListener('message', (event) => {
+        console.log('Message received in role maintenance:', event.data.type, 'from source:', event.source);
+        if (event.data.type === 'ROLE_SELECTED') {
+            // Handle role selection from search modal
+            const roleData = event.data.data;
+            currentRole = roleData;
+            window.currentRole = currentRole;
+            populateForm(roleData);
+            setEditMode(false);
+            hideRoleSearchModal();
+            showStatus(`Role '${roleData.RoleName || roleData.Name}' loaded successfully`, 'success');
+        } else if (event.data.type === 'kairo-dataentry-close') {
+            // Handle cancel/close from search modal
+            hideRoleSearchModal();
+        }
+    });
+}
+
+/**
+ * Setup modal event listeners
+ */
+function setupModalEventListeners() {
+    // Role Search Modal close button
+    const closeBtn = document.getElementById('roleMaintenanceRoleSearchModalCloseBtn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', hideRoleSearchModal);
+    }
 }
 
 function populateForm(role) {

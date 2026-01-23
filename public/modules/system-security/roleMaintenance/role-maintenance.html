@@ -172,6 +172,21 @@
         </div>
     </div>
 
+    <!-- Role Search Modal -->
+    <div id="roleMaintenanceRoleSearchModal" class="modal" tabindex="-1" style="display:none; position:fixed; z-index:1050; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); align-items:center; justify-content:center;">
+        <div class="modal-dialog" style="background:#fff; border-radius:8px; max-width:1200px; min-width:800px; width:90vw; margin:auto; box-shadow:0 8px 32px rgba(0,0,0,0.18);">
+            <div class="modal-content" style="padding:28px 28px 18px 28px; height:80vh; display:flex; flex-direction:column;">
+                <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between; flex-shrink:0;">
+                    <span style="font-weight:600; font-size:14px;">Role Search</span>
+                    <button type="button" id="roleMaintenanceRoleSearchModalCloseBtn" class="modal-close-btn" style="background:none; border:none; font-size:18px; cursor:pointer;">&times;</button>
+                </div>
+                <div class="modal-body" style="margin-top:10px; flex:1; padding:0; overflow:hidden;">
+                    <iframe id="roleMaintenanceRoleSearchFrame" class="um-role-search-frame" src="about:blank" title="Role Search Frame" style="width: 100%; height: 100%; border: none; overflow: auto;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../../assets/js/config.js"></script>
     <script src="../../../assets/js/environment.js"></script>
