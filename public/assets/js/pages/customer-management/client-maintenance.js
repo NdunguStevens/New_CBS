@@ -3902,8 +3902,8 @@
     `;
 
       const iframe = document.createElement("iframe");
-      // Use absolute path from app root to avoid path duplication issues
-      iframe.src = "/modules/customer-management/address.html";
+      // Use the new DataEntry address form
+      iframe.src = "/modules/customer-management/DataEntry/client-address.html";
       iframe.style.cssText = `
       flex: 1;
       width: 100%;
@@ -3926,6 +3926,15 @@
         console.log("Close button clicked");
         overlay.remove();
       });
+
+      // Listen for messages from the iframe to close the modal
+      const messageHandler = (event) => {
+        if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
+          overlay.remove();
+          window.removeEventListener('message', messageHandler);
+        }
+      };
+      window.addEventListener('message', messageHandler);
     }
 
     loadIntroducerPanel() {
