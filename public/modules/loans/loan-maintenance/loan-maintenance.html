@@ -76,7 +76,7 @@
                 <div class="cbs-field">
                   <label class="cbs-label required" for="BranchID">Branch ID</label>
                   <div class="input-group">
-                    <input type="text" class="form-control" id="BranchID" name="BranchID" value="0101"  title="Branch ID" />
+                    <input type="text" class="form-control" id="BranchID" name="BranchID" title="Branch ID" />
                     <button class="btn btn-outline-primary" type="button" aria-label="Lookup branch" title="Lookup branch">
                       <i class="bi bi-search"></i>
                     </button>
@@ -85,7 +85,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="BranchName">Branch Name</label>
-                  <input type="text" class="form-control" id="BranchName" value="Head Office" readonly title="Branch Name" aria-label="Branch Name" />
+                  <input type="text" class="form-control" id="BranchName" readonly title="Branch Name" aria-label="Branch Name" />
                 </div>
 
                 <div class="cbs-field">
@@ -145,25 +145,14 @@
                 <div class="lm-card-head">
                   <h6 class="lm-card-title">Loan Information</h6>
                 </div>
-                <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+                <div class="lm-loaninfo-grid" aria-label="Loan Information Grid">
                   <div class="cbs-field">
                     <label class="cbs-label" for="LoanPurpose">Loan Purpose</label>
                     <select class="form-select" id="LoanPurpose" name="LoanPurpose" title="Loan Purpose">
                       <option value="">--Select--</option>
                     </select>
                   </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="RepaymentMethod">Repayment Method</label>
-                    <select class="form-select" id="RepaymentMethod" name="RepaymentMethod" title="Repayment Method">
-                      <option value="">Cash Payment</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="LineOfBusiness">Line Of Business</label>
-                    <select class="form-select" id="LineOfBusiness" name="LineOfBusiness" title="Line Of Business">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
+
                   <div class="cbs-field">
                     <label class="cbs-label" for="HealthCode">Health Code</label>
                     <select class="form-select" id="HealthCode" name="HealthCode" title="Health Code">
@@ -172,27 +161,34 @@
                   </div>
 
                   <div class="cbs-field">
-                    <label class="cbs-label" for="LegalStatus">Legal Status</label>
-                    <select class="form-select" id="LegalStatus" name="LegalStatus" title="Legal Status">
+                    <label class="cbs-label" for="RepaymentMethod">Repayment Method</label>
+                    <select class="form-select" id="RepaymentMethod" name="RepaymentMethod" title="Repayment Method">
                       <option value="">--Select--</option>
                     </select>
                   </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="FundID">Fund ID</label>
-                    <div class="input-group">
-                      <input type="text" class="form-control" id="FundID" name="FundID" title="Fund ID" />
-                      <button class="btn btn-outline-primary" type="button" aria-label="Search fund" title="Search fund">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
+
                   <div class="cbs-field">
                     <label class="cbs-label" for="LoanType">Loan Type</label>
                     <input type="text" class="form-control" id="LoanType" name="LoanType" title="Loan Type" />
                   </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LineOfBusiness">Line Of Business</label>
+                    <select class="form-select" id="LineOfBusiness" name="LineOfBusiness" title="Line Of Business">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+
                   <div class="cbs-field">
                     <label class="cbs-label" for="CreditOfficer">Credit Officer</label>
                     <input type="text" class="form-control" id="CreditOfficer" name="CreditOfficer" title="Credit Officer" />
+                  </div>
+
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="LegalStatus">Legal Status</label>
+                    <select class="form-select" id="LegalStatus" name="LegalStatus" title="Legal Status">
+                      <option value="">--Select--</option>
+                    </select>
                   </div>
 
                   <div class="cbs-field">
@@ -202,7 +198,17 @@
                     </div>
                   </div>
 
-                  <div class="cbs-field lm-span-3">
+                  <div class="cbs-field">
+                    <label class="cbs-label" for="FundID">Fund ID</label>
+                    <div class="input-group">
+                      <input type="text" class="form-control" id="FundID" name="FundID" title="Fund ID" />
+                      <button class="btn btn-outline-primary" type="button" aria-label="Search fund" title="Search fund">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="cbs-field lm-legal-officer">
                     <label class="cbs-label" for="LegalOfficer">Legal Officer</label>
                     <div class="input-group">
                       <input type="text" class="form-control" id="LegalOfficer" name="LegalOfficer" title="Legal Officer" />
@@ -222,6 +228,7 @@
                   <button type="button" class="lm-bts-tab" role="tab" aria-selected="false" data-lm-tab="loan-details">Loan Details</button>
                 </div>
 
+                <div class="lm-bts-panels" aria-label="Behind The Scene Panels">
                 <div role="tabpanel" data-lm-tabpanel="current-status">
                   <div class="lm-section-header">Current Status</div>
                   <div class="row g-2">
@@ -281,6 +288,8 @@
                     <div class="cbs-field"><label class="cbs-label" for="MaturityDate">Maturity Date</label><input class="form-control" type="text" id="MaturityDate" title="Maturity Date" /></div>
                   </div>
                 </div>
+
+                </div>
               </section>
             </div>
           </main>
@@ -325,19 +334,19 @@
       <aside class="cm-legacy-actions card-surface" aria-label="Actions">
         <div class="lm-rail-top">
           <div class="lm-rail-row" aria-label="Account navigation">
-            <button type="button" class="lm-rail-arrow" aria-label="Previous Account" title="Previous Account"><i class="bi bi-arrow-left"></i></button>
+            <button type="button" class="lm-rail-arrow" aria-label="Previous Account" title="Previous Account" data-lm-nav="nav-prev-account"><i class="bi bi-arrow-left"></i></button>
             <span class="lm-rail-label">Account</span>
-            <button type="button" class="lm-rail-arrow" aria-label="Next Account" title="Next Account"><i class="bi bi-arrow-right"></i></button>
+            <button type="button" class="lm-rail-arrow" aria-label="Next Account" title="Next Account" data-lm-nav="nav-next-account"><i class="bi bi-arrow-right"></i></button>
           </div>
           <div class="lm-rail-row" aria-label="Series navigation">
-            <button type="button" class="lm-rail-arrow" aria-label="Previous Series" title="Previous Series"><i class="bi bi-arrow-left"></i></button>
+            <button type="button" class="lm-rail-arrow" aria-label="Previous Series" title="Previous Series" data-lm-nav="nav-prev-series"><i class="bi bi-arrow-left"></i></button>
             <span class="lm-rail-label">Series</span>
-            <button type="button" class="lm-rail-arrow" aria-label="Next Series" title="Next Series"><i class="bi bi-arrow-right"></i></button>
+            <button type="button" class="lm-rail-arrow" aria-label="Next Series" title="Next Series" data-lm-nav="nav-next-series"><i class="bi bi-arrow-right"></i></button>
           </div>
           <div class="lm-rail-row" aria-label="Ref No navigation">
-            <button type="button" class="lm-rail-arrow" aria-label="Previous Ref No" title="Previous Ref No"><i class="bi bi-arrow-left"></i></button>
-            <span class="lm-rail-label">Ref No</span>
-            <button type="button" class="lm-rail-arrow" aria-label="Next Ref No" title="Next Ref No"><i class="bi bi-arrow-right"></i></button>
+            <button type="button" class="lm-rail-arrow" aria-label="Previous Ref No" title="Previous Ref No" data-lm-nav="nav-prev-ref"><i class="bi bi-arrow-left"></i></button>
+            <span class="lm-rail-label">Ref</span>
+            <button type="button" class="lm-rail-arrow" aria-label="Next Ref No" title="Next Ref No" data-lm-nav="nav-next-ref"><i class="bi bi-arrow-right"></i></button>
           </div>
 
           <button type="button" class="lm-rail-print" aria-label="Print contract" title="Print contract" disabled>Print Contract</button>
@@ -439,10 +448,30 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Core Dependencies -->
   <script src="../../../assets/js/environment.js"></script>
-  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  
+  <!-- Services -->
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
+  <script src="../../../assets/js/services/loans/loansService.js"></script>
+  
+  <!-- Auth -->
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  
+  <!-- Page Scripts -->
+  <script src="../../../assets/js/pages/loans/loan-maintenance/loan-maintenance-service.js"></script>
   <script src="../../../assets/js/pages/loans/loan-maintenance/loan-maintenance-view.js"></script>
   <script src="../../../assets/js/pages/loans/loan-maintenance/loan-maintenance.js"></script>
 </body>
 
 </html>
+
+  <!-- Bold field values script -->
+  <script src="../../../assets/js/shared/bold-fields.js"></script>
