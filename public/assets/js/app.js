@@ -1289,6 +1289,28 @@ function initLegacyModuleDashboard() {
       minimizeModal(modalEl);
     } else if (action === "maximize") {
       toggleMaximizeModal(modalEl, control);
+    } else if (action === "refresh") {
+      const iframe = modalEl.querySelector("iframe");
+      if (!iframe) return;
+
+      // Avoid cache issues by forcing a URL change on the iframe.
+      // This works even when the browser aggressively caches iframe resources.
+      const src = iframe.getAttribute("src") || iframe.src;
+      if (!src) return;
+
+      const parts = src.split("#");
+      const base = parts[0];
+      const hash = parts.length > 1 ? `#${parts.slice(1).join("#")}` : "";
+
+      const cacheBust = `__r=${Date.now()}`;
+      let nextBase;
+      if (/[?&]__r=\d+/.test(base)) {
+        nextBase = base.replace(/([?&])__r=\d+/, `$1${cacheBust}`);
+      } else {
+        nextBase = `${base}${base.includes("?") ? "&" : "?"}${cacheBust}`;
+      }
+
+      iframe.setAttribute("src", `${nextBase}${hash}`);
     } else if (action === "close") {
       closeModalWindow(modalEl);
     }
