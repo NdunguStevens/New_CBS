@@ -4,12 +4,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Center Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="center-maintenance-new.css">
 </head>
 <body>
     <div class="module-shell">
         <div class="module-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
+                <div class="cm-nav-section">
+                    <button type="button" class="cm-nav-toggle"
+                        onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+                        <span class="cm-nav-toggle__label">DataEntry</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="cm-nav-items">
+                        <button type="button" class="cm-legacy-nav__item is-active" data-mcn-open="centerMaintenance/dataEntry/center-bank-details.html"><span>Center Bank Details</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/user-defined-fields.html"><span>User Defined Fields</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/group-details.html"><span>Group Details</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/grt-details.html"><span>GRT Details</span></button>
+                    </div>
+                </div>
+
+                <div class="cm-nav-section">
+                    <button type="button" class="cm-nav-toggle"
+                        onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
+                        <span class="cm-nav-toggle__label">View</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <div class="cm-nav-items is-collapsed">
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/view/center-members.html"><span>Group Members</span></button>
+                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/view/groups.html"><span>Groups</span></button>
+                    </div>
+                </div>
+            </aside>
+
             <!-- Main Content Area -->
             <div class="content">
                 <div id="statusMsg" class="status-message"></div>
@@ -22,55 +52,85 @@
                             <div class="field-row">
                                 <label class="field-label required" for="branchId">Branch ID</label>
                                 <div class="field-control">
-                                    <input type="text" id="branchId" placeholder="Branch ID" value="0101">
-                                    <input type="text" id="branchName" placeholder="Branch Name" readonly value="Head Office">
-                                    <span class="input-group-icon" onclick="handleBranchSearch()"><i class="bi bi-search"></i></span>
+                                    <div class="input-segmented">
+                                        <input type="text" id="branchId" name="branchId" class="form-control segment-id" placeholder="0101" value="0101">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="branchName" name="branchName" class="form-control segment-desc" placeholder="Branch Name" readonly value="Head Office">
+                                        <button type="button" class="btn-inline-search" onclick="handleBranchSearch()" aria-label="Search branch">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="field-row">
                                 <label class="field-label required" for="centerId">Center ID</label>
                                 <div class="field-control">
-                                    <input type="text" id="centerId" placeholder="Center ID">
-                                    <input type="text" id="centerName" placeholder="Center Name" readonly>
-                                    <span class="input-group-icon" onclick="handleCenterSearch()"><i class="bi bi-search"></i></span>
+                                    <div class="input-segmented">
+                                        <input type="text" id="centerId" name="centerId" class="form-control segment-id" placeholder="Center ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="centerName" name="centerName" class="form-control segment-desc" placeholder="Center Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleCenterSearch()" aria-label="Search center">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="field-row">
                                 <label class="field-label required" for="centerProductId">Center Product ID</label>
                                 <div class="field-control">
-                                    <input type="text" id="centerProductId" placeholder="Center Product ID">
-                                    <input type="text" id="centerProductName" placeholder="Center Product Name" readonly>
-                                    <span class="input-group-icon" onclick="handleCenterProductSearch()"><i class="bi bi-search"></i></span>
+                                    <div class="input-segmented">
+                                        <input type="text" id="centerProductId" name="centerProductId" class="form-control segment-id" placeholder="Center Product ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="centerProductName" name="centerProductName" class="form-control segment-desc" placeholder="Center Product Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleCenterProductSearch()" aria-label="Search center product">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="field-row">
                                 <label class="field-label required" for="primarySchemeId">Primary Scheme ID</label>
                                 <div class="field-control">
-                                    <input type="text" id="primarySchemeId" placeholder="Primary Scheme ID">
-                                    <input type="text" id="primarySchemeName" placeholder="Primary Scheme Name" readonly>
-                                    <span class="input-group-icon" onclick="handlePrimarySchemeSearch()"><i class="bi bi-search"></i></span>
+                                    <div class="input-segmented">
+                                        <input type="text" id="primarySchemeId" name="primarySchemeId" class="form-control segment-id" placeholder="Primary Scheme ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="primarySchemeName" name="primarySchemeName" class="form-control segment-desc" placeholder="Primary Scheme Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handlePrimarySchemeSearch()" aria-label="Search primary scheme">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="field-row">
                                 <label class="field-label" for="creditOfficer">Credit Officer</label>
                                 <div class="field-control">
-                                    <input type="text" id="creditOfficer" placeholder="Credit Officer">
-                                    <input type="text" id="creditOfficerName" placeholder="Credit Officer Name" readonly>
-                                    <span class="input-group-icon" onclick="handleCreditOfficerSearch()"><i class="bi bi-search"></i></span>
+                                    <div class="input-segmented">
+                                        <input type="text" id="creditOfficer" name="creditOfficer" class="form-control segment-id" placeholder="Credit Officer">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="creditOfficerName" name="creditOfficerName" class="form-control segment-desc" placeholder="Credit Officer Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleCreditOfficerSearch()" aria-label="Search credit officer">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div class="field-row">
                                 <label class="field-label" for="registrationNo">Registration No.</label>
                                 <div class="field-control">
-                                    <input type="text" id="registrationNo" placeholder="Registration No.">
+                                    <input type="text" id="registrationNo" name="registrationNo" class="form-control" placeholder="Registration No.">
                                 </div>
                             </div>
                             <div class="field-row">
                                 <label class="field-label" for="groupFormedBy">Group Formed By</label>
                                 <div class="field-control">
-                                    <input type="text" id="groupFormedBy" placeholder="Group Formed By">
-                                    <input type="text" id="groupFormedByName" placeholder="Group Formed By Name" readonly>
-                                    <span class="input-group-icon" onclick="handleGroupFormedBySearch()"><i class="bi bi-search"></i></span>
+                                    <div class="input-segmented">
+                                        <input type="text" id="groupFormedBy" name="groupFormedBy" class="form-control segment-id" placeholder="Group Formed By">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="groupFormedByName" name="groupFormedByName" class="form-control segment-desc" placeholder="Group Formed By Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleGroupFormedBySearch()" aria-label="Search group formed by">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -90,6 +150,33 @@
         </div>
     </div>
 
+    <!-- Nested popup (DataEntry + View) -->
+    <div class="modal fade" id="centerMaintenanceDataEntryModal" tabindex="-1" aria-hidden="true"
+        data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="centerMaintenanceDataEntryTitle">Data Entry</h5>
+                    <div class="window-controls">
+                        <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize">
+                            <i class="bi bi-dash-lg"></i>
+                        </button>
+                        <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize">
+                            <i class="bi bi-app"></i>
+                        </button>
+                        <button type="button" class="window-control window-control-close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <iframe id="centerMaintenanceDataEntryFrame" title="Center Maintenance popup" src="about:blank"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="center-maintenance-new.js"></script>
 </body>
 </html>
