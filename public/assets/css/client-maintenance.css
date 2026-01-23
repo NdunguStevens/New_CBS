@@ -976,7 +976,22 @@ body.client-maintenance .cm-form-row--full {
 }
 
 body.client-maintenance .cm-form-row--full .cbs-field {
-  grid-template-columns: 140px minmax(0, 1fr) !important;
+  display: grid !important;
+  grid-template-columns: 150px 1fr !important;
+  justify-content: start !important;
+}
+
+body.client-maintenance .cm-form-row--full .cbs-field > .form-control,
+body.client-maintenance .cm-form-row--full .cbs-field > .form-select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+body.client-maintenance .cm-form-row--full .cbs-field > .input-group {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
 }
 
 /* ============================================
