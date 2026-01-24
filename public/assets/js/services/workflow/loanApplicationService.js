@@ -15,32 +15,32 @@
     },
 
     /**
-     * Create a new loan application
+     * Create a new loan application using the unified Add/Edit SP
      * @param {Object} requestData - Loan application details
      * @returns {Promise<Object>} Normalized response
      */
     createLoanApplication(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_CreateLoanApplication", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditWFLoanApplications", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
     /**
-     * Update an existing loan application
+     * Update an existing loan application using the unified Add/Edit SP
      * @param {Object} requestData - Updated loan application details
      * @returns {Promise<Object>} Normalized response
      */
     updateLoanApplication(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_UpdateLoanApplication", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditWFLoanApplications", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
     /**
-     * Delete a loan application
-     * @param {Object} requestData - { ApplicationID, OurBranchID, OperatorID }
+     * Delete (Reject) a loan application using p_RejectWFLoanApplication
+     * @param {Object} requestData - Full rejection payload
      * @returns {Promise<Object>} Normalized response
      */
     deleteLoanApplication(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteLoanApplication", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_RejectWFLoanApplication", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 

@@ -9,48 +9,36 @@
       this.modalEl = null;
       this.currentConfig = null;
       this.filteredResults = [];
-      this.createModal();
+      this.createModal(); // Call async method
     }
 
-    createModal() {
+    async createModal() {
       const existing = document.getElementById(`${this.prefix}-search-modal`);
       if (existing) {
         this.modalEl = existing;
         return;
       }
 
-      const html = `
-        <div id="${this.prefix}-search-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.45); z-index: 9999; justify-content: center; align-items: center;">
-          <div style="background:#fff; border-radius:6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width:900px; width:90%; max-height:80vh; display:flex; flex-direction:column;">
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background: linear-gradient(to bottom, #f7f7f7, #e8e8e8);">
-              <h5 id="${this.prefix}-title" style="margin:0; font-size:16px; font-weight:600; color:#333;">Search Results</h5>
-              <button type="button" id="${this.prefix}-close" style="background:none; border:none; font-size:22px; cursor:pointer; color:#666;">&times;</button>
-            </div>
-            <div style="padding:12px 20px; border-bottom:1px solid #e0e0e0;">
-              <div id="${this.prefix}-criteria" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;"></div>
-              <div style="text-align:center; margin-top:10px;">
-                <button type="button" id="${this.prefix}-search-btn" style="padding:6px 28px; background:#e0e0e0; border:1px solid #999; border-radius:3px; cursor:pointer; font-size:13px; font-weight:500;">Search</button>
-              </div>
-            </div>
-            <div style="flex:1; overflow-y:auto; padding:12px 20px;">
-              <div id="${this.prefix}-loading" style="text-align:center; padding:24px; color:#666; display:none;">Loading...</div>
-              <div id="${this.prefix}-results" style="display:none;"></div>
-              <div id="${this.prefix}-empty" style="display:none; text-align:center; padding:24px; color:#999;">No results found</div>
-            </div>
-            <div style="padding:10px 16px; border-top:1px solid #e0e0e0; background:#f7f7f7; display:flex; justify-content:center;">
-              <button type="button" id="${this.prefix}-ok" style="padding:6px 24px; background:#e0e0e0; border:1px solid #999; border-radius:3px; cursor:pointer; font-size:13px; font-weight:500;">OK</button>
-            </div>
-          </div>
-        </div>`;
+      try {
+        // Load HTML template from file
+        const response = await fetch('/modules/shared/search-modal.html');
+        let html = await response.text();
+        
+        // Replace template placeholders with actual prefix
+        html = html.replace(/{{prefix}}/g, this.prefix);
 
-      document.body.insertAdjacentHTML('beforeend', html);
-      this.modalEl = document.getElementById(`${this.prefix}-search-modal`);
-      document.getElementById(`${this.prefix}-close`).addEventListener('click', () => this.close());
-      document.getElementById(`${this.prefix}-ok`).addEventListener('click', () => this.close());
-      document.getElementById(`${this.prefix}-search-btn`).addEventListener('click', () => this.executeSearch());
-      this.modalEl.addEventListener('click', (e) => {
-        if (e.target === this.modalEl) this.close();
-      });
+        document.body.insertAdjacentHTML('beforeend', html);
+        this.modalEl = document.getElementById(`${this.prefix}-search-modal`);
+        
+        document.getElementById(`${this.prefix}-close`).addEventListener('click', () => this.close());
+        document.getElementById(`${this.prefix}-ok`).addEventListener('click', () => this.close());
+        document.getElementById(`${this.prefix}-search-btn`).addEventListener('click', () => this.executeSearch());
+        this.modalEl.addEventListener('click', (e) => {
+          if (e.target === this.modalEl) this.close();
+        });
+      } catch (error) {
+        console.error('[SearchModal] Failed to load HTML template:', error);
+      }
     }
 
     open(config) {

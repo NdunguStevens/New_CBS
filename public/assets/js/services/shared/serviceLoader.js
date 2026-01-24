@@ -543,6 +543,8 @@
     loadStaticDataService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
+    loadGroupInsuranceTypeService,
+    loadGeneralLedgerService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

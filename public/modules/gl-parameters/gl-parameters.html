@@ -24,39 +24,24 @@
 
         <!-- Main Container -->
         <div class="main-container">
-            <!-- Left Sidebar -->
-            <div class="sidebar">
-                <div class="sidebar-item dropdown">
-                    <select>
-                        <option>DataEntry</option>
-                    </select>
-                </div>
-                <div class="sidebar-item">View</div>
-                <div class="sidebar-item dropdown">
-                    <select>
-                        <option>Recent Activities</option>
-                    </select>
-                </div>
-            </div>
-
             <!-- Form Content -->
             <div class="form-content">
                 <!-- Header Fields -->
                 <div class="form-row">
                     <label class="label-blue">Branch ID</label>
-                    <input type="text" value="0101" class="input-small" readonly>
-                    <input type="text" value="Head Office" class="input-large" readonly>
+                    <input type="text" id="branchId" value="0101" class="input-small" readonly>
+                    <input type="text" id="branchName" value="Head Office" class="input-large" readonly>
                     <button class="btn-lookup" type="button">🔍</button>
                 </div>
 
                 <div class="form-row">
                     <label class="label-blue">Description</label>
-                    <input type="text" class="input-full">
+                    <input type="text" id="glDescription" class="input-full">
                 </div>
 
                 <div class="form-row">
                     <label class="label-blue">GL ID</label>
-                    <input type="text" class="input-medium">
+                    <input type="text" id="glAccountId" class="input-medium">
                     <button class="btn-lookup" type="button">🔍</button>
                 </div>
 
@@ -71,67 +56,19 @@
                 <div class="section-header">GL Parameters</div>
                 
                 <div class="table-container">
-                    <table class="data-table">
+                    <table class="data-table" id="glParametersTable">
                         <thead>
                             <tr>
+                                <th>GLParameterID</th>
                                 <th>GLParameter</th>
                                 <th>GLName</th>
                                 <th>Account ID</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td>UnPaid_CCLR_AC</td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>SYS_CASH_AC</td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>SUS_LIA_AC</td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>SUS_ASS_AC</td>
-                                <td></td>
-                                <td></td>
-                            </tr>
-                            <tr>
-                                <td>SB_VAULTCBS</td>
-                                <td>CBS Vault</td>
-                                <td>11110000</td>
-                            </tr>
-                            <tr>
-                                <td>SB_VAULT</td>
-                                <td>IFB Vault</td>
-                                <td>10110000</td>
-                            </tr>
-                            <tr>
-                                <td>PFT_LOS_CUR_AC</td>
-                                <td></td>
-                                <td>34300000</td>
-                            </tr>
-                            <tr>
-                                <td>PFT_LOS_AC</td>
-                                <td>Profit And Loss Account</td>
-                                <td>34000000</td>
-                            </tr>
-                            <tr>
-                                <td>MTF_TRF_SUS_AC</td>
-                                <td>Money Transfer Suspense Account</td>
-                                <td>21630000</td>
-                            </tr>
+                            <!-- Data will be populated dynamically -->
                         </tbody>
                     </table>
-                </div>
-
-                <!-- View Button -->
-                <div class="form-row table-action-row">
-                    <button class="btn-view" type="button">View</button>
                 </div>
 
                 <!-- Audit Section (Behind The Scene) -->
@@ -141,30 +78,30 @@
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created By</label>
-                            <input type="text" class="input-audit">
+                            <input type="text" id="createdBy" class="input-audit" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified By</label>
-                            <input type="text" class="input-audit">
+                            <input type="text" id="modifiedBy" class="input-audit" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised By</label>
-                            <input type="text" class="input-audit">
+                            <input type="text" id="supervisedBy" class="input-audit" readonly>
                         </div>
                     </div>
 
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created On</label>
-                            <input type="text" class="input-audit">
+                            <input type="text" id="createdOn" class="input-audit" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified On</label>
-                            <input type="text" class="input-audit">
+                            <input type="text" id="modifiedOn" class="input-audit" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised On</label>
-                            <input type="text" class="input-audit">
+                            <input type="text" id="supervisedOn" class="input-audit" readonly>
                         </div>
                     </div>
                 </div>
@@ -179,15 +116,17 @@
                 </div>
 
                 <div class="action-buttons">
-                    <button class="btn-action-panel" type="button">View</button>
-                    <button class="btn-action-panel" type="button">Edit</button>
-                    <button class="btn-action-panel" type="button">Save</button>
-                    <button class="btn-action-panel close-btn" type="button" onclick="try{window.parent.closeGLParameters();}catch(e){}">Cancel</button>
+                    <button class="btn-action-panel" id="btnView" type="button">View</button>
+                    <button class="btn-action-panel" id="btnEdit" type="button">Edit</button>
+                    <button class="btn-action-panel" id="btnSave" type="button">Save</button>
+                    <button class="btn-action-panel" id="btnCancel" type="button">Cancel</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../assets/js/services/generalLedger/generalLedgerService.js"></script>
     <script src="gl-parameters.js"></script>
 </body>
 </html>
