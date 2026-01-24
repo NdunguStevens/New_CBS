@@ -462,6 +462,24 @@
     await loadScript(assetUrl('services/fixedAssets/fixedAssetsService.js'));
   }
 
+  /**
+   * Load group insurance type service
+   * @returns {Promise} Resolves when group insurance type service is loaded
+   */
+  async function loadGroupInsuranceTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
+  }
+
+  /**
+   * Load general ledger service
+   * @returns {Promise} Resolves when general ledger service is loaded
+   */
+  async function loadGeneralLedgerService() {
+    await loadCore();
+    await loadScript(assetUrl('services/generalLedger/generalLedgerService.js'));
+  }
+
   async function loadUIComponents(components = []) {
     const scripts = components.map(comp => assetUrl(`ui/${comp}.js`));
     await loadScripts(scripts);

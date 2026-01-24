@@ -1,5 +1,8 @@
 (function (global) {
+  console.log("[BillAccountApplication] Script starting...");
+  
   if (global.__billAccountApplicationLoaded) {
+    console.log("[BillAccountApplication] Already loaded, skipping");
     return;
   }
   global.__billAccountApplicationLoaded = true;
@@ -10,38 +13,70 @@
 
   const form = document.getElementById("bill-account-form");
   const toastEl = document.getElementById("billAccountToast");
+  
+  console.log("[BillAccountApplication] Form found:", !!form);
+  console.log("[BillAccountApplication] Toast found:", !!toastEl);
 
   const supportedPages = ["bill-account-application"];
   const activePage = document.body?.dataset?.page;
+  console.log("[BillAccountApplication] Active page:", activePage);
+  
   if (!supportedPages.includes(activePage)) {
+    console.log("[BillAccountApplication] Page not supported, exiting");
     return;
   }
+  
+  console.log("[BillAccountApplication] Page is supported, continuing...");
 
   let dependenciesReady = false;
 
   // Load dependencies using ServiceLoader
-  (async () => {
+  const loadDependencies = async () => {
     const { ServiceLoader } = global;
     if (!ServiceLoader) {
       console.error("[BillAccountApplication] ServiceLoader not found!");
-      return;
+      return false;
     }
 
     try {
+      console.log("[BillAccountApplication] Loading dependencies...");
       await ServiceLoader.loadCore();
+      console.log("[BillAccountApplication] Core loaded");
       await ServiceLoader.loadAuthService();
+      console.log("[BillAccountApplication] AuthService loaded");
       await ServiceLoader.loadBillAccountService();
+      console.log("[BillAccountApplication] BillAccountService loaded");
       await ServiceLoader.loadLookupService();
+      console.log("[BillAccountApplication] LookupService loaded");
       await ServiceLoader.loadClientService?.();
+      console.log("[BillAccountApplication] ClientService loaded");
 
       dependenciesReady = true;
-      console.log("[BillAccountApplication] Dependencies loaded");
-
-      init();
+      console.log("[BillAccountApplication] All dependencies loaded successfully");
+      return true;
     } catch (error) {
       console.error("[BillAccountApplication] Failed to load dependencies:", error);
+      return false;
     }
-  })();
+  };
+
+  // Initialize when DOM is ready
+  const startInit = async () => {
+    console.log("[BillAccountApplication] Starting initialization...");
+    const loaded = await loadDependencies();
+    if (loaded) {
+      init();
+    } else {
+      console.error("[BillAccountApplication] Could not initialize - dependencies failed to load");
+    }
+  };
+
+  // Start initialization - wait for DOM if needed
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startInit);
+  } else {
+    startInit();
+  }
 
   // ============================================
   // CONSTANTS & STATE
