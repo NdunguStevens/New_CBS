@@ -111,6 +111,24 @@
   }
 
   /**
+   * Load group insurance type service
+   * @returns {Promise} Resolves when group insurance type service is loaded
+   */
+  async function loadGroupInsuranceTypeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/groupInsuranceType/groupInsuranceTypeService.js');
+  }
+
+  /**
+   * Load general ledger service
+   * @returns {Promise} Resolves when general ledger service is loaded
+   */
+  async function loadGeneralLedgerService() {
+    await loadCore();
+    await loadScript('/assets/js/services/generalLedger/generalLedgerService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -176,6 +194,8 @@
     loadLookupService,
     loadSearchService,
     loadLoansService,
+    loadGroupInsuranceTypeService,
+    loadGeneralLedgerService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
