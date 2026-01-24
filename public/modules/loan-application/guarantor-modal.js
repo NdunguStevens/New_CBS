@@ -1,5 +1,13 @@
 // Guarantor Modal JavaScript
 
+function showMessage(message, type = 'info') {
+    if (window.parent && window.parent.NotificationService) {
+        window.parent.NotificationService.showToast(message, type);
+    } else {
+        alert(message);
+    }
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
     initializeGuarantorModal();
@@ -87,7 +95,7 @@ function handleSave() {
     if (validateGuarantorForm()) {
         console.log('Save button clicked');
         // TODO: Implement save functionality
-        alert('Guarantor details saved successfully');
+        showMessage('Guarantor details saved successfully', 'success');
     }
 }
 
@@ -109,13 +117,13 @@ function validateGuarantorForm() {
     const guaranteeAmount = document.getElementById('guaranteeAmount').value;
 
     if (!guarantorId.trim()) {
-        alert('Please enter Guarantor ID');
+        showMessage('Please enter Guarantor ID', 'error');
         document.getElementById('guarantorId').focus();
         return false;
     }
 
     if (!guaranteeAmount || parseFloat(guaranteeAmount) <= 0) {
-        alert('Please enter a valid Guarantee Amount');
+        showMessage('Please enter a valid Guarantee Amount', 'error');
         document.getElementById('guaranteeAmount').focus();
         return false;
     }

@@ -1,193 +1,275 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Center Loan / Disbursement - Reversal · MicroFinance</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center Loan / Disbursement - Reversal</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="center-loan-disbursement-reversal-new.css" />
 </head>
-
-<body class="center-loan-disbursement-reversal copilot-theme" data-page="center-loan-disbursement-reversal">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="cm-workspace">
-    <form id="cldr-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="Options menu"></aside>
-
-      <section class="cm-legacy-content">
-        <section class="cldr-top" aria-label="Reversal identifiers">
-          <div class="cldr-form-band" aria-hidden="true"></div>
-          <div class="p-3 pt-2">
-            <div class="cldr-stack">
-              <div class="cldr-field-row">
-                <label class="cbs-label cldr-label--key" for="BranchId">Branch ID</label>
-                <div class="input-group">
-                  <input class="form-control" id="BranchId" name="BranchId" style="max-width: 220px" value="0101" />
-                  <input class="form-control" id="BranchName" name="BranchName" value="Head Office" />
-                  <button type="button" class="btn btn-outline-primary" data-cldr-lookup="branch" aria-label="Lookup Branch">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cldr-field-row">
-                <label class="cbs-label cldr-label--key" for="CenterId">Center ID</label>
-                <div class="input-group">
-                  <input class="form-control" id="CenterId" name="CenterId" style="max-width: 220px" />
-                  <input class="form-control" id="CenterName" name="CenterName" />
-                  <button type="button" class="btn btn-outline-primary" data-cldr-lookup="center" aria-label="Lookup Center">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cldr-field-row">
-                <label class="cbs-label" for="GroupId">Group ID</label>
-                <div class="input-group">
-                  <input class="form-control" id="GroupId" name="GroupId" style="max-width: 220px" />
-                  <input class="form-control" id="GroupName" name="GroupName" />
-                  <button type="button" class="btn btn-outline-primary" data-cldr-lookup="group" aria-label="Lookup Group">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cldr-field-row">
-                <label class="cbs-label" for="SchemeId">Scheme ID</label>
-                <div class="input-group">
-                  <input class="form-control" id="SchemeId" name="SchemeId" style="max-width: 220px" />
-                  <input class="form-control" id="SchemeName" name="SchemeName" />
-                  <button type="button" class="btn btn-outline-primary" data-cldr-lookup="scheme" aria-label="Lookup Scheme">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div class="cm-scroll-region">
-          <section class="cldr-section mt-3" aria-label="Group loan accounts">
-            <header class="cldr-section__head">
-              <h6 class="cldr-section__title mb-0">Group Loan Accounts</h6>
-            </header>
-
-            <div class="p-2">
-              <div class="table-responsive cldr-grid">
-                <table class="table table-sm mb-0 cldr-table">
-                  <thead>
-                    <tr>
-                      <th scope="col" style="width: 42px">
-                        <input class="form-check-input" type="checkbox" aria-label="Select all" disabled />
-                      </th>
-                      <th scope="col">Client ID</th>
-                      <th scope="col">Client Name</th>
-                      <th scope="col">Application ID</th>
-                      <th scope="col">Loan Account ID</th>
-                      <th scope="col">Loan Amount</th>
-                      <th scope="col">Disbursed Amount</th>
-                      <th scope="col">Disbursed By</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td class="cldr-empty" colspan="8">No records to display.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <section class="cldr-section mt-3" aria-label="Cancellation reason details">
-            <header class="cldr-section__head">
-              <h6 class="cldr-section__title mb-0">Cancellation Reason Details</h6>
-            </header>
-
-            <div class="p-3">
-              <div class="cldr-stack">
-                <div class="cldr-field-row cldr-field-row--compact">
-                  <label class="cbs-label cldr-label--key" for="Reason">Reason</label>
-                  <select class="form-select" id="Reason" name="Reason" style="max-width: 320px">
-                    <option selected>Operational Mistake</option>
-                    <option>Wrong Center</option>
-                    <option>Duplicate Disbursement</option>
-                    <option>Other</option>
-                  </select>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <main class="content" role="main">
+                <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
+                    <i class="bi" aria-hidden="true"></i>
+                    <span class="status-text"></span>
+                    <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
                 </div>
 
-                <div class="cldr-field-row">
-                  <label class="cbs-label cldr-label--key" for="Remarks">Remarks</label>
-                  <input class="form-control" id="Remarks" name="Remarks" />
-                </div>
-              </div>
-            </div>
-          </section>
+                <form id="cldr-form" class="form" autocomplete="off" novalidate>
+                    <!-- Reversal Identifiers Section -->
+                    <div class="form-section" data-section="identifiers">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
+                                <span>Reversal Identifiers</span>
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label for="BranchId" class="form-label">
+                                        <i class="bi bi-hash" aria-hidden="true"></i>
+                                        <span>Branch ID</span>
+                                    </label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="BranchId" name="BranchId" class="segment-id" placeholder="0101" value="0101" />
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="BranchName" name="BranchName" class="segment-desc" placeholder="Head Office" value="Head Office" readonly />
+                                        <button type="button" class="btn-inline-search" data-cldr-lookup="branch" aria-label="Lookup Branch">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
 
-          <section class="cldr-section mt-3" aria-label="Behind the scene">
-            <header class="cldr-section__head">
-              <h6 class="cldr-section__title mb-0">Behind The Scene</h6>
-            </header>
+                                <div class="form-control-group">
+                                    <label for="CenterId" class="form-label">
+                                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                        <span>Center ID</span>
+                                    </label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="CenterId" name="CenterId" class="segment-id" placeholder="Enter center ID" />
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="CenterName" name="CenterName" class="segment-desc" placeholder="Center name" readonly />
+                                        <button type="button" class="btn-inline-search" data-cldr-lookup="center" aria-label="Lookup Center">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
 
-            <div class="p-3">
-              <div class="row g-3">
-                <div class="col-12 col-lg-6">
-                  <div class="cldr-field-row cldr-field-row--compact">
-                    <label class="cbs-label" for="ProductId">Product ID</label>
-                    <input class="form-control" id="ProductId" name="ProductId" style="max-width: 260px" readonly />
-                  </div>
-                </div>
-                <div class="col-12 col-lg-6">
-                  <div class="cldr-field-row cldr-field-row--compact">
-                    <label class="cbs-label" for="CurrencyId">Currency ID</label>
-                    <input class="form-control" id="CurrencyId" name="CurrencyId" style="max-width: 260px" readonly />
-                  </div>
-                </div>
-                <div class="col-12 col-lg-6">
-                  <div class="cldr-field-row cldr-field-row--compact">
-                    <label class="cbs-label" for="ReversalType">Reversal Type</label>
-                    <input class="form-control" id="ReversalType" name="ReversalType" style="max-width: 260px" readonly />
-                  </div>
-                </div>
-                <div class="col-12 col-lg-6">
-                  <div class="cldr-field-row cldr-field-row--compact">
-                    <label class="cbs-label" for="DisbursementType">Disbursement Type</label>
-                    <input class="form-control" id="DisbursementType" name="DisbursementType" style="max-width: 260px" readonly />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+                                <div class="form-control-group">
+                                    <label for="GroupId" class="form-label">
+                                        <i class="bi bi-people" aria-hidden="true"></i>
+                                        <span>Group ID</span>
+                                    </label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="GroupId" name="GroupId" class="segment-id" placeholder="Enter group ID" />
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="GroupName" name="GroupName" class="segment-desc" placeholder="Group name" readonly />
+                                        <button type="button" class="btn-inline-search" data-cldr-lookup="group" aria-label="Lookup Group">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
 
-          <div class="cldr-bottom-pad" aria-hidden="true"></div>
+                                <div class="form-control-group">
+                                    <label for="SchemeId" class="form-label">
+                                        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                                        <span>Scheme ID</span>
+                                    </label>
+                                    <div class="input-segmented">
+                                        <input type="text" id="SchemeId" name="SchemeId" class="segment-id" placeholder="Enter scheme ID" />
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="SchemeName" name="SchemeName" class="segment-desc" placeholder="Scheme name" readonly />
+                                        <button type="button" class="btn-inline-search" data-cldr-lookup="scheme" aria-label="Lookup Scheme">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Group Loan Accounts Section -->
+                    <div class="form-section" data-section="loan-accounts">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-table" aria-hidden="true"></i>
+                                <span>Group Loan Accounts</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 42px">
+                                                    <input type="checkbox" aria-label="Select all" disabled />
+                                                </th>
+                                                <th>Client ID</th>
+                                                <th>Client Name</th>
+                                                <th>Application ID</th>
+                                                <th>Loan Account ID</th>
+                                                <th>Loan Amount</th>
+                                                <th>Disbursed Amount</th>
+                                                <th>Disbursed By</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="8" style="text-align: center; padding: 16px; color: var(--text-gray);">
+                                                    No records to display.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Cancellation Reason Details Section -->
+                    <div class="form-section" data-section="cancellation">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                <span>Cancellation Reason Details</span>
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label for="Reason" class="form-label">
+                                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                                        <span>Reason</span>
+                                    </label>
+                                    <select class="form-control" id="Reason" name="Reason">
+                                        <option selected>Operational Mistake</option>
+                                        <option>Wrong Center</option>
+                                        <option>Duplicate Disbursement</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control-group full-row">
+                                    <label for="Remarks" class="form-label">
+                                        <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                                        <span>Remarks</span>
+                                    </label>
+                                    <textarea class="form-control" id="Remarks" name="Remarks" rows="2" placeholder="Enter additional remarks"></textarea>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Behind The Scene Section -->
+                    <div class="form-section" data-section="backend">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-gear" aria-hidden="true"></i>
+                                <span>Behind The Scene</span>
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label for="ProductId" class="form-label">
+                                        <i class="bi bi-box" aria-hidden="true"></i>
+                                        <span>Product ID</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="ProductId" name="ProductId" readonly />
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="CurrencyId" class="form-label">
+                                        <i class="bi bi-currency-exchange" aria-hidden="true"></i>
+                                        <span>Currency ID</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="CurrencyId" name="CurrencyId" readonly />
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="ReversalType" class="form-label">
+                                        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                        <span>Reversal Type</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="ReversalType" name="ReversalType" readonly />
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label for="DisbursementType" class="form-label">
+                                        <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                                        <span>Disbursement Type</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="DisbursementType" name="DisbursementType" readonly />
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </form>
+            </main>
+
+            <aside class="action-panel" aria-label="Actions">
+                <button type="button" class="action-btn action-view" data-cldr-action="view">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                    <span>View</span>
+                </button>
+                <button type="button" class="action-btn action-edit" data-cldr-action="edit" disabled>
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    <span>Edit</span>
+                </button>
+                <button type="button" class="action-btn action-save" data-cldr-action="save" disabled>
+                    <i class="bi bi-check-circle" aria-hidden="true"></i>
+                    <span>Save</span>
+                </button>
+                <button type="button" class="action-btn action-cancel" data-cldr-action="cancel">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
         </div>
-      </section>
+    </div>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action" data-cldr-action="view">View</button>
-          <button type="button" class="cm-shell__action" data-cldr-action="edit" disabled>Edit</button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-cldr-action="save" disabled>Save</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-cldr-action="cancel">Cancel</button>
-        </div>
-      </aside>
-    </form>
-  </div>
+    <script>
+        (function () {
+            const form = document.getElementById('cldr-form');
+            if (!form) return;
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/environment.js"></script>
-  <script src="../../assets/js/auth/auth.config.js"></script>
-  <script src="../../assets/js/auth/auth.service.js"></script>
-  <script src="../../assets/js/app.js"></script>
-  <script src="../../assets/js/pages/microfinance/center-loan-disbursement-reversal.embedded.js"></script>
+            // Lookup button handlers
+            form.querySelectorAll('[data-cldr-lookup]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const which = btn.getAttribute('data-cldr-lookup');
+                    window.alert('Lookup (' + which + ') is a UI stub in this prototype.');
+                });
+            });
+
+            // Action button handlers
+            form.querySelectorAll('[data-cldr-action]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const type = btn.getAttribute('data-cldr-action');
+
+                    if (type === 'cancel') {
+                        const modalEl = window.frameElement?.closest?.('.modal');
+                        const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
+                        modal?.hide?.();
+                        return;
+                    }
+
+                    if (type === 'view') {
+                        window.alert('View is a UI stub in this prototype.');
+                        return;
+                    }
+
+                    window.alert(type + ' is disabled in this prototype.');
+                });
+            });
+
+            // Status message handler
+            const statusMessage = document.getElementById('statusMessage');
+            if (statusMessage) {
+                const closeBtn = statusMessage.querySelector('.status-close');
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', () => {
+                        statusMessage.classList.add('hidden');
+                    });
+                }
+            }
+        })();
+    </script>
 </body>
-
 </html>

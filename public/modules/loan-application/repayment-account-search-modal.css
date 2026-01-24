@@ -1,0 +1,414 @@
+/* Repayment Account Search Modal Styling - Modern Theme Matching Loan Application */
+
+:root {
+    --primary-blue: #4A90E2;
+    --primary-dark: #357ABD;
+    --success: #27AE60;
+    --secondary-gray: #F5F7FA;
+    --border-color: #DDE6ED;
+    --text-dark: #2C3E50;
+    --text-gray: #5A6C7D;
+    --white: #FFFFFF;
+}
+
+/* Modal Dialog */
+#repaymentAccountSearchModal .modal-dialog {
+    max-width: 750px;
+}
+
+#repaymentAccountSearchModal .modal-content {
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal Header */
+#repaymentAccountSearchModal .modal-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    border-bottom: none;
+    padding: 10px 15px;
+    border-radius: 6px 6px 0 0;
+}
+
+#repaymentAccountSearchModal .modal-title {
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#repaymentAccountSearchModal .modal-title i {
+    font-size: 13px;
+}
+
+#repaymentAccountSearchModal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+    font-size: 10px;
+}
+
+#repaymentAccountSearchModal .btn-close:hover {
+    opacity: 1;
+}
+
+/* Modal Body */
+#repaymentAccountSearchModal .modal-body {
+    padding: 12px;
+    background-color: var(--secondary-gray);
+}
+
+/* Search Section */
+#repaymentAccountSearchModal .search-section {
+    background: white;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-color);
+}
+
+#repaymentAccountSearchModal .search-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+#repaymentAccountSearchModal .search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#repaymentAccountSearchModal .search-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+#repaymentAccountSearchModal .search-input-group {
+    display: flex;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+}
+
+#repaymentAccountSearchModal .search-select {
+    flex: 0 0 90px;
+    padding: 6px 8px;
+    font-size: 11px;
+    border: none;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--secondary-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    outline: none;
+}
+
+#repaymentAccountSearchModal .search-select:focus {
+    background-color: #e8f0fe;
+}
+
+#repaymentAccountSearchModal .search-input {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 11px;
+    border: none;
+    outline: none;
+    color: var(--text-dark);
+}
+
+#repaymentAccountSearchModal .search-input:focus {
+    background-color: #f8fbff;
+}
+
+#repaymentAccountSearchModal .search-input::placeholder {
+    color: var(--text-gray);
+    opacity: 0.6;
+}
+
+/* Search Action Buttons */
+#repaymentAccountSearchModal .search-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+#repaymentAccountSearchModal .search-btn {
+    padding: 7px 20px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    outline: none;
+}
+
+#repaymentAccountSearchModal .search-btn i {
+    font-size: 12px;
+}
+
+#repaymentAccountSearchModal .search-btn-primary {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background: white;
+}
+
+#repaymentAccountSearchModal .search-btn-primary:hover:not(:disabled) {
+    background: var(--primary-blue);
+    color: white;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+}
+
+#repaymentAccountSearchModal .search-btn-secondary {
+    border-color: #95A5A6;
+    color: #95A5A6;
+    background: white;
+}
+
+#repaymentAccountSearchModal .search-btn-secondary:hover:not(:disabled) {
+    background: #95A5A6;
+    color: white;
+    box-shadow: 0 2px 4px rgba(149, 165, 166, 0.3);
+}
+
+#repaymentAccountSearchModal .search-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Results Header */
+#repaymentAccountSearchModal .results-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#repaymentAccountSearchModal .results-header i {
+    font-size: 12px;
+}
+
+/* Results Table */
+#repaymentAccountSearchModal .results-table-wrapper {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+#repaymentAccountSearchModal .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+#repaymentAccountSearchModal .results-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+#repaymentAccountSearchModal .results-table thead th {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    font-weight: 600;
+    font-size: 11px;
+    padding: 8px 10px;
+    text-align: left;
+    border: none;
+}
+
+#repaymentAccountSearchModal .results-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #F0F3F5;
+    color: var(--text-dark);
+}
+
+#repaymentAccountSearchModal .results-table tbody tr {
+    transition: background-color 0.15s;
+    cursor: pointer;
+}
+
+#repaymentAccountSearchModal .results-table tbody tr:hover {
+    background-color: #F8FAFB;
+}
+
+#repaymentAccountSearchModal .results-table tbody tr.table-active {
+    background-color: #E3F2FD;
+    font-weight: 500;
+}
+
+#repaymentAccountSearchModal .results-table tbody tr.table-active td {
+    color: var(--primary-blue);
+}
+
+#repaymentAccountSearchModal .results-table tbody .no-results {
+    text-align: center;
+    color: var(--text-gray);
+    font-style: italic;
+    padding: 30px;
+}
+
+#repaymentAccountSearchModal .results-table tbody .no-results i {
+    font-size: 16px;
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+/* Pagination Bar */
+#repaymentAccountSearchModal .pagination-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0 0;
+}
+
+#repaymentAccountSearchModal .pagination-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+#repaymentAccountSearchModal .pagination-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--primary-blue);
+    border-radius: 4px;
+    background: white;
+    color: var(--primary-blue);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+#repaymentAccountSearchModal .pagination-btn:hover:not(:disabled) {
+    background: var(--primary-blue);
+    color: white;
+}
+
+#repaymentAccountSearchModal .pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-color: #ccc;
+    color: #999;
+}
+
+#repaymentAccountSearchModal .pagination-info {
+    font-size: 11px;
+    color: var(--text-gray);
+}
+
+/* Modal Footer */
+#repaymentAccountSearchModal .modal-footer {
+    background-color: var(--secondary-gray);
+    border-top: 1px solid var(--border-color);
+    padding: 10px 15px;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#repaymentAccountSearchModal .modal-btn {
+    padding: 7px 18px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 85px;
+    justify-content: center;
+}
+
+#repaymentAccountSearchModal .modal-btn i {
+    font-size: 12px;
+}
+
+#repaymentAccountSearchModal .modal-btn-secondary {
+    border-color: #95A5A6;
+    color: #95A5A6;
+    background: white;
+}
+
+#repaymentAccountSearchModal .modal-btn-secondary:hover:not(:disabled) {
+    background: #95A5A6;
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#repaymentAccountSearchModal .modal-btn-success {
+    border-color: var(--success);
+    color: var(--success);
+    background: white;
+}
+
+#repaymentAccountSearchModal .modal-btn-success:hover:not(:disabled) {
+    background: var(--success);
+    color: white;
+    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+}
+
+#repaymentAccountSearchModal .modal-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Scrollbar Styling */
+#repaymentAccountSearchModal .results-table-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+
+#repaymentAccountSearchModal .results-table-wrapper::-webkit-scrollbar-track {
+    background: var(--secondary-gray);
+}
+
+#repaymentAccountSearchModal .results-table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+#repaymentAccountSearchModal .results-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--text-gray);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #repaymentAccountSearchModal .modal-dialog {
+        max-width: 95%;
+        margin: 10px auto;
+    }
+
+    #repaymentAccountSearchModal .search-row {
+        grid-template-columns: 1fr;
+    }
+
+    #repaymentAccountSearchModal .results-table {
+        font-size: 10px;
+    }
+
+    #repaymentAccountSearchModal .results-table thead th,
+    #repaymentAccountSearchModal .results-table tbody td {
+        padding: 6px 8px;
+    }
+}
