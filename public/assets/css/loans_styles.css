@@ -2695,6 +2695,10 @@ body[data-page="loan-maintenance-view"] .lmis-table th {
   z-index: 2;
 }
 
+body[data-page="loan-maintenance-view"] .lmis-table td {
+  font-weight: 700;
+}
+
 body[data-page="loan-maintenance-view"] .lmis-col-rate { min-width: 110px; }
 body[data-page="loan-maintenance-view"] .lmis-col-no { min-width: 130px; }
 body[data-page="loan-maintenance-view"] .lmis-col-date { min-width: 170px; }

@@ -72,14 +72,26 @@
       statusEl.textContent = '';
       statusEl.style.display = 'none';
     }
+
+    // Helper to format date to DD-MM-YYYY
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      const date = new Date(dateStr);
+      if (isNaN(date.getTime())) return dateStr; // Return as-is if invalid
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${day}-${month}-${year}`;
+    }
+
     for (const row of rows) {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="fw-bold">${row.InstallmentNo ?? ''}</td>
-        <td>${row.InstallmentDueDate ? row.InstallmentDueDate.split('T')[0] : ''}</td>
-        <td class="fw-bold">${row.LoanBalance ?? ''}</td>
+        <td>${row.InstallmentNo ?? ''}</td>
+        <td>${formatDate(row.InstallmentDueDate)}</td>
+        <td>${row.LoanBalance ?? ''}</td>
         <td>${row.PrincipalBalance ?? ''}</td>
-        <td class="fw-bold">${row.InstallmentAmount ?? ''}</td>
+        <td>${row.InstallmentAmount ?? ''}</td>
         <td>${row.PrincipalDue ?? ''}</td>
         <td>${row.InterestRate ?? ''}</td>
         <td>${row.InterestDue ?? ''}</td>
