@@ -13,6 +13,13 @@
 
   const SearchService = {
     /**
+     * Generic search method for compatibility with consumers expecting SearchService.search
+     * Delegates to searchClients (can be extended for other types)
+     */
+    async search(requestData = {}) {
+      return this.searchClients(requestData);
+    },
+    /**
      * Perform a search using GetSystemSearchResult endpoint
      * @param {object} requestData - Search parameters (TableID, AdvFilterString, WhereStmt, etc.)
      * @returns {Promise} Normalized response

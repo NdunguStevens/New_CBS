@@ -1,17 +1,37 @@
 // User Maintenance Module with Service Integration
 (async function() {
-    const { ServiceLoader } = window;
+    console.log('🔄 User Maintenance: Initializing...');
     
-    // Load required services
-    await ServiceLoader.loadCore();
-    await ServiceLoader.loadUserService();
-    await ServiceLoader.loadLookupService();
-    await ServiceLoader.loadClientService();
+    let UserService, LookupService, ClientService;
     
-    // Get services
-    const UserService = window.UserService;
-    const LookupService = window.LookupService;
-    const ClientService = window.ClientService;
+    // Load required services with error handling
+    try {
+        const { ServiceLoader } = window;
+        if (!ServiceLoader) {
+            console.error('❌ ServiceLoader is not available. Check script loading order.');
+            if (window.ToastMessages) {
+                ToastMessages.error('Failed to load required services. Please refresh the page.');
+            }
+            // Don't return - continue with basic UI functionality
+        } else {
+            await ServiceLoader.loadCore();
+            await ServiceLoader.loadUserService();
+            await ServiceLoader.loadLookupService();
+            await ServiceLoader.loadClientService();
+            
+            UserService = window.UserService;
+            LookupService = window.LookupService;
+            ClientService = window.ClientService;
+            
+            console.log('✅ Services loaded successfully');
+        }
+    } catch (error) {
+        console.error('❌ Error loading services:', error);
+        if (window.ToastMessages) {
+            ToastMessages.error('Error loading services: ' + error.message);
+        }
+        // Continue anyway - UI should still work
+    }
     
     // ═══════════════════════════════════════════════════════════════
     // CHILD FORM OVERLAY SYSTEM (matching account maintenance)
@@ -111,11 +131,19 @@
 
     // Initialize the module
     async function initializeUserMaintenance() {
-        await populateDropdowns();
-        setupEventListeners();
-        setupModalEventListeners();
-        initializeFormState();
-        setupMessageListeners();
+        console.log('🔄 Initializing User Maintenance...');
+        try {
+            if (LookupService) {
+                await populateDropdowns();
+            }
+            setupEventListeners();
+            setupModalEventListeners();
+            initializeFormState();
+            setupMessageListeners();
+            console.log('✅ User Maintenance initialized successfully');
+        } catch (error) {
+            console.error('❌ Error initializing User Maintenance:', error);
+        }
     }
 
     /**

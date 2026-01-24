@@ -74,30 +74,22 @@
             <div class="form-content">
                 <!-- Header Fields -->
                 <div class="form-row">
-                    <label class="label-blue" for="BranchID">Branch ID</label>
-                    <div class="kairo-branch-control" data-kairo-branch-control>
-                        <input type="text" id="BranchID" value="0101" class="kairo-branch-control__id" aria-label="Branch ID">
-                        <input type="text" id="BranchName" value="Head Office" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
-                        <button type="button" class="btn-lookup kairo-branch-control__lookup" data-target-input="BranchID" aria-label="Search Branch"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Branch ID</label>
+                    <input type="text" value="0101" class="input-small">
+                    <input type="text" value="Head Office" class="input-large">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue" for="ClientID">Client ID</label>
-                    <div class="kairo-client-control" data-kairo-client-control>
-                        <input type="text" id="ClientID" class="kairo-client-control__id" aria-label="Client ID">
-                        <input type="text" id="ClientName" class="kairo-client-control__name" aria-label="Client Name" placeholder="Client Name" readonly>
-                        <button type="button" class="btn-lookup kairo-client-control__lookup" data-target-input="ClientID" aria-label="Search Client"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Client ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue" for="ProductID">Product ID</label>
-                    <div class="kairo-product-control" data-kairo-product-control>
-                        <input type="text" id="ProductID" class="kairo-product-control__id" aria-label="Product ID">
-                        <input type="text" id="ProductName" class="kairo-product-control__name" aria-label="Product Name" placeholder="Product Name" readonly>
-                        <button type="button" class="btn-lookup kairo-product-control__lookup" data-target-input="ProductID" aria-label="Search Product"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Product ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
@@ -112,12 +104,9 @@
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue" for="AccountID">Account ID</label>
-                    <div class="kairo-account-control" data-kairo-account-control>
-                        <input type="text" id="AccountID" class="kairo-account-control__id" aria-label="Account ID">
-                        <input type="text" id="AccountName" class="kairo-account-control__name" aria-label="Account Name" placeholder="Account Name" readonly>
-                        <button type="button" class="btn-lookup kairo-account-control__lookup" data-target-input="AccountID" aria-label="Search Account"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Account ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <!-- Account Details Section -->
@@ -557,6 +546,84 @@
                             Enter at least one filter above and click Search to query accounts.
                         </div>
                         <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Lookup Modal -->
+    <!-- Branch Lookup Modal -->
+    <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="branchSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="branchLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Branch ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="branchSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 0101" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Branch Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="branchSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="branchSearchReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="branchSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Branch ID</th>
+                                        <th scope="col">Branch Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="branchSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="branchSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query branches.
+                        </div>
+                        <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>

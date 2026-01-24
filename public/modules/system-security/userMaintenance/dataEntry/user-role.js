@@ -8,12 +8,28 @@
   let selectedRoleIndex = -1; // Index of selected row (-1 means no selection)
 
   async function loadServices() {
-    const { ServiceLoader } = window;
-    await ServiceLoader.loadCore();
-    await ServiceLoader.loadUserService();
-    await ServiceLoader.loadScript('../../../../../../assets/js/services/shared/lookupService.js');
-    UserService = window.UserService;
-    LookupService = window.LookupService;
+    try {
+      const { ServiceLoader } = window;
+      if (!ServiceLoader) {
+        console.error('❌ User Role: ServiceLoader not available');
+        if (window.ToastMessages) {
+          ToastMessages.warning('Some features may not work. ServiceLoader not available.');
+        }
+        return;
+      }
+      
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadUserService();
+      await ServiceLoader.loadScript('../../../../../../assets/js/services/shared/lookupService.js');
+      UserService = window.UserService;
+      LookupService = window.LookupService;
+      console.log('✅ User Role: Services loaded successfully');
+    } catch (error) {
+      console.error('❌ User Role: Error loading services:', error);
+      if (window.ToastMessages) {
+        ToastMessages.warning('Some features may not work. Failed to load services.');
+      }
+    }
   }
 
   async function fetchRoles() {
@@ -386,12 +402,28 @@
     inputs.forEach(input => {
       input.disabled = true;
     });
+    
+    // Also disable lookup buttons
+    const lookupButtons = document.querySelectorAll('[data-ur-lookup]');
+    lookupButtons.forEach(btn => {
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      btn.style.cursor = 'not-allowed';
+    });
   }
 
   function enableAllFields() {
     const inputs = document.querySelectorAll('.ur-top-box input, .ur-top-box select');
     inputs.forEach(input => {
       input.disabled = false;
+    });
+    
+    // Also enable lookup buttons
+    const lookupButtons = document.querySelectorAll('[data-ur-lookup]');
+    lookupButtons.forEach(btn => {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
     });
   }
 
@@ -657,15 +689,28 @@
   }
 
   async function init() {
-    await loadServices();
-    wireTitleBar();
-    wireActionButtons();
-    wireTableActionButtons();
-    wireAllBranchesCheckbox();
-    wireBranchSearch();
-    disableAllFields();
-    // await fetchRoles();
-    await fetchUserRoles();
+    try {
+      console.log('🔄 User Role: Initializing...');
+      
+      await loadServices();
+      
+      wireTitleBar();
+      wireActionButtons();
+      wireTableActionButtons();
+      wireAllBranchesCheckbox();
+      wireBranchSearch();
+      disableAllFields();
+      
+      // Only fetch data if services loaded successfully
+      if (UserService) {
+        // await fetchRoles();
+        await fetchUserRoles();
+      }
+      
+      console.log('✅ User Role: Initialization complete');
+    } catch (error) {
+      console.error('❌ User Role: Initialization error:', error);
+    }
   }
 
   // Initialize when DOM is ready

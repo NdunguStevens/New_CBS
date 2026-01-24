@@ -457,6 +457,19 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+/* Modal Styling for Uniformity */
+.kairo-modal-content {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.kairo-modal-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
 /* Scrollbar Styling */
 .content-scroll::-webkit-scrollbar,
 .loan-sidebar::-webkit-scrollbar,

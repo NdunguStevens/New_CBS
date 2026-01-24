@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>User Role</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="stylesheet" href="user-role.css" />
   <link rel="stylesheet" href="../../account-maintenance/DataEntry/dataentry-theme.css" />
   <link rel="stylesheet" href="../../../common/toast-messages/toast-messages.css" />
@@ -163,12 +164,30 @@
           <!-- Preview area could show role details -->
         </div>
         <div class="ur-actions">
-          <button class="ur-action-btn" type="button" data-ur-add>Add</button>
-          <button class="ur-action-btn" type="button" data-ur-edit>Edit</button>
-          <button class="ur-action-btn" type="button" data-ur-delete>Delete</button>
-          <button class="ur-action-btn" type="button" data-ur-save>Save</button>
-          <button class="ur-action-btn" type="button" data-ur-cancel>Cancel</button>
-          <button class="ur-action-btn" type="button" data-ur-back>Back</button>
+          <button class="ur-action-btn" type="button" data-ur-add>
+            <i class="bi bi-plus-circle"></i>
+            <span>Add</span>
+          </button>
+          <button class="ur-action-btn" type="button" data-ur-edit>
+            <i class="bi bi-pencil-square"></i>
+            <span>Edit</span>
+          </button>
+          <button class="ur-action-btn" type="button" data-ur-delete>
+            <i class="bi bi-trash"></i>
+            <span>Delete</span>
+          </button>
+          <button class="ur-action-btn" type="button" data-ur-save>
+            <i class="bi bi-save2"></i>
+            <span>Save</span>
+          </button>
+          <button class="ur-action-btn" type="button" data-ur-cancel>
+            <i class="bi bi-x-circle"></i>
+            <span>Cancel</span>
+          </button>
+          <button class="ur-action-btn" type="button" data-ur-back>
+            <i class="bi bi-arrow-left"></i>
+            <span>Back</span>
+          </button>
         </div>
       </div>
     </div>
@@ -178,8 +197,8 @@
     </div>
   </div>
 
+  <script src="../../../../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../../common/toast-messages/toast-messages.js"></script>
   <script src="user-role.js"></script>
-  <script src="../../../../../../assets/js/services/shared/serviceLoader.js"></script>
 </body>
 </html>

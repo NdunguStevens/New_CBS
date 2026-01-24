@@ -1,3 +1,21 @@
+:root {
+  --primary: #4A90E2;
+  --primary-dark: #357ABD;
+  --secondary: #F5F7FA;
+  --border: #DDE6ED;
+  --text-dark: #2C3E50;
+  --text-gray: #5A6C7D;
+  --text-light: #8B98A5;
+  --white: #FFFFFF;
+  --success: #27AE60;
+  --warning: #F39C12;
+  --danger: #E74C3C;
+  --info: #3498DB;
+  --radius: 3px;
+  --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+  --transition: all 0.2s ease;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -107,7 +125,7 @@ body {
 
 /* Section Headers */
 .ter-section-header {
-  background: linear-gradient(180deg, #1787d3 0%, #0e6fb7 100%);
+  background: linear-gradient(90deg, #5BA3F5 0%, #4A90E2 100%);
   color: white;
   padding: 4px 10px;
   font-weight: bold;
@@ -248,18 +266,87 @@ body {
 }
 
 .ter-action-btn {
+  width: 100%;
+  padding: 7px 8px;
   height: 28px;
-  border: 1px solid #a8a8a8;
-  background: #e6e6e6;
+  border-radius: var(--radius);
+  font-size: 10px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   cursor: pointer;
-  font-size: 11px;
+  transition: var(--transition);
   font-family: Tahoma, Arial, sans-serif;
-  color: #333;
-  font-weight: bold;
+}
+
+.ter-action-btn i {
+  font-size: 12px;
 }
 
 .ter-action-btn:hover {
-  background: #dcdcdc;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.ter-action-btn:disabled {
+  background: #d0d0d0;
+  color: #888;
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: #b0b0b0;
+  transform: none;
+}
+
+.ter-action-btn:disabled:hover {
+  background: #d0d0d0;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Button type variants */
+.ter-action-btn[data-ter-edit] { 
+  color: var(--warning); 
+  border-color: var(--warning); 
+}
+
+.ter-action-btn[data-ter-edit]:hover:not(:disabled) { 
+  background: var(--warning); 
+  color: var(--white); 
+}
+
+.ter-action-btn[data-ter-save] { 
+  color: var(--success); 
+  border-color: var(--success); 
+}
+
+.ter-action-btn[data-ter-save]:hover:not(:disabled) { 
+  background: var(--success); 
+  color: var(--white); 
+}
+
+.ter-action-btn[data-ter-cancel] { 
+  color: var(--danger); 
+  border-color: var(--danger); 
+}
+
+.ter-action-btn[data-ter-cancel]:hover:not(:disabled) { 
+  background: var(--danger); 
+  color: var(--white); 
+}
+
+.ter-action-btn[data-ter-back] { 
+  color: var(--text-dark); 
+  border-color: var(--text-dark); 
+}
+
+.ter-action-btn[data-ter-back]:hover { 
+  background: var(--text-dark); 
+  color: var(--white); 
 }
 
 /* Minimized state */

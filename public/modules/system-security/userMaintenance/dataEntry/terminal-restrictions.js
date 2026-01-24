@@ -2,10 +2,20 @@
   let UserService;
 
   async function loadServices() {
-    const { ServiceLoader } = window;
-    await ServiceLoader.loadCore();
-    await ServiceLoader.loadUserService();
-    UserService = window.UserService;
+    try {
+      const { ServiceLoader } = window;
+      if (!ServiceLoader) {
+        console.error('❌ Terminal Restrictions: ServiceLoader not available');
+        return;
+      }
+      
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadUserService();
+      UserService = window.UserService;
+      console.log('✅ Terminal Restrictions: Services loaded successfully');
+    } catch (error) {
+      console.error('❌ Terminal Restrictions: Error loading services:', error);
+    }
   }
 
   async function fetchUserTerminals() {
@@ -184,10 +194,22 @@
   }
 
   async function init() {
-    await loadServices();
-    wireTitleBar();
-    wireActionButtons();
-    await fetchUserTerminals();
+    try {
+      console.log('🔄 Terminal Restrictions: Initializing...');
+      
+      await loadServices();
+      wireTitleBar();
+      wireActionButtons();
+      
+      // Only fetch data if services loaded successfully
+      if (UserService) {
+        await fetchUserTerminals();
+      }
+      
+      console.log('✅ Terminal Restrictions: Initialization complete');
+    } catch (error) {
+      console.error('❌ Terminal Restrictions: Initialization error:', error);
+    }
   }
 
   // Initialize when DOM is ready

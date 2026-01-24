@@ -1,316 +1,327 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Exit Types · MicroFinance</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exit Types · MicroFinance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="exit-types-new.css">
 </head>
 
-<body class="exit-types copilot-theme" data-page="exit-types">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="cm-workspace">
-    <form id="exit-types-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="Options menu"></aside>
-
-      <section class="cm-legacy-content">
-        <section class="et-top" aria-label="Exit types">
-          <div class="et-form-band" aria-hidden="true"></div>
-
-          <div class="p-3 pt-2">
-            <div class="row g-3 align-items-center">
-              <div class="col-12 col-md-2">
-                <label class="cbs-label text-primary" for="ExitTypeId">Exit Type ID</label>
-              </div>
-              <div class="col-12 col-md-10">
-                <div class="input-group">
-                  <input class="form-control" id="ExitTypeId" name="ExitTypeId" style="max-width: 300px" />
-                  <input class="form-control" id="ExitTypeName" name="ExitTypeName" />
-                  <button type="button" class="btn btn-outline-primary" data-et-lookup="exit-type" aria-label="Lookup Exit Type">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <div class="cm-scroll-region">
-          <section class="et-section mt-3" aria-label="Allow reinstatement">
-            <header class="et-section__head">
-              <h6 class="et-section__title mb-0">Allow Reinstatement</h6>
-              <div class="form-check et-head-check">
-                <input class="form-check-input" type="checkbox" id="AllowReinstatement" />
-                <label class="form-check-label" for="AllowReinstatement">&nbsp;</label>
-              </div>
-            </header>
-
-            <div class="p-3">
-              <div class="et-reinstate-grid">
-                <div class="et-reinstate-item">
-                  <label class="et-check-label" for="ReopenAccounts">Reopen Accounts</label>
-                  <input class="form-check-input" type="checkbox" id="ReopenAccounts" />
-                </div>
-                <div class="et-reinstate-item">
-                  <label class="et-check-label" for="AllowMovingToOtherGroup">Allow Moving To Other Group</label>
-                  <input class="form-check-input" type="checkbox" id="AllowMovingToOtherGroup" />
-                </div>
-                <div class="et-reinstate-item">
-                  <label class="et-check-label" for="ChargeOffNotRecovered">Even If Charge-Off Not Recovered</label>
-                  <input class="form-check-input" type="checkbox" id="ChargeOffNotRecovered" />
-                </div>
-                <div class="et-reinstate-item">
-                  <label class="et-check-label" for="ForfeitNotRecovered">Even If Forfeit Is Not Recovered</label>
-                  <input class="form-check-input" type="checkbox" id="ForfeitNotRecovered" />
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <main class="content">
+                <!-- Status Message -->
+                <div id="statusMessage" class="status hidden" role="alert">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span class="status-text">Status message appears here</span>
+                    <button type="button" class="status-close" aria-label="Close">
+                        <i class="bi bi-x"></i>
+                    </button>
                 </div>
 
-                <div class="et-row et-row--fields">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-md-5 text-end">
-                      <label class="cbs-label" for="NotAllowedAfterDays">Not Allowed After (Days)</label>
-                    </div>
-                    <div class="col-12 col-md-7">
-                      <input class="form-control" id="NotAllowedAfterDays" name="NotAllowedAfterDays" style="max-width: 120px" />
-                    </div>
-                  </div>
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-md-5 text-end">
-                      <label class="cbs-label" for="WithinDays">Within (Days)</label>
-                    </div>
-                    <div class="col-12 col-md-7">
-                      <div class="input-group" style="max-width: 300px">
-                        <input class="form-control" id="WithinDays" name="WithinDays" style="max-width: 120px" />
-                        <select class="form-select" id="WithinLevel" name="WithinLevel">
-                          <option selected>Same Level</option>
-                          <option>Across Levels</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-md-5 text-end">
-                      <label class="cbs-label" for="AfterDays">After (Days)</label>
-                    </div>
-                    <div class="col-12 col-md-7">
-                      <div class="input-group" style="max-width: 300px">
-                        <input class="form-control" id="AfterDays" name="AfterDays" style="max-width: 120px" />
-                        <select class="form-select" id="AfterLevel" name="AfterLevel">
-                          <option selected>Same Level</option>
-                          <option>Across Levels</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="et-panels mt-3" aria-label="Exit rules">
-            <article class="et-panel" aria-label="On exit">
-              <header class="et-panel__head">
-                <h6 class="et-panel__title mb-0">On Exit</h6>
-              </header>
-              <div class="p-3">
-                <div class="et-checklist">
-                  <label class="et-check">
-                    <span>Forgo Interest Due</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Forgo Charges Due</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Forgo Future Interest</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Pay Saving Interest</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Forfeit Savings</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Close Client</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                </div>
-              </div>
-            </article>
-
-            <article class="et-panel" aria-label="On loan outstanding">
-              <header class="et-panel__head">
-                <h6 class="et-panel__title mb-0">On Loan Outstanding</h6>
-              </header>
-              <div class="p-3">
-                <div class="et-checklist">
-                  <label class="et-check">
-                    <span>Forfeit Collateral</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Charge-Off</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                  <label class="et-check">
-                    <span>Allow Write Off</span>
-                    <input class="form-check-input" type="checkbox" />
-                  </label>
-                </div>
-
-                <div class="et-chargeoff mt-3">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-md-5">
-                      <label class="cbs-label" for="ExitChargeOffType">Exit Charge-Off Type</label>
-                    </div>
-                    <div class="col-12 col-md-7">
-                      <select class="form-select" id="ExitChargeOffType" name="ExitChargeOffType">
-                        <option selected>--Select--</option>
-                        <option>Standard</option>
-                        <option>Exceptional</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </section>
-
-          <section class="et-bts mt-3" aria-label="Behind the scene">
-            <div class="et-bts__band" aria-hidden="true">
-              <span>Behind The Scene</span>
-            </div>
-
-            <div class="p-3 pt-2">
-              <div class="row g-3">
-                <div class="col-12 col-lg-6">
-                  <div class="et-subcard">
-                    <div class="et-subcard__head">Current Year</div>
-                    <div class="p-3">
-                      <div class="row g-2 align-items-center">
-                        <div class="col-12 col-md-6">
-                          <label class="cbs-label" for="CurrentYearExitFor">Exit For This Type</label>
+                <form id="exit-types-form" autocomplete="off">
+                    <!-- Exit Type Identifier Section -->
+                    <section class="card">
+                        <header class="card-header">
+                            <i class="bi bi-tag" aria-hidden="true"></i>
+                            <span>Exit Type Identifier</span>
+                        </header>
+                        <div class="card-body">
+                            <div class="form-control-group">
+                                <label for="ExitTypeId" class="form-label">
+                                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                    <span>Exit Type ID</span>
+                                </label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="ExitTypeId" name="ExitTypeId" placeholder="Exit Type ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="ExitTypeName" name="ExitTypeName" placeholder="Exit Type Name" readonly>
+                                    </div>
+                                    <button type="button" class="search-btn" data-et-lookup="exit-type" aria-label="Search Exit Type">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-12 col-md-6">
-                          <input class="form-control" id="CurrentYearExitFor" name="CurrentYearExitFor" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                          <label class="cbs-label" for="CurrentYearTotal">Total Exits</label>
-                        </div>
-                        <div class="col-12 col-md-6">
-                          <input class="form-control" id="CurrentYearTotal" name="CurrentYearTotal" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                    </section>
 
-                <div class="col-12 col-lg-6">
-                  <div class="et-subcard">
-                    <div class="et-subcard__head">Previous Year</div>
-                    <div class="p-3">
-                      <div class="row g-2 align-items-center">
-                        <div class="col-12 col-md-6">
-                          <label class="cbs-label" for="PreviousYearExitFor">Exit For This Type</label>
-                        </div>
-                        <div class="col-12 col-md-6">
-                          <input class="form-control" id="PreviousYearExitFor" name="PreviousYearExitFor" />
-                        </div>
-                        <div class="col-12 col-md-6">
-                          <label class="cbs-label" for="PreviousYearTotal">Total Exits</label>
-                        </div>
-                        <div class="col-12 col-md-6">
-                          <input class="form-control" id="PreviousYearTotal" name="PreviousYearTotal" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                    <!-- Allow Reinstatement Section -->
+                    <section class="card">
+                        <header class="card-header">
+                            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+                            <span>Allow Reinstatement</span>
+                            <label class="header-checkbox">
+                                <input type="checkbox" id="AllowReinstatement" name="AllowReinstatement">
+                            </label>
+                        </header>
+                        <div class="card-body">
+                            <div class="checkbox-grid">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ReopenAccounts" name="ReopenAccounts">
+                                    <span>Reopen Accounts</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="AllowMovingToOtherGroup" name="AllowMovingToOtherGroup">
+                                    <span>Allow Moving To Other Group</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ChargeOffNotRecovered" name="ChargeOffNotRecovered">
+                                    <span>Even If Charge-Off Not Recovered</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ForfeitNotRecovered" name="ForfeitNotRecovered">
+                                    <span>Even If Forfeit Is Not Recovered</span>
+                                </label>
+                            </div>
 
-              <div class="et-audit mt-3">
-                <div class="row g-3 align-items-center">
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2 align-items-center">
-                      <div class="col-12 col-md-5">
-                        <label class="cbs-label" for="CreatedBy">Created By</label>
-                      </div>
-                      <div class="col-12 col-md-7">
-                        <input class="form-control" id="CreatedBy" name="CreatedBy" />
-                      </div>
-                      <div class="col-12 col-md-5">
-                        <label class="cbs-label" for="CreatedOn">Created On</label>
-                      </div>
-                      <div class="col-12 col-md-7">
-                        <input class="form-control" id="CreatedOn" name="CreatedOn" />
-                      </div>
-                    </div>
-                  </div>
+                            <div class="form-grid three-col" style="margin-top: 16px;">
+                                <div class="form-control-group">
+                                    <label for="NotAllowedAfterDays" class="form-label">
+                                        <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                                        <span>Not Allowed After (Days)</span>
+                                    </label>
+                                    <input type="number" class="form-control" id="NotAllowedAfterDays" name="NotAllowedAfterDays" placeholder="0">
+                                </div>
 
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2 align-items-center">
-                      <div class="col-12 col-md-5">
-                        <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                      </div>
-                      <div class="col-12 col-md-7">
-                        <input class="form-control" id="ModifiedBy" name="ModifiedBy" />
-                      </div>
-                      <div class="col-12 col-md-5">
-                        <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                      </div>
-                      <div class="col-12 col-md-7">
-                        <input class="form-control" id="ModifiedOn" name="ModifiedOn" />
-                      </div>
-                    </div>
-                  </div>
+                                <div class="form-control-group">
+                                    <label for="WithinDays" class="form-label">
+                                        <i class="bi bi-calendar-range" aria-hidden="true"></i>
+                                        <span>Within (Days)</span>
+                                    </label>
+                                    <div class="input-pair">
+                                        <input type="number" class="form-control" id="WithinDays" name="WithinDays" placeholder="0">
+                                        <select class="form-control" id="WithinLevel" name="WithinLevel">
+                                            <option value="same">Same Level</option>
+                                            <option value="across">Across Levels</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2 align-items-center">
-                      <div class="col-12 col-md-5">
-                        <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                      </div>
-                      <div class="col-12 col-md-7">
-                        <input class="form-control" id="SupervisedBy" name="SupervisedBy" />
-                      </div>
-                      <div class="col-12 col-md-5">
-                        <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                      </div>
-                      <div class="col-12 col-md-7">
-                        <input class="form-control" id="SupervisedOn" name="SupervisedOn" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+                                <div class="form-control-group">
+                                    <label for="AfterDays" class="form-label">
+                                        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                                        <span>After (Days)</span>
+                                    </label>
+                                    <div class="input-pair">
+                                        <input type="number" class="form-control" id="AfterDays" name="AfterDays" placeholder="0">
+                                        <select class="form-control" id="AfterLevel" name="AfterLevel">
+                                            <option value="same">Same Level</option>
+                                            <option value="across">Across Levels</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- On Exit Section -->
+                    <section class="card">
+                        <header class="card-header">
+                            <i class="bi bi-check-circle" aria-hidden="true"></i>
+                            <span>On Exit</span>
+                        </header>
+                        <div class="card-body">
+                            <div class="checkbox-grid">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ForgoInterestDue" name="ForgoInterestDue">
+                                    <span>Forgo Interest Due</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ForgoChargesDue" name="ForgoChargesDue">
+                                    <span>Forgo Charges Due</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ForgoFutureInterest" name="ForgoFutureInterest">
+                                    <span>Forgo Future Interest</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="PaySavingInterest" name="PaySavingInterest">
+                                    <span>Pay Saving Interest</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ForfeitSavings" name="ForfeitSavings">
+                                    <span>Forfeit Savings</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="CloseClient" name="CloseClient">
+                                    <span>Close Client</span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- On Loan Outstanding Section -->
+                    <section class="card">
+                        <header class="card-header">
+                            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                            <span>On Loan Outstanding</span>
+                        </header>
+                        <div class="card-body">
+                            <div class="checkbox-grid">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ForfeitCollateral" name="ForfeitCollateral">
+                                    <span>Forfeit Collateral</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="ChargeOff" name="ChargeOff">
+                                    <span>Charge-Off</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="AllowWriteOff" name="AllowWriteOff">
+                                    <span>Allow Write Off</span>
+                                </label>
+                            </div>
+
+                            <div class="form-control-group" style="margin-top: 16px;">
+                                <label for="ExitChargeOffType" class="form-label">
+                                    <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                                    <span>Exit Charge-Off Type</span>
+                                </label>
+                                <select class="form-control" id="ExitChargeOffType" name="ExitChargeOffType">
+                                    <option value="">--Select--</option>
+                                    <option value="standard">Standard</option>
+                                    <option value="exceptional">Exceptional</option>
+                                </select>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Behind The Scene Section -->
+                    <section class="card">
+                        <header class="card-header">
+                            <i class="bi bi-gear" aria-hidden="true"></i>
+                            <span>Behind The Scene</span>
+                        </header>
+                        <div class="card-body">
+                            <div class="form-grid two-col">
+                                <!-- Current Year Subcard -->
+                                <div class="sub-card">
+                                    <div class="sub-card-header">Current Year</div>
+                                    <div class="sub-card-body">
+                                        <div class="form-control-group">
+                                            <label for="CurrentYearExitFor" class="form-label">
+                                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                                <span>Exit For This Type</span>
+                                            </label>
+                                            <input type="number" class="form-control" id="CurrentYearExitFor" name="CurrentYearExitFor" placeholder="0" readonly>
+                                        </div>
+                                        <div class="form-control-group">
+                                            <label for="CurrentYearTotal" class="form-label">
+                                                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                                                <span>Total Exits</span>
+                                            </label>
+                                            <input type="number" class="form-control" id="CurrentYearTotal" name="CurrentYearTotal" placeholder="0" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Previous Year Subcard -->
+                                <div class="sub-card">
+                                    <div class="sub-card-header">Previous Year</div>
+                                    <div class="sub-card-body">
+                                        <div class="form-control-group">
+                                            <label for="PreviousYearExitFor" class="form-label">
+                                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                                <span>Exit For This Type</span>
+                                            </label>
+                                            <input type="number" class="form-control" id="PreviousYearExitFor" name="PreviousYearExitFor" placeholder="0" readonly>
+                                        </div>
+                                        <div class="form-control-group">
+                                            <label for="PreviousYearTotal" class="form-label">
+                                                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                                                <span>Total Exits</span>
+                                            </label>
+                                            <input type="number" class="form-control" id="PreviousYearTotal" name="PreviousYearTotal" placeholder="0" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Audit Trail -->
+                            <div class="form-grid three-col" style="margin-top: 16px;">
+                                <div class="form-control-group">
+                                    <label for="CreatedBy" class="form-label">
+                                        <i class="bi bi-person-plus" aria-hidden="true"></i>
+                                        <span>Created By</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="ModifiedBy" class="form-label">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        <span>Modified By</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="SupervisedBy" class="form-label">
+                                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                                        <span>Supervised By</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="CreatedOn" class="form-label">
+                                        <i class="bi bi-calendar-plus" aria-hidden="true"></i>
+                                        <span>Created On</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="ModifiedOn" class="form-label">
+                                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                                        <span>Modified On</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly>
+                                </div>
+                                <div class="form-control-group">
+                                    <label for="SupervisedOn" class="form-label">
+                                        <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                                        <span>Supervised On</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </form>
+            </main>
+
+            <!-- Action Panel -->
+            <aside class="action-panel" aria-label="Actions">
+                <button type="button" class="btn btn-view" data-et-action="view">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                    <span>View</span>
+                </button>
+                <button type="button" class="btn btn-add" data-et-action="add">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Add</span>
+                </button>
+                <button type="button" class="btn btn-edit" data-et-action="edit">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                    <span>Edit</span>
+                </button>
+                <button type="button" class="btn btn-delete" data-et-action="delete">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                    <span>Delete</span>
+                </button>
+                <button type="button" class="btn btn-save" data-et-action="save">
+                    <i class="bi bi-check-square" aria-hidden="true"></i>
+                    <span>Save</span>
+                </button>
+                <button type="button" class="btn btn-cancel" data-et-action="cancel">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i>
+                    <span>Cancel</span>
+                </button>
+            </aside>
         </div>
-      </section>
-
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action" data-et-action="view">View</button>
-          <button type="button" class="cm-shell__action" data-et-action="add" disabled>Add</button>
-          <button type="button" class="cm-shell__action" data-et-action="edit" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" data-et-action="delete" disabled>Delete</button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-et-action="save" disabled>Save</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-et-action="cancel">Cancel</button>
-        </div>
-      </aside>
-    </form>
-  </div>
+    </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
