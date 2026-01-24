@@ -7306,10 +7306,10 @@ body[data-page="lc-banks"] input[readonly] {
 /* Main application action buttons */
 body[data-page="lcpo-account-application"] .lcpo-legacy-action {
   width: 100%;
-  padding: 7px 8px;
+  padding: 7px 10.4px;
   border-radius: var(--od-radius);
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 10.5px;
+  font-weight: bold;
   border: 1px solid var(--od-border);
   background: var(--od-white);
   color: var(--od-text-dark);
