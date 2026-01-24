@@ -8,210 +8,176 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../../assets/css/fundsourcemaintenancesearch.css" />
+  <link rel="stylesheet" href="../../../modules/other-modules/fund-source-maintenance.css" />
 </head>
 
 <body class="client-maintenance copilot-theme fund-source-maintenance" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
-
-  <div class="cm-workspace">
-    <form id="fund-source-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <section class="cm-legacy-content" aria-label="Fund Source Maintenance content">
-        <div class="cm-scroll-region">
-          <section class="card-surface fsm-panel" aria-label="Fund source details">
-            <div class="fsm-panel__header">Fund Source Maintenance</div>
-            <div class="fsm-panel__body">
-              <div class="fsm-top">
-                <div class="fsm-form" role="group" aria-label="Fund source form">
-                  <div class="fsm-row">
-                    <div class="fsm-label">Funder ID</div>
-                    <div class="fsm-field">
-                      <div class="input-group">
-                        <input type="text" class="form-control" id="funderId" name="FunderID" readonly>
-                        <button type="button" class="btn btn-outline-secondary" id="openFunderSearch" title="Search Funder">
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="fsm-row">
-                    <div class="fsm-label">Funder Name</div>
-                    <div class="fsm-field">
-                      <input id="funderName" type="text" class="form-control" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row">
-                    <div class="fsm-label">Address 1</div>
-                    <div class="fsm-field">
-                      <input id="address1" type="text" class="form-control" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row">
-                    <div class="fsm-label">Address 2</div>
-                    <div class="fsm-field">
-                      <input id="address2" type="text" class="form-control" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row fsm-row--two">
-                    <div class="fsm-label">City</div>
-                    <div class="fsm-field">
-                      <select id="city" class="form-select fsm-select">
-                        <option>--Select--</option>
-                      </select>
-                    </div>
-
-                    <div class="fsm-label">Country</div>
-                    <div class="fsm-field">
-                      <select id="country" class="form-select fsm-select">
-                        <option>--Select--</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="fsm-row fsm-row--two">
-                    <div class="fsm-label">Zip Code</div>
-                    <div class="fsm-field">
-                      <input id="zipCode" type="text" class="form-control fsm-short" />
-                    </div>
-
-                    <div class="fsm-label">Email ID</div>
-                    <div class="fsm-field">
-                      <input id="emailId" type="text" class="form-control" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row fsm-row--two">
-                    <div class="fsm-label">Phone 1</div>
-                    <div class="fsm-field">
-                      <input id="phone1" type="text" class="form-control fsm-short" />
-                    </div>
-
-                    <div class="fsm-label">Phone 2</div>
-                    <div class="fsm-field">
-                      <input id="phone2" type="text" class="form-control fsm-short" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row fsm-row--two">
-                    <div class="fsm-label">Mobile</div>
-                    <div class="fsm-field">
-                      <input id="mobile" type="text" class="form-control fsm-short" />
-                    </div>
-
-                    <div class="fsm-label">Fax No</div>
-                    <div class="fsm-field">
-                      <input id="faxNo" type="text" class="form-control fsm-short" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row">
-                    <div class="fsm-label">Contact Person</div>
-                    <div class="fsm-field">
-                      <input id="contactPerson" type="text" class="form-control" />
-                    </div>
-                  </div>
-
-                  <div class="fsm-row fsm-row--remarks">
-                    <div class="fsm-label">Remarks</div>
-                    <div class="fsm-field">
-                      <textarea id="remarks" class="form-control" rows="3"></textarea>
-                    </div>
-                  </div>
+  <!-- Fund Source Maintenance Container -->
+  <div class="fsm-container">
+    <!-- Main Content Area -->
+    <div class="fsm-content">
+      <form id="fund-source-form" class="cm-shell-form" autocomplete="off" novalidate>
+        <div class="content-scroll">
+          <!-- Funder Identification Section -->
+          <div class="form-card">
+            <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+              <div class="cbs-field">
+                <label class="cbs-label" for="funderId">Funder ID</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="funderId" name="FunderID">
+                  <button type="button" class="btn btn-outline-primary" id="openFunderSearch" title="Search Funder">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
-            </div>
-          </section>
 
-          <section class="card-surface fsm-bts" aria-label="Behind The Scene">
-            <div class="fsm-bts__header">Behind The Scene</div>
-            <div class="fsm-bts__body">
-              <div class="row g-2">
-                <div class="col-12 col-lg-4">
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="createdBy">Created By</label>
-                        <input id="createdBy" type="text" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="createdOn">Created On</label>
-                        <input id="createdOn" type="text" class="form-control" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-4">
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="modifiedBy">Modified By</label>
-                        <input id="modifiedBy" type="text" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="modifiedOn">Modified On</label>
-                        <input id="modifiedOn" type="text" class="form-control" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-4">
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="supervisedBy">Supervised By</label>
-                        <input id="supervisedBy" type="text" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="supervisedOn">Supervised On</label>
-                        <input id="supervisedOn" type="text" class="form-control" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="funderName">Funder Name</label>
+                <input type="text" class="form-control" id="funderName">
               </div>
             </div>
-          </section>
-          <div id="fsmToast" class="alert alert-info mt-3 d-none" role="alert"></div>
-        </div>
-      </section>
+          </div>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="fsm-actions-top" aria-label="Navigation controls">
-          <button type="button" class="fsm-nav-btn" aria-label="Previous record" title="Previous">
-            <i class="bi bi-arrow-left"></i>
-          </button>
-          <button type="button" class="fsm-nav-btn" aria-label="Next record" title="Next">
-            <i class="bi bi-arrow-right"></i>
-          </button>
-        </div>
+          <!-- Fund Source Details Section -->
+          <div class="form-card">
+            <div class="card-header">
+              <h3><i class="bi bi-card-list"></i> Fund Source Details</h3>
+            </div>
+            <div class="cbs-grid cbs-grid--two cbs-grid--tight">
+              <div class="cbs-field">
+                <label class="cbs-label" for="address1">Address 1</label>
+                <input type="text" class="form-control" id="address1">
+              </div>
 
-        <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action">View</button>
-          <button type="button" class="cm-shell__action">Add</button>
-          <button type="button" class="cm-shell__action">Edit</button>
-          <button type="button" class="cm-shell__action">Delete</button>
-          <button type="button" class="cm-shell__action">Save</button>
-          <button type="button" class="cm-shell__action" data-always-enabled>Cancel</button>
+              <div class="cbs-field">
+                <label class="cbs-label" for="address2">Address 2</label>
+                <input type="text" class="form-control" id="address2">
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="city">City</label>
+                <select class="form-select" id="city">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="country">Country</label>
+                <select class="form-select" id="country">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="zipCode">Zip Code</label>
+                <input type="text" class="form-control" id="zipCode">
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="emailId">Email ID</label>
+                <input type="email" class="form-control" id="emailId">
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="phone1">Phone 1</label>
+                <input type="text" class="form-control" id="phone1">
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="phone2">Phone 2</label>
+                <input type="text" class="form-control" id="phone2">
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="mobile">Mobile</label>
+                <input type="text" class="form-control" id="mobile">
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="faxNo">Fax No</label>
+                <input type="text" class="form-control" id="faxNo">
+              </div>
+
+              <div class="cbs-field full-width">
+                <label class="cbs-label" for="contactPerson">Contact Person</label>
+                <input type="text" class="form-control" id="contactPerson">
+              </div>
+
+              <div class="cbs-field full-width">
+                <label class="cbs-label" for="remarks">Remarks</label>
+                <textarea class="form-control" id="remarks" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behind The Scene Section -->
+          <div class="scene-card">
+            <div class="scene-header">
+              <h3><i class="bi bi-info-circle"></i> Behind The Scene</h3>
+            </div>
+            <div class="cbs-grid cbs-grid--bts">
+              <div class="cbs-field">
+                <label class="cbs-label" for="createdBy">Created By</label>
+                <input type="text" class="form-control" id="createdBy" readonly>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="modifiedBy">Modified By</label>
+                <input type="text" class="form-control" id="modifiedBy" readonly>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="supervisedBy">Supervised By</label>
+                <input type="text" class="form-control" id="supervisedBy" readonly>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="createdOn">Created On</label>
+                <input type="text" class="form-control" id="createdOn" readonly>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="modifiedOn">Modified On</label>
+                <input type="text" class="form-control" id="modifiedOn" readonly>
+              </div>
+
+              <div class="cbs-field">
+                <label class="cbs-label" for="supervisedOn">Supervised On</label>
+                <input type="text" class="form-control" id="supervisedOn" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div id="fsmToast" class="alert alert-info d-none" role="alert"></div>
         </div>
-      </aside>
-    </form>
+      </form>
+    </div>
+
+    <!-- Action Buttons Sidebar -->
+    <aside class="action-sidebar cm-legacy-actions" aria-label="Actions">
+      <div class="action-spacer"></div>
+      <div class="action-buttons-group cm-legacy-actions__group">
+        <button type="button" class="btn-sidebar btn-view cm-shell__action">
+          <i class="bi bi-eye-fill"></i> View
+        </button>
+        <button type="button" class="btn-sidebar cm-shell__action">
+          <i class="bi bi-plus-circle"></i> Add
+        </button>
+        <button type="button" class="btn-sidebar cm-shell__action">
+          <i class="bi bi-pencil-fill"></i> Edit
+        </button>
+        <button type="button" class="btn-sidebar cm-shell__action">
+          <i class="bi bi-trash-fill"></i> Delete
+        </button>
+        <button type="button" class="btn-sidebar btn-save cm-shell__action">
+          <i class="bi bi-save-fill"></i> Save
+        </button>
+        <button type="button" class="btn-sidebar btn-cancel cm-shell__action" data-always-enabled>
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+      </div>
+    </aside>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -221,52 +187,52 @@
   <script src="../../../assets/js/services/shared/lookupService.js"></script>
   <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../../assets/js/services/other-modules/otherModulesService.js"></script>
-    <script src="../../../modules/other-modules/common/fundsourcemaintenancesearch-modal.js"></script>
-    <script>
-      // Open the funder search modal when the search button is clicked
-      document.addEventListener('DOMContentLoaded', function() {
-        const btn = document.getElementById('openFunderSearch');
-        if (!btn) return;
-        btn.addEventListener('click', function() {
-          // Create modal container if not present
-          let modal = document.getElementById('funderSearchModal');
-          if (!modal) {
-            modal = document.createElement('div');
-            modal.id = 'funderSearchModal';
-            modal.style.position = 'fixed';
-            modal.style.top = '0';
-            modal.style.left = '0';
-            modal.style.width = '100vw';
-            modal.style.height = '100vh';
-            modal.style.background = 'rgba(0,0,0,0.3)';
-            modal.style.zIndex = '9999';
-            modal.innerHTML = `
+  <script src="../../../modules/other-modules/common/fundsourcemaintenancesearch-modal.js"></script>
+  <script>
+    // Open the funder search modal when the search button is clicked
+    document.addEventListener('DOMContentLoaded', function () {
+      const btn = document.getElementById('openFunderSearch');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        // Create modal container if not present
+        let modal = document.getElementById('funderSearchModal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'funderSearchModal';
+          modal.style.position = 'fixed';
+          modal.style.top = '0';
+          modal.style.left = '0';
+          modal.style.width = '100vw';
+          modal.style.height = '100vh';
+          modal.style.background = 'rgba(0,0,0,0.3)';
+          modal.style.zIndex = '9999';
+          modal.innerHTML = `
               <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:8px;box-shadow:0 2px 16px #0002;width:600px;max-width:95vw;max-height:90vh;overflow:auto;">
                 <iframe src="../../../modules/other-modules/common/fundsourcemaintenancesearch.html" style="width:100%;height:500px;border:none;"></iframe>
                 <button id="closeFunderSearchModal" style="position:absolute;top:8px;right:8px;z-index:2;" class="btn btn-sm btn-danger">&times;</button>
               </div>
             `;
-            document.body.appendChild(modal);
-            document.getElementById('closeFunderSearchModal').onclick = function() {
-              modal.remove();
-            };
-          }
-          modal.style.display = 'block';
-        });
-
-        // Listen for funder selection from the modal
-        window.addEventListener('message', function(event) {
-          if (event.data && event.data.type === 'FUNDER_SELECTED') {
-            document.getElementById('funderId').value = event.data.funderId || '';
-            if (document.getElementById('funderName')) {
-              document.getElementById('funderName').value = event.data.data?.FunderName || '';
-            }
-            const modal = document.getElementById('funderSearchModal');
-            if (modal) modal.remove();
-          }
-        });
+          document.body.appendChild(modal);
+          document.getElementById('closeFunderSearchModal').onclick = function () {
+            modal.remove();
+          };
+        }
+        modal.style.display = 'block';
       });
-    </script>
+
+      // Listen for funder selection from the modal
+      window.addEventListener('message', function (event) {
+        if (event.data && event.data.type === 'FUNDER_SELECTED') {
+          document.getElementById('funderId').value = event.data.funderId || '';
+          if (document.getElementById('funderName')) {
+            document.getElementById('funderName').value = event.data.data?.FunderName || '';
+          }
+          const modal = document.getElementById('funderSearchModal');
+          if (modal) modal.remove();
+        }
+      });
+    });
+  </script>
   <script src="../../../assets/js/pages/other-modules/views/FundSourceMaintenance.js"></script>
 </body>
 

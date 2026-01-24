@@ -9,11 +9,11 @@
   --copilot-glass-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --copilot-text-main: #1e293b;
   --copilot-text-muted: #64748b;
+
   --dashboard-primary: var(--copilot-primary);
   --dashboard-secondary: #4f46e5;
   --dashboard-card: #ffffff;
 }
-
 /* -------------------------------------------------------------
    Account Maintenance parity classes (global, high precedence)
    Mirrors the current Account Maintenance look & feel
@@ -1520,18 +1520,24 @@ body {
 }
 
 .fund-source-maintenance .fsm-nav-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  background: linear-gradient(#f3f3f3, #d9d9d9);
-  color: #111;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 2px solid rgba(16, 185, 129, 0.55);
+  background: #ffffff;
+  color: #0f766e;
   display: grid;
   place-items: center;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .fund-source-maintenance .fsm-nav-btn:active {
   transform: translateY(1px);
+}
+
+.fund-source-maintenance .fsm-nav-btn:hover {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.75);
 }
 
 .fund-source-maintenance .fsm-bts {
@@ -1560,24 +1566,81 @@ body {
 }
 
 .fund-source-maintenance .cm-shell__action {
-  background: #e5e7eb;
-  border: 1px solid #9ca3af;
-  color: #111827;
-  text-decoration: underline;
+  justify-content: flex-start;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.78rem;
+  gap: 0.45rem;
 }
 
-.fund-source-maintenance .cm-shell__action:hover {
-  background: #dfe3e8;
-  border-color: #6b7280;
-  color: #111827;
+.fund-source-maintenance .cm-shell__action span {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.fund-source-maintenance .cm-shell__action i {
+  font-size: 0.95rem;
+  width: 1.05rem;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.fund-source-maintenance .cm-shell__action--view:not(:disabled) {
+  border-color: rgba(59, 130, 246, 0.55);
+  color: #1d4ed8;
+}
+
+.fund-source-maintenance .cm-shell__action--view:not(:disabled):hover {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.fund-source-maintenance .cm-shell__action--add:not(:disabled) {
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #059669;
+}
+
+.fund-source-maintenance .cm-shell__action--add:not(:disabled):hover {
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.fund-source-maintenance .cm-shell__action--edit:not(:disabled) {
+  border-color: rgba(245, 158, 11, 0.6);
+  color: #b45309;
+}
+
+.fund-source-maintenance .cm-shell__action--edit:not(:disabled):hover {
+  background: rgba(245, 158, 11, 0.10);
+}
+
+.fund-source-maintenance .cm-shell__action--save:not(:disabled) {
+  border-color: rgba(37, 99, 235, 0.65);
+  color: #1d4ed8;
+}
+
+.fund-source-maintenance .cm-shell__action--save:not(:disabled):hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.fund-source-maintenance .cm-shell__action--delete:not(:disabled) {
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #dc2626;
+}
+
+.fund-source-maintenance .cm-shell__action--delete:not(:disabled):hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.fund-source-maintenance .cm-shell__action--cancel:not(:disabled) {
+  border-color: rgba(100, 116, 139, 0.55);
+  color: #334155;
+}
+
+.fund-source-maintenance .cm-shell__action--cancel:not(:disabled):hover {
+  background: rgba(100, 116, 139, 0.08);
 }
 
 .fund-source-maintenance .cm-shell__action:disabled {
-  background: #f3f4f6;
-  border-color: #d1d5db;
-  color: #9ca3af;
   text-decoration: none;
-  opacity: 1;
+  opacity: 0.55;
 }
 
 /* Fixed Asset Sub Type (legacy layout with refined Client Maintenance theme) */

@@ -11,6 +11,21 @@
   const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
   const SEARCH_ENDPOINT = `${SYSTEM_CODES_BASE_URL}/api/OldAPI`;
 
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  // OldAPI samples commonly show: MM/DD/YYYY HH:mm:ss
+  function formatRequestTime(date = new Date()) {
+    const mm = pad2(date.getMonth() + 1);
+    const dd = pad2(date.getDate());
+    const yyyy = String(date.getFullYear());
+    const hh = pad2(date.getHours());
+    const mi = pad2(date.getMinutes());
+    const ss = pad2(date.getSeconds());
+    return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+  }
+
   const SearchService = {
     /**
      * Perform a search using GetSystemSearchResult endpoint
@@ -18,7 +33,10 @@
      * @returns {Promise} Normalized response
      */
     async searchClients(requestData = {}) {
-      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      // Match OldAPI naming used in sample requests
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSearchResult", requestData);
+      // Match sample RequestTime formatting (avoid touching CoreApi globally)
+      envelope.RequestTime = formatRequestTime(new Date());
 
       // Add a timeout wrapper to prevent hanging
       const timeoutPromise = new Promise((_, reject) =>

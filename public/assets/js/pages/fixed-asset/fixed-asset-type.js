@@ -10,7 +10,22 @@
 
   const state = {
     mode: MODES.VIEW,
+    currentUpdateCount: 0,
   };
+
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.();
+      return session?.operatorId || session?.operatorID || session?.OperatorID || 'CSADM';
+    } catch {
+      return 'CSADM';
+    }
+  }
+
+  function formatSmallDateTime(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
 
   function qs(sel, root = document) {
     return root.querySelector(sel);
@@ -122,10 +137,17 @@
         return;
       }
 
-      const now = new Date().toISOString();
+      const operatorId = getOperatorId();
+      const now = new Date();
+      const nowSmall = formatSmallDateTime(now);
+
+      const bankId = window.Environment?.defaultBankId || window.Environment?.bankId || '00';
+
+      const createdByFromUi = (qs('#CreatedBy')?.value || '').trim();
+      const createdOnFromUi = (qs('#CreatedOn')?.value || '').trim();
 
       const requestData = {
-        BankID: "00",
+        BankID: bankId,
         FixedAssetTypeID: typeId,
         Description: qs('#Description').value,
         RevaluationTypeID: qs('#RevaluationType').value,
@@ -135,26 +157,31 @@
         DepreciationRateTypeID: qs('#DepreciationRateType').value,
         DepreciationRateID: qs('#RateMenu').value,
         DepreciationRate: qs('#DepreciationRate').value,
-        StartDate: now,
-        EndDate: now,
+        StartDate: nowSmall,
+        EndDate: nowSmall,
         MaxExpectedAssetLife: qs('#MaxExpectedLife').value || 0,
         GenerateSchedule: qs('#GenerateSchedule').checked ? 1 : 0,
         SalvageRate: qs('#SalvageRate').value || 0,
-        CreatedBy: "CSADM",
-        CreatedOn: now,
-        ModifiedBy: "CSADM",
-        ModifiedOn: now,
-        SupervisedBy: "CSADM",
-        NewRecord: state.mode === MODES.ADD ? 1 : 0
+        CreatedBy: state.mode === MODES.ADD ? operatorId : (createdByFromUi || operatorId),
+        CreatedOn: state.mode === MODES.ADD ? nowSmall : (createdOnFromUi || nowSmall),
+        ModifiedBy: operatorId,
+        ModifiedOn: nowSmall,
+        SupervisedBy: (qs('#SupervisedBy')?.value || '').trim() || operatorId,
+        NewRecord: state.mode === MODES.ADD ? 1 : (state.currentUpdateCount || 0),
       };
 
       try {
         const resp = await service.addEditFATypes(requestData);
         if (resp && resp.success) {
           setToast("Fixed Asset Type saved successfully.", "success");
+          state.currentUpdateCount = 0;
           setMode(MODES.VIEW);
         } else {
-          setToast(resp?.message || "Failed to save.", "danger");
+          if (resp?.Status === '091' && resp?.Message?.includes('Edit already done by another User')) {
+            setToast("Edit failed: record was updated by another user. Please reload and try again.", "danger");
+          } else {
+            setToast(resp?.message || "Failed to save.", "danger");
+          }
         }
       } catch (err) {
         console.error("Save error:", err);
@@ -188,6 +215,7 @@
       }
 
       setToast("Screen cleared", "success");
+      state.currentUpdateCount = 0;
       setMode(MODES.VIEW);
     });
 
@@ -214,9 +242,11 @@
       }
 
       const requestData = {
-        BankID: "00", // Hardcoded per user sample context
+        BankID: window.Environment?.defaultBankId || window.Environment?.bankId || "00",
         FixedAssetTypeID: typeId,
-        NewRecord: 0 // Typically 0 or null for delete, following sample pattern
+        // NewRecord is a concurrency token (UpdateCount) for deletes in this system.
+        // If no record has been viewed/loaded, we fall back to 0.
+        NewRecord: state.currentUpdateCount || 0
       };
 
       try {
@@ -230,6 +260,7 @@
             form.reset();
             qsa("select", form).forEach(s => { s.selectedIndex = -1; });
           }
+          state.currentUpdateCount = 0;
           setMode(MODES.VIEW);
         } else {
           setToast(resp?.message || "Failed to delete.", "danger");
@@ -416,6 +447,9 @@
   function bindFATypesToForm(data) {
     if (!data) return;
 
+    // Track UpdateCount (used as NewRecord for edits)
+    state.currentUpdateCount = data.UpdateCount ?? data.updateCount ?? state.currentUpdateCount ?? 0;
+
     const map = {
       FixedAssetTypeID: "FixedAssetType",
       Description: "Description",
@@ -444,7 +478,8 @@
       ModifiedBy: "ModifiedBy",
       ModifiedOn: "ModifiedOn",
       SupervisedBy: "SupervisedBy",
-      SupervisedOn: "SupervisedOn"
+      SupervisedOn: "SupervisedOn",
+      // UpdateCount removed from data binding map
     };
 
     Object.keys(map).forEach(key => {

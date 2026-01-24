@@ -6,32 +6,38 @@
     let selectedRow = null;
     let selectedData = null;
 
-    // Load dependencies using ServiceLoader
-    (async () => {
-        const { ServiceLoader } = global;
-        if (!ServiceLoader) return;
-        try {
-            await ServiceLoader.loadCore();
-            await ServiceLoader.loadCommonServices(); // Loads SearchService
-            await ServiceLoader.loadScript('../../../assets/js/auth/auth.service.js');
-            init();
-        } catch (err) {
-            console.error('Error loading services:', err);
-        }
-    })();
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        init();
+    });
+
+    // Also initialize immediately if DOM is already loaded
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        init();
+    }
 
     function init() {
+        const btnSearch = document.getElementById('btnSearch');
+        const searchFields = document.querySelectorAll('.search-field');
+        
         // Add event listener to sidebar search button
-        if (btnSearch) btnSearch.addEventListener('click', onSearch);
+        if (btnSearch) {
+            btnSearch.addEventListener('click', onSearch);
+            console.log('[FunderSearch] Search button initialized');
+        }
 
         // Allow Enter key to search
         searchFields.forEach(field => {
             field.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') onSearch();
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    onSearch();
+                }
             });
         });
 
         // Handle table row clicks for selection and confirmation
+        const tableBody = document.getElementById('resultsBody');
         if (tableBody) {
             tableBody.addEventListener('click', (e) => {
                 const tr = e.target.closest('tr');
@@ -55,16 +61,29 @@
             headerSearchIcon.style.cursor = 'pointer';
             headerSearchIcon.addEventListener('click', onSearch);
         }
+        
+        // Handle cancel button
+        const cancelBtn = document.querySelector('[data-dataentry-close]');
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function() {
+                window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+            });
+        }
     }
 
     async function onSearch() {
-        console.log('Search initiated');
+        console.log('[FunderSearch] Search initiated');
+        const searchFields = document.querySelectorAll('.search-field');
+        const tableBody = document.getElementById('resultsBody');
+        
         const conditions = [];
         searchFields.forEach(field => {
             const val = field.value.trim();
             if (val) {
                 const fieldName = field.dataset.field;
-                const select = field.previousElementSibling;
+                const select = field.previousElementSibling?.querySelector?.('select') || 
+                               field.closest('.input-with-action')?.querySelector('select') ||
+                               field.closest('.input-with-operator')?.querySelector('select');
                 const op = select ? select.value : 'Like';
                 if (op === 'Like') {
                     conditions.push(`${fieldName} LIKE '%${val}%'`);
@@ -74,6 +93,7 @@
             }
         });
         const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : "";
+        
         // Get Session
         let operatorId = "CSADM";
         let branchId = "0101";
@@ -83,72 +103,80 @@
                 operatorId = session.operatorId || operatorId;
                 branchId = session.branchId || branchId;
             }
-        } catch (e) { }
-        const now = new Date();
-        const pad = n => n.toString().padStart(2, '0');
-        const requestTime = `${pad(now.getMonth()+1)}/${pad(now.getDate())}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        const payload = {
-            RequestID: "dbo.p_GetSearchResult",
-            FormId: "dbo.p_GetSearchResult",
-            RequestData: {
-                TableID: "donorid",
-                AdvFilterString: "",
-                WhereStmt: whereStmt,
-                PrevOrNext: false,
-                RefID: "",
-                OperatorID: operatorId,
-                ModuleID: 0,
-                OurBranchID: branchId,
-                SearchKey: "",
-                LanguageID: "ENG"
-            },
-            RequestTime: requestTime,
-            AppName: "PROJECT_KAIRO",
-            Checksum: ""
+        } catch (e) { 
+            console.warn('[FunderSearch] Could not get session:', e);
+        }
+        
+        const requestData = {
+            TableID: "DonorID",
+            AdvFilterString: "BankID='00'",
+            WhereStmt: whereStmt,
+            PrevOrNext: 0,
+            RefID: "",
+            OperatorID: operatorId,
+            ModuleID: 5110,
+            OurBranchID: branchId,
+            SearchKey: "",
+            LanguageID: "en"
         };
-        if (tableBody) tableBody.innerHTML = '<tr><td colspan="2" class="text-center">Searching...</td></tr>';
+        
+        if (tableBody) tableBody.innerHTML = '<tr><td colspan="2" style="padding: 20px; text-align: center;">Searching...</td></tr>';
+        
         try {
-            const result = await global.SearchService.searchClients(payload.RequestData);
+            // Check if SearchService is available
+            if (!global.SearchService) {
+                console.error('[FunderSearch] SearchService not available');
+                renderError("Search service not loaded. Please refresh the page.");
+                return;
+            }
+            
+            console.log('[FunderSearch] Calling SearchService with:', requestData);
+            const result = await global.SearchService.searchClients(requestData);
+            console.log('[FunderSearch] Search result:', result);
+            
             if (result.success) {
                 renderResults(result.data);
             } else {
                 renderError(result.message || "Search failed.");
             }
         } catch (err) {
-            console.error('Search Error:', err);
-            renderError("Error occurred during search.");
+            console.error('[FunderSearch] Search Error:', err);
+            renderError("Error occurred during search: " + err.message);
         }
     }
 
     function renderResults(data) {
+        const tableBody = document.getElementById('resultsBody');
         if (!tableBody) return;
         const rows = Array.isArray(data) ? data : (data.Details || []);
         if (rows.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">No results found.</td></tr>';
+            tableBody.innerHTML = '<tr><td colspan="2" style="padding: 20px; text-align: center; color: #666;">No results found.</td></tr>';
             return;
         }
         tableBody.innerHTML = rows.map((row) => {
             const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
             return `
-                <tr data-row="${jsonData}">
-                    <td>${row.FunderID || row.DonorID || ''}</td>
-                    <td>${row.FunderName || row.DonorName || ''}</td>
+                <tr data-row="${jsonData}" style="cursor: pointer;">
+                    <td style="padding: 8px; border: 1px solid #ddd;">${row.FunderID || row.DonorID || ''}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">${row.FunderName || row.DonorName || ''}</td>
                 </tr>
             `;
         }).join('');
     }
 
     function renderError(msg) {
-        if (tableBody) tableBody.innerHTML = `<tr><td colspan="2" class="text-center" style="color:red">${msg}</td></tr>`;
+        const tableBody = document.getElementById('resultsBody');
+        if (tableBody) tableBody.innerHTML = `<tr><td colspan="2" style="padding: 20px; text-align: center; color: red;">${msg}</td></tr>`;
     }
 
     function onConfirmSelection() {
         if (!selectedData) return;
 
-        // Send message to parent
+        // Send message to parent with full data
+        // Use DonorID or FunderID (API returns DonorID)
         window.parent.postMessage({
             type: 'FUNDER_SELECTED',
-            funderId: selectedData.FunderID,
+            funderId: selectedData.DonorID || selectedData.FunderID,
             data: selectedData
         }, '*');
 
