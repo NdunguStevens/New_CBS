@@ -890,6 +890,9 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">Client Maintenance</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="refresh" aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -944,6 +947,11 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">Customer Query</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#customerQueryModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -1263,33 +1271,8 @@
     </div>
   </div>
 
-  <!-- Theme Configuration Modal -->
-  <div class="modal fade legacy-modal" id="themeConfigurationModal" data-window-title="Theme Configuration" data-window-icon="fas fa-palette" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Theme Configuration</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close" aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/utilities/Configuration/theme-configuration.html" title="Theme Configuration" loading="lazy"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade legacy-modal" id="securityModal" data-window-title="User Access" data-window-icon="fas fa-user-shield"
-    tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="securityModal" data-window-title="User Access"
+    data-window-icon="fas fa-user-shield" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -2454,7 +2437,9 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">Account Maintenance</h4>
           <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" onclick="(function(){ const iframe = document.querySelector('#accountMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();" aria-label="Refresh window">
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#accountMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
               <i class="fas fa-sync-alt"></i>
             </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
@@ -3108,8 +3093,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lcpo-approval.html" data-refresh-on-open="true"
-            title="LC/PO Approval Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lcpo-approval.html"
+            data-refresh-on-open="true" title="LC/PO Approval Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3135,15 +3120,16 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-amendment-charges.html" data-refresh-on-open="true"
-            title="LC Amendment Charges Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-amendment-charges.html"
+            data-refresh-on-open="true" title="LC Amendment Charges Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="lcpoMaintenanceSettlementCancellationModal" data-window-title="LC/PO Maintenance/Settlement/Cancellation"
-    data-window-icon="fas fa-edit" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal" id="lcpoMaintenanceSettlementCancellationModal"
+    data-window-title="LC/PO Maintenance/Settlement/Cancellation" data-window-icon="fas fa-edit" tabindex="-1"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3162,8 +3148,9 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lcpo-maintenance-settlement-cancellation.html" data-refresh-on-open="true"
-            title="LC/PO Maintenance/Settlement/Cancellation Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lcpo-maintenance-settlement-cancellation.html"
+            data-refresh-on-open="true" title="LC/PO Maintenance/Settlement/Cancellation Workspace"
+            loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3189,8 +3176,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/lcpo-extension.html" data-refresh-on-open="true"
-            title="LC/PO Extension Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/lcpo-extension.html"
+            data-refresh-on-open="true" title="LC/PO Extension Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3216,8 +3203,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/lcpo-cancellation.html" data-refresh-on-open="true"
-            title="LC/PO Cancellation Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/lcpo-cancellation.html"
+            data-refresh-on-open="true" title="LC/PO Cancellation Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3243,8 +3230,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/messages.html" data-refresh-on-open="true"
-            title="Messages And Advises Menu Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/messages.html"
+            data-refresh-on-open="true" title="Messages And Advises Menu Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3270,8 +3257,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/discrepancies.html" data-refresh-on-open="true"
-            title="Discrepancies Menu Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/discrepancies.html"
+            data-refresh-on-open="true" title="Discrepancies Menu Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3297,8 +3284,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/availment-settlement.html" data-refresh-on-open="true"
-            title="Availment(Settlement) Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/availment-settlement.html"
+            data-refresh-on-open="true" title="Availment(Settlement) Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3324,8 +3311,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/lc-portfolio.html" data-refresh-on-open="true"
-            title="LC Portfolio Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/data-entry/lc-portfolio.html"
+            data-refresh-on-open="true" title="LC Portfolio Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3351,8 +3338,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-discrepancy-charges.html" data-refresh-on-open="true"
-            title="LC Discrepancy Charges Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-discrepancy-charges.html"
+            data-refresh-on-open="true" title="LC Discrepancy Charges Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3378,8 +3365,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-closure-charges.html" data-refresh-on-open="true"
-            title="LC Closure Charges Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-closure-charges.html"
+            data-refresh-on-open="true" title="LC Closure Charges Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -3405,8 +3392,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-settlement-charges.html" data-refresh-on-open="true"
-            title="LC Settlement Charges Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/trade-finance/lc-settlement-charges.html"
+            data-refresh-on-open="true" title="LC Settlement Charges Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -6322,7 +6309,8 @@
     <div class="modal-dialog modal-fullscreen">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0"><i class="bi bi-graph-up-arrow"></i> Social Performance Monitoring Client Score</h4>
+          <h4 class="modal-title mb-0"><i class="bi bi-graph-up-arrow"></i> Social Performance Monitoring Client Score
+          </h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -7025,8 +7013,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/FixedAssetSubType.html" data-refresh-on-open="true"
-            title="Fixed Asset Sub Type Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/FixedAssetSubType.html"
+            data-refresh-on-open="true" title="Fixed Asset Sub Type Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -7052,8 +7040,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/FixedAssetMaintenance.html" data-refresh-on-open="true"
-            title="Fixed Asset Maintenance Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/FixedAssetMaintenance.html"
+            data-refresh-on-open="true" title="Fixed Asset Maintenance Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -7079,8 +7067,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/FixedAssetDisposal.html" data-refresh-on-open="true"
-            title="Fixed Asset Disposal Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/FixedAssetDisposal.html"
+            data-refresh-on-open="true" title="Fixed Asset Disposal Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
@@ -7133,8 +7121,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/AssetReevaluation.html" data-refresh-on-open="true"
-            title="Asset Reevaluation Workspace" loading="lazy"></iframe>
+          <iframe class="legacy-modal__iframe" src="modules/fixed-asset/AssetReevaluation.html"
+            data-refresh-on-open="true" title="Asset Reevaluation Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
