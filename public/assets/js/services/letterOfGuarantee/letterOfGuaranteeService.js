@@ -1,4 +1,4 @@
-(function (global) {
+;(function (global) {
   const CoreApi = global.CoreApi;
   const Environment = global.Environment || {};
 
@@ -108,6 +108,18 @@
      */
     updateNotes(requestData) {
       const formId = "dbo.p_UpdateNotes";
+      const envelope = makeOldApiEnvelope(formId, requestData);
+      return CoreApi.post(LG_ENDPOINT, envelope);
+    }
+    ,
+    /**
+     * Add/Edit LG Account Application
+     * @param {object} requestData - Built from the LG Application form
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    addEditLGAccountApplication(requestData) {
+      // Stored procedure name is inferred; adjust if backend differs
+      const formId = "dbo.p_AddEditLGAccountApplication";
       const envelope = makeOldApiEnvelope(formId, requestData);
       return CoreApi.post(LG_ENDPOINT, envelope);
     }

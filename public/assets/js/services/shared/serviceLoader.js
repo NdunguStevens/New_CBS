@@ -2,7 +2,7 @@
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-(function (global) {
+;(function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -204,4 +204,5 @@
   };
 
   global.ServiceLoader = ServiceLoader;
+  console.log('[ServiceLoader] Registered on window:', !!global.ServiceLoader);
 })(window);

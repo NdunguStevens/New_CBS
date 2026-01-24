@@ -1,4 +1,4 @@
-(function (global) {
+;(function (global) {
   'use strict';
   
   // Prevent duplicate loading
@@ -14,6 +14,118 @@
   let keepAliveStopTimeout = null;
   let listenersWired = false;
   let initRetryCount = 0;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // LOAD DEPENDENCIES IMMEDIATELY ON SCRIPT LOAD (following client-maintenance pattern)
+  // ═══════════════════════════════════════════════════════════════════════════
+  (async () => {
+    const { ServiceLoader } = global;
+    if (!ServiceLoader) {
+      console.error('[LGAccountApplication] ServiceLoader not available');
+      return;
+    }
+
+    try {
+      console.log('[LGAccountApplication] Loading dependencies...');
+      console.log('[LGAccountApplication] ServiceLoader available:', !!ServiceLoader);
+      console.log('[LGAccountApplication] ServiceLoader.loadCore:', typeof ServiceLoader.loadCore);
+      
+      console.log('[LGAccountApplication] Calling loadCore...');
+      await ServiceLoader.loadCore();
+      console.log('[LGAccountApplication] loadCore complete, Environment:', !!global.Environment);
+      console.log('[LGAccountApplication] loadCore complete, CoreApi:', !!global.CoreApi);
+      
+      console.log('[LGAccountApplication] Calling loadLookupService...');
+      await ServiceLoader.loadLookupService();
+      console.log('[LGAccountApplication] loadLookupService complete, LookupService:', !!global.LookupService);
+      
+      console.log('[LGAccountApplication] Calling loadSearchService...');
+      await ServiceLoader.loadSearchService();
+      console.log('[LGAccountApplication] loadSearchService complete, SearchService:', !!global.SearchService);
+      
+      console.log('[LGAccountApplication] Calling loadLetterOfGuaranteeService...');
+      await ServiceLoader.loadLetterOfGuaranteeService();
+      console.log('[LGAccountApplication] loadLetterOfGuaranteeService complete, LetterOfGuaranteeService:', !!global.LetterOfGuaranteeService);
+
+      // Get service references
+      LGService = global.LetterOfGuaranteeService;
+      LookupService = global.LookupService;
+      SearchService = global.SearchService;
+
+      dependenciesReady = true;
+      console.log('[LGAccountApplication] Dependencies loaded successfully');
+
+      // Initialize page when DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    } catch (error) {
+      console.error('[LGAccountApplication] Failed to load dependencies:', error);
+      console.error('[LGAccountApplication] Error stack:', error.stack);
+    }
+  })();
+
+  const getSession = () => global.getAuthSession?.() || {};
+
+  function getOperatorId() {
+    const session = getSession();
+    return session?.operatorId || session?.name || 'cs_adm';
+  }
+
+  function getBankId() {
+    const fromField = String(getEl('BankID')?.value || '').trim();
+    if (fromField) return fromField;
+    const env = global.Environment || {};
+    return String(env.bankId || env.BankID || '00');
+  }
+
+  function getBranchId() {
+    const session = getSession();
+    return session?.branchId || session?.BranchID || '';
+  }
+
+  function clearForm() {
+    console.log('[LGAccountApplication] clearForm() called');
+    const form = document.getElementById('lg-application-form');
+    if (!form) {
+      console.warn('[LGAccountApplication] Form not found');
+      return;
+    }
+
+    // Clear all input fields (text, number, date)
+    const inputs = form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea');
+    console.log('[LGAccountApplication] Clearing', inputs.length, 'input fields');
+    inputs.forEach((input) => {
+      // Skip BranchID for now, we'll set it separately
+      if (input.id !== 'BranchID') {
+        input.value = '';
+      }
+    });
+
+    // Reset all select dropdowns to first option
+    const selects = form.querySelectorAll('select');
+    console.log('[LGAccountApplication] Resetting', selects.length, 'select dropdowns');
+    selects.forEach((select) => {
+      select.selectedIndex = 0;
+    });
+
+    // Reset BranchID to logged-in user's branch
+    const branchId = getBranchId();
+    console.log('[LGAccountApplication] Setting BranchID to:', branchId);
+    const branchIdField = document.getElementById('BranchID');
+    const branchNameField = document.getElementById('BranchName');
+    
+    if (branchIdField) {
+      branchIdField.value = branchId || '';
+    }
+    if (branchNameField) {
+      branchNameField.value = '';
+    }
+
+    console.log('[LGAccountApplication] clearForm() complete');
+  }
 
   // Tracks whether the current form is showing a successfully-loaded record.
   let hasLoadedRecord = false;
@@ -32,9 +144,102 @@
   const LOOKUP_RESULTS_BODY_ID = 'lookupResultsBody';
   const LOOKUP_RESULTS_META_ID = 'lookupResultsMeta';
 
+  const LOOKUP_SIMPLE_CONTAINER_ID = 'lookupSimpleSearch';
+  const LOOKUP_ADVANCED_CONTAINER_ID = 'lookupAdvancedSearch';
+  const LOOKUP_ADVANCED_FORM_ID = 'lookupAdvancedForm';
+  const LOOKUP_ADVANCED_SEARCH_BTN_ID = 'lookupAdvancedSearchBtn';
+  const LOOKUP_ADVANCED_CLEAR_BTN_ID = 'lookupAdvancedClearBtn';
+
   let lookupModalInstance = null;
   let activeLookup = null;
+  let lookupAutoLoadedThisShow = false;
 
+  function getLookupContext() {
+    // The lookup modal may live either in this document (standalone page)
+    // or in the parent shell document (iframe embedding).
+    const localModal = document.getElementById(LOOKUP_MODAL_ID);
+    if (localModal) return { win: window, doc: document };
+
+    try {
+      const parentWin = window.parent;
+      const parentDoc = parentWin?.document;
+      const parentModal = parentDoc?.getElementById?.(LOOKUP_MODAL_ID);
+      if (parentModal) return { win: parentWin, doc: parentDoc };
+    } catch {
+      // Cross-origin or blocked access.
+    }
+
+    return { win: window, doc: document };
+  }
+
+  function getLookupEl(id) {
+    const ctx = getLookupContext();
+    return ctx?.doc?.getElementById?.(id) || null;
+  }
+
+  function ensureLookupResultsScaffold() {
+    const ctx = getLookupContext();
+    const doc = ctx?.doc;
+    if (!doc) return;
+
+    const modalEl = doc.getElementById?.(LOOKUP_MODAL_ID);
+    if (!modalEl) return;
+
+    // If the host shell provides its own modal markup, it may not include our results table.
+    // Create it lazily so rendering always has a target.
+    if (doc.getElementById?.(LOOKUP_RESULTS_BODY_ID) && doc.getElementById?.(LOOKUP_RESULTS_HEADER_ID)) {
+      if (!doc.getElementById?.(LOOKUP_RESULTS_META_ID)) {
+        const modalBody = modalEl.querySelector?.('.modal-body');
+        if (modalBody) {
+          const meta = doc.createElement('div');
+          meta.className = 'text-muted small';
+          meta.id = LOOKUP_RESULTS_META_ID;
+          modalBody.appendChild(meta);
+        }
+      }
+      return;
+    }
+
+    const modalBody = modalEl.querySelector?.('.modal-body') || modalEl;
+    if (!modalBody) return;
+
+    const tableWrap = doc.createElement('div');
+    tableWrap.className = 'table-responsive';
+
+    const table = doc.createElement('table');
+    table.className = 'table table-sm table-hover align-middle';
+    table.id = 'lookupResultsTable';
+
+    const thead = doc.createElement('thead');
+    const headRow = doc.createElement('tr');
+    headRow.id = LOOKUP_RESULTS_HEADER_ID;
+    thead.appendChild(headRow);
+
+    const tbody = doc.createElement('tbody');
+    tbody.id = LOOKUP_RESULTS_BODY_ID;
+
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    tableWrap.appendChild(table);
+
+    const meta = doc.createElement('div');
+    meta.className = 'text-muted small';
+    meta.id = LOOKUP_RESULTS_META_ID;
+
+    modalBody.appendChild(tableWrap);
+    modalBody.appendChild(meta);
+  }
+  function showToast(message, type = 'info') {
+    const toast = document.getElementById('formToast');
+    if (toast) {
+      toast.className = `alert alert-${type} mt-3`;
+      toast.textContent = message;
+      toast.classList.remove('d-none');
+      setTimeout(() => toast.classList.add('d-none'), 5000);
+    } else {
+      alert(message);
+    }
+  }
   function getEl(id) {
     return document.getElementById(id);
   }
@@ -52,31 +257,45 @@
   }
 
   function ensureLookupModal() {
-    const modalEl = getEl(LOOKUP_MODAL_ID);
-    if (!modalEl) return null;
-    if (!lookupModalInstance && global.bootstrap?.Modal) {
-      lookupModalInstance = global.bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: 'static' });
+    const ctx = getLookupContext();
+    const modalEl = ctx?.doc?.getElementById?.(LOOKUP_MODAL_ID);
+    if (!modalEl) {
+      console.warn('[LGAccountApplication] Lookup modal element not found in current or parent document');
+      return null;
+    }
+
+    const bootstrapRef = ctx?.win?.bootstrap;
+    if (!lookupModalInstance && bootstrapRef?.Modal) {
+      lookupModalInstance = bootstrapRef.Modal.getOrCreateInstance(modalEl, { backdrop: 'static' });
+    } else if (!lookupModalInstance && !bootstrapRef?.Modal) {
+      console.warn('[LGAccountApplication] Bootstrap Modal not available on lookup window');
     }
     return lookupModalInstance;
   }
 
   function clearLookupResults() {
-    const headerEl = getEl(LOOKUP_RESULTS_HEADER_ID);
-    const bodyEl = getEl(LOOKUP_RESULTS_BODY_ID);
-    const metaEl = getEl(LOOKUP_RESULTS_META_ID);
+    ensureLookupResultsScaffold();
+    const headerEl = getLookupEl(LOOKUP_RESULTS_HEADER_ID);
+    const bodyEl = getLookupEl(LOOKUP_RESULTS_BODY_ID);
+    const metaEl = getLookupEl(LOOKUP_RESULTS_META_ID);
     if (headerEl) headerEl.innerHTML = '';
     if (bodyEl) bodyEl.innerHTML = '';
     if (metaEl) metaEl.textContent = '';
   }
 
   function setLookupMeta(text) {
-    const metaEl = getEl(LOOKUP_RESULTS_META_ID);
+    ensureLookupResultsScaffold();
+    const metaEl = getLookupEl(LOOKUP_RESULTS_META_ID);
     if (metaEl) metaEl.textContent = text || '';
   }
 
   function renderLookupResults(rows, columns) {
-    const headerEl = getEl(LOOKUP_RESULTS_HEADER_ID);
-    const bodyEl = getEl(LOOKUP_RESULTS_BODY_ID);
+    ensureLookupResultsScaffold();
+    const ctx = getLookupContext();
+    const doc = ctx?.doc || document;
+
+    const headerEl = getLookupEl(LOOKUP_RESULTS_HEADER_ID);
+    const bodyEl = getLookupEl(LOOKUP_RESULTS_BODY_ID);
     if (!headerEl || !bodyEl) return;
 
     headerEl.innerHTML = '';
@@ -84,17 +303,17 @@
 
     const headerCells = ['Select', ...columns];
     for (const col of headerCells) {
-      const th = document.createElement('th');
+      const th = doc.createElement('th');
       th.scope = 'col';
       th.textContent = col;
       headerEl.appendChild(th);
     }
 
     for (const row of rows) {
-      const tr = document.createElement('tr');
+      const tr = doc.createElement('tr');
 
-      const selectTd = document.createElement('td');
-      const btn = document.createElement('button');
+      const selectTd = doc.createElement('td');
+      const btn = doc.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-sm btn-success';
       btn.textContent = 'Select';
@@ -109,7 +328,7 @@
       tr.appendChild(selectTd);
 
       for (const col of columns) {
-        const td = document.createElement('td');
+        const td = doc.createElement('td');
         const val = row?.[col];
         td.textContent = val === null || val === undefined ? '' : String(val);
         tr.appendChild(td);
@@ -121,8 +340,16 @@
 
   // Immediately enable critical fields before anything else
   function forceEnableFields() {
+    const formMode = (document.getElementById('lg-application-form')?.dataset?.mode || 'view').toLowerCase();
+    const shouldEnable = (id) => {
+      if (id === 'BranchID') return true;
+      if (id === 'ApplicationID') return formMode === 'view';
+      return false;
+    };
+
     const fieldsToEnable = ['BranchID', 'ApplicationID'];
     fieldsToEnable.forEach(id => {
+      if (!shouldEnable(id)) return;
       const el = document.getElementById(id);
       if (el) {
         el.disabled = false;
@@ -217,15 +444,25 @@
       });
 
       // Now apply our intentional disabled states.
-      // Requirement: View/Add must be enabled on page load (and remain usable).
-      // Keep View/Add enabled even if a record is loaded or the mode is add/edit.
-      if (addBtn) addBtn.disabled = false;
-      if (viewBtn) viewBtn.disabled = false;
-
-      // Edit/Delete enabled ONLY if a record is loaded (Viewed).
-      // Edit can still be disabled while in edit mode (optional UX).
-      if (editBtn) editBtn.disabled = !hasLoadedRecord || mode === 'edit';
-      if (deleteBtn) deleteBtn.disabled = !hasLoadedRecord;
+      // When in 'add' or 'edit' mode, disable View/Add/Edit/Delete buttons
+      // When in 'view' mode, enable View/Add, and conditionally enable Edit/Delete based on whether a record is loaded
+      const isEditingMode = mode === 'add' || mode === 'edit';
+      
+      if (isEditingMode) {
+        // Disable all mode buttons when actively editing
+        if (viewBtn) viewBtn.disabled = true;
+        if (addBtn) addBtn.disabled = true;
+        if (editBtn) editBtn.disabled = true;
+        if (deleteBtn) deleteBtn.disabled = true;
+      } else {
+        // In view mode, keep View/Add enabled
+        if (viewBtn) viewBtn.disabled = false;
+        if (addBtn) addBtn.disabled = false;
+        
+        // Edit/Delete enabled ONLY if a record is loaded
+        if (editBtn) editBtn.disabled = !hasLoadedRecord;
+        if (deleteBtn) deleteBtn.disabled = !hasLoadedRecord;
+      }
 
       // When intentionally disabled, let browser styling handle it.
       if (addBtn?.disabled && addBtn.style) addBtn.style.pointerEvents = '';
@@ -317,8 +554,11 @@
         const t = m.target;
         if (!t || !ids.includes(t.id)) continue;
         if (m.type === 'attributes') {
-          // Any time another script toggles these flags, undo it immediately.
-          if (t.disabled || t.readOnly || t.hasAttribute('disabled') || t.hasAttribute('readonly')) {
+          const mode = (document.getElementById('lg-application-form')?.dataset?.mode || 'view').toLowerCase();
+          const shouldForceEnable = (t.id === 'BranchID') || (t.id === 'ApplicationID' && mode === 'view');
+
+          // Any time another script toggles these flags, undo it immediately (when allowed).
+          if (shouldForceEnable && (t.disabled || t.readOnly || t.hasAttribute('disabled') || t.hasAttribute('readonly'))) {
             forceEnableFields();
           }
         }
@@ -369,90 +609,19 @@
     applyModeButtonState();
   });
 
-  // Load dependencies
-  function getAssetsJsBaseUrl() {
-    // Resolve relative to the current page so this works under file:// and under
-    // different hosting roots (not only at /).
-    try {
-      return new URL('../../../assets/js/', document.baseURI).toString();
-    } catch {
-      return '/assets/js/';
-    }
-  }
-
+  // Helper for lazy dependency check (used by doLookupSearch)
   async function ensureDependenciesLoaded() {
     if (dependenciesReady) return;
-    if (dependenciesPromise) {
-      await dependenciesPromise;
-      return;
+    // Dependencies are loaded at script start; just wait a bit if still loading
+    let retries = 0;
+    while (!dependenciesReady && retries < 50) {
+      await new Promise(r => setTimeout(r, 100));
+      retries++;
     }
-
-    const { ServiceLoader } = global;
-    if (!ServiceLoader) {
-      throw new Error('ServiceLoader not found');
-    }
-
-    dependenciesPromise = (async () => {
-      console.log('[LGAccountApplication] Loading dependencies...');
-
-      const baseAssetsJs = getAssetsJsBaseUrl();
-      const coreApiUrl = new URL('services/shared/coreApi.js', baseAssetsJs).toString();
-      const lgServiceUrl = new URL('services/letterOfGuarantee/letterOfGuaranteeService.js', baseAssetsJs).toString();
-      const lookupServiceUrl = new URL('services/shared/lookupService.js', baseAssetsJs).toString();
-      const searchServiceUrl = new URL('services/shared/searchService.js', baseAssetsJs).toString();
-
-      // Don't call ServiceLoader.loadCore() here because it hard-codes absolute
-      // '/assets/js/...' paths. Load what we need relative to the page instead.
-      await ServiceLoader.loadScript(coreApiUrl);
-      await ServiceLoader.loadScript(lgServiceUrl);
-      await ServiceLoader.loadScript(lookupServiceUrl);
-      await ServiceLoader.loadScript(searchServiceUrl);
-
-      LGService = await ServiceLoader.waitForService('LetterOfGuaranteeService', 8000);
-      LookupService = await ServiceLoader.waitForService('LookupService', 8000);
-      SearchService = await ServiceLoader.waitForService('SearchService', 8000);
-
-      dependenciesReady = true;
-      console.log('[LGAccountApplication] Dependencies loaded successfully');
-    })();
-
-    try {
-      await dependenciesPromise;
-    } finally {
-      // Allow retry if something failed.
-      if (!dependenciesReady) dependenciesPromise = null;
+    if (!dependenciesReady) {
+      throw new Error('Dependencies not loaded');
     }
   }
-
-  (async () => {
-    try {
-      await ensureDependenciesLoaded();
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
-    } catch (error) {
-      console.error('[LGAccountApplication] Failed to load dependencies:', error);
-
-      // Still set up the page shell so clicks respond with actionable messages.
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          try {
-            setupEventListeners();
-          } catch (e) {
-            console.error('[LGAccountApplication] Failed to setup event listeners:', e);
-          }
-        });
-      } else {
-        try {
-          setupEventListeners();
-        } catch (e) {
-          console.error('[LGAccountApplication] Failed to setup event listeners:', e);
-        }
-      }
-    }
-  })();
 
   function init() {
     if (!dependenciesReady) {
@@ -485,6 +654,7 @@
     }
     
     setupEventListeners();
+    wireLocalAmountAutoCalc();
     loadPurposeDropdown();
     wireLookupModalEvents();
 
@@ -545,9 +715,33 @@
       legacyAddBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
+        
+        console.log('[LGAccountApplication] Add button clicked');
+        
         const form = document.getElementById('lg-application-form');
+        
+        // Clear all form controls
+        clearForm();
+        
+        // Reset state
         hasLoadedRecord = false;
+        
+        // Set mode to 'add' which will:
+        // - Enable editable fields
+        // - Disable View, Add, Edit, Delete buttons
+        // - Enable Save, Cancel buttons
         setMode(form, 'add');
+        
+        // Apply button states explicitly
+        applyModeButtonState();
+        
+        // Set focus to ClientID field
+        setTimeout(() => {
+          const clientIdField = document.getElementById('ClientID');
+          if (clientIdField) {
+            clientIdField.focus();
+          }
+        }, 100);
       });
     }
     
@@ -583,12 +777,49 @@
           e.preventDefault();
           e.stopPropagation();
           e.stopImmediatePropagation();
+          
           if (mode === 'add') {
+            // Clear all form controls
+            clearForm();
             hasLoadedRecord = false;
+            setMode(form, mode);
+            applyModeButtonState();
+            
+            // Set focus to ClientID field
+            setTimeout(() => {
+              const clientIdField = document.getElementById('ClientID');
+              if (clientIdField) {
+                clientIdField.focus();
+              }
+            }, 100);
+          } else {
+            setMode(form, mode);
           }
-          setMode(form, mode);
           return false;
         }
+      }
+
+      // Handle action buttons (save/cancel/delete)
+      const actionBtn = target.closest('[data-lg-action]');
+      if (actionBtn) {
+        const action = actionBtn.getAttribute('data-lg-action');
+        console.log('[LGAccountApplication] Action button clicked:', action);
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        if (action === 'save') {
+          // Invoke application save
+          handleSaveApplication();
+          return false;
+        }
+        if (action === 'cancel') {
+          // Return to view mode
+          if (form) setMode(form, 'view');
+          applyModeButtonState();
+          return false;
+        }
+        // Delete action can be implemented later
       }
     }, true); // Capture phase - runs BEFORE any other click handlers
     
@@ -608,20 +839,57 @@
     const normalized = (mode || 'view').toLowerCase();
     form.dataset.mode = normalized;
 
+    // Requirement: Only clear ApplicationID when entering Add (not Edit).
+    if (normalized === 'add') {
+      setFieldValue('ApplicationID', '');
+    }
+
     const isEditable = normalized === 'add' || normalized === 'edit';
     form.querySelectorAll('[data-editable="true"]').forEach((el) => {
-      // Skip BranchID and ApplicationID - keep them always enabled
-      if (el.id === 'BranchID' || el.id === 'ApplicationID') {
+      // BranchID must remain enabled in all modes.
+      if (el.id === 'BranchID') {
         el.disabled = false;
-      } else {
-        el.disabled = !isEditable;
+        return;
       }
+
+      // Requirement: In Add/Edit, ApplicationID input must be disabled (still usable in View).
+      if (el.id === 'ApplicationID') {
+        el.disabled = isEditable;
+        return;
+      }
+
+      // LocalAmount is never editable; it's derived from LimitAmount * ExchangeRate
+      if (el.id === 'LocalAmount') {
+        el.disabled = true;
+        el.readOnly = true;
+        return;
+      }
+
+      el.disabled = !isEditable;
     });
+
+    // Lookup/search buttons: Branch/Application are always usable for View.
+    // Client/Product/Account are only usable in Add/Edit.
+    const setLookupButtonsEnabled = (lookupKind, enabled) => {
+      document.querySelectorAll(`[data-lookup="${lookupKind}"]`).forEach((btn) => {
+        if (!btn) return;
+        btn.disabled = !enabled;
+        if (btn.disabled) btn.setAttribute('disabled', 'disabled');
+        else btn.removeAttribute('disabled');
+      });
+    };
+    setLookupButtonsEnabled('branch', true);
+    // Requirement: In Add/Edit, Application lookup button must be disabled (used in View).
+    setLookupButtonsEnabled('application', normalized === 'view');
+    setLookupButtonsEnabled('client', isEditable);
+    setLookupButtonsEnabled('product', isEditable);
+    setLookupButtonsEnabled('account', isEditable);
 
     const saveBtn = form.querySelector('[data-lg-action="save"]');
     const cancelBtn = form.querySelector('[data-lg-action="cancel"]');
     if (saveBtn) saveBtn.disabled = !isEditable;
-    if (cancelBtn) cancelBtn.disabled = !isEditable;
+    // Cancel is enabled while editing (Add/Edit) OR after a successful View load.
+    if (cancelBtn) cancelBtn.disabled = !(isEditable || (hasLoadedRecord && normalized === 'view'));
 
     form.querySelectorAll('[data-lg-mode]').forEach((btn) => {
       const btnMode = (btn.getAttribute('data-lg-mode') || '').toLowerCase();
@@ -664,29 +932,100 @@
   }
 
   function wireLookupModalEvents() {
-    const inputEl = getEl(LOOKUP_SEARCH_INPUT_ID);
-    const searchBtn = getEl(LOOKUP_SEARCH_BTN_ID);
-    const clearBtn = getEl(LOOKUP_CLEAR_BTN_ID);
-    if (!inputEl || !searchBtn || !clearBtn) return;
+    const inputEl = getLookupEl(LOOKUP_SEARCH_INPUT_ID);
+    const searchBtn = getLookupEl(LOOKUP_SEARCH_BTN_ID);
+    const clearBtn = getLookupEl(LOOKUP_CLEAR_BTN_ID);
+    ensureLookupResultsScaffold();
 
-    inputEl.addEventListener('keydown', (e) => {
+    const advancedForm = getLookupEl(LOOKUP_ADVANCED_FORM_ID);
+    const advancedSearchBtn = getLookupEl(LOOKUP_ADVANCED_SEARCH_BTN_ID);
+    const advancedClearBtn = getLookupEl(LOOKUP_ADVANCED_CLEAR_BTN_ID);
+
+    inputEl?.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        e.stopPropagation();
         doLookupSearch();
       }
     });
 
-    searchBtn.addEventListener('click', () => doLookupSearch());
-    clearBtn.addEventListener('click', () => {
+    searchBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      doLookupSearch();
+    });
+    clearBtn?.addEventListener('click', () => {
       inputEl.value = '';
       inputEl.focus();
       clearLookupResults();
       setLookupMeta('');
     });
 
-    const modalEl = getEl(LOOKUP_MODAL_ID);
+    // Advanced product lookup form (mirrors client maintenance search filters)
+    advancedForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      doLookupSearch();
+    });
+
+    // Some browsers treat nested forms oddly; bind explicit click too.
+    advancedSearchBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      doLookupSearch();
+    });
+
+    // If user hits Enter inside advanced fields, run search without bubbling.
+    advancedForm?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        doLookupSearch();
+      }
+    });
+    advancedClearBtn?.addEventListener('click', () => {
+      advancedForm?.querySelectorAll?.('[data-lookup-field]')?.forEach?.((field) => {
+        field.value = '';
+      });
+      clearLookupResults();
+      setLookupMeta('');
+    });
+
+    const modalEl = getLookupEl(LOOKUP_MODAL_ID);
     modalEl?.addEventListener('shown.bs.modal', () => {
-      setTimeout(() => inputEl.focus(), 0);
+      setTimeout(() => {
+        const advancedContainer = getLookupEl(LOOKUP_ADVANCED_CONTAINER_ID);
+        if (advancedContainer && !advancedContainer.classList.contains('d-none')) {
+          const advancedForm = getLookupEl(LOOKUP_ADVANCED_FORM_ID);
+          const scope = String(activeLookup?.lookupScope || '').trim();
+          const firstField = advancedForm?.querySelector?.(
+            `[data-lookup-scope="${scope}"]:not(.d-none) [data-lookup-field]`
+          ) || advancedForm?.querySelector?.('[data-lookup-field]');
+          firstField?.focus?.();
+
+          // Auto-load lookup results when the popup opens.
+          if (!lookupAutoLoadedThisShow && activeLookup?.autoLoadOnOpen) {
+            lookupAutoLoadedThisShow = true;
+            doLookupSearch();
+          }
+          return;
+        }
+        inputEl?.focus?.();
+
+        // For simple-search lookups, only auto-load if there is a term.
+        if (!lookupAutoLoadedThisShow && activeLookup?.autoLoadOnOpen) {
+          const term = String(inputEl?.value || '').trim();
+          if (term) {
+            lookupAutoLoadedThisShow = true;
+            doLookupSearch();
+          }
+        }
+      }, 0);
+    });
+
+    // Reset per-open autoload guard.
+    modalEl?.addEventListener('hidden.bs.modal', () => {
+      lookupAutoLoadedThisShow = false;
     });
   }
 
@@ -697,8 +1036,11 @@
       return;
     }
 
-    const modalLabelEl = getEl(LOOKUP_MODAL_LABEL_ID);
-    const inputEl = getEl(LOOKUP_SEARCH_INPUT_ID);
+    const modalLabelEl = getLookupEl(LOOKUP_MODAL_LABEL_ID);
+    const inputEl = getLookupEl(LOOKUP_SEARCH_INPUT_ID);
+    const simpleContainer = getLookupEl(LOOKUP_SIMPLE_CONTAINER_ID);
+    const advancedContainer = getLookupEl(LOOKUP_ADVANCED_CONTAINER_ID);
+    const advancedForm = getLookupEl(LOOKUP_ADVANCED_FORM_ID);
 
     const kindToConfig = {
       branch: {
@@ -706,6 +1048,9 @@
         tableId: 'BranchID',
         whereColumn: 'OurBranchID',
         prefillFromFieldId: 'BranchID',
+        useAdvancedSearch: true,
+        autoLoadOnOpen: true,
+        lookupScope: 'branch',
         onSelect: (row) => {
           setFieldValue('BranchID', row?.OurBranchID);
           setFieldValue('BranchName', row?.BranchName);
@@ -716,6 +1061,9 @@
         tableId: 'LGApplicationID',
         whereColumn: 'ApplicationID',
         prefillFromFieldId: 'ApplicationID',
+        useAdvancedSearch: true,
+        autoLoadOnOpen: true,
+        lookupScope: 'application',
         onSelect: (row) => {
           setFieldValue('ApplicationID', row?.ApplicationID);
           if (row?.ClientID) setFieldValue('ClientID', row?.ClientID);
@@ -728,6 +1076,9 @@
         tableId: 'ClientID',
         whereColumn: 'ClientID',
         prefillFromFieldId: 'ClientID',
+        useAdvancedSearch: true,
+        autoLoadOnOpen: true,
+        lookupScope: 'client',
         onSelect: (row) => {
           setFieldValue('ClientID', row?.ClientID);
           if (row?.ClientName) setFieldValue('ClientName', row?.ClientName);
@@ -740,6 +1091,9 @@
         tableId: 'ProductID',
         whereColumn: 'ProductID',
         prefillFromFieldId: 'ProductID',
+        useAdvancedSearch: true,
+        autoLoadOnOpen: true,
+        lookupScope: 'product',
         onSelect: (row) => {
           setFieldValue('ProductID', row?.ProductID);
           setFieldValue(
@@ -753,6 +1107,9 @@
         tableId: 'AccountID',
         whereColumn: 'AccountID',
         prefillFromFieldId: 'AccountID',
+        useAdvancedSearch: true,
+        autoLoadOnOpen: true,
+        lookupScope: 'account',
         onSelect: (row) => {
           setFieldValue('AccountID', row?.AccountID);
           if (row?.AccountName) setFieldValue('AccountDescription', row?.AccountName);
@@ -768,15 +1125,215 @@
     }
 
     activeLookup = cfg;
+    lookupAutoLoadedThisShow = false;
     if (modalLabelEl) modalLabelEl.textContent = cfg.title;
     clearLookupResults();
     setLookupMeta('');
+
+    // Toggle simple vs advanced search UI.
+    const showAdvanced = Boolean(cfg.useAdvancedSearch);
+    if (simpleContainer) simpleContainer.classList.toggle('d-none', showAdvanced);
+    if (advancedContainer) advancedContainer.classList.toggle('d-none', !showAdvanced);
 
     if (inputEl) {
       inputEl.value = getEl(cfg.prefillFromFieldId)?.value || '';
     }
 
+    // Scope which advanced fields are visible and prefill the primary field.
+    if (showAdvanced && advancedForm) {
+      const scope = String(cfg.lookupScope || kind || '').trim();
+
+      // Hide all scope blocks, then show only the active one.
+      advancedForm.querySelectorAll('[data-lookup-scope]')?.forEach?.((node) => {
+        node.classList.toggle('d-none', node.getAttribute('data-lookup-scope') !== scope);
+      });
+
+      // Reset all advanced fields on open (prevents stale filters between lookup types)
+      advancedForm.querySelectorAll('[data-lookup-field]')?.forEach?.((field) => {
+        field.value = '';
+      });
+
+      const prefill = String(getEl(cfg.prefillFromFieldId)?.value || '').trim();
+
+      // Pick the right primary field for prefill per lookup kind.
+      const primaryFieldByScope = {
+        branch: 'OurBranchID',
+        application: 'ApplicationID',
+        client: 'ClientID',
+        product: 'ProductID',
+        account: 'AccountID'
+      };
+      const primaryField = primaryFieldByScope[scope] || cfg.whereColumn;
+      const primaryEl = primaryField
+        ? advancedForm.querySelector?.(`[data-lookup-scope="${scope}"] [data-lookup-field="${primaryField}"]`)
+        : null;
+
+      if (primaryEl && prefill) primaryEl.value = prefill;
+    }
+
     modal.show();
+  }
+
+  async function doLookupSearch() {
+    if (!activeLookup) return;
+    
+    // Ensure dependencies are loaded before searching
+    if (!dependenciesReady) {
+      try {
+        await ensureDependenciesLoaded();
+      } catch (e) {
+        showToast('Services still loading, please try again', 'warning');
+        return;
+      }
+    }
+    
+    if (!SearchService) {
+      showToast('Search service not available', 'warning');
+      return;
+    }
+
+    const inputEl = getLookupEl(LOOKUP_SEARCH_INPUT_ID);
+    const advancedForm = getLookupEl(LOOKUP_ADVANCED_FORM_ID);
+
+    let whereStmt = '';
+
+    // Build WhereStmt from advanced filters when present; otherwise fall back to simple term.
+    if (activeLookup.useAdvancedSearch && advancedForm) {
+      const fields = Array.from(advancedForm.querySelectorAll('[data-lookup-field]'));
+      const clauses = fields
+        .map((field) => {
+          const column = field?.dataset?.lookupField;
+          const raw = String(field?.value || '').trim();
+          if (!column || !raw) return null;
+
+          const mode = advancedForm.querySelector(`[data-lookup-mode='${column}']`)?.value || 'Like';
+          const sanitized = escapeSqlLikeTerm(raw);
+          if (mode === 'Exact') return `${column} = '${sanitized}'`;
+          return `${column} like '%${sanitized}%'`;
+        })
+        .filter(Boolean);
+
+      whereStmt = clauses.length ? clauses.join(' AND ') : '';
+    } else {
+      const term = escapeSqlLikeTerm(inputEl?.value);
+      if (!term && !activeLookup.autoLoadOnOpen) {
+        showToast('Enter a search term', 'warning');
+        return;
+      }
+      if (term) {
+        whereStmt = `${activeLookup.whereColumn} like '%${term}%'`;
+      }
+    }
+
+    // Product lookup must always be restricted to LG products.
+    if (activeLookup.tableId === 'ProductID') {
+      const lgClause = "ProductTypeID = 'LG'";
+      whereStmt = whereStmt ? `${lgClause} AND ${whereStmt}` : lgClause;
+    }
+
+    // Client lookup must always be restricted to Active clients.
+    if (activeLookup.tableId === 'ClientID') {
+      const activeClause = "ClientStatusID = 'A'";
+      whereStmt = whereStmt ? `${activeClause} AND ${whereStmt}` : activeClause;
+    }
+
+    // Account lookup must always be restricted to LG product accounts (+ optional ProductID/ClientID from form).
+    if (activeLookup.tableId === 'AccountID') {
+      const lgClause = "ProductTypeID = 'LG'";
+      whereStmt = whereStmt ? `${lgClause} AND ${whereStmt}` : lgClause;
+
+      const selectedProductId = String(getEl('ProductID')?.value || '').trim();
+      if (selectedProductId) {
+        const escapedProductId = escapeSqlLikeTerm(selectedProductId);
+        const productClause = `ProductID = '${escapedProductId}'`;
+        whereStmt = whereStmt ? `${productClause} AND ${whereStmt}` : productClause;
+      }
+
+      const selectedClientId = String(getEl('ClientID')?.value || '').trim();
+      if (selectedClientId) {
+        const escapedClientId = escapeSqlLikeTerm(selectedClientId);
+        const clientClause = `ClientID = '${escapedClientId}'`;
+        whereStmt = whereStmt ? `${clientClause} AND ${whereStmt}` : clientClause;
+      }
+    }
+
+    clearLookupResults();
+    setLookupMeta('Searching...');
+
+    const extractRows = (searchResult) => {
+      const candidates = [searchResult?.data, searchResult?.Details, searchResult].filter(Boolean);
+      for (const candidate of candidates) {
+        if (Array.isArray(candidate)) return candidate;
+
+        const nested =
+          candidate?.Details?.SearchResults ||
+          candidate?.Details ||
+          candidate?.SearchResults ||
+          candidate?.Details?.Details ||
+          candidate;
+
+        if (Array.isArray(nested)) return nested;
+        if (Array.isArray(nested?.SearchResults)) return nested.SearchResults;
+        if (Array.isArray(nested?.Details)) return nested.Details;
+      }
+      return [];
+    };
+
+    try {
+      const ourBranchId = String(getEl('BranchID')?.value || '').trim();
+      const payload = {
+        TableID: activeLookup.tableId,
+        AdvFilterString: activeLookup.advFilterString || '',
+        WhereStmt: whereStmt,
+        PrevOrNext: '1',
+        RefID: '',
+        OperatorID: getOperatorId(),
+        ModuleID: 1000,
+        OurBranchID: ourBranchId
+      };
+
+      const result = await SearchService.search(payload);
+      const rows = extractRows(result);
+
+      if (!rows.length && !result?.success) {
+        setLookupMeta(result?.message || 'Search failed');
+        showToast(result?.message || 'Search failed', 'danger');
+        return;
+      }
+
+      if (!rows.length) {
+        setLookupMeta('No results');
+        showToast('No results found', 'info');
+        return;
+      }
+
+      const first = rows[0] || {};
+      const preferredCols = [
+        'OurBranchID',
+        'BranchName',
+        'ApplicationID',
+        'ClientID',
+        'ClientName',
+        'ProductID',
+        'ProductName',
+        'Description',
+        'ProductTypeID',
+        'AccountID',
+        'AccountName',
+        'CurrencyID'
+      ];
+
+      const cols = preferredCols.filter((c) => Object.prototype.hasOwnProperty.call(first, c));
+      const fallbackCols = Object.keys(first).slice(0, 6);
+      const columns = cols.length ? cols : fallbackCols;
+
+      renderLookupResults(rows, columns);
+      setLookupMeta(`${rows.length} result(s)`);
+    } catch (error) {
+      console.error('[LGAccountApplication] Lookup search failed:', error);
+      setLookupMeta('Search failed');
+      showToast('Search failed', 'danger');
+    }
   }
 
   async function handleViewApplication() {
@@ -798,9 +1355,9 @@
       const requestData = {
         ApplicationID: applicationID,
         OurBranchID: branchID,
-        OperatorID: 'CSADM', // TODO: Get from session/auth
+        OperatorID: getOperatorId(),
         Direction: '0',
-        BankID: '12' // TODO: Get from config/session
+        BankID: getBankId()
       };
 
       const result = await LGService.getLGAccountApplication(requestData);
@@ -824,7 +1381,7 @@
                 AccountID: accountId,
                 AccountSeries: 0,
                 ModuleID: 1000,
-                OperatorID: 'CSADM',
+                OperatorID: getOperatorId(),
                 Direction: 0
               }));
             }
@@ -840,12 +1397,14 @@
         } else {
           hasLoadedRecord = false;
           const form = document.getElementById('lg-application-form');
+          if (form) setMode(form, 'view');
           updateViewAddButtonState(form);
           showToast('No record found for the provided Branch ID and Application ID', 'warning');
         }
       } else {
         hasLoadedRecord = false;
         const form = document.getElementById('lg-application-form');
+        if (form) setMode(form, 'view');
         updateViewAddButtonState(form);
         showToast(result.message || 'Failed to load application', 'danger');
       }
@@ -853,6 +1412,7 @@
       console.error('[LGAccountApplication] Error loading application:', error);
       hasLoadedRecord = false;
       const form = document.getElementById('lg-application-form');
+      if (form) setMode(form, 'view');
       updateViewAddButtonState(form);
       showToast('An error occurred while loading the application', 'danger');
     }
@@ -874,12 +1434,27 @@
         WhereStmt: whereStmt,
         PrevOrNext: '1',
         RefID: '',
-        OperatorID: 'CSADM',
+        OperatorID: getOperatorId(),
         ModuleID: 1000,
         OurBranchID: ourBranchId
       });
 
-      const rows = result?.data?.Details || [];
+      const rows = (() => {
+        const candidates = [result?.data, result?.Details, result].filter(Boolean);
+        for (const candidate of candidates) {
+          if (Array.isArray(candidate)) return candidate;
+          const nested =
+            candidate?.Details?.SearchResults ||
+            candidate?.Details ||
+            candidate?.SearchResults ||
+            candidate?.Details?.Details ||
+            candidate;
+          if (Array.isArray(nested)) return nested;
+          if (Array.isArray(nested?.SearchResults)) return nested.SearchResults;
+          if (Array.isArray(nested?.Details)) return nested.Details;
+        }
+        return [];
+      })();
       const exact = rows.find((r) => String(r?.ProductID || '').trim() === productId) || rows[0];
       const name = exact?.ProductName || exact?.ProductDescription || exact?.Description || '';
       if (String(name || '').trim()) {
@@ -1026,91 +1601,257 @@
     return true;
   }
 
-  async function doLookupSearch() {
-    if (!activeLookup) return;
+  function validateLgAccountApplicationForm(mode) {
+    // mode: 'add' or 'edit'
+    const requiredFields = [
+      { id: 'BranchID', label: 'Branch ID' },
+      { id: 'ClientID', label: 'Client ID' },
+      { id: 'ProductID', label: 'Product ID' },
+      { id: 'PurposeID', label: 'Purpose ID' },
+      { id: 'AccountID', label: 'Account ID' },
+      { id: 'LimitAmount', label: 'Limit Amount' },
+      { id: 'ExchangeRate', label: 'Exchange Rate' },
+      { id: 'LocalAmount', label: 'Local Amount' },
+      { id: 'ExpiryDate', label: 'Expiry Date' },
+      { id: 'ApplicationDate', label: 'Application Date' }
+    ];
+    if (mode === 'edit') {
+      requiredFields.push({ id: 'ApplicationID', label: 'Application ID' });
+    }
 
-    const inputEl = getEl(LOOKUP_SEARCH_INPUT_ID);
-    const term = escapeSqlLikeTerm(inputEl?.value);
-    if (!term) {
-      showToast('Enter a search term', 'warning');
+    // Required presence check
+    for (const field of requiredFields) {
+      const el = document.getElementById(field.id);
+      const value = (el?.value ?? '').trim();
+      if (!value) {
+        showToast(`Please enter ${field.label}`, 'warning');
+        try { el?.focus?.(); } catch {}
+        return false;
+      }
+    }
+
+    // Numeric fields must be valid numbers
+    const numericFields = [
+      { id: 'LimitAmount', label: 'Limit Amount', minInclusive: 0 },
+      { id: 'ExchangeRate', label: 'Exchange Rate', minInclusive: 0 },
+      { id: 'LocalAmount', label: 'Local Amount', minInclusive: 0 }
+    ];
+    for (const nf of numericFields) {
+      const el = document.getElementById(nf.id);
+      const raw = (el?.value ?? '').trim();
+      const num = raw === '' ? NaN : Number(raw);
+      if (!isFinite(num)) {
+        showToast(`Enter a numeric value for ${nf.label}`, 'warning');
+        try { el?.focus?.(); } catch {}
+        return false;
+      }
+      // Check minimum constraint
+      if (num < nf.minInclusive) {
+        showToast(`${nf.label} cannot be less than ${nf.minInclusive}`, 'warning');
+        try { el?.focus?.(); } catch {}
+        return false;
+      }
+    }
+
+    // Dates must parse as valid Date
+    const dateFields = [
+      { id: 'ExpiryDate', label: 'Expiry Date' },
+      { id: 'ApplicationDate', label: 'Application Date' }
+    ];
+    for (const df of dateFields) {
+      const el = document.getElementById(df.id);
+      const raw = (el?.value ?? '').trim();
+      const d = new Date(raw);
+      if (String(d) === 'Invalid Date') {
+        showToast(`Enter a valid ${df.label}`, 'warning');
+        try { el?.focus?.(); } catch {}
+        return false;
+      }
+    }
+
+    // Application Date cannot be greater than system working date
+    const appDateEl = document.getElementById('ApplicationDate');
+    const appDateRaw = (appDateEl?.value ?? '').trim();
+    const appDate = new Date(appDateRaw);
+    const systemWorkingDate = getSystemWorkingDate();
+    if (appDate > systemWorkingDate) {
+      showToast('Application Date cannot be greater than today', 'warning');
+      try { appDateEl?.focus?.(); } catch {}
+      return false;
+    }
+
+    // ExpiryDate must be strictly greater than ApplicationDate
+    const expiryEl = document.getElementById('ExpiryDate');
+    const expiryRaw = (expiryEl?.value ?? '').trim();
+    const expiryDate = new Date(expiryRaw);
+    if (expiryDate <= appDate) {
+      showToast('Expiry Date must be greater than Application Date', 'warning');
+      try { expiryEl?.focus?.(); } catch {}
+      return false;
+    }
+
+    return true;
+  }
+
+  function getSystemWorkingDate() {
+    // Try to get from Environment; otherwise use today
+    const env = global.Environment || {};
+    const workingDateStr = env.workingDate || env.WorkingDate || env.systemDate || env.SystemDate;
+    if (workingDateStr) {
+      const d = new Date(workingDateStr);
+      if (String(d) !== 'Invalid Date') return d;
+    }
+    return new Date();
+  }
+
+  function calculateLocalAmount() {
+    const limitAmountEl = document.getElementById('LimitAmount');
+    const exchangeRateEl = document.getElementById('ExchangeRate');
+    const localAmountEl = document.getElementById('LocalAmount');
+
+    if (!limitAmountEl || !exchangeRateEl || !localAmountEl) return;
+
+    const limitAmount = Number(limitAmountEl.value || '0');
+    const exchangeRate = Number(exchangeRateEl.value || '0');
+
+    if (!isFinite(limitAmount) || !isFinite(exchangeRate)) {
+      localAmountEl.value = '';
       return;
     }
 
-    clearLookupResults();
-    setLookupMeta('Searching...');
+    const localAmount = limitAmount * exchangeRate;
+    localAmountEl.value = localAmount > 0 ? localAmount.toFixed(2) : '';
+  }
 
-    try {
-      const ourBranchId = getEl('BranchID')?.value || '';
-      const whereStmt = `${activeLookup.whereColumn} like '%${term}%'`;
+  function wireLocalAmountAutoCalc() {
+    const limitAmountEl = document.getElementById('LimitAmount');
+    const exchangeRateEl = document.getElementById('ExchangeRate');
 
-      const result = await SearchService.search({
-        TableID: activeLookup.tableId,
-        WhereStmt: whereStmt,
-        PrevOrNext: '1',
-        RefID: '',
-        OperatorID: 'CSADM',
-        ModuleID: 1000,
-        OurBranchID: ourBranchId
-      });
+    if (limitAmountEl) {
+      limitAmountEl.addEventListener('input', calculateLocalAmount);
+      limitAmountEl.addEventListener('change', calculateLocalAmount);
+    }
 
-      if (!result?.success) {
-        setLookupMeta(result?.message || 'Search failed');
-        showToast(result?.message || 'Search failed', 'danger');
-        return;
-      }
-
-      const rows = result?.data?.Details || [];
-      if (!rows.length) {
-        setLookupMeta('No results');
-        showToast('No results found', 'info');
-        return;
-      }
-
-      const first = rows[0] || {};
-      const preferredCols = [
-        'OurBranchID',
-        'BranchName',
-        'ApplicationID',
-        'ClientID',
-        'ClientName',
-        'ProductID',
-        'Description',
-        'AccountID',
-        'AccountName',
-        'CurrencyID'
-      ];
-
-      const cols = preferredCols.filter((c) => Object.prototype.hasOwnProperty.call(first, c));
-      const fallbackCols = Object.keys(first).slice(0, 6);
-      const columns = cols.length ? cols : fallbackCols;
-
-      renderLookupResults(rows, columns);
-      setLookupMeta(`${rows.length} result(s)`);
-    } catch (error) {
-      console.error('[LGAccountApplication] Lookup search failed:', error);
-      setLookupMeta('Search failed');
-      showToast('Search failed', 'danger');
+    if (exchangeRateEl) {
+      exchangeRateEl.addEventListener('input', calculateLocalAmount);
+      exchangeRateEl.addEventListener('change', calculateLocalAmount);
     }
   }
 
-  function showToast(message, type = 'info') {
-    const toast = document.getElementById('formToast');
-    if (toast) {
-      toast.className = `alert alert-${type} mt-3`;
-      toast.textContent = message;
-      toast.classList.remove('d-none');
+  // Build the OldAPI request payload for Add/Edit LG Account Application
+  function buildSaveRequestDataFromForm() {
+    const getVal = (id) => String(document.getElementById(id)?.value || '').trim();
 
-      try {
-        toast.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } catch {
-        // ignore
+    const data = {
+      OurBranchID: getVal('BranchID'),
+      ApplicationID: getVal('ApplicationID'),
+      OperatorID: getOperatorId(),
+      Direction: '0',
+      BankID: getBankId(),
+
+      ClientID: getVal('ClientID'),
+      ProductID: getVal('ProductID'),
+      AccountID: getVal('AccountID'),
+      PurposeID: getVal('PurposeID'),
+      LimitAmount: getVal('LimitAmount'),
+      LocalAmount: getVal('LocalAmount'),
+      ExchangeRate: getVal('ExchangeRate'),
+      ExpiryDate: getVal('ExpiryDate'),
+      ApplicationDate: getVal('ApplicationDate'),
+      ReferenceNo: getVal('ReferenceNo'),
+      Remarks: getVal('Remarks')
+    };
+
+    return data;
+  }
+
+  // Attempt to extract a new ApplicationID from save response
+  function extractNewApplicationIdFromSave(result) {
+    const data = result?.data;
+    if (!data || typeof data !== 'object') return '';
+
+    const tryPickId = (row) => {
+      if (!row || typeof row !== 'object') return '';
+      return (
+        String(row.ApplicationID || row.LGApplicationID || row.ApplicationId || '')
+      ).trim();
+    };
+
+    // Common shapes: Details01, Details1, Details, SearchResults
+    const arrays = [];
+    if (Array.isArray(data)) arrays.push(data);
+    for (const k of Object.keys(data)) {
+      const v = data[k];
+      if (Array.isArray(v)) arrays.push(v);
+      else if (v && typeof v === 'object') {
+        if (Array.isArray(v.Details01)) arrays.push(v.Details01);
+        if (Array.isArray(v.Details1)) arrays.push(v.Details1);
+        if (Array.isArray(v.Details)) arrays.push(v.Details);
+        if (Array.isArray(v.SearchResults)) arrays.push(v.SearchResults);
+      }
+    }
+
+    for (const arr of arrays) {
+      const id = tryPickId(arr?.[0]);
+      if (id) return id;
+    }
+
+    return '';
+  }
+
+  async function handleSaveApplication() {
+    console.log('[LGAccountApplication] handleSaveApplication invoked');
+    const form = document.getElementById('lg-application-form');
+    const mode = String(form?.dataset?.mode || 'view').toLowerCase();
+
+    if (mode !== 'add' && mode !== 'edit') {
+      showToast('Switch to Add or Edit before saving', 'warning');
+      return;
+    }
+
+    // Validate required fields
+    if (!validateLgAccountApplicationForm(mode)) {
+      return;
+    }
+
+    try {
+      if (!dependenciesReady || !LGService) {
+        showToast('Loading services, please wait...', 'info');
+        await ensureDependenciesLoaded();
       }
 
-      setTimeout(() => toast.classList.add('d-none'), 5000);
-    } else {
-      // Fallback if toast element doesn't exist
-      alert(message);
+      const saveBtn = form?.querySelector?.('[data-lg-action="save"]');
+      if (saveBtn) saveBtn.disabled = true;
+
+      const requestData = buildSaveRequestDataFromForm();
+      const isAdd = mode === 'add' || !String(requestData.ApplicationID || '').trim();
+
+      const result = await LGService.addEditLGAccountApplication(requestData);
+
+      if (!result?.success) {
+        showToast(result?.message || 'Save failed', 'danger');
+        if (saveBtn) saveBtn.disabled = false;
+        return;
+      }
+
+      // On Add: set new ApplicationID from Details[0].ApplicationID
+      if (isAdd) {
+        const newId = extractNewApplicationIdFromSave(result);
+        if (newId) setFieldValue('ApplicationID', newId);
+      }
+
+      showToast('Application Save Successfully', 'success');
+      hasLoadedRecord = true;
+      if (form) setMode(form, 'view');
+      await handleViewApplication();
+    } catch (error) {
+      console.error('[LGAccountApplication] Error saving application:', error);
+      showToast('An error occurred while saving the application', 'danger');
+      const form = document.getElementById('lg-application-form');
+      const saveBtn = form?.querySelector?.('[data-lg-action="save"]');
+      if (saveBtn) saveBtn.disabled = false;
     }
+    // End of save handler
   }
 
   function formatDate(dateString) {
@@ -1128,7 +1869,7 @@
 })(window);
 
 // Preserve parent-modal opener behavior (used elsewhere in the module)
-(function () {
+;(function () {
   'use strict';
 
   const openParentModal = (modalId, fallbackUrl) => {
@@ -1178,6 +1919,7 @@
             : undefined;
       openParentModal(modalId, fallbackUrl);
     },
+
     true
   );
 })();
