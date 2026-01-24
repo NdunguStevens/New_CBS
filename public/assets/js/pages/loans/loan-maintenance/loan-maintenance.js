@@ -158,17 +158,20 @@
       const getOperatorId = () => (typeof window.getOperatorId === 'function' ? window.getOperatorId() : 'web_portal');
       const getOurBranchId = () => getValue('BranchID');
 
+      // Create modal instances once and reuse them
+      const branchModal = new SearchModal({
+        prefix: 'lm-branch-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // BranchID search
       const branchSearchBtn = document.querySelector('button[aria-label="Lookup branch"]');
       if (branchSearchBtn) {
         branchSearchBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          branchModal.open({
             tableID: 'BranchID',
             searchFields: [
               { name: 'BranchID', label: 'Branch ID', column: 'OurBranchID' },
@@ -194,6 +197,14 @@
         });
       }
 
+      // Create client modal instance
+      const clientModal = new SearchModal({
+        prefix: 'lm-client-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // ClientID search
       const clientSearchBtn = document.querySelector('button[aria-label="Search client"]');
       if (clientSearchBtn) {
@@ -204,12 +215,7 @@
             alert('Please enter Branch ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          clientModal.open({
             tableID: 'ClientAccountID',
             whereStmt: `ProductTypeID='LN' AND OurBranchID = '${branchID}'`,
             searchFields: [
@@ -235,6 +241,14 @@
         });
       }
 
+      // Create account modal instance
+      const accountModal = new SearchModal({
+        prefix: 'lm-account-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // AccountID search
       const accountSearchBtn = document.querySelector('button[aria-label="Search account"]');
       if (accountSearchBtn) {
@@ -246,16 +260,11 @@
             alert('Please enter Branch ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
           let whereStmt = `OurBranchID = '${branchID}'`;
           if (clientID) {
             whereStmt += ` AND ClientID = '${clientID}'`;
           }
-          modal.open({
+          accountModal.open({
             tableID: 'LoanID',
             whereStmt,
             searchFields: [
@@ -283,6 +292,14 @@
         });
       }
 
+      // Create loan series modal instance
+      const loanSeriesModal = new SearchModal({
+        prefix: 'lm-loanseries-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // LoanSeries search
       const loanSeriesSearchBtn = document.querySelector('button[aria-label="Search loan series"]');
       if (loanSeriesSearchBtn) {
@@ -294,12 +311,7 @@
             alert('Please enter Branch ID and Account ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          loanSeriesModal.open({
             tableID: 'LoanSeriesID',
             whereStmt: `OurBranchID = '${branchID}' AND AccountID = '${accountID}'`,
             searchFields: [
@@ -326,6 +338,14 @@
         });
       }
 
+      // Create repayment modal instance
+      const repaymentModal = new SearchModal({
+        prefix: 'lm-repayment-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // MainRepaymentAccountID search
       const repaymentSearchBtn = document.querySelector('button[aria-label="Search repayment account"]');
       if (repaymentSearchBtn) {
@@ -336,12 +356,7 @@
             alert('Please enter Client ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          repaymentModal.open({
             tableID: 'RepaymentAccountID',
             whereStmt: `ClientID = '${clientID}'`,
             searchFields: [
@@ -1447,6 +1462,7 @@
         "lm-subwindow--no-actions",
         key === "loan-repayment-reversal" ||
           key === "installment-schedule" ||
+          key === "loan-history" ||
           key === "guarantors" ||
           key === "writeoff-recovery" ||
           key === "release-freeze" ||
