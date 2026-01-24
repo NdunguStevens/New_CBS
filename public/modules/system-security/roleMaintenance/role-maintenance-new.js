@@ -3,13 +3,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     const { ServiceLoader } = window;
     
     try {
-        console.log('Loading core services...');
         await ServiceLoader.loadCore();
-        console.log('Loading role service...');
         await ServiceLoader.loadRoleService();
-        console.log('Loading lookup service...');
         await ServiceLoader.loadLookupService(); // For dropdowns
-        console.log('Loading common services...');
         await ServiceLoader.loadCommonServices(); // For SearchService
         
         initializeRoleMaintenance();
@@ -237,13 +233,12 @@ async function handleView() {
         
         const requestData = {
             RoleID: roleId,
-            OurBranchID: window.Environment?.defaultBranchId || '002',
+            OurBranchID: window.Environment?.defaultBranchId || '0603',
             OperatorID: window.Environment?.operatorId || 'CSADM',
             Direction: ''
         };
         
         const response = await window.RoleService.getRoles(requestData);
-        console.log('Role search response:', response);
         if (!response.success) {
             currentRole = null;
             window.currentRole = null;
@@ -1055,3 +1050,25 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// Expose refreshForm to parent window for dashboard refresh button
+window.refreshForm = function() {
+    console.log('[RoleMaintenance] Refreshing form...');
+    // Clear the form and reset to initial state
+    const form = document.querySelector('form') || document.body;
+    const inputs = form.querySelectorAll('input:not([type="checkbox"]):not([readonly]), select, textarea');
+    inputs.forEach(input => {
+        input.value = input.defaultValue || '';
+    });
+    // Clear checkboxes separately
+    const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = checkbox.defaultChecked || false;
+    });
+    // Reset status message
+    const statusMessage = document.getElementById('statusMessage');
+    if (statusMessage) {
+        statusMessage.classList.add('hidden');
+    }
+    console.log('[RoleMaintenance] Form refreshed');
+};

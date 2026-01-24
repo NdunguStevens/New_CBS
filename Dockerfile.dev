@@ -1,4 +1,4 @@
-# Development Dockerfile with live-server
+# Development Dockerfile for the static dev server (tools/static-server.js)
 FROM node:18-alpine
 
 WORKDIR /app
@@ -12,8 +12,8 @@ RUN npm install
 # Copy application files
 COPY . .
 
-# Expose port for live-server
+# Expose port for the dev server (PORT is set via docker-compose.dev.yml)
 EXPOSE 8080
 
-# Run live-server
+# Run dev server
 CMD ["npm", "run", "dev"]

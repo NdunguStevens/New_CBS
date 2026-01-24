@@ -19,3 +19,4 @@ coverage/
 *.suo
 BUTTON_GUIDE.MD
 public/modules/MD_GUIDES
+FORM_STYLING_GUIDE.md

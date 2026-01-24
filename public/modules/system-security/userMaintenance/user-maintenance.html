@@ -6,446 +6,247 @@
     <title>User Maintenance</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../../assets/css/styles.css">
     <link rel="stylesheet" href="user-maintenance-new.css">
+    <link rel="stylesheet" href="../../common/toast-messages/toast-messages.css">
 </head>
 <body>
-    <div class="module-shell">
-        <div class="module-layout">
-            <aside class="sidebar" aria-label="Section navigation">
-                <div class="sidebar-title">User Maintenance</div>
-                <div class="nav-section">
-                    <button type="button" class="nav-toggle" data-current-section="dataentry">
-                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                        <span class="nav-toggle-label">DataEntry</span>
-                        <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
-                    </button>
-                    <div class="nav-items">
-                        <button type="button" class="nav-item" data-um-open="dataEntry/user-blocking-unblocking.html">
-                            <i class="bi bi-lock" aria-hidden="true"></i>
-                            <span>Blocking / Unblocking</span>
-                        </button>
-                        <button type="button" class="nav-item" data-um-open="dataEntry/user-role.html">
-                            <i class="bi bi-person-badge" aria-hidden="true"></i>
-                            <span>User Role</span>
-                        </button>
-                        <button type="button" class="nav-item" data-um-open="dataEntry/copy-user.html">
-                            <i class="bi bi-copy" aria-hidden="true"></i>
-                            <span>Copy User</span>
-                        </button>
-                        <button type="button" class="nav-item" data-um-open="dataEntry/time-restrictions.html">
-                            <i class="bi bi-clock" aria-hidden="true"></i>
-                            <span>Time Restrictions</span>
-                        </button>
-                        <button type="button" class="nav-item" data-um-open="dataEntry/terminal-restrictions.html">
-                            <i class="bi bi-terminal" aria-hidden="true"></i>
-                            <span>Terminal Restrictions</span>
-                        </button>
+    <div class="window">
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <div class="nav-section" data-nav-section>
+                    <div class="nav-header">
+                        
+                        <span class="nav-label"><i class="bi bi-pencil-square me-2"></i> DataEntry</span>
+                        <button type="button" class="nav-arrow" aria-label="Toggle DataEntry" aria-expanded="false" aria-controls="nav-dataentry"><i class="bi bi-chevron-down"></i></button>
+                    </div>
+                    <div class="nav-items" id="nav-dataentry" hidden>
+                        <div class="sidebar-item" data-child-form="user-blocking-unblocking"><i class="bi bi-lock me-2"></i>Blocking / Unblocking</div>
+                        <div class="sidebar-item" data-child-form="user-role"><i class="bi bi-person-badge me-2"></i>User Role</div>
+                        <div class="sidebar-item" data-child-form="copy-user"><i class="bi bi-copy me-2"></i>Copy User</div>
+                        <div class="sidebar-item" data-child-form="time-restrictions"><i class="bi bi-clock me-2"></i>Time Restrictions</div>
+                        <div class="sidebar-item" data-child-form="terminal-restrictions"><i class="bi bi-terminal me-2"></i>Terminal Restrictions</div>
                     </div>
                 </div>
-            </aside>
+            </div>
 
-                        <main class="content" role="main">
-                                <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
-                                        <i class="bi" aria-hidden="true"></i>
-                                        <span class="status-text"></span>
-                                        <button type="button" class="status-close" aria-label="Dismiss message">✕</button>
-                                </div>
-
-                                <!-- Close User Confirmation Modal -->
-                                <div id="closeUserConfirmModal" class="modal" tabindex="-1" style="display:none; position:fixed; z-index:1060; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); align-items:center; justify-content:center;">
-                                    <div class="modal-dialog" style="background:#fff; border-radius:8px; max-width:350px; min-width:300px; width:90vw; margin:auto; box-shadow:0 8px 32px rgba(0,0,0,0.18);">
-                                        <div class="modal-content" style="padding:22px 22px 14px 22px;">
-                                            <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between;">
-                                                <span style="font-weight:600; font-size:14px;">Confirm Close User</span>
-                                                <button type="button" id="closeUserConfirmModalCloseBtn" class="modal-close-btn" style="background:none; border:none; font-size:18px; cursor:pointer;">&times;</button>
-                                            </div>
-                                            <div class="modal-body" style="margin-top:10px;">
-                                                <div style="font-size:15px;">Are you sure you want to close this user?</div>
-                                            </div>
-                                            <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-                                                <button type="button" id="closeUserConfirmModalCancelBtn" style="background: #E74C3C; color: white; border: 1px solid #E74C3C; padding: 7px 8px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 500;">Cancel</button>
-                                                <button type="button" id="closeUserConfirmModalYesBtn" style="background: #27AE60; color: white; border: 1px solid #27AE60; padding: 7px 8px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 500;">Yes</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Close User Modal -->
-                                <div id="closeUserModal" class="modal" tabindex="-1" style="display:none; position:fixed; z-index:1050; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); align-items:center; justify-content:center;">
-                                    <div class="modal-dialog" style="background:#fff; border-radius:8px; max-width:500px; min-width:350px; width:90vw; margin:auto; box-shadow:0 8px 32px rgba(0,0,0,0.18);">
-                                        <div class="modal-content" style="padding:28px 28px 18px 28px;">
-                                            <div class="modal-header" style="display:flex; align-items:center; justify-content:space-between;">
-                                                <span style="font-weight:600; font-size:14px;">Close User</span>
-                                                <button type="button" id="closeUserModalCloseBtn" class="modal-close-btn" style="background:none; border:none; font-size:18px; cursor:pointer;">&times;</button>
-                                            </div>
-                                            <div class="modal-body" style="margin-top:10px;">
-                                                <div class="form-control-group">
-                                                    <label for="closeReasonDropdown" class="form-label">Close Reason <span style="color:red;">*</span></label>
-                                                    <select id="closeReasonDropdown" class="form-control">
-                                                        <option value="">--Select--</option>
-                                                        <option value="superannuation">Superannuation</option>
-                                                        <option value="resigned">Resigned</option>
-                                                        <option value="terminated">Terminated</option>
-                                                    </select>
-                                                </div>
-                                                <div class="form-control-group">
-                                                    <label for="closeReasonText" class="form-label">Reason <span style="color:red;">*</span></label>
-                                                    <textarea id="closeReasonText" class="form-control" placeholder="Enter reason" style="min-height:60px;"></textarea>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-                                                <button type="button" id="closeUserModalCancelBtn" style="background: #E74C3C; color: white; border: 1px solid #E74C3C; padding: 7px 8px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 500;">Cancel</button>
-                                                <button type="button" id="closeUserModalOkBtn" style="background: #27AE60; color: white; border: 1px solid #27AE60; padding: 7px 8px; border-radius: 3px; cursor: pointer; font-size: 10px; font-weight: 500;">OK</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <form id="userMaintenanceForm" class="form" novalidate>
-                    <!-- DataEntry Section -->
-                    <div class="form-section" data-section="dataentry">
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-key" aria-hidden="true"></i>
-                                <span>Login Details</span>
-                            </div>
-                            <div class="card-body form-grid two-col">
-                                <div class="form-control-group">
-                                    <label for="loginId" class="form-label"><i class="bi bi-person" aria-hidden="true"></i><span>Login ID <span style="color: red;">*</span></span></label>
-                                    <div class="input-segmented">
-                                        <input type="text" id="loginId" name="loginId" class="form-control" placeholder="Enter login ID" required style="flex: 1;">
-                                        <button type="button" class="btn-inline-search" data-action="search" aria-label="Search login">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="employeeId" class="form-label"><i class="bi bi-briefcase" aria-hidden="true"></i><span>Employee ID <span style="color: red;">*</span></span></label>
-                                    <input type="text" id="employeeId" name="employeeId" class="form-control" placeholder="Enter employee ID" required>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="password" class="form-label"><i class="bi bi-lock" aria-hidden="true"></i><span>Password <span style="color: red;">*</span></span></label>
-                                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="confirmPassword" class="form-label"><i class="bi bi-lock-check" aria-hidden="true"></i><span>Confirm Password <span style="color: red;">*</span></span></label>
-                                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" placeholder="Confirm password" required>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-person-vcard" aria-hidden="true"></i>
-                                <span>Personal Details</span>
-                            </div>
-                            <div class="card-body form-grid two-col">
-                                <div class="form-control-group">
-                                    <label for="userId" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Client ID</span></label>
-                                    <div class="input-segmented">
-                                        <input type="text" id="userId" name="userId" class="form-control" placeholder="Enter client ID" style="flex: 1;">
-                                        <button type="button" class="btn-inline-search" data-action="search" aria-label="Search user">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="title" class="form-label"><i class="bi bi-suit-spade" aria-hidden="true"></i><span>Title</span></label>
-                                    <select id="title" name="title" class="form-control">
-                                        <option value="">--Select--</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="fullName" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Full Name</span></label>
-                                    <input type="text" id="fullName" name="fullName" class="form-control" placeholder="Enter full name">
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="address" class="form-label"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Address</span></label>
-                                    <input type="text" id="address" name="address" class="form-control" placeholder="Enter address">
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="city" class="form-label"><i class="bi bi-building" aria-hidden="true"></i><span>City</span></label>
-                                    <select id="city" name="city" class="form-control">
-                                        <option value="">--Select--</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="country" class="form-label"><i class="bi bi-globe" aria-hidden="true"></i><span>Country</span></label>
-                                    <select id="country" name="country" class="form-control">
-                                        <option value="">--Select--</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="phone" class="form-label"><i class="bi bi-telephone" aria-hidden="true"></i><span>Phone</span></label>
-                                    <input type="text" id="phone" name="phone" class="form-control" placeholder="Enter phone">
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="mobile" class="form-label"><i class="bi bi-phone" aria-hidden="true"></i><span>Mobile</span></label>
-                                    <input type="text" id="mobile" name="mobile" class="form-control" placeholder="Enter mobile">
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="email" class="form-label"><i class="bi bi-envelope" aria-hidden="true"></i><span>Email ID</span></label>
-                                    <input type="email" id="email" name="email" class="form-control" placeholder="Enter email">
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="gender" class="form-label"><i class="bi bi-person-hearts" aria-hidden="true"></i><span>Gender</span></label>
-                                    <select id="gender" name="gender" class="form-control">
-                                        <option value="">--Select--</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="dateOfBirth" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Date of Birth</span></label>
-                                    <input type="date" id="dateOfBirth" name="dateOfBirth" class="form-control">
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-sliders" aria-hidden="true"></i>
-                                <span>Advance Settings</span>
-                            </div>
-                            <div class="card-body form-grid two-col">
-                                <div class="form-control-group">
-                                    <label for="languageId" class="form-label"><i class="bi bi-translate" aria-hidden="true"></i><span>Language <span style="color: red;">*</span></span></label>
-                                    <select id="languageId" name="languageId" class="form-control" required>
-                                        <option value="">--Select--</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group full-row">
-                                    <label for="passwordOptions" class="form-label"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Password Options</span></label>
-                                    <div class="checkbox-wrapper">
-                                        <div class="checkbox-group">
-                                            <input type="checkbox" id="cannotChangePassword" name="cannotChangePassword" class="form-control">
-                                            <label for="cannotChangePassword" class="checkbox-label">Cannot Change Password</label>
-                                        </div>
-                                        <div class="checkbox-group">
-                                            <input type="checkbox" id="mustChangeNextLogin" name="mustChangeNextLogin" class="form-control">
-                                            <label for="mustChangeNextLogin" class="checkbox-label">Must Change Password Next Login</label>
-                                        </div>
-                                        <div class="checkbox-group">
-                                            <input type="checkbox" id="allowPopupAlerts" name="allowPopupAlerts" class="form-control">
-                                            <label for="allowPopupAlerts" class="checkbox-label">Allow Popup Alerts</label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="accountStatus" class="form-label"><i class="bi bi-toggle-on" aria-hidden="true"></i><span>Account Status</span></label>
-                                    <select id="accountStatus" name="accountStatus" class="form-control">
-                                        <option value="">--Select--</option>
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="locked">Locked</option>
-                                        <option value="expired">Expired</option>
-                                    </select>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="lockReason" class="form-label"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><span>Lock Reason</span></label>
-                                    <input type="text" id="lockReason" name="lockReason" class="form-control" placeholder="Enter lock reason">
-                                </div>
-
-                                <div class="form-control-group full-row">
-                                    <label for="remarks" class="form-label"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Remarks <span style="color: red;">*</span></span></label>
-                                    <textarea id="remarks" name="remarks" class="form-control" placeholder="Enter remarks" required></textarea>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                <span>Behind The Scene</span>
-                            </div>
-                            <div class="card-body form-grid three-col">
-                                <div class="form-control-group">
-                                    <label for="createdBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                                    <input type="text" id="createdBy" name="createdBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="modifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                                    <input type="text" id="modifiedBy" name="modifiedBy" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="supervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                                    <input type="text" id="supervisedBy" name="supervisedBy" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="createdOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                                    <input type="text" id="createdOn" name="createdOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="modifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                                    <input type="text" id="modifiedOn" name="modifiedOn" class="form-control" readonly>
-                                </div>
-                                <div class="form-control-group">
-                                    <label for="supervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                                    <input type="text" id="supervisedOn" name="supervisedOn" class="form-control" readonly>
-                                </div>
-                            </div>
-                        </section>
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Header Fields -->
+                <div class="form-row">
+                    <label class="label-blue">Login ID</label>
+                    <div class="kairo-user-control" data-kairo-user-control>
+                        <input type="text" id="loginId" name="loginId" class="kairo-user-control__id" placeholder="Enter login ID" required>
+                        <button type="button" class="btn-lookup kairo-user-control__lookup" data-target-input="loginId" aria-label="Search User"><i class="bi bi-search"></i></button>
                     </div>
-                </form>
-            </main>
+                </div>
 
-            <!-- Right CRUD Sidebar -->
-            <aside class="action-bar" aria-label="Actions">
-                <button class="action-btn view" data-action="view">
-                    <i class="bi bi-eye-fill" aria-hidden="true"></i>
-                    <span>View</span>
-                </button>
-                <button class="action-btn add" data-action="add">
-                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                    <span>Add</span>
-                </button>
-                <button class="action-btn edit" data-action="edit">
-                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                    <span>Edit</span>
-                </button>
-                <button class="action-btn delete" data-action="delete">
-                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
-                    <span>Close</span>
-                </button>
-                <button class="action-btn save" data-action="save">
-                    <i class="bi bi-save-fill" aria-hidden="true"></i>
-                    <span>Save</span>
-                </button>
-                <button class="action-btn cancel" data-action="cancel">
-                    <i class="bi bi-x-circle" aria-hidden="true"></i>
-                    <span>Cancel</span>
-                </button>
-            </aside>
+                <div class="form-row">
+                    <label class="label-blue">Employee ID</label>
+                    <input type="text" id="employeeId" name="employeeId" class="input-full bs-input-text" placeholder="Enter employee ID" required>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="label-blue">Password</label>
+                        <input type="password" id="password" name="password" class="bs-input-text" placeholder="Enter password" required>
+                    </div>
+                    <div class="col">
+                        <label class="label-blue">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" class="bs-input-text" placeholder="Confirm password" required>
+                    </div>
+                </div>
+
+                <!-- Personal Details Section -->
+                <div class="section-header">Personal Details</div>
+
+                <div class="form-row">
+                    <label>Client ID</label>
+                    <div class="kairo-client-control" data-kairo-client-control>
+                        <input type="text" id="userId" name="userId" class="kairo-client-control__id" placeholder="Enter client ID">
+                        <input type="text" id="clientName" name="clientName" class="kairo-client-control__name" placeholder="Client Name" readonly>
+                        <button type="button" class="btn-lookup kairo-client-control__add" data-target-input="userId" aria-label="Add Client"><i class="bi bi-plus"></i></button>
+                        <button type="button" class="btn-lookup kairo-client-control__lookup" data-target-input="userId" aria-label="Search Client"><i class="bi bi-search"></i></button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>Title</label>
+                    <select id="title" name="title" class="input-full bs-select">
+                        <option value="">--Select--</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" class="input-full bs-input-text" placeholder="Enter full name">
+                </div>
+
+                <div class="form-row">
+                    <label>Address</label>
+                    <input type="text" id="address" name="address" class="input-full bs-input-text" placeholder="Enter address">
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>City</label>
+                        <select id="city" name="city" class="bs-select">
+                            <option value="">--Select--</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label>Country</label>
+                        <select id="country" name="country" class="bs-select">
+                            <option value="">--Select--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Phone</label>
+                        <input type="text" id="phone" name="phone" class="bs-input-text" placeholder="Enter phone">
+                    </div>
+                    <div class="col">
+                        <label>Mobile</label>
+                        <input type="text" id="mobile" name="mobile" class="bs-input-text" placeholder="Enter mobile">
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Email ID</label>
+                        <input type="email" id="email" name="email" class="bs-input-text" placeholder="Enter email">
+                    </div>
+                    <div class="col">
+                        <label>Gender</label>
+                        <select id="gender" name="gender" class="bs-select">
+                            <option value="">--Select--</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>Date of Birth</label>
+                    <input type="date" id="dateOfBirth" name="dateOfBirth" class="input-full bs-input-text">
+                </div>
+
+                <!-- System Settings Section -->
+                <div class="section-header">System Settings</div>
+
+                <div class="form-row">
+                    <label class="label-blue">Language</label>
+                    <select id="languageId" name="languageId" class="input-full bs-select" required>
+                        <option value="">--Select--</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>Password Options</label>
+                    <div class="checkbox-wrapper">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="cannotChangePassword" name="cannotChangePassword" class="bs-checkbox">
+                            <label for="cannotChangePassword" class="checkbox-label">Cannot Change Password</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="mustChangeNextLogin" name="mustChangeNextLogin" class="bs-checkbox">
+                            <label for="mustChangeNextLogin" class="checkbox-label">Must Change Password Next Login</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="allowPopupAlerts" name="allowPopupAlerts" class="bs-checkbox">
+                            <label for="allowPopupAlerts" class="checkbox-label">Allow Popup Alerts</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label>Account Status</label>
+                        <select id="accountStatus" name="accountStatus" class="bs-select">
+                            <option value="">--Select--</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="locked">Locked</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label>Lock Reason</label>
+                        <input type="text" id="lockReason" name="lockReason" class="bs-input-text" placeholder="Enter lock reason">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="label-blue">Remarks</label>
+                    <textarea id="remarks" name="remarks" class="input-full bs-textarea" placeholder="Enter remarks" required></textarea>
+                </div>
+
+                <!-- Audit Trail -->
+                <div class="audit-section">
+                    <div class="audit-row">
+                        <div class="audit-item">
+                            <label>Created By</label>
+                            <input type="text" id="createdBy" name="createdBy" class="bs-input-text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Modified By</label>
+                            <input type="text" id="modifiedBy" name="modifiedBy" class="bs-input-text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Supervised By</label>
+                            <input type="text" id="supervisedBy" name="supervisedBy" class="bs-input-text" readonly>
+                        </div>
+                    </div>
+                    <div class="audit-row">
+                        <div class="audit-item">
+                            <label>Created On</label>
+                            <input type="text" id="createdOn" name="createdOn" class="bs-input-text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Modified On</label>
+                            <input type="text" id="modifiedOn" name="modifiedOn" class="bs-input-text" readonly>
+                        </div>
+                        <div class="audit-item">
+                            <label>Supervised On</label>
+                            <input type="text" id="supervisedOn" name="supervisedOn" class="bs-input-text" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="action-buttons">
+                    <button class="btn-action underline" data-action="view"><i class="bi bi-eye me-2"></i>View</button>
+                    <button class="btn-action underline" data-action="add"><i class="bi bi-plus-circle me-2"></i>Add</button>
+                    <button class="btn-action" data-action="edit"><i class="bi bi-pencil-square me-2"></i>Edit</button>
+                    <button class="btn-action" data-action="delete"><i class="bi bi-trash me-2"></i>Delete</button>
+                    <button class="btn-action" data-action="save"><i class="bi bi-save2 me-2"></i>Save</button>
+                    <button class="btn-action" data-action="cancel"><i class="bi bi-x-circle me-2"></i>Cancel</button>
+                </div>
+            </div>
+
+            <!-- DataEntry Child Form Overlay (iframe host) -->
+            <div class="child-overlay" data-child-overlay aria-hidden="true">
+                <div class="child-frame" role="dialog" aria-modal="true" aria-label="DataEntry window">
+                    <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- DataEntry Modal -->
-    <div class="modal fade" id="userMaintenanceDataEntryModal" tabindex="-1" aria-labelledby="userMaintenanceDataEntryTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog mcs-dataentry-dialog">
-            <div class="modal-content">
-                <div class="modal-header um-modal-header">
-                    <h5 class="modal-title" id="userMaintenanceDataEntryTitle">Data Entry</h5>
-                    <div class="um-window-controls">
-                        <button type="button" class="um-window-btn" data-um-action="minimize" aria-label="Minimize">
-                            <i class="bi bi-dash"></i>
-                        </button>
-                        <button type="button" class="um-window-btn" data-um-action="maximize" aria-label="Maximize">
-                            <i class="bi bi-square"></i>
-                        </button>
-                        <button type="button" class="um-window-btn um-close" data-um-action="close" aria-label="Close">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="modal-body um-modal-body">
-                    <iframe id="userMaintenanceDataEntryFrame" class="um-dataentry-frame" src="about:blank" title="Data Entry Frame"></iframe>
-                </div>
-            </div>
+    <!-- DataEntry Child Form Overlay (iframe host) -->
+    <div class="child-overlay" data-child-overlay aria-hidden="true">
+        <div class="child-frame" role="dialog" aria-modal="true" aria-label="DataEntry window">
+            <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="user-maintenance-new.js"></script>
-    <script>
-        (function () {
-            const popupModalEl = document.getElementById('userMaintenanceDataEntryModal');
-            const popupFrame = document.getElementById('userMaintenanceDataEntryFrame');
-            const popupTitleEl = document.getElementById('userMaintenanceDataEntryTitle');
-            const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
-
-            const openPopup = (src, title) => {
-                if (!popupModal || !popupFrame) return;
-                popupFrame.src = src;
-                if (popupTitleEl && title) {
-                    popupTitleEl.textContent = title;
-                }
-                popupModal.show();
-            };
-
-            const closePopup = () => {
-                if (!popupModal) return;
-                popupModal.hide();
-            };
-
-            const minimizePopup = () => {
-                if (!popupModal) return;
-                popupModal.hide();
-            };
-
-            const toggleMaximizePopup = (trigger) => {
-                if (!popupModalEl) return;
-                const dialog = popupModalEl.querySelector('.modal-dialog');
-                if (!dialog) return;
-                const isMaximized = dialog.classList.toggle('um-is-maximized');
-                const icon = trigger?.querySelector('i');
-                if (icon) {
-                    icon.classList.toggle('bi-square', !isMaximized);
-                    icon.classList.toggle('bi-fullscreen-exit', isMaximized);
-                }
-            };
-
-            if (popupModalEl) {
-                popupModalEl.addEventListener('click', (event) => {
-                    const control = event.target.closest('[data-um-action]');
-                    if (!control) return;
-
-                    event.preventDefault();
-                    event.stopPropagation();
-
-                    const action = control.dataset.umAction;
-                    if (action === 'minimize') {
-                        minimizePopup();
-                    } else if (action === 'maximize') {
-                        toggleMaximizePopup(control);
-                    } else if (action === 'close') {
-                        closePopup();
-                    }
-                });
-
-                popupModalEl.addEventListener('hidden.bs.modal', () => {
-                    popupFrame.src = 'about:blank';
-                    const dialog = popupModalEl.querySelector('.modal-dialog');
-                    if (dialog) {
-                        dialog.classList.remove('um-is-maximized');
-                    }
-                    const maxBtn = popupModalEl.querySelector('[data-um-action="maximize"] i');
-                    if (maxBtn) {
-                        maxBtn.classList.remove('bi-fullscreen-exit');
-                        maxBtn.classList.add('bi-square');
-                    }
-                });
-
-                window.addEventListener('message', (event) => {
-                    if (event?.data?.type !== 'kairo-dataentry-close') return;
-                    if (event.source !== popupFrame.contentWindow) return;
-                    closePopup();
-                });
-            }
-
-            const setActiveNavItem = (btn) => {
-                const items = btn.closest('.nav-items');
-                if (!items) return;
-                items.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
-                btn.classList.add('active');
-            };
-
-            document.querySelector('.sidebar')?.addEventListener('click', (e) => {
-                const btn = e.target.closest('button[data-um-open]');
-                if (!btn) return;
-                e.preventDefault();
-                const src = btn.getAttribute('data-um-open');
-                if (!src) return;
-                const title = btn.querySelector('span')?.textContent || 'Data Entry';
-                setActiveNavItem(btn);
-                openPopup(src, title);
-            });
-        })();
-    </script>
 
     <!-- Client Search Modal -->
     <div id="userMaintenanceClientSearchModal" class="modal" tabindex="-1" style="display:none; position:fixed; z-index:1050; left:0; top:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); align-items:center; justify-content:center;">
@@ -477,6 +278,7 @@
         </div>
     </div>
 
+    <script src="../../common/toast-messages/toast-messages.js"></script>
     <script>
         // Initialize client search modal
         document.addEventListener('DOMContentLoaded', () => {

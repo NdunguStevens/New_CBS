@@ -3,186 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User Role · System Security</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../user-maintenance-new.css" />
+  <title>User Role</title>
+  <link rel="stylesheet" href="user-role.css" />
+  <link rel="stylesheet" href="../../account-maintenance/DataEntry/dataentry-theme.css" />
+  <link rel="stylesheet" href="../../../common/toast-messages/toast-messages.css" />
 </head>
 <body>
-  <div class="dataentry-container">
-    <div class="dataentry-main">
-      <div class="dataentry-content">
-        <form id="userRoleForm" class="form" novalidate>
-          <section class="card">
-            <div class="card-header">
-              <i class="bi bi-person-badge" aria-hidden="true"></i>
-              <span>User Role Assignment</span>
-            </div>
-            <div class="card-body form-grid two-col">
-              <div class="form-control-group">
-                <label for="RegionID" class="form-label"><i class="bi bi-geo" aria-hidden="true"></i><span>Region ID</span></label>
-                <div class="input-with-action">
-                  <input type="text" id="RegionID" name="RegionID" class="form-control" placeholder="Enter region ID" />
-                  <button type="button" class="btn-browse" data-ur-lookup="region" aria-label="Lookup region">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="form-control-group">
-                <label for="BranchID" class="form-label required"><i class="bi bi-building" aria-hidden="true"></i><span>Branch ID</span></label>
-                <div class="input-with-action">
-                  <input type="text" id="BranchID" name="BranchID" class="form-control" placeholder="Enter branch ID" />
-                  <button type="button" class="btn-browse" data-ur-lookup="branch" aria-label="Lookup branch">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="form-control-group">
-                <label for="RoleID" class="form-label required"><i class="bi bi-shield-lock" aria-hidden="true"></i><span>Role ID</span></label>
-                <select id="RoleID" name="RoleID" class="form-control">
-                  <option selected>--Select--</option>
-                  <option>IT MANAGER ROLE</option>
-                  <option>TELLER ROLE</option>
-                  <option>SUPERVISOR ROLE</option>
-                </select>
-              </div>
-              <div class="form-control-group">
-                <label for="AccessLevel" class="form-label required"><i class="bi bi-key" aria-hidden="true"></i><span>Access Level</span></label>
-                <select id="AccessLevel" name="AccessLevel" class="form-control">
-                  <option>Low</option>
-                  <option>Medium</option>
-                  <option>High</option>
-                </select>
-              </div>
-
-              <div class="form-control-group">
-                <label for="SupervisorID" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervisor ID</span></label>
-                <div class="input-with-action">
-                  <input type="text" id="SupervisorID" name="SupervisorID" class="form-control" placeholder="Enter supervisor ID" />
-                  <button type="button" class="btn-browse" data-ur-lookup="supervisor" aria-label="Lookup supervisor">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="form-control-group">
-                <label for="SupervisorRoleID" class="form-label"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Supervisor Role ID</span></label>
-                <div class="input-with-action">
-                  <input type="text" id="SupervisorRoleID" name="SupervisorRoleID" class="form-control" placeholder="Enter supervisor role ID" />
-                  <button type="button" class="btn-browse" data-ur-lookup="supervisorRole" aria-label="Lookup supervisor role">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="form-control-group">
-                <label for="ExpiryDate" class="form-label"><i class="bi bi-calendar-x" aria-hidden="true"></i><span>Expiry Date</span></label>
-                <select id="ExpiryDate" name="ExpiryDate" class="form-control">
-                  <option selected>--Select--</option>
-                  <option>1 Year</option>
-                  <option>2 Years</option>
-                  <option>Permanent</option>
-                </select>
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card-header">
-              <i class="bi bi-table" aria-hidden="true"></i>
-              <span>User Roles List</span>
-            </div>
-            <div class="card-body">
-              <div class="data-table">
-                <table style="width: 100%; border-collapse: collapse;">
-                  <thead>
-                    <tr style="background: var(--primary); color: var(--white);">
-                      <th style="padding: 8px; border: 1px solid var(--border);">Region ID</th>
-                      <th style="padding: 8px; border: 1px solid var(--border);">Branch ID</th>
-                      <th style="padding: 8px; border: 1px solid var(--border);">Role ID</th>
-                      <th style="padding: 8px; border: 1px solid var(--border);">Role Name</th>
-                      <th style="padding: 8px; border: 1px solid var(--border);">Access Level</th>
-                      <th style="padding: 8px; border: 1px solid var(--border);">Supervisor ID</th>
-                      <th style="padding: 8px; border: 1px solid var(--border);">Expiry Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td colspan="7" style="padding: 20px; text-align: center; color: var(--text-light);">No roles assigned yet</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <div class="card-header">
-              <i class="bi bi-info-circle" aria-hidden="true"></i>
-              <span>Behind The Scene</span>
-            </div>
-            <div class="card-body form-grid three-col">
-              <div class="form-control-group">
-                <label for="RoleCreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                <input type="text" id="RoleCreatedBy" name="RoleCreatedBy" class="form-control" readonly />
-              </div>
-              <div class="form-control-group">
-                <label for="RoleModifiedBy" class="form-label"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                <input type="text" id="RoleModifiedBy" name="RoleModifiedBy" class="form-control" readonly />
-              </div>
-              <div class="form-control-group">
-                <label for="RoleSupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                <input type="text" id="RoleSupervisedBy" name="RoleSupervisedBy" class="form-control" readonly />
-              </div>
-
-              <div class="form-control-group">
-                <label for="RoleCreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                <input type="text" id="RoleCreatedOn" name="RoleCreatedOn" class="form-control" readonly />
-              </div>
-              <div class="form-control-group">
-                <label for="RoleModifiedOn" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                <input type="text" id="RoleModifiedOn" name="RoleModifiedOn" class="form-control" readonly />
-              </div>
-              <div class="form-control-group">
-                <label for="RoleSupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                <input type="text" id="RoleSupervisedOn" name="RoleSupervisedOn" class="form-control" readonly />
-              </div>
-            </div>
-          </section>
-        </form>
+  <div class="ur-window" data-ur-window>
+    <div class="ur-title-bar" role="banner" aria-label="Window title bar">
+      <div class="ur-title-bar__left">
+        <span class="ur-title-bar__icon" aria-hidden="true"></span>
+        <span class="ur-title-bar__text">User Role Assignment </span>
       </div>
-      <div class="dataentry-sidebar">
-        <div class="dataentry-actions">
-          <button type="button" class="action-btn add" data-ur-de-action="add">
-            <i class="bi bi-plus-circle" aria-hidden="true"></i>
-            <span>Add</span>
-          </button>
-          <button type="button" class="action-btn edit" data-ur-de-action="edit">
-            <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-            <span>Edit</span>
-          </button>
-          <button type="button" class="action-btn delete" data-ur-de-action="delete">
-            <i class="bi bi-trash-fill" aria-hidden="true"></i>
-            <span>Delete</span>
-          </button>
-          <button type="button" class="action-btn save" data-ur-de-action="save">
-            <i class="bi bi-save-fill" aria-hidden="true"></i>
-            <span>Save</span>
-          </button>
-          <button type="button" class="action-btn cancel" data-ur-de-action="cancel" data-dataentry-close>
-            <i class="bi bi-x-circle" aria-hidden="true"></i>
-            <span>Cancel</span>
-          </button>
-          <button type="button" class="action-btn back" data-ur-de-action="back" data-dataentry-close>
-            <i class="bi bi-arrow-left-circle" aria-hidden="true"></i>
-            <span>Back</span>
-          </button>
+      <div class="ur-title-bar__right" aria-label="Window controls">
+        <button class="ur-title-btn" type="button" data-ur-refresh title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="ur-title-btn" type="button" data-ur-minimize title="Minimize" aria-label="Minimize">—</button>
+        <button class="ur-title-btn close" type="button" data-ur-close title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="ur-main">
+      <div class="ur-content-shell" role="region" aria-label="User Role Assignment">
+        <div class="ur-scroll">
+          <div class="ur-top-box" role="group" aria-label="Role assignment details">
+            <div class="ur-row ur-row--text">
+              <label class="ur-label"></label>
+              <div class="ur-checkbox-group">
+                <input type="checkbox" id="allBranches" class="ur-checkbox" />
+                <label for="allBranches" class="ur-checkbox-label">All Branches</label>
+              </div>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label" for="regionId">Region ID</label>
+              <div class="ur-input-group">
+                <input id="regionId" type="text" class="ur-input" />
+                <button class="ur-lookup-btn" type="button" data-ur-lookup="region" title="Lookup region">🔍</button>
+              </div>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label ur-label--blue" for="branchId">Branch ID</label>
+              <div class="ur-input-group">
+                <input id="branchId" type="text" class="ur-input" />
+                <button class="ur-lookup-btn" type="button" data-ur-lookup="branch" title="Lookup branch">🔍</button>
+              </div>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label ur-label--blue" for="roleId">Role ID</label>
+              <select id="roleId" class="ur-select">
+                <option value="CW">CW</option>
+              </select>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label ur-label--blue" for="accessLevel">Access Level</label>
+              <select id="accessLevel" class="ur-select">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label" for="supervisorId">Supervisor ID</label>
+              <div class="ur-input-group">
+                <input id="supervisorId" type="text" class="ur-input" />
+                <button class="ur-lookup-btn" type="button" data-ur-lookup="supervisor" title="Lookup supervisor">🔍</button>
+              </div>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label" for="supervisorRoleId">Supervisor Role ID</label>
+              <div class="ur-input-group">
+                <input id="supervisorRoleId" type="text" class="ur-input" />
+                <button class="ur-lookup-btn" type="button" data-ur-lookup="supervisorRole" title="Lookup supervisor role">🔍</button>
+              </div>
+            </div>
+
+            <div class="ur-row ur-row--text">
+              <label class="ur-label" for="expiryDate">Expiry Date</label>
+              <select id="expiryDate" class="ur-select">
+                <option></option>
+                <option>1 Year</option>
+                <option>2 Years</option>
+                <option>Permanent</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ur-table-actions">
+            <button class="ur-table-btn" type="button" data-ur-new>New</button>
+            <button class="ur-table-btn" type="button" data-ur-alter>Alter</button>
+            <button class="ur-table-btn" type="button" data-ur-remove>Remove</button>
+            <button class="ur-table-btn" type="button" data-ur-update>Update</button>
+            <button class="ur-table-btn" type="button" data-ur-clear>Clear</button>
+          </div>
+
+          <div class="ur-table-container">
+            <table class="ur-table">
+              <thead>
+                <tr>
+                  <th>Region ID</th>
+                  <th>Branch ID</th>
+                  <th>Role ID</th>
+                  <th>Role Name</th>
+                  <th>Access Level</th>
+                  <th>Supervisor ID</th>
+                  <th>Expiry Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="7" class="ur-no-data">No roles assigned yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+
+          <div class="ur-section-header">Behind the Scenes</div>
+
+          <div class="ur-audit" style="margin-top: 10px;margin-bottom: 10px;">
+            <div class="ur-audit-col">
+              <div class="ur-audit-row">
+                <label class="ur-label" for="createdBy">Created By</label>
+                <input id="createdBy" type="text" class="ur-input ur-input--short" readonly />
+              </div>
+              <div class="ur-audit-row">
+                <label class="ur-label" for="modifiedBy">Modified By</label>
+                <input id="modifiedBy" type="text" class="ur-input ur-input--short" readonly />
+              </div>
+              <div class="ur-audit-row">
+                <label class="ur-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" type="text" class="ur-input ur-input--short" readonly />
+              </div>
+            </div>
+            <div class="ur-audit-col">
+              <div class="ur-audit-row">
+                <label class="ur-label" for="createdOn">Created On</label>
+                <input id="createdOn" type="text" class="ur-input ur-input--short" readonly />
+              </div>
+              <div class="ur-audit-row">
+                <label class="ur-label" for="modifiedOn">Modified On</label>
+                <input id="modifiedOn" type="text" class="ur-input ur-input--short" readonly />
+              </div>
+              <div class="ur-audit-row">
+                <label class="ur-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" type="text" class="ur-input ur-input--short" readonly />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ur-action-panel">
+        <div class="ur-preview">
+          <!-- Preview area could show role details -->
+        </div>
+        <div class="ur-actions">
+          <button class="ur-action-btn" type="button" data-ur-add>Add</button>
+          <button class="ur-action-btn" type="button" data-ur-edit>Edit</button>
+          <button class="ur-action-btn" type="button" data-ur-delete>Delete</button>
+          <button class="ur-action-btn" type="button" data-ur-save>Save</button>
+          <button class="ur-action-btn" type="button" data-ur-cancel>Cancel</button>
+          <button class="ur-action-btn" type="button" data-ur-back>Back</button>
         </div>
       </div>
     </div>
-  </div>
+
+    <div class="ur-status-bar">
+      <div class="ur-message" role="status" aria-live="polite"></div>
+    </div>
   </div>
 
-  <script src="../../../../assets/js/pages/system-security/userMaintenance/dataEntry/user-role.embedded.js"></script>
+  <script src="../../../common/toast-messages/toast-messages.js"></script>
+  <script src="user-role.js"></script>
+  <script src="../../../../../../assets/js/services/shared/serviceLoader.js"></script>
 </body>
 </html>
