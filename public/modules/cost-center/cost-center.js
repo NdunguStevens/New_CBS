@@ -17,6 +17,7 @@
 
     await ServiceLoader.loadCore();
     await ServiceLoader.loadCostCenterService();
+    await ServiceLoader.loadSearchService();
 
     const CostCenterService = window.CostCenterService;
     console.log('CostCenterService loaded:', !!CostCenterService);
@@ -317,7 +318,7 @@
             ModifiedBy: operatorId,
             SupervisedBy: operatorId,
             UpdateCount: 0,
-            IsActive: (status && (status.toLowerCase() === 'active' || status === '1' || status === 'true')) ? true : false
+            IsActive: (status === 'Active' || status === '1' || status === 'true') ? true : false
         };
 
         try {
@@ -361,8 +362,8 @@
         }
         
         const statusField = document.getElementById('Status');
-        const currentStatus = statusField ? statusField.value.toLowerCase() : '';
-        const isActive = currentStatus === 'active';
+        const currentStatus = statusField ? statusField.value : '';
+        const isActive = currentStatus === 'Active';
         
         const newStatus = isActive ? 'Inactive' : 'Active';
         const action = isActive ? 'deactivated' : 'activated';
@@ -400,8 +401,8 @@
         
         if (!statusField || !activateBtn) return;
         
-        const currentStatus = statusField.value.toLowerCase();
-        const isActive = currentStatus === 'active';
+        const currentStatus = statusField.value;
+        const isActive = currentStatus === 'Active';
         
         const buttonText = isActive ? 'Deactivate' : 'Activate';
         const iconClass = isActive ? 'bi-pause-circle' : 'bi-play-circle';
@@ -443,51 +444,51 @@
         });
     }
 
-    /**
-     * Show notification message
-     */
-    function showNotification(message, type = 'info') {
-        const notification = document.createElement('div');
-        notification.className = `cc-snackbar cc-snackbar-${type}`;
-        notification.textContent = message;
+  /**
+   * Show notification message
+   */
+  function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `cc-snackbar cc-snackbar-${type}`;
+    notification.textContent = message;
 
-        const styles = `
-            position: fixed;
-            left: 50%;
-            bottom: 32px;
-            transform: translateX(-50%);
-            min-width: 220px;
-            max-width: 400px;
-            padding: 14px 28px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 500;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.18);
-            z-index: 10001;
-            animation: snackbarIn 0.25s cubic-bezier(.4,0,.2,1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0.98;
-        `;
+    const styles = `
+        position: fixed;
+        left: 50%;
+        bottom: 32px;
+        transform: translateX(-50%);
+        min-width: 220px;
+        max-width: 400px;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+        z-index: 10001;
+        animation: snackbarIn 0.25s cubic-bezier(.4,0,.2,1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.98;
+    `;
 
-        const typeStyles = {
-            'success': 'background-color: #10b981; color: #fff;',
-            'warning': 'background-color: #f59e0b; color: #fff;',
-            'error': 'background-color: #ef4444; color: #fff;',
-            'info': 'background-color: #3b82f6; color: #fff;'
-        };
+    const typeStyles = {
+        'success': 'background-color: #10b981; color: #fff;',
+        'warning': 'background-color: #f59e0b; color: #fff;',
+        'error': 'background-color: #ef4444; color: #fff;',
+        'info': 'background-color: #3b82f6; color: #fff;'
+    };
 
-        notification.style.cssText = styles + (typeStyles[type] || typeStyles['info']);
-        document.body.appendChild(notification);
+    notification.style.cssText = styles + (typeStyles[type] || typeStyles['info']);
+    document.body.appendChild(notification);
 
-        // Remove after 3s with fade out
-        setTimeout(() => {
-            notification.style.animation = 'snackbarOut 0.2s cubic-bezier(.4,0,.2,1)';
-            notification.style.opacity = '0';
-            setTimeout(() => notification.remove(), 200);
-        }, 3000);
-    }
+    // Remove after 3s with fade out
+    setTimeout(() => {
+        notification.style.animation = 'snackbarOut 0.2s cubic-bezier(.4,0,.2,1)';
+        notification.style.opacity = '0';
+        setTimeout(() => notification.remove(), 200);
+    }, 3000);
+  }
 
     // Add snackbar keyframes
     (function injectSnackbarKeyframes() {
@@ -507,12 +508,156 @@
         document.head.appendChild(style);
     })();
 
+    // Cost Center Search Functions
+    function openCostCenterSearchPanel() {
+        const modal = new bootstrap.Modal(document.getElementById('costCenterLookupModal'));
+        modal.show();
+        resetCostCenterSearchPanel();
+    }
+
+    function closeCostCenterSearchPanel() {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('costCenterLookupModal'));
+        if (modal) modal.hide();
+    }
+
+    function resetCostCenterSearchPanel() {
+        document.getElementById('costCenterSearchId').value = '';
+        document.getElementById('costCenterSearchName').value = '';
+        document.getElementById('costCenterSearchModeId').value = 'Like';
+        document.getElementById('costCenterSearchModeName').value = 'Like';
+        document.getElementById('costCenterSearchResults').innerHTML = '';
+        document.getElementById('costCenterSearchEmpty').style.display = 'block';
+        document.getElementById('costCenterSearchEmpty').textContent = 'Enter at least one filter above and click Search to query cost centers.';
+        document.getElementById('costCenterSearchLoading').classList.add('d-none');
+    }
+
+    async function performCostCenterSearch(event) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('costCenterSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('costCenterSearchName')?.value || '').trim();
+        const idMode = document.getElementById('costCenterSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('costCenterSearchModeName')?.value || 'Like';
+        const results = document.getElementById('costCenterSearchResults');
+        const empty = document.getElementById('costCenterSearchEmpty');
+        const loading = document.getElementById('costCenterSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('CostCenterID', idMode, idValue);
+        const nameClause = buildClause('CostCenter', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+        if (!whereStmt) {
+            if (loading) loading.classList.add('d-none');
+            if (empty) {
+                empty.textContent = 'Enter at least one filter above and click Search.';
+                empty.style.display = 'block';
+            }
+            return;
+        }
+
+        const payload = {
+            TableID: 'CostCenterID',
+            WhereStmt: whereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            const service = window.SearchService;
+            if (!service || typeof service.search !== 'function') {
+                throw new Error('Search service not available');
+            }
+            const response = await service.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No cost centers matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const ccid = r.CostCenterID || r.CostCenter || '';
+                    const name = r.CostCenter || r.Name || r.CostCenterName || '';
+                    const status = r.IsActive ? 'Active' : 'Inactive';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${ccid}</td>
+                        <td>${name}</td>
+                        <td>${status}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.getAttribute('data-result-index'));
+                        const selectedRow = rows[idx];
+                        if (selectedRow) {
+                            selectCostCenter(selectedRow);
+                        }
+                    });
+                });
+                results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('click', (e) => {
+                        if (e.target.tagName !== 'BUTTON') {
+                            const idx = parseInt(tr.getAttribute('data-result-index'));
+                            const selectedRow = rows[idx];
+                            if (selectedRow) {
+                                selectCostCenter(selectedRow);
+                            }
+                        }
+                    });
+                });
+            }
+        } catch (error) {
+            console.error('Cost center search error:', error);
+            if (empty) {
+                empty.textContent = `Search failed: ${error.message}`;
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function selectCostCenter(costCenter) {
+        const costCenterId = costCenter.CostCenterID || costCenter.CostCenter || '';
+        document.getElementById('CostCenterID').value = costCenterId;
+        
+        // Optionally populate other fields if available
+        if (costCenter.CostCenter) {
+            document.getElementById('Name').value = costCenter.CostCenter;
+        }
+        if (costCenter.IsActive !== undefined) {
+            document.getElementById('Status').value = costCenter.IsActive ? 'Active' : 'Inactive';
+        }
+        
+        closeCostCenterSearchPanel();
+        showNotification(`Selected cost center: ${costCenterId}`, 'success');
+    }
+
     /**
-     * Lookup modal handler - placeholder
+     * Lookup modal handler
      */
     function handleLookup() {
-        console.log('Opening lookup modal...');
-        showNotification('Lookup functionality will open a modal', 'info');
+        openCostCenterSearchPanel();
     }
 
     // Initialize
@@ -522,9 +667,16 @@
     
     // Handle lookup buttons
     document.addEventListener('click', function(e) {
-        if (e.target.closest('.cc-btn-lookup')) {
+        if (e.target.closest('.btn-lookup')) {
             handleLookup();
         }
+    });
+
+    // Wire cost center search panel
+    document.getElementById('costCenterLookupForm')?.addEventListener('submit', performCostCenterSearch);
+    document.getElementById('costCenterSearchReset')?.addEventListener('click', resetCostCenterSearchPanel);
+    document.getElementById('costCenterSearchRefresh')?.addEventListener('click', () => {
+        performCostCenterSearch();
     });
 
 })();
