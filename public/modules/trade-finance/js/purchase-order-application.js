@@ -25,6 +25,12 @@
   function setEditable(enabled) {
     const editable = form.querySelectorAll('[data-editable="true"]');
     editable.forEach((el) => {
+      if (el.id === 'BranchID' || el.id === 'branchId' || el.id === 'OurBranchID') {
+        el.disabled = false;
+        el.readOnly = false;
+        return;
+      }
+
       if (el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
         el.disabled = !enabled;
         el.readOnly = !enabled && el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'radio';
@@ -43,6 +49,10 @@
 
     const lookups = form.querySelectorAll('[data-lookup]');
     lookups.forEach((btn) => {
+      if (btn.getAttribute('data-lookup') === 'branch') {
+        btn.disabled = false;
+        return;
+      }
       btn.disabled = !enabled;
     });
 
@@ -237,22 +247,24 @@
     if (kind === 'branch') {
       const id = document.getElementById('BranchID');
       const name = document.getElementById('BranchName');
-      if (id && !id.value) id.value = '0202';
-      if (name) name.value = name.value || 'Zenbaba';
+      // Branch selection should come from a real lookup; no hardcoded defaults.
+      if (id && id.value) return;
+      if (name && name.value) return;
+      return;
     }
 
     if (kind === 'historyBranch') {
       const id = document.getElementById('HistoryBranchID');
       const name = document.getElementById('HistoryBranchName');
-      if (id && !id.value) id.value = '0202';
-      if (name) name.value = name.value || 'Zenbaba';
+      // No hardcoded defaults.
+      return;
     }
 
     if (kind === 'debitBranch') {
       const id = document.getElementById('DebitBranchID');
       const name = document.getElementById('DebitBranchName');
-      if (id && !id.value) id.value = '0202';
-      if (name) name.value = name.value || 'Zenbaba';
+      // No hardcoded defaults.
+      return;
     }
 
     if (kind === 'debitAccount') {

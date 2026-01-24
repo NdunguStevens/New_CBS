@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
 
-<body class="client-maintenance fixed-asset fixed-asset-depreciation-rates copilot-theme" data-page="client-maintenance">
+<body class="client-maintenance fixed-asset fixed-asset-depreciation-rates copilot-theme"
+  data-page="client-maintenance">
   <div class="cm-react-orbs" aria-hidden="true">
     <span class="cm-react-orb cm-react-orb--primary"></span>
     <span class="cm-react-orb cm-react-orb--secondary"></span>
@@ -48,8 +49,10 @@
                     <div class="cbs-field cm-compact-field fa-rate-id">
                       <label class="cbs-label required" for="RateId">Rate ID</label>
                       <div class="input-group">
-                        <input type="text" class="form-control" id="RateId" name="RateId" required data-always-enabled />
-                        <button class="btn btn-outline-primary" type="button" aria-label="Search Rate ID" data-always-enabled>
+                        <input type="text" class="form-control" id="RateId" name="RateId" required
+                          data-always-enabled />
+                        <button class="btn btn-outline-primary" type="button" aria-label="Search Rate ID"
+                          data-always-enabled>
                           <i class="bi bi-search"></i>
                         </button>
                       </div>
@@ -64,8 +67,6 @@
                       <label class="cbs-label" for="DepreciationMethod">Depreciation Method</label>
                       <select class="form-select" id="DepreciationMethod" name="DepreciationMethod">
                         <option value="" selected>--Select--</option>
-                        <option>Declining Balance</option>
-                        <option>Straight Line</option>
                       </select>
                     </div>
 
@@ -73,8 +74,6 @@
                       <label class="cbs-label" for="RateType">Rate Type</label>
                       <select class="form-select" id="RateType" name="RateType">
                         <option value="" selected>--Select--</option>
-                        <option>Fixed</option>
-                        <option>Variable</option>
                       </select>
                     </div>
                   </div>
@@ -149,8 +148,9 @@
             <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
             <button type="button" class="cm-shell__action" data-fa-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-fa-action="cancel">Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-action="save"
+              disabled>Save</button>
+            <button type="button" class="cm-shell__action" data-fa-action="cancel" data-always-enabled>Cancel</button>
           </div>
         </div>
       </aside>
@@ -162,6 +162,7 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/pages/fixed-asset/fixed-asset-depreciation-rates.js"></script>
 </body>

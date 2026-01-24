@@ -1063,44 +1063,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    // Tab switching functionality
-    document.addEventListener('DOMContentLoaded', function() {
-      const stepperNav = document.querySelector('[data-stepper-nav]');
-      const stepPanels = document.querySelectorAll('[data-step-panel]');
-      
-      if (stepperNav) {
-        stepperNav.addEventListener('click', function(e) {
-          const trigger = e.target.closest('.cm-stepper__trigger');
-          if (!trigger) return;
-          
-          e.preventDefault();
-          
-          // Remove active state from all triggers
-          stepperNav.querySelectorAll('.cm-stepper__trigger').forEach(t => {
-            t.classList.remove('is-active');
-          });
-          
-          // Add active state to clicked trigger
-          trigger.classList.add('is-active');
-          
-          // Get the step ID
-          const stepId = trigger.dataset.stepId;
-          
-          // Hide all panels
-          stepPanels.forEach(panel => {
-            panel.classList.remove('is-active');
-          });
-          
-          // Show the selected panel
-          const targetPanel = document.querySelector(`[data-step-panel="${stepId}"]`);
-          if (targetPanel) {
-            targetPanel.classList.add('is-active');
-          }
-        });
-      }
-    });
-  </script>
+  <script src="../../assets/js/pages/LetterOfGuarantee/export-letters-of-credit.embedded.js"></script>
 </body>
 
 </html>

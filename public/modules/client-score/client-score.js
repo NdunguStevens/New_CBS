@@ -334,10 +334,13 @@
             if (!item.field.value.trim()) {
                 showStatusMessage(`${item.name} is required.`, 'error');
                 item.field.focus();
-                item.field.style.borderColor = 'var(--danger)';
+git                 item.field.style.borderColor = 'var(--danger)';
+                item.field.classList.add('kairo-invalid');
                 setTimeout(() => {
                     item.field.style.borderColor = '';
                 }, 3000);
+                    item.field.classList.remove('kairo-invalid');
+                }, 5000);
                 return false;
             }
         }

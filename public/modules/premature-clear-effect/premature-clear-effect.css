@@ -37,44 +37,123 @@ body {
     margin: 0;
     background: var(--white);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
 }
 
-/* Action Bar */
-.action-bar {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    padding: 10px 16px;
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    align-items: center;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    flex-shrink: 0;
-}
-
+/* Main Content Area */
 .clear-effect-content {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+}
+
+.content-scroll {
+    flex: 1;
     overflow-y: auto;
-    overflow-x: hidden;
-    padding: 16px;
+    padding: 20px;
 }
 
 /* Custom Scrollbar */
-.clear-effect-content::-webkit-scrollbar {
+.content-scroll::-webkit-scrollbar {
     width: 8px;
 }
 
-.clear-effect-content::-webkit-scrollbar-track {
+.content-scroll::-webkit-scrollbar-track {
     background: var(--secondary-gray);
 }
 
-.clear-effect-content::-webkit-scrollbar-thumb {
+.content-scroll::-webkit-scrollbar-thumb {
     background: var(--primary-blue);
     border-radius: 4px;
 }
 
-.clear-effect-content::-webkit-scrollbar-thumb:hover {
+.content-scroll::-webkit-scrollbar-thumb:hover {
     background: var(--primary-dark);
+}
+
+/* Right Action Sidebar */
+.action-sidebar {
+    width: 110px;
+    background: var(--secondary-gray);
+    border-left: 1px solid var(--border-color);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-sidebar {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--white);
+    color: var(--text-dark);
+    text-align: center;
+}
+
+.btn-sidebar i {
+    font-size: 12px;
+}
+
+.btn-sidebar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-sidebar.btn-view {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.btn-sidebar.btn-view:hover:not(:disabled) {
+    background: var(--primary-blue);
+    color: var(--white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-sidebar.btn-edit {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+.btn-sidebar.btn-edit:hover:not(:disabled) {
+    background: var(--warning);
+    color: var(--white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-sidebar.btn-save {
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.btn-sidebar.btn-save:hover:not(:disabled) {
+    background: var(--success);
+    color: var(--white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-sidebar.btn-cancel {
+    border-color: var(--text-gray);
+    color: var(--text-gray);
+}
+
+.btn-sidebar.btn-cancel:hover:not(:disabled) {
+    background: var(--text-gray);
+    color: var(--white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Form Card */
@@ -258,47 +337,28 @@ body {
     font-style: italic;
 }
 
-/* Action Bar Buttons */
-.btn-action {
-    padding: 8px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
+/* Responsive Design */
+@media (max-width: 768px) {
+    .clear-effect-container {
+        flex-direction: column;
+    }
 
-.btn-action i {
-    font-size: 14px;
-}
+    .action-sidebar {
+        width: 100%;
+        flex-direction: row;
+        justify-content: center;
+        padding: 12px;
+    }
 
-.btn-primary {
-    background: var(--white);
-    color: var(--primary-blue);
-    font-weight: 700;
-}
+    .btn-sidebar {
+        flex: 1;
+        max-width: 120px;
+    }
 
-.btn-primary:hover {
-    background: #f0f8ff;
-    transform: translateY(-1px);
+    .form-grid-two {
+        grid-template-columns: 1fr;
+    }
 }
-
-.btn-warning {
-    background: rgba(243, 156, 18, 0.2);
-    color: var(--white);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.btn-warning:hover {
-    background: rgba(243, 156, 18, 0.3);
-    transform: translateY(-1px);
-}
-
-.btn-success {
     background: rgba(39, 174, 96, 0.2);
     color: var(--white);
     border: 1px solid rgba(255, 255, 255, 0.3);

@@ -33,7 +33,20 @@ BRNET-FRONTEND-V8/
 npm install
 npm run dev
 ```
-The dev script simply serves the `public/` directory via `live-server`. You can also open the HTML files directly in a browser if CDN access is available.
+
+The `dev` script serves the `public/` directory via [tools/static-server.js](tools/static-server.js).
+
+If you’re calling OldAPI endpoints (e.g. posting to `/api/OldAPI`), you must configure the proxy target:
+
+- PowerShell:
+    - ` $env:PROXY_OLDAPI = "http://HOST:PORT"; npm run dev`
+- Or via CLI flag:
+    - `npm run dev -- --proxy-oldapi http://HOST:PORT`
+
+Without `PROXY_OLDAPI`/`--proxy-oldapi`, the dev server will return:
+`OldAPI proxy target not configured...`
+
+You can also open the HTML files directly in a browser if CDN access is available, but same-origin `/api/OldAPI` calls will not work without a proxy.
 "# V8-NIMBLE-1.0-BR" 
 
 "# PROJECT-KAIRO-NIMBLE-1.0-FRONTEND" 

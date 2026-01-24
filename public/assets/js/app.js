@@ -88,7 +88,7 @@ const START_MENU_REGISTRY = {
       { label: "Loan Application Syndicate", icon: "fas fa-building-columns", modalId: "loanApplicationSyndicateModal" },
       { label: "Loan Appraisal", icon: "fas fa-clipboard-check", modalId: "loanAppraisalModal" },
       { label: "Loan Approvals", icon: "fas fa-clipboard-check", modalId: "loanApprovalsModal" },
-      { label: "Credit Score", icon: "fas fa-chart-line" },
+      { label: "Credit Score", icon: "fas fa-chart-line", modalId: "creditScoreModal" },
       { label: "Loan Sanction", icon: "fas fa-stamp", modalId: "loanSanctionModal" },
       { label: "Loan Disbursement", icon: "fas fa-hand-holding-dollar", modalId: "loanDisbursementModal" },
       { label: "Application Status - Individual", icon: "fas fa-user", modalId: "applicationStatusIndividualModal" },
@@ -151,7 +151,7 @@ const START_MENU_REGISTRY = {
       { type: "divider" },
       { label: "Transfer Transactions", icon: "fas fa-right-left", modalId: "transferTransactionsModal" },
       { label: "Money Transfer", icon: "fas fa-money-bill-transfer", modalId: "moneyTransferModal" },
-      { label: "Forex - Bureau De Change", icon: "fas fa-globe", route: "modules/transaction/forex-bureau-de-change.html" },
+      { label: "Forex - Bureau De Change", icon: "fas fa-globe", modalId: "forexBureauDeChangeModal" },
       { label: "Cash Payment Order (CPO)", icon: "fas fa-file-invoice-dollar", modalId: "cashPaymentOrderModal" },
       { label: "Cash Payment Order (CPO) Realization / Cancellation", icon: "fas fa-file-circle-check", modalId: "cashPaymentOrderRealizationCancellationModal" },
       { label: "Group Collection", icon: "fas fa-users", modalId: "groupCollectionModal" },
@@ -225,6 +225,8 @@ const START_MENU_REGISTRY = {
       { label: "Advance Payment Maintenance", icon: "fas fa-screwdriver-wrench", modalId: "advancePaymentMaintenanceModal" },
       { label: "Sales Contract Registration", icon: "fas fa-file-signature", modalId: "salesContractRegistrationModal" },
       { label: "LC Facility Application", icon: "fas fa-file-signature", modalId: "lcFacilityApplicationModal" },
+      { label: "LC/PO Approval", icon: "fas fa-user-check", modalId: "lcpoApprovalModal" },
+      { label: "LC/PO Maintenance/Settlement/Cancellation", icon: "fas fa-file-invoice-dollar", modalId: "lcpoMaintenanceSettlementCancellationModal" },
       { type: "divider" },
       { label: "Bill Account Application", icon: "fas fa-file-circle-plus", modalId: "billAccountApplicationModal" },
       { label: "Bill Inward/Outward Documentary Application", icon: "fas fa-file-lines", modalId: "billInOutDocumentaryApplicationModal" },
@@ -291,9 +293,9 @@ const START_MENU_REGISTRY = {
   product: {
     title: "Product",
     items: [
-      { 
-        label: "Product (SB,CA,CS,SH)", 
-        icon: "fas fa-coins", 
+      {
+        label: "Product (SB,CA,CS,SH)",
+        icon: "fas fa-coins",
         modalId: "productModal",
         submenu: [
           { label: "Product GL Interface", icon: "fas fa-link", modalId: "productGLInterfaceModal" }
@@ -370,6 +372,7 @@ const START_MENU_REGISTRY = {
       { label: "Unlock System Record Locks", icon: "fas fa-unlock", modalId: "unlockSystemRecordLocksModal" },
       { label: "Data Entry Supervision", icon: "fas fa-user-check", modalId: "dataEntrySupervisionModal" },
       { label: "Unsupervised Data View", icon: "fas fa-eye", modalId: "unsupervisedDataViewModal" },
+      { label: "Theme Configuration", icon: "fas fa-palette", modalId: "themeConfigurationModal" },
       { label: "Loan Calculator", icon: "fas fa-calculator", modalId: "loanCalculatorModal" },
       { label: "Deposit Calculator", icon: "fas fa-piggy-bank", modalId: "depositCalculatorModal" },
       { label: "Cross Calculator", icon: "fas fa-exchange-alt", modalId: "crossCalculatorModal" },
@@ -416,7 +419,10 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Swift Outgoing", icon: "fas fa-arrow-up", modalId: "swiftOutgoingModal" },
       { label: "Swift Incoming", icon: "fas fa-arrow-down", modalId: "swiftIncomingModal" },
-      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" }
+      { label: "Swift Outgoing Approval", icon: "fas fa-user-check", modalId: "swiftOutgoingApprovalModal" },
+      { label: "RTGS Outgoing", icon: "fas fa-paper-plane", modalId: "rtgsOutgoingModal" },
+      { label: "RTGS Outgoing Approval", icon: "fas fa-user-check", modalId: "rtgsOutgoingApprovalModal" },
+      { label: "Swift Incoming Manual", icon: "fas fa-keyboard", modalId: "swiftIncomingManualModal" }
     ]
   },
   "system-utilities": {
@@ -875,6 +881,9 @@ function initLegacyModuleDashboard() {
     console.warn(`[StartMenu] Modal not found: ${modalId}`);
   };
 
+  // Expose openModal globally for iframe communication
+  window.openKairoModal = openModal;
+
   const closeStartMenu = () => {
     if (!startMenu) return;
     startMenu.classList.remove("is-visible");
@@ -1213,7 +1222,7 @@ function initLegacyModuleDashboard() {
     button.type = "button";
     button.className = "taskbar-item";
     button.dataset.taskbarModal = modalEl.id;
-    button.innerHTML = `<i class="${iconClass}"></i> ${title}`;
+    button.innerHTML = `<i class="${iconClass}"></i> <span>${title}</span>`;
     button.addEventListener("click", () => {
       const isVisible = modalEl.classList.contains("show");
       if (isVisible) {
@@ -1268,18 +1277,40 @@ function initLegacyModuleDashboard() {
   document.addEventListener("click", (event) => {
     const control = event.target.closest("[data-window-action]");
     if (!control) return;
-    
+
     event.preventDefault();
     event.stopPropagation();
-    
+
     const modalEl = control.closest(".legacy-modal");
     if (!modalEl) return;
-    
+
     const action = control.dataset.windowAction;
     if (action === "minimize") {
       minimizeModal(modalEl);
     } else if (action === "maximize") {
       toggleMaximizeModal(modalEl, control);
+    } else if (action === "refresh") {
+      const iframe = modalEl.querySelector("iframe");
+      if (!iframe) return;
+
+      // Avoid cache issues by forcing a URL change on the iframe.
+      // This works even when the browser aggressively caches iframe resources.
+      const src = iframe.getAttribute("src") || iframe.src;
+      if (!src) return;
+
+      const parts = src.split("#");
+      const base = parts[0];
+      const hash = parts.length > 1 ? `#${parts.slice(1).join("#")}` : "";
+
+      const cacheBust = `__r=${Date.now()}`;
+      let nextBase;
+      if (/[?&]__r=\d+/.test(base)) {
+        nextBase = base.replace(/([?&])__r=\d+/, `$1${cacheBust}`);
+      } else {
+        nextBase = `${base}${base.includes("?") ? "&" : "?"}${cacheBust}`;
+      }
+
+      iframe.setAttribute("src", `${nextBase}${hash}`);
     } else if (action === "close") {
       closeModalWindow(modalEl);
     }
@@ -1471,6 +1502,51 @@ window.addEventListener('message', function (event) {
       keyboard: true
     });
     modalInstance.show();
+  }
+  
+  // Handle kairo-open-modal message type
+  if (event.data && event.data.type === 'kairo-open-modal' && event.data.modalId) {
+    const modalId = event.data.modalId;
+    
+    // Try to use window.openKairoModal or fallback to bootstrap
+    if (typeof window.openKairoModal === 'function') {
+      window.openKairoModal(modalId);
+    } else {
+      // Fallback to direct bootstrap modal opening
+      const bootstrapLib = window.bootstrap;
+      if (!bootstrapLib?.Modal) {
+        console.error("Bootstrap Modal not available");
+        return;
+      }
+
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) {
+        console.error("Modal not found:", modalId);
+        return;
+      }
+
+      const modalInstance = bootstrapLib.Modal.getOrCreateInstance(modalEl, {
+        backdrop: false,
+        focus: false,
+        keyboard: true
+      });
+      modalInstance.show();
+    }
+  }
+  
+  // Handle close modal message from iframes
+  if (event.data && (event.data.action === 'closeModal' || event.data.type === 'kairo-close-modal')) {
+    const bootstrapLib = window.bootstrap;
+    if (!bootstrapLib?.Modal) return;
+    
+    // Find the modal containing the iframe that sent the message
+    const modals = document.querySelectorAll('.legacy-modal');
+    modals.forEach(modalEl => {
+      const iframe = modalEl.querySelector('iframe');
+      if (iframe && iframe.contentWindow === event.source) {
+        bootstrapLib.Modal.getOrCreateInstance(modalEl).hide();
+      }
+    });
   }
 });
 

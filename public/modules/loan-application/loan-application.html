@@ -8,6 +8,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="loan-application.css">
+    <link rel="stylesheet" href="client-search-modal.css">
+    <link rel="stylesheet" href="application-search-modal.css">
+    <link rel="stylesheet" href="center-search-modal.css">
+    <link rel="stylesheet" href="group-search-modal.css">
+    <link rel="stylesheet" href="product-search-modal.css">
+    <link rel="stylesheet" href="repayment-account-search-modal.css">
+    <link rel="stylesheet" href="officer-search-modal.css">
 </head>
 <body>
     <div class="loan-container">
@@ -36,9 +43,9 @@
                         <div class="form-group">
                             <label for="branchId"><i class="bi bi-building"></i> Branch ID</label>
                             <div class="input-display-group">
-                                <input type="text" id="branchId" class="form-input-segment-id" value="0101" placeholder="ID" readonly>
+                                <input type="text" id="branchId" class="form-input-segment-id" placeholder="ID">
                                 <span class="segment-divider"></span>
-                                <input type="text" id="branchName" class="form-input-segment-name" value="Head Office" readonly>
+                                <input type="text" id="branchName" class="form-input-segment-name" placeholder="Branch Name" readonly>
                                 <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -72,7 +79,7 @@
                         <div class="form-group">
                             <label for="applicationId"><i class="bi bi-file-text"></i> Application ID</label>
                             <div class="input-display-group">
-                                <input type="text" id="applicationId" class="form-input-segment-id" placeholder="ID" readonly>
+                                <input type="text" id="applicationId" class="form-input-segment-id" placeholder="ID">
                                 <span class="segment-divider"></span>
                                 <input type="text" id="applicationName" class="form-input-segment-name" placeholder="Description" readonly>
                                 <button class="search-icon-btn-inline" id="searchApplicationBtn" title="Search Application">
@@ -83,7 +90,7 @@
 
                         <div class="form-group">
                             <label for="applicationDate"><i class="bi bi-calendar-check"></i> Date</label>
-                            <input type="date" id="applicationDate" class="form-input" value="2025-08-29">
+                            <input type="date" id="applicationDate" class="form-input">
                         </div>
                     </div>
                 </div>
@@ -94,9 +101,9 @@
                         <div class="form-group">
                             <label for="clientBranchId"><i class="bi bi-building"></i> Client Branch ID</label>
                             <div class="input-display-group">
-                                <input type="text" id="clientBranchId" class="form-input-segment-id" value="0101" placeholder="ID" readonly>
+                                <input type="text" id="clientBranchId" class="form-input-segment-id" placeholder="ID">
                                 <span class="segment-divider"></span>
-                                <input type="text" id="clientBranchName" class="form-input-segment-name" value="Head Office" readonly>
+                                <input type="text" id="clientBranchName" class="form-input-segment-name" placeholder="Branch Name" readonly>
                                 <button class="search-icon-btn-inline" id="searchClientBranchBtn" title="Search Branch">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -468,7 +475,125 @@
         </div>
     </div>
 
+    <!-- Client Search Modal -->
+    <div id="clientSearchModalContainer"></div>
+
+    <!-- Application Search Modal -->
+    <div id="applicationSearchModalContainer"></div>
+
+    <!-- Center Search Modal -->
+    <div id="centerSearchModalContainer"></div>
+
+    <!-- Group Search Modal -->
+    <div id="groupSearchModalContainer"></div>
+
+    <!-- Product Search Modal -->
+    <div id="productSearchModalContainer"></div>
+
+    <!-- Repayment Account Search Modal -->
+    <div id="repaymentAccountSearchModalContainer"></div>
+
+    <!-- Officer Search Modal -->
+    <div id="officerSearchModalContainer"></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Rejection Confirmation Modal (GitHub-style) -->
+    <div class="modal fade" id="rejectLoanModal" tabindex="-1" aria-labelledby="rejectLoanModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content kairo-modal-content">
+                <div class="modal-header kairo-modal-header text-white">
+                    <h5 class="modal-title" id="rejectLoanModalLabel"><i class="bi bi-trash3-fill me-2"></i>Delete Application</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="bg-danger bg-opacity-10 text-danger rounded-circle p-3 me-3">
+                            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">This action cannot be undone</h6>
+                            <p class="text-secondary small mb-0">This will permanently delete the loan application <strong id="deleteAppIdDisplay" class="text-danger"></strong>.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning py-2 px-3 small mb-3">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Please read this carefully before proceeding.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="rejectionReasonInput" class="form-label small fw-bold">Reason for Deletion <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="rejectionReasonInput" rows="2" placeholder="e.g., Customer request, Duplicate entry, Data error..."></textarea>
+                        <div class="invalid-feedback" id="reasonError">Please provide a reason for deletion.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirmDeleteInput" class="form-label small">
+                            To confirm, type <strong class="text-danger" id="confirmDeleteText"></strong> below:
+                        </label>
+                        <input type="text" class="form-control" id="confirmDeleteInput" placeholder="Type the Application ID to confirm" autocomplete="off">
+                        <div class="invalid-feedback" id="confirmError">Please type the Application ID exactly to confirm.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                    <button type="button" class="btn btn-light text-secondary fw-medium px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger px-4" id="confirmRejectBtn" disabled>
+                        <i class="bi bi-trash3 me-1"></i> I understand, delete this application
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generic Confirmation Modal -->
+    <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content kairo-modal-content">
+                <div class="modal-header kairo-modal-header text-white">
+                    <h5 class="modal-title" id="confirmActionModalLabel"><i class="bi bi-question-circle-fill me-2" id="confirmActionIcon"></i><span id="confirmActionTitle">Confirm Action</span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-start mb-3">
+                        <div class="rounded-circle p-3 me-3" id="confirmActionIconWrapper" style="background: rgba(74, 144, 226, 0.1);">
+                            <i class="bi bi-info-circle-fill fs-4 text-primary" id="confirmActionBodyIcon"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1" id="confirmActionHeading">Confirm Action</h6>
+                            <p class="text-secondary small mb-0" id="confirmActionMessage">Are you sure you want to proceed?</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                    <button type="button" class="btn btn-light text-secondary fw-medium px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn px-4" id="confirmActionBtn">
+                        <i class="bi me-1" id="confirmActionBtnIcon"></i><span id="confirmActionBtnText">Confirm</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services -->
+    <script src="../../assets/js/services/workflow/notificationService.js"></script>
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="centerSearchService.js"></script>
+    <script src="officerSearchService.js"></script>
+    <script src="groupSearchService.js"></script>
+    <script src="productSearchService.js"></script>
+    <script src="repaymentAccountSearchService.js"></script>
+
+    <!-- Modals -->
+    <script src="client-search-modal.js"></script>
+    <script src="application-search-modal.js"></script>
+    <script src="center-search-modal.js"></script>
+    <script src="group-search-modal.js"></script>
+    <script src="product-search-modal.js"></script>
+    <script src="repayment-account-search-modal.js"></script>
+    <script src="officer-search-modal.js"></script>
+
+    <!-- Main App -->
     <script src="loan-application.js"></script>
 </body>
 </html>

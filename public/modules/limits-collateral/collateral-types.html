@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="collateral-types.css" />
 </head>
 
 <body class="collateral-types client-maintenance copilot-theme" data-page="collateral-types">
@@ -32,7 +33,7 @@
             <label class="ct-label ct-label--primary" for="TypeId">Type ID</label>
             <div class="ct-control input-group ct-control--sm">
               <input id="TypeId" name="TypeId" type="text" class="form-control" />
-              <button class="btn btn-outline-primary" type="button" aria-label="Search type">
+              <button id="btnSearchType" class="btn btn-outline-primary" type="button" data-action="search-type" aria-label="Search collateral type">
                 <i class="bi bi-search"></i>
               </button>
             </div>
@@ -43,16 +44,29 @@
             <label class="ct-label ct-label--primary" for="Category">Category</label>
             <select id="Category" name="Category" class="form-select ct-control">
               <option value="">--Select--</option>
+              <option value="IMMOVABLE_PROPERTIES">Immovable Properties</option>
+              <option value="MOVABLE_PROPERTIES">Movable Properties</option>
+              <option value="FINANCIAL_ASSETS">Financial Assets</option>
+              <option value="OTHER">Other</option>
             </select>
 
             <label class="ct-label ct-label--primary" for="ValueType">Value Type</label>
             <select id="ValueType" name="ValueType" class="form-select ct-control">
               <option value="">--Select--</option>
+              <option value="MARKET_VALUE">Market Value</option>
+              <option value="FORCED_SALE_VALUE">Forced Sale Value</option>
+              <option value="FAIR_VALUE">Fair Value</option>
+              <option value="BOOK_VALUE">Book Value</option>
+              <option value="APPRAISED_VALUE">Appraised Value</option>
+              <option value="NOMINAL_VALUE">Nominal Value</option>
             </select>
 
             <label class="ct-label ct-label--primary" for="RevaluationType">Revaluation Type</label>
             <select id="RevaluationType" name="RevaluationType" class="form-select ct-control">
               <option value="">--Select--</option>
+              <option value="APPRECIATION">Appreciation</option>
+              <option value="DEPRECIATION">Depreciation</option>
+              <option value="NO_REVALUATION">No Revaluation</option>
             </select>
 
             <label class="ct-label" for="RevaluationRate">Revaluation Rate</label>
@@ -60,21 +74,16 @@
 
             <label class="ct-label" for="InsuranceRequired">Insurance Required</label>
             <div class="ct-control ct-inline">
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="InsuranceRequired" name="InsuranceRequired" />
-                <label class="form-check-label" for="InsuranceRequired">Yes</label>
-              </div>
+              <input class="form-check-input" type="checkbox" id="InsuranceRequired" name="InsuranceRequired" />
             </div>
 
             <label class="ct-label" for="Margin">Margin</label>
             <input id="Margin" name="Margin" type="text" class="form-control ct-control" />
 
             <label class="ct-label ct-label--primary" for="CurrencyId">Currency ID</label>
-            <div class="ct-control input-group ct-currency-group">
-              <input id="CurrencyId" name="CurrencyId" type="text" class="form-control" aria-label="Currency ID" />
-              <input id="CurrencyName" name="CurrencyName" type="text" class="form-control" aria-label="Currency"
-                readonly />
-              <button class="btn btn-outline-primary" type="button" aria-label="Search currency">
+            <div class="ct-control input-group ct-control--sm">
+              <input id="CurrencyId" name="CurrencyId" type="text" class="form-control" />
+              <button id="btnSearchCurrency" class="btn btn-outline-primary" type="button" data-action="search-currency" aria-label="Search currency">
                 <i class="bi bi-search"></i>
               </button>
             </div>
@@ -117,33 +126,39 @@
       </section>
 
       <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="ct-rail-nav" aria-label="Record navigation">
-          <button type="button" class="ct-rail-nav__btn" aria-label="Previous record">
-            <i class="bi bi-arrow-left"></i>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Mode switch</p>
+          <button id="btnView" type="button" class="cm-shell__action" data-shell-mode="View" aria-label="Switch to view mode">View</button>
+          <button id="btnAdd" type="button" class="cm-shell__action" data-shell-mode="Add" aria-label="Switch to add mode">Add</button>
+          <button id="btnEdit" type="button" class="cm-shell__action" data-shell-mode="Update" aria-label="Switch to edit mode">Edit</button>
+        </div>
+        <div class="cm-legacy-actions__group">
+          <p class="cm-legacy-actions__title">Navigation</p>
+          <button id="btnPrevious" type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev" aria-label="Navigate to previous record">
+            &lt;&lt; Previous
           </button>
-          <button type="button" class="ct-rail-nav__btn" aria-label="Next record">
-            <i class="bi bi-arrow-right"></i>
+          <button id="btnNext" type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next" aria-label="Navigate to next record">
+            &gt;&gt; Next
           </button>
         </div>
-
         <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="delete">
+          <p class="cm-legacy-actions__title">Workflow</p>
+          <button id="btnDelete" type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="delete" aria-label="Delete current collateral type">
             Delete
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save">
+          <button id="btnSave" type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save" aria-label="Save collateral type">
             Save
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel">
+          <button id="btnCancel" type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel" aria-label="Cancel current operation">
             Cancel
           </button>
         </div>
       </aside>
     </form>
   </div>
+
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="collateral-types.js"></script>
 </body>
 
 </html>

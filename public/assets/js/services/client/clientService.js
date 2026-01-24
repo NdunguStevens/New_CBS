@@ -16,6 +16,14 @@
     updateClient: `${CLIENT_BASE_URL}/api/v1/ClientMaintenance/UpdateClient`,
   };
 
+  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+  const OLD_API_ENDPOINT = `${SYSTEM_CODES_BASE_URL}/api/OldAPI`;
+
+  const postOldApi = (formId, requestData) => {
+    const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+    return CoreApi.post(OLD_API_ENDPOINT, envelope);
+  };
+
   const ClientService = {
     /**
      * Get client details
@@ -23,8 +31,7 @@
      * @returns {Promise} Normalized response with { success, code, message, data }
      */
     getClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("GetClient", requestData);
-      return CoreApi.post(endpoints.getClient, envelope);
+      return postOldApi("dbo.p_GetClient", requestData);
     },
 
     /**
@@ -48,6 +55,141 @@
     },
 
     /**
+     * Stepper GET: Products & Services (OldAPI)
+     * @param {object} requestData - { ClientID, RequestID }
+     * NOTE: For onboarding steppers, pass a stable linking RequestID via requestData.RequestID.
+     */
+    getProductAndServices(requestData) {
+      return postOldApi("p_v1_GetClientProductAndServices", requestData);
+    },
+
+    // Stepper GETs (OldAPI)
+    getClientAddress(requestData) {
+      return postOldApi("p_v1_GetClientAddress", requestData);
+    },
+
+    getClientBasicDetails(requestData) {
+      return postOldApi("p_v1_GetClientBasicDetails", requestData);
+    },
+
+    getClientCorporate(requestData) {
+      return postOldApi("p_v1_GetClientCorporate", requestData);
+    },
+
+    getClientDocuments(requestData) {
+      return postOldApi("p_v1_GetClientDocuments", requestData);
+    },
+
+    getClientEmployment(requestData) {
+      return postOldApi("p_v1_GetClientEmployment", requestData);
+    },
+
+    getClientIndividual(requestData) {
+      return postOldApi("p_v1_GetClientIndividual", requestData);
+    },
+
+    getClientRelation(requestData) {
+      return postOldApi("p_v1_GetClientRelation", requestData);
+    },
+
+    getSpecialOffers(requestData) {
+      return postOldApi("p_v1_GetClientSpecialOffers", requestData);
+    },
+
+    getOtherDetails(requestData) {
+      return postOldApi("p_v1_GetClientOtherDetails", requestData);
+    },
+
+    // Stepper SAVEs (OldAPI)
+    createClientAddress(requestData) {
+      return postOldApi("p_V1_CreateClientAddress", requestData);
+    },
+
+    updateClientAddress(requestData) {
+      return postOldApi("p_v1_UpdateClientAddress", requestData);
+    },
+
+    createClientBasicDetails(requestData) {
+      return postOldApi("p_V1_CreateClientBasicDetails", requestData);
+    },
+
+    updateClientBasicDetails(requestData) {
+      return postOldApi("p_v1_UpdateClientBasicDetails", requestData);
+    },
+
+    createClientCorporate(requestData) {
+      return postOldApi("p_v1_CreateClientCorporate", requestData);
+    },
+
+    updateClientCorporate(requestData) {
+      return postOldApi("p_v1_UpdateClientCorporate", requestData);
+    },
+
+    createClientDocuments(requestData) {
+      return postOldApi("p_v1_CreateClientDocuments", requestData);
+    },
+
+    updateClientDocuments(requestData) {
+      return postOldApi("p_v1_UpdateClientDocuments", requestData);
+    },
+
+    createClientEmployment(requestData) {
+      return postOldApi("p_v1_CreateClientEmployment", requestData);
+    },
+
+    updateClientEmployment(requestData) {
+      return postOldApi("p_v1_UpdateClientEmployment", requestData);
+    },
+
+    createClientIndividual(requestData) {
+      return postOldApi("p_v1_CreateClientIndividual", requestData);
+    },
+
+    updateClientIndividual(requestData) {
+      return postOldApi("p_v1_UpdateClientIndividual", requestData);
+    },
+
+    createClientRelation(requestData) {
+      return postOldApi("p_v1_CreateClientRelation", requestData);
+    },
+
+    updateClientRelation(requestData) {
+      return postOldApi("p_v1_UpdateClientRelation", requestData);
+    },
+
+    createSpecialOffers(requestData) {
+      return postOldApi("p_v1_CreateClientSpecialOffers", requestData);
+    },
+
+    updateSpecialOffers(requestData) {
+      return postOldApi("p_v1_UpdateClientSpecialOffers", requestData);
+    },
+
+    createOtherDetails(requestData) {
+      return postOldApi("p_v1_CreateClientOtherDetails", requestData);
+    },
+
+    updateOtherDetails(requestData) {
+      return postOldApi("p_v1_UpdateClientOtherDetails", requestData);
+    },
+
+    createProductAndServices(requestData) {
+      return postOldApi("p_v1_CreateClientProductAndServices", requestData);
+    },
+
+    updateProductAndServices(requestData) {
+      return postOldApi("p_v1_UpdateClientProductAndServices", requestData);
+    },
+
+    /**
+     * Get Account Transactions
+     * @param {object} requestData - { OurBranchID, AccountID, FromDate, ToDate, OperatorID }
+     */
+    getAccountTransactions(requestData) {
+      return postOldApi("p_GetAccountTransactions", requestData);
+    },
+
+    /**
      * Legacy method for backward compatibility
      * @deprecated Use getSystemCode from LookupService instead
      */
@@ -55,9 +197,7 @@
       console.warn("ClientService.getSystemCode is deprecated. Use LookupService.getSystemCode instead.");
       // Support old format where payload might have RequestData wrapper
       const requestData = payload.RequestData || payload;
-      const envelope = CoreApi.makeRequestEnvelope("GetSystemCode", requestData);
-      const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
-      return CoreApi.post(`${SYSTEM_CODES_BASE_URL}/api/OldAPI`, envelope);
+      return postOldApi("GetSystemCode", requestData);
     },
 
     /**
@@ -71,7 +211,28 @@
       const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
       const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
       return CoreApi.post(`${SYSTEM_CODES_BASE_URL}/api/OldAPI`, envelope);
-    }
+    },
+
+    /**
+     * Get Customer Query details
+     * @param {Object} requestData - { OurBranchID, ClientID, OperatorID }
+     * @returns {Promise<Object>}
+     */
+    getCustomerQuery(requestData) {
+      const formId = "dbo.p_GetCustomerQuery";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      // Using common base URL for OldAPI procedures
+      const BASE_URL = (Environment.baseUrlCommon || Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    getClientAddressDetails(requestData) {
+      const formId = "dbo.p_GetClientAddress";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      // Using common base URL for OldAPI procedures
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
   };
 
   global.ClientService = ClientService;

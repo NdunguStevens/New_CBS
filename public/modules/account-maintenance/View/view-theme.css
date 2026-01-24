@@ -13,13 +13,13 @@ body {
 }
 
 body {
-  background: #F4F5F7;
+  background: var(--kairo-form-canvas-bg, #f4f5f7);
 }
 
 /* Window shells */
 
 [class$="-window"] {
-  background: #F4F5F7 !important;
+  background: var(--kairo-form-canvas-bg, #f4f5f7) !important;
   border: 1px solid var(--border) !important;
   box-shadow: var(--shadow-sm) !important;
 }
@@ -57,7 +57,7 @@ body {
 div[class$="-title-bar"],
 header[class$="-title-bar"],
 section[class$="-title-bar"] {
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  background: linear-gradient(90deg, #97BAE6 0%, #97BAE6 100%) !important;
   color: var(--white) !important;
 }
 
@@ -87,7 +87,7 @@ button.close[class*="title-btn"]:hover {
 [class*="-section-header"],
 [class*="-panel-title"],
 [class*="-panel-header"] {
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  background: linear-gradient(90deg, #97BAE6 0%, #97BAE6 100%) !important;
   color: var(--white) !important;
   border-color: var(--border) !important;
 }
@@ -101,7 +101,7 @@ label {
 label[class*="label--blue"],
 span[class*="label--blue"],
 div[class*="label--blue"] {
-  color: var(--primary) !important;
+  color: #97BAE6 !important;
   font-weight: 600;
 }
 
@@ -121,14 +121,14 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+  border-color: #97BAE6;
+  box-shadow: 0 0 0 3px rgba(151, 186, 230, 0.18);
 }
 
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid rgba(74, 144, 226, 0.45);
+  outline: 2px solid rgba(151, 186, 230, 0.45);
   outline-offset: 2px;
 }
 
@@ -148,20 +148,20 @@ body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]) 
   font-size: inherit !important;
   line-height: 1.2 !important;
   border-radius: var(--radius, 3px) !important;
-  border: 1px solid var(--primary) !important;
+  border: 1px solid #97BAE6 !important;
   background: var(--white) !important;
-  color: var(--primary) !important;
+  color: #97BAE6 !important;
   cursor: pointer;
   transition: var(--transition, all 0.2s ease);
 }
 
 body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled) {
-  background: var(--primary) !important;
+  background: #97BAE6 !important;
   color: var(--white) !important;
 }
 
 body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible {
-  outline: 2px solid rgba(74, 144, 226, 0.45) !important;
+  outline: 2px solid rgba(151, 186, 230, 0.45) !important;
   outline-offset: 2px !important;
 }
 
@@ -183,12 +183,12 @@ button [class$="-underline"] {
 
 button[class*="--blue"] {
   background: var(--white) !important;
-  color: var(--primary) !important;
-  border-color: var(--primary) !important;
+  color: #97BAE6 !important;
+  border-color: #97BAE6 !important;
 }
 
 button[class*="--blue"]:hover:not(:disabled) {
-  background: var(--primary) !important;
+  background: #97BAE6 !important;
   color: var(--white) !important;
 }
 
@@ -202,7 +202,7 @@ body button[class$="-drop"] {
 }
 
 body button[class$="-drop"]:hover:not(:disabled) {
-  border-color: var(--primary) !important;
-  color: var(--primary) !important;
+  border-color: #97BAE6 !important;
+  color: #97BAE6 !important;
   background: var(--secondary) !important;
 }
