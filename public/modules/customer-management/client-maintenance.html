@@ -373,8 +373,8 @@
                     </div>
                   </div>
 
-                  <!-- Opened By | (with search) -->
-                  <div class="cm-form-row">
+                  <!-- Opened By - Full width -->
+                  <div class="cm-form-row cm-form-row--full">
                     <div class="cbs-field">
                       <label class="cbs-label required" for="openedBy">Opened By</label>
                       <div class="input-group">
@@ -382,7 +382,6 @@
                         <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
                       </div>
                     </div>
-                    <div class="cbs-field"></div>
                   </div>
 
                   <!-- Relationship Manager | Opened On -->
@@ -943,50 +942,66 @@
 
               <article class="cm-stepper__panel" data-step-panel="groupDetail" data-step-scope="group"
                 data-client-scope="group">
-                <div class="cbs-grid cbs-grid--four cbs-grid--tight">
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label required" for="groupName">Group Name</label>
-                    <input type="text" id="groupName" name="GroupName" class="form-control" />
+                <div class="cm-panel-card mb-3">
+                  <!-- Center ID | (empty - search button) -->
+                  <div class="cm-form-row">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="centerId">Center ID</label>
+                      <div class="input-group">
+                        <input type="text" id="centerId" name="CenterID" class="form-control" />
+                        <button type="button" class="btn btn-outline-secondary" data-search-trigger="center">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cbs-field"></div>
                   </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="centerId">Center ID</label>
-                    <input type="text" id="centerId" name="CenterID" class="form-control" />
+
+                  <!-- Group ID | (empty - search button) -->
+                  <div class="cm-form-row">
+                    <div class="cbs-field">
+                      <label class="cbs-label required" for="groupId">Group ID</label>
+                      <div class="input-group">
+                        <input type="text" id="groupId" name="GroupID" class="form-control" required />
+                        <button type="button" class="btn btn-outline-secondary" data-search-trigger="group">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cbs-field"></div>
                   </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="groupId">Group ID</label>
-                    <input type="text" id="groupId" name="GroupID" class="form-control" />
+
+                  <!-- Join On | (empty) -->
+                  <div class="cm-form-row">
+                    <div class="cbs-field">
+                      <label class="cbs-label required" for="joinOn">Join On</label>
+                      <select id="joinOn" name="JoinOn" class="form-select" data-placeholder="--Select--" required></select>
+                    </div>
+                    <div class="cbs-field"></div>
                   </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="groupType">Group Type</label>
-                    <select id="groupType" name="GroupType" class="form-select" data-lookup="groupTypes" data-placeholder="--Select--" aria-label="Group Type" title="Group Type"></select>
+
+                  <!-- Maximum Group Loans | Maximum Group Loan Limit -->
+                  <div class="cm-form-row">
+                    <div class="cbs-field">
+                      <label class="cbs-label required" for="maxGroupLoans">Maximum Group Loans</label>
+                      <input type="number" id="maxGroupLoans" name="MaxGroupLoans" class="form-control cm-number-field" min="0" required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label required" for="maxGroupLoanLimit">Maximum Group Loan Limit</label>
+                      <input type="number" id="maxGroupLoanLimit" name="MaxGroupLoanLimit" class="form-control cm-number-field" min="0" step="0.01" required />
+                    </div>
                   </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="meetingDay">Meeting Day</label>
-                    <select id="meetingDay" name="MeetingDay" class="form-select" data-lookup="meetingDays" data-placeholder="--Select--" aria-label="Meeting Day" title="Meeting Day"></select>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="meetingVenue">Meeting Venue</label>
-                    <input type="text" id="meetingVenue" name="MeetingVenue" class="form-control" />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="joinOn">Join On</label>
-                    <input type="date" id="joinOn" name="JoinOn" class="form-control" />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="contributionCycle">Contribution Cycle</label>
-                    <select id="contributionCycle" name="ContributionCycle" class="form-select" data-lookup="contributionCycles" data-placeholder="--Select--" aria-label="Contribution Cycle" title="Contribution Cycle"></select>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="maxMembers">Max Members</label>
-                    <input type="number" id="maxMembers" name="MaxMembers" class="form-control" />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="maxGroupLoans">Max Group Loans</label>
-                    <input type="number" id="maxGroupLoans" name="MaxGroupLoans" class="form-control" />
-                  </div>
-                  <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="cbs-label" for="groupObjective">Group Objective</label>
-                    <textarea id="groupObjective" name="GroupObjective" class="form-control" rows="2"></textarea>
+
+                  <!-- Maximum Other Loans | Maximum Other Loan Limit -->
+                  <div class="cm-form-row">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="maxOtherLoans">Maximum Other Loans</label>
+                      <input type="number" id="maxOtherLoans" name="MaxOtherLoans" class="form-control cm-number-field" min="0" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="maxOtherLoanLimit">Maximum Other Loan Limit</label>
+                      <input type="number" id="maxOtherLoanLimit" name="MaxOtherLoanLimit" class="form-control cm-number-field" min="0" step="0.01" />
+                    </div>
                   </div>
                 </div>
                 <div class="cm-stepper__actions">
@@ -1148,59 +1163,54 @@
             </div>
           </section>
 
-          <section class="cm-audit card-surface" data-collapsible data-collapse-default="collapsed"
-            data-collapsed="true">
-            <header class="cm-collapsible-head">
-              <h3 class="section-title mb-0">Behind the scenes</h3>
-              <button type="button" class="cm-collapsible-toggle" aria-expanded="false" aria-controls="cmAuditPanel"
-                data-collapse-toggle="cmAuditPanel">
-                <span class="cm-collapsible-toggle__label" data-collapse-label data-label-expand="Expand audit"
-                  data-label-collapse="Collapse audit">Expand audit</span>
-                <i class="bi bi-chevron-down" aria-hidden="true"></i>
-              </button>
-            </header>
-            <div class="cm-collapsible-panel" id="cmAuditPanel" data-collapse-panel="cmAuditPanel" hidden>
-              <div class="cm-audit__grid">
-                <article class="audit-card">
-                  <p class="card-label">Status</p>
-                  <p class="card-value" data-client-status-pill>A</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Open Date</p>
-                  <p class="card-value" data-client-opened-pill>—</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Closed Date</p>
-                  <p class="card-value">-</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Created By</p>
-                  <p class="card-value">-</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Modified By</p>
-                  <p class="card-value">-</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Supervised By</p>
-                  <p class="card-value">-</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Created On</p>
-                  <p class="card-value" data-client-created-pill>—</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Modified On</p>
-                  <p class="card-value" data-client-modified-pill>—</p>
-                </article>
-                <article class="audit-card">
-                  <p class="card-label">Supervised On</p>
-                  <p class="card-value">-</p>
-                </article>
+          <!-- Behind The Scene Section -->
+          <div class="section-header">Behind The Scene</div>
+
+          <div class="audit-section">
+            <div class="audit-row">
+              <div class="audit-item">
+                <label>Status</label>
+                <input type="text" id="auditStatus" class="bs-input-text" data-client-status-pill readonly>
               </div>
-              <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
+              <div class="audit-item">
+                <label>Open Date</label>
+                <input type="text" id="auditOpenDate" class="bs-input-text" data-client-opened-pill readonly>
+              </div>
+              <div class="audit-item">
+                <label>Closed Date</label>
+                <input type="text" id="auditClosedDate" class="bs-input-text" readonly>
+              </div>
             </div>
-          </section>
+            <div class="audit-row">
+              <div class="audit-item">
+                <label>Created By</label>
+                <input type="text" id="auditCreatedBy" class="bs-input-text" readonly>
+              </div>
+              <div class="audit-item">
+                <label>Modified By</label>
+                <input type="text" id="auditModifiedBy" class="bs-input-text" readonly>
+              </div>
+              <div class="audit-item">
+                <label>Supervised By</label>
+                <input type="text" id="auditSupervisedBy" class="bs-input-text" readonly>
+              </div>
+            </div>
+            <div class="audit-row">
+              <div class="audit-item">
+                <label>Created On</label>
+                <input type="text" id="auditCreatedOn" class="bs-input-text" data-client-created-pill readonly>
+              </div>
+              <div class="audit-item">
+                <label>Modified On</label>
+                <input type="text" id="auditModifiedOn" class="bs-input-text" data-client-modified-pill readonly>
+              </div>
+              <div class="audit-item">
+                <label>Supervised On</label>
+                <input type="text" id="auditSupervisedOn" class="bs-input-text" readonly>
+              </div>
+            </div>
+          </div>
+          <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
         </div>
       </section>
 
