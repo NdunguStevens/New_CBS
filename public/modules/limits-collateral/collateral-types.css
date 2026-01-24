@@ -69,6 +69,12 @@
     color: var(--text-light);
 }
 
+/* Currency ID field with internal divider look */
+#CurrencyId {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 0.5px;
+}
+
 /* Input Group */
 .input-group {
     display: flex;
@@ -138,6 +144,21 @@
     background: #ffffff;
     padding: 1.2rem 0.6rem 0.8rem;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.cm-legacy-actions__group {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.cm-legacy-actions__title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin: 0 0 0.25rem 0;
+    font-weight: 600;
 }
 
 /* Responsive Design */

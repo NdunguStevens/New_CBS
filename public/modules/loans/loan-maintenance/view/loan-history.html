@@ -15,35 +15,20 @@
     <section class="card-surface lm-view-shell" aria-label="Loan History">
       <div class="lm-view-body">
         <section class="lm-view-content" aria-label="History Content">
-          <div class="lm-view-titlebar">
-            <div class="lm-view-branch" aria-label="Branch">
-              <span class="lm-view-branch__code">0101 ::</span>
-            </div>
-          </div>
-
-          <div class="lm-lh-filters" role="group" aria-label="Loan History Filters">
-            <select id="LHFilterA" class="form-select form-select-sm" aria-label="Filter A">
-              <option value="">--Select--</option>
-            </select>
-            <select id="LHFilterB" class="form-select form-select-sm" aria-label="Filter B">
-              <option value="">--Select--</option>
-            </select>
-          </div>
-
           <div class="lm-lh-grid" aria-label="Loan History Grid">
             <div class="table-responsive">
               <table class="table table-sm align-middle mb-0">
                 <thead class="table-light">
                   <tr>
-                    <th class="lm-lh-col-narrow">Interest Rate</th>
-                    <th class="lm-lh-col-med">Loan Series</th>
-                    <th class="lm-lh-col-med">File Number</th>
                     <th class="lm-lh-col-med">Application ID</th>
+                    <th class="lm-lh-col-med">Loan Series</th>
+                    <th class="lm-lh-col-date">First Disbursement Date</th>
                     <th class="text-end lm-lh-col-money">Sanctioned Amount</th>
                     <th class="text-end lm-lh-col-money">Disbursed Amount</th>
-                    <th class="lm-lh-col-date">First Disbursement Date</th>
                     <th class="lm-lh-col-narrow">Term</th>
+                    <th class="lm-lh-col-narrow">Interest Rate</th>
                     <th class="lm-lh-col-date">Closed Date</th>
+                    <th class="lm-lh-col-med">File Number</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -55,32 +40,35 @@
             </div>
           </div>
 
-          <div class="lm-lh-status is-error" role="status">No Details Found [No:1011]</div>
-          <div class="lm-lh-footer" aria-label="Footer">BR.Net Web Banking</div>
+          <div class="lm-lh-status is-error" role="status" style="display: none;"></div>
+          <div class="lm-lh-footer" aria-label="Footer">Nimble 1.0 Banking</div>
         </section>
 
         <aside class="lm-view-actions" aria-label="Actions">
           <div class="lm-view-actions__spacer" aria-hidden="true"></div>
 
-          <div class="lm-view-actions__stack">
-            <button type="button" class="lm-view-action-btn" data-action="print">Print</button>
-            <button type="button" class="lm-view-action-btn" data-action="represent" disabled>Represent Chq</button>
-            <button type="button" class="lm-view-action-btn" data-action="unpay" disabled>Unpay Trx</button>
-            <button type="button" class="lm-view-action-btn" data-action="image" disabled>Image</button>
-            <button type="button" class="lm-view-action-btn" data-action="reverse" disabled>Reverse</button>
-          </div>
-
-          <div class="lm-view-actions__spacer" aria-hidden="true"></div>
-
-          <div class="lm-view-actions__stack">
-            <button type="button" class="lm-view-action-btn lm-view-action-btn--primary" data-action="back">Back</button>
-          </div>
+          <button type="button" class="lm-view-action-btn lm-view-action-btn--primary" data-action="back">Back</button>
         </aside>
       </div>
     </section>
   </main>
 
-  <script src="../../../../assets/js/pages/loans/loan-maintenance/view/loan-history-view.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Core Dependencies -->
+  <script src="../../../../assets/js/environment.js"></script>
+  <script src="../../../../assets/js/config.js"></script>
+  <script src="../../../../assets/js/services/shared/coreApi.js"></script>
+  
+  <!-- Services -->
+  <script src="../../../../assets/js/services/loans/loanHistoryService.js"></script>
+  
+  <!-- Auth -->
+  <script src="../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../assets/js/app.js"></script>
+  
+  <!-- Page Scripts -->
+  <script src="../../../../assets/js/pages/loans/loan-maintenance/View/loan-history-view.js"></script>
 </body>
 
 </html>

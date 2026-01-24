@@ -25,49 +25,50 @@
           <section class="card-surface ibp-header">
             <h3 class="section-title d-inline-flex align-items-center gap-2 mb-2"><i class="bi bi-diagram-2"></i> InterBranch GL Parameters</h3>
 
-            <div class="row g-2 align-items-end">
-              <div class="col-xl-6">
-                <div class="cbs-field">
-                  <label for="branchId" class="cbs-label">Branch ID</label>
-                  <div class="input-group">
-                    <input id="branchId" type="text" class="form-control" value="0101" />
-                    <input id="branchName" type="text" class="form-control" value="Head Office" readonly />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch"><i class="bi bi-search"></i></button>
-                  </div>
+            <div class="row g-2 align-items-center">
+              <div class="col-auto">
+                <label for="branchId" class="col-form-label text-end" style="min-width: 100px;">Branch ID</label>
+              </div>
+              <div class="col-auto">
+                <div class="input-group">
+                  <input id="branchId" type="text" class="form-control" value="0101" style="width: 150px;" />
+                  <input id="branchName" type="text" class="form-control" value="Head Office" readonly style="width: 600px;" />
+                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch"><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
           </section>
 
           <section class="card-surface ibp-filters">
-            <div class="row g-2">
-              <div class="col-lg-4">
-                <div class="cbs-field">
-                  <label for="accountTag" class="cbs-label">Account Tag</label>
-                  <div class="input-group">
-                    <select id="accountTag" class="form-select">
-                      <option value="">--Select--</option>
-                    </select>
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup Tag"><i class="bi bi-search"></i></button>
-                  </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-auto">
+                <label for="accountTag" class="col-form-label text-end" style="min-width: 120px;">Account Tag</label>
+              </div>
+              <div class="col-auto">
+                <select id="accountTag" class="form-select" style="width: 600px;">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-auto">
+                <label for="currencyId" class="col-form-label text-end" style="min-width: 120px;">Currency ID</label>
+              </div>
+              <div class="col-auto">
+                <div class="input-group">
+                  <input id="currencyId" type="text" class="form-control" style="width: 550px;" />
+                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Currency"><i class="bi bi-search"></i></button>
                 </div>
               </div>
-              <div class="col-lg-4">
-                <div class="cbs-field">
-                  <label for="currencyId" class="cbs-label">Currency ID</label>
-                  <div class="input-group">
-                    <input id="currencyId" type="text" class="form-control" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup Currency"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
+            </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-auto">
+                <label for="accountId" class="col-form-label text-end" style="min-width: 120px;">Account ID</label>
               </div>
-              <div class="col-lg-4">
-                <div class="cbs-field">
-                  <label for="accountId" class="cbs-label">Account ID</label>
-                  <div class="input-group">
-                    <input id="accountId" type="text" class="form-control" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
-                  </div>
+              <div class="col-auto">
+                <div class="input-group">
+                  <input id="accountId" type="text" class="form-control" style="width: 550px;" />
+                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
@@ -107,41 +108,57 @@
 
           <section class="card-surface ibp-bts">
             <h4 class="ibp-bts-title">Behind The Scene</h4>
-            <div class="row g-2 align-items-end">
-              <div class="col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="createdBy">Created By</label>
-                  <input id="createdBy" type="text" class="form-control" />
+            <div class="row g-3">
+              <div class="col-lg-6">
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col-auto">
+                    <label class="col-form-label text-end" for="createdBy" style="min-width: 120px;">Created By</label>
+                  </div>
+                  <div class="col">
+                    <input id="createdBy" type="text" class="form-control" />
+                  </div>
+                </div>
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col-auto">
+                    <label class="col-form-label text-end" for="createdOn" style="min-width: 120px;">Created On</label>
+                  </div>
+                  <div class="col">
+                    <input id="createdOn" type="text" class="form-control" />
+                  </div>
+                </div>
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col-auto">
+                    <label class="col-form-label text-end" for="supervisedBy" style="min-width: 120px;">Supervised By</label>
+                  </div>
+                  <div class="col">
+                    <input id="supervisedBy" type="text" class="form-control" />
+                  </div>
                 </div>
               </div>
-              <div class="col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="createdOn">Created On</label>
-                  <input id="createdOn" type="text" class="form-control" />
+              <div class="col-lg-6">
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col-auto">
+                    <label class="col-form-label text-end" for="modifiedBy" style="min-width: 120px;">Modified By</label>
+                  </div>
+                  <div class="col">
+                    <input id="modifiedBy" type="text" class="form-control" />
+                  </div>
                 </div>
-              </div>
-              <div class="col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="modifiedBy">Modified By</label>
-                  <input id="modifiedBy" type="text" class="form-control" />
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col-auto">
+                    <label class="col-form-label text-end" for="modifiedOn" style="min-width: 120px;">Modified On</label>
+                  </div>
+                  <div class="col">
+                    <input id="modifiedOn" type="text" class="form-control" />
+                  </div>
                 </div>
-              </div>
-              <div class="col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="modifiedOn">Modified On</label>
-                  <input id="modifiedOn" type="text" class="form-control" />
-                </div>
-              </div>
-              <div class="col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="supervisedBy">Supervised By</label>
-                  <input id="supervisedBy" type="text" class="form-control" />
-                </div>
-              </div>
-              <div class="col-lg-3">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="supervisedOn">Supervised On</label>
-                  <input id="supervisedOn" type="text" class="form-control" />
+                <div class="row g-2 align-items-center mb-2">
+                  <div class="col-auto">
+                    <label class="col-form-label text-end" for="supervisedOn" style="min-width: 120px;">Supervised On</label>
+                  </div>
+                  <div class="col">
+                    <input id="supervisedOn" type="text" class="form-control" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -171,7 +188,175 @@
     </form>
   </div>
 
+  <!-- Currency Search Modal - Moved outside form and workspace for proper z-index -->
+  <div class="modal fade" id="currencySearchModal" tabindex="-1" aria-labelledby="currencySearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="currencySearchModalLabel">Currency</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="currencySearchForm" class="mb-2" onsubmit="return false;">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label for="currencySearchId" class="form-label mb-0">Currency ID</label>
+                <select id="currencySearchIdType" class="form-select form-select-sm w-auto d-inline-block" style="width: 80px;">
+                  <option value="like">Like</option>
+                  <option value="equals">Equals</option>
+                </select>
+                <input id="currencySearchId" type="text" class="form-control form-control-sm d-inline-block" style="width: 120px;" />
+              </div>
+              <div class="col-md-4">
+                <label for="currencySearchDesc" class="form-label mb-0">Description</label>
+                <select id="currencySearchDescType" class="form-select form-select-sm w-auto d-inline-block" style="width: 80px;">
+                  <option value="like">Like</option>
+                  <option value="equals">Equals</option>
+                </select>
+                <input id="currencySearchDesc" type="text" class="form-control form-control-sm d-inline-block" style="width: 120px;" />
+              </div>
+              <div class="col-md-2">
+                <button type="button" class="btn btn-primary btn-sm w-100" id="currencySearchBtn">Search</button>
+              </div>
+            </div>
+          </form>
+          <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+            <table class="table table-sm table-bordered table-hover mb-0" id="currencySearchTable">
+              <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                <tr>
+                  <th style="width: 120px;">CurrencyID</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Results will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="currencyPrevBtn"><i class="bi bi-arrow-left"></i></button>
+          <button type="button" class="btn btn-primary btn-sm" id="currencyOkBtn">OK</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="currencyNextBtn"><i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branch Search Modal -->
+  <div class="modal fade" id="branchSearchModal" tabindex="-1" aria-labelledby="branchSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="branchSearchModalLabel">Branch</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="branchSearchForm" class="mb-2" onsubmit="return false;">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label for="branchSearchId" class="form-label mb-0">Branch ID</label>
+                <select id="branchSearchIdType" class="form-select form-select-sm w-auto d-inline-block" style="width: 80px;">
+                  <option value="like">Like</option>
+                  <option value="equals">Equals</option>
+                </select>
+                <input id="branchSearchId" type="text" class="form-control form-control-sm d-inline-block" style="width: 120px;" />
+              </div>
+              <div class="col-md-4">
+                <label for="branchSearchName" class="form-label mb-0">Branch Name</label>
+                <select id="branchSearchNameType" class="form-select form-select-sm w-auto d-inline-block" style="width: 80px;">
+                  <option value="like">Like</option>
+                  <option value="equals">Equals</option>
+                </select>
+                <input id="branchSearchName" type="text" class="form-control form-control-sm d-inline-block" style="width: 120px;" />
+              </div>
+              <div class="col-md-2">
+                <button type="button" class="btn btn-primary btn-sm w-100" id="branchSearchBtn">Search</button>
+              </div>
+            </div>
+          </form>
+          <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+            <table class="table table-sm table-bordered table-hover mb-0" id="branchSearchTable">
+              <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                <tr>
+                  <th style="width: 120px;">OurBranchID</th>
+                  <th>BranchName</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Results will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="branchPrevBtn"><i class="bi bi-arrow-left"></i></button>
+          <button type="button" class="btn btn-primary btn-sm" id="branchOkBtn">OK</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="branchNextBtn"><i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account ID Search Modal -->
+  <div class="modal fade" id="accountSearchModal" tabindex="-1" aria-labelledby="accountSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="accountSearchModalLabel">GL Branch Active AccountID</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="accountSearchForm" class="mb-2" onsubmit="return false;">
+            <div class="row g-2 align-items-end">
+              <div class="col-md-4">
+                <label for="accountSearchAccountId" class="form-label mb-0">Account ID</label>
+                <select id="accountSearchAccountIdType" class="form-select form-select-sm w-auto d-inline-block" style="width: 80px;">
+                  <option value="like">Like</option>
+                  <option value="equals">Equals</option>
+                </select>
+                <input id="accountSearchAccountId" type="text" class="form-control form-control-sm d-inline-block" style="width: 200px;" />
+              </div>
+              <div class="col-md-4">
+                <label for="accountSearchDesc" class="form-label mb-0">Description</label>
+                <select id="accountSearchDescType" class="form-select form-select-sm w-auto d-inline-block" style="width: 80px;">
+                  <option value="like">Like</option>
+                  <option value="equals">Equals</option>
+                </select>
+                <input id="accountSearchDesc" type="text" class="form-control form-control-sm d-inline-block" style="width: 200px;" />
+              </div>
+              <div class="col-md-2">
+                <button type="button" class="btn btn-primary btn-sm w-100" id="accountSearchBtn">Search</button>
+              </div>
+            </div>
+          </form>
+          <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+            <table class="table table-sm table-bordered table-hover mb-0" id="accountSearchTable">
+              <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+                <tr>
+                  <th style="width: 150px;">AccountID</th>
+                  <th>Description</th>
+                  <th style="width: 120px;">GLAccountTypeID</th>
+                  <th style="width: 100px;">CurrencyID</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Results will be populated here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="accountPrevBtn"><i class="bi bi-arrow-left"></i></button>
+          <button type="button" class="btn btn-primary btn-sm" id="accountOkBtn">OK</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="accountNextBtn"><i class="bi bi-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="interbranch-gl-parameters.js"></script>
 </body>
 
