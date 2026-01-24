@@ -32,6 +32,7 @@
       await ServiceLoader.loadAuthService();
       await ServiceLoader.loadBillAccountService();
       await ServiceLoader.loadLookupService();
+      await ServiceLoader.loadClientService?.();
 
       dependenciesReady = true;
       console.log("[BillAccountApplication] Dependencies loaded");
@@ -53,6 +54,9 @@
   };
 
   let activeMode = MODES.VIEW;
+  let lastLoadedUpdateCount = 0;
+  let lastLoadedStatusId = null;
+  let lastLoadedClient = null;
 
   // ============================================
   // UTILITY FUNCTIONS
@@ -84,6 +88,17 @@
         return;
       }
       field.disabled = Boolean(shouldDisable);
+    });
+  }
+
+  function setLookupButtonsDisabled(selector, disabled) {
+    document.querySelectorAll(selector).forEach((button) => {
+      if (!(button instanceof Element)) return;
+      if ("disabled" in button) {
+        button.disabled = Boolean(disabled);
+      } else {
+        button.setAttribute("aria-disabled", String(Boolean(disabled)));
+      }
     });
   }
 
@@ -119,6 +134,27 @@
       const btnMode = normalizeMode(btn.dataset.shellMode);
       btn.classList.toggle("is-active", btnMode === activeMode);
     });
+
+    // Business rule: ApplicationID is generated only on Save.
+    const applicationIdInput = form?.querySelector('[name="ApplicationID"]');
+    if (applicationIdInput) {
+      if (activeMode === MODES.ADD) {
+        applicationIdInput.value = "";
+        applicationIdInput.readOnly = true;
+      } else {
+        applicationIdInput.readOnly = false;
+      }
+    }
+
+    // In ADD mode, disable Application search (no ApplicationID exists yet)
+    setLookupButtonsDisabled("[data-application-search]", activeMode === MODES.ADD);
+
+    // UX: focus should start in ClientID when adding
+    if (activeMode === MODES.ADD) {
+      setTimeout(() => {
+        form?.querySelector('[name="ClientID"]')?.focus();
+      }, 50);
+    }
   }
 
   function scrollToSection(sectionId) {
@@ -194,6 +230,186 @@
     }
   }
 
+  function formatSmallDateTime(value) {
+    const raw = (value || "").trim();
+    if (!raw) return null;
+    // Common input[type=date] value
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      return `${raw}T00:00:00`;
+    }
+    return raw;
+  }
+
+  function parseNumber(value) {
+    const raw = (value ?? "").toString().trim();
+    if (!raw) return null;
+    const num = Number(raw.replace(/,/g, ""));
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function getBranchId() {
+    try {
+      const session = global.AuthService?.getSession?.();
+      return session?.branchId || session?.branchID || form?.querySelector('[name="BranchID"]')?.value || "0101";
+    } catch {
+      return form?.querySelector('[name="BranchID"]')?.value || "0101";
+    }
+  }
+
+  function getNowLegacySmallDateTime() {
+    const d = new Date();
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    const mm = pad2(d.getMonth() + 1);
+    const dd = pad2(d.getDate());
+    const hh = pad2(d.getHours());
+    const mi = pad2(d.getMinutes());
+    const ss = pad2(d.getSeconds());
+    // A lot of the legacy API tolerates this format for smalldatetime-like fields.
+    return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+  }
+
+  function buildSaveRequestData() {
+    const payload = getFormPayload();
+    const operatorId = getOperatorId();
+    const branchId = (payload.BranchID || payload.OurBranchID || getBranchId() || "0101").toString().trim();
+
+    const applicationId = (payload.ApplicationID || "").toString().trim();
+
+    const now = getNowLegacySmallDateTime();
+    const updateCount = Number.isFinite(Number(payload.UpdateCount))
+      ? Number(payload.UpdateCount)
+      : (Number.isFinite(Number(lastLoadedUpdateCount)) ? Number(lastLoadedUpdateCount) : 0);
+
+    // Try to source status id from response mapping or from the input
+    const statusId = payload.BDApplnStatusID || payload.BDAplnStatusID || lastLoadedStatusId || payload.ApplicationStatus || null;
+
+    return {
+      ApplicationID: applicationId || null,
+      OurBranchID: branchId || null,
+      ClientID: (payload.ClientID || "").toString().trim() || null,
+      ProductID: (payload.ProductID || "").toString().trim() || null,
+      ApplicationDate: formatSmallDateTime(payload.ApplicationDate),
+      AccountID: (payload.AccountID || "").toString().trim() || null,
+
+      // Optional fields (form may not currently expose them)
+      ReferenceNumber: (payload.ReferenceNumber || "").toString().trim() || null,
+      Amount: parseNumber(payload.Amount),
+      ExpiryDate: formatSmallDateTime(payload.ExpiryDate),
+      InterestRate: parseNumber(payload.InterestRate),
+      CreditAccountID: (payload.CreditAccountID || "").toString().trim() || null,
+      OverdueAccountID: (payload.OverdueAccountID || "").toString().trim() || null,
+      ExchangeRate: parseNumber(payload.ExchangeRate),
+      LocalAmount: parseNumber(payload.LocalAmount),
+      Remarks: (payload.Remarks || "").toString().trim() || null,
+      BDApplnStatusID: statusId,
+      RejectedReason: (payload.RejectedReason || "").toString().trim() || null,
+
+      CreatedBy: (payload.CreatedBy || operatorId || "").toString().trim() || null,
+      CreatedOn: payload.CreatedOn ? formatSmallDateTime(payload.CreatedOn) : (activeMode === MODES.ADD ? now : null),
+      ModifiedBy: activeMode !== MODES.ADD ? ((operatorId || payload.ModifiedBy || "").toString().trim() || null) : null,
+      ModifiedOn: activeMode !== MODES.ADD ? now : null,
+      SupervisedBy: (payload.SupervisedBy || "").toString().trim() || null,
+      SupervisedOn: payload.SupervisedOn ? formatSmallDateTime(payload.SupervisedOn) : null,
+
+      UpdateCount: activeMode === MODES.ADD ? 0 : (updateCount + 1),
+      SerialID: applicationId || null
+    };
+  }
+
+  function extractClientPayload(response) {
+    if (!response) return null;
+
+    // CoreApi-normalized
+    if (response.success) {
+      if (response.data && typeof response.data === 'object') {
+        if (Array.isArray(response.data)) return response.data[0] || null;
+        return response.data;
+      }
+      if (response.Details && typeof response.Details === 'object') {
+        if (Array.isArray(response.Details)) return response.Details[0] || null;
+        return response.Details;
+      }
+    }
+
+    // Non-normalized legacy
+    return response.ResponseData || response.Details || response.data || null;
+  }
+
+  async function fetchClientById(clientId) {
+    const ClientService = global.ClientService;
+    if (ClientService?.getClient) {
+      const response = await ClientService.getClient({ ClientID: clientId });
+      return extractClientPayload(response);
+    }
+
+    // Fallback: validate via BillAccountService search
+    const BillAccountService = global.BillAccountService;
+    if (BillAccountService?.searchClients) {
+      const resp = await BillAccountService.searchClients(clientId);
+      const rows = resp?.data?.Details01;
+      if (resp?.success && Array.isArray(rows) && rows.length) return rows[0];
+      if (resp?.success && Array.isArray(resp?.data) && resp.data.length) return resp.data[0];
+    }
+
+    return null;
+  }
+
+  async function resolveBranchName(branchId) {
+    const id = (branchId || "").toString().trim();
+    if (!id) return null;
+
+    const BillAccountService = global.BillAccountService;
+    if (!BillAccountService?.searchBranches) return null;
+
+    try {
+      const resp = await BillAccountService.searchBranches(id);
+      const rows = resp?.data?.Details01;
+      const list = Array.isArray(rows) ? rows : (Array.isArray(resp?.data) ? resp.data : []);
+      const match = list.find(r => String(r?.BranchID ?? r?.branchId ?? r?.BranchId ?? '').trim() === id) || list[0];
+      return match?.BranchName || match?.OurBranchName || match?.CodeDescription || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setFieldValue(fieldName, value) {
+    const el = form?.querySelector(`[name="${fieldName}"]`);
+    if (!el) return;
+    el.value = value ?? "";
+  }
+
+  function extractGeneratedApplicationId(response) {
+    const tryGet = (obj, path) => {
+      try {
+        return path.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
+      } catch {
+        return undefined;
+      }
+    };
+
+    const candidates = [
+      (r) => tryGet(r, 'data.Details01.0.ApplicationID'),
+      (r) => tryGet(r, 'data.Details01.0.SerialID'),
+      (r) => tryGet(r, 'data.Details.0.ApplicationID'),
+      (r) => tryGet(r, 'data.Details.0.SerialID'),
+      (r) => tryGet(r, 'data.Details.0.Details01.0.ApplicationID'),
+      (r) => tryGet(r, 'data.Details.0.Details01.0.SerialID'),
+      (r) => tryGet(r, 'data.Details.0.Details.0.ApplicationID'),
+      (r) => tryGet(r, 'data.Details.0.Details.0.SerialID'),
+      (r) => r?.ApplicationID,
+      (r) => r?.SerialID
+    ];
+
+    for (const fn of candidates) {
+      const value = fn(response);
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        return String(value).trim();
+      }
+    }
+    return null;
+  }
+
   // ============================================
   // MODAL & SEARCH FUNCTIONS
   // ============================================
@@ -202,7 +418,7 @@
     setToast(message, variant);
   }
 
-  function showSearchResults(label, results, idField, nameField, searchTerm, searchFnName) {
+  function showSearchResults(label, results, idField, nameField, searchTerm, searchFnName, meta = {}) {
     console.log(`[BillAccountApplication] showSearchResults called: label="${label}", results.length=${results?.length}, idField="${idField}", nameField="${nameField}", searchTerm="${searchTerm}"`);
     console.log(`[BillAccountApplication] results array:`, results);
 
@@ -213,6 +429,13 @@
     }
 
     const modalId = `search-results-${Date.now()}`;
+
+    const displayedCount = Math.min(results.length, 50);
+    const totalCount = Number.isFinite(Number(meta.totalCount)) ? Number(meta.totalCount) : null;
+    const hasTotalCount = Boolean(totalCount && totalCount > 0);
+    const countLabel = hasTotalCount
+      ? `Showing ${displayedCount} of ${totalCount}`
+      : `Showing ${displayedCount} result${displayedCount === 1 ? '' : 's'}`;
 
     // Get column headers from first result
     const firstResult = results[0];
@@ -231,8 +454,20 @@
       <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-xl">
           <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">${label} Search Results (${results.length} found)</h5>
+            <div class="modal-header d-flex align-items-center justify-content-between">
+              <div class="d-flex align-items-center gap-3">
+                <div>
+                  <h5 class="modal-title mb-0">${label} Search Results</h5>
+                  <div class="text-muted small">${countLabel}</div>
+                </div>
+                <div class="input-group input-group-sm" style="width: 300px;">
+                  <input type="text" class="form-control" id="inline-search-${modalId}" 
+                         placeholder="Refine search..." value="${searchTerm || ''}">
+                  <button class="btn btn-primary" type="button" id="inline-search-btn-${modalId}">
+                    <i class="bi bi-search"></i> Find
+                  </button>
+                </div>
+              </div>
               <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -245,8 +480,11 @@
                     </tr>
                   </thead>
                   <tbody>
-                    ${results.slice(0, 50).map((item, idx) => `
-                      <tr data-result-index="${idx}">
+                    ${results.slice(0, 50).map((item, idx) => {
+                      const rawKey = (idField && item && item[idField] != null) ? String(item[idField]) : '';
+                      const searchKey = rawKey || String(item?.ClientID || item?.ClientId || item?.BranchID || item?.BranchId || item?.AccountID || item?.AccountId || item?.ProductID || item?.ProductId || '');
+                      return `
+                      <tr data-result-index="${idx}" data-search-key="${String(searchKey).replace(/\"/g, '&quot;')}">
                         ${displayKeys.slice(0, 5).map(key => `<td>${item[key] || ''}</td>`).join('')}
                         <td>
                           <button type="button" class="btn btn-sm btn-primary select-result">
@@ -254,12 +492,14 @@
                           </button>
                         </td>
                       </tr>
-                    `).join('')}
+                    `;
+                    }).join('')}
                   </tbody>
                 </table>
               </div>
             </div>
             <div class="modal-footer justify-content-between">
+              <div class="text-muted small">${countLabel}</div>
               <button type="button" class="btn btn-outline-secondary" id="btn-prev-${modalId}">
                 <i class="bi bi-chevron-left"></i> Previous
               </button>
@@ -279,60 +519,118 @@
     const modalEl = document.getElementById(modalId);
     const modal = new (window.bootstrap?.Modal || window.Modal)(modalEl, { backdrop: 'static', keyboard: false });
 
+    const tbodyRows = () => Array.from(modalEl.querySelectorAll('tbody tr'));
+
+    const clearRowHighlight = () => {
+      tbodyRows().forEach((row) => {
+        row.classList.remove('table-primary');
+        row.style.outline = '';
+      });
+    };
+
+    const highlightRow = (row) => {
+      if (!row) return;
+      clearRowHighlight();
+      row.classList.add('table-primary');
+      row.style.outline = '2px solid rgba(13,110,253,.35)';
+    };
+
+    const getRowForTerm = (term) => {
+      const needle = (term || '').trim().toLowerCase();
+      if (!needle) return null;
+
+      const rows = tbodyRows();
+      // Prefer idField match (data-search-key), fall back to any cell text.
+      return rows.find((row) => {
+        const key = (row.dataset.searchKey || '').toLowerCase();
+        if (key && (key.startsWith(needle) || key.includes(needle))) return true;
+        return row.textContent?.toLowerCase().includes(needle);
+      }) || null;
+    };
+
+    const selectResultAt = async (resultIndex) => {
+      const idx = Number(resultIndex);
+      const result = Number.isFinite(idx) ? results[idx] : null;
+      if (!result) {
+        renderSearchFeedback(`Could not select ${label} - no matching data found`, "warning");
+        return;
+      }
+
+      console.log("[BillAccountApplication] Search result selected:", { result, idField, label });
+      modal.hide();
+
+      // For ApplicationID: fetch complete application details
+      const appId = result.ApplicationID || result.ApplicationId || result.applicationId || result.applicationID;
+
+      if (idField === 'ApplicationID' && appId) {
+        console.log(`[BillAccountApplication] ApplicationID selected (${appId}), fetching full application data...`);
+        const idInput = form?.querySelector(`[name="ApplicationID"]`);
+        if (idInput) {
+          idInput.value = appId;
+        }
+        setTimeout(() => {
+          onViewData();
+        }, 300);
+      }
+      // For other lookups: populate available fields from search result
+      else if (result[idField]) {
+        const idValue = result[idField] || '';
+        let nameValue = '';
+        if (idField === 'BranchID') {
+          nameValue = result.BranchName || result.OurBranchName || '';
+        } else if (idField === 'ClientID') {
+          nameValue = result.ClientName || result.Name || '';
+        } else if (idField === 'ProductID') {
+          nameValue = result.ProductName || result.ProductDesc || result.ProductDescription || result.Name || result.Description || '';
+        } else if (idField === 'AccountID') {
+          nameValue = result.AccountName || result.AccountTitle || result.AccountDesc || result.AccountDescription || result.Name || result.Description || '';
+        } else {
+          nameValue = result.Name || result.Description || '';
+        }
+
+        if (idField) {
+          const idInput = form?.querySelector(`[name="${idField}"]`);
+          if (idInput) idInput.value = idValue;
+        }
+
+        if (nameField) {
+          const nameInput = form?.querySelector(`[name="${nameField}"]`);
+          if (nameInput) {
+            if (nameValue) {
+              nameInput.value = nameValue;
+            } else if (idField === 'BranchID' && idValue) {
+              // Branch search results don't always include the branch name; resolve it immediately.
+              const resolvedName = await resolveBranchName(idValue);
+              nameInput.value = resolvedName || '';
+            }
+          }
+        }
+        renderSearchFeedback(`${label} selected: ${idValue}`, "success");
+      } else {
+        renderSearchFeedback(`Could not select ${label} - no matching data found`, "warning");
+      }
+
+      setTimeout(() => {
+        modalEl.remove();
+      }, 500);
+    };
+
     // Wire selection buttons
     modalEl.querySelectorAll('.select-result').forEach((btn, idx) => {
       btn.addEventListener('click', async () => {
-        const result = results[idx];
-        console.log("[BillAccountApplication] Search result selected:", { result, idField, label });
-        modal.hide();
+        await selectResultAt(idx);
+      });
+    });
 
-        // For ApplicationID: fetch complete application details
-        const appId = result.ApplicationID || result.ApplicationId || result.applicationId || result.applicationID;
-
-        if (idField === 'ApplicationID' && appId) {
-          console.log(`[BillAccountApplication] ApplicationID selected (${appId}), fetching full application data...`);
-          // Populate the ApplicationID field
-          const idInput = form?.querySelector(`[name="ApplicationID"]`);
-          if (idInput) {
-            idInput.value = appId;
-          }
-          // Trigger view to fetch all application details
-          setTimeout(() => {
-            onViewData();
-          }, 300);
-        }
-        // For other lookups: populate available fields from search result
-        else if (result[idField]) {
-          const idValue = result[idField] || '';
-          let nameValue = '';
-          if (idField === 'BranchID') {
-            nameValue = result.BranchName || result.OurBranchName || '';
-          } else if (idField === 'ClientID') {
-            nameValue = result.ClientName || result.Name || '';
-          } else if (idField === 'ProductID') {
-            nameValue = result.ProductName || result.Name || '';
-          } else if (idField === 'AccountID') {
-            nameValue = result.AccountName || result.Name || '';
-          } else {
-            nameValue = result.Name || result.Description || '';
-          }
-
-          if (idField) {
-            const idInput = form?.querySelector(`[name="${idField}"]`);
-            if (idInput) idInput.value = idValue;
-          }
-          if (nameField && nameValue) {
-            const nameInput = form?.querySelector(`[name="${nameField}"]`);
-            if (nameInput) nameInput.value = nameValue;
-          }
-          renderSearchFeedback(`${label} selected: ${idValue}`, "success");
-        } else {
-          renderSearchFeedback(`Could not select ${label} - no matching data found`, "warning");
-        }
-
-        setTimeout(() => {
-          modalEl.remove();
-        }, 500);
+    // Highlight on click + select on double click (matches legacy expectation)
+    tbodyRows().forEach((row) => {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', () => {
+        highlightRow(row);
+      });
+      row.addEventListener('dblclick', async () => {
+        const idx = row.dataset.resultIndex;
+        await selectResultAt(idx);
       });
     });
 
@@ -358,12 +656,55 @@
 
     modal.show();
     renderSearchFeedback(`Found ${results.length} ${label} result(s).`, "success");
+
+    // Wire inline search
+    const inlineInput = modalEl.querySelector(`#inline-search-${modalId}`);
+    const inlineBtn = modalEl.querySelector(`#inline-search-btn-${modalId}`);
+
+    const triggerFindInList = () => {
+      const term = inlineInput.value.trim();
+      if (!term) return;
+      const row = getRowForTerm(term);
+      if (row) {
+        highlightRow(row);
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // Fallback: if the row isn't in the current page, run a refined search.
+      modal.hide();
+      setTimeout(() => modalEl.remove(), 500);
+      performLookupSearch({ term, label, searchFnName, idField, nameField });
+    };
+
+    inlineBtn?.addEventListener('click', triggerFindInList);
+    inlineInput?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') triggerFindInList();
+    });
+
+    // Autofocus the inline search input
+    setTimeout(() => {
+      inlineInput?.focus();
+      // Move cursor to end of text
+      const val = inlineInput.value;
+      inlineInput.value = '';
+      inlineInput.value = val;
+    }, 500);
   }
 
   async function performLookupSearch({ term, label, searchFnName, idField, nameField, prevOrNext = 0 }) {
     // Allow empty term to retrieve all records
     const cleaned = (term || "").trim();
-    const searchTerm = cleaned || "%"; // Use wildcard to get all if empty
+    const toSearchPattern = (value) => {
+      const raw = (value || "").trim();
+      if (!raw) return "%";
+      // If caller already provided SQL wildcards, respect them.
+      if (/[\%_]/.test(raw)) return raw;
+      // Default to prefix match for IDs (works for both partial and full IDs).
+      return `${raw}%`;
+    };
+
+    const searchTerm = toSearchPattern(cleaned);
 
     console.log(`[BillAccountApplication] performLookupSearch START - Label: ${label}, SearchTerm: "${searchTerm}", prevOrNext: ${prevOrNext}`);
 
@@ -387,22 +728,41 @@
     try {
       console.log(`[BillAccountApplication] Calling ${searchFnName}("${searchTerm}", ${prevOrNext})`);
       const response = await serviceFunc(searchTerm, prevOrNext);
-      console.log(`[BillAccountApplication] ${label} search response received:`, JSON.stringify(response, null, 2));
+      console.log(`[BillAccountApplication] ${label} search response received:`, response);
 
       // Handle different response structures
       let results = [];
+      let totalCount = null;
+
+      const extractTotalCount = (data) => {
+        if (!data || typeof data !== 'object') return null;
+        const candidates = [
+          data.TotalCount,
+          data.totalCount,
+          data.TotalRecords,
+          data.totalRecords,
+          data.RecordCount,
+          data.recordCount,
+          data.TotalRows,
+          data.totalRows,
+          data.TotalNo,
+          data.totalNo
+        ];
+        for (const c of candidates) {
+          const n = Number(c);
+          if (Number.isFinite(n) && n > 0) return n;
+        }
+        return null;
+      };
 
       if (response?.success) {
         if (Array.isArray(response.data)) {
           results = response.data;
         }
         else if (typeof response.data === 'object' && response.data !== null) {
-          if (Array.isArray(response.data.Details01) && response.data.Details01.length > 0) results = response.data.Details01;
-          else if (Array.isArray(response.data.Details) && response.data.Details.length > 0) results = response.data.Details;
-          else if (Array.isArray(response.data.TableResults) && response.data.TableResults.length > 0) results = response.data.TableResults;
-          else if (Array.isArray(response.data.Result) && response.data.Result.length > 0) results = response.data.Result;
-          else if (Array.isArray(response.data.Results) && response.data.Results.length > 0) results = response.data.Results;
-          else {
+          totalCount = extractTotalCount(response.data);
+          results = response.data.Details01 || response.data.Details || response.data.TableResults || response.data.Result || response.data.Results || [];
+          if (results.length === 0) {
             for (const key of Object.keys(response.data)) {
               if (Array.isArray(response.data[key]) && response.data[key].length > 0) {
                 results = response.data[key];
@@ -417,8 +777,8 @@
 
       console.log(`[BillAccountApplication] ${label} final results count:`, results.length);
 
-      // Pass the original search term and function name back to showSearchResults for pagination buttons
-      showSearchResults(label, results, idField, nameField, term, searchFnName);
+      // Pass the actual term entered to showSearchResults for the inline input value.
+      showSearchResults(label, results, idField, nameField, term, searchFnName, { totalCount });
 
     } catch (error) {
       console.error(`[BillAccountApplication] ${label} search failed:`, error);
@@ -646,6 +1006,9 @@
             UpdateCount: responseData.UpdateCount
           };
 
+          lastLoadedUpdateCount = Number(responseData.UpdateCount) || 0;
+          lastLoadedStatusId = responseData.BDAplnStatusID || responseData.BDApplnStatusID || null;
+
           console.log("[BillAccountApplication] Mapped data:", JSON.stringify(mappedData, null, 2));
           populateForm(mappedData);
           setToast("Data retrieved successfully.", "success");
@@ -730,9 +1093,56 @@
   }
 
   function handleSave() {
-    const payload = getFormPayload();
-    console.info("[BillAccountApplication] Save clicked", payload);
-    setToast("Saved (UI stub). Backend endpoint not wired yet.", "success");
+    void (async () => {
+      if (!dependenciesReady) {
+        setToast("System is still loading dependencies. Please wait.", "warning");
+        return;
+      }
+
+      const BillAccountService = global.BillAccountService;
+      if (!BillAccountService?.addEditAccountApplication) {
+        setToast("Save service is not available.", "danger");
+        return;
+      }
+
+      const operatorId = getOperatorId();
+      if (!operatorId) {
+        setToast("OperatorID not found. Please login again.", "warning");
+        return;
+      }
+
+      const requestData = buildSaveRequestData();
+      console.info("[BillAccountApplication] Save clicked - RequestData:", requestData);
+
+      setToast("Saving...", "info");
+
+      try {
+        const response = await BillAccountService.addEditAccountApplication(requestData);
+        console.log("[BillAccountApplication] Save response:", response);
+
+        if (response?.success) {
+          const newAppId = extractGeneratedApplicationId(response);
+          if (newAppId) {
+            const appInput = form?.querySelector('[name="ApplicationID"]');
+            if (appInput) {
+              appInput.readOnly = false;
+              appInput.value = newAppId;
+            }
+            setToast(`Saved successfully. ApplicationID: ${newAppId}`, "success");
+            if (activeMode === MODES.ADD) {
+              setMode(MODES.UPDATE);
+            }
+          } else {
+            setToast(response?.message || "Saved successfully.", "success");
+          }
+        } else {
+          setToast(response?.message || "Save failed.", "danger");
+        }
+      } catch (err) {
+        console.error("[BillAccountApplication] Save exception:", err);
+        setToast(err?.message || "Save failed due to an unexpected error.", "danger");
+      }
+    })();
   }
 
   function handleDelete() {
@@ -783,6 +1193,37 @@
   // INITIALIZATION
   // ============================================
 
+  let lastResolvedBranchId = null;
+  let branchResolveNonce = 0;
+
+  async function updateBranchNameFromBranchId() {
+    if (activeMode === MODES.VIEW) return;
+
+    const branchIdInput = form?.querySelector('[name="BranchID"]');
+    const raw = (branchIdInput?.value || '').toString().trim();
+
+    if (!raw) {
+      lastResolvedBranchId = null;
+      setFieldValue('BranchName', '');
+      return;
+    }
+
+    // Avoid duplicate calls for same value
+    if (raw === lastResolvedBranchId) return;
+
+    // Make sure we ignore stale async responses
+    const nonce = ++branchResolveNonce;
+    setFieldValue('BranchName', '');
+
+    const name = await resolveBranchName(raw);
+    if (nonce !== branchResolveNonce) return;
+
+    setFieldValue('BranchName', name || '');
+    if (name) {
+      lastResolvedBranchId = raw;
+    }
+  }
+
   function init() {
     console.log("[BillAccountApplication] Initializing...");
 
@@ -793,6 +1234,23 @@
     attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=AccountID]")?.value, "searchAccounts", "Account", "AccountID", "AccountName");
     attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=ApplicationID]")?.value, "searchApplications", "Application", "ApplicationID", "ClientName");
 
+    // Manual BranchID entry should populate BranchName (same behavior as magnifier selection)
+    const branchIdInput = form?.querySelector('[name="BranchID"]');
+    if (branchIdInput) {
+      branchIdInput.addEventListener('change', () => {
+        updateBranchNameFromBranchId();
+      });
+      branchIdInput.addEventListener('blur', () => {
+        updateBranchNameFromBranchId();
+      });
+      branchIdInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          updateBranchNameFromBranchId();
+        }
+      });
+    }
+
     // Attach View button and mode handlers
     document.querySelectorAll("[data-shell-mode]").forEach((button) => {
       button.addEventListener("click", (event) => {
@@ -801,12 +1259,88 @@
         console.log("[BillAccountApplication] Mode changed to:", newMode);
         setMode(newMode);
 
-        if (normalizeMode(newMode) === MODES.VIEW) {
+        const normalized = normalizeMode(newMode);
+        if (normalized === MODES.VIEW) {
           console.log("[BillAccountApplication] Triggering onViewData");
           onViewData();
+        } else if (normalized === MODES.ADD) {
+          clearForm();
         }
       });
     });
+
+    // Auto-fetch client data when ClientID is entered (ADD/UPDATE modes)
+    const clientIdInput = form?.querySelector('[name="ClientID"]');
+    if (clientIdInput) {
+      const triggerFetch = async () => {
+        if (activeMode === MODES.VIEW) return;
+        const clientId = (clientIdInput.value || "").toString().trim();
+        if (!clientId) return;
+
+        // Avoid showing stale details while fetching
+        setFieldValue('BranchID', '');
+        setFieldValue('BranchName', '');
+        setFieldValue('ClientName', '');
+
+        setToast(`Loading Client ${clientId}...`, "info");
+        try {
+          const payload = await fetchClientById(clientId);
+          if (!payload) {
+            lastLoadedClient = null;
+            setFieldValue('BranchID', '');
+            setFieldValue('BranchName', '');
+            setFieldValue('ClientName', '');
+            setToast(`Client ${clientId} not found.`, "warning");
+            return;
+          }
+          lastLoadedClient = payload;
+
+          // Populate dedicated read-only fields
+          const branchId = payload.OurBranchID || payload.BranchID || payload.branchId || payload.branchID || form?.querySelector('[name="BranchID"]')?.value || "";
+          if (branchId) {
+            setFieldValue('BranchID', String(branchId).trim());
+          }
+
+          let branchName = payload.BranchName || payload.OurBranchName || payload.branchName || null;
+          if (!branchName && branchId) {
+            branchName = await resolveBranchName(branchId);
+          }
+          if (branchName) {
+            setFieldValue('BranchName', String(branchName).trim());
+          }
+
+          const clientName = payload.ClientName
+            || payload.Name
+            || payload.CompanyName
+            || [payload.FirstName, payload.MiddleName, payload.LastName].filter(Boolean).join(' ')
+            || null;
+          if (clientName) {
+            setFieldValue('ClientName', String(clientName).trim());
+          }
+
+          // Dedicated read-only fields are populated (per UI requirement).
+          setToast(clientName ? `Client loaded: ${clientName}` : `Client ${clientId} loaded.`, "success");
+        } catch (error) {
+          console.error("[BillAccountApplication] Client fetch failed:", error);
+          lastLoadedClient = null;
+          setFieldValue('BranchID', '');
+          setFieldValue('BranchName', '');
+          setFieldValue('ClientName', '');
+          setToast(error?.message || "Unable to load client.", "danger");
+        }
+      };
+
+      clientIdInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          void triggerFetch();
+        }
+      });
+
+      clientIdInput.addEventListener('blur', () => {
+        void triggerFetch();
+      });
+    }
 
     // Attach other action buttons
     document.querySelector("[data-submit-action='save']")?.addEventListener("click", (event) => {

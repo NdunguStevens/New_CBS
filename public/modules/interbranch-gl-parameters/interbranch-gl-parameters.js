@@ -1,19 +1,1341 @@
+/**
+ * InterBranch GL Parameters Page Logic
+ * Handles UI interactions and data flow for InterBranch GL Parameters module
+ */
 (function(){
-  const id=(x)=>document.getElementById(x);
-  const info=(m)=>console.log('[InterBranch GL Params]', m);
+  'use strict';
 
-  id('newBtn')?.addEventListener('click', ()=>info('New record'));
-  id('alterBtn')?.addEventListener('click', ()=>info('Alter record'));
-  id('removeBtn')?.addEventListener('click', ()=>info('Remove record'));
-  id('updateBtn')?.addEventListener('click', ()=>info('Update record'));
-  id('clearBtn')?.addEventListener('click', ()=>info('Clear fields'));
+  // State management
+  let currentMode = 'view';
+  let currentData = [];
+  let selectedRecord = null;
+  let GeneralLedgerService = null;
 
-  id('arrowLeftBtn')?.addEventListener('click', ()=>info('Arrow Left'));
-  id('arrowRightBtn')?.addEventListener('click', ()=>info('Arrow Right'));
+  // Session data
+  const sessionData = {
+    BankID: localStorage.getItem('BankID') || '00',
+    OurBranchID: localStorage.getItem('BranchID') || '1201',
+    OperatorID: localStorage.getItem('OperatorID') || 'SYS'
+  };
 
-  id('viewBtn')?.addEventListener('click', ()=>info('View'));
-  id('addBtn')?.addEventListener('click', ()=>info('Add'));
-  id('editBtn')?.addEventListener('click', ()=>info('Edit'));
-  id('saveBtn')?.addEventListener('click', ()=>info('Save'));
-  id('cancelBtn')?.addEventListener('click', ()=>info('Cancel'));
+  const qs = (sel) => document.querySelector(sel);
+  const qsa = (sel) => Array.from(document.querySelectorAll(sel));
+  const id = (x) => document.getElementById(x);
+  const log = (m) => console.log('[InterBranch GL Params]', m);
+
+  function toast(msg, type = 'info') {
+    if(window.parent && window.parent.bootstrap){
+      try {
+        const toastEl = window.parent.document.getElementById('globalToast');
+        if (toastEl) {
+          toastEl.querySelector('.toast-body').textContent = msg;
+          const t = new window.parent.bootstrap.Toast(toastEl);
+          t.show();
+          return;
+        }
+      } catch(e){}
+    }
+    console.log(`[IBGLP ${type.toUpperCase()}]`, msg);
+  }
+
+  /**
+   * Initialize services
+   */
+  async function initServices() {
+    try {
+      log('Loading services...');
+      
+      if (!window.ServiceLoader) {
+        console.error('ServiceLoader not found');
+        toast('Failed to load ServiceLoader', 'error');
+        return false;
+      }
+
+      await window.ServiceLoader.loadCore();
+      await window.ServiceLoader.loadGeneralLedgerService();
+      
+      GeneralLedgerService = window.GeneralLedgerService;
+      
+      if (!GeneralLedgerService) {
+        console.error('GeneralLedgerService not found');
+        toast('Failed to load GeneralLedgerService', 'error');
+        return false;
+      }
+      
+      log('Services loaded successfully');
+      return true;
+    } catch (error) {
+      console.error('Error loading services:', error);
+      toast('Error loading services: ' + error.message, 'error');
+      return false;
+    }
+  }
+
+  /**
+   * Load InterBranch GL Parameters from API
+   */
+  async function loadInterBranchGLParameters() {
+    try {
+      log('Fetching InterBranch GL Parameters...');
+      
+      const result = await GeneralLedgerService.getGLInterBranch({
+        OurBranchID: sessionData.OurBranchID,
+        OperatorID: sessionData.OperatorID,
+        Direction: 0
+      });
+
+      console.log('API Response:', result);
+
+      if (result.success && result.data) {
+        let parametersData = null;
+        
+        // Prioritize Details02 which contains the main InterBranch GL parameters
+        if (result.data.Details02 && Array.isArray(result.data.Details02)) {
+          parametersData = result.data.Details02;
+          log(`Found data in Details02: ${parametersData.length} records`);
+        } else if (result.data.Details && Array.isArray(result.data.Details)) {
+          parametersData = result.data.Details;
+          log(`Found data in Details: ${parametersData.length} records`);
+        } else if (result.data.Details01 && Array.isArray(result.data.Details01)) {
+          parametersData = result.data.Details01;
+        } else if (Array.isArray(result.data)) {
+          parametersData = result.data;
+        }
+
+        if (parametersData && parametersData.length > 0) {
+          currentData = parametersData;
+          populateTable(parametersData);
+          toast(`Loaded ${parametersData.length} parameter(s)`, 'success');
+          log('InterBranch GL Parameters loaded successfully');
+        } else {
+          currentData = [];
+          populateTable([]);
+          toast('No parameters found', 'warning');
+        }
+      } else {
+        toast(result.message || 'Failed to load parameters', 'error');
+      }
+    } catch (error) {
+      console.error('Error loading parameters:', error);
+      toast('Error loading parameters: ' + error.message, 'error');
+    }
+  }
+
+  /**
+   * Populate table with parameters data
+   */
+  function populateTable(data) {
+    const tbody = qs('table tbody');
+    if (!tbody) return;
+
+    if (!data || data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="text-muted py-4">No records to display.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = data.map((item, index) => `
+      <tr data-index="${index}" style="cursor: pointer;">
+        <td>${item.OurBranchID || ''}</td>
+        <td>${item.BranchName || ''}</td>
+        <td>${item.AccountTagID || ''}</td>
+        <td>${item.AccountTagName || ''}</td>
+        <td>${item.AccountID || ''}</td>
+        <td>${item.AccountName || ''}</td>
+        <td>${item.CurrencyID || ''}</td>
+        <td>${item.CurrencyName || ''}</td>
+      </tr>
+    `).join('');
+
+    log(`Table populated with ${data.length} records`);
+
+    // Add click handlers to rows
+    qsa('table tbody tr').forEach(row => {
+      row.addEventListener('click', function() {
+        const index = this.dataset.index;
+        if (index !== undefined) {
+          selectRow(parseInt(index));
+        }
+      });
+    });
+  }
+
+  /**
+   * Select a row and populate form
+   */
+  function selectRow(index) {
+    qsa('table tbody tr').forEach(r => r.classList.remove('table-active'));
+    const selectedRow = qs(`table tbody tr[data-index="${index}"]`);
+    if (selectedRow) {
+      selectedRow.classList.add('table-active');
+    }
+
+    selectedRecord = currentData[index];
+    
+    log('Selected record:' + JSON.stringify(selectedRecord));
+    
+    if (selectedRecord) {
+      id('branchId') && (id('branchId').value = selectedRecord.OurBranchID || '');
+      id('branchName') && (id('branchName').value = selectedRecord.BranchName || '');
+      id('accountTag') && (id('accountTag').value = selectedRecord.AccountTagID || '');
+      id('currencyId') && (id('currencyId').value = selectedRecord.CurrencyID || '');
+      id('accountId') && (id('accountId').value = selectedRecord.AccountID || '');
+      
+      id('createdBy') && (id('createdBy').value = selectedRecord.CreatedBy || '');
+      id('createdOn') && (id('createdOn').value = selectedRecord.CreatedOn || '');
+      id('modifiedBy') && (id('modifiedBy').value = selectedRecord.ModifiedBy || '');
+      id('modifiedOn') && (id('modifiedOn').value = selectedRecord.ModifiedOn || '');
+      id('supervisedBy') && (id('supervisedBy').value = selectedRecord.SupervisedBy || '');
+      id('supervisedOn') && (id('supervisedOn').value = selectedRecord.SupervisedOn || '');
+      
+      log('Form populated with selected record');
+    }
+  }
+
+  /**
+   * Handle View button
+   */
+  async function handleView() {
+    if (!GeneralLedgerService) {
+      log('Services not loaded yet, initializing...');
+      const loaded = await initServices();
+      if (!loaded) {
+        toast('Failed to initialize services', 'error');
+        return;
+      }
+    }
+    await loadInterBranchGLParameters();
+  }
+
+  /**
+   * Handle Add button
+   */
+  function handleAdd() {
+    currentMode = 'add';
+    selectedRecord = null;
+    clearForm();
+    
+    // Set BranchID to current session branch
+    id('branchId') && (id('branchId').value = sessionData.OurBranchID);
+    id('branchName') && (id('branchName').value = '');
+    
+    // Clear input fields for new entry
+    id('accountId') && (id('accountId').value = '');
+    id('currencyId') && (id('currencyId').value = '');
+    id('accountTag') && (id('accountTag').value = '');
+    
+    // Enable Save button
+    id('saveBtn') && (id('saveBtn').disabled = false);
+    
+    toast('Add mode enabled. Enter Account Tag, Currency, and Account ID, then click Save.', 'info');
+  }
+
+  /**
+   * Handle Edit button
+   */
+  function handleEdit() {
+    if (!selectedRecord) {
+      toast('Select a record to edit', 'warning');
+      return;
+    }
+    currentMode = 'edit';
+    // Enable New, Remove, Alter, Update buttons
+    id('newBtn') && (id('newBtn').disabled = false);
+    id('removeBtn') && (id('removeBtn').disabled = false);
+    id('alterBtn') && (id('alterBtn').disabled = false);
+    id('updateBtn') && (id('updateBtn').disabled = false);
+    setButtonState(true);
+    // Populate form fields (already done by selectRow)
+    toast('Edit mode enabled. Click Alter to modify fields, then Update, then Save.', 'info');
+  }
+
+  /**
+   * Handle Save button
+   */
+  async function handleSave() {
+    log('handleSave called, currentMode: ' + currentMode);
+    
+    if (!GeneralLedgerService) {
+      const loaded = await initServices();
+      if (!loaded) {
+        toast('Failed to initialize services', 'error');
+        return;
+      }
+    }
+
+    // Collect form data
+    const OurBranchID = id('branchId')?.value?.trim() || sessionData.OurBranchID;
+    const AccountTagID = id('accountTag')?.value?.trim() || '';
+    const CurrencyID = id('currencyId')?.value?.trim() || '';
+    const AccountID = id('accountId')?.value?.trim() || '';
+
+    // Validation
+    if (!OurBranchID) {
+      toast('Branch ID is required', 'warning');
+      return;
+    }
+    if (!AccountTagID) {
+      toast('Account Tag is required', 'warning');
+      return;
+    }
+    if (!CurrencyID) {
+      toast('Currency ID is required', 'warning');
+      return;
+    }
+    if (!AccountID) {
+      toast('Account ID is required', 'warning');
+      return;
+    }
+
+    // Get operator and date information
+    const OperatedBy = sessionData.OperatorID;
+    const SupervisedBy = sessionData.OperatorID;
+    
+    // Format date as MM/DD/YYYY HH:MM:SS for OperatedOn (smalldatetime)
+    const now = new Date();
+    const pad = n => n.toString().padStart(2, '0');
+    const OperatedOn = `${pad(now.getMonth() + 1)}/${pad(now.getDate())}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    // Determine UpdateCount: 0 for new records, current value for edits/updates
+    // The backend stored procedure will increment it automatically
+    let UpdateCount = 0;
+    if ((currentMode === 'edit' || currentMode === 'update') && selectedRecord) {
+      UpdateCount = (selectedRecord.UpdateCount ? Number(selectedRecord.UpdateCount) : 0);
+    }
+
+    // Build DetailRecords as XML
+    const detailXml = `<Details><Detail AccountTagID="${AccountTagID}" CurrencyID="${CurrencyID}" AccountID="${AccountID}"/></Details>`;
+
+    const requestData = {
+      OurBranchID,
+      OperatedBy,
+      OperatedOn,
+      SupervisedBy,
+      UpdateCount,
+      DetailRecords: detailXml
+    };
+
+    try {
+      log('Saving InterBranch GL Parameter with data: ' + JSON.stringify(requestData));
+      toast('Saving, please wait...', 'info');
+      
+      const result = await GeneralLedgerService.addEditGLInterBranch(requestData);
+      
+      log('Save result: ' + JSON.stringify(result));
+      
+      if (result.success) {
+        // Handle response with Details array structure
+        const details = result.data?.Details || [];
+        
+        if (details.length > 0) {
+          toast(`InterBranch GL Parameter saved successfully. ${details.length} record(s) processed.`, 'success');
+        } else {
+          toast('InterBranch GL Parameter saved successfully', 'success');
+        }
+        
+        // Reload data to reflect changes
+        await loadInterBranchGLParameters();
+        clearForm();
+        currentMode = 'view';
+        setButtonState(false);
+      } else {
+        toast(result.message || 'Failed to save', 'error');
+      }
+    } catch (error) {
+      console.error('Error saving:', error);
+      toast('Error saving: ' + (error.message || error), 'error');
+    }
+  }
+
+  /**
+   * Handle Cancel button
+   */
+  function handleCancel() {
+    currentMode = 'view';
+    clearForm();
+    toast('Cancelled', 'info');
+  }
+
+  /**
+   * Clear form fields
+   */
+  function clearForm() {
+    id('accountTag') && (id('accountTag').value = '');
+    id('currencyId') && (id('currencyId').value = '');
+    id('accountId') && (id('accountId').value = '');
+    id('createdBy') && (id('createdBy').value = '');
+    id('createdOn') && (id('createdOn').value = '');
+    id('modifiedBy') && (id('modifiedBy').value = '');
+    id('modifiedOn') && (id('modifiedOn').value = '');
+    id('supervisedBy') && (id('supervisedBy').value = '');
+    id('supervisedOn') && (id('supervisedOn').value = '');
+    selectedRecord = null;
+    qsa('table tbody tr').forEach(r => r.classList.remove('table-active'));
+    setButtonState(false);
+    log('Cleared');
+  }
+
+  /**
+   * Set button state
+   */
+  function setButtonState(editing) {
+    id('newBtn') && (id('newBtn').disabled = !editing);
+    id('alterBtn') && (id('alterBtn').disabled = !editing);
+    id('removeBtn') && (id('removeBtn').disabled = !editing);
+    id('updateBtn') && (id('updateBtn').disabled = !editing);
+  }
+
+  /**
+   * Initialize event listeners
+   */
+  async function init() {
+    log('Initializing InterBranch GL Parameters...');
+
+    // Populate Account Tag dropdown
+    const accountTagSelect = id('accountTag');
+    if (accountTagSelect) {
+      accountTagSelect.innerHTML = '';
+      const options = [
+        { value: '', text: '--Select--' },
+        { value: 'IB_CHRG_AC', text: 'Inter Branch Charge GL' },
+        { value: 'IB_PBLE_AC', text: 'Inter Branch Payable GL' },
+        { value: 'IB_REC_AC', text: 'Inter Branch Receivable GL' }
+      ];
+      options.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.text;
+        accountTagSelect.appendChild(o);
+      });
+    }
+
+    id('newBtn')?.addEventListener('click', () => toast('New functionality coming soon'));
+    id('alterBtn')?.addEventListener('click', () => {
+      if (!selectedRecord) {
+        toast('Select a record first', 'warning');
+        return;
+      }
+      if (currentMode !== 'edit') {
+        toast('Click Edit first', 'warning');
+        return;
+      }
+      // Enable form fields for editing
+      id('accountTag') && (id('accountTag').disabled = false);
+      id('currencyId') && (id('currencyId').disabled = false);
+      id('accountId') && (id('accountId').disabled = false);
+      toast('Alter mode - modify the fields as needed', 'info');
+    });
+    setButtonState(false);
+    id('removeBtn')?.addEventListener('click', handleRemove);
+    id('updateBtn')?.addEventListener('click', () => {
+      log('Update button clicked, currentMode: ' + currentMode);
+      if (!selectedRecord) {
+        toast('Select a record first', 'warning');
+        return;
+      }
+      if (currentMode !== 'edit') {
+        toast('Click Edit first', 'warning');
+        return;
+      }
+      // Enable Save button and set mode to update
+      currentMode = 'update';
+      const saveBtn = id('saveBtn');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        log('Save button enabled: ' + !saveBtn.disabled);
+      }
+      toast('Update mode enabled. Click Save to commit your changes.', 'info');
+    });
+    id('clearBtn')?.addEventListener('click', clearForm);
+
+    id('arrowLeftBtn')?.addEventListener('click', () => toast('Previous record'));
+    id('arrowRightBtn')?.addEventListener('click', () => toast('Next record'));
+
+    id('viewBtn')?.addEventListener('click', handleView);
+    id('addBtn')?.addEventListener('click', handleAdd);
+    id('editBtn')?.addEventListener('click', handleEdit);
+    id('saveBtn')?.addEventListener('click', (e) => {
+      log('Save button clicked, disabled: ' + e.target.disabled);
+      handleSave();
+    });
+    id('cancelBtn')?.addEventListener('click', handleCancel);
+
+    log('Event listeners attached');
+
+    // Pre-load services
+    await initServices();
+  }
+
+  /**
+   * Handle Remove/Delete button
+   */
+  async function handleRemove() {
+    if (!selectedRecord) {
+      toast('Select a record to remove', 'warning');
+      return;
+    }
+    // Populate fields with selected record (already done by selectRow)
+    // Show confirmation dialog with details
+    const msg = `Are you sure you want to delete this record?\n\nBranch: ${selectedRecord.OurBranchID}\nAccount Tag: ${selectedRecord.AccountTagID}\nAccount: ${selectedRecord.AccountID}`;
+    if (!confirm(msg)) return;
+
+    if (!GeneralLedgerService) {
+      const loaded = await initServices();
+      if (!loaded) {
+        toast('Failed to initialize services', 'error');
+        return;
+      }
+    }
+
+    let OurBranchID = selectedRecord.OurBranchID;
+    let AccountTagID = selectedRecord.AccountTagID;
+    const OperatorID = sessionData.OperatorID;
+
+    try {
+      toast('Deleting, please wait...', 'info');
+      const result = await GeneralLedgerService.deleteGLInterBranch({ OurBranchID, AccountTagID, OperatorID });
+      // Defensive: check for backend success and required fields
+      if (result && result.success) {
+        toast('Deleted successfully', 'success');
+        // Reload latest data from backend to ensure grid is in sync
+        await loadInterBranchGLParameters();
+        clearForm();
+        currentMode = 'view';
+        setButtonState(false);
+      } else {
+        toast((result && result.message) || 'Failed to delete', 'error');
+      }
+    } catch (error) {
+      toast('Error deleting: ' + (error.message || error), 'error');
+    }
+  }
+
+  // --- Account ID Search Modal Wiring ---
+  let allAccounts = [];
+
+  async function showAccountSearchModal() {
+    const modalEl = document.getElementById('accountSearchModal');
+    if (!modalEl) {
+      log('Account modal not found');
+      return;
+    }
+    
+    log('Opening account search modal');
+    
+    // Reset search fields first
+    if (id('accountSearchAccountId')) id('accountSearchAccountId').value = '';
+    if (id('accountSearchDesc')) id('accountSearchDesc').value = '';
+    if (id('accountSearchAccountIdType')) id('accountSearchAccountIdType').value = 'like';
+    if (id('accountSearchDescType')) id('accountSearchDescType').value = 'like';
+    
+    // Fetch accounts before showing modal
+    await fetchAndDisplayAccounts();
+    
+    // Use Bootstrap's native data attribute method
+    if (window.bootstrap && window.bootstrap.Modal) {
+      // Remove any existing instances first
+      const existingInstance = window.bootstrap.Modal.getInstance(modalEl);
+      if (existingInstance) {
+        existingInstance.dispose();
+      }
+      
+      // Remove any lingering backdrops
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+      
+      // Create fresh modal instance
+      const modal = new window.bootstrap.Modal(modalEl, {
+        backdrop: true,
+        keyboard: true,
+        focus: true
+      });
+      
+      modal.show();
+      log('Account modal shown');
+    } else {
+      log('Bootstrap Modal not available');
+    }
+  }
+
+  async function fetchAndDisplayAccounts() {
+    const tableBody = document.querySelector('#accountSearchTable tbody');
+    if (!tableBody) return;
+    tableBody.innerHTML = '<tr><td colspan="4" class="text-muted">Loading...</td></tr>';
+
+    // Ensure service is loaded
+    if (!window.GeneralLedgerService) {
+      if (typeof initServices === 'function') await initServices();
+    }
+    const svc = window.GeneralLedgerService;
+    if (!svc) {
+      tableBody.innerHTML = '<tr><td colspan="4" class="text-danger">Service not available</td></tr>';
+      return;
+    }
+    try {
+      const result = await svc.getSearchResult({
+        TableID: 'GLBranchActiveID',
+        AdvFilterString: `CurrencyID = 'ETB' AND OurBranchID ='${sessionData.OurBranchID}' AND GLAccountTypeID IN ('A', 'L') AND GLCategoryID<>'Main'`,
+        WhereStmt: '',
+        PrevOrNext: 0,
+        RefID: '',
+        OperatorID: sessionData.OperatorID,
+        ModuleID: 8100,
+        OurBranchID: sessionData.OurBranchID,
+        SearchKey: '',
+        LanguageID: 'en'
+      });
+      if (result.success && result.data && result.data.Details && Array.isArray(result.data.Details)) {
+        allAccounts = result.data.Details;
+        renderAccountTable(allAccounts);
+      } else {
+        tableBody.innerHTML = `<tr><td colspan="4" class="text-danger">${result.message || 'Failed to load accounts'}</td></tr>`;
+      }
+    } catch (err) {
+      tableBody.innerHTML = `<tr><td colspan="4" class="text-danger">${err.message || err}</td></tr>`;
+    }
+  }
+
+  function renderAccountTable(data) {
+    const tableBody = document.querySelector('#accountSearchTable tbody');
+    if (!tableBody) return;
+    if (!data || data.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="4" class="text-muted">No accounts found.</td></tr>';
+      return;
+    }
+    tableBody.innerHTML = data.map((account, idx) =>
+      `<tr data-account-id="${account.AccountID}" data-description="${account.Description || ''}" data-gl-type="${account.GLAccountTypeID || ''}" data-currency="${account.CurrencyID || ''}" tabindex="0" role="row" aria-selected="false" style="cursor:pointer;outline:none;">
+        <td>${account.AccountID || ''}</td>
+        <td>${account.Description || ''}</td>
+        <td>${account.GLAccountTypeID || ''}</td>
+        <td>${account.CurrencyID || ''}</td>
+      </tr>`
+    ).join('');
+
+    // Row selection logic (always re-attach after render)
+    let selectedRow = null;
+    const rows = tableBody.querySelectorAll('tr');
+    rows.forEach(row => {
+      row.addEventListener('click', function(e) {
+        e.stopPropagation();
+        rows.forEach(r => { r.classList.remove('table-active'); r.setAttribute('aria-selected', 'false'); });
+        selectedRow = this;
+        selectedRow.classList.add('table-active');
+        selectedRow.setAttribute('aria-selected', 'true');
+        selectedRow.focus();
+        window._accountModalSelectedRow = selectedRow;
+      });
+      row.addEventListener('dblclick', function(e) {
+        e.stopPropagation();
+        selectAccountFromRow(this);
+      });
+      row.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectAccountFromRow(this);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = this.nextElementSibling;
+          if (next) next.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          const prev = this.previousElementSibling;
+          if (prev) prev.focus();
+        }
+      });
+    });
+    // Reset selected row global on new render
+    window._accountModalSelectedRow = null;
+    // Focus first row for accessibility
+    if (rows.length > 0) rows[0].focus();
+    // Ensure modal close button works
+    const closeBtn = document.querySelector('#accountSearchModal .btn-close');
+    if (closeBtn) {
+      closeBtn.onclick = function() {
+        const modalEl = document.getElementById('accountSearchModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        }
+      };
+    }
+    // Ensure OK button only works if a row is selected
+    const okBtn = document.getElementById('accountOkBtn');
+    if (okBtn) {
+      okBtn.onclick = function() {
+        const row = window._accountModalSelectedRow || document.querySelector('#accountSearchTable tbody tr.table-active');
+        if (row) {
+          selectAccountFromRow(row);
+        } else {
+          toast('Please select an account from the list', 'warning');
+        }
+      };
+    }
+  }
+
+  // Set account in main form and close modal
+  function selectAccountFromRow(row) {
+    if (!row) return;
+    const accountId = row.getAttribute('data-account-id');
+    const description = row.getAttribute('data-description');
+    
+    log('Selected account: ' + accountId + ' - ' + description);
+    
+    // Set value in main form
+    const accountIdInput = document.getElementById('accountId');
+    if (accountIdInput) accountIdInput.value = accountId;
+    
+    // Close modal properly
+    const modalEl = document.getElementById('accountSearchModal');
+    if (modalEl && window.bootstrap) {
+      const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+      if (modalInstance) {
+        modalInstance.hide();
+      }
+      // Clean up any lingering backdrops
+      setTimeout(() => {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+      }, 300);
+    }
+  }
+
+  // Search/filter logic for account modal
+  async function handleAccountSearch() {
+    const accountIdVal = id('accountSearchAccountId').value.trim().toUpperCase();
+    const accountIdType = id('accountSearchAccountIdType').value;
+    const descVal = id('accountSearchDesc').value.trim().toUpperCase();
+    const descType = id('accountSearchDescType').value;
+    let filtered = allAccounts;
+    if (accountIdVal) {
+      filtered = filtered.filter(account =>
+        accountIdType === 'like' ? (account.AccountID || '').toUpperCase().includes(accountIdVal) : (account.AccountID || '').toUpperCase() === accountIdVal
+      );
+    }
+    if (descVal) {
+      filtered = filtered.filter(account =>
+        descType === 'like' ? (account.Description || '').toUpperCase().includes(descVal) : (account.Description || '').toUpperCase() === descVal
+      );
+    }
+    renderAccountTable(filtered);
+  }
+
+  // --- Branch Search Modal Wiring ---
+  let allBranches = [{"OurBranchID":"0101","BranchName":"Head Office"},{"OurBranchID":"0102","BranchName":"Head Office IFRS"},{"OurBranchID":"0103","BranchName":"Regional Office"},{"OurBranchID":"0104","BranchName":"IBO"},{"OurBranchID":"0105","BranchName":"Digital Banking Operation"},{"OurBranchID":"0201","BranchName":"Fenoteselam  District"},{"OurBranchID":"0202","BranchName":"Zenbaba"},{"OurBranchID":"0203","BranchName":"Meshenti"},{"OurBranchID":"0204","BranchName":"Wojet"},{"OurBranchID":"0205","BranchName":"Addiet"},{"OurBranchID":"0206","BranchName":"TisAbay"},{"OurBranchID":"0207","BranchName":"Merawi"},{"OurBranchID":"0208","BranchName":"Wotet Abay"},{"OurBranchID":"0209","BranchName":"Durbetie"},{"OurBranchID":"0210","BranchName":"Yismala"},{"OurBranchID":"0211","BranchName":"Finote-selam"},{"OurBranchID":"0212","BranchName":"Burie"},{"OurBranchID":"0213","BranchName":"Sekela"},{"OurBranchID":"0214","BranchName":"Gebeze Mariam"},{"OurBranchID":"0215","BranchName":"Wad"},{"OurBranchID":"0216","BranchName":"Feresbet"},{"OurBranchID":"0217","BranchName":"Dembecha"},{"OurBranchID":"0218","BranchName":"Shindie"},{"OurBranchID":"0219","BranchName":"Mankusa"},{"OurBranchID":"0220","BranchName":"Gonji"},{"OurBranchID":"0221","BranchName":"Shumabo"},{"OurBranchID":"0222","BranchName":"Kunzila"},{"OurBranchID":"0223","BranchName":"Kedemit Lalibela"},{"OurBranchID":"0224","BranchName":"DebreMawi"},{"OurBranchID":"0225","BranchName":"Rim"},{"OurBranchID":"0226","BranchName":"Jiga"},{"OurBranchID":"0227","BranchName":"Quch"},{"OurBranchID":"0228","BranchName":"Filkilk"},{"OurBranchID":"0229","BranchName":"Liben"},{"OurBranchID":"0230","BranchName":"Mecha"},{"OurBranchID":"0231","BranchName":"Goshiye"},{"OurBranchID":"0232","BranchName":"Ghion"},{"OurBranchID":"0233","BranchName":"Donaber"},{"OurBranchID":"0234","BranchName":"Wogedad"},{"OurBranchID":"0235","BranchName":"Agut"},{"OurBranchID":"0236","BranchName":"Genetabo"},{"OurBranchID":"0237","BranchName":"Afessa"},{"OurBranchID":"0238","BranchName":"Birakat"},{"OurBranchID":"0239","BranchName":"Tame"},{"OurBranchID":"0240","BranchName":"Zegie"},{"OurBranchID":"0241","BranchName":"Anjeny"},{"OurBranchID":"0242","BranchName":"Agita"},{"OurBranchID":"0243","BranchName":"Ginib Geregera"},{"OurBranchID":"0244","BranchName":"Ambiki"},{"OurBranchID":"0245","BranchName":"Mentawuha"},{"OurBranchID":"0246","BranchName":"Avadira"},{"OurBranchID":"0247","BranchName":"Gissa"},{"OurBranchID":"0248","BranchName":"Fagita"},{"OurBranchID":"0249","BranchName":"AddisAlem"},{"OurBranchID":"0250","BranchName":"Chiguali"},{"OurBranchID":"0251","BranchName":"Dagi  Abiyot"},{"OurBranchID":"0252","BranchName":"Amarit"},{"OurBranchID":"0253","BranchName":"Yezeleka"},{"OurBranchID":"0254","BranchName":"Yechereka"},{"OurBranchID":"0255","BranchName":"Chimba"},{"OurBranchID":"0256","BranchName":"Makisegnen Dengra"},{"OurBranchID":"0257","BranchName":"Markuma"},{"OurBranchID":"0258","BranchName":"Achefer"},{"OurBranchID":"0259","BranchName":"Mehalgenet"},{"OurBranchID":"0260","BranchName":"Geray"},{"OurBranchID":"0261","BranchName":"Abichikli"},{"OurBranchID":"0262","BranchName":"Gula"},{"OurBranchID":"0263","BranchName":"Burie ber"},{"OurBranchID":"0264","BranchName":"Wonberma"},{"OurBranchID":"0265","BranchName":"Alefa Basie"},{"OurBranchID":"0266","BranchName":"Gish-Abay"},{"OurBranchID":"0267","BranchName":"Waza"},{"OurBranchID":"0268","BranchName":"Tikur Wuha"},{"OurBranchID":"0272","BranchName":"Kimbaba"},{"OurBranchID":"0290","BranchName":"Test"},{"OurBranchID":"0301","BranchName":"Injebara  District"},{"OurBranchID":"0302","BranchName":"Kosober"},{"OurBranchID":"0303","BranchName":"Fetam"},{"OurBranchID":"0304","BranchName":"Addis Kidam"},{"OurBranchID":"0305","BranchName":"Agunta"},{"OurBranchID":"0306","BranchName":"Agew Gimjabet"},{"OurBranchID":"0307","BranchName":"Ardi"},{"OurBranchID":"0308","BranchName":"Azena"},{"OurBranchID":"0309","BranchName":"Chara"},{"OurBranchID":"0310","BranchName":"Jawi"},{"OurBranchID":"0311","BranchName":"Zigem"},{"OurBranchID":"0312","BranchName":"Kidamaja"},{"OurBranchID":"0313","BranchName":"Zengena"},{"OurBranchID":"0314","BranchName":"Ehudit"},{"OurBranchID":"0315","BranchName":"Ajis"},{"OurBranchID":"0316","BranchName":"Bitwoded Mengesha Jemberie"},{"OurBranchID":"0317","BranchName":"Metekel"},{"OurBranchID":"0318","BranchName":"Bitileta"},{"OurBranchID":"0319","BranchName":"Gilgel Beles"},{"OurBranchID":"0320","BranchName":"Pawi"},{"OurBranchID":"0321","BranchName":"Work Meda"},{"OurBranchID":"0322","BranchName":"Aduk"},{"OurBranchID":"0323","BranchName":"ASSOSA"},{"OurBranchID":"0325","BranchName":"Tillil"},{"OurBranchID":"0327","BranchName":"Shashina"},{"OurBranchID":"0328","BranchName":"Deq"},{"OurBranchID":"0329","BranchName":"Gubala"},{"OurBranchID":"0401","BranchName":"Debremarkos  District"},{"OurBranchID":"0402","BranchName":"Debremarkos"},{"OurBranchID":"0403","BranchName":"Lumamie"},{"OurBranchID":"0404","BranchName":"Amanuel"},{"OurBranchID":"0405","BranchName":"Yejubie"},{"OurBranchID":"0406","BranchName":"Rob_Gebia"},{"OurBranchID":"0407","BranchName":"Gozamen"},{"OurBranchID":"0408","BranchName":"Debre_Elias"},{"OurBranchID":"0409","BranchName":"Amber"},{"OurBranchID":"0410","BranchName":"Digotsion"},{"OurBranchID":"0411","BranchName":"Dejen"},{"OurBranchID":"0412","BranchName":"Degasegn"},{"OurBranchID":"0413","BranchName":"Yebokela"},{"OurBranchID":"0414","BranchName":"Yetmen"},{"OurBranchID":"0415","BranchName":"Bichena"},{"OurBranchID":"0416","BranchName":"Yoduha"},{"OurBranchID":"0417","BranchName":"Quyi"},{"OurBranchID":"0418","BranchName":"Enarje"},{"OurBranchID":"0419","BranchName":"Mota"},{"OurBranchID":"0420","BranchName":"Keranio"},{"OurBranchID":"0421","BranchName":"Sedie"},{"OurBranchID":"0422","BranchName":"Goncha"},{"OurBranchID":"0423","BranchName":"Abiyot Adebabay"},{"OurBranchID":"0424","BranchName":"Yelamgej"},{"OurBranchID":"0425","BranchName":"WoynWuha"},{"OurBranchID":"0426","BranchName":"Felege_Berhan"},{"OurBranchID":"0427","BranchName":"Debre-Eyesus"},{"OurBranchID":"0428","BranchName":"Guaye"},{"OurBranchID":"0429","BranchName":"Chemo"},{"OurBranchID":"0430","BranchName":"Maza Genet"},{"OurBranchID":"0431","BranchName":"Woyra"},{"OurBranchID":"0432","BranchName":"Shebel"},{"OurBranchID":"0433","BranchName":"Girakidamen"},{"OurBranchID":"0434","BranchName":"Wojel"},{"OurBranchID":"0435","BranchName":"Kork"},{"OurBranchID":"0436","BranchName":"Chertekel"},{"OurBranchID":"0437","BranchName":"Gubaya"},{"OurBranchID":"0439","BranchName":"Dibo"},{"OurBranchID":"0440","BranchName":"Kernewari"},{"OurBranchID":"0441","BranchName":"Yekebehana"},{"OurBranchID":"0442","BranchName":"Libanos"},{"OurBranchID":"0443","BranchName":"Gedeb"},{"OurBranchID":"0446","BranchName":"Nabrayebalat"},{"OurBranchID":"0447","BranchName":"GetieSemanie"},{"OurBranchID":"0448","BranchName":"Dima"},{"OurBranchID":"0449","BranchName":"Asterio"},{"OurBranchID":"0450","BranchName":"Waber"},{"OurBranchID":"0451","BranchName":"Jeremes"},{"OurBranchID":"0452","BranchName":"Fendika"},{"OurBranchID":"0453","BranchName":"Yesenbet"},{"OurBranchID":"0454","BranchName":"Awuja"},{"OurBranchID":"0455","BranchName":"Gengerta"},{"OurBranchID":"0456","BranchName":"Jamagulma"},{"OurBranchID":"0457","BranchName":"Hadis Alemayehu"},{"OurBranchID":"0458","BranchName":"Debre Work"},{"OurBranchID":"0459","BranchName":"Merto Lemariam"},{"OurBranchID":"0460","BranchName":"Gendeweyen"},{"OurBranchID":"0461","BranchName":"Yetnora"},{"OurBranchID":"0462","BranchName":"Ayermarefiya"},{"OurBranchID":"0463","BranchName":"Gofchima"},{"OurBranchID":"0464","BranchName":"Genet"},{"OurBranchID":"0465","BranchName":"Choqie"},{"OurBranchID":"0466","BranchName":"Machakel"},{"OurBranchID":"0467","BranchName":"Bogena"},{"OurBranchID":"0468","BranchName":"Baso Ber"},{"OurBranchID":"0469","BranchName":"Tedila Gualu"},{"OurBranchID":"0470","BranchName":"Leilte Wolete Esrael"},{"OurBranchID":"0471","BranchName":"Abima"},{"OurBranchID":"0501","BranchName":"Gonder District"},{"OurBranchID":"0502","BranchName":"Tewodros"},{"OurBranchID":"0503","BranchName":"Chilga Branch"},{"OurBranchID":"0504","BranchName":"Koladeba"},{"OurBranchID":"0505","BranchName":"Delgie"},{"OurBranchID":"0506","BranchName":"Alefa"},{"OurBranchID":"0507","BranchName":"Gonder Zuria"},{"OurBranchID":"0508","BranchName":"Metema"},{"OurBranchID":"0509","BranchName":"Hamus Gebeya"},{"OurBranchID":"0510","BranchName":"Dimaza"},{"OurBranchID":"0511","BranchName":"Tikledengay"},{"OurBranchID":"0512","BranchName":"Sanja"},{"OurBranchID":"0513","BranchName":"Gohala"},{"OurBranchID":"0514","BranchName":"Zuy Hamusit"},{"OurBranchID":"0515","BranchName":"Arbaya"},{"OurBranchID":"0516","BranchName":"Walya"},{"OurBranchID":"0517","BranchName":"Ambagiorgis"},{"OurBranchID":"0518","BranchName":"Gedebye"},{"OurBranchID":"0519","BranchName":"Adarkay"},{"OurBranchID":"0520","BranchName":"Ayalew Biru"},{"OurBranchID":"0521","BranchName":"Janamora"},{"OurBranchID":"0522","BranchName":"Beyeda"},{"OurBranchID":"0523","BranchName":"Meder-Genete"},{"OurBranchID":"0524","BranchName":"Soroka"},{"OurBranchID":"0525","BranchName":"Shinfa"},{"OurBranchID":"0526","BranchName":"Gelego"},{"OurBranchID":"0527","BranchName":"Chuahit"},{"OurBranchID":"0528","BranchName":"Negadie Bahir"},{"OurBranchID":"0529","BranchName":"Kirakir"},{"OurBranchID":"0530","BranchName":"Maraki"},{"OurBranchID":"0531","BranchName":"Kokit"},{"OurBranchID":"0532","BranchName":"Seraba"},{"OurBranchID":"0533","BranchName":"Chonchoq"},{"OurBranchID":"0534","BranchName":"Aba Samuel"},{"OurBranchID":"0535","BranchName":"Leul-Alemayehu"},{"OurBranchID":"0536","BranchName":"Abirhajira"},{"OurBranchID":"0537","BranchName":"Enfiranz"},{"OurBranchID":"0538","BranchName":"Zarima"},{"OurBranchID":"0539","BranchName":"Metema Yohanes"},{"OurBranchID":"0540","BranchName":"AtsedeMariam"},{"OurBranchID":"0541","BranchName":"Dikularba"},{"OurBranchID":"0542","BranchName":"Masero"},{"OurBranchID":"0543","BranchName":"Ayimba"},{"OurBranchID":"0544","BranchName":"Wogera"},{"OurBranchID":"0545","BranchName":"Wokin"},{"OurBranchID":"0546","BranchName":"Arada"},{"OurBranchID":"0547","BranchName":"Debark"},{"OurBranchID":"0548","BranchName":"Tseda"},{"OurBranchID":"0549","BranchName":"Dembiya Robit"},{"OurBranchID":"0550","BranchName":"Dabat"},{"OurBranchID":"0551","BranchName":"Shahura"},{"OurBranchID":"0552","BranchName":"Taqusa"},{"OurBranchID":"0553","BranchName":"Makesegnit"},{"OurBranchID":"0554","BranchName":"Airport"},{"OurBranchID":"0556","BranchName":"Hidasie"},{"OurBranchID":"0557","BranchName":"Samuna Ber"},{"OurBranchID":"0558","BranchName":"Gorgora"},{"OurBranchID":"0560","BranchName":"Mussiebamb"},{"OurBranchID":"0561","BranchName":"Chandiba"},{"OurBranchID":"0562","BranchName":"Degoma"},{"OurBranchID":"0563","BranchName":"Bliko"},{"OurBranchID":"0564","BranchName":"Woynoch"},{"OurBranchID":"0565","BranchName":"Silarie"},{"OurBranchID":"0566","BranchName":"Telemt"},{"OurBranchID":"0567","BranchName":"Mintiwab"},{"OurBranchID":"0601","BranchName":"Debretabor District"},{"OurBranchID":"0602","BranchName":"Debretabor"},{"OurBranchID":"0603","BranchName":"Anbesamie"},{"OurBranchID":"0604","BranchName":"Aferewanat"},{"OurBranchID":"0605","BranchName":"Estie"},{"OurBranchID":"0606","BranchName":"Jaragedu"},{"OurBranchID":"0607","BranchName":"Andabet"},{"OurBranchID":"0608","BranchName":"Mekrie"},{"OurBranchID":"0609","BranchName":"Gassay"},{"OurBranchID":"0610","BranchName":"Nefas_Mewcha"},{"OurBranchID":"0611","BranchName":"Sali"},{"OurBranchID":"0612","BranchName":"Arib gebeya"},{"OurBranchID":"0613","BranchName":"Simada"},{"OurBranchID":"0614","BranchName":"Aleka G/Hana"},{"OurBranchID":"0615","BranchName":"Agele Hana"},{"OurBranchID":"0616","BranchName":"Anbo Meda"},{"OurBranchID":"0617","BranchName":"Debre Abajalie"},{"OurBranchID":"0618","BranchName":"Dera Hamusit"},{"OurBranchID":"0619","BranchName":"Alem Ber"},{"OurBranchID":"0620","BranchName":"Fert"},{"OurBranchID":"0621","BranchName":"Kimir_Dingay"},{"OurBranchID":"0622","BranchName":"Sedi_Muja"},{"OurBranchID":"0623","BranchName":"Chena"},{"OurBranchID":"0624","BranchName":"Wolela Bahir"},{"OurBranchID":"0625","BranchName":"Qoma"},{"OurBranchID":"0626","BranchName":"Selemeya"},{"OurBranchID":"0627","BranchName":"Mahdere Mariam"},{"OurBranchID":"0628","BranchName":"Zagoch"},{"OurBranchID":"0629","BranchName":"Mikael Debre"},{"OurBranchID":"0630","BranchName":"Sana"},{"OurBranchID":"0631","BranchName":"Yifag"},{"OurBranchID":"0632","BranchName":"Guramba"},{"OurBranchID":"0633","BranchName":"Adada"},{"OurBranchID":"0634","BranchName":"Qualisa"},{"OurBranchID":"0635","BranchName":"Yequasa"},{"OurBranchID":"0636","BranchName":"Meketewa"},{"OurBranchID":"0637","BranchName":"Agate"},{"OurBranchID":"0638","BranchName":"Jibasera"},{"OurBranchID":"0639","BranchName":"Ebinat"},{"OurBranchID":"0640","BranchName":"Wogeda"},{"OurBranchID":"0641","BranchName":"Hagere Genet"},{"OurBranchID":"0642","BranchName":"Melat"},{"OurBranchID":"0643","BranchName":"Fogera"},{"OurBranchID":"0644","BranchName":"Melo"},{"OurBranchID":"0645","BranchName":"Hagere Tsigie"},{"OurBranchID":"0646","BranchName":"Begemdir"},{"OurBranchID":"0647","BranchName":"Gafat"},{"OurBranchID":"0648","BranchName":"Megendi"},{"OurBranchID":"0649","BranchName":"Shimie"},{"OurBranchID":"0650","BranchName":"Dera Wogedamie"},{"OurBranchID":"0651","BranchName":"Addis Alem Gasay"},{"OurBranchID":"0652","BranchName":"Gob Gob"},{"OurBranchID":"0701","BranchName":"Woldiya District"},{"OurBranchID":"0702","BranchName":"Weldiya"},{"OurBranchID":"0703","BranchName":"Kobo"},{"OurBranchID":"0704","BranchName":"Robit"},{"OurBranchID":"0705","BranchName":"Mersa"},{"OurBranchID":"0706","BranchName":"Wurgessa"},{"OurBranchID":"0707","BranchName":"Delanta"},{"OurBranchID":"0708","BranchName":"Kurba"},{"OurBranchID":"0709","BranchName":"Sanka"},{"OurBranchID":"0710","BranchName":"Mujja"},{"OurBranchID":"0711","BranchName":"Estayish"},{"OurBranchID":"0712","BranchName":"Gashena"},{"OurBranchID":"0713","BranchName":"Kon"},{"OurBranchID":"0714","BranchName":"Flakit"},{"OurBranchID":"0715","BranchName":"Lalibela"},{"OurBranchID":"0716","BranchName":"Hara"},{"OurBranchID":"0717","BranchName":"KeberoMeda"},{"OurBranchID":"0718","BranchName":"Ayina"},{"OurBranchID":"0719","BranchName":"Sirinka"},{"OurBranchID":"0720","BranchName":"Telaje Hamusit"},{"OurBranchID":"0721","BranchName":"Tekulesh"},{"OurBranchID":"0722","BranchName":"Gobye"},{"OurBranchID":"0723","BranchName":"Sriel"},{"OurBranchID":"0724","BranchName":"Dibko"},{"OurBranchID":"0725","BranchName":"ShariyaGenet"},{"OurBranchID":"0726","BranchName":"Dildiy"},{"OurBranchID":"0727","BranchName":"Girana"},{"OurBranchID":"0728","BranchName":"KulMesk"},{"OurBranchID":"0729","BranchName":"Beklo Manekiya"},{"OurBranchID":"0730","BranchName":"Zoble"},{"OurBranchID":"0731","BranchName":"Wondach"},{"OurBranchID":"0732","BranchName":"Kewziba"},{"OurBranchID":"0733","BranchName":"Agirt"},{"OurBranchID":"0734","BranchName":"Hamusit"},{"OurBranchID":"0735","BranchName":"Lalkiw"},{"OurBranchID":"0736","BranchName":"Raya"},{"OurBranchID":"0737","BranchName":"Chena"},{"OurBranchID":"0738","BranchName":"Mecharie"},{"OurBranchID":"0739","BranchName":"Ahuntegegn"},{"OurBranchID":"0740","BranchName":"Haro"},{"OurBranchID":"0741","BranchName":"Kob"},{"OurBranchID":"0742","BranchName":"Debre Zebit"},{"OurBranchID":"0743","BranchName":"Aradom"},{"OurBranchID":"0744","BranchName":"Megenagna"},{"OurBranchID":"0745","BranchName":"Merto"},{"OurBranchID":"0746","BranchName":"Arbit"},{"OurBranchID":"0747","BranchName":"Dufti Hamusit"},{"OurBranchID":"0748","BranchName":"Kalim"},{"OurBranchID":"0749","BranchName":"Bilbala"},{"OurBranchID":"0750","BranchName":"Geregera"},{"OurBranchID":"0751","BranchName":"Mugad"},{"OurBranchID":"0752","BranchName":"Aboare"},{"OurBranchID":"0801","BranchName":"Sekota District"},{"OurBranchID":"0802","BranchName":"Sekota"},{"OurBranchID":"0803","BranchName":"Seriya"},{"OurBranchID":"0804","BranchName":"Woleh"},{"OurBranchID":"0805","BranchName":"Tsitsiqa"},{"OurBranchID":"0806","BranchName":"Niruaq"},{"OurBranchID":"0807","BranchName":"Aseketema"},{"OurBranchID":"0808","BranchName":"Chilla"},{"OurBranchID":"0809","BranchName":"Amedewerk"},{"OurBranchID":"0810","BranchName":"Tsata"},{"OurBranchID":"0811","BranchName":"Meshaha"},{"OurBranchID":"0812","BranchName":"Mkenziba"},{"OurBranchID":"0813","BranchName":"Kidamit"},{"OurBranchID":"0814","BranchName":"Silda"},{"OurBranchID":"0815","BranchName":"Dehana Arbit"},{"OurBranchID":"0816","BranchName":"Cherkos"},{"OurBranchID":"0817","BranchName":"As-Ziva"},{"OurBranchID":"0818","BranchName":"Mekelle"},{"OurBranchID":"0901","BranchName":"Dessie  District"},{"OurBranchID":"0902","BranchName":"Lakomelza"},{"OurBranchID":"0903","BranchName":"Ayiteyef"},{"OurBranchID":"0904","BranchName":"Kombolcha"},{"OurBranchID":"0905","BranchName":"Harbu"},{"OurBranchID":"0906","BranchName":"Degan"},{"OurBranchID":"0907","BranchName":"Salmeny"},{"OurBranchID":"0908","BranchName":"Sulula"},{"OurBranchID":"0909","BranchName":"Haik"},{"OurBranchID":"0910","BranchName":"Bistima"},{"OurBranchID":"0911","BranchName":"Wuchallie"},{"OurBranchID":"0912","BranchName":"Kutaber"},{"OurBranchID":"0913","BranchName":"Guguftu"},{"OurBranchID":"0914","BranchName":"Woreilu"},{"OurBranchID":"0915","BranchName":"Jamma"},{"OurBranchID":"0916","BranchName":"WeynAmba"},{"OurBranchID":"0917","BranchName":"Akesta"},{"OurBranchID":"0918","BranchName":"Genetie"},{"OurBranchID":"0919","BranchName":"Kelala"},{"OurBranchID":"0920","BranchName":"Liguama"},{"OurBranchID":"0921","BranchName":"Wegdie"},{"OurBranchID":"0922","BranchName":"Borena"},{"OurBranchID":"0923","BranchName":"Tewa"},{"OurBranchID":"0924","BranchName":"Sayent"},{"OurBranchID":"0925","BranchName":"Densa"},{"OurBranchID":"0926","BranchName":"Ajibar"},{"OurBranchID":"0927","BranchName":"Mekedela"},{"OurBranchID":"0928","BranchName":"Debre Zeyt"},{"OurBranchID":"0929","BranchName":"Buanbua Wuha"},{"OurBranchID":"0930","BranchName":"Gorenj"},{"OurBranchID":"0931","BranchName":"Ginba"},{"OurBranchID":"0932","BranchName":"Ewa"},{"OurBranchID":"0933","BranchName":"Bora"},{"OurBranchID":"0934","BranchName":"Medina"},{"OurBranchID":"0935","BranchName":"Tsehay-Mewcha"},{"OurBranchID":"0936","BranchName":"Tulu Lemi"},{"OurBranchID":"0937","BranchName":"Kabe"},{"OurBranchID":"0938","BranchName":"Keyafer"},{"OurBranchID":"0939","BranchName":"Bili"},{"OurBranchID":"0940","BranchName":"Wegel-Tena"},{"OurBranchID":"0941","BranchName":"Saint Ajibar"},{"OurBranchID":"0942","BranchName":"Shewaber"},{"OurBranchID":"0943","BranchName":"Worehimeno_Tenta"},{"OurBranchID":"0944","BranchName":"Degaga"},{"OurBranchID":"0945","BranchName":"Gashen"},{"OurBranchID":"0946","BranchName":"Bokekesa"},{"OurBranchID":"0947","BranchName":"Mareye"},{"OurBranchID":"0948","BranchName":"Dager"},{"OurBranchID":"0949","BranchName":"Mume Diguguru"},{"OurBranchID":"0950","BranchName":"Mumie"},{"OurBranchID":"0951","BranchName":"Segnogebeya"},{"OurBranchID":"0952","BranchName":"Kire"},{"OurBranchID":"0953","BranchName":"Dengelega"},{"OurBranchID":"0954","BranchName":"Gedeba"},{"OurBranchID":"0955","BranchName":"Adame"},{"OurBranchID":"0956","BranchName":"Makefta"},{"OurBranchID":"0957","BranchName":"Abyagurba"},{"OurBranchID":"0958","BranchName":"Fita"},{"OurBranchID":"0959","BranchName":"Faji"},{"OurBranchID":"0960","BranchName":"Alif"},{"OurBranchID":"0961","BranchName":"Asayita"},{"OurBranchID":"0962","BranchName":"Chisa"},{"OurBranchID":"0963","BranchName":"Logiya"},{"OurBranchID":"0964","BranchName":"Wortej"},{"OurBranchID":"0966","BranchName":"Degolo"},{"OurBranchID":"0967","BranchName":"Work Mawcha"},{"OurBranchID":"0968","BranchName":"Piassa"},{"OurBranchID":"1001","BranchName":"Kemise  District"},{"OurBranchID":"1002","BranchName":"Shonkie"},{"OurBranchID":"1003","BranchName":"Senbetie"},{"OurBranchID":"1004","BranchName":"Chefarobit"},{"OurBranchID":"1005","BranchName":"Weledy"},{"OurBranchID":"1006","BranchName":"Awsa Ber"},{"OurBranchID":"1007","BranchName":"Tuche"},{"OurBranchID":"1009","BranchName":"Chireti"},{"OurBranchID":"1010","BranchName":"Aela"},{"OurBranchID":"1012","BranchName":"Wareka"},{"OurBranchID":"1101","BranchName":"Debreberehan  District"},{"OurBranchID":"1102","BranchName":"Debre Eba"},{"OurBranchID":"1103","BranchName":"Chacha"},{"OurBranchID":"1104","BranchName":"Ankober"},{"OurBranchID":"1105","BranchName":"Keyet"},{"OurBranchID":"1106","BranchName":"Gen-Ager"},{"OurBranchID":"1107","BranchName":"Enewari"},{"OurBranchID":"1108","BranchName":"Deneba"},{"OurBranchID":"1109","BranchName":"Hagere-Mariam"},{"OurBranchID":"1110","BranchName":"Minjar"},{"OurBranchID":"1111","BranchName":"Shenkora"},{"OurBranchID":"1112","BranchName":"Meriha Betie"},{"OurBranchID":"1113","BranchName":"Mida"},{"OurBranchID":"1114","BranchName":"Metehbela"},{"OurBranchID":"1115","BranchName":"Majetie"},{"OurBranchID":"1116","BranchName":"Ataye"},{"OurBranchID":"1117","BranchName":"Shewarobit"},{"OurBranchID":"1118","BranchName":"Debre-Sina"},{"OurBranchID":"1119","BranchName":"Seladengay"},{"OurBranchID":"1120","BranchName":"Mezezo"},{"OurBranchID":"1121","BranchName":"Mama"},{"OurBranchID":"1122","BranchName":"Wegerie"},{"OurBranchID":"1123","BranchName":"Gera"},{"OurBranchID":"1124","BranchName":"Zemero"},{"OurBranchID":"1125","BranchName":"Gishe"},{"OurBranchID":"1126","BranchName":"Debrebirhan"},{"OurBranchID":"1127","BranchName":"Mekoy"},{"OurBranchID":"1128","BranchName":"Lemi"},{"OurBranchID":"1129","BranchName":"Reima"},{"OurBranchID":"1130","BranchName":"Tebasie"},{"OurBranchID":"1131","BranchName":"Jihur"},{"OurBranchID":"1132","BranchName":"Koremash"},{"OurBranchID":"1133","BranchName":"Fetra"},{"OurBranchID":"1134","BranchName":"Kotu"},{"OurBranchID":"1135","BranchName":"Sasit"},{"OurBranchID":"1136","BranchName":"Rassa"},{"OurBranchID":"1137","BranchName":"Aleyu-Amba"},{"OurBranchID":"1138","BranchName":"Bolo-Giorgis"},{"OurBranchID":"1139","BranchName":"Bergibi"},{"OurBranchID":"1140","BranchName":"Anchekorer"},{"OurBranchID":"1141","BranchName":"Meleya"},{"OurBranchID":"1142","BranchName":"Armenya"},{"OurBranchID":"1143","BranchName":"Gorefo"},{"OurBranchID":"1144","BranchName":"Behera"},{"OurBranchID":"1145","BranchName":"GosheBado"},{"OurBranchID":"1146","BranchName":"Merab Merkato"},{"OurBranchID":"1147","BranchName":"Atse Zerayakob"},{"OurBranchID":"1148","BranchName":"Ras Abebe Aregay"},{"OurBranchID":"1149","BranchName":"Tsehaysina"},{"OurBranchID":"1150","BranchName":"AsaGirt"},{"OurBranchID":"1151","BranchName":"Molale"},{"OurBranchID":"1152","BranchName":"Bulga Ber"},{"OurBranchID":"1153","BranchName":"Yelen"},{"OurBranchID":"1154","BranchName":"Bulega"},{"OurBranchID":"1155","BranchName":"HaileMariam Mamo"},{"OurBranchID":"1156","BranchName":"Balchi"},{"OurBranchID":"1157","BranchName":"Shewareged Gedlie"},{"OurBranchID":"1158","BranchName":"Nigus Sahle Selassie"},{"OurBranchID":"1159","BranchName":"Dr. Kebede Micheal"},{"OurBranchID":"1160","BranchName":"Sheno"},{"OurBranchID":"1161","BranchName":"Nigus Hailemelekot"},{"OurBranchID":"1201","BranchName":"Bahir Dar"},{"OurBranchID":"1301","BranchName":"Genda wuha"},{"OurBranchID":"1401","BranchName":"Feres Megalebia"},{"OurBranchID":"1501","BranchName":"Fasil"},{"OurBranchID":"1601","BranchName":"Tayitu"},{"OurBranchID":"1701","BranchName":"Enjibara"},{"OurBranchID":"1801","BranchName":"Niguse T/Haymanot"},{"OurBranchID":"1901","BranchName":"Adago"},{"OurBranchID":"2001","BranchName":"Dessie"},{"OurBranchID":"2101","BranchName":"Atse Minilik"},{"OurBranchID":"2201","BranchName":"Biraro"},{"OurBranchID":"2300","BranchName":"AddisAbeba District"},{"OurBranchID":"2301","BranchName":"Addis Ababa"},{"OurBranchID":"2302","BranchName":"EdnaMall"},{"OurBranchID":"2303","BranchName":"Ayat"},{"OurBranchID":"2304","BranchName":"WolloSefer"},{"OurBranchID":"2305","BranchName":"Legehar"},{"OurBranchID":"2306","BranchName":"AradaGiorgis"},{"OurBranchID":"2307","BranchName":"Balderas"},{"OurBranchID":"2308","BranchName":"HanaMariam"},{"OurBranchID":"2309","BranchName":"GofaGebriel"},{"OurBranchID":"2310","BranchName":"Adissu Gebya"},{"OurBranchID":"2311","BranchName":"BulbulaMariam"},{"OurBranchID":"2312","BranchName":"GejaSefer"},{"OurBranchID":"2313","BranchName":"Lebu"},{"OurBranchID":"2314","BranchName":"SholaGebeya"},{"OurBranchID":"2315","BranchName":"EhelBerenda"},{"OurBranchID":"2316","BranchName":"BulbulaMedhanialem"},{"OurBranchID":"2317","BranchName":"HayahuletGolagol"},{"OurBranchID":"2318","BranchName":"Bethel Sefer Eyor"},{"OurBranchID":"2319","BranchName":"Ayer Tena"},{"OurBranchID":"2320","BranchName":"Kaliti"},{"OurBranchID":"2321","BranchName":"Summit 72"},{"OurBranchID":"2322","BranchName":"Mehal Summit"},{"OurBranchID":"2323","BranchName":"Bulgariya Mazoriya"},{"OurBranchID":"2324","BranchName":"Arat killo"},{"OurBranchID":"2325","BranchName":"Hawassa"},{"OurBranchID":"2326","BranchName":"Shalla"},{"OurBranchID":"2327","BranchName":"Gerji"},{"OurBranchID":"2328","BranchName":"Kotebie"},{"OurBranchID":"2329","BranchName":"Tulu Dimtu"},{"OurBranchID":"2330","BranchName":"Gelan Condominium"},{"OurBranchID":"2331","BranchName":"Goro"},{"OurBranchID":"2332","BranchName":"Adama Boku Shenen"},{"OurBranchID":"2333","BranchName":"Hangatu"},{"OurBranchID":"2334","BranchName":"Wosen"},{"OurBranchID":"2335","BranchName":"Ayat 05"},{"OurBranchID":"2336","BranchName":"Gurd Shola"},{"OurBranchID":"2337","BranchName":"Bolie"},{"OurBranchID":"2338","BranchName":"Lebu mebrat"},{"OurBranchID":"2339","BranchName":"Sebara babur"},{"OurBranchID":"2340","BranchName":"Bole 24"},{"OurBranchID":"2341","BranchName":"Bishoftu"},{"OurBranchID":"2342","BranchName":"Lafto"},{"OurBranchID":"2343","BranchName":"Meri Loqe"},{"OurBranchID":"2344","BranchName":"Yeka Abado"},{"OurBranchID":"2345","BranchName":"Saris"},{"OurBranchID":"2346","BranchName":"Beklo Bet"},{"OurBranchID":"2347","BranchName":"Semmit Atlet Mender"},{"OurBranchID":"2348","BranchName":"Africa Godana"},{"OurBranchID":"2349","BranchName":"Teppi"},{"OurBranchID":"2350","BranchName":"Dire Dawa"},{"OurBranchID":"2351","BranchName":"Haile Garment"},{"OurBranchID":"2352","BranchName":"Mehal Lafto"},{"OurBranchID":"2353","BranchName":"Saris Addis Sefer"},{"OurBranchID":"2354","BranchName":"Kotebe College"},{"OurBranchID":"2355","BranchName":"Bihere Tsigie"},{"OurBranchID":"2356","BranchName":"Akaki Alem Bank"},{"OurBranchID":"2357","BranchName":"Figa"},{"OurBranchID":"2358","BranchName":"Kara"},{"OurBranchID":"2359","BranchName":"Arba Minch"},{"OurBranchID":"2360","BranchName":"Hossana"},{"OurBranchID":"2361","BranchName":"Legetafo"},{"OurBranchID":"2362","BranchName":"Sebeta"},{"OurBranchID":"2363","BranchName":"Shashemene"},{"OurBranchID":"2364","BranchName":"Wolayta Sodo"},{"OurBranchID":"2365","BranchName":"Dilla"},{"OurBranchID":"2366","BranchName":"Tabor"},{"OurBranchID":"2367","BranchName":"Yirga Cheffe"},{"OurBranchID":"2368","BranchName":"Bisrate Gebriel"},{"OurBranchID":"2369","BranchName":"Jemo Michael"},{"OurBranchID":"2370","BranchName":"Mikililand"},{"OurBranchID":"2371","BranchName":"Moenco"},{"OurBranchID":"2372","BranchName":"Semien Mazegaja"},{"OurBranchID":"2373","BranchName":"Saris Abo"},{"OurBranchID":"2374","BranchName":"Sululta"},{"OurBranchID":"2375","BranchName":"Bonga"},{"OurBranchID":"2376","BranchName":"Jimma"},{"OurBranchID":"2377","BranchName":"Gerji Roba"},{"OurBranchID":"2378","BranchName":"Gambela"},{"OurBranchID":"2379","BranchName":"Mizan Aman"},{"OurBranchID":"2380","BranchName":"Dimma Akobo"},{"OurBranchID":"2381","BranchName":"Merkato Satin Tera"},{"OurBranchID":"2382","BranchName":"Garment Sefera"},{"OurBranchID":"2383","BranchName":"Lam Beret"},{"OurBranchID":"2384","BranchName":"Goro Sefera"},{"OurBranchID":"2385","BranchName":"Megenagna Square"},{"OurBranchID":"2386","BranchName":"Gojjam Berenda"},{"OurBranchID":"2387","BranchName":"Butajira"},{"OurBranchID":"2388","BranchName":"Bole Arabsa"},{"OurBranchID":"2389","BranchName":"Sidamo Tera"},{"OurBranchID":"2390","BranchName":"Jigjiga"},{"OurBranchID":"2401","BranchName":"Hormat"},{"OurBranchID":"2501","BranchName":"Yifat"},{"OurBranchID":"2601","BranchName":"Sebatu Warka"},{"OurBranchID":"2701","BranchName":"Damot"},{"OurBranchID":"2801","BranchName":"Burie Damot"},{"OurBranchID":"2901","BranchName":"Chagni"},{"OurBranchID":"3001","BranchName":"Danegila"},{"OurBranchID":"3101","BranchName":"Woreta"},{"OurBranchID":"3301","BranchName":"Debre Roha"},{"OurBranchID":"3401","BranchName":"Kemissie"},{"OurBranchID":"3501","BranchName":"Batti"},{"OurBranchID":"3601","BranchName":"Yilmana Densa"},{"OurBranchID":"3701","BranchName":"Qoga"},{"OurBranchID":"3801","BranchName":"Dejazmach H/Eyesus Filatie"},{"OurBranchID":"3901","BranchName":"Gojjam Ber"},{"OurBranchID":"4001","BranchName":"Belay Zeleke"},{"OurBranchID":"4101","BranchName":"Aleme Ketema"},{"OurBranchID":"4201","BranchName":"Mehal Meda"},{"OurBranchID":"4301","BranchName":"Efeson"},{"OurBranchID":"4401","BranchName":"Lego Haik"},{"OurBranchID":"4501","BranchName":"Mekaneselam"},{"OurBranchID":"4601","BranchName":"Abageteye"},{"OurBranchID":"4701","BranchName":"Addiszemen"},{"OurBranchID":"4801","BranchName":"Ras Gayint"},{"OurBranchID":"4901","BranchName":"Mekaneyesus"},{"OurBranchID":"5001","BranchName":"Aykel"},{"OurBranchID":"5101","BranchName":"Arerti"},{"OurBranchID":"5201","BranchName":"Meket"},{"OurBranchID":"5301","BranchName":"Tana"},{"OurBranchID":"5401","BranchName":"Azezo"},{"OurBranchID":"5501","BranchName":"Tossa"},{"OurBranchID":"5502","BranchName":"Woizero Siheen"},{"OurBranchID":"5601","BranchName":"Gonder Ber"},{"OurBranchID":"6701","BranchName":"Bahir Dar  District"},{"OurBranchID":"6702","BranchName":"Sefen-Selam"},{"OurBranchID":"6703","BranchName":"Dagemawi Menelik"},{"OurBranchID":"6704","BranchName":"Finote"},{"OurBranchID":"6705","BranchName":"Gordema"},{"OurBranchID":"6706","BranchName":"Dengel"},{"OurBranchID":"6707","BranchName":"Zenzelma"},{"OurBranchID":"6708","BranchName":"Lideta"},{"OurBranchID":"6709","BranchName":"Abay Dar"},{"OurBranchID":"6710","BranchName":"Selam Ber"},{"OurBranchID":"6711","BranchName":"Abay Ena Tana"},{"OurBranchID":"6801","BranchName":"Gendeuha District"},{"OurBranchID":"6802","BranchName":"Dansha"},{"OurBranchID":"6803","BranchName":"Wef Argif"},{"OurBranchID":"6804","BranchName":"Dubaba"},{"OurBranchID":"6805","BranchName":"Humera"},{"OurBranchID":"6806","BranchName":"Maksegno Gebeya"}];
+
+  async function showBranchSearchModal() {
+    const modalEl = document.getElementById('branchSearchModal');
+    if (!modalEl) {
+      log('Branch modal not found');
+      return;
+    }
+    
+    log('Opening branch search modal');
+    
+    // Reset search fields first
+    if (id('branchSearchId')) id('branchSearchId').value = '';
+    if (id('branchSearchName')) id('branchSearchName').value = '';
+    if (id('branchSearchIdType')) id('branchSearchIdType').value = 'like';
+    if (id('branchSearchNameType')) id('branchSearchNameType').value = 'like';
+    
+    // Display branches immediately
+    renderBranchTable(allBranches);
+    
+    // Use Bootstrap's native data attribute method
+    if (window.bootstrap && window.bootstrap.Modal) {
+      // Remove any existing instances first
+      const existingInstance = window.bootstrap.Modal.getInstance(modalEl);
+      if (existingInstance) {
+        existingInstance.dispose();
+      }
+      
+      // Remove any lingering backdrops
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+      
+      // Create fresh modal instance
+      const modal = new window.bootstrap.Modal(modalEl, {
+        backdrop: true,
+        keyboard: true,
+        focus: true
+      });
+      
+      modal.show();
+      log('Branch modal shown');
+    } else {
+      log('Bootstrap Modal not available');
+    }
+  }
+
+  async function fetchAndDisplayBranches() {
+    const tableBody = document.querySelector('#branchSearchTable tbody');
+    if (!tableBody) return;
+    tableBody.innerHTML = '<tr><td colspan="2" class="text-muted">Loading...</td></tr>';
+
+    // Ensure service is loaded
+    if (!window.GeneralLedgerService) {
+      if (typeof initServices === 'function') await initServices();
+    }
+    const svc = window.GeneralLedgerService;
+    if (!svc) {
+      tableBody.innerHTML = '<tr><td colspan="2" class="text-danger">Service not available</td></tr>';
+      return;
+    }
+    try {
+      const result = await svc.getSearchResult({
+        TableID: 'OurBranchID',
+        AdvFilterString: "OurBankID = '00'",
+        WhereStmt: '',
+        PrevOrNext: 0,
+        RefID: '',
+        OperatorID: sessionData.OperatorID,
+        ModuleID: 8100,
+        OurBranchID: sessionData.OurBranchID,
+        SearchKey: '',
+        LanguageID: 'en'
+      });
+      if (result.success && result.data && result.data.Details && Array.isArray(result.data.Details)) {
+        allBranches = result.data.Details;
+        renderBranchTable(allBranches);
+      } else {
+        tableBody.innerHTML = `<tr><td colspan="2" class="text-danger">${result.message || 'Failed to load branches'}</td></tr>`;
+      }
+    } catch (err) {
+      tableBody.innerHTML = `<tr><td colspan="2" class="text-danger">${err.message || err}</td></tr>`;
+    }
+  }
+
+  function renderBranchTable(data) {
+    const tableBody = document.querySelector('#branchSearchTable tbody');
+    if (!tableBody) return;
+    if (!data || data.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="2" class="text-muted">No branches found.</td></tr>';
+      return;
+    }
+    tableBody.innerHTML = data.map((branch, idx) =>
+      `<tr data-branch-id="${branch.OurBranchID}" data-branch-name="${branch.BranchName}" tabindex="0" role="row" aria-selected="false" style="cursor:pointer;outline:none;">
+        <td>${branch.OurBranchID || ''}</td>
+        <td>${branch.BranchName || ''}</td>
+      </tr>`
+    ).join('');
+
+    // Row selection logic (always re-attach after render)
+    let selectedRow = null;
+    const rows = tableBody.querySelectorAll('tr');
+    rows.forEach(row => {
+      row.addEventListener('click', function(e) {
+        e.stopPropagation();
+        rows.forEach(r => { r.classList.remove('table-active'); r.setAttribute('aria-selected', 'false'); });
+        selectedRow = this;
+        selectedRow.classList.add('table-active');
+        selectedRow.setAttribute('aria-selected', 'true');
+        selectedRow.focus();
+        window._branchModalSelectedRow = selectedRow;
+      });
+      row.addEventListener('dblclick', function(e) {
+        e.stopPropagation();
+        selectBranchFromRow(this);
+      });
+      row.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectBranchFromRow(this);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = this.nextElementSibling;
+          if (next) next.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          const prev = this.previousElementSibling;
+          if (prev) prev.focus();
+        }
+      });
+    });
+    // Reset selected row global on new render
+    window._branchModalSelectedRow = null;
+    // Focus first row for accessibility
+    if (rows.length > 0) rows[0].focus();
+    // Ensure modal close button works
+    const closeBtn = document.querySelector('#branchSearchModal .btn-close');
+    if (closeBtn) {
+      closeBtn.onclick = function() {
+        const modalEl = document.getElementById('branchSearchModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        }
+      };
+    }
+    // Ensure OK button only works if a row is selected
+    const okBtn = document.getElementById('branchOkBtn');
+    if (okBtn) {
+      okBtn.onclick = function() {
+        const row = window._branchModalSelectedRow || document.querySelector('#branchSearchTable tbody tr.table-active');
+        if (row) {
+          selectBranchFromRow(row);
+        } else {
+          toast('Please select a branch from the list', 'warning');
+        }
+      };
+    }
+  }
+
+  // Set branch in main form and close modal
+  function selectBranchFromRow(row) {
+    if (!row) return;
+    const branchId = row.getAttribute('data-branch-id');
+    const branchName = row.getAttribute('data-branch-name');
+    
+    log('Selected branch: ' + branchId + ' - ' + branchName);
+    
+    // Set value in main form
+    const branchIdInput = document.getElementById('branchId');
+    const branchNameInput = document.getElementById('branchName');
+    if (branchIdInput) branchIdInput.value = branchId;
+    if (branchNameInput) branchNameInput.value = branchName;
+    
+    // Close modal properly
+    const modalEl = document.getElementById('branchSearchModal');
+    if (modalEl && window.bootstrap) {
+      const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+      if (modalInstance) {
+        modalInstance.hide();
+      }
+      // Clean up any lingering backdrops
+      setTimeout(() => {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+      }, 300);
+    }
+  }
+
+  // Search/filter logic for branch modal
+  async function handleBranchSearch() {
+    const idVal = id('branchSearchId').value.trim().toUpperCase();
+    const idType = id('branchSearchIdType').value;
+    const nameVal = id('branchSearchName').value.trim().toUpperCase();
+    const nameType = id('branchSearchNameType').value;
+    let filtered = allBranches;
+    if (idVal) {
+      filtered = filtered.filter(branch =>
+        idType === 'like' ? (branch.OurBranchID || '').toUpperCase().includes(idVal) : (branch.OurBranchID || '').toUpperCase() === idVal
+      );
+    }
+    if (nameVal) {
+      filtered = filtered.filter(branch =>
+        nameType === 'like' ? (branch.BranchName || '').toUpperCase().includes(nameVal) : (branch.BranchName || '').toUpperCase() === nameVal
+      );
+    }
+    renderBranchTable(filtered);
+  }
+
+  // --- Currency Search Modal Wiring ---
+  // --- Currency Modal Search/Filter Logic ---
+  let allCurrencies = [];
+
+  async function showCurrencySearchModal() {
+    const modalEl = document.getElementById('currencySearchModal');
+    if (!modalEl) {
+      log('Currency modal not found');
+      return;
+    }
+    
+    log('Opening currency search modal');
+    
+    // Reset search fields first
+    if (id('currencySearchId')) id('currencySearchId').value = '';
+    if (id('currencySearchDesc')) id('currencySearchDesc').value = '';
+    if (id('currencySearchIdType')) id('currencySearchIdType').value = 'like';
+    if (id('currencySearchDescType')) id('currencySearchDescType').value = 'like';
+    
+    // Fetch currencies before showing modal
+    await fetchAndDisplayCurrencies();
+    
+    // Use Bootstrap's native data attribute method
+    if (window.bootstrap && window.bootstrap.Modal) {
+      // Remove any existing instances first
+      const existingInstance = window.bootstrap.Modal.getInstance(modalEl);
+      if (existingInstance) {
+        existingInstance.dispose();
+      }
+      
+      // Remove any lingering backdrops
+      document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+      
+      // Create fresh modal instance
+      const modal = new window.bootstrap.Modal(modalEl, {
+        backdrop: true,
+        keyboard: true,
+        focus: true
+      });
+      
+      modal.show();
+      log('Modal shown');
+    } else {
+      log('Bootstrap Modal not available');
+    }
+  }
+
+  async function fetchAndDisplayCurrencies() {
+    const tableBody = document.querySelector('#currencySearchTable tbody');
+    if (!tableBody) return;
+    tableBody.innerHTML = '<tr><td colspan="2" class="text-muted">Loading...</td></tr>';
+
+    // Ensure service is loaded
+    if (!window.GeneralLedgerService) {
+      if (typeof initServices === 'function') await initServices();
+    }
+    const svc = window.GeneralLedgerService;
+    if (!svc) {
+      tableBody.innerHTML = '<tr><td colspan="2" class="text-danger">Service not available</td></tr>';
+      return;
+    }
+    try {
+      const result = await svc.getCurrencies({});
+      if (result.success && result.data && Array.isArray(result.data)) {
+        allCurrencies = result.data;
+        renderCurrencyTable(allCurrencies);
+      } else {
+        tableBody.innerHTML = `<tr><td colspan="2" class="text-danger">${result.message || 'Failed to load currencies'}</td></tr>`;
+      }
+    } catch (err) {
+      tableBody.innerHTML = `<tr><td colspan="2" class="text-danger">${err.message || err}</td></tr>`;
+    }
+  }
+
+  function renderCurrencyTable(data) {
+    const tableBody = document.querySelector('#currencySearchTable tbody');
+    if (!tableBody) return;
+    if (!data || data.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="2" class="text-muted">No currencies found.</td></tr>';
+      return;
+    }
+    tableBody.innerHTML = data.map((cur, idx) =>
+      `<tr data-currency-id="${cur.CurrencyID}" data-currency-name="${cur.Description}" tabindex="0" role="row" aria-selected="false" style="cursor:pointer;outline:none;">
+        <td>${cur.CurrencyID || ''}</td>
+        <td>${cur.Description || ''}</td>
+      </tr>`
+    ).join('');
+
+    // Row selection logic (always re-attach after render)
+    let selectedRow = null;
+    const rows = tableBody.querySelectorAll('tr');
+    rows.forEach(row => {
+      row.addEventListener('click', function(e) {
+        e.stopPropagation();
+        rows.forEach(r => { r.classList.remove('table-active'); r.setAttribute('aria-selected', 'false'); });
+        selectedRow = this;
+        selectedRow.classList.add('table-active');
+        selectedRow.setAttribute('aria-selected', 'true');
+        selectedRow.focus();
+        window._currencyModalSelectedRow = selectedRow;
+      });
+      row.addEventListener('dblclick', function(e) {
+        e.stopPropagation();
+        selectCurrencyFromRow(this);
+      });
+      row.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectCurrencyFromRow(this);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = this.nextElementSibling;
+          if (next) next.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          const prev = this.previousElementSibling;
+          if (prev) prev.focus();
+        }
+      });
+    });
+    // Reset selected row global on new render
+    window._currencyModalSelectedRow = null;
+    // Focus first row for accessibility
+    if (rows.length > 0) rows[0].focus();
+    // Ensure modal close button works
+    const closeBtn = document.querySelector('#currencySearchModal .btn-close');
+    if (closeBtn) {
+      closeBtn.onclick = function() {
+        const modalEl = document.getElementById('currencySearchModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        }
+      };
+    }
+    // Ensure OK button only works if a row is selected
+    const okBtn = document.getElementById('currencyOkBtn');
+    if (okBtn) {
+      okBtn.onclick = function() {
+        const row = window._currencyModalSelectedRow || document.querySelector('#currencySearchTable tbody tr.table-active');
+        if (row) {
+          selectCurrencyFromRow(row);
+        } else {
+          toast('Please select a currency from the list', 'warning');
+        }
+      };
+    }
+  }
+
+  // Set currency in main form and close modal
+  function selectCurrencyFromRow(row) {
+    if (!row) return;
+    const currencyId = row.getAttribute('data-currency-id');
+    const currencyName = row.getAttribute('data-currency-name');
+    
+    log('Selected currency: ' + currencyId + ' - ' + currencyName);
+    
+    // Set value in main form
+    const currencyInput = document.getElementById('currencyId');
+    if (currencyInput) currencyInput.value = currencyId;
+    
+    // Close modal properly
+    const modalEl = document.getElementById('currencySearchModal');
+    if (modalEl && window.bootstrap) {
+      const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+      if (modalInstance) {
+        modalInstance.hide();
+      }
+      // Clean up any lingering backdrops
+      setTimeout(() => {
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+      }, 300);
+    }
+  }
+
+  // OK and X button events
+  document.addEventListener('DOMContentLoaded', function() {
+    const okBtn = document.getElementById('currencyOkBtn');
+    if (okBtn) {
+      okBtn.addEventListener('click', function() {
+        const row = window._currencyModalSelectedRow || document.querySelector('#currencySearchTable tbody tr.table-active');
+        if (row) {
+          selectCurrencyFromRow(row);
+        } else {
+          toast('Please select a currency from the list', 'warning');
+        }
+      });
+    }
+    // X (close) button
+    const closeBtn = document.querySelector('#currencySearchModal .btn-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function() {
+        const modalEl = document.getElementById('currencySearchModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        }
+      });
+    }
+    // Also allow double-click to select
+    // (already handled in renderCurrencyTable)
+  });
+
+  // Search/filter logic for modal
+  async function handleCurrencySearch() {
+    const idVal = id('currencySearchId').value.trim().toUpperCase();
+    const idType = id('currencySearchIdType').value;
+    const descVal = id('currencySearchDesc').value.trim().toUpperCase();
+    const descType = id('currencySearchDescType').value;
+    let filtered = allCurrencies;
+    if (idVal) {
+      filtered = filtered.filter(cur =>
+        idType === 'like' ? (cur.CurrencyID || '').toUpperCase().includes(idVal) : (cur.CurrencyID || '').toUpperCase() === idVal
+      );
+    }
+    if (descVal) {
+      filtered = filtered.filter(cur =>
+        descType === 'like' ? (cur.Description || '').toUpperCase().includes(descVal) : (cur.Description || '').toUpperCase() === descVal
+      );
+    }
+    renderCurrencyTable(filtered);
+  }
+
+  // Attach search button event for modal
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchBtn = document.getElementById('currencySearchBtn');
+    if (searchBtn) {
+      searchBtn.addEventListener('click', handleCurrencySearch);
+    }
+    // Also allow Enter key in search fields
+    ['currencySearchId', 'currencySearchDesc'].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) {
+        el.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleCurrencySearch();
+          }
+        });
+      }
+    });
+    
+    // Add cleanup listener for modal hidden event
+    const modalEl = document.getElementById('currencySearchModal');
+    if (modalEl) {
+      modalEl.addEventListener('hidden.bs.modal', function() {
+        // Clean up any lingering backdrops
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        log('Modal cleaned up');
+      });
+    }
+  });
+
+  // Attach event to currency, branch, and account search buttons (by aria-label)
+  document.addEventListener('DOMContentLoaded', function() {
+    // Find the currency search button in the form
+    const currencyBtn = Array.from(document.querySelectorAll('button[aria-label="Lookup Currency"]'))[0];
+    if (currencyBtn) {
+      currencyBtn.addEventListener('click', showCurrencySearchModal);
+    }
+    
+    // Find the branch search button in the form
+    const branchBtn = Array.from(document.querySelectorAll('button[aria-label="Lookup Branch"]'))[0];
+    if (branchBtn) {
+      branchBtn.addEventListener('click', showBranchSearchModal);
+    }
+    
+    // Find the account search button in the form
+    const accountBtn = Array.from(document.querySelectorAll('button[aria-label="Lookup Account"]'))[0];
+    if (accountBtn) {
+      accountBtn.addEventListener('click', showAccountSearchModal);
+    }
+    
+    // Account search button
+    const accountSearchBtn = document.getElementById('accountSearchBtn');
+    if (accountSearchBtn) {
+      accountSearchBtn.addEventListener('click', handleAccountSearch);
+    }
+    
+    // Account OK button
+    const accountOkBtn = document.getElementById('accountOkBtn');
+    if (accountOkBtn) {
+      accountOkBtn.addEventListener('click', function() {
+        const row = window._accountModalSelectedRow || document.querySelector('#accountSearchTable tbody tr.table-active');
+        if (row) {
+          selectAccountFromRow(row);
+        } else {
+          toast('Please select an account from the list', 'warning');
+        }
+      });
+    }
+    
+    // Account close button
+    const accountCloseBtn = document.querySelector('#accountSearchModal .btn-close');
+    if (accountCloseBtn) {
+      accountCloseBtn.addEventListener('click', function() {
+        const modalEl = document.getElementById('accountSearchModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        }
+      });
+    }
+    
+    // Allow Enter key in account search fields
+    ['accountSearchAccountId', 'accountSearchDesc'].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) {
+        el.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleAccountSearch();
+          }
+        });
+      }
+    });
+    
+    // Add cleanup listener for account modal hidden event
+    const accountModalEl = document.getElementById('accountSearchModal');
+    if (accountModalEl) {
+      accountModalEl.addEventListener('hidden.bs.modal', function() {
+        // Clean up any lingering backdrops
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        log('Account modal cleaned up');
+      });
+    }
+    
+    // Branch search button
+    const branchSearchBtn = document.getElementById('branchSearchBtn');
+    if (branchSearchBtn) {
+      branchSearchBtn.addEventListener('click', handleBranchSearch);
+    }
+    
+    // Branch OK button
+    const branchOkBtn = document.getElementById('branchOkBtn');
+    if (branchOkBtn) {
+      branchOkBtn.addEventListener('click', function() {
+        const row = window._branchModalSelectedRow || document.querySelector('#branchSearchTable tbody tr.table-active');
+        if (row) {
+          selectBranchFromRow(row);
+        } else {
+          toast('Please select a branch from the list', 'warning');
+        }
+      });
+    }
+    
+    // Branch close button
+    const branchCloseBtn = document.querySelector('#branchSearchModal .btn-close');
+    if (branchCloseBtn) {
+      branchCloseBtn.addEventListener('click', function() {
+        const modalEl = document.getElementById('branchSearchModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) {
+            modalInstance.hide();
+          }
+        }
+      });
+    }
+    
+    // Allow Enter key in branch search fields
+    ['branchSearchId', 'branchSearchName'].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) {
+        el.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleBranchSearch();
+          }
+        });
+      }
+    });
+    
+    // Add cleanup listener for branch modal hidden event
+    const branchModalEl = document.getElementById('branchSearchModal');
+    if (branchModalEl) {
+      branchModalEl.addEventListener('hidden.bs.modal', function() {
+        // Clean up any lingering backdrops
+        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        log('Branch modal cleaned up');
+      });
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', init);
+  
+  log('Module loaded');
 })();

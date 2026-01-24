@@ -1,7 +1,22 @@
 // Collateral Types - Main JavaScript
 // Limits & Collateral Module
 
-// DOM Elements - Action Buttons
+// Initialize services and load dependencies
+(async function() {
+  const { ServiceLoader } = window;
+  
+  // Load required services
+  await ServiceLoader.loadCore();
+  await ServiceLoader.loadLimitsCollateralService();
+  await ServiceLoader.loadLookupService();
+  await ServiceLoader.loadSearchService();
+  
+  // Get services
+  const LimitsCollateralService = window.LimitsCollateralService;
+  const LookupService = window.LookupService;
+  const SearchService = window.SearchService;
+
+  // DOM Elements - Action Buttons
 const btnView = document.getElementById('btnView');
 const btnAdd = document.getElementById('btnAdd');
 const btnEdit = document.getElementById('btnEdit');
@@ -21,7 +36,6 @@ const revaluationRate = document.getElementById('RevaluationRate');
 const insuranceRequired = document.getElementById('InsuranceRequired');
 const margin = document.getElementById('Margin');
 const currencyId = document.getElementById('CurrencyId');
-const currencyName = document.getElementById('CurrencyName');
 
 // DOM Elements - Behind the Scene
 const createdBy = document.getElementById('CreatedBy');
@@ -54,6 +68,13 @@ btnNext.addEventListener('click', navigateNext);
 btnSearchType.addEventListener('click', searchCollateralType);
 btnSearchCurrency.addEventListener('click', searchCurrency);
 
+// Event Listener - Auto-load when TypeId is entered
+typeId.addEventListener('blur', () => {
+    if (typeId.value.trim() && currentMode === 'view') {
+        loadCollateralType();
+    }
+});
+
 // Event Listeners - Form Change Detection
 const formInputs = [typeId, description, category, valueType, revaluationType, revaluationRate, margin, currencyId];
 formInputs.forEach(input => {
@@ -63,8 +84,26 @@ insuranceRequired.addEventListener('change', () => isDirty = true);
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    switchMode('add');
+    console.log('🚀 Collateral Types page initialized');
+    console.log('🌍 Environment:', window.Environment);
+    switchMode('view');
+    initializeDropdowns();
 });
+
+// Initialize dropdowns with data
+async function initializeDropdowns() {
+    try {
+        // Load category options if using system codes
+        // const categories = await LookupService.getSystemCodeOptions("CategoryID");
+        // populateDropdown(category, categories);
+        
+        // For now, dropdowns are hard-coded in HTML
+        console.log('Dropdowns initialized');
+    } catch (error) {
+        console.error('Error loading dropdowns:', error);
+        showMessage('Error loading dropdown data', 'error');
+    }
+}
 
 function switchMode(mode) {
     currentMode = mode;
@@ -123,14 +162,73 @@ function updateUIForMode() {
 }
 
 function loadCollateralType() {
-    // In a real application, this would fetch data from the backend
-    // For now, we'll just show a message
+    // Fetch collateral type data from backend
     if (typeId.value.trim()) {
         showMessage('Loading collateral type...', 'info');
-        // Simulate API call
-        setTimeout(() => {
-            showMessage('Collateral type loaded', 'success');
-        }, 500);
+        
+        // Get data from Environment or use defaults
+        const bankID = window.Environment?.bankID || "00";
+        const branchID = window.Environment?.branchID || "0325";
+        const operatorID = window.Environment?.operatorID || "CYNTHIA_WANJIRU";
+        
+        const requestData = {
+            BankID: bankID,
+            OurBranchID: branchID,
+            CollateralTypeID: typeId.value.trim(),
+            OperatorID: operatorID,
+            Direction: "1"
+        };
+        
+        console.log('🔍 Loading Collateral Type:', requestData);
+        
+        LimitsCollateralService.getCollateralTypes(requestData)
+            .then(result => {
+                console.log('📥 API Response:', result);
+                
+                if (result.success) {
+                    // Parse the response data from Details01 array
+                    if (result.data && result.data.Details01 && result.data.Details01.length > 0) {
+                        const details = result.data.Details01[0];
+                        console.log('📋 Details01:', details);
+                        
+                        // Map API response to form fields
+                        const mappedData = {
+                            typeId: details.CollateralTypeID || typeId.value,
+                            description: details.Description || '',
+                            category: details.CollateralCategoryID || '',
+                            valueType: details.CollateralValueTypeID || '',
+                            revaluationType: details.RevaluationTypeID || '',
+                            revaluationRate: details.RevaluationRate || '',
+                            insuranceRequired: details.InsuranceRequired === 'Y' || details.InsuranceRequired === true || details.InsuranceRequired === 'true',
+                            margin: details.Margin || '',
+                            currencyId: details.CurrencyID || '',
+                            currencyName: details.Currency || '',
+                            createdBy: details.CreatedBy || '',
+                            createdOn: details.CreatedOn || '',
+                            modifiedBy: details.ModifiedBy || '',
+                            modifiedOn: details.ModifiedOn || '',
+                            supervisedBy: details.SupervisedBy || '',
+                            supervisedOn: details.SupervisedOn || ''
+                        };
+                        
+                        console.log('✅ Mapped Data:', mappedData);
+                        
+                        currentData = mappedData;
+                        loadDataToForm(mappedData);
+                        showMessage('Collateral type loaded successfully', 'success');
+                    } else {
+                        console.warn('⚠️ No Details01 in response:', result.data);
+                        showMessage('No data found for this collateral type', 'warning');
+                    }
+                } else {
+                    console.error('❌ API Error:', result.message);
+                    showMessage(result.message || 'Failed to load collateral type', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('💥 Error loading collateral type:', error);
+                showMessage('Error loading collateral type', 'error');
+            });
     }
 }
 
@@ -139,27 +237,46 @@ function saveCollateralType() {
         return;
     }
 
+    const bankID = window.Environment?.bankID || "001";
+    const branchID = window.Environment?.branchID || "002";
+    const operatorID = window.Environment?.operatorID || "web_portal";
+
     const data = {
-        typeId: typeId.value,
-        description: description.value,
-        category: category.value,
-        valueType: valueType.value,
-        revaluationType: revaluationType.value,
-        revaluationRate: revaluationRate.value,
-        insuranceRequired: insuranceRequired.checked,
-        margin: margin.value,
-        currencyId: currencyId.value
+        BankID: bankID,
+        OurBranchID: branchID,
+        CollateralTypeID: typeId.value,
+        Description: description.value,
+        Category: category.value,
+        ValueType: valueType.value,
+        RevaluationType: revaluationType.value,
+        RevaluationRate: revaluationRate.value,
+        InsuranceRequired: insuranceRequired.checked ? 'Y' : 'N',
+        Margin: margin.value,
+        CurrencyID: currencyId.value,
+        OperatorID: operatorID
     };
 
     showMessage(`${currentMode === 'add' ? 'Creating' : 'Updating'} collateral type...`, 'info');
 
-    // In a real application, this would save to the backend
-    setTimeout(() => {
-        showMessage(`Collateral type ${currentMode === 'add' ? 'created' : 'updated'} successfully`, 'success');
-        currentData = data;
-        isDirty = false;
-        switchMode('view');
-    }, 500);
+    const apiCall = currentMode === 'add' 
+        ? LimitsCollateralService.createCollateralType(data)
+        : LimitsCollateralService.updateCollateralType(data);
+
+    apiCall
+        .then(result => {
+            if (result.success) {
+                showMessage(`Collateral type ${currentMode === 'add' ? 'created' : 'updated'} successfully`, 'success');
+                currentData = data;
+                isDirty = false;
+                switchMode('view');
+            } else {
+                showMessage(result.message || 'Failed to save collateral type', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving collateral type:', error);
+            showMessage('Error saving collateral type', 'error');
+        });
 }
 
 function deleteCollateralType() {
@@ -171,12 +288,31 @@ function deleteCollateralType() {
     if (confirm(`Are you sure you want to delete collateral type:\n${typeId.value} - ${description.value}?`)) {
         showMessage('Deleting collateral type...', 'info');
         
-        // In a real application, this would delete from the backend
-        setTimeout(() => {
-            showMessage('Collateral type deleted successfully', 'success');
-            clearForm();
-            switchMode('view');
-        }, 500);
+        const bankID = window.Environment?.bankID || "001";
+        const branchID = window.Environment?.branchID || "002";
+        const operatorID = window.Environment?.operatorID || "web_portal";
+        
+        const data = {
+            BankID: bankID,
+            OurBranchID: branchID,
+            CollateralTypeID: typeId.value,
+            OperatorID: operatorID
+        };
+        
+        LimitsCollateralService.deleteCollateralType(data)
+            .then(result => {
+                if (result.success) {
+                    showMessage('Collateral type deleted successfully', 'success');
+                    clearForm();
+                    switchMode('view');
+                } else {
+                    showMessage(result.message || 'Failed to delete collateral type', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting collateral type:', error);
+                showMessage('Error deleting collateral type', 'error');
+            });
     }
 }
 
@@ -205,8 +341,40 @@ function navigatePrevious() {
             return;
         }
     }
+    
+    if (!typeId.value.trim()) {
+        showMessage('No collateral type selected', 'warning');
+        return;
+    }
+    
     showMessage('Loading previous record...', 'info');
-    // In a real application, this would load the previous record
+    
+    const bankID = window.Environment?.bankID || "001";
+    const branchID = window.Environment?.branchID || "002";
+    const operatorID = window.Environment?.operatorID || "web_portal";
+    
+    const requestData = {
+        BankID: bankID,
+        OurBranchID: branchID,
+        CollateralTypeID: typeId.value.trim(),
+        OperatorID: operatorID,
+        Direction: "0" // 0 for previous
+    };
+    
+    LimitsCollateralService.getCollateralTypes(requestData)
+        .then(result => {
+            if (result.success && result.data && result.data.Details01 && result.data.Details01.length > 0) {
+                const details = result.data.Details01[0];
+                typeId.value = details.CollateralTypeID || typeId.value;
+                loadCollateralType();
+            } else {
+                showMessage('No previous record found', 'info');
+            }
+        })
+        .catch(error => {
+            console.error('Error navigating to previous record:', error);
+            showMessage('Error loading previous record', 'error');
+        });
 }
 
 function navigateNext() {
@@ -215,18 +383,137 @@ function navigateNext() {
             return;
         }
     }
+    
+    if (!typeId.value.trim()) {
+        showMessage('No collateral type selected', 'warning');
+        return;
+    }
+    
     showMessage('Loading next record...', 'info');
-    // In a real application, this would load the next record
+    
+    const bankID = window.Environment?.bankID || "001";
+    const branchID = window.Environment?.branchID || "002";
+    const operatorID = window.Environment?.operatorID || "web_portal";
+    
+    const requestData = {
+        BankID: bankID,
+        OurBranchID: branchID,
+        CollateralTypeID: typeId.value.trim(),
+        OperatorID: operatorID,
+        Direction: "1" // 1 for next
+    };
+    
+    LimitsCollateralService.getCollateralTypes(requestData)
+        .then(result => {
+            if (result.success && result.data && result.data.Details && result.data.Details.length > 0) {
+                const details = result.data.Details[0];
+                typeId.value = details.CollateralTypeID || typeId.value;
+                loadCollateralType();
+            } else {
+                showMessage('No next record found', 'info');
+            }
+        })
+        .catch(error => {
+            console.error('Error navigating to next record:', error);
+            showMessage('Error loading next record', 'error');
+        });
 }
 
 function searchCollateralType() {
-    showMessage('Search collateral type feature - connect to backend', 'info');
-    // In a real application, this would open a search dialog
+    const bankID = window.Environment?.bankID || "001";
+    const branchID = window.Environment?.branchID || "002";
+    const operatorID = window.Environment?.operatorID || "web_portal";
+    const moduleID = window.Environment?.moduleID || 1000;
+    
+    // Open search dialog
+    showMessage('Opening search dialog...', 'info');
+    
+    // Use SearchService to search for collateral types
+    const searchTerm = prompt('Enter Collateral Type ID to search:');
+    if (!searchTerm) return;
+    
+    const searchRequest = {
+        TableID: "CollateralTypes",
+        WhereStmt: `CollateralTypeID like '%${searchTerm}%'`,
+        OrderBy: "order by CollateralTypeID asc",
+        PrevOrNext: "1",
+        RefID: "",
+        OperatorID: operatorID,
+        ModuleID: moduleID,
+        OurBranchID: branchID
+    };
+    
+    SearchService.search(searchRequest)
+        .then(result => {
+            if (result.success && result.data) {
+                // For now, just use the first result
+                // In a real app, you'd show a dialog with all results
+                if (Array.isArray(result.data) && result.data.length > 0) {
+                    typeId.value = result.data[0].CollateralTypeID || searchTerm;
+                    loadCollateralType();
+                } else if (result.data.CollateralTypeID) {
+                    typeId.value = result.data.CollateralTypeID;
+                    loadCollateralType();
+                } else {
+                    showMessage('No matching collateral types found', 'info');
+                }
+            } else {
+                showMessage('No results found', 'info');
+            }
+        })
+        .catch(error => {
+            console.error('Error searching collateral types:', error);
+            showMessage('Error searching collateral types', 'error');
+        });
 }
 
 function searchCurrency() {
-    showMessage('Search currency feature - connect to backend', 'info');
-    // In a real application, this would open a search dialog
+    const bankID = window.Environment?.bankID || "001";
+    const branchID = window.Environment?.branchID || "002";
+    const operatorID = window.Environment?.operatorID || "web_portal";
+    const moduleID = window.Environment?.moduleID || 1000;
+    
+    // Open search dialog
+    showMessage('Opening currency search dialog...', 'info');
+    
+    // Use SearchService to search for currencies
+    const searchTerm = prompt('Enter Currency ID or Name to search:');
+    if (!searchTerm) return;
+    
+    const searchRequest = {
+        TableID: "Currencies",
+        WhereStmt: `CurrencyID like '%${searchTerm}%' or CurrencyName like '%${searchTerm}%'`,
+        OrderBy: "order by CurrencyID asc",
+        PrevOrNext: "1",
+        RefID: "",
+        OperatorID: operatorID,
+        ModuleID: moduleID,
+        OurBranchID: branchID
+    };
+    
+    SearchService.search(searchRequest)
+        .then(result => {
+            if (result.success && result.data) {
+                // For now, just use the first result
+                if (Array.isArray(result.data) && result.data.length > 0) {
+                    const currCode = result.data[0].CurrencyID || '';
+                    const currName = result.data[0].CurrencyName || '';
+                    currencyId.value = currCode && currName ? `${currCode}             ${currName}` : currCode;
+                } else if (result.data.CurrencyID) {
+                    const currCode = result.data.CurrencyID;
+                    const currName = result.data.CurrencyName || '';
+                    currencyId.value = currCode && currName ? `${currCode}             ${currName}` : currCode;
+                } else {
+                    showMessage('No matching currencies found', 'info');
+                }
+            } else {
+                showMessage('No results found', 'info');
+            }
+        })
+        .catch(error => {
+            console.error('Error searching currencies:', error);
+            showMessage('Error searching currencies', 'error');
+        });
 }
 
 function validateForm() {
@@ -280,7 +567,6 @@ function clearForm() {
     insuranceRequired.checked = false;
     margin.value = '';
     currencyId.value = '';
-    currencyName.value = '';
     
     createdBy.value = '';
     modifiedBy.value = '';
@@ -302,8 +588,27 @@ function loadDataToForm(data) {
     revaluationRate.value = data.revaluationRate || '';
     insuranceRequired.checked = data.insuranceRequired || false;
     margin.value = data.margin || '';
-    currencyId.value = data.currencyId || '';
-    currencyName.value = data.currencyName || '';
+    const currCode = data.currencyId || '';
+    const currName = data.currencyName || '';
+    currencyId.value = currCode && currName ? `${currCode}             ${currName}` : currCode;
+    
+    // Behind the scene fields
+    createdBy.value = data.createdBy || '';
+    modifiedBy.value = data.modifiedBy || '';
+    supervisedBy.value = data.supervisedBy || '';
+    createdOn.value = data.createdOn || '';
+    modifiedOn.value = data.modifiedOn || '';
+    supervisedOn.value = data.supervisedOn || '';
+}
+
+function populateDropdown(selectElement, options) {
+    selectElement.innerHTML = '<option value="">--Select--</option>';
+    options.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt.value;
+        option.textContent = opt.label;
+        selectElement.appendChild(option);
+    });
 }
 
 function showMessage(message, type = 'info') {
@@ -311,3 +616,5 @@ function showMessage(message, type = 'info') {
     // In a real application, this would show a toast notification
     // You can integrate with your existing toast system here
 }
+
+})(); // End of async IIFE
