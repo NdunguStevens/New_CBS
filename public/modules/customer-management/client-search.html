@@ -1,26 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Client Search</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
     <style>
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --border-color: #e2e8f0;
-            --bg-body: #f8fafc;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-        }
-
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
             margin: 0;
             padding: 16px;
             height: 100vh;
@@ -48,24 +39,12 @@
             width: 100%;
         }
 
-        .form-label {
+        .form-grid-label {
             font-size: 12px;
             font-weight: 600;
             text-align: right;
             white-space: nowrap;
-        }
-
-        .form-select,
-        .form-input {
-            padding: 4px 8px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            font-size: 12px;
-            height: 28px;
-        }
-
-        .form-input {
-            width: 100%;
+            color: #334155;
         }
 
         .btn-container {
@@ -75,43 +54,27 @@
             margin-bottom: 5px;
         }
 
-        .search-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 6px 24px;
-            border-radius: 4px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .search-btn:hover {
-            background: var(--primary-hover);
-        }
-
         .results-section {
             flex: 1;
             display: flex;
             flex-direction: column;
             gap: 8px;
             min-height: 0;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid #e2e8f0;
             padding-top: 10px;
         }
 
         .results-header {
             font-size: 13px;
             font-weight: 700;
-            color: var(--primary);
+            color: #2563eb;
         }
 
         .table-wrapper {
             flex: 1;
             overflow: auto;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
         }
 
         table {
@@ -125,15 +88,15 @@
             padding: 8px 10px;
             text-align: left;
             font-weight: 600;
-            color: var(--text-muted);
+            color: #64748b;
             position: sticky;
             top: 0;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid #e2e8f0;
         }
 
         td {
             padding: 6px 10px;
-            border-bottom: 1px solid var(--border-color);
+            border-bottom: 1px solid #e2e8f0;
             cursor: pointer;
         }
 
@@ -143,7 +106,7 @@
 
         tr.selected td {
             background-color: #e0f2fe;
-            color: var(--primary);
+            color: #2563eb;
         }
 
         .footer-actions {
@@ -151,77 +114,63 @@
             justify-content: space-between;
             padding-top: 5px;
         }
-
-        .nav-btn {
-            padding: 6px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            border: 1px solid var(--border-color);
-            background: white;
-            font-size: 12px;
-        }
-
-        .nav-btn:hover {
-            background: #f1f5f9;
-        }
     </style>
 </head>
-
 <body>
     <div class="search-container">
         <div class="form-grid">
-            <label class="form-label">Client ID</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">Client ID</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="ClientID">
+            <input type="text" class="bs-input-text search-field" data-field="ClientID">
 
-            <label class="form-label">Name</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">Name</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="ClientName">
+            <input type="text" class="bs-input-text search-field" data-field="ClientName">
 
-            <label class="form-label">ID Number</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">ID Number</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="IDNumber">
+            <input type="text" class="bs-input-text search-field" data-field="IDNumber">
 
-            <label class="form-label">MobileNo</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">MobileNo</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="MobileNo">
+            <input type="text" class="bs-input-text search-field" data-field="MobileNo">
 
-            <label class="form-label">Client Application ID</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">Client Application ID</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="ClientApplicationID">
+            <input type="text" class="bs-input-text search-field" data-field="ClientApplicationID">
 
-            <label class="form-label">Account ID</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">Account ID</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="AccountID">
+            <input type="text" class="bs-input-text search-field" data-field="AccountID">
 
-            <label class="form-label">MotherName</label>
-            <select class="form-select filter-op">
+            <label class="form-grid-label">MotherName</label>
+            <select class="bs-select filter-op">
                 <option>Like</option>
                 <option>=</option>
             </select>
-            <input type="text" class="form-input search-field" data-field="MotherName">
+            <input type="text" class="bs-input-text search-field" data-field="MotherName">
         </div>
 
         <div class="btn-container">
-            <button class="search-btn" id="btnSearch">Search</button>
+            <button class="bs-btn bs-btn--primary" id="btnSearch"><i class="bi bi-search"></i> Search</button>
         </div>
 
         <div class="results-section">
@@ -245,8 +194,8 @@
         </div>
 
         <div class="footer-actions">
-            <button class="nav-btn"><i class="fas fa-arrow-left"></i></button>
-            <button class="nav-btn"><i class="fas fa-arrow-right"></i></button>
+            <button class="btn-action"><i class="bi bi-arrow-left"></i></button>
+            <button class="btn-action"><i class="bi bi-arrow-right"></i></button>
         </div>
     </div>
 
@@ -254,5 +203,4 @@
     <script src="../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="../../assets/js/pages/customer-management/client-search.js"></script>
 </body>
-
 </html>
