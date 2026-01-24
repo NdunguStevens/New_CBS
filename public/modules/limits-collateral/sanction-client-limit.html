@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="sanction-client-limit.css" />
 </head>
 
 <body class="sanction-client-limit client-maintenance copilot-theme" data-page="sanction-client-limit">
@@ -30,7 +31,7 @@
               <label class="cbs-label" for="BranchId">Branch ID</label>
               <div class="input-group scl-branch-group">
                 <input id="BranchId" class="form-control" type="text" value="0101" aria-label="Branch ID" />
-                <input id="BranchName" class="form-control" type="text" value="Head Office" readonly
+                <input id="BranchName" class="form-control" type="text" value="" readonly
                   aria-label="Branch" />
                 <button class="btn btn-outline-primary" type="button" aria-label="Search branch">
                   <i class="bi bi-search"></i>
@@ -62,9 +63,10 @@
             <!-- Row 3: Sanctioned Date + Sanctioned Limit -->
             <div class="cbs-field scl-span-2">
               <label class="cbs-label" for="SanctionedDate">Sanctioned Date</label>
-              <select id="SanctionedDate" class="form-select">
-                <option value="">--Select--</option>
-              </select>
+              <div class="input-group">
+                <input id="SanctionedDate" class="form-control" type="date" />
+                <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+              </div>
             </div>
 
             <div class="cbs-field scl-span-2">
@@ -158,9 +160,12 @@
 
               <div class="cbs-field">
                 <label class="cbs-label" for="DpDefinition">DP Definition</label>
-                <select id="DpDefinition" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <div class="input-group">
+                  <select id="DpDefinition" class="form-select">
+                    <option value="">--Select--</option>
+                  </select>
+                  <span class="input-group-text"><i class="bi bi-chevron-down"></i></span>
+                </div>
               </div>
 
               <div class="cbs-field">
@@ -187,9 +192,10 @@
             <div class="scl-stack">
               <div class="cbs-field">
                 <label class="cbs-label" for="EffectiveDate">Effective Date</label>
-                <select id="EffectiveDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <div class="input-group">
+                  <input id="EffectiveDate" class="form-control" type="date" />
+                  <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                </div>
               </div>
 
               <div class="cbs-field">
@@ -221,16 +227,20 @@
             <div class="scl-stack">
               <div class="cbs-field">
                 <label class="cbs-label" for="ExpiryDate">Expiry Date</label>
-                <select id="ExpiryDate" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <div class="input-group">
+                  <input id="ExpiryDate" class="form-control" type="date" />
+                  <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                </div>
               </div>
 
               <div class="cbs-field">
                 <label class="cbs-label" for="LimitType">Limit Type</label>
-                <select id="LimitType" class="form-select">
-                  <option value="">--Select--</option>
-                </select>
+                <div class="input-group">
+                  <select id="LimitType" class="form-select">
+                    <option value="">--Select--</option>
+                  </select>
+                  <span class="input-group-text"><i class="bi bi-chevron-down"></i></span>
+                </div>
               </div>
 
               <div class="cbs-field">
@@ -253,29 +263,42 @@
       </section>
 
       <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="scl-actions-spacer" aria-hidden="true"></div>
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Navigation</p>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost" disabled>&lt;&lt; Previous</button>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost">&gt;&gt; Next</button>
-        </div>
-
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action" disabled>View</button>
-          <button type="button" class="cm-shell__action" disabled>Add</button>
-          <button type="button" class="cm-shell__action" disabled>Edit</button>
-        </div>
-
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Workflow</p>
-          <button type="button" class="cm-shell__action cm-shell__action--success">Save</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" disabled>Reject</button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
+        <div class="scl-actions-container">
+          <div class="scl-action-arrows">
+            <button type="button" class="btn btn-sm btn-outline-success" id="btnPrevious">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success" id="btnNext">
+              <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+          <button type="button" class="btn btn-primary scl-action-btn" id="btnView">
+            <span>View</span>
+          </button>
+          <button type="button" class="btn btn-primary scl-action-btn" id="btnAdd">
+            <span>Add</span>
+          </button>
+          <button type="button" class="btn btn-primary scl-action-btn" id="btnEdit">
+            <span>Edit</span>
+          </button>
+          <button type="button" class="btn btn-primary scl-action-btn" id="btnSave">
+            <span>Save</span>
+          </button>
+          <button type="button" class="btn btn-secondary scl-action-btn" id="btnReject">
+            <span>Reject</span>
+          </button>
+          <button type="button" class="btn btn-secondary scl-action-btn" id="btnCancel">
+            <span>Cancel</span>
+          </button>
         </div>
       </aside>
     </form>
   </div>
+
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="sanction-client-limit.js"></script>
 </body>
 
 </html>

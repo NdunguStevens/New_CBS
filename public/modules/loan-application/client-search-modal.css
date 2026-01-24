@@ -1,0 +1,414 @@
+/* Client Search Modal Styling - Modern Theme Matching Loan Application */
+
+:root {
+    --primary-blue: #4A90E2;
+    --primary-dark: #357ABD;
+    --success: #27AE60;
+    --secondary-gray: #F5F7FA;
+    --border-color: #DDE6ED;
+    --text-dark: #2C3E50;
+    --text-gray: #5A6C7D;
+    --white: #FFFFFF;
+}
+
+/* Modal Dialog */
+#clientSearchModal .modal-dialog {
+    max-width: 750px;
+}
+
+#clientSearchModal .modal-content {
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Modal Header */
+#clientSearchModal .modal-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    border-bottom: none;
+    padding: 10px 15px;
+    border-radius: 6px 6px 0 0;
+}
+
+#clientSearchModal .modal-title {
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#clientSearchModal .modal-title i {
+    font-size: 13px;
+}
+
+#clientSearchModal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+    font-size: 10px;
+}
+
+#clientSearchModal .btn-close:hover {
+    opacity: 1;
+}
+
+/* Modal Body */
+#clientSearchModal .modal-body {
+    padding: 12px;
+    background-color: var(--secondary-gray);
+}
+
+/* Search Section */
+.search-section {
+    background: white;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.search-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.search-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.search-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.search-input-group {
+    display: flex;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+    background: white;
+}
+
+.search-select {
+    flex: 0 0 90px;
+    padding: 6px 8px;
+    font-size: 11px;
+    border: none;
+    border-right: 1px solid var(--border-color);
+    background-color: var(--secondary-gray);
+    color: var(--text-dark);
+    cursor: pointer;
+    outline: none;
+}
+
+.search-select:focus {
+    background-color: #e8f0fe;
+}
+
+.search-input {
+    flex: 1;
+    padding: 6px 10px;
+    font-size: 11px;
+    border: none;
+    outline: none;
+    color: var(--text-dark);
+}
+
+.search-input:focus {
+    background-color: #f8fbff;
+}
+
+.search-input::placeholder {
+    color: var(--text-gray);
+    opacity: 0.6;
+}
+
+/* Search Action Buttons */
+.search-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.search-btn {
+    padding: 7px 20px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    outline: none;
+}
+
+.search-btn i {
+    font-size: 12px;
+}
+
+.search-btn-primary {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    background: white;
+}
+
+.search-btn-primary:hover:not(:disabled) {
+    background: var(--primary-blue);
+    color: white;
+    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+}
+
+.search-btn-secondary {
+    border-color: #95A5A6;
+    color: #95A5A6;
+    background: white;
+}
+
+.search-btn-secondary:hover:not(:disabled) {
+    background: #95A5A6;
+    color: white;
+    box-shadow: 0 2px 4px rgba(149, 165, 166, 0.3);
+}
+
+.search-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Results Header */
+.results-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.results-header i {
+    font-size: 12px;
+}
+
+/* Results Table */
+.results-table-wrapper {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.results-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.results-table thead th {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    font-weight: 600;
+    font-size: 11px;
+    padding: 8px 10px;
+    text-align: left;
+    border: none;
+}
+
+.results-table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #F0F3F5;
+    color: var(--text-dark);
+}
+
+.results-table tbody tr {
+    transition: background-color 0.15s;
+    cursor: pointer;
+}
+
+.results-table tbody tr:hover {
+    background-color: #F8FAFB;
+}
+
+.results-table tbody tr.table-active {
+    background-color: #E3F2FD;
+    font-weight: 500;
+}
+
+.results-table tbody tr.table-active td {
+    color: var(--primary-blue);
+}
+
+.results-table tbody .no-results {
+    text-align: center;
+    color: var(--text-gray);
+    font-style: italic;
+    padding: 30px;
+}
+
+.results-table tbody .no-results i {
+    font-size: 16px;
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+/* Pagination Bar */
+.pagination-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0 0;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.pagination-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--primary-blue);
+    border-radius: 4px;
+    background: white;
+    color: var(--primary-blue);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: var(--primary-blue);
+    color: white;
+}
+
+.pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-color: #ccc;
+    color: #999;
+}
+
+.pagination-info {
+    font-size: 11px;
+    color: var(--text-gray);
+}
+
+/* Modal Footer */
+#clientSearchModal .modal-footer {
+    background-color: var(--secondary-gray);
+    border-top: 1px solid var(--border-color);
+    padding: 10px 15px;
+    border-radius: 0 0 6px 6px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.modal-btn {
+    padding: 7px 18px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 85px;
+    justify-content: center;
+}
+
+.modal-btn i {
+    font-size: 12px;
+}
+
+.modal-btn-secondary {
+    border-color: #95A5A6;
+    color: #95A5A6;
+    background: white;
+}
+
+.modal-btn-secondary:hover:not(:disabled) {
+    background: #95A5A6;
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.modal-btn-success {
+    border-color: var(--success);
+    color: var(--success);
+    background: white;
+}
+
+.modal-btn-success:hover:not(:disabled) {
+    background: var(--success);
+    color: white;
+    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+}
+
+.modal-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Scrollbar Styling */
+.results-table-wrapper::-webkit-scrollbar {
+    width: 6px;
+}
+
+.results-table-wrapper::-webkit-scrollbar-track {
+    background: var(--secondary-gray);
+}
+
+.results-table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.results-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--text-gray);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #clientSearchModal .modal-dialog {
+        max-width: 95%;
+        margin: 10px auto;
+    }
+
+    .search-row {
+        grid-template-columns: 1fr;
+    }
+
+    .results-table {
+        font-size: 10px;
+    }
+
+    .results-table thead th,
+    .results-table tbody td {
+        padding: 6px 8px;
+    }
+}

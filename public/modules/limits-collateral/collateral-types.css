@@ -1,0 +1,224 @@
+/* Collateral Types Style - Limits & Collateral */
+/* Let global styles.css handle most styling */
+
+:root {
+    /* Corporate Blue Theme */
+    --primary-blue: #4A90E2;
+    --primary-dark: #357ABD;
+    --primary-light: #6BA3E8;
+    --secondary-gray: #F5F7FA;
+    --border-color: #DDE6ED;
+    --text-dark: #2C3E50;
+    --text-gray: #5A6C7D;
+    --text-light: #8B98A5;
+    --white: #FFFFFF;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --info: #3498DB;
+}
+
+/* Minimal overrides - let global styles.css handle the layout */
+
+/* Remove conflicting Content Area styles */
+
+/* Remove conflicting Card Surface styles */
+
+/* Remove conflicting Section Titles styles */
+
+/* Remove conflicting Form Grid styles */
+
+/* Remove conflicting Label styles */
+
+/* Remove conflicting Control styles */
+.cbs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cbs-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-light);
+}
+
+/* Form Controls */
+.form-control, .form-select {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    font-size: 13px;
+    color: var(--text-dark);
+    background-color: var(--white);
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+
+.form-control:read-only {
+    background-color: var(--secondary-gray);
+    cursor: not-allowed;
+}
+
+.form-control::placeholder {
+    color: var(--text-light);
+}
+
+/* Currency ID field with internal divider look */
+#CurrencyId {
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 0.5px;
+}
+
+/* Input Group */
+.input-group {
+    display: flex;
+    gap: 4px;
+}
+
+.input-group .form-control {
+    flex: 1;
+}
+
+.input-group .btn {
+    flex-shrink: 0;
+}
+
+/* Buttons */
+.btn {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-outline-primary {
+    background: var(--white);
+    color: var(--primary-blue);
+    border-color: var(--primary-blue);
+}
+
+.btn-outline-primary:hover {
+    background: var(--primary-blue);
+    color: var(--white);
+}
+
+/* Behind the Scene Grid */
+.ct-behind-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px;
+}
+
+/* Field Styling */
+.cbs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cbs-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+/* Right Actions Sidebar */
+.cm-legacy-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    border-radius: 0.75rem;
+    border: none;
+    background: #ffffff;
+    padding: 1.2rem 0.6rem 0.8rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.cm-legacy-actions__group {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.cm-legacy-actions__title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin: 0 0 0.25rem 0;
+    font-weight: 600;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .ct-form-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .ct-label {
+        text-align: left;
+        padding-right: 0;
+    }
+
+    .ct-behind-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .action-bar {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .btn-action {
+        font-size: 11px;
+        padding: 6px 12px;
+    }
+
+    body {
+        overflow: auto;
+    }
+
+    .cm-workspace {
+        height: auto;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .action-bar {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        overflow: visible;
+    }
+
+    .cm-workspace {
+        box-shadow: none;
+        height: auto;
+    }
+
+    .cm-legacy-content {
+        overflow: visible;
+    }
+
+    .card-surface {
+        page-break-inside: avoid;
+    }
+}

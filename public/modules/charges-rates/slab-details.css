@@ -1,0 +1,464 @@
+/* Kairo Banking Application - Slab Details Stylesheet */
+
+/* ========== RESET & BASE ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11px;
+  color: #2C3E50;
+  line-height: 1.4;
+  background: #F5F7FA;
+  overflow: hidden;
+}
+
+/* ========== LAYOUT STRUCTURE ========== */
+.kairo-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Main Content Area - Flexible */
+.kairo-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+/* Right Action Sidebar - 100px */
+.kairo-actions {
+  width: 100px;
+  background: #FFFFFF;
+  border-left: 1px solid #DDE6ED;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ========== CARDS ========== */
+.kairo-card {
+  background: #FFFFFF;
+  border: 1px solid #DDE6ED;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.card-header {
+  background: linear-gradient(to right, #4A90E2, #357ABD);
+  color: #FFFFFF;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px 4px 0 0;
+}
+
+.card-header i {
+  font-size: 11px;
+}
+
+.card-header-simple {
+  background: #FFFFFF;
+  padding: 10px 12px;
+  border-bottom: 1px solid #DDE6ED;
+}
+
+.card-body {
+  padding: 10px;
+}
+
+/* ========== FORM LAYOUTS ========== */
+.form-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.form-group-full {
+  flex: 1;
+}
+
+.form-group-half {
+  flex: 0 0 calc(50% - 6px);
+}
+
+.form-group-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-group-inline label {
+  min-width: 120px;
+  margin: 0;
+}
+
+.form-group-spread {
+  flex: 0 0 400px;
+}
+
+.form-grid-3col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px 12px;
+}
+
+/* ========== FORM LABELS ========== */
+label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #4A90E2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+label i {
+  font-size: 11px;
+}
+
+/* ========== FORM INPUTS ========== */
+input[type="text"],
+input[type="date"],
+input[type="number"],
+input[type="email"],
+select,
+textarea {
+  padding: 4px 8px;
+  border: 1px solid #DDE6ED;
+  border-radius: 3px;
+  font-size: 11px;
+  color: #2C3E50;
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #4A90E2;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8B98A5;
+}
+
+input:read-only,
+select:disabled,
+textarea:read-only {
+  background: #F5F7FA;
+  cursor: not-allowed;
+  color: #5A6C7D;
+}
+
+/* ========== INPUT WITH SEARCH ========== */
+.input-with-search {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.input-with-search input {
+  flex: 1;
+}
+
+.btn-search {
+  background: #4A90E2;
+  color: #FFFFFF;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-search i {
+  font-size: 13px;
+}
+
+.btn-search:hover {
+  background: #357ABD;
+  transform: scale(1.05);
+}
+
+/* ========== SPREAD CONTROL ========== */
+.spread-control {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.btn-spread {
+  background: #E8E8E8;
+  border: 1px solid #AFAFAF;
+  color: #2C3E50;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.btn-spread i {
+  font-size: 14px;
+}
+
+.btn-spread:hover {
+  background: #D8D8D8;
+  border-color: #8F8F8F;
+}
+
+.btn-spread:active {
+  background: #C8C8C8;
+  transform: translateY(1px);
+}
+
+.spread-control input {
+  flex: 1;
+  max-width: 200px;
+}
+
+/* ========== GRID ACTIONS ========== */
+.grid-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: center;
+}
+
+.btn-grid-action {
+  background: #E8E8E8;
+  border: 1px solid #AFAFAF;
+  color: #2C3E50;
+  padding: 6px 16px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 80px;
+}
+
+.btn-grid-action:hover {
+  background: #D8D8D8;
+  border-color: #8F8F8F;
+}
+
+.btn-grid-action:active {
+  background: #C8C8C8;
+  transform: translateY(1px);
+}
+
+/* ========== ACTION BUTTONS (RIGHT SIDEBAR) ========== */
+.btn-action {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+}
+
+.btn-action i {
+  font-size: 11px;
+}
+
+.btn-action:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-view {
+  color: #3498DB;
+  border: 1px solid #3498DB;
+}
+
+.btn-view:hover {
+  background: #3498DB;
+  color: #FFFFFF;
+}
+
+.btn-add {
+  color: #27AE60;
+  border: 1px solid #27AE60;
+}
+
+.btn-add:hover {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+.btn-edit {
+  color: #F39C12;
+  border: 1px solid #F39C12;
+}
+
+.btn-edit:hover {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+.btn-delete {
+  color: #E74C3C;
+  border: 1px solid #E74C3C;
+}
+
+.btn-delete:hover {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+.btn-save {
+  color: #27AE60;
+  border: 1px solid #27AE60;
+}
+
+.btn-save:hover {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+.btn-cancel {
+  color: #E74C3C;
+  border: 1px solid #E74C3C;
+}
+
+.btn-cancel:hover {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+.btn-back {
+  color: #2C3E50;
+  border: 1px solid #2C3E50;
+}
+
+.btn-back:hover {
+  background: #2C3E50;
+  color: #FFFFFF;
+}
+
+.action-divider {
+  height: 1px;
+  background: #DDE6ED;
+  margin: 6px 0;
+}
+
+/* ========== DATA TABLES ========== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.data-table thead tr {
+  background: linear-gradient(to right, #4A90E2, #357ABD);
+  color: #FFFFFF;
+}
+
+.data-table th {
+  padding: 7px 8px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid #DDE6ED;
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #DDE6ED;
+  border-left: 1px solid #DDE6ED;
+  border-right: 1px solid #DDE6ED;
+}
+
+.data-table tbody tr:hover {
+  background: #F5F7FA;
+  cursor: pointer;
+}
+
+.data-table .empty-state td {
+  text-align: center;
+  font-style: italic;
+  color: #5A6C7D;
+  padding: 12px;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 768px) {
+  .kairo-container {
+    flex-direction: column;
+  }
+
+  .kairo-actions {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #DDE6ED;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    flex: 1;
+    min-width: 70px;
+  }
+
+  .action-divider {
+    display: none;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-group-half {
+    flex: 1;
+  }
+
+  .form-grid-3col {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-actions {
+    flex-wrap: wrap;
+  }
+
+  .form-group-spread {
+    flex: 1;
+  }
+}

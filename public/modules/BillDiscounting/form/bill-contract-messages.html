@@ -116,7 +116,7 @@
             <div class="card-body">
               <div class="form-control-group full-row">
                 <label class="form-label">Selected Message Content</label>
-                <textarea id="SelectedMessage" name="SelectedMessage" class="form-control" rows="6"
+                <textarea id="SelectedMessage" name="SelectedMessage" class="form-control" rows="4"
                   placeholder="Message content will appear here..." readonly></textarea>
               </div>
             </div>
@@ -173,23 +173,7 @@
   <script src="../../../assets/js/app.js"></script>
   <script src="../js/bill-contract-messages.js"></script>
 
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Sidebar Toggles
-      document.querySelectorAll('.nav-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const section = btn.closest('.nav-section');
-          const items = section.querySelector('.nav-items');
-          const icon = btn.querySelector('.nav-chevron');
-
-          items.classList.toggle('collapsed');
-          if (icon) {
-            icon.style.transform = items.classList.contains('collapsed') ? 'rotate(-90deg)' : 'rotate(0deg)';
-          }
-        });
-      });
-    });
-  </script>
+  <script src="../../../assets/js/pages/BillDiscounting/form/bill-contract-messages.embedded.js"></script>
 </body>
 
 </html>

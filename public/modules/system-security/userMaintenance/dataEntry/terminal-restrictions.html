@@ -1,188 +1,110 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terminal Restrictions · System Security</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../user-maintenance-new.css" />
 </head>
-
-<body class="user-maintenance copilot-theme" data-page="user-maintenance">
-  <div class="mcs-dataentry-shell" aria-label="Terminal Restrictions">
-    <div class="cm-lookup">
-      <div class="de-topbar cm-lookup__header" role="banner">
-        <div class="de-topbar__title">Terminal Restrictions</div>
-        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <div class="cm-lookup__body">
-        <div class="clm-layout">
-          <div class="clm-main">
-            <!-- Terminal Restrictions Section -->
-            <section class="card-surface" aria-label="Terminal Restrictions">
-              <div class="mcn-section-band">Terminal Restrictions</div>
-              <div class="p-3">
-                <div class="d-flex justify-content-center mb-3">
-                  <div style="width: 300px;">
-                    <div class="text-center mb-3">
-                      <strong>IP Address</strong>
-                    </div>
-                    <div class="d-grid gap-2">
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold" style="width: 20px;">1</span>
-                        <input class="form-control" id="IPAddress1" name="IPAddress1" placeholder="" />
-                      </div>
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold" style="width: 20px;">2</span>
-                        <input class="form-control" id="IPAddress2" name="IPAddress2" placeholder="" />
-                      </div>
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold" style="width: 20px;">3</span>
-                        <input class="form-control" id="IPAddress3" name="IPAddress3" placeholder="" />
-                      </div>
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold" style="width: 20px;">4</span>
-                        <input class="form-control" id="IPAddress4" name="IPAddress4" placeholder="" />
-                      </div>
-                      <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold" style="width: 20px;">5</span>
-                        <input class="form-control" id="IPAddress5" name="IPAddress5" placeholder="" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Behind The Scene Section -->
-            <section class="card-surface mt-2" aria-label="Behind The Scene">
-              <div class="mcn-section-band">Behind The Scene</div>
-              <div class="p-3">
-                <div class="de-grid-4" style="--de-label-col: 120px; --de-control-max: 200px;">
-                  <label class="cbs-label de-label" for="CreatedBy">Created By</label>
-                  <div class="de-control"><input class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
-
-                  <label class="cbs-label de-label" for="SupervisedBy">Supervised By</label>
-                  <div class="de-control"><input class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
-
-                  <label class="cbs-label de-label" for="CreatedOn">Created On</label>
-                  <div class="de-control"><input class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
-
-                  <label class="cbs-label de-label" for="SupervisedOn">Supervised On</label>
-                  <div class="de-control"><input class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
-                </div>
-
-                <!-- Error Message -->
-                <div class="mt-3">
-                  <div class="text-danger fw-bold">
-                    No details Found [No:1011]
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <aside class="clm-actions" aria-label="Actions">
-            <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action" data-ter-de-action="edit">Edit</button>
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-ter-de-action="save">Save</button>
-              <button type="button" class="cm-shell__action" data-ter-de-action="cancel" data-dataentry-close>Cancel</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-ter-de-action="back" data-dataentry-close>Back</button>
+<body>
+  <div class="dataentry-container">
+    <div class="dataentry-main">
+      <div class="dataentry-content">
+        <form id="terminalRestrictionsForm" class="form" novalidate>
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-pc-display" aria-hidden="true"></i>
+              <span>IP Address Restrictions</span>
             </div>
-          </aside>
+            <div class="card-body">
+              <div class="form-grid" style="grid-template-columns: auto 1fr; max-width: 500px; margin: 0 auto;">
+                <div style="display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-dark);">1</div>
+                <div class="form-control-group">
+                  <input type="text" id="IPAddress1" name="IPAddress1" class="form-control" placeholder="Enter IP address" />
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-dark);">2</div>
+                <div class="form-control-group">
+                  <input type="text" id="IPAddress2" name="IPAddress2" class="form-control" placeholder="Enter IP address" />
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-dark);">3</div>
+                <div class="form-control-group">
+                  <input type="text" id="IPAddress3" name="IPAddress3" class="form-control" placeholder="Enter IP address" />
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-dark);">4</div>
+                <div class="form-control-group">
+                  <input type="text" id="IPAddress4" name="IPAddress4" class="form-control" placeholder="Enter IP address" />
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: center; font-weight: 600; color: var(--text-dark);">5</div>
+                <div class="form-control-group">
+                  <input type="text" id="IPAddress5" name="IPAddress5" class="form-control" placeholder="Enter IP address" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              <span>Behind The Scene</span>
+            </div>
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label for="CreatedBy" class="form-label"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
+                <input type="text" id="CreatedBy" name="CreatedBy" class="form-control" readonly />
+              </div>
+              <div class="form-control-group">
+                <label for="SupervisedBy" class="form-label"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
+                <input type="text" id="SupervisedBy" name="SupervisedBy" class="form-control" readonly />
+              </div>
+
+              <div class="form-control-group">
+                <label for="CreatedOn" class="form-label"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
+                <input type="text" id="CreatedOn" name="CreatedOn" class="form-control" readonly />
+              </div>
+              <div class="form-control-group">
+                <label for="SupervisedOn" class="form-label"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
+                <input type="text" id="SupervisedOn" name="SupervisedOn" class="form-control" readonly />
+              </div>
+            </div>
+
+            <div class="error-message" style="margin-top: 10px;">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>No details Found [No:1011]</span>
+            </div>
+          </section>
+        </form>
+      </div>
+      <div class="dataentry-sidebar">
+        <div class="dataentry-actions">
+          <button type="button" class="action-btn edit" data-ter-de-action="edit">
+            <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="action-btn save" data-ter-de-action="save">
+            <i class="bi bi-save-fill" aria-hidden="true"></i>
+            <span>Save</span>
+          </button>
+          <button type="button" class="action-btn cancel" data-ter-de-action="cancel" data-dataentry-close>
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
+            <span>Cancel</span>
+          </button>
+          <button type="button" class="action-btn close" data-ter-de-action="back" data-dataentry-close>
+            <i class="bi bi-arrow-left-circle" aria-hidden="true"></i>
+            <span>Back</span>
+          </button>
         </div>
       </div>
     </div>
   </div>
+  </div>
 
-  <script>
-    (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
-
-      document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
-        btn.addEventListener('click', () => close());
-      });
-
-      document.querySelectorAll('[data-ter-de-action]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const action = btn.getAttribute('data-ter-de-action');
-          
-          if (action === 'cancel' || action === 'back') {
-            close();
-            return;
-          }
-          
-          if (action === 'edit') {
-            // Toggle edit mode for IP address fields
-            const ipFields = document.querySelectorAll('[id^="IPAddress"]');
-            const isReadonly = ipFields[0].readOnly;
-            
-            ipFields.forEach(field => {
-              field.readOnly = !isReadonly;
-              field.classList.toggle('form-control-plaintext', isReadonly);
-              field.classList.toggle('form-control', !isReadonly);
-            });
-            
-            btn.textContent = isReadonly ? 'Stop Edit' : 'Edit';
-            btn.classList.toggle('cm-shell__action--warning', !isReadonly);
-            
-            // Enable/disable save button
-            const saveBtn = document.querySelector('[data-ter-de-action="save"]');
-            saveBtn.disabled = isReadonly;
-            
-            return;
-          }
-          
-          if (action === 'save') {
-            // Save IP addresses
-            const ipAddresses = [];
-            for (let i = 1; i <= 5; i++) {
-              const field = document.getElementById('IPAddress' + i);
-              if (field.value.trim()) {
-                ipAddresses.push(field.value.trim());
-              }
-            }
-            
-            console.log('Saving terminal restrictions:', ipAddresses);
-            window.alert('Terminal restrictions saved successfully!');
-            
-            // Reset edit mode
-            const ipFields = document.querySelectorAll('[id^="IPAddress"]');
-            ipFields.forEach(field => {
-              field.readOnly = true;
-              field.classList.add('form-control-plaintext');
-              field.classList.remove('form-control');
-            });
-            
-            document.querySelector('[data-ter-de-action="edit"]').textContent = 'Edit';
-            document.querySelector('[data-ter-de-action="edit"]').classList.remove('cm-shell__action--warning');
-            btn.disabled = true;
-            
-            return;
-          }
-          
-          window.alert(action + ' is a UI stub in this prototype.');
-        });
-      });
-      
-      // Initialize IP address fields as readonly initially
-      document.querySelectorAll('[id^="IPAddress"]').forEach(field => {
-        field.readOnly = true;
-        field.classList.add('form-control-plaintext');
-        field.classList.remove('form-control');
-      });
-      
-      // Initialize save button as disabled
-      const saveBtn = document.querySelector('[data-ter-de-action="save"]');
-      if (saveBtn) saveBtn.disabled = true;
-      
-    })();
-  </script>
+  <script src="../../../../assets/js/pages/system-security/userMaintenance/dataEntry/terminal-restrictions.embedded.js"></script>
 </body>
 
 </html>

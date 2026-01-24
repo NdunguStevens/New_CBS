@@ -9,12 +9,31 @@
     <link rel="stylesheet" href="loan-approvals.css">
 </head>
 <body>
-    <div class="module-shell">
-        <div class="module-layout">
-            <aside class="sidebar" aria-label="Section navigation">
-            </aside>
+    <div class="approval-container">
+        <!-- Title Bar -->
+        <div class="title-bar">
+                <div class="title-text">
+                    <i class="bi bi-check-circle"></i>
+                    Loan Approvals
+                </div>
+                <div class="title-controls">
+                    <button type="button" class="control-btn" title="Minimize" aria-label="Minimize">
+                        <i class="bi bi-dash"></i>
+                    </button>
+                    <button type="button" class="control-btn" title="Maximize" aria-label="Maximize">
+                        <i class="bi bi-square"></i>
+                    </button>
+                    <button type="button" class="control-btn" title="Close" aria-label="Close">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+            </div>
 
-            <main class="content" role="main">
+            <!-- Header Container Row with Main Content and Sidebar -->
+            <div class="header-container">
+                <!-- Main Content -->
+                <div class="approval-content">
+            <div class="content-scroll">
                 <div id="statusMessage" class="status hidden" role="status" aria-live="polite">
                     <i class="bi" aria-hidden="true"></i>
                     <span class="status-text"></span>
@@ -22,287 +41,287 @@
                 </div>
 
                 <form id="loanApprovalsForm" class="form" novalidate>
-                    <div class="form-section" data-section="dataentry">
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
-                                <span>Loan Approvals</span>
-                            </div>
-                            <div class="card-body form-grid five-col">
-                                <div class="form-control-group">
-                                    <label for="branchId" class="form-label"><i class="bi bi-building" aria-hidden="true"></i><span>Branch ID</span></label>
-                                    <div class="input-segmented">
-                                        <input type="text" id="branchId" name="branchId" class="form-control segment-id" placeholder="0101" data-required="true" value="0101">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="branchDescription" name="branchDescription" class="form-control segment-desc" placeholder="Head Office" readonly value="Head Office">
-                                        <button type="button" class="btn-inline-search" data-action="search-branch" aria-label="Search branch">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="referenceNo" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Reference No.</span></label>
-                                    <input type="text" id="referenceNo" name="referenceNo" class="form-control" placeholder="Enter Reference No.">
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="workflowTypeId" class="form-label"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>WorkFlow Type ID</span></label>
-                                    <div class="input-segmented">
-                                        <input type="text" id="workflowTypeId" name="workflowTypeId" class="form-control segment-id" placeholder="Enter ID">
-                                        <button type="button" class="btn-inline-search" data-action="search-workflow" aria-label="Search workflow">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="applicationId" class="form-label"><i class="bi bi-file-text" aria-hidden="true"></i><span>Application ID</span></label>
-                                    <div class="input-segmented">
-                                        <input type="text" id="applicationId" name="applicationId" class="form-control segment-id" placeholder="Enter Application ID">
-                                        <button type="button" class="btn-inline-search" data-action="search-application" aria-label="Search application">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="applicationDate" class="form-label"><i class="bi bi-calendar" aria-hidden="true"></i><span>Application Date</span></label>
-                                    <input type="date" id="applicationDate" name="applicationDate" class="form-control">
+                    <!-- Header Section -->
+                    <div class="header-section">
+                        <div class="header-grid-custom">
+                            <div class="form-group">
+                                <label for="branchId"><i class="bi bi-building"></i> Branch ID</label>
+                                <div class="input-display-group">
+                                    <input type="text" id="branchId" name="branchId" class="form-input-segment-id" placeholder="Enter Branch ID" value="0101">
+                                    <span class="segment-divider"></span>
+                                    <input type="text" id="branchDescription" name="branchDescription" class="form-input-segment-name" placeholder="Branch Name" readonly value="Head Office">
+                                    <button type="button" class="search-icon-btn-inline" data-action="search-branch" title="Search Branch">
+                                        <i class="bi bi-search"></i>
+                                    </button>
                                 </div>
                             </div>
-                        </section>
 
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
-                                <span>Recommendation Details</span>
+                            <div class="form-group">
+                                <label for="referenceNo"><i class="bi bi-hash"></i> Reference No.</label>
+                                <input type="text" id="referenceNo" name="referenceNo" class="form-input" placeholder="Enter Reference No.">
                             </div>
-                            <div class="card-body">
-                                <div class="recommendation-grid">
-                                    <div class="recommendation-column">
-                                        <h6 class="column-header">Applied</h6>
-                                        <div class="form-grid two-col">
-                                            <div class="form-control-group full-width">
-                                                <label for="loanAmountApplied" class="form-label"><i class="bi bi-currency-dollar" aria-hidden="true"></i><span>Loan Amount</span></label>
-                                                <input type="text" id="loanAmountApplied" name="loanAmountApplied" class="form-control" placeholder="0.00">
-                                            </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="termApplied" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Term</span></label>
-                                                <input type="text" id="termApplied" name="termApplied" class="form-control" placeholder="Enter term">
-                                            </div>
+                            <div class="form-group">
+                                <label for="workflowTypeId"><i class="bi bi-diagram-3"></i> WorkFlow Type ID</label>
+                                <div class="input-display-group">
+                                    <input type="text" id="workflowTypeId" name="workflowTypeId" class="form-input-segment-id" placeholder="Enter ID" readonly>
+                                    <span class="segment-divider"></span>
+                                    <input type="text" id="workflowTypeName" name="workflowTypeName" class="form-input-segment-name" placeholder="Workflow Name" readonly>
+                                    <button type="button" class="search-icon-btn-inline" data-action="search-workflow" title="Search Workflow">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="repaymentFrequencyApplied" class="form-label"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Repayment Frequency</span></label>
-                                                <select id="repaymentFrequencyApplied" name="repaymentFrequencyApplied" class="form-control">
-                                                    <option value="">-- Select --</option>
-                                                    <option value="monthly">Monthly</option>
-                                                    <option value="quarterly">Quarterly</option>
-                                                    <option value="yearly">Yearly</option>
-                                                </select>
-                                            </div>
+                            <div class="form-group">
+                                <label for="applicationId"><i class="bi bi-file-text"></i> Application ID</label>
+                                <div class="input-display-group">
+                                    <input type="text" id="applicationId" name="applicationId" class="form-input-segment-id" placeholder="Enter Application ID">
+                                    <span class="segment-divider"></span>
+                                    <input type="text" id="applicationName" name="applicationName" class="form-input-segment-name" placeholder="Application Name" readonly>
+                                    <button type="button" class="search-icon-btn-inline" data-action="search-application" title="Search Application">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="repaymentTermApplied" class="form-label"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Repayment Term</span></label>
-                                                <input type="text" id="repaymentTermApplied" name="repaymentTermApplied" class="form-control" placeholder="Enter term">
-                                            </div>
+                            <div class="form-group">
+                                <label for="applicationDate"><i class="bi bi-calendar"></i> Application Date</label>
+                                <input type="date" id="applicationDate" name="applicationDate" class="form-input" readonly>
+                            </div>
+                        </div>
+                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="approvedAmountApplied" class="form-label"><i class="bi bi-check-circle" aria-hidden="true"></i><span>Approved Amount</span></label>
-                                                <input type="text" id="approvedAmountApplied" name="approvedAmountApplied" class="form-control" placeholder="0.00">
-                                            </div>
+                    <!-- Recommendation Details -->
+                    <div class="form-card">
+                        <div class="card-header">
+                            <h3><i class="bi bi-clipboard-check"></i> Recommendation Details</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="recommendation-grid-br">
+                                <div class="recommendation-left-column">
+                                    <div class="column-header-center">Applied</div>
+                                    
+                                    <div class="form-group-inline">
+                                        <label for="loanAmountApplied"><i class="bi bi-currency-dollar"></i> Loan Amount</label>
+                                        <input type="text" id="loanAmountApplied" name="loanAmountApplied" class="form-input" placeholder="0.00" readonly>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="markingRateApplied" class="form-label"><i class="bi bi-percent" aria-hidden="true"></i><span>Marking Rate</span></label>
-                                                <div class="input-with-label">
-                                                    <input type="text" id="markingRateApplied" name="markingRateApplied" class="form-control" placeholder="0.00">
-                                                    <span class="input-suffix">()</span>
-                                                    <input type="text" id="markingRateValueApplied" name="markingRateValueApplied" class="form-control" placeholder="0.00">
-                                                </div>
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="termApplied"><i class="bi bi-calendar-range"></i> Term</label>
+                                        <input type="text" id="termApplied" name="termApplied" class="form-input" placeholder="Enter term" readonly>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="interestRateApplied" class="form-label"><i class="bi bi-graph-up" aria-hidden="true"></i><span>Interest Rate</span></label>
-                                                <input type="text" id="interestRateApplied" name="interestRateApplied" class="form-control" placeholder="0.00">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="repaymentFrequencyApplied"><i class="bi bi-arrow-repeat"></i> Repayment Frequency</label>
+                                        <input type="text" id="repaymentFrequencyApplied" name="repaymentFrequencyApplied" class="form-input" readonly>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="accountClassApplied" class="form-label"><i class="bi bi-tag" aria-hidden="true"></i><span>Account Class</span></label>
-                                                <select id="accountClassApplied" name="accountClassApplied" class="form-control">
-                                                    <option value="">-- Select --</option>
-                                                </select>
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="repaymentTermApplied"><i class="bi bi-calendar3"></i> Repayment Term</label>
+                                        <input type="text" id="repaymentTermApplied" name="repaymentTermApplied" class="form-input" placeholder="Enter term" readonly>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="remarksApplied" class="form-label"><i class="bi bi-chat-text" aria-hidden="true"></i><span>Remarks</span></label>
-                                                <input type="text" id="remarksApplied" name="remarksApplied" class="form-control" placeholder="Enter remarks">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="approvedAmountApplied"><i class="bi bi-check-circle"></i> Approved Amount</label>
+                                        <input type="text" id="approvedAmountApplied" name="approvedAmountApplied" class="form-input" placeholder="0.00" readonly>
+                                    </div>
+
+                                    <div class="form-group-inline">
+                                        <label for="markingRateApplied"><i class="bi bi-percent"></i> Marking Rate</label>
+                                        <div class="marking-rate-group">
+                                            <input type="text" id="markingRateApplied" name="markingRateApplied" class="form-input-small" placeholder="0.00" readonly>
+                                            <span class="rate-divider">()</span>
+                                            <button type="button" class="btn-rate-calc">+ ∨</button>
+                                            <input type="text" id="markingRateValueApplied" name="markingRateValueApplied" class="form-input-small" placeholder="0.00" readonly>
                                         </div>
                                     </div>
 
-                                    <div class="recommendation-column">
-                                        <h6 class="column-header">Recommended</h6>
-                                        <div class="form-grid two-col">
-                                            <div class="form-control-group full-width">
-                                                <label for="loanAmountRecommended" class="form-label"><i class="bi bi-currency-dollar" aria-hidden="true"></i><span>Loan Amount</span></label>
-                                                <input type="text" id="loanAmountRecommended" name="loanAmountRecommended" class="form-control" placeholder="0.00">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="interestRateApplied"><i class="bi bi-graph-up"></i> Interest Rate</label>
+                                        <input type="text" id="interestRateApplied" name="interestRateApplied" class="form-input" placeholder="0.00" readonly>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="termRecommended" class="form-label"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Term</span></label>
-                                                <input type="text" id="termRecommended" name="termRecommended" class="form-control" placeholder="Enter term">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="accountClassApplied"><i class="bi bi-tag"></i> Account Class</label>
+                                        <select id="accountClassApplied" name="accountClassApplied" class="form-input" disabled>
+                                            <option value="">--Select--</option>
+                                        </select>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="repaymentFrequencyRecommended" class="form-label"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Repayment Frequency</span></label>
-                                                <select id="repaymentFrequencyRecommended" name="repaymentFrequencyRecommended" class="form-control">
-                                                    <option value="">-- Select --</option>
-                                                    <option value="monthly">Monthly</option>
-                                                    <option value="quarterly">Quarterly</option>
-                                                    <option value="yearly" selected>Yearly</option>
-                                                </select>
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="remarksApplied"><i class="bi bi-chat-text"></i> Remarks</label>
+                                        <input type="text" id="remarksApplied" name="remarksApplied" class="form-input" placeholder="Enter remarks" readonly>
+                                    </div>
+                                </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="repaymentTermRecommended" class="form-label"><i class="bi bi-calendar3" aria-hidden="true"></i><span>Repayment Term</span></label>
-                                                <input type="text" id="repaymentTermRecommended" name="repaymentTermRecommended" class="form-control" placeholder="Enter term">
-                                            </div>
+                                <div class="recommendation-right-column">
+                                    <div class="column-header-center">Recommended</div>
+                                    
+                                    <div class="form-group-inline">
+                                        <label for="loanAmountRecommended"><i class="bi bi-currency-dollar"></i> Loan Amount</label>
+                                        <input type="text" id="loanAmountRecommended" name="loanAmountRecommended" class="form-input" placeholder="0.00">
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="interestRateType" class="form-label"><i class="bi bi-list-check" aria-hidden="true"></i><span>Interest Rate Type</span></label>
-                                                <input type="text" id="interestRateType" name="interestRateType" class="form-control" placeholder="Enter type">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="termRecommended"><i class="bi bi-calendar-range"></i> Term</label>
+                                        <input type="text" id="termRecommended" name="termRecommended" class="form-input" placeholder="Enter term">
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="baseRate" class="form-label"><i class="bi bi-speedometer" aria-hidden="true"></i><span>Base Rate</span></label>
-                                                <input type="text" id="baseRate" name="baseRate" class="form-control" placeholder="0.00">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="repaymentFrequencyRecommended"><i class="bi bi-arrow-repeat"></i> Repayment Frequency</label>
+                                        <select id="repaymentFrequencyRecommended" name="repaymentFrequencyRecommended" class="form-input">
+                                            <option value="">-- Select --</option>
+                                            <option value="monthly">Monthly</option>
+                                            <option value="quarterly">Quarterly</option>
+                                            <option value="yearly" selected>Yearly</option>
+                                        </select>
+                                    </div>
 
-                                            <div class="form-control-group full-width">
-                                                <label for="loanType" class="form-label"><i class="bi bi-bookmark" aria-hidden="true"></i><span>Loan Type</span></label>
-                                                <input type="text" id="loanType" name="loanType" class="form-control" placeholder="Enter loan type">
-                                            </div>
+                                    <div class="form-group-inline">
+                                        <label for="repaymentTermRecommended"><i class="bi bi-calendar3"></i> Repayment Term</label>
+                                        <input type="text" id="repaymentTermRecommended" name="repaymentTermRecommended" class="form-input" placeholder="Enter term">
+                                    </div>
+
+                                    <div class="recommendation-right-extra">
+                                        <div class="form-group-inline">
+                                            <label for="interestRateType"><i class="bi bi-list-check"></i> Interest Rate Type</label>
+                                            <input type="text" id="interestRateType" name="interestRateType" class="form-input" placeholder="Enter type">
+                                        </div>
+
+                                        <div class="form-group-inline">
+                                            <label for="baseRate"><i class="bi bi-speedometer"></i> Base Rate</label>
+                                            <input type="text" id="baseRate" name="baseRate" class="form-input" placeholder="0.00">
+                                        </div>
+
+                                        <div class="form-group-inline">
+                                            <label for="loanType"><i class="bi bi-bookmark"></i> Loan Type</label>
+                                            <input type="text" id="loanType" name="loanType" class="form-input" placeholder="Enter loan type">
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </section>
+                        </div>
+                    </div>
 
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-check2-square" aria-hidden="true"></i>
-                                <span>Approval Details</span>
+                    <!-- Approval Details -->
+                    <div class="form-card">
+                        <div class="card-header">
+                            <h3><i class="bi bi-check2-square"></i> Approval Details</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table" id="approvalDetailsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Rule Id</th>
+                                            <th>Upper Limit</th>
+                                            <th>Appraised By</th>
+                                            <th>Appraised On</th>
+                                            <th>Appraised Amount</th>
+                                            <th>Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="approvalDetailsTableBody">
+                                        <tr class="empty-state">
+                                            <td colspan="6">No records to display.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <div class="card-body">
-                                <div class="table-container">
-                                    <table class="data-table" id="approvalDetailsTable">
-                                        <thead>
-                                            <tr>
-                                                <th>Rule Id</th>
-                                                <th>Upper Limit</th>
-                                                <th>Appraised By</th>
-                                                <th>Appraised On</th>
-                                                <th>Appraised Amount</th>
-                                                <th>Remarks</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="approvalDetailsTableBody">
-                                            <tr class="empty-state">
-                                                <td colspan="6">No records to display.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                        </div>
+                    </div>
+
+                    <!-- Behind The Scene -->
+                    <div class="form-card">
+                        <div class="card-header">
+                            <h3><i class="bi bi-info-circle"></i> Behind The Scene</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid-four-col">
+                                <div class="form-group">
+                                    <label for="clientId"><i class="bi bi-person"></i> Client ID</label>
+                                    <input type="text" id="clientId" name="clientId" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group span-2">
+                                    <label for="mailingAddress"><i class="bi bi-envelope"></i> Mailing Address</label>
+                                    <input type="text" id="mailingAddress" name="mailingAddress" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="city"><i class="bi bi-geo-alt"></i> City</label>
+                                    <input type="text" id="city" name="city" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="productId"><i class="bi bi-box"></i> Product ID</label>
+                                    <input type="text" id="productId" name="productId" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="currencyId"><i class="bi bi-currency-exchange"></i> Currency ID</label>
+                                    <input type="text" id="currencyId" name="currencyId" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="collateralValue"><i class="bi bi-shield-check"></i> Collateral Value</label>
+                                    <input type="text" id="collateralValue" name="collateralValue" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="noOfGuarantors"><i class="bi bi-people"></i> No Of Guarantors</label>
+                                    <input type="text" id="noOfGuarantors" name="noOfGuarantors" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="phone"><i class="bi bi-telephone"></i> Phone</label>
+                                    <input type="text" id="phone" name="phone" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="calculationMethod"><i class="bi bi-calculator"></i> Calculation Method</label>
+                                    <input type="text" id="calculationMethod" name="calculationMethod" class="form-input" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="applicationStatus"><i class="bi bi-flag"></i> Application Status</label>
+                                    <input type="text" id="applicationStatus" name="applicationStatus" class="form-input" readonly>
                                 </div>
                             </div>
-                        </section>
-
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-info-circle" aria-hidden="true"></i>
-                                <span>Behind The Scene</span>
-                            </div>
-                            <div class="card-body form-grid four-col">
-                                <div class="form-control-group">
-                                    <label for="clientId" class="form-label"><i class="bi bi-person" aria-hidden="true"></i><span>Client ID</span></label>
-                                    <input type="text" id="clientId" name="clientId" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group span-2">
-                                    <label for="mailingAddress" class="form-label"><i class="bi bi-envelope" aria-hidden="true"></i><span>Mailing Address</span></label>
-                                    <input type="text" id="mailingAddress" name="mailingAddress" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="city" class="form-label"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>City</span></label>
-                                    <input type="text" id="city" name="city" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="productId" class="form-label"><i class="bi bi-box" aria-hidden="true"></i><span>Product ID</span></label>
-                                    <input type="text" id="productId" name="productId" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="currencyId" class="form-label"><i class="bi bi-currency-exchange" aria-hidden="true"></i><span>Currency ID</span></label>
-                                    <input type="text" id="currencyId" name="currencyId" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="collateralValue" class="form-label"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Collateral Value</span></label>
-                                    <input type="text" id="collateralValue" name="collateralValue" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="noOfGuarantors" class="form-label"><i class="bi bi-people" aria-hidden="true"></i><span>No Of Guarantors</span></label>
-                                    <input type="text" id="noOfGuarantors" name="noOfGuarantors" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="phone" class="form-label"><i class="bi bi-telephone" aria-hidden="true"></i><span>Phone</span></label>
-                                    <input type="text" id="phone" name="phone" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="calculationMethod" class="form-label"><i class="bi bi-calculator" aria-hidden="true"></i><span>Calculation Method</span></label>
-                                    <input type="text" id="calculationMethod" name="calculationMethod" class="form-control" readonly>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label for="applicationStatus" class="form-label"><i class="bi bi-flag" aria-hidden="true"></i><span>Application Status</span></label>
-                                    <input type="text" id="applicationStatus" name="applicationStatus" class="form-control" readonly>
-                                </div>
-                            </div>
-                        </section>
+                        </div>
                     </div>
                 </form>
-
-                <div class="form-actions">
-                    <button type="button" class="btn btn-secondary" data-action="view">
-                        <i class="bi bi-eye"></i>
-                        <span>View</span>
-                    </button>
-                    <button type="button" class="btn btn-primary" data-action="edit">
-                        <i class="bi bi-pencil"></i>
-                        <span>Edit</span>
-                    </button>
-                    <button type="button" class="btn btn-danger" data-action="reject">
-                        <i class="bi bi-x-circle"></i>
-                        <span>Reject</span>
-                    </button>
-                    <button type="button" class="btn btn-success" data-action="approve">
-                        <i class="bi bi-check-circle"></i>
-                        <span>Approve</span>
-                    </button>
-                    <button type="button" class="btn btn-secondary" data-action="cancel">
-                        <i class="bi bi-x-lg"></i>
-                        <span>Cancel</span>
-                    </button>
-                </div>
-            </main>
+            </div>
         </div>
+
+        <!-- Right Sidebar Action Menu -->
+        <aside class="action-sidebar">
+            <button type="button" class="action-btn" data-action="view" title="View">
+                <i class="bi bi-eye"></i>
+                <span>View</span>
+            </button>
+            <button type="button" class="action-btn" data-action="edit" title="Edit">
+                <i class="bi bi-pencil"></i>
+                <span>Edit</span>
+            </button>
+            <button type="button" class="action-btn action-btn-reject" data-action="reject" title="Reject">
+                <i class="bi bi-x-circle"></i>
+                <span>Reject</span>
+            </button>
+            <button type="button" class="action-btn action-btn-approve" data-action="approve" title="Approve">
+                <i class="bi bi-check-circle"></i>
+                <span>Approve</span>
+            </button>
+            <button type="button" class="action-btn" data-action="cancel" title="Cancel">
+                <i class="bi bi-x-lg"></i>
+                <span>Cancel</span>
+            </button>
+        </aside>
+            </div>
     </div>
 
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="loan-approvals.js"></script>
 </body>
 </html>
