@@ -125,7 +125,7 @@
                 const response = await ClientService.getClientAddressDetails(payload);
                 console.log('[ClientAddress] API Response:', response);
                 if (response.success) {
-                    const data = response.Details1?.[0] || response.data?.[1]?.[0] || response.Details?.[0];
+                    const data = response.data.Details01
                     if (data) {
                         console.log('[ClientAddress] Mapping data from second dataset:', data);
                         populateFields(data);
@@ -143,29 +143,29 @@
         function populateFields(data) {
             if (!data) return;
 
-            document.getElementById('address1').value = data.Address1 || '';
-            document.getElementById('address2').value = data.Address2 || '';
-            document.getElementById('landMark').value = data.LandMark || '';
-            document.getElementById('country').value = data.CountryID || '';
-            document.getElementById('city').value = data.CityID || '';
-            document.getElementById('phoneHome').value = data.PhoneHome || '';
-            document.getElementById('phoneWork').value = data.PhoneWork || '';
-            document.getElementById('mobile').value = data.Mobile || '';
-            document.getElementById('faxNo').value = data.FaxNo || '';
-            document.getElementById('emailId').value = data.Email || '';
-            document.getElementById('zipCode').value = data.ZipCode || '';
-            document.getElementById('wereda').value = data.Wereda || '';
-            document.getElementById('kebele').value = data.Kebele || '';
-            document.getElementById('houseNumber').value = data.HouseNumber || '';
-            document.getElementById('tinNumber').value = data.TINNumber || '';
-            document.getElementById('communicationAddress').value = data.CommunicationAddress || '';
+            document.getElementById('address1').value = data[0].Address1 || '';
+            document.getElementById('address2').value = data[0].Address2 || '';
+            document.getElementById('landMark').value = data[0].LandMark || '';
+            document.getElementById('country').value = data[0].CountryID || '';
+            document.getElementById('city').value = data[0].CityID || '';
+            document.getElementById('phoneHome').value = data[0].PhoneHome || '';
+            document.getElementById('phoneWork').value = data[0].PhoneWork || '';
+            document.getElementById('mobile').value = data[0].Mobile || '';
+            document.getElementById('faxNo').value = data[0].FaxNo || '';
+            document.getElementById('emailId').value = data[0].Email || '';
+            document.getElementById('zipCode').value = data[0].ZipCode || '';
+            document.getElementById('wereda').value = data[0].Wereda || '';
+            document.getElementById('kebele').value = data[0].Kebele || '';
+            document.getElementById('houseNumber').value = data[0].HouseNumber || '';
+            document.getElementById('tinNumber').value = data[0].TINNumber || '';
+            document.getElementById('communicationAddress').value = data[0].CommunicationAddress || '';
 
-            document.getElementById('createdBy').value = data.CreatedBy || '';
-            document.getElementById('createdOn').value = data.CreatedOn || '';
-            document.getElementById('modifiedBy').value = data.ModifiedBy || '';
-            document.getElementById('modifiedOn').value = data.ModifiedOn || '';
-            document.getElementById('supervisedBy').value = data.ApprovedBy || '';
-            document.getElementById('supervisedOn').value = data.ApprovedOn || '';
+            document.getElementById('createdBy').value = data[0].CreatedBy || '';
+            document.getElementById('createdOn').value = data[0].CreatedOn || '';
+            document.getElementById('modifiedBy').value = data[0].ModifiedBy || '';
+            document.getElementById('modifiedOn').value = data[0].ModifiedOn || '';
+            document.getElementById('supervisedBy').value = data[0].ApprovedBy || '';
+            document.getElementById('supervisedOn').value = data[0].ApprovedOn || '';
         }
 
         // Populate initial metadata
