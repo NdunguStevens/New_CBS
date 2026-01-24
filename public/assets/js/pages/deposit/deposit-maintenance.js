@@ -168,50 +168,33 @@
   };
 
   const extractMergedRecord = (response) => {
-    // When the backend returns a single table, CoreApi normalizes it as an array.
-    // Example:
-    // { success: true, data: [ { ... } ], Details: [ { ... } ] }
-    if (Array.isArray(response?.data) && response.data.length) {
-      return response.data[0];
-    }
-    if (Array.isArray(response?.Details) && response.Details.length) {
-      return response.Details[0];
-    }
-
+    // Prefer Details01, Details02, ... for main data, fallback to Details, then data
     const payload = response?.data && typeof response.data === "object" ? response.data : response;
-    const merged = {};
-    const detailKeys = Object.keys(payload || {}).filter((k) => /^Details\d*$/i.test(k));
-    detailKeys.sort((a, b) => {
-      const an = a.toLowerCase() === "details" ? 0 : Number(a.replace(/\D/g, "") || "0");
-      const bn = b.toLowerCase() === "details" ? 0 : Number(b.replace(/\D/g, "") || "0");
-      return an - bn;
-    });
-
-    const isNonEmpty = (v) => {
-      if (v == null) return false;
-      if (typeof v === "string") return v.trim() !== "";
-      return true;
-    };
-
-    const mergeRecord = (record) => {
-      if (!record || typeof record !== "object") return;
-      for (const [k, v] of Object.entries(record)) {
-        if (!k) continue;
-        if (!isNonEmpty(merged[k]) && isNonEmpty(v)) merged[k] = v;
-        if (merged[k] === undefined) merged[k] = v;
+    if (payload && typeof payload === "object") {
+      // Find DetailsXX keys, sort numerically
+      const detailKeys = Object.keys(payload).filter(k => /^Details\d+$/i.test(k));
+      detailKeys.sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
+      for (const key of detailKeys) {
+        const arr = payload[key];
+        if (Array.isArray(arr) && arr.length) return arr[0];
       }
-    };
-
-    for (const key of detailKeys) {
-      const value = payload[key];
-      if (Array.isArray(value)) value.forEach((row) => mergeRecord(row));
-      else mergeRecord(value);
+      // Fallback to Details
+      if (Array.isArray(payload.Details) && payload.Details.length) return payload.Details[0];
     }
-
-    if (!Object.keys(merged).length && payload && typeof payload === "object") {
-      Object.assign(merged, payload);
+    // Fallback to response.Details
+    if (Array.isArray(response?.Details) && response.Details.length) return response.Details[0];
+    // Fallback to response.data
+    if (Array.isArray(response?.data) && response.data.length) return response.data[0];
+    // Fallback to merging all DetailsXX and Details
+    const merged = {};
+    if (payload && typeof payload === "object") {
+      const allDetailKeys = Object.keys(payload).filter(k => /^Details(\d*)$/i.test(k));
+      for (const key of allDetailKeys) {
+        const arr = payload[key];
+        if (Array.isArray(arr)) Object.assign(merged, arr[0]);
+      }
+      if (Array.isArray(payload.Details) && payload.Details.length) Object.assign(merged, payload.Details[0]);
     }
-
     return Object.keys(merged).length ? merged : null;
   };
 
@@ -305,11 +288,50 @@
         return;
       }
 
-      const record = extractMergedRecord(response);
-      global.__dmLastDepositAccountRecord = record;
-      if (!record) {
-        console.warn("[DepositMaintenance] No record returned.");
+      const record1 = extractMergedRecord(response);
+      global.__dmLastDepositAccountRecord = record1;
+      if (!record1) {
+        console.warn("[DepositMaintenance] No record returned from first SP.");
         return;
+      }
+
+      // Now call the second SP for additional data
+      if (!global.DepositService?.getFDAccountDetails) {
+        console.error("[DepositMaintenance] DepositService.getFDAccountDetails is not available.");
+        return;
+      }
+
+      const requestData2 = {
+        BankID: '00',
+        OurBranchID: '1201',
+        ClientID: record1.ClientID || record1.ClientId || "",
+        AccountID: accountId,
+        ReceiptID: record1.ReceiptID || record1.ReceiptId || "",
+        SerialID: 0, // Assuming default value; adjust if needed
+        Direction: 0, // Assuming default; adjust if needed
+        DirectionType: "S", // Assuming default; adjust if needed
+        OperatorID: 'JOY_WANJA'
+      };
+
+      const response2 = await global.DepositService.getFDAccountDetails(requestData2);
+      global.__dmLastGetFDAccountDetailsResponse = response2;
+      console.log("[DepositMaintenance] GetFDAccountDetails response:", response2);
+
+      let mergedRecord = record1;
+      if (response2?.success) {
+        const record2 = extractMergedRecord(response2);
+        global.__dmLastFDAccountRecord = record2;
+        mergedRecord = { ...record1, ...(record2 || {}) };
+        global.__dmLastMergedDepositRecord = mergedRecord;
+      } else {
+        // If the second SP fails, show a warning and use only the first record
+        global.__dmLastFDAccountRecord = null;
+        global.__dmLastMergedDepositRecord = record1;
+        if (response2?.message) {
+          alert("Warning: Additional details could not be loaded.\n" + response2.message);
+        } else {
+          alert("Warning: Additional details could not be loaded due to a timeout or error.");
+        }
       }
 
       const keyMap = {
@@ -324,13 +346,17 @@
         AccountName: ["AccountName", "AccountTitle", "AccountDesc", "AccountDescription", "AcctName"],
         ReceiptId: ["ReceiptID", "ReceiptId"],
         CurrencyId: ["CurrencyID", "CurrencyId", "CurrencyCode"],
-        ValueDate: ["ValueDate", "ValueDt"],
-        ReceiptDate: ["ReceiptDate", "RcptDate"],
-        ReceiptAmount: ["ReceiptAmount", "Amount", "ReceiptAmt"],
-        InterestRate: ["InterestRate", "IntRate"],
-        MaturityDate: ["MaturityDate", "MaturityDt"],
-        MaturityAmount: ["MaturityAmount", "MaturityAmt"],
-        AccruedInterest: ["AccruedInterest", "AccruedInt"],
+        ValueDate: ["ValueDate", "ValueDt", "StartDate"],
+        ReceiptDate: ["ReceiptDate", "RcptDate", "StartDate"],
+        MaturityDate: ["MaturityDate", "MaturityDt", "MatureDate", "EndDate"],
+        CalculationMethod: ["CalculationMethodID", "CalculationMethod", "CalculationMethodDesc"],
+        Tax: ["TaxAmount", "Tax", "AccruedTax", "TaxCollected"],
+        DayCountBasis: ["DayCountBasisID", "DayCountBasis", "DayCountBasisDesc"],
+        AccruedInterest: ["AccruedInterest", "AccruedInt", "InterestAccrued"],
+        Total: ["MaturityAmount", "MaturityAmt", "Amount", "ReceiptAmount"],
+        InterestPaid: ["InterestPaid", "InterestPaidUpto"],
+        Series: ["SerialID", "Series"],
+        Status: ["StatusID", "RecStatus", "Status"],
         AccruedUpto: ["AccruedUpto", "AccruedUpTo", "AccruedDate"],
         ClearBalance: ["ClearBalance", "ClearBal"],
         TotalLien: ["TotalLien", "LienTotal", "AccountLienTotal"],
@@ -342,8 +368,8 @@
         SupervisedOn: ["SupervisedOn", "SupervisedDate"]
       };
 
-      bindRecordToForm(form, record, keyMap);
-      console.info("[DepositMaintenance] Deposit account details loaded.");
+      bindRecordToForm(form, mergedRecord, keyMap);
+      console.info("[DepositMaintenance] Deposit account details loaded (merged from both SPs).");
     });
   };
 

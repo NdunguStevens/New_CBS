@@ -50,6 +50,17 @@
       const formId = "dbo.p_GetDepositAccountDetails";
       const envelope = makeDepositEnvelope(formId, requestData);
       return CoreApi.post(DEPOSIT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get FD Account Details.
+     * Stored procedure: dbo.p_getFDAccountDetails
+     * @param {object} requestData - { BankID, OurBranchID, ClientID, AccountID, ReceiptID, SerialID, Direction, DirectionType, OperatorID }
+     */
+    getFDAccountDetails(requestData) {
+      const formId = "dbo.p_getFDAccountDetails";
+      const envelope = makeDepositEnvelope(formId, requestData);
+      return CoreApi.post(DEPOSIT_ENDPOINT, envelope);
     }
   };
 

@@ -35,6 +35,18 @@
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     },
 
+
+    /**
+     * Add or Edit Product Branch Detail.
+     * Stored procedure: dbo.p_AddEditProductBranchDetail
+     * @param {object} requestData - All product branch detail fields as per SP requirements.
+     */
+    addEditProductBranchDetail(requestData) {
+      const formId = "dbo.p_AddEditProductBranchDetail";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
     /**
      * Add or Edit LG/LC Product.
      * Stored procedure: dbo.p_AddEditLGLCProducts

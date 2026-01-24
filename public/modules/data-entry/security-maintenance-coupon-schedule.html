@@ -5,144 +5,281 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Coupon Schedule · Security Maintenance</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-<link rel="stylesheet" href="../../assets/css/treasury.css" /></head>
+  <!-- Match Account Maintenance DataEntry (Documents) look -->
+  <link rel="stylesheet" href="../account-maintenance/DataEntry/account-documents.css" />
+  <link rel="stylesheet" href="../account-maintenance/DataEntry/dataentry-theme.css" />
+  <style>
+    /* Small additions for Coupon Schedule fields/table using the same ACD shell */
+    .csc-checkbox {
+      width: 14px;
+      height: 14px;
+    }
 
-<body class="security-maintenance copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+    .csc-field-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  <div class="cm-workspace">
-    <div class="p-2">
-      <div class="d-flex gap-2 align-items-stretch">
-        <div class="flex-grow-1 min-w-0">
-          <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Coupon schedule">
-            <div class="tr-panel__header">Coupon Schedule</div>
-            <div class="tr-panel__body">
-              <div class="cbs-grid cbs-grid--four cbs-grid--tight">
-                <div class="cbs-field">
-                  <label class="cbs-label" for="InstNo">Inst No.</label>
-                  <input type="text" class="form-control" id="InstNo" name="InstNo" />
-                </div>
+    .csc-field-row .acd-input {
+      max-width: 240px;
+    }
 
-                <div class="cbs-field">
-                  <label class="cbs-label" for="CouponDate">Coupon Date</label>
-                  <input type="text" class="form-control" id="CouponDate" name="CouponDate" data-date-picker placeholder="dd/mmm/yyyy" />
-                </div>
+    .csc-final {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 10px;
+      white-space: nowrap;
+    }
 
-                <div class="cbs-field">
-                  <label class="cbs-label" for="Period">Period</label>
-                  <input type="text" class="form-control" id="Period" name="Period" />
-                </div>
+    .csc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 0 6px;
+    }
 
-                <div class="cbs-field">
-                  <label class="cbs-label" for="Percentage">Percentage</label>
-                  <input type="text" class="form-control" id="Percentage" name="Percentage" />
-                </div>
+    .csc-btn {
+      min-width: 86px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      background: linear-gradient(#f6f7f9, #e9edf1);
+      color: #5a6c7d;
+      font-weight: 700;
+      cursor: not-allowed;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
 
-                <div class="cbs-field">
-                  <label class="cbs-label" for="IsMultipleRedemption">Mutiple Redemption</label>
-                  <div class="form-check mt-1">
-                    <input class="form-check-input" type="checkbox" id="IsMultipleRedemption" name="IsMultipleRedemption" />
-                  </div>
-                </div>
+    .csc-btn:disabled {
+      opacity: 0.85;
+    }
 
-                <div class="cbs-field">
-                  <label class="cbs-label" for="IsFinal">Final</label>
-                  <div class="form-check mt-1">
-                    <input class="form-check-input" type="checkbox" id="IsFinal" name="IsFinal" />
-                  </div>
-                </div>
-              </div>
+    /* Right action panel buttons like legacy */
+    .csc-side-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      background: linear-gradient(#f7f7f7, #e6e6e6);
+      font-weight: 700;
+      color: #5a6c7d;
+    }
 
-              <div class="d-flex flex-wrap gap-2 justify-content-center mt-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>New</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Alter</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Remove</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Update</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Clear</button>
-              </div>
+    /* Align action buttons at the bottom-right like the legacy load screen */
+    .acd-action-panel {
+      display: flex;
+      flex-direction: column;
+    }
 
-              <hr class="my-3" />
+    .acd-action-panel .acd-action-buttons {
+      margin-top: auto;
+    }
 
-              <div class="table-responsive">
-                <table class="table tr-table mb-0" aria-label="Coupon schedule table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Inst No.</th>
-                      <th scope="col">Is Mutiple Redeem</th>
-                      <th scope="col">Coupon Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td colspan="3" class="py-2">No records to display.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
+    .csc-side-btn:disabled {
+      opacity: 0.65;
+    }
 
-          <section class="card-surface p-0 overflow-hidden tr-panel mt-2" aria-label="Behind the scene">
-            <div class="tr-panel__header">Behind The Scene</div>
-            <div class="tr-panel__body">
-              <div class="row g-2">
-                <div class="col-lg-4">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="CreatedBy">Created By</label></div>
-                    <div class="col"><input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
-                  </div>
-                  <div class="row g-2 align-items-center mt-1">
-                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="CreatedOn">Created On</label></div>
-                    <div class="col"><input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
-                  </div>
-                </div>
-                <div class="col-lg-4">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="ModifiedBy">Modified By</label></div>
-                    <div class="col"><input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly /></div>
-                  </div>
-                  <div class="row g-2 align-items-center mt-1">
-                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="ModifiedOn">Modified On</label></div>
-                    <div class="col"><input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly /></div>
-                  </div>
-                </div>
-                <div class="col-lg-4">
-                  <div class="row g-2 align-items-center">
-                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="SupervisedBy">Supervised By</label></div>
-                    <div class="col"><input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
-                  </div>
-                  <div class="row g-2 align-items-center mt-1">
-                    <div class="col-12 col-sm-5 text-sm-end"><label class="tr-label" for="SupervisedOn">Supervised On</label></div>
-                    <div class="col"><input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
+    .csc-side-btn--cancel {
+      color: #000;
+      text-decoration: underline;
+    }
 
-        <aside class="cm-legacy-actions card-surface" aria-label="Coupon schedule actions" style="width: clamp(110px, 9vw, 150px);">
-          <div class="cm-legacy-actions__group">
-            <button type="button" class="cm-shell__action">View</button>
-            <button type="button" class="cm-shell__action">Add</button>
-            <button type="button" class="cm-shell__action" disabled>Edit</button>
-          </div>
+    .csc-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid var(--border, #dde6ed);
+    }
 
-          <div class="cm-legacy-actions__group">
-            <button type="button" class="cm-shell__action" disabled>Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger">Cancel</button>
-          </div>
-        </aside>
+    .csc-table th,
+    .csc-table td {
+      border: 1px solid rgba(10, 107, 165, 0.12);
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+
+    .csc-table th {
+      background: rgba(10, 107, 165, 0.06);
+      color: var(--text-dark, #2c3e50);
+      font-weight: 700;
+    }
+
+    .csc-muted {
+      color: var(--text-gray, #5a6c7d);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="acd-window" id="cscWindow">
+    <div class="acd-title-bar" role="banner" aria-label="Window title bar">
+      <div class="acd-title-bar__left">
+        <span class="acd-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="acd-title-bar__text">1201 : Coupon Schedule</span>
+      </div>
+      <div class="acd-title-bar__right" aria-label="Window controls">
+        <button class="acd-title-btn" type="button" data-csc-title-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
+        <button class="acd-title-btn" type="button" data-csc-title-action="minimize" title="Minimize" aria-label="Minimize">—</button>
+        <button class="acd-title-btn close" type="button" data-csc-title-action="close" title="Close" aria-label="Close">✕</button>
       </div>
     </div>
+
+    <div class="acd-main">
+      <div class="acd-form-shell" role="region" aria-label="Coupon Schedule form">
+        <div class="acd-section-header">Coupon Schedule</div>
+
+        <form class="acd-form" autocomplete="off">
+          <!-- Layout like legacy screenshot -->
+          <div class="acd-row acd-row--split">
+            <div class="acd-split">
+              <label class="acd-label acd-label--blue" for="InstNo">Inst No.</label>
+              <input type="text" id="InstNo" name="InstNo" class="acd-input acd-input--docid" />
+            </div>
+            <div class="acd-split">
+              <label class="acd-label acd-label--blue" for="Period">Period</label>
+              <input type="text" id="Period" name="Period" class="acd-input" />
+            </div>
+          </div>
+
+          <div class="acd-row acd-row--split">
+            <div class="acd-split">
+              <label class="acd-label acd-label--blue" for="CouponDate">Coupon Date</label>
+              <input type="text" id="CouponDate" name="CouponDate" class="acd-input" data-date-picker placeholder="dd/mmm/yyyy" />
+            </div>
+            <div class="acd-split">
+              <div class="csc-field-row">
+                <label class="acd-label acd-label--blue" for="Percentage" style="min-width: 82px;">Percentage</label>
+                <input type="text" id="Percentage" name="Percentage" class="acd-input" />
+                <span class="csc-final">
+                  <label class="acd-label" for="IsFinal" style="min-width: auto;">Final</label>
+                  <input class="csc-checkbox" type="checkbox" id="IsFinal" name="IsFinal" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="acd-row acd-row--split">
+            <div class="acd-split">
+              <div class="csc-field-row">
+                <label class="acd-label" for="IsMultipleRedemption" style="min-width: 120px;">Mutiple Redemption</label>
+                <input class="csc-checkbox" type="checkbox" id="IsMultipleRedemption" name="IsMultipleRedemption" />
+              </div>
+            </div>
+            <div class="acd-split"></div>
+          </div>
+
+          <div class="csc-actions" aria-label="Coupon schedule row actions">
+            <button class="csc-btn" type="button" disabled>New</button>
+            <button class="csc-btn" type="button" disabled>Alter</button>
+            <button class="csc-btn" type="button" disabled>Remove</button>
+            <button class="csc-btn" type="button" disabled>Update</button>
+            <button class="csc-btn" type="button" disabled>Clear</button>
+          </div>
+
+          <div class="acd-section-header" style="margin-top: 6px;">Schedule</div>
+          <div style="overflow: auto; max-height: 280px;">
+            <table class="csc-table" aria-label="Coupon schedule table" id="cscTable">
+              <thead>
+                <tr>
+                  <th scope="col" style="width: 120px;">Inst No.</th>
+                  <th scope="col" style="width: 160px;">Is Mutiple Redeem</th>
+                  <th scope="col">Coupon Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="3" class="csc-muted">No records to display.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="acd-section-header" style="margin-top: 10px;">Behind The Scene</div>
+
+          <div class="acd-audit-grid" role="group" aria-label="Behind the scene audit">
+            <div class="acd-audit-block">
+              <div class="acd-audit-row">
+                <label class="acd-label" for="CreatedBy">Created By</label>
+                <input type="text" id="CreatedBy" name="CreatedBy" class="acd-input acd-input--audit" readonly />
+              </div>
+              <div class="acd-audit-row">
+                <label class="acd-label" for="CreatedOn">Created On</label>
+                <input type="text" id="CreatedOn" name="CreatedOn" class="acd-input acd-input--audit" readonly />
+              </div>
+            </div>
+
+            <div class="acd-audit-block">
+              <div class="acd-audit-row">
+                <label class="acd-label" for="ModifiedBy">Modified By</label>
+                <input type="text" id="ModifiedBy" name="ModifiedBy" class="acd-input acd-input--audit" readonly />
+              </div>
+              <div class="acd-audit-row">
+                <label class="acd-label" for="ModifiedOn">Modified On</label>
+                <input type="text" id="ModifiedOn" name="ModifiedOn" class="acd-input acd-input--audit" readonly />
+              </div>
+            </div>
+
+            <div class="acd-audit-block">
+              <div class="acd-audit-row">
+                <label class="acd-label" for="SupervisedBy">Supervised By</label>
+                <input type="text" id="SupervisedBy" name="SupervisedBy" class="acd-input acd-input--audit" readonly />
+              </div>
+              <div class="acd-audit-row">
+                <label class="acd-label" for="SupervisedOn">Supervised On</label>
+                <input type="text" id="SupervisedOn" name="SupervisedOn" class="acd-input acd-input--audit" readonly />
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="acd-action-panel" aria-label="Actions">
+        <div class="acd-action-buttons" role="group" aria-label="Record actions" style="gap: 10px;">
+          <button class="csc-side-btn" type="button" disabled>Edit</button>
+          <button class="csc-side-btn" type="button" disabled>Reset</button>
+          <button class="csc-side-btn" type="button" disabled>Save</button>
+          <button class="csc-side-btn csc-side-btn--cancel" type="button" data-csc-title-action="close">Cancel</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="acd-status-bar" role="status"><span class="csc-muted"></span></div>
   </div>
+
+  <script>
+    (function () {
+      const winEl = document.getElementById('cscWindow');
+      const sendClose = () => {
+        try {
+          window.parent?.postMessage({ type: 'securityMaintenanceChildClose', child: 'couponSchedule' }, '*');
+        } catch {
+          // ignore
+        }
+      };
+
+      document.querySelectorAll('[data-csc-title-action="refresh"]').forEach((btn) => {
+        btn.addEventListener('click', () => window.location.reload());
+      });
+
+      document.querySelectorAll('[data-csc-title-action="minimize"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!winEl) return;
+          winEl.classList.toggle('acd-window--minimized');
+        });
+      });
+
+      document.querySelectorAll('[data-csc-title-action="close"]').forEach((btn) => {
+        btn.addEventListener('click', () => sendClose());
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') sendClose();
+      });
+    })();
+  </script>
 </body>
 
 </html>

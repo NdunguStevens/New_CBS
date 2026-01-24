@@ -73,7 +73,6 @@
       const envelope = makeTreasuryEnvelope(formId, requestData);
       return CoreApi.post(TREASURY_ENDPOINT, envelope);
     },
-    
 
     /**
      * Security Maintenance: Add or Edit Security Master (Custom)
@@ -93,27 +92,6 @@
      */
     deleteSecurityMasterCustom(requestData) {
       const formId = "dbo.p_DeleteSecurityMasterCustom";
-      const envelope = makeTreasuryEnvelope(formId, requestData);
-      return CoreApi.post(TREASURY_ENDPOINT, envelope);
-    },
-    /**
-     * Forex Deal Front Office: Add or Edit Forex Deal (Custom)
-     * Stored procedure: dbo.p_AddEditFxDealFrontOfficeCustom
-     * @param {object} requestData - Forex deal data including all fields
-     */
-    addEditFxDealFrontOfficeCustom(requestData) {
-      const formId = "dbo.p_AddEditFxDealFrontOfficeCustom";
-      const envelope = makeTreasuryEnvelope(formId, requestData);
-      return CoreApi.post(TREASURY_ENDPOINT, envelope);
-    },
-
-    /**
-     * Forex Deal Front Office: Delete Forex Deal (Custom)
-     * Stored procedure: dbo.p_DeleteFxDealFrontOfficeCustom
-     * @param {object} requestData - { DealNumber, OurBranchID, OperatorID, UpdateCount }
-     */
-    deleteFxDealFrontOfficeCustom(requestData) {
-      const formId = "dbo.p_DeleteFxDealFrontOfficeCustom";
       const envelope = makeTreasuryEnvelope(formId, requestData);
       return CoreApi.post(TREASURY_ENDPOINT, envelope);
     }

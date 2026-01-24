@@ -7,7 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const deleteBtn = document.querySelector('[data-fx-action="delete"]');
   const saveBtn = document.querySelector('[data-fx-action="save"]');
   const cancelBtn = document.querySelector('[data-fx-action="cancel"]');
-  if (!form || !viewBtn || !addBtn || !editBtn || !deleteBtn || !saveBtn || !cancelBtn) return;
+  const searchBtn = document.querySelector('[data-fx-action="search"]');
+  const branchSearchBtn = document.querySelector('#BranchId').nextElementSibling.nextElementSibling;
+  const clientSearchBtn = document.querySelector('#ClientId').nextElementSibling;
+  if (!form || !viewBtn || !addBtn || !editBtn || !deleteBtn || !saveBtn || !cancelBtn || !searchBtn || !branchSearchBtn || !clientSearchBtn) return;
 
   // State tracking
   let currentRecord = null;      // Holds the currently loaded record data
@@ -296,7 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ModifiedOn: currentDateTime,
       SupervisedBy: '',
       SupervisedOn: '',
-      UpdateCount: '1',
+      UpdateCount: currentRecord?.UpdateCount || 1,
       DetailRecord: ''
     };
 
@@ -685,6 +688,245 @@ document.addEventListener("DOMContentLoaded", () => {
 
     bindRecordToForm(form, record, keyMap);
     console.info("[Forex Deal FO] Record loaded.");
+  });
+
+  // ===== FX Deal No Search (Modal) =====
+  const resolveOperatorId = () => {
+    const session = window.AuthService?.getSession?.() || {};
+    return session?.operatorID || session?.OperatorID || session?.operatorId || 'JOY_WANJA';
+  };
+
+  const resolveBranchId = () => {
+    // Default to 0325 to match the working SQL exec sample.
+    const fromForm = String(document.getElementById('BranchId')?.value || '').trim();
+    return fromForm || '0325';
+  };
+
+  const sqlEscape = (value) => String(value ?? '').replace(/'/g, "''");
+
+  const extractSearchRows = (response) => {
+    if (!response) return [];
+    if (Array.isArray(response.data)) return response.data;
+    if (Array.isArray(response.Details)) return response.Details;
+    if (Array.isArray(response?.data?.Details)) return response.data.Details;
+    if (Array.isArray(response?.data?.Details01)) return response.data.Details01;
+    if (Array.isArray(response?.Details01)) return response.Details01;
+    return [];
+  };
+
+  const openFxDealNoSearchModal = async () => {
+    const modalEl = document.getElementById('fxDealNoSearchModal');
+    if (!modalEl || !window.bootstrap?.Modal) {
+      console.warn('[Forex Deal FO] fxDealNoSearchModal/bootstrap not available.');
+      return;
+    }
+
+    // Prefill branch
+    const branchInput = document.getElementById('fxSearchOurBranchId');
+    if (branchInput && !String(branchInput.value || '').trim()) {
+      branchInput.value = resolveBranchId();
+    }
+
+    // Prefill deal number from main form
+    const dealNoInput = document.getElementById('fxSearchDealNumber');
+    const mainDealNo = String(document.getElementById('DealNo')?.value || '').trim();
+    if (dealNoInput && mainDealNo && !String(dealNoInput.value || '').trim()) {
+      dealNoInput.value = mainDealNo;
+    }
+
+    const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: 'static' });
+    modal.show();
+
+    // Auto-run first search to show data (like the desktop screen)
+    await runFxDealNoSearch();
+  };
+
+  const renderFxDealNoSearchRows = (rows) => {
+    const table = document.getElementById('fxDealNoSearchTable');
+    const tbody = table?.querySelector('tbody');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5" class="text-muted">No results found.</td>';
+      tbody.appendChild(tr);
+      return;
+    }
+
+    rows.forEach((row, idx) => {
+      const dealNumber = row.DealNumber ?? row.FXDealNo ?? row.DealNo ?? row.Code ?? row.ID ?? '';
+      const valueDate = row.ValueDate ?? row.DealDate ?? row.Value_Date ?? '';
+      const ourBranchId = row.OurBranchID ?? row.OurBranchId ?? row.BranchID ?? '';
+      const module = row.Module ?? row.ModuleID ?? '';
+
+      const tr = document.createElement('tr');
+      tr.style.cursor = 'pointer';
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>${dealNumber ?? ''}</td>
+        <td>${valueDate ?? ''}</td>
+        <td>${ourBranchId ?? ''}</td>
+        <td>${module ?? ''}</td>
+      `;
+
+      tr.addEventListener('click', () => {
+        const dealNoField = document.getElementById('DealNo');
+        if (dealNoField) dealNoField.value = String(dealNumber ?? '').trim();
+
+        const modalEl = document.getElementById('fxDealNoSearchModal');
+        const modal = modalEl ? window.bootstrap?.Modal.getInstance(modalEl) : null;
+        modal?.hide();
+
+        // Auto-load the record
+        viewBtn?.click();
+      });
+
+      tbody.appendChild(tr);
+    });
+  };
+
+  const buildWhereStmt = () => {
+    const dealOp = document.getElementById('fxSearchDealNumberOp')?.value || 'LIKE';
+    const dealVal = String(document.getElementById('fxSearchDealNumber')?.value || '').trim();
+
+    const dateOp = document.getElementById('fxSearchValueDateOp')?.value || 'LIKE';
+    const dateVal = String(document.getElementById('fxSearchValueDate')?.value || '').trim();
+
+    const brOp = document.getElementById('fxSearchOurBranchIdOp')?.value || '=';
+    const brVal = String(document.getElementById('fxSearchOurBranchId')?.value || '').trim();
+
+    const clauses = [];
+
+    if (dealVal) {
+      const escaped = sqlEscape(dealVal);
+      clauses.push(dealOp === 'LIKE' ? `DealNumber LIKE '%${escaped}%'` : `DealNumber = '${escaped}'`);
+    }
+
+    if (dateVal) {
+      const escaped = sqlEscape(dateVal);
+      clauses.push(dateOp === 'LIKE' ? `ValueDate LIKE '%${escaped}%'` : `ValueDate = '${escaped}'`);
+    }
+
+    if (brVal) {
+      const escaped = sqlEscape(brVal);
+      clauses.push(brOp === 'LIKE' ? `OurBranchID LIKE '%${escaped}%'` : `OurBranchID = '${escaped}'`);
+    }
+
+    return clauses.join(' AND ');
+  };
+
+  async function runFxDealNoSearch() {
+    const table = document.getElementById('fxDealNoSearchTable');
+    const tbody = table?.querySelector('tbody');
+    if (!tbody) return;
+
+    if (!window.ServiceLoader?.loadSearchService) {
+      console.error('[Forex Deal FO] ServiceLoader.loadSearchService is not available.');
+      return;
+    }
+
+    tbody.innerHTML = '<tr><td colspan="5" class="text-muted">Searching...</td></tr>';
+
+    await window.ServiceLoader.loadSearchService();
+    if (!window.SearchService?.searchDeals) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-danger">Search service unavailable</td></tr>';
+      return;
+    }
+
+    const operatorId = resolveOperatorId();
+    const ourBranchId = String(document.getElementById('fxSearchOurBranchId')?.value || '').trim() || resolveBranchId();
+    const whereStmt = buildWhereStmt();
+
+    // Match the working SQL exec:
+    // exec p_GetSearchResult @WhereStmt=N'', @TableID=N'FXDealNo', @RefID=NULL, @PrevOrNext=0,
+    // @AdvFilterString=N'OurBranchID=''0325'' AND Module=''BOOK''', @OperatorID=N'JOY_WANJA',
+    // @ModuleID=6500, @OurBranchID=N'0325', @SearchKey=NULL, @LanguageID='en'
+    const requestData = {
+      WhereStmt: whereStmt || '',
+      TableID: 'FXDealNo',
+      RefID: null,
+      PrevOrNext: 0,
+      AdvFilterString: `OurBranchID='${sqlEscape(ourBranchId)}' AND Module='BOOK'`,
+      OperatorID: operatorId,
+      ModuleID: 6500,
+      OurBranchID: ourBranchId,
+      SearchKey: null,
+      LanguageID: 'en'
+    };
+
+    try {
+      const response = await window.SearchService.searchDeals(requestData);
+      console.log('[Forex Deal FO] FXDealNo search response:', response);
+
+      if (!response?.success) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-danger">Search failed. Check console.</td></tr>';
+        return;
+      }
+
+      const rows = extractSearchRows(response);
+      renderFxDealNoSearchRows(rows);
+    } catch (error) {
+      console.error('[Forex Deal FO] FXDealNo search failed:', error);
+      tbody.innerHTML = `<tr><td colspan="5" class="text-danger">Error: ${error.message || error}</td></tr>`;
+    }
+  }
+
+  // Open modal on search icon click
+  searchBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    openFxDealNoSearchModal();
+  });
+
+  // Modal "Search" button
+  const fxDealNoSearchRunBtn = document.getElementById('fxDealNoSearchRun');
+  fxDealNoSearchRunBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    runFxDealNoSearch();
+  });
+
+  // ===== Branch Search Button Handler =====
+  branchSearchBtn.addEventListener('click', () => {
+    const modalUrl = 'modules/treasury/common/branch-search-modal.html';
+    const modal = window.open(modalUrl, 'branchSearch', 'width=800,height=600,scrollbars=yes,resizable=yes');
+    if (modal) {
+      modal.focus();
+    }
+  });
+
+  // ===== Client Search Button Handler =====
+  clientSearchBtn.addEventListener('click', () => {
+    const modalUrl = 'modules/system-security/common/client-search.html';
+    const modal = window.open(modalUrl, 'clientSearch', 'width=800,height=600,scrollbars=yes,resizable=yes');
+    if (modal) {
+      modal.focus();
+    }
+  });
+
+  // Listen for messages from the modals
+  window.addEventListener('message', (event) => {
+    if (event.data.type === 'DEAL_SELECTED') {
+      const dealNoField = document.getElementById('DealNo');
+      if (dealNoField) {
+        dealNoField.value = event.data.dealNo;
+      }
+      // Optionally, trigger view or something
+    } else if (event.data.type === 'CLIENT_SELECTED') {
+      const clientIdField = document.getElementById('ClientId');
+      if (clientIdField) {
+        clientIdField.value = event.data.clientId;
+      }
+    } else if (event.data.type === 'BRANCH_SELECTED') {
+      const branchIdField = document.getElementById('BranchId');
+      const branchNameField = document.getElementById('BranchName');
+      if (branchIdField) {
+        branchIdField.value = event.data.branchId;
+      }
+      if (branchNameField) {
+        branchNameField.value = event.data.branchName;
+      }
+    }
   });
 });
 

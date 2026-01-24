@@ -337,27 +337,11 @@
     const saveBtn = document.querySelector("[data-plglc-action='save']");
     const cancelBtn = document.querySelector("[data-plglc-action='cancel']");
 
-    // Set both opacity and disabled state like security-maintenance
-    if (addBtn) {
-      addBtn.style.opacity = canAdd ? '1' : '0.5';
-      addBtn.disabled = !canAdd;
-    }
-    if (editBtn) {
-      editBtn.style.opacity = canEdit ? '1' : '0.5';
-      editBtn.disabled = !canEdit;
-    }
-    if (deleteBtn) {
-      deleteBtn.style.opacity = canDelete ? '1' : '0.5';
-      deleteBtn.disabled = !canDelete;
-    }
-    if (saveBtn) {
-      saveBtn.style.opacity = canSave ? '1' : '0.5';
-      saveBtn.disabled = !canSave;
-    }
-    if (cancelBtn) {
-      cancelBtn.style.opacity = canCancel ? '1' : '0.5';
-      cancelBtn.disabled = !canCancel;
-    }
+    if (addBtn) addBtn.disabled = !canAdd;
+    if (editBtn) editBtn.disabled = !canEdit;
+    if (deleteBtn) deleteBtn.disabled = !canDelete;
+    if (saveBtn) saveBtn.disabled = !canSave;
+    if (cancelBtn) cancelBtn.disabled = !canCancel;
   };
 
   const init = () => {
@@ -472,31 +456,14 @@
         return;
       }
 
-      // Check if the response has meaningful data
+      hasLoadedRecord = true;
       const result = populateFromStructuredResponse(form, response);
-      const hasData = result.ok && response.data && (
-        response.data.ProductName ||
-        response.data.ProductDesc ||
-        response.data.ProductType ||
-        (Array.isArray(response.data.Details01) && response.data.Details01.length > 0 && response.data.Details01[0].ProductName)
-      );
-
-      if (!hasData) {
-        // Product not found - activate Add button
+      if (!result.ok) {
         hasLoadedRecord = false;
-        setFeedback("Product not found. You can click Add to create a new product with this ID.", "warning");
-        setActionState({
-          canAdd: true,
-          canEdit: false,
-          canDelete: false,
-          canSave: false,
-          canCancel: true
-        });
+        setFeedback(result.message || "Could not populate form from server response.", "warning");
+        applyMode(MODES.VIEW);
         return;
       }
-
-      // Product found successfully
-      hasLoadedRecord = true;
       setFeedback("Product loaded.", "success");
       applyMode(MODES.VIEW);
 
@@ -604,212 +571,13 @@
     addBtn?.addEventListener("click", () => applyMode(MODES.ADD));
     editBtn?.addEventListener("click", () => applyMode(MODES.EDIT));
 
-    deleteBtn?.addEventListener("click", async () => {
-      if (!hasLoadedRecord) {
-        setFeedback("No product loaded to delete.", "warning");
-        return;
-      }
-
-      const productId = extractId(document.getElementById("Product")?.value);
-      if (!productId) {
-        setFeedback("Product ID is missing.", "warning");
-        return;
-      }
-
-      const confirmed = confirm(`Are you sure you want to delete product ${productId}?`);
-      if (!confirmed) return;
-
-      if (!global.ServiceLoader?.loadProductLgLcService) {
-        setFeedback("Service loader is not available.", "warning");
-        return;
-      }
-
-      await global.ServiceLoader.loadProductLgLcService();
-      if (!global.ProductLgLcService?.deleteProduct) {
-        setFeedback("ProductLgLcService.deleteProduct is not available.", "danger");
-        return;
-      }
-
-      const session = global.AuthService?.getSession?.() || null;
-      const bankId = getSessionValue(session, "bankID", "BankID") || "00";
-
-      const requestData = {
-        BankID: bankId,
-        ProductID: productId,
-        UpdateCount: global.__plglcLastGetProductResponse?.data?.UpdateCount || 0
-      };
-
-      console.log("[ProductLgLc] DeleteLGLCProduct requestData:", requestData);
-      setFeedback("Deleting product...", "info");
-
-      try {
-        const response = await global.ProductLgLcService.deleteProduct(requestData);
-        console.log("[ProductLgLc] DeleteLGLCProduct response:", response);
-
-        const status = response?.Details?.Status || response?.data?.Status || response?.code;
-        const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
-        
-        const isSuccess = response?.success === true || 
-                         response?.success === 'true' ||
-                         response?.code === '00' ||
-                         response?.code === 0 ||
-                         status === '00' ||
-                         status === '0' ||
-                         status === 0;
-
-        if (!isSuccess) {
-          console.error("[ProductLgLc] DeleteLGLCProduct failed:", response);
-          const errorMsg = apiMessage || "Unknown error";
-          setFeedback(`Failed to delete product: ${errorMsg}`, "danger");
-          return;
-        }
-
-        setFeedback(`Product ${productId} deleted successfully!`, "success");
-        hasLoadedRecord = false;
-        form.reset();
-        applyMode(MODES.VIEW);
-      } catch (error) {
-        console.error("[ProductLgLc] Delete error:", error);
-        setFeedback(`Error deleting product: ${error.message || error}`, "danger");
-      }
+    deleteBtn?.addEventListener("click", () => {
+      setFeedback("Delete is not wired yet (UI only).", "warning");
     });
 
-    saveBtn?.addEventListener("click", async () => {
-      const currentMode = form.dataset.plglcMode;
-      if (currentMode !== MODES.ADD && currentMode !== MODES.EDIT) {
-        setFeedback("Save is only available in Add or Edit mode.", "warning");
-        return;
-      }
-
-      const productId = extractId(document.getElementById("Product")?.value);
-      if (!productId) {
-        setFeedback("Product ID is required.", "warning");
-        return;
-      }
-
-      if (!global.ServiceLoader?.loadProductLgLcService) {
-        setFeedback("Service loader is not available.", "warning");
-        return;
-      }
-
-      await global.ServiceLoader.loadProductLgLcService();
-      if (!global.ProductLgLcService?.addEditProduct) {
-        setFeedback("ProductLgLcService.addEditProduct is not available.", "danger");
-        return;
-      }
-
-      const session = global.AuthService?.getSession?.() || null;
-      const bankId = getSessionValue(session, "bankID", "BankID") || "00";
-      const operatorId = getSessionValue(session, "operatorID", "OperatorID") || "JOY_WANJA";
-
-      const getFieldValue = (id) => {
-        const field = document.getElementById(id);
-        if (!field) return null;
-        if (field.type === 'checkbox') return field.checked ? 1 : 0;
-        const value = field.value?.trim();
-        return value || null;
-      };
-
-      const parseDateForAPI = (displayDate) => {
-        if (!displayDate) return '';
-        const text = String(displayDate).trim();
-        if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.substring(0, 10);
-        const match = text.match(/^(\d{1,2})\/(\w{3})\/(\d{4})/);
-        if (!match) return '';
-        const [, day, monthName, year] = match;
-        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        const monthIdx = months.findIndex(m => m.toLowerCase() === monthName.toLowerCase());
-        if (monthIdx === -1) return '';
-        const mm = String(monthIdx + 1).padStart(2, '0');
-        const dd = String(day).padStart(2, '0');
-        return `${year}-${mm}-${dd}`;
-      };
-
-      const getCurrentDateTime = () => {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const day = String(now.getDate()).padStart(2, '0');
-        const hours = String(now.getHours()).padStart(2, '0');
-        const minutes = String(now.getMinutes()).padStart(2, '0');
-        const seconds = String(now.getSeconds()).padStart(2, '0');
-        return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
-      };
-
-      const currentDateTime = getCurrentDateTime();
-      const lastResponse = global.__plglcLastGetProductResponse?.data || {};
-
-      const requestData = {
-        BankID: bankId,
-        ProductID: productId,
-        Description: getFieldValue('ProductName') || '',
-        ProductTypeID: getFieldValue('ProductType') || '',
-        ProductCategoryID: getFieldValue('ProductCategory') || '',
-        ProductClassID: getFieldValue('ProductClass') || '',
-        CurrencyID: getFieldValue('Currency') || '',
-        ValidFrom: parseDateForAPI(getFieldValue('ValidFrom')),
-        ValidTo: parseDateForAPI(getFieldValue('ValidTo')),
-        ProductCode: getFieldValue('ProductCode') || '',
-        AccountingRuleID: getFieldValue('AccountingRule') || '',
-        DbIntTypeID: getFieldValue('DbIntType') || '',
-        DbIntRateID: getFieldValue('DbIntRate') || '',
-        DbIntCalcRuleID: getFieldValue('DbIntCalcRule') || '',
-        DbRoundingID: getFieldValue('DbRounding') || '',
-        DbIntApplFrequencyID: getFieldValue('DbIntApplFrequency') || '',
-        DbIntStartMonth: getFieldValue('DbIntStartMonth') ? parseInt(getFieldValue('DbIntStartMonth'), 10) : 0,
-        IsDbIntTaxable: getFieldValue('IsDbIntTaxable') || 0,
-        DbIntTaxID: getFieldValue('DbIntTax') || '',
-        IsDbIntAcrl: getFieldValue('IsDbIntAcrl') || 0,
-        DbIntAcrlFrequencyID: getFieldValue('DbIntAcrlFrequency') || '',
-        CreatedBy: currentMode === MODES.ADD ? operatorId : (lastResponse.CreatedBy || operatorId),
-        CreatedOn: currentMode === MODES.ADD ? currentDateTime : (lastResponse.CreatedOn || currentDateTime),
-        ModifiedBy: operatorId,
-        ModifiedOn: currentDateTime,
-        SupervisedBy: lastResponse.SupervisedBy || '',
-        UpdateCount: '0',
-        CustomerRestriction: '',
-        jsons: ''
-      };
-
-      console.log(`[ProductLgLc] AddEditLGLCProducts requestData (${currentMode} mode):`, requestData);
-      setFeedback(`${currentMode === MODES.ADD ? 'Creating' : 'Updating'} product...`, "info");
-
-      try {
-        const response = await global.ProductLgLcService.addEditProduct(requestData);
-        console.log("[ProductLgLc] AddEditLGLCProducts response:", response);
-
-        if (response?.Details) {
-          console.log('[ProductLgLc] Details:', JSON.stringify(response.Details, null, 2));
-        }
-        if (response?.data) {
-          console.log('[ProductLgLc] data:', JSON.stringify(response.data, null, 2));
-        }
-
-        const status = response?.Details?.Status || response?.data?.Status || response?.code;
-        const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
-        
-        const isSuccess = response?.success === true || 
-                         response?.success === 'true' ||
-                         response?.code === '00' ||
-                         response?.code === 0 ||
-                         status === '00' ||
-                         status === '0' ||
-                         status === 0;
-
-        if (!isSuccess) {
-          console.error("[ProductLgLc] AddEditLGLCProducts failed:", response);
-          const errorMsg = apiMessage || "Unknown error";
-          setFeedback(`Failed to ${currentMode === MODES.ADD ? 'create' : 'update'} product: ${errorMsg}`, "danger");
-          return;
-        }
-
-        setFeedback(`Product ${currentMode === MODES.ADD ? 'created' : 'updated'} successfully!`, "success");
-        hasLoadedRecord = true;
-        applyMode(MODES.VIEW);
-      } catch (error) {
-        console.error("[ProductLgLc] Save error:", error);
-        setFeedback(`Error saving product: ${error.message || error}`, "danger");
-      }
+    saveBtn?.addEventListener("click", () => {
+      setFeedback("Saved (UI stub). Hook this to your API when ready.", "success");
+      applyMode(MODES.VIEW);
     });
 
     cancelBtn?.addEventListener("click", () => {
