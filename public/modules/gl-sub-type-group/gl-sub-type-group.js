@@ -337,7 +337,7 @@ console.log('🚀 GL Sub Type Group module script loaded!');
     id('clearBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleClearAction();
-    })console.log('🔘 View button clicked!');
+    })
       ;
 
     // Right Panel Buttons
