@@ -215,7 +215,7 @@
       if (el) el.value = "";
     });
     
-    // Keep BranchID and ApplicationID - don't clear them
+    // Keep BranchID, ApplicationID, and BranchName - don't clear them
   }
 
   function setEditable(enabled) {
@@ -841,13 +841,16 @@
         console.log("[LC-MoreInfo] Received init message:", data);
         const branchId = data.branchId || "";
         const applicationId = data.applicationId || "";
+        const branchName = data.branchName || "";
         
-        // Populate BranchID and ApplicationID fields
+        // Populate BranchID, ApplicationID, and BranchName fields
         const branchIdField = document.getElementById("BranchID");
         const applicationIdField = document.getElementById("ApplicationID");
+        const branchNameField = document.getElementById("BranchName");
         
         if (branchIdField) branchIdField.value = branchId;
         if (applicationIdField) applicationIdField.value = applicationId;
+        if (branchNameField) branchNameField.value = branchName;
         
         // Fetch more info details
         if (branchId && applicationId) {
