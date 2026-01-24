@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Closing</title>
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="account-closing.css" />
   <link rel="stylesheet" href="dataentry-theme.css" />
 </head>
@@ -15,9 +16,9 @@
         <span class="acl-title-bar__text">1010 ::</span>
       </div>
       <div class="acl-title-bar__right" aria-label="Window controls">
-        <button class="acl-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
-        <button class="acl-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
-        <button class="acl-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+        <button class="acl-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="acl-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="acl-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -35,7 +36,7 @@
             <div class="acl-section-body">
               <div class="acl-row">
                 <label class="acl-label acl-label--blue" for="reason">Reason</label>
-                <select id="reason" name="reason" class="acl-select">
+                <select id="reason" name="reason" class="acl-select bs-select bs-select">
                   <option></option>
                 </select>
               </div>
@@ -98,25 +99,25 @@
                 <div class="acl-txn-left">
                   <div class="acl-row">
                     <label class="acl-label acl-label--blue" for="transactionType">Transaction Type</label>
-                    <select id="transactionType" name="transactionType" class="acl-select">
+                    <select id="transactionType" name="transactionType" class="acl-select bs-select bs-select">
                       <option></option>
                     </select>
                   </div>
                   <div class="acl-row">
                     <label class="acl-label" for="till">Till</label>
-                    <select id="till" name="till" class="acl-select">
+                    <select id="till" name="till" class="acl-select bs-select bs-select">
                       <option></option>
                     </select>
                   </div>
                   <div class="acl-row">
                     <label class="acl-label" for="typeOfService">Type Of Service</label>
-                    <select id="typeOfService" name="typeOfService" class="acl-select">
+                    <select id="typeOfService" name="typeOfService" class="acl-select bs-select bs-select">
                       <option></option>
                     </select>
                   </div>
                   <div class="acl-row">
                     <label class="acl-label" for="accountType">Account Type</label>
-                    <select id="accountType" name="accountType" class="acl-select">
+                    <select id="accountType" name="accountType" class="acl-select bs-select bs-select">
                       <option></option>
                     </select>
                   </div>
@@ -125,7 +126,7 @@
                     <label class="acl-label" for="accountId">Account ID</label>
                     <input id="accountId" name="accountId" type="text" class="acl-input" style="width: 40%;" />
                     <input id="accountName" name="accountName" type="text" class="acl-input" style="width: 40%;" readonly />
-                    <button class="acl-btn-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup Account ID">🔍</button>
+                    <button class="acl-btn-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup"><i class="bi bi-search"></i></button>
                   </div>
 
                   <div class="acl-row">
@@ -136,7 +137,7 @@
                   <div class="acl-row acl-row--lookup">
                     <label class="acl-label" for="payableAt">Payable At</label>
                     <input id="payableAt" name="payableAt" type="text" class="acl-input" />
-                    <button class="acl-btn-lookup" type="button" data-lookup="payableAt" aria-label="Lookup Payable At">🔍</button>
+                    <button class="acl-btn-lookup" type="button" data-lookup="payableAt" aria-label="Lookup"><i class="bi bi-search"></i></button>
                   </div>
 
                   <div class="acl-row">
@@ -147,7 +148,7 @@
                   <div class="acl-row acl-row--lookup">
                     <label class="acl-label acl-label--blue" for="transactionId">Transaction ID</label>
                     <input id="transactionId" name="transactionId" type="text" class="acl-input" />
-                    <button class="acl-btn-lookup" type="button" data-lookup="transactionId" aria-label="Lookup Transaction ID">🔍</button>
+                    <button class="acl-btn-lookup" type="button" data-lookup="transactionId" aria-label="Lookup"><i class="bi bi-search"></i></button>
                   </div>
 
                   <div class="acl-row">
@@ -190,7 +191,7 @@
                     <div class="acl-row acl-row--lookup" style="display: flex; gap: 4px; align-items: center;">
                       <input id="productId" name="productId" type="text" class="acl-input" style="width: 40%;" />
                       <input id="productName" name="productName" type="text" class="acl-input" style="width: 40%;" readonly />
-                      <button class="acl-btn-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup Product ID">🔍</button>
+                      <button class="acl-btn-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup"><i class="bi bi-search"></i></button>
                     </div>
                   </div>
 
@@ -206,11 +207,11 @@
               </div>
 
               <div class="acl-toolbar" role="group" aria-label="Transaction actions">
-                <button class="acl-toolbar-btn" type="button" data-action="txnNew">New</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnAlter">Alter</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnRemove">Remove</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnUpdate">Update</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnClear">Clear</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnNew"><i class="bi bi-plus-circle me-1"></i>New</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnAlter"><i class="bi bi-pencil me-1"></i>Alter</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnRemove"><i class="bi bi-trash me-1"></i>Remove</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnUpdate"><i class="bi bi-arrow-repeat me-1"></i>Update</button>
+                <button class="acl-toolbar-btn" type="button" data-action="txnClear"><i class="bi bi-eraser me-1"></i>Clear</button>
               </div>
             </div>
           </div>
@@ -228,14 +229,16 @@
         <div class="acl-status-bar" role="status"><span></span></div>
       </div>
 
-      <aside class="acl-action-panel" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions">
         <div class="acl-preview" aria-label="Preview area"></div>
 
-        <div class="acl-action-buttons" role="group" aria-label="Form actions">
-          <button class="acl-btn-action" type="button" data-action="add">Add</button>
-          <button class="acl-btn-action" type="button" data-action="save">Save</button>
-          <button class="acl-btn-action" type="button" data-action="cancel">Cancel</button>
-          <button class="acl-btn-action acl-btn-action--back" type="button" data-action="back">Back</button>
+        <div class="action-buttons" role="group" aria-label="Form actions">
+          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
+          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
+          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
+          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
+          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
         </div>
       </aside>
     </div>
@@ -247,3 +250,5 @@
   <script src="account-closing.js"></script>
 </body>
 </html>
+
+

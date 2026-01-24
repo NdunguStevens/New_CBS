@@ -44,13 +44,9 @@
             <label class="ct-label ct-label--primary" for="Category">Category</label>
             <select id="Category" name="Category" class="form-select ct-control">
               <option value="">--Select--</option>
-              <option value="REAL_ESTATE">Real Estate</option>
-              <option value="VEHICLE">Vehicle</option>
-              <option value="EQUIPMENT">Equipment</option>
-              <option value="SECURITIES">Securities</option>
-              <option value="CASH">Cash</option>
-              <option value="INVENTORY">Inventory</option>
-              <option value="ACCOUNTS_RECEIVABLE">Accounts Receivable</option>
+              <option value="IMMOVABLE_PROPERTIES">Immovable Properties</option>
+              <option value="MOVABLE_PROPERTIES">Movable Properties</option>
+              <option value="FINANCIAL_ASSETS">Financial Assets</option>
               <option value="OTHER">Other</option>
             </select>
 
@@ -68,12 +64,8 @@
             <label class="ct-label ct-label--primary" for="RevaluationType">Revaluation Type</label>
             <select id="RevaluationType" name="RevaluationType" class="form-select ct-control">
               <option value="">--Select--</option>
-              <option value="PERIODIC">Periodic</option>
-              <option value="ANNUAL">Annual</option>
-              <option value="SEMI_ANNUAL">Semi-Annual</option>
-              <option value="QUARTERLY">Quarterly</option>
-              <option value="MONTHLY">Monthly</option>
-              <option value="ON_DEMAND">On Demand</option>
+              <option value="APPRECIATION">Appreciation</option>
+              <option value="DEPRECIATION">Depreciation</option>
               <option value="NO_REVALUATION">No Revaluation</option>
             </select>
 
@@ -82,19 +74,15 @@
 
             <label class="ct-label" for="InsuranceRequired">Insurance Required</label>
             <div class="ct-control ct-inline">
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="InsuranceRequired" name="InsuranceRequired" />
-                <label class="form-check-label" for="InsuranceRequired">Yes</label>
-              </div>
+              <input class="form-check-input" type="checkbox" id="InsuranceRequired" name="InsuranceRequired" />
             </div>
 
             <label class="ct-label" for="Margin">Margin</label>
             <input id="Margin" name="Margin" type="text" class="form-control ct-control" />
 
             <label class="ct-label ct-label--primary" for="CurrencyId">Currency ID</label>
-            <div class="ct-currency-group">
-              <input id="CurrencyId" name="CurrencyId" type="text" class="form-control" aria-label="Currency ID" />
-              <input id="CurrencyName" name="CurrencyName" type="text" class="form-control" aria-label="Currency name" readonly />
+            <div class="ct-control input-group ct-control--sm">
+              <input id="CurrencyId" name="CurrencyId" type="text" class="form-control" />
               <button id="btnSearchCurrency" class="btn btn-outline-primary" type="button" data-action="search-currency" aria-label="Search currency">
                 <i class="bi bi-search"></i>
               </button>
@@ -169,6 +157,7 @@
     </form>
   </div>
 
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="collateral-types.js"></script>
 </body>
 

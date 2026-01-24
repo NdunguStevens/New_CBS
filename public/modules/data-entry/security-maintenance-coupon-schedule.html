@@ -33,28 +33,44 @@
       white-space: nowrap;
     }
 
+    /* Fields layout */
+    .csc-top-fields {
+      min-width: 0;
+    }
+
+    /* Horizontal centered button row matching signatories exactly */
     .csc-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 8px 0 6px;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      padding: 10px 0 14px 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
     }
 
     .csc-btn {
-      min-width: 86px;
-      height: 28px;
-      border-radius: 4px;
-      border: 1px solid rgba(0, 0, 0, 0.18);
-      background: linear-gradient(#f6f7f9, #e9edf1);
-      color: #5a6c7d;
-      font-weight: 700;
-      cursor: not-allowed;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      min-width: 100px !important;
+      max-width: 100px !important;
+      height: 28px !important;
+      padding: 0 20px !important;
+      border-radius: 3px !important;
+      border: 1px solid #b5b5b5 !important;
+      background: linear-gradient(to bottom, #f5f5f5, #e0e0e0) !important;
+      color: #333 !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+      text-align: center !important;
+      line-height: 1 !important;
+      display: inline-block !important;
     }
 
     .csc-btn:disabled {
-      opacity: 0.85;
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
     }
 
     /* Right action panel buttons like legacy */
@@ -132,7 +148,6 @@
         <div class="acd-section-header">Coupon Schedule</div>
 
         <form class="acd-form" autocomplete="off">
-          <!-- Layout like legacy screenshot -->
           <div class="acd-row acd-row--split">
             <div class="acd-split">
               <label class="acd-label acd-label--blue" for="InstNo">Inst No.</label>
@@ -169,14 +184,6 @@
               </div>
             </div>
             <div class="acd-split"></div>
-          </div>
-
-          <div class="csc-actions" aria-label="Coupon schedule row actions">
-            <button class="csc-btn" type="button" disabled>New</button>
-            <button class="csc-btn" type="button" disabled>Alter</button>
-            <button class="csc-btn" type="button" disabled>Remove</button>
-            <button class="csc-btn" type="button" disabled>Update</button>
-            <button class="csc-btn" type="button" disabled>Clear</button>
           </div>
 
           <div class="acd-section-header" style="margin-top: 6px;">Schedule</div>

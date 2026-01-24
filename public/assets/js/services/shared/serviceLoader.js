@@ -176,12 +176,57 @@
   }
 
   /**
+   * Load treasury service
+   * @returns {Promise} Resolves when treasury service is loaded
+   */
+  async function loadTreasuryService() {
+    await loadCore();
+    await loadScript(assetUrl('services/treasury/treasuryService.js'));
+  }
+
+  /**
+   * Load deposit service
+   * @returns {Promise} Resolves when deposit service is loaded
+   */
+  async function loadDepositService() {
+    await loadCore();
+    await loadScript(assetUrl('services/deposit/depositService.js'));
+  }
+
+  /**
+   * Load General Ledger service
+   * @returns {Promise} Resolves when GL service is loaded
+   */
+  async function loadGeneralLedgerService() {
+    await loadCore();
+    await loadScript(assetUrl('services/generalLedger/generalLedgerService.js'));
+  }
+
+  /**
+   * Load Group Insurance Type service
+   * @returns {Promise} Resolves when group insurance type service is loaded
+   */
+  async function loadGroupInsuranceTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
+  }
+
+  /**
    * Load Product service (FD, RD, SC)
    * @returns {Promise} Resolves when Product service is loaded
    */
   async function loadProductService() {
     await loadCore();
     await loadScript(assetUrl('services/products/productService.js'));
+  }
+
+  /**
+   * Load Product LG/LC service
+   * @returns {Promise} Resolves when product LG/LC service is loaded
+   */
+  async function loadProductLgLcService() {
+    await loadCore();
+    await loadScript(assetUrl('services/product/productLgLcService.js'));
   }
 
   /**
@@ -407,33 +452,33 @@
     await loadScript(assetUrl('services/system-utilities/systemUtilitiesService.js'));
   }
 
-   /**
-   * Load deposit service
-   * @returns {Promise} Resolves when deposit service is loaded
+  /**
+   * Load limits & collateral service
+   * @returns {Promise} Resolves when limits & collateral service is loaded
    */
-  async function loadDepositService() {
+  async function loadLimitsCollateralService() {
     await loadCore();
-    await loadScript('/assets/js/services/deposit/depositService.js');
+    await loadScript('/assets/js/services/limits-collateral/limitsCollateralService.js');
   }
 
   /**
-   * Load treasury service
-   * @returns {Promise} Resolves when treasury service is loaded
+   * Load System Auditing: Customer Balance service
+   * @returns {Promise} Resolves when CustomerBalanceService is loaded
    */
-  async function loadTreasuryService() {
+  async function loadCustomerBalanceService() {
     await loadCore();
-    await loadScript('/assets/js/services/treasury/treasuryService.js');
+    await loadScript('/assets/js/services/system-audit/customerBalanceService.js');
   }
 
-  
   /**
-   * Load Product LG/LC service
-   * @returns {Promise} Resolves when ProductLgLcService is loaded
+   * Load System Branches service
+   * @returns {Promise} Resolves when SystemBranchesService is loaded
    */
-  async function loadProductLgLcService() {
+  async function loadSystemBranchesService() {
     await loadCore();
-    await loadScript('/assets/js/services/product/productLgLcService.js');
+    await loadScript('/assets/js/services/system-audit/systemBranchesService.js');
   }
+
   /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
@@ -515,6 +560,9 @@
     loadCustomCodesLookupService,
     loadSearchService,
     loadLoansService,
+    loadCustomerBalanceService,
+    loadSystemBranchesService,
+    loadLimitsCollateralService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
@@ -540,6 +588,8 @@
     loadStaticDataService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
+    loadGroupInsuranceTypeService,
+    loadGeneralLedgerService,
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,

@@ -7,591 +7,1073 @@
     <title>Customer Query</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --secondary: #0f172a;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --bg-body: #f8fafc;
-            --glass-bg: rgba(255, 255, 255, 0.9);
-            --border-color: #e2e8f0;
+            --primary: #4A90E2;
+            --primary-dark: #357ABD;
+            --secondary: #F5F7FA;
+            --border: #DDE6ED;
+            --text-dark: #2C3E50;
+            --text-muted: #5A6C7D;
+            --white: #FFFFFF;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --info: #3498DB;
+            --radius: 3px;
+            --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
         }
 
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            font-size: 11px;
+            line-height: 1.4;
+            background: #F5F6F8;
+            color: var(--text-dark);
+        }
+
+        .window {
+            background: #F5F6F8;
             height: 100vh;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 12px;
-        }
-
-        .main-wrapper {
-            display: grid;
-            grid-template-columns: 200px 1fr 180px;
-            grid-template-rows: 1fr;
-            gap: 15px;
-            width: 100%;
-            height: 100%;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-            padding: 20px;
-            overflow: hidden;
-        }
-
-        /* Left Side Nav */
-        .left-nav {
             display: flex;
             flex-direction: column;
-            background: white;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
-        .nav-header-select {
-            background: #f1f5f9;
-            padding: 8px 12px;
-            border-bottom: 1px solid var(--border-color);
+        .title-bar {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 6px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-main);
-            cursor: pointer;
+            box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
         }
 
-        .nav-list {
-            list-style: none;
+        .title-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-icon {
+            font-size: 14px;
+        }
+
+        .title-text {
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.2px;
+        }
+
+        .title-bar-right {
+            display: flex;
+            gap: 4px;
+        }
+
+        .title-btn {
+            width: 24px;
+            height: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            transition: background 0.2s ease;
+        }
+
+        .title-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .title-btn.close:hover {
+            background: rgba(190, 18, 60, 0.9);
+            border-color: rgba(190, 18, 60, 0.9);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 210px;
+            background: var(--secondary);
+            border-right: 1px solid var(--border);
+            padding: 12px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+
+        .nav-section {
+            margin-bottom: 12px;
+            border: 1px solid rgba(31, 109, 177, 0.2);
+            border-radius: var(--radius);
+            background: var(--white);
+            box-shadow: 0 4px 12px rgba(31, 109, 177, 0.05);
+        }
+
+        .nav-section.is-collapsed .nav-arrow {
+            transform: rotate(-90deg);
+        }
+
+        .nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             padding: 0;
-            margin: 0;
+            cursor: pointer;
+            background: linear-gradient(90deg, #1F6DB1 0%, #165A96 100%);
+            border: 1px solid #165A96;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 10.5px;
+            color: var(--white);
+            box-shadow: 0 8px 18px rgba(53, 122, 189, 0.15);
+        }
+
+        .nav-label {
+            flex: 1;
+            padding: 5px 8px;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .nav-arrow {
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 11px;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-left: 1px solid rgba(255, 255, 255, 0.28);
+            border-top-right-radius: 6px;
+            border-bottom-right-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-items {
             display: flex;
             flex-direction: column;
         }
 
-        .nav-item-link {
-            padding: 10px 15px;
-            font-size: 12px;
-            color: var(--text-main);
-            text-decoration: none;
-            border-bottom: 1px solid #f1f5f9;
-            transition: all 0.2s;
-            display: block;
-            font-weight: 500;
+        .nav-items[hidden] {
+            display: none !important;
         }
 
-        .nav-item-link:hover {
-            background: #f8fafc;
-            color: var(--primary);
-            padding-left: 18px;
+        .nav-item-link {
+            display: block;
+            padding: 7px 12px;
+            text-decoration: none;
+            font-size: 11px;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(31, 109, 177, 0.08);
+            transition: background 0.18s ease, color 0.18s ease;
         }
 
         .nav-item-link:last-child {
             border-bottom: none;
         }
 
-        /* Content Area */
-        .content-area {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
+        .nav-item-link:hover {
+            background: rgba(31, 109, 177, 0.08);
+            color: var(--primary);
+        }
+
+        .nav-item-link.active {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+        }
+
+        .form-content {
+            flex: 1;
+            padding: 16px 20px;
             overflow-y: auto;
             overflow-x: hidden;
-            padding-right: 5px;
-            min-height: 0;
-            padding-bottom: 80px;
-            height: 100%;
+            background: #ffffff;
         }
 
-        /* Table Section */
-        .table-section {
-            background: white;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            overflow-y: auto;
-            min-height: 150px;
-            /* removed fixed flex height to allow modest growth if needed,
-               but typically we want it to be scrollable if too long.
-               Let's set a max-height or flex basis */
-            flex: 0 0 auto;
-            max-height: 300px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-            flex-shrink: 0;
+        .form-content::-webkit-scrollbar {
+            width: 14px;
         }
 
-        .table-responsive {
+        .form-content::-webkit-scrollbar-thumb {
+            background: rgba(31, 109, 177, 0.25);
+            border-radius: 8px;
+            border: 3px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .section-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: linear-gradient(90deg, #1F6DB1 0%, #165A96 100%);
+            color: var(--white);
+            padding: 5px 10px;
+            font-weight: 700;
+            font-size: 10.5px;
+            border: 1px solid #165A96;
+            border-radius: 4px;
+            box-shadow: 0 6px 16px rgba(44, 62, 80, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.3px;
+        }
+
+        .section-body {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-row label {
+            min-width: 120px;
+            text-align: right;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .label-blue {
+            color: var(--primary) !important;
+        }
+
+        .form-row.two-col {
+            gap: 14px;
+        }
+
+        .form-row.two-col .col {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-row.two-col .col label {
+            min-width: 110px;
+        }
+
+        .form-row.two-col .col input {
+            flex: 0 0 190px;
+        }
+
+        input[type="text"] {
+            height: 24px;
+            padding: 3px 8px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-dark);
+            background: #fdfefe;
+            transition: border 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(31, 109, 177, 0.12);
+        }
+
+        .kairo-client-control {
+            display: grid;
+            grid-template-columns: 140px 1fr auto;
+            align-items: center;
+            gap: 0;
             width: 100%;
+            max-width: 520px;
+        }
+
+        .kairo-client-control__id {
+            border-right: none;
+            border-radius: var(--radius) 0 0 var(--radius);
+            background: var(--white);
+        }
+
+        .kairo-client-control__name {
+            border-left: none;
+            border-radius: 0;
+            min-width: 220px;
+            background: linear-gradient(180deg, #f9fbff 0%, #ecf3fb 100%);
+        }
+
+        .kairo-client-control__name[readonly] {
+            color: var(--text-muted);
+        }
+
+        .kairo-client-control .btn-lookup {
+            border-radius: 0 var(--radius) var(--radius) 0;
+            margin-left: 0;
+        }
+
+        .btn-lookup {
+            width: 28px;
+            height: 24px;
+            border: 1px solid var(--primary);
+            background: var(--white);
+            color: var(--primary);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-lookup:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-plus {
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            border-radius: var(--radius);
+            color: var(--text-muted);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-plus:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(31, 109, 177, 0.08);
+        }
+
+        .behind-scene {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .behind-scene .form-row.two-col .col input {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .behind-scene .form-row.two-col .col .btn-plus {
+            margin-left: 4px;
+        }
+
+        .table-wrapper {
+            overflow: auto;
+            max-height: 280px;
+            background: var(--white);
         }
 
         table {
             width: 100%;
-            font-size: 13px;
             border-collapse: collapse;
+            font-size: 11px;
         }
 
-        th {
-            background: #f8fafc;
+        thead th {
+            background: #f0f6fc;
             color: var(--primary);
-            /* Blue headers per common kairo style */
-            font-weight: 700;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
             text-align: left;
-            padding: 12px 20px;
-            border-bottom: 2px solid var(--border-color);
+            font-weight: 700;
             position: sticky;
             top: 0;
-            z-index: 10;
+            z-index: 5;
         }
 
-        td {
-            padding: 12px 20px;
-            border-bottom: 1px solid var(--border-color);
-            color: var(--text-main);
-            vertical-align: middle;
+        tbody td {
+            padding: 7px 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
         }
 
-        tr:hover td {
-            background-color: #f0f9ff;
+        tbody tr:hover {
+            background: rgba(31, 109, 177, 0.08);
             cursor: pointer;
         }
 
-        /* Scrollbar styling for table section */
-        .table-section::-webkit-scrollbar {
-            width: 6px;
+        .table-active {
+            background: rgba(31, 109, 177, 0.15) !important;
         }
 
-        .table-section::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
-            border-radius: 3px;
+        .clickable-row {
+            transition: background 0.15s ease;
         }
 
-        /* Behind The Scene Grid */
-        .bts-section {
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: white;
-            /* overflow: hidden; Removed to prevent clipping */
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .bts-header {
-            background: linear-gradient(135deg, #2563eb, #3b82f6);
-            color: white;
-            padding: 8px 15px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .bts-grid {
-            padding: 25px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
-        }
-
-        .bts-column {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .bts-field {
-            display: grid;
-            grid-template-columns: 140px 1fr 36px;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .bts-field.no-plus {
-            grid-template-columns: 140px 1fr;
-        }
-
-        .bts-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-align: right;
-        }
-
-        .bts-input {
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 6px 12px;
-            font-size: 13px;
-            height: 36px;
-            background: white;
-            color: var(--text-main);
-            transition: all 0.2s;
-        }
-
-        .bts-input:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .plus-btn {
-            width: 36px;
-            height: 36px;
-            border: 1px solid var(--border-color);
-            background: #f8fafc;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .plus-btn:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-
-        /* Top Search Section */
-        .search-section {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 20px;
-            padding: 10px 0;
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            flex-shrink: 0;
-        }
-
-        .search-label {
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--primary);
-            white-space: nowrap;
-            min-width: 140px;
-            text-align: right;
-        }
-
-        .search-input-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-            max-width: 800px;
-        }
-
-        .search-control {
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 8px 15px;
-            font-size: 13px;
-            height: 40px;
-            flex: 1;
-            background: white;
-            color: var(--text-main);
-            transition: all 0.2s;
-        }
-
-        .search-control:focus {
-            border-color: var(--primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .search-control:read-only {
-            background-color: #f8fafc;
-        }
-
-        .search-btn {
-            background: none;
-            border: none;
-            color: var(--primary);
-            cursor: pointer;
-            font-size: 18px;
-            padding: 0 10px;
-            transition: transform 0.2s;
-        }
-
-        .search-btn:hover {
-            transform: scale(1.1);
-            color: var(--primary-hover);
-        }
-
-        /* Bottom Audit Section */
         .audit-section {
-            padding: 20px;
-            border-top: 1px solid var(--border-color);
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            background: #f8fafc;
-        }
-
-        .audit-group {
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #F9FBFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: inset 0 1px 3px rgba(31, 109, 177, 0.1);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .audit-row {
-            display: grid;
-            grid-template-columns: 90px 1fr;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .audit-item {
+            display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 6px;
         }
 
-        .audit-label {
-            font-size: 10px;
-            font-weight: 700;
-            color: var(--text-muted);
+        .audit-item label {
+            min-width: 90px;
             text-align: right;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            font-size: 10px;
+            color: var(--text-muted);
         }
 
-        .audit-input {
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 4px 12px;
-            font-size: 11px;
-            height: 30px;
-            background: white;
-            color: #1e293b;
-            font-weight: 500;
+        .audit-item input {
+            width: 140px;
+            background: #eef4fb;
+            color: var(--text-muted);
+            font-weight: 600;
         }
 
-        .audit-input:read-only {
-            background-color: #f1f5f9;
-            color: #64748b;
-        }
-
-        /* Right Sidebar Actions */
-        .right-sidebar {
+        .action-panel {
+            width: 120px;
+            background: var(--secondary);
+            border-left: 1px solid var(--border);
+            padding: 12px 10px;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            gap: 10px;
-            background: rgba(248, 250, 252, 0.5);
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            padding: 10px;
+            gap: 12px;
+            flex-shrink: 0;
+            overflow-y: auto;
         }
 
-        .action-btn {
-            width: 100%;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid var(--border-color);
-            background: white;
-            color: var(--text-main);
+        .nav-group {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .btn-nav {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid var(--primary);
+            background: var(--white);
+            color: var(--primary);
             cursor: pointer;
-            transition: all 0.2s;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, color 0.2s ease;
         }
 
-        .action-btn:hover {
-            background: #f8fafc;
+        .btn-nav.green {
+            border-color: var(--success);
+            color: var(--success);
         }
 
-        .action-btn.primary {
+        .btn-nav:hover {
             background: var(--primary);
-            color: white;
-            border: none;
+            color: var(--white);
         }
 
-        .action-btn.primary:hover {
-            background: var(--primary-hover);
+        .btn-nav.green:hover {
+            background: var(--success);
+            color: var(--white);
         }
 
-        @media (max-width: 1100px) {
-            .main-wrapper {
-                grid-template-columns: 1fr;
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: auto;
+        }
+
+        .btn-action {
+            padding: 6px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--primary);
+            background: var(--white);
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 11px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+            text-align: center;
+        }
+
+        .btn-action:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-action.action-view {
+            border-color: var(--info);
+            color: var(--info);
+        }
+
+        .btn-action.action-view:hover {
+            background: var(--info);
+        }
+
+        .btn-action.action-add {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .btn-action.action-add:hover {
+            background: var(--success);
+        }
+
+        .btn-action.action-edit {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .btn-action.action-edit:hover {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-action.action-save {
+            border-color: var(--primary-dark);
+            color: var(--primary-dark);
+        }
+
+        .btn-action.action-save:hover {
+            background: var(--primary-dark);
+            color: var(--white);
+        }
+
+        .btn-action.action-cancel {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-action.action-cancel:hover {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .underline {
+            text-decoration: underline;
+        }
+
+        .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        .italic {
+            font-style: italic;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* Responsive Design - Better handling for small screens and zoom */
+        @media (max-width: 1400px) {
+            .sidebar {
+                width: 180px;
+            }
+
+            .action-panel {
+                width: 100px;
+            }
+
+            .kairo-client-control {
+                max-width: 450px;
+            }
+
+            .kairo-client-control__name {
+                min-width: 180px;
+            }
+
+            .form-row.two-col .col input {
+                flex: 0 0 160px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 160px;
+            }
+
+            .action-panel {
+                width: 90px;
+            }
+
+            .kairo-client-control {
+                max-width: 400px;
+                grid-template-columns: 120px 1fr auto;
+            }
+
+            .kairo-client-control__name {
+                min-width: 150px;
+            }
+
+            .form-row.two-col .col input {
+                flex: 0 0 140px;
+            }
+
+            .form-row.two-col .col label {
+                min-width: 90px;
+                font-size: 10px;
+            }
+
+            .form-row label {
+                min-width: 100px;
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
                 height: auto;
-                overflow: auto;
-            }
-
-            .left-nav,
-            .right-sidebar {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                display: flex;
                 flex-direction: row;
+                overflow-x: auto;
+                padding: 8px;
             }
 
-            .bts-grid {
-                grid-template-columns: 1fr;
+            .nav-section {
+                min-width: 200px;
+                margin-right: 12px;
+                margin-bottom: 0;
+            }
+
+            .action-panel {
+                width: 100%;
+                height: auto;
+                border-left: none;
+                border-top: 1px solid var(--border);
+                flex-direction: row;
+                flex-wrap: wrap;
+                order: 2;
+                padding: 8px;
+            }
+
+            .form-content {
+                order: 1;
+                padding: 12px 16px;
+            }
+
+            .nav-group {
+                margin-bottom: 0;
+                margin-right: 12px;
+            }
+
+            .action-buttons {
+                margin-top: 0;
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 4px;
+            }
+
+            .btn-action {
+                flex: 0 1 auto;
+                min-width: 80px;
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            .kairo-client-control {
+                max-width: 100%;
+                grid-template-columns: 100px 1fr auto;
+            }
+
+            .kairo-client-control__name {
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row.two-col {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .form-row.two-col .col {
+                width: 100%;
+            }
+
+            .form-row.two-col .col input {
+                flex: 1;
+                max-width: none;
+            }
+
+            .form-row.two-col .col label {
+                min-width: 80px;
+                text-align: left;
+            }
+
+            .form-row label {
+                min-width: 80px;
+                text-align: left;
+            }
+
+            .kairo-client-control {
+                grid-template-columns: 80px 1fr auto;
+            }
+
+            .section-card {
+                margin-bottom: 12px;
+            }
+
+            .section-body {
+                padding: 8px 12px;
+            }
+
+            .table-wrapper {
+                font-size: 10px;
+            }
+
+            thead th {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            tbody td {
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+        }
+
+        /* Zoom handling - scale down at higher zoom levels */
+        @media (min-resolution: 150dpi) and (max-width: 1400px) {
+            .form-content {
+                padding: 12px 16px;
+            }
+
+            .kairo-client-control {
+                max-width: 380px;
+            }
+
+            .form-row.two-col .col input {
+                flex: 0 0 130px;
             }
         }
     </style>
 </head>
 
 <body>
-    <div class="main-wrapper">
-        <!-- Dashboard Left Nav -->
-        <aside class="left-nav">
-            <div class="nav-header-select">
-                <span>View</span>
-                <i class="fas fa-chevron-down fa-xs"></i>
-            </div>
-            <ul class="nav-list">
-                <li><a href="#" class="nav-item-link">Account Statement</a></li>
-                <li><a href="#" class="nav-item-link">Loan Schedule</a></li>
-                <li><a href="#" class="nav-item-link">Loan History</a></li>
-                <li><a href="#" class="nav-item-link">Account Collaterals</a></li>
-                <li><a href="#" class="nav-item-link">Account Guarantors</a></li>
-                <li><a href="#" class="nav-item-link">Signature/Photograph</a></li>
-                <li><a href="#" class="nav-item-link">Graphical Client</a></li>
-                <li><a href="#" class="nav-item-link">Portfolio</a></li>
-            </ul>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="content-area">
-            <!-- Search Bar -->
-            <div class="search-section">
-                <div class="search-label">Client ID</div>
-                <div class="search-input-group">
-                    <input type="text" id="txtClientId" class="search-control">
-                    <input type="text" id="txtClientDescription" class="search-control" readonly
-                        placeholder="Client Name">
-                    <button class="search-btn"><i class="fas fa-search"></i></button>
-                </div>
-            </div>
-
-            <!-- Table -->
-            <div class="table-section">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Account Type</th>
-                                <th>Our Branch ID</th>
-                                <th>Product ID</th>
-                                <th>Account ID</th>
-                                <th>Clear Balance</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="5" class="text-muted italic">No records to display.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Behind The Scene -->
-            <div class="bts-section">
-                <div class="bts-header">Behind The Scene</div>
-                <div class="bts-grid">
-                    <!-- Left Column -->
-                    <div class="bts-column">
-                        <div class="bts-field"><label class="bts-label">Clear Balance</label><input type="text"
-                                class="bts-input" id="txtClearBalance">
-                            <div class="plus-btn">+</div>
-                        </div>
-                        <div class="bts-field"><label class="bts-label">Unclear Balance</label><input type="text"
-                                class="bts-input" id="txtUnclearBalance">
-                            <div class="plus-btn">+</div>
-                        </div>
-                        <div class="bts-field"><label class="bts-label">Un Supervised Credits</label><input type="text"
-                                class="bts-input" id="txtUnSupervisedCredits">
-                            <div class="plus-btn">+</div>
-                        </div>
-                        <div class="bts-field"><label class="bts-label">Un Supervised Debits</label><input type="text"
-                                class="bts-input" id="txtUnSupervisedDebits">
-                            <div class="plus-btn">+</div>
-                        </div>
-                        <div class="bts-field"><label class="bts-label">Drawing Power</label><input type="text"
-                                class="bts-input" id="txtDrawingPower">
-                            <div class="plus-btn">+</div>
-                        </div>
-                        <div class="bts-field"><label class="bts-label">Freezed Amount</label><input type="text"
-                                class="bts-input" id="txtFreezedAmount">
-                            <div class="plus-btn">+</div>
-                        </div>
-                        <div class="bts-field no-plus"><label class="bts-label">Minimum Balance</label><input
-                                type="text" class="bts-input" id="txtMinimumBalance"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Deposit Balance</label><input
-                                type="text" class="bts-input" id="txtDepositBalance"></div>
+    <div class="window customer-query-window">
+        <div class="main-container">
+            <aside class="sidebar">
+                <div class="nav-section" data-nav-section>
+                    <div class="nav-header">
+                        <span class="nav-label"><i class="bi bi-eye me-2" aria-hidden="true"></i>View</span>
+                        <button type="button" class="nav-arrow" aria-expanded="true" aria-controls="nav-view">
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <!-- Right Column -->
-                    <div class="bts-column">
-                        <div class="bts-field no-plus"><label class="bts-label">Currency ID</label><input type="text"
-                                class="bts-input" id="txtCurrencyID"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Available Balance</label><input
-                                type="text" class="bts-input" id="txtAvailableBalance"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Total Balance</label><input type="text"
-                                class="bts-input" id="txtTotalBalance"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Credit Interest</label><input
-                                type="text" class="bts-input" id="txtCreditInterest"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Debit Interest</label><input type="text"
-                                class="bts-input" id="txtDebitInterest"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Open Date</label><input type="text"
-                                class="bts-input" id="txtOpenDate"></div>
-                        <div class="bts-field no-plus"><label class="bts-label">Status</label><input type="text"
-                                class="bts-input" id="txtStatus"></div>
+                    <div class="nav-items" id="nav-view">
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-file-earmark-text me-2"
+                                aria-hidden="true"></i>Account Statement</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-calendar3 me-2"
+                                aria-hidden="true"></i>Loan Schedule</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-clock-history me-2"
+                                aria-hidden="true"></i>Loan History</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-shield-lock me-2"
+                                aria-hidden="true"></i>Account Collaterals</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-person-check me-2"
+                                aria-hidden="true"></i>Account Guarantors</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-image me-2"
+                                aria-hidden="true"></i>Signature/Photograph</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-bar-chart me-2"
+                                aria-hidden="true"></i>Graphical Client</a>
+                        <a href="#" class="nav-item-link sidebar-item"><i class="bi bi-briefcase me-2"
+                                aria-hidden="true"></i>Portfolio</a>
                     </div>
                 </div>
-
-                <!-- Audit Section Inside BTS like previous screens -->
-                <div class="audit-section">
-                    <div class="audit-group">
-                        <div class="audit-row"><label class="audit-label">Created By</label><input type="text"
-                                class="audit-input" id="txtCreatedBy" readonly></div>
-                        <div class="audit-row"><label class="audit-label">Created On</label><input type="text"
-                                class="audit-input" id="txtCreatedOn" readonly></div>
+                <div class="nav-section is-collapsed" data-nav-section>
+                    <div class="nav-header">
+                        <span class="nav-label"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Recent
+                            Activities</span>
+                        <button type="button" class="nav-arrow" aria-expanded="false" aria-controls="nav-recent">
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
                     </div>
-                    <div class="audit-group">
-                        <div class="audit-row"><label class="audit-label">Modified By</label><input type="text"
-                                class="audit-input" id="txtModifiedBy" readonly></div>
-                        <div class="audit-row"><label class="audit-label">Modified On</label><input type="text"
-                                class="audit-input" id="txtModifiedOn" readonly></div>
-                    </div>
-                    <div class="audit-group">
-                        <div class="audit-row"><label class="audit-label">Supervised By</label><input type="text"
-                                class="audit-input" id="txtSupervisedBy" readonly></div>
-                        <div class="audit-row"><label class="audit-label">Supervised On</label><input type="text"
-                                class="audit-input" id="txtSupervisedOn" readonly></div>
+                    <div class="nav-items" id="nav-recent" hidden>
+                        <span class="nav-item-link sidebar-item"><i class="bi bi-hash me-2" aria-hidden="true"></i>0101
+                            0000000000</span>
                     </div>
                 </div>
-            </div>
-        </main>
+            </aside>
 
-        <!-- Right Side Actions -->
-        <aside class="right-sidebar">
-            <button class="action-btn">
-                <i class="fas fa-eye"></i> View
-            </button>
-            <button class="action-btn primary">
-                <i class="fas fa-times"></i> Cancel
-            </button>
-        </aside>
+            <main class="form-content">
+                <section class="section-card">
+                    <div class="section-header">Client Selection</div>
+                    <div class="section-body">
+                        <div class="form-row">
+                            <label class="label-blue" for="txtClientId">Client ID</label>
+                            <div class="kairo-client-control" data-kairo-client-control>
+                                <input type="text" id="txtClientId" class="kairo-client-control__id"
+                                    aria-label="Client ID">
+                                <input type="text" id="txtClientDescription" class="kairo-client-control__name"
+                                    aria-label="Client Name" placeholder="Client Name" readonly>
+                                <button type="button" class="btn-lookup search-btn" aria-label="Search Client">
+                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-card table-card">
+                    <div class="section-header">Account Details</div>
+                    <div class="section-body">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Account Type</th>
+                                        <th>Our Branch ID</th>
+                                        <th>Product ID</th>
+                                        <th>Account ID</th>
+                                        <th>Clear Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="5" class="text-muted italic text-center">No records to display.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section-card">
+                    <div class="section-header">Behind The Scene</div>
+                    <div class="section-body">
+                        <div class="behind-scene">
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Clear Balance</label>
+                                    <input type="text" id="txtClearBalance" readonly>
+                                </div>
+                                <div class="col">
+                                    <label>Currency ID</label>
+                                    <input type="text" id="txtCurrencyID" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Unclear Balance</label>
+                                    <input type="text" id="txtUnclearBalance" readonly>
+                                    <button type="button" class="btn-plus"
+                                        aria-label="Unclear Balance history">+</button>
+                                </div>
+                                <div class="col">
+                                    <label>Available Balance</label>
+                                    <input type="text" id="txtAvailableBalance" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Un Supervised Credits</label>
+                                    <input type="text" id="txtUnSupervisedCredits" readonly>
+                                    <button type="button" class="btn-plus"
+                                        aria-label="Un Supervised Credits history">+</button>
+                                </div>
+                                <div class="col">
+                                    <label>Total Balance</label>
+                                    <input type="text" id="txtTotalBalance" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Un Supervised Debits</label>
+                                    <input type="text" id="txtUnSupervisedDebits" readonly>
+                                    <button type="button" class="btn-plus"
+                                        aria-label="Un Supervised Debits history">+</button>
+                                </div>
+                                <div class="col">
+                                    <label>Credit Interest</label>
+                                    <input type="text" id="txtCreditInterest" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Drawing Power</label>
+                                    <input type="text" id="txtDrawingPower" readonly>
+                                    <button type="button" class="btn-plus" aria-label="Drawing Power history">+</button>
+                                </div>
+                                <div class="col">
+                                    <label>Debit Interest</label>
+                                    <input type="text" id="txtDebitInterest" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Freezed Amount</label>
+                                    <input type="text" id="txtFreezedAmount" readonly>
+                                    <button type="button" class="btn-plus"
+                                        aria-label="Freezed Amount history">+</button>
+                                </div>
+                                <div class="col">
+                                    <label>Open Date</label>
+                                    <input type="text" id="txtOpenDate" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Minimum Balance</label>
+                                    <input type="text" id="txtMinimumBalance" readonly>
+                                </div>
+                                <div class="col">
+                                    <label>Status</label>
+                                    <input type="text" id="txtStatus" readonly>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Deposit Balance</label>
+                                    <input type="text" id="txtDepositBalance" readonly>
+                                </div>
+                                <div class="col"></div>
+                            </div>
+                        </div>
+
+                        <div class="audit-section">
+                            <div class="audit-row">
+                                <div class="audit-item">
+                                    <label>Created By</label>
+                                    <input type="text" id="txtCreatedBy" readonly>
+                                </div>
+                                <div class="audit-item">
+                                    <label>Modified By</label>
+                                    <input type="text" id="txtModifiedBy" readonly>
+                                </div>
+                                <div class="audit-item">
+                                    <label>Supervised By</label>
+                                    <input type="text" id="txtSupervisedBy" readonly>
+                                </div>
+                            </div>
+                            <div class="audit-row">
+                                <div class="audit-item">
+                                    <label>Created On</label>
+                                    <input type="text" id="txtCreatedOn" readonly>
+                                </div>
+                                <div class="audit-item">
+                                    <label>Modified On</label>
+                                    <input type="text" id="txtModifiedOn" readonly>
+                                </div>
+                                <div class="audit-item">
+                                    <label>Supervised On</label>
+                                    <input type="text" id="txtSupervisedOn" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <aside class="action-panel">
+                <div class="action-buttons">
+                    <button type="button" class="btn-action action-btn action-view underline">View</button>
+                    <button type="button" class="btn-action action-btn action-cancel">Cancel</button>
+                </div>
+            </aside>
+        </div>
     </div>
     <script src="../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="../../assets/js/pages/customer-management/customer-query.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('[data-nav-section]').forEach(function (section) {
+                var header = section.querySelector('.nav-header');
+                var arrow = section.querySelector('.nav-arrow');
+                var items = section.querySelector('.nav-items');
+
+                if (!header || !items) {
+                    return;
+                }
+
+                var toggle = function () {
+                    var isHidden = items.hasAttribute('hidden');
+                    if (isHidden) {
+                        items.removeAttribute('hidden');
+                        section.classList.remove('is-collapsed');
+                        arrow.setAttribute('aria-expanded', 'true');
+                    } else {
+                        items.setAttribute('hidden', '');
+                        section.classList.add('is-collapsed');
+                        arrow.setAttribute('aria-expanded', 'false');
+                    }
+                };
+
+                header.addEventListener('click', function (event) {
+                    if (event.target !== arrow) {
+                        toggle();
+                    }
+                });
+
+                arrow.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    toggle();
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

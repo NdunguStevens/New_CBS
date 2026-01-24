@@ -38,7 +38,7 @@
 
             // Add timeout wrapper
             const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error(`Application search timeout (>5000ms)`)), 5000)
+                setTimeout(() => reject(new Error(`Application search timeout (>30000ms)`)), 30000)
             );
 
             try {
