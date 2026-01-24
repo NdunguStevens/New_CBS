@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repayment Accounts</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="repayment-accounts-modal.css">
+</head>
+<body>
+    <div class="repayment-accounts-container">
+        <!-- Repayment Account Details Card -->
+        <div class="form-card">
+            <div class="card-header">
+                <i class="bi bi-bank"></i> Repayment Account Details
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group-checkbox">
+                        <input type="checkbox" id="isRepaymentAccount" class="form-check-input">
+                        <label for="isRepaymentAccount">Is Repayment Account</label>
+                    </div>
+                    
+                    <div class="form-group-checkbox">
+                        <input type="checkbox" id="isMainRepaymentAccount" class="form-check-input">
+                        <label for="isMainRepaymentAccount">Is Main Repayment Account</label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="recoveryOrder">Recovery Order</label>
+                        <input type="number" id="recoveryOrder" class="form-input" placeholder="Enter recovery order">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn-action btn-alter" id="alterBtn">
+                        <i class="bi bi-pencil-square"></i> Alter
+                    </button>
+                    <button type="button" class="btn-action btn-update" id="updateBtn">
+                        <i class="bi bi-check-circle"></i> Update
+                    </button>
+                    <button type="button" class="btn-action btn-clear" id="clearBtn">
+                        <i class="bi bi-x-circle"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Repayment Accounts Table -->
+        <div class="form-card">
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>IsRepaymentAccount</th>
+                            <th>Repayment AccountID</th>
+                            <th>Account Name</th>
+                            <th>IsMainRepaymentAccount</th>
+                            <th>Recovery Order</th>
+                        </tr>
+                    </thead>
+                    <tbody id="repaymentAccountsTableBody">
+                        <tr>
+                            <td colspan="5" class="no-records">No records to display.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Behind The Scene Card -->
+        <div class="form-card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Behind The Scene
+            </div>
+            <div class="card-body">
+                <div class="form-row-meta">
+                    <div class="form-group-meta">
+                        <label>Modified By</label>
+                        <input type="text" id="modifiedBy" class="form-input-meta" readonly>
+                    </div>
+                    <div class="form-group-meta">
+                        <label>Modified On</label>
+                        <input type="text" id="modifiedOn" class="form-input-meta" readonly>
+                    </div>
+                    <div class="form-group-meta">
+                        <label>Supervised By</label>
+                        <input type="text" id="supervisedBy" class="form-input-meta" readonly>
+                    </div>
+                    <div class="form-group-meta">
+                        <label>Supervised On</label>
+                        <input type="text" id="supervisedOn" class="form-input-meta" readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="bottom-actions">
+            <button type="button" class="btn-primary" id="editBtn">
+                <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button type="button" class="btn-success" id="saveBtn">
+                <i class="bi bi-save"></i> Save
+            </button>
+            <button type="button" class="btn-secondary" id="cancelBtn">
+                <i class="bi bi-x-lg"></i> Cancel
+            </button>
+            <button type="button" class="btn-back" id="backBtn">
+                <i class="bi bi-arrow-left"></i> Back
+            </button>
+        </div>
+    </div>
+
+    <!-- Account Search Modal -->
+    <div class="modal fade" id="accountSearchModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-search"></i> Search Account
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="search-box mb-3">
+                        <input type="text" id="accountSearchInput" class="form-control" placeholder="Search by Account ID or Name...">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Account ID</th>
+                                    <th>Account Name</th>
+                                    <th>Account Type</th>
+                                    <th>Balance</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accountSearchResults">
+                                <tr>
+                                    <td colspan="5" class="text-center">Enter search criteria...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="repayment-accounts-modal.js"></script>
+</body>
+</html>

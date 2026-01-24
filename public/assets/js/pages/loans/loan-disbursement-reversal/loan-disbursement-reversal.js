@@ -25,6 +25,8 @@
     const form = document.getElementById("loanDisbursementReversalForm");
     if (!form) return;
 
+    let currentEventType = "None";
+
     const actionButtons = {
       view: form.querySelector("[data-action='view']"),
       edit: form.querySelector("[data-action='edit']"),
@@ -100,18 +102,22 @@
 
     const hookEvents = () => {
       form.querySelectorAll("[data-lookup]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const kind = btn.getAttribute("data-lookup");
-          alert(`Lookup (${kind}) not wired yet.`);
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (global.LoanDisbursementReversalService?.initializeLookupButtons) {
+            global.LoanDisbursementReversalService.initializeLookupButtons();
+          }
         });
       });
 
       actionButtons.view?.addEventListener("click", () => {
+        syncEventType("View");
         restoreSnapshot();
         setFormMode("view");
       });
 
       actionButtons.edit?.addEventListener("click", () => {
+        syncEventType("Edit");
         takeSnapshot();
         setFormMode("edit");
         form.elements.ClientID?.focus();
@@ -133,7 +139,8 @@
             BranchID: form.elements.BranchID?.value,
             ClientID: form.elements.ClientID?.value,
             AccountID: form.elements.AccountID?.value,
-            LoanSeries: form.elements.LoanSeries?.value
+            LoanSeries: form.elements.LoanSeries?.value,
+            EventType: currentEventType
           },
           cancellation: {
             Reason: form.elements.Reason?.value,
@@ -147,8 +154,29 @@
       });
     };
 
+    const syncEventType = (nextType) => {
+      currentEventType = nextType || "None";
+      if (global.LoanDisbursementReversalService?.setEventType) {
+        global.LoanDisbursementReversalService.setEventType(currentEventType);
+      }
+    };
+
+    const bindEventTypeButtons = () => {
+      if (actionButtons.view) {
+        actionButtons.view.addEventListener("click", () => syncEventType("View"));
+      }
+      if (actionButtons.edit) {
+        actionButtons.edit.addEventListener("click", () => syncEventType("Edit"));
+      }
+    };
+
     initEmbeddedState();
     hookEvents();
+    bindEventTypeButtons();
+    syncEventType("None");
+    if (global.LoanDisbursementReversalService?.initializeLookupButtons) {
+      global.LoanDisbursementReversalService.initializeLookupButtons();
+    }
     seedBTS();
     takeSnapshot();
     setFormMode("view");
