@@ -41,17 +41,19 @@
     <form id="lcpo-form" class="cm-shell-form" autocomplete="off" novalidate>
       <aside class="cm-legacy-nav card-surface" aria-label="Form navigation">
         <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
+          <button type="button" class="cm-nav-toggle" style="background: #357ABD; color: #fff; border: none; border-radius: 4px; padding: 8px 12px; font-weight: 600;" 
             onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-caret-up-fill'); this.querySelector('.bi').classList.toggle('bi-caret-down-fill');">
-            <span class="cm-nav-toggle__label">DataEntry</span>
+            <span class="cm-nav-toggle__label"><i class="bi bi-pencil-square" aria-hidden="true"></i> DataEntry</span>
             <i class="bi bi-caret-down-fill" aria-hidden="true"></i>
           </button>
-          <div class="cm-nav-items is-collapsed">
-            <button type="button" class="lcpo-dataentry-item" data-lcpo-dataentry="lc-banks" aria-current="true">
-              LC Banks
+          <div class="cm-nav-items is-collapsed" style="background: #4A90E2; border-radius: 4px; margin-top: 4px;">
+            <button type="button" class="lcpo-dataentry-item" data-lcpo-dataentry="lc-banks" aria-current="true" style="background: #4A90E2; color: #fff; border: none; border-radius: 4px; margin: 2px 0; padding: 8px 12px; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+              <i class="bi bi-bank" aria-hidden="true"></i>
+              <span>LC Banks</span>
             </button>
-            <button type="button" class="lcpo-dataentry-item" data-lcpo-dataentry="lc-more-info">
-              LC More Info
+            <button type="button" class="lcpo-dataentry-item" data-lcpo-dataentry="lc-more-info" style="background: #4A90E2; color: #fff; border: none; border-radius: 4px; margin: 2px 0; padding: 8px 12px; font-weight: 500; display: flex; align-items: center; gap: 6px;">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              <span>LC More Info</span>
             </button>
           </div>
         </div>
@@ -106,7 +108,7 @@
               </div>
 
               <div class="lcpo-row">
-                <label class="lcpo-label" for="clientId">Client ID</label>
+                <label class="lcpo-label" for="clientId"><i class="bi bi-person-badge" aria-hidden="true"></i> Client ID</label>
                 <div class="lcpo-control">
                   <div class="input-group lcpo-input-group">
                     <input id="clientId" name="ClientID" type="text" class="form-control lcpo-code" data-editable="true" />
@@ -120,7 +122,7 @@
               </div>
 
               <div class="lcpo-row">
-                <label class="lcpo-label" for="productId">Product ID</label>
+                <label class="lcpo-label" for="productId"><i class="bi bi-box-seam" aria-hidden="true"></i> Product ID</label>
                 <div class="lcpo-control">
                   <div class="input-group lcpo-input-group">
                     <input id="productId" name="ProductID" type="text" class="form-control lcpo-code" data-editable="true" />
@@ -134,7 +136,7 @@
               </div>
 
               <div class="lcpo-row">
-                <label class="lcpo-label lcpo-label--muted" for="accountId">Account ID</label>
+                <label class="lcpo-label lcpo-label--muted" for="accountId"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i> Account ID</label>
                 <div class="lcpo-control">
                   <div class="input-group lcpo-input-group">
                     <input id="accountId" name="AccountID" type="text" class="form-control lcpo-code" data-editable="true" />
@@ -172,7 +174,7 @@
               </div>
 
               <div class="lcpo-row">
-                <label class="lcpo-label" for="applicationStatus">Application Status</label>
+                <label class="lcpo-label" for="applicationStatus"><i class="bi bi-info-circle" aria-hidden="true"></i> Application Status</label>
                 <div class="lcpo-control">
                   <input id="applicationStatus" name="ApplicationStatus" type="text" class="form-control lcpo-status" readonly
                     value="" aria-label="Application status" />
@@ -251,8 +253,7 @@
             </button>
           </div>
         </div>
-
-        <div class="cm-legacy-actions__group">
+        <div class="cm-legacy-actions__group" style="position: absolute; right: 24px; bottom: 24px;">
           <button type="button" class="lcpo-legacy-action" data-lcpo-action="view">
             <i class="bi bi-eye-fill" aria-hidden="true"></i>
             <span>View</span>

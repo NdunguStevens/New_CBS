@@ -332,3 +332,55 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// Modal handling for data entry
+(function() {
+    const popupModalEl = document.getElementById('centerMaintenanceDataEntryModal');
+    const popupFrame = document.getElementById('centerMaintenanceDataEntryFrame');
+    const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
+    const popupTitle = document.getElementById('centerMaintenanceDataEntryTitle');
+
+    const openPopup = (src, title) => {
+        if (!popupModal || !popupFrame) return;
+        popupFrame.src = src;
+        if (popupTitle && title) {
+            popupTitle.textContent = title;
+        }
+        popupModal.show();
+    };
+
+    const closePopup = () => {
+        if (!popupModal) return;
+        popupModal.hide();
+    };
+
+    if (popupModalEl && popupFrame) {
+        popupModalEl.addEventListener('hidden.bs.modal', () => {
+            popupFrame.src = 'about:blank';
+        });
+
+        window.addEventListener('message', (event) => {
+            if (event?.data?.type !== 'kairo-dataentry-close') return;
+            if (event.source !== popupFrame.contentWindow) return;
+            closePopup();
+        });
+    }
+
+    const setActiveNavItem = (btn) => {
+        const items = btn.closest('.cm-nav-items');
+        if (!items) return;
+        items.querySelectorAll('.cm-legacy-nav__item').forEach((el) => el.classList.remove('is-active'));
+        btn.classList.add('is-active');
+    };
+
+    document.querySelector('.cm-legacy-nav')?.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('button[data-mcn-open]');
+        if (!btn) return;
+        e.preventDefault();
+        const src = btn.getAttribute('data-mcn-open');
+        if (!src) return;
+        const title = btn.querySelector('span')?.textContent || 'Data Entry';
+        setActiveNavItem(btn);
+        openPopup(src, title);
+    });
+})();

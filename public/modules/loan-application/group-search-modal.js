@@ -327,7 +327,11 @@
      * Show error message
      */
     function showError(message) {
-        alert(message); // Replace with toast notification if available
+        if (window.NotificationService) {
+            window.NotificationService.error(message);
+        } else {
+            alert(message);
+        }
     }
 
     /**
