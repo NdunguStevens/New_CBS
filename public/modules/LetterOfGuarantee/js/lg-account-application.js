@@ -125,10 +125,14 @@
     }
 
     console.log('[LGAccountApplication] clearForm() complete');
+    
+    // Reset UpdateCount cache
+    viewedUpdateCount = null;
   }
 
   // Tracks whether the current form is showing a successfully-loaded record.
   let hasLoadedRecord = false;
+  let viewedUpdateCount = null;
 
   // Prevent mutation-observer feedback loops and excessive DOM churn.
   let isApplyingModeButtonState = false;
@@ -814,9 +818,27 @@
           return false;
         }
         if (action === 'cancel') {
+          // Clear all controls
+          clearForm();
+          
+          // Set Application Date to system working date
+          const workingDate = getSystemWorkingDate();
+          const applicationDateFormatted = formatDate(workingDate);
+          setFieldValue('ApplicationDate', applicationDateFormatted);
+          
           // Return to view mode
-          if (form) setMode(form, 'view');
+          if (form) {
+            setMode(form, 'view');
+            
+            // Activate View and Add buttons
+            const viewBtn = form.querySelector('[data-lg-mode="view"]');
+            const addBtn = form.querySelector('[data-lg-mode="add"]');
+            if (viewBtn) viewBtn.disabled = false;
+            if (addBtn) addBtn.disabled = false;
+          }
+          
           applyModeButtonState();
+          hasLoadedRecord = false;
           return false;
         }
         // Delete action can be implemented later
@@ -1594,6 +1616,18 @@
       setFieldValue(fieldId, value);
     });
 
+    // Capture UpdateCount from viewed record for use in edits
+    const updateCountVal = firstNonEmpty(
+      pick(appData, ['UpdateCount', 'Update_Count']),
+      appData?.UpdateCount,
+      appData?.updatecount
+    );
+    if (updateCountVal !== undefined && updateCountVal !== null && String(updateCountVal).trim() !== '') {
+      viewedUpdateCount = String(updateCountVal).trim();
+    } else {
+      viewedUpdateCount = null;
+    }
+
     console.log('[LGAccountApplication] View response payload:', data);
     console.log('[LGAccountApplication] Bound row keys:', Object.keys(appData || {}));
 
@@ -1739,27 +1773,42 @@
   }
 
   // Build the OldAPI request payload for Add/Edit LG Account Application
-  function buildSaveRequestDataFromForm() {
+  function buildSaveRequestDataFromForm(isAdd) {
     const getVal = (id) => String(document.getElementById(id)?.value || '').trim();
+    const getValOrNull = (id) => {
+      const val = getVal(id);
+      return val === '' ? null : val;
+    };
+
+    const todayStr = formatDate(new Date());
+    const currentOperator = getOperatorId();
 
     const data = {
-      OurBranchID: getVal('BranchID'),
-      ApplicationID: getVal('ApplicationID'),
-      OperatorID: getOperatorId(),
-      Direction: '0',
-      BankID: getBankId(),
+      OurBranchID: getValOrNull('BranchID'),
+      ApplicationID: (getValOrNull('ApplicationID')||''),
 
-      ClientID: getVal('ClientID'),
-      ProductID: getVal('ProductID'),
-      AccountID: getVal('AccountID'),
-      PurposeID: getVal('PurposeID'),
-      LimitAmount: getVal('LimitAmount'),
-      LocalAmount: getVal('LocalAmount'),
-      ExchangeRate: getVal('ExchangeRate'),
-      ExpiryDate: getVal('ExpiryDate'),
-      ApplicationDate: getVal('ApplicationDate'),
-      ReferenceNo: getVal('ReferenceNo'),
-      Remarks: getVal('Remarks')
+      ClientID: getValOrNull('ClientID'),
+      ProductID: getValOrNull('ProductID'),
+      AccountID: getValOrNull('AccountID'),
+      PurposeID: getValOrNull('PurposeID'),
+      LimitAmount: getValOrNull('LimitAmount'),
+      LocalAmount: getValOrNull('LocalAmount'),
+      ExchangeRate: getValOrNull('ExchangeRate'),
+      ExpiryDate: getValOrNull('ExpiryDate'),
+      ApplicationDate: getValOrNull('ApplicationDate'),
+      ReferenceNumber: getValOrNull('ReferenceNo'),
+      Remarks: getValOrNull('Remarks'),
+
+      UpdateCount: isAdd ? 1 : (viewedUpdateCount || 1),
+      CreatedBy: isAdd ? currentOperator : (getValOrNull('CreatedBy') || currentOperator),
+      CreatedOn: isAdd ? todayStr : (getValOrNull('CreatedOn') || todayStr),
+      ModifiedBy: isAdd ? '' : currentOperator,
+      ModifiedOn: isAdd ? '' : todayStr,
+      SupervisedBy: '',
+      SupervisedOn: '',
+      RejectedBy: '',
+      RejectedOn: '',
+      RejectedReason: ''
     };
 
     return data;
@@ -1823,8 +1872,8 @@
       const saveBtn = form?.querySelector?.('[data-lg-action="save"]');
       if (saveBtn) saveBtn.disabled = true;
 
-      const requestData = buildSaveRequestDataFromForm();
-      const isAdd = mode === 'add' || !String(requestData.ApplicationID || '').trim();
+      const isAdd = mode === 'add' || !String(document.getElementById('ApplicationID')?.value || '').trim();
+      const requestData = buildSaveRequestDataFromForm(isAdd);
 
       const result = await LGService.addEditLGAccountApplication(requestData);
 
@@ -1842,7 +1891,24 @@
 
       showToast('Application Save Successfully', 'success');
       hasLoadedRecord = true;
-      if (form) setMode(form, 'view');
+      if (form) {
+        setMode(form, 'view');
+        // Disable Save, Add, Edit, View action buttons
+        const saveBtn = form.querySelector('[data-lg-action="save"]');
+        const addBtn = form.querySelector('[data-lg-mode="add"]');
+        const editBtn = form.querySelector('[data-lg-mode="edit"]');
+        const viewBtn = form.querySelector('[data-lg-mode="view"]');
+        
+        if (saveBtn) saveBtn.disabled = true;
+        if (addBtn) addBtn.disabled = true;
+        if (editBtn) editBtn.disabled = true;
+        if (viewBtn) viewBtn.disabled = false; // Keep view button enabled
+        
+        // Disable all input controls
+        form.querySelectorAll('input, select, textarea').forEach((el) => {
+          el.disabled = true;
+        });
+      }
       await handleViewApplication();
     } catch (error) {
       console.error('[LGAccountApplication] Error saving application:', error);
