@@ -5334,6 +5334,10 @@ body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-col-mon
   min-width: 140px;
 }
 
+body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-grid table tbody td {
+  font-weight: 700;
+}
+
 body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-status {
   padding: 2px 2px 0;
   font-weight: 800;

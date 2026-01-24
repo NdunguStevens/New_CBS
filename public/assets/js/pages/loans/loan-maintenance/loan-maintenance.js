@@ -956,6 +956,14 @@
       console.log('[LoanMaintenance] ===== ENTERING ENTRY MODE =====');
       currentMode = "entry";
       setAllFieldsDisabled(false);
+      
+      // Enable all search buttons in Entry mode
+      const searchButtons = form?.querySelectorAll('button.btn-outline-primary') || [];
+      searchButtons.forEach((btn) => {
+        btn.disabled = false;
+      });
+      console.log('[LoanMaintenance] Search buttons enabled, count:', searchButtons.length);
+      
       // In Entry mode: Only View is enabled, Edit/Save/Cancel are disabled
       setActionButtonsState({ view: true, edit: false, save: false, cancel: false });
       console.log('[LoanMaintenance] Entry mode set: View=enabled, Edit/Save/Cancel=disabled');
