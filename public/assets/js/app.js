@@ -1435,6 +1435,169 @@ function initLegacyModuleDashboard() {
   });
 }
 
+// --- Date picker support (calendar dropdown for date/month/year) ---
+// Usage: add `data-date-picker` to any <input> that should open a calendar.
+// We lazy-load Flatpickr via CDN to avoid wiring every page manually.
+let __flatpickrLoadPromise = null;
+
+function ensureFlatpickrLoaded() {
+  if (window.flatpickr) return Promise.resolve(true);
+  if (__flatpickrLoadPromise) return __flatpickrLoadPromise;
+
+  __flatpickrLoadPromise = new Promise((resolve, reject) => {
+    try {
+      const doc = document;
+
+      // Inject CSS once
+      if (!doc.querySelector('link[data-flatpickr-css="true"]')) {
+        const link = doc.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+        link.setAttribute('data-flatpickr-css', 'true');
+        doc.head?.appendChild(link);
+      }
+
+      // Inject JS once
+      const existing = doc.querySelector('script[data-flatpickr-js="true"]');
+      if (existing) {
+        // If another copy is already loading, wait a tick and resolve when present.
+        const check = () => {
+          if (window.flatpickr) return resolve(true);
+          setTimeout(check, 50);
+        };
+        check();
+        return;
+      }
+
+      const script = doc.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
+      script.defer = true;
+      script.setAttribute('data-flatpickr-js', 'true');
+      script.onload = () => resolve(Boolean(window.flatpickr));
+      script.onerror = () => reject(new Error('Failed to load flatpickr'));
+      doc.head?.appendChild(script);
+    } catch (e) {
+      reject(e);
+    }
+  });
+
+  return __flatpickrLoadPromise;
+}
+
+function initDatePickers() {
+  const isDateFieldName = (value) => /date/i.test(String(value || ''));
+
+  const isPlaceholderText = (text) => {
+    const t = String(text || '').trim().toLowerCase();
+    if (!t) return true;
+    return t === '--select--' || t === 'select' || t.includes('select');
+  };
+
+  const isDateLikeText = (text) => {
+    const t = String(text || '').trim();
+    if (!t) return false;
+    return (
+      /^\d{4}-\d{2}-\d{2}$/.test(t) ||
+      /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(t) ||
+      /^\d{1,2}\/[A-Za-z]{3}\/(\d{2}|\d{4})$/.test(t)
+    );
+  };
+
+  const upgradeLegacyDateSelects = () => {
+    const selects = Array.from(document.querySelectorAll('select'));
+    for (const sel of selects) {
+      const id = sel.getAttribute('id') || '';
+      const name = sel.getAttribute('name') || '';
+      if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
+      if (sel.disabled) continue;
+
+      // Heuristic: if it's a "date" select, it usually has only a placeholder option.
+      const options = Array.from(sel.options || []);
+      if (options.length > 3) continue;
+
+      const optionTexts = options.map((o) => (o.textContent || '').trim());
+      const hasNonPlaceholder = optionTexts.some((t) => !isPlaceholderText(t));
+      const hasRealList = options.some((o) => (o.value || '').trim() && !isPlaceholderText(o.textContent));
+
+      // Only auto-convert when it does NOT look like a real enumerated list.
+      if (hasRealList) continue;
+
+      // If all we have is placeholders (or placeholder + default date like 01/Jan/0001), convert.
+      if (!hasNonPlaceholder || optionTexts.every((t) => isPlaceholderText(t) || isDateLikeText(t))) {
+        const input = document.createElement('input');
+        input.type = 'text';
+
+        // Keep identity stable for existing scripts
+        if (id) input.id = id;
+        if (name) input.name = name;
+
+        // Preserve common attributes
+        input.className = (sel.className || '').replace(/\bform-select\b/g, 'form-control').trim() || 'form-control';
+        if (sel.hasAttribute('required')) input.setAttribute('required', '');
+        if (sel.getAttribute('aria-label')) input.setAttribute('aria-label', sel.getAttribute('aria-label'));
+        if (sel.getAttribute('aria-describedby')) input.setAttribute('aria-describedby', sel.getAttribute('aria-describedby'));
+
+        // Carry dataset
+        for (const [k, v] of Object.entries(sel.dataset || {})) {
+          input.dataset[k] = v;
+        }
+
+        input.setAttribute('data-date-picker', '');
+        input.setAttribute('placeholder', 'dd/mmm/yyyy');
+
+        // Best-effort initial value if a date-like option is present.
+        const dateLike = optionTexts.find((t) => isDateLikeText(t));
+        if (dateLike && !isPlaceholderText(dateLike) && dateLike !== '01/Jan/0001') {
+          input.value = dateLike;
+        }
+
+        sel.replaceWith(input);
+      }
+    }
+  };
+
+  // Upgrade old date dropdowns and auto-mark date text fields.
+  upgradeLegacyDateSelects();
+
+  for (const el of Array.from(document.querySelectorAll('input[type="text"], input:not([type])'))) {
+    const id = el.getAttribute('id') || '';
+    const name = el.getAttribute('name') || '';
+    if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
+    if (el.hasAttribute('readonly') || el.disabled) continue;
+    if (!el.hasAttribute('data-date-picker')) {
+      el.setAttribute('data-date-picker', '');
+      if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'dd/mmm/yyyy');
+    }
+  }
+
+  const inputs = Array.from(document.querySelectorAll('input[data-date-picker]'));
+  if (inputs.length === 0) return;
+
+  ensureFlatpickrLoaded()
+    .then((ok) => {
+      if (!ok || !window.flatpickr) {
+        // Fallback: try native date inputs if Flatpickr isn't available.
+        for (const el of inputs) {
+          if (el.type === 'text') el.type = 'date';
+        }
+        return;
+      }
+
+      for (const el of inputs) {
+        if (el._flatpickr) continue;
+        window.flatpickr(el, {
+          allowInput: true,
+          dateFormat: 'd/M/Y',
+          disableMobile: true,
+          monthSelectorType: 'dropdown'
+        });
+      }
+    })
+    .catch((err) => {
+      console.warn('[DatePicker] Failed to initialize date pickers', err);
+    });
+}
+
 function initApp() {
   const page = document.body.dataset.page;
 
@@ -1447,6 +1610,9 @@ function initApp() {
   requireAuth();
   populateUserMeta();
   wireLogoutButtons();
+
+  // Enable calendar pickers wherever inputs are marked.
+  initDatePickers();
 
   if (page === "client") {
     const startClientFlows = () => {
@@ -1477,6 +1643,16 @@ document.addEventListener("DOMContentLoaded", initApp);
 
 // Handle postMessage from iframes to open modals
 window.addEventListener('message', function (event) {
+  // Generic action telemetry from embedded iframes
+  if (event.data && event.data.type === 'kairo-action' && event.data.module && event.data.action) {
+    if (event.data.module === 'cash-transaction') {
+      console.log(`Cash Transaction (iframe): ${event.data.action} button clicked`);
+    } else {
+      console.log(`Iframe action: ${event.data.module}:${event.data.action}`);
+    }
+    return;
+  }
+
   if (event.data && event.data.action === 'openModal' && event.data.modalId) {
     const modalId = event.data.modalId;
     const bootstrapLib = window.bootstrap;

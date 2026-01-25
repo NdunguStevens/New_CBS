@@ -297,18 +297,37 @@
         });
 
         // Navigation section toggle (expand/collapse data entry)
-        document.querySelectorAll('.nav-arrow').forEach(arrow => {
+        document.querySelectorAll('.menu-arrow').forEach(arrow => {
             arrow.addEventListener('click', (e) => {
-                const navSection = e.currentTarget.closest('.nav-section');
-                const navItems = navSection.querySelector('.nav-items');
+                const menuSection = e.currentTarget.closest('.menu-section');
+                const menuItems = menuSection.querySelector('.menu-items');
                 const isExpanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
                 
                 if (isExpanded) {
-                    navItems.setAttribute('hidden', '');
+                    menuItems.setAttribute('hidden', '');
                     e.currentTarget.setAttribute('aria-expanded', 'false');
                     e.currentTarget.querySelector('i').className = 'bi bi-chevron-down';
                 } else {
-                    navItems.removeAttribute('hidden');
+                    menuItems.removeAttribute('hidden');
+                    e.currentTarget.setAttribute('aria-expanded', 'true');
+                    e.currentTarget.querySelector('i').className = 'bi bi-chevron-up';
+                }
+            });
+        });
+
+        // Card section toggle (expand/collapse form sections)
+        document.querySelectorAll('.card-toggle').forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                const card = e.currentTarget.closest('.card');
+                const cardBody = card.querySelector('.card-body');
+                const isExpanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
+                
+                if (isExpanded) {
+                    cardBody.setAttribute('hidden', '');
+                    e.currentTarget.setAttribute('aria-expanded', 'false');
+                    e.currentTarget.querySelector('i').className = 'bi bi-chevron-down';
+                } else {
+                    cardBody.removeAttribute('hidden');
                     e.currentTarget.setAttribute('aria-expanded', 'true');
                     e.currentTarget.querySelector('i').className = 'bi bi-chevron-up';
                 }
