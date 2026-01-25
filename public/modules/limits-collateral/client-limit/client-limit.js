@@ -433,7 +433,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function clearForm() {
         document.querySelectorAll('.form-content input:not([readonly]), .form-content select').forEach(el => {
-            el.value = '';
+            // Always clear value for clientId and currency fields
+            if (el.id === 'ClientId' || el.id === 'CurrencyId') {
+                el.value = '';
+            } else {
+                el.value = '';
+            }
         });
         currentData = null;
     }
@@ -512,17 +517,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function saveRecord() {
-        if (currentMode === 'VIEW') return;
+        console.log('[ClientLimit] Save button clicked, mode:', currentMode);
+        if (currentMode === 'VIEW') {
+            console.warn('[ClientLimit] Save ignored: in VIEW mode');
+            return;
+        }
 
         notifyParent('save');
 
         if (!LimitsCollateralService) {
+            console.error('[ClientLimit] Save aborted: LimitsCollateralService missing');
             showMessage('Services not ready (cannot save record).', 'error');
             return;
         }
 
         // Validate form before saving
-        if (!validateForm()) return;
+        if (!validateForm()) {
+            console.warn('[ClientLimit] Save aborted: form validation failed');
+            return;
+        }
 
         showMessage('Saving record...', 'info');
 
@@ -556,9 +569,12 @@ document.addEventListener('DOMContentLoaded', function () {
             NewRecord: currentMode === 'ADD' ? 1 : 0
         };
 
+        console.log('[ClientLimit] Save: prepared data', data);
+
         try {
             // Use addClientLimit for ADD operation
             const result = await LimitsCollateralService.addClientLimit(data);
+            console.log('[ClientLimit] Save: API response', result);
 
             if (result.success) {
                 showMessage('Record saved successfully.', 'success');
@@ -581,7 +597,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 showMessage(result.message || 'Failed to save record', 'error');
             }
         } catch (err) {
-            console.error('Error saving record:', err);
+            console.error('[ClientLimit] Error saving record:', err);
             showMessage('Error saving record.', 'error');
         } finally {
             // Re-enable button
@@ -916,7 +932,10 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 // --- Branch Name Auto-Population ---
-const branchMap = {
+const els = {
+  branchId: document.getElementById('branchId'),
+};
+ branchMap = {
     '0325': 'Tillil',
     '000001': 'BANCHAMLEAK TADLLEL',
     // Add more mappings as needed
@@ -925,7 +944,10 @@ function updateBranchName() {
     const code = els.branchId.value.trim();
     els.branchName.value = branchMap[code] || '';
 }
-els.branchId.addEventListener('change', updateBranchName);
-els.branchId.addEventListener('blur', updateBranchName);
-// Also update on page load if value is present
-if (els.branchId.value) updateBranchName();
+if (els.branchId) {
+    els.branchId.addEventListener('change', updateBranchName);
+    els.branchId.addEventListener('blur', updateBranchName);
+
+    // Also update on page load if value is present
+    if (els.branchId.value) updateBranchName();
+}

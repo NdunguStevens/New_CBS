@@ -543,13 +543,20 @@
     loadStaticDataService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
-    loadGroupInsuranceTypeService,
-    loadGeneralLedgerService,
+    
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
     waitForService,
-    getBasePath
+   loadGroupInsuranceTypeService: async function () {
+    return Promise.resolve();
+},
+
+loadGeneralLedgerService: async function () {
+    return Promise.resolve();
+},
+
+    getBasePath,
   };
 
   global.ServiceLoader = ServiceLoader;
