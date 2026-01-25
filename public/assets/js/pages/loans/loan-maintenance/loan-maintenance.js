@@ -956,6 +956,14 @@
       console.log('[LoanMaintenance] ===== ENTERING ENTRY MODE =====');
       currentMode = "entry";
       setAllFieldsDisabled(false);
+      
+      // Enable all search buttons in Entry mode
+      const searchButtons = form?.querySelectorAll('button.btn-outline-primary') || [];
+      searchButtons.forEach((btn) => {
+        btn.disabled = false;
+      });
+      console.log('[LoanMaintenance] Search buttons enabled, count:', searchButtons.length);
+      
       // In Entry mode: Only View is enabled, Edit/Save/Cancel are disabled
       setActionButtonsState({ view: true, edit: false, save: false, cancel: false });
       console.log('[LoanMaintenance] Entry mode set: View=enabled, Edit/Save/Cancel=disabled');
@@ -1364,29 +1372,30 @@
     const backBtn = document.getElementById("lmSubwindowBack");
 
     const viewRoutes = new Map([
-      ["installment-schedule", "View/Installment-Schedule/installment-schedule.html"],
-      ["loan-statement", "View/Loan-Statement/loan-statement.html"],
-      ["penalty-interest-waive-off-history", "View/Penalty-Interest-Waive-Off-History/penalty-interest-waive-off-history.html"],
-      ["loan-history", "View/Loan-History/loan-history.html"],
-      ["guarantors", "View/Guarantors/guarantors.html"],
-      ["loan-interest-worksheet", "View/Loan-Interest-Worksheet/loan-interest-worksheet.html"],
+      ["installment-schedule", "View/installment-schedule.html"],
+      ["loan-statement", "View/loan-statement.html"],
+      ["penalty-interest-waive-off-history", "View/penalty-interest-waive-off-history.html"],
+      ["loan-history", "View/loan-history.html"],
+      ["guarantors", "View/guarantors.html"],
+      ["loan-interest-worksheet", "View/loan-interest-worksheet.html"],
     ]);
 
     const dataEntryRoutes = new Map([
-      ["loan-collaterals", "Data-Entry/Loan-Collaterals/loan-collaterals.html"],
-      ["writeoff-recovery", "Data-Entry/Writeoff-Recovery/writeoff-recovery.html"],
-      ["insurance", "Data-Entry/Loan-Insurance/insurance.html"],
-      ["guarantor", "Data-Entry/Guarantor/guarantor.html"],
-      ["user-defined-fields", "Data-Entry/User-Defined-Fields-Loan/user-defined-fields.html"],
-      ["release-freeze", "Data-Entry/Release-Freeze-Instruction/release-freeze.html"],
-      // Legacy alias: these were treated as two separate menus, but are one module.
-      ["instruction", "Data-Entry/Release-Freeze-Instruction/release-freeze.html"],
-      ["loan-closing-opening", "Data-Entry/Loan-Closing-Opening/loan-closing-opening.html"],
-      ["loan-legal-remarks", "Data-Entry/Loan-Legal-Remarks/loan-legal-remarks.html"],
-      ["loan-utilization", "Data-Entry/Loan-Utilization/loan-utilization.html"],
-      ["loan-repayment-reversal", "Data-Entry/Loan-Repayment-Reversal/loan-repayment-reversal.html"],
-      ["legal-expense", "Data-Entry/Legal-Expense/legal-expense.html"],
-      ["repayment-accounts", "Data-Entry/Repayment-Accounts/repayment-accounts.html"],
+      ["guarantor", "dataentry/guarantor.html"],
+      ["instruction", "dataentry/instruction.html"],
+      ["insurance", "dataentry/insurance.html"],
+      ["legal-expense", "dataentry/legal-expense.html"],
+      ["loan-closing-opening", "dataentry/loan-closing-opening.html"],
+      ["loan-collaterals", "dataentry/loan-collaterals.html"],
+      ["loan-legal-remarks", "dataentry/loan-legal-remarks.html"],
+      ["loan-repayment-reversal", "dataentry/loan-repayment-reversal.html"],
+      ["loan-utilization", "dataentry/loan-utilization.html"],
+      ["repayment-accounts", "dataentry/repayment-accounts.html"],
+      ["release-freeze", "dataentry/release-freeze.html"],
+      ["user-defined-fields", "dataentry/user-defined-fields.html"],
+      ["writeoff-recovery", "dataentry/writeoff-recovery.html"],
+      ["loan-utilization-modal", "dataentry/loan-utilization-modal.html"],
+      ["repayment-accounts-modal", "dataentry/repayment-accounts-modal.html"],
     ]);
 
     let currentMainKey = "view";
