@@ -106,7 +106,7 @@ function setupEventListeners() {
     };
     
     Object.entries(actionButtons).forEach(([action, handler]) => {
-        const button = document.querySelector(`.action-btn[data-action="${action}"]`);
+        const button = document.querySelector(`.btn-action[data-mcs-action="${action}"]`);
         if (button) {
             button.addEventListener('click', handler);
         }
@@ -612,12 +612,12 @@ function setEditMode(enabled) {
 }
 
 function updateButtonStates() {
-    const viewBtn = document.querySelector('.action-btn[data-action="view"]');
-    const addBtn = document.querySelector('.action-btn[data-action="add"]');
-    const editBtn = document.querySelector('.action-btn[data-action="edit"]');
-    const deleteBtn = document.querySelector('.action-btn[data-action="delete"]');
-    const saveBtn = document.querySelector('.action-btn[data-action="save"]');
-    const cancelBtn = document.querySelector('.action-btn[data-action="cancel"]');
+    const viewBtn = document.querySelector('.btn-action[data-mcs-action="view"]');
+    const addBtn = document.querySelector('.btn-action[data-mcs-action="add"]');
+    const editBtn = document.querySelector('.btn-action[data-mcs-action="edit"]');
+    const deleteBtn = document.querySelector('.btn-action[data-mcs-action="delete"]');
+    const saveBtn = document.querySelector('.btn-action[data-mcs-action="save"]');
+    const cancelBtn = document.querySelector('.btn-action[data-mcs-action="cancel"]');
     
     // Cancel is always active
     if (cancelBtn) cancelBtn.style.opacity = '1';
