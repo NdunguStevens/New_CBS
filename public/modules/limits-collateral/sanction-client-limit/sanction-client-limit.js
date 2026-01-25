@@ -268,21 +268,29 @@
 
     // --- Actions ---
 
+
     async function handleSave() {
-        showMessage('Saving...', 'info');
-        setTimeout(() => {
-            showMessage('Saved successfully.', 'success');
-            switchMode('VIEW');
-        }, 1000);
+        console.log('Save button clicked');
+        if (currentMode === 'VIEW') {
+            showMessage('Warning: Click Add/Edit before Save.', 'warning');
+            return;
+        }
+        // Simulate normal flow: Save returns to VIEW
+        switchMode('VIEW');
+        showMessage('Saved (wiring only, no API).', 'info');
     }
 
+
     async function handleReject() {
+        console.log('Reject button clicked');
+        if (currentMode === 'VIEW' || !currentData) {
+            showMessage('Nothing to reject in View mode.', 'warning');
+            return;
+        }
         if (!confirm('Are you sure you want to reject this record?')) return;
-        showMessage('Rejecting...', 'info');
-        setTimeout(() => {
-            showMessage('Rejected successfully.', 'success');
-            switchMode('VIEW');
-        }, 1000);
+        clearForm();
+        switchMode('VIEW');
+        showMessage('Rejected (wiring only, no API).', 'info');
     }
 
     // --- Init ---
