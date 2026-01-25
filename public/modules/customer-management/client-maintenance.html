@@ -7,8 +7,8 @@
   <title>Client Maintenance · Customer Management</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260122" />
-  <link rel="stylesheet" href="../../assets/css/client-maintenance.css?v=20260123m" />
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260124final" />
+  <link rel="stylesheet" href="../../assets/css/client-maintenance-compact.css?v=20260125k" />
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
@@ -99,7 +99,7 @@
         <section class="cm-top-identifiers card-surface">
           <div class="cm-top-identifiers__grid">
             <div class="cbs-field">
-              <label class="cbs-label required" for="ClientID">Client ID</label>
+              <label class="bs-label-mand" for="ClientID">Client ID</label>
               <div class="input-group">
                 <input type="text" class="bs-input-text" id="ClientID" name="ClientID" placeholder="e.g. CSK00092"
                   required />
@@ -109,17 +109,17 @@
               </div>
             </div>
             <div class="cbs-field">
-              <label class="cbs-label required" for="memberType">Client Type</label>
+              <label class="bs-label-mand" for="memberType">Client Type</label>
               <select id="memberType" name="ClientTypeID" class="bs-select" data-lookup="clientTypes"
                 data-placeholder="Select type" required aria-label="Client Type" title="Client Type"></select>
             </div>
             <div class="cbs-field" data-client-scope="individual">
-              <label class="cbs-label" for="ApplicationID">Application ID</label>
+              <label class="bs-label" for="ApplicationID">Application ID</label>
               <input type="text" class="bs-input-text" id="ApplicationID" name="ApplicationID"
                 placeholder="--Select--" />
             </div>
             <div class="cbs-field" data-client-scope="individual">
-              <label class="cbs-label" for="BaseID">Base ID</label>
+              <label class="bs-label" for="BaseID">Base ID</label>
               <div class="input-group">
                 <select class="bs-select" id="BaseID" name="BaseID" aria-label="Base ID" title="Base ID">
                   <option value="">--Select--</option>
@@ -129,7 +129,7 @@
               </div>
             </div>
             <div class="cbs-field cm-top-identifiers__full">
-              <label class="cbs-label" for="ClientName">Client Name</label>
+              <label class="bs-label" for="ClientName">Client Name</label>
               <input type="text" class="bs-input-text" id="ClientName" name="ClientName" data-client-name-field readonly
                 placeholder="Auto derived" />
             </div>
@@ -219,12 +219,12 @@
                   <!-- Title | First Name -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="title">Title</label>
+                      <label class="bs-label-mand" for="title">Title</label>
                       <select id="title" name="TitleID" class="bs-select" data-lookup="titles"
                         data-placeholder="--Select--" required aria-label="Title" title="Title"></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="firstName">First Name</label>
+                      <label class="bs-label-mand" for="firstName">First Name</label>
                       <input type="text" id="firstName" name="FirstName" class="bs-input-text" required />
                     </div>
                   </div>
@@ -232,11 +232,11 @@
                   <!-- Middle Name | Last Name -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="middleName">Middle Name</label>
+                      <label class="bs-label" for="middleName">Middle Name</label>
                       <input type="text" id="middleName" name="MiddleName" class="bs-input-text" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="lastName">Last Name</label>
+                      <label class="bs-label-mand" for="lastName">Last Name</label>
                       <input type="text" id="lastName" name="LastName" class="bs-input-text" required />
                     </div>
                   </div>
@@ -244,24 +244,24 @@
                   <!-- Gender | Date of Birth -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="gender">Gender</label>
+                      <label class="bs-label-mand" for="gender">Gender</label>
                       <select id="gender" name="GenderID" class="bs-select" data-lookup="genders"
                         data-placeholder="--Select--" required aria-label="Gender" title="Gender"></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="dob">Date Of Birth</label>
-                      <input type="date" id="dob" name="DateOfBirth" class="bs-input-text" required />
+                      <label class="bs-label-mand" for="dob">Date Of Birth</label>
+                      <input type="date" id="dob" name="DateOfBirth" class="bs-input-date" required />
                     </div>
                   </div>
 
                   <!-- Age | Age As On -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="age">Age</label>
+                      <label class="bs-label" for="age">Age</label>
                       <input type="text" id="age" name="Age" class="bs-input-text" placeholder="Auto" readonly />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="ageAsOn">Age As On</label>
+                      <label class="bs-label" for="ageAsOn">Age As On</label>
                       <input type="text" id="ageAsOn" name="AgeAsOn" class="bs-input-text" placeholder="Derived" readonly />
                     </div>
                   </div>
@@ -269,13 +269,13 @@
                   <!-- Nationality | Resident -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="nationality">Nationality</label>
+                      <label class="bs-label" for="nationality">Nationality</label>
                       <select id="nationality" name="NationalityID" class="bs-select" data-lookup="countries" aria-label="Nationality" title="Nationality">
                         <option value="">--Select--</option>
                       </select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="residentStatus">Resident</label>
+                      <label class="bs-label-mand" for="residentStatus">Resident</label>
                       <select id="residentStatus" name="ResidentID" class="bs-select" data-lookup="residentStatuses"
                         required aria-label="Resident Status" title="Resident Status"></select>
                     </div>
@@ -284,12 +284,12 @@
                   <!-- Identification Type | Identification No -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="idType">Identification Type</label>
+                      <label class="bs-label-mand" for="idType">Identification Type</label>
                       <select id="idType" name="IdentificationTypeID" class="bs-select"
                         data-lookup="identificationTypes" required></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="idNumber">Identification No</label>
+                      <label class="bs-label-mand" for="idNumber">Identification No</label>
                       <div class="input-group">
                         <input type="text" id="idNumber" name="NationalId" class="bs-input-text" required />
                         <button class="btn btn-outline-secondary" type="button" data-id-lookup>
@@ -302,11 +302,11 @@
                   <!-- Identification Issue Date | Issued By -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="issueDate">Identification Issue Date</label>
-                      <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-text" />
+                      <label class="bs-label" for="issueDate">Identification Issue Date</label>
+                      <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-date" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="issuedBy">Issued By</label>
+                      <label class="bs-label" for="issuedBy">Issued By</label>
                       <input type="text" id="issuedBy" name="IssuedBy" class="bs-input-text" />
                     </div>
                   </div>
@@ -314,11 +314,11 @@
                   <!-- Identification Expiry Date | Literacy Level -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="expiryDate">Identification Expiry Date</label>
-                      <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-text" />
+                      <label class="bs-label" for="expiryDate">Identification Expiry Date</label>
+                      <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-date" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="literacyLevel">Literacy Level</label>
+                      <label class="bs-label" for="literacyLevel">Literacy Level</label>
                       <select id="literacyLevel" name="LiteracyLevel" class="bs-select" data-lookup="literacyLevels"
                         data-placeholder="--Select--"></select>
                     </div>
@@ -327,32 +327,32 @@
                   <!-- Marital Status | Number Of House Members -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="maritalStatus">Marital Status</label>
+                      <label class="bs-label" for="maritalStatus">Marital Status</label>
                       <select id="maritalStatus" name="MaritalStatus" class="bs-select" data-lookup="maritalStatuses"
                         data-placeholder="--Select--"></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="houseMembers">Number Of House Members</label>
-                      <input type="number" id="houseMembers" name="NumberOfHouseMembers" class="bs-input-text" required />
+                      <label class="bs-label-mand" for="houseMembers">Number Of House Members</label>
+                      <input type="number" id="houseMembers" name="NumberOfHouseMembers" class="bs-input-number" required />
                     </div>
                   </div>
 
                   <!-- Number Of Children | Number Of Dependents -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="children">Number Of Children</label>
-                      <input type="number" id="children" name="NumberOfChildren" class="bs-input-text" />
+                      <label class="bs-label" for="children">Number Of Children</label>
+                      <input type="number" id="children" name="NumberOfChildren" class="bs-input-number" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="dependents">Number Of Dependents</label>
-                      <input type="number" id="dependents" name="NumberOfDependents" class="bs-input-text" />
+                      <label class="bs-label" for="dependents">Number Of Dependents</label>
+                      <input type="number" id="dependents" name="NumberOfDependents" class="bs-input-number" />
                     </div>
                   </div>
 
                   <!-- Mother Name | (empty) -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="motherName">Mother Name</label>
+                      <label class="bs-label" for="motherName">Mother Name</label>
                       <input type="text" id="motherName" name="MotherName" class="bs-input-text" />
                     </div>
                     <div class="cbs-field"></div>
@@ -361,12 +361,12 @@
                   <!-- Blood Group | Can Donate Blood -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="bloodGroup">Blood Group</label>
+                      <label class="bs-label" for="bloodGroup">Blood Group</label>
                       <select id="bloodGroup" name="BloodGroup" class="bs-select" data-lookup="bloodGroups"
                         data-placeholder="--Select--"></select>
                     </div>
                     <div class="cbs-field cbs-field--checkbox">
-                      <label class="cbs-label" for="canDonateBlood">Can Donate Blood</label>
+                      <label class="bs-label" for="canDonateBlood">Can Donate Blood</label>
                       <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="canDonateBlood" name="CanDonateBlood" />
                       </div>
@@ -376,7 +376,7 @@
                   <!-- Opened By - Full width -->
                   <div class="cm-form-row cm-form-row--full">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="openedBy">Opened By</label>
+                      <label class="bs-label-mand" for="openedBy">Opened By</label>
                       <div class="input-group">
                         <input type="text" id="openedBy" name="OpenedBy" class="bs-input-text" required readonly />
                         <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
@@ -387,13 +387,13 @@
                   <!-- Relationship Manager | Opened On -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="relationshipManager">Relationship Manager</label>
+                      <label class="bs-label-mand" for="relationshipManager">Relationship Manager</label>
                       <select id="relationshipManager" name="RelationshipManager" class="bs-select"
                         data-lookup="relationshipManagers" required></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="openedDate">Opened On</label>
-                      <input type="date" id="openedDate" name="OpenedDate" class="bs-input-text" required />
+                      <label class="bs-label-mand" for="openedDate">Opened On</label>
+                      <input type="date" id="openedDate" name="OpenedDate" class="bs-input-date" required />
                     </div>
                   </div>
                 </div>
@@ -407,88 +407,88 @@
                 data-client-scope="corporate,bank">
                 <div class="cbs-grid cbs-grid--four cbs-grid--tight">
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label required" for="corpCompanyName">Company Name</label>
+                    <label class="bs-label-mand" for="corpCompanyName">Company Name</label>
                     <input type="text" id="corpCompanyName" name="CompanyName" class="bs-input-text" data-corporate-field
                       required />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="corpTradingName">Trading Name</label>
+                    <label class="bs-label" for="corpTradingName">Trading Name</label>
                     <input type="text" id="corpTradingName" name="TradingName" class="bs-input-text"
                       data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label required" for="registrationNumber">Registration Number</label>
+                    <label class="bs-label-mand" for="registrationNumber">Registration Number</label>
                     <input type="text" id="registrationNumber" name="RegistrationNumber" class="bs-input-text"
                       data-corporate-field required />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label required" for="dateOfRegistration">Date of Registration</label>
-                    <input type="date" id="dateOfRegistration" name="DateOfRegistration" class="bs-input-text"
+                    <label class="bs-label-mand" for="dateOfRegistration">Date of Registration</label>
+                    <input type="date" id="dateOfRegistration" name="DateOfRegistration" class="bs-input-date"
                       data-corporate-field required />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="taxId">Tax Identification No</label>
+                    <label class="bs-label" for="taxId">Tax Identification No</label>
                     <input type="text" id="taxId" name="TaxId" class="bs-input-text" data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label required" for="licenseNo">License No</label>
+                    <label class="bs-label-mand" for="licenseNo">License No</label>
                     <input type="text" id="licenseNo" name="LicenseNo" class="bs-input-text" data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="constitution">Constitution</label>
+                    <label class="bs-label" for="constitution">Constitution</label>
                     <input type="text" id="constitution" name="Constitution" class="bs-input-text"
                       data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="registeredAt">Registered At</label>
+                    <label class="bs-label" for="registeredAt">Registered At</label>
                     <input type="text" id="registeredAt" name="RegisteredAt" class="bs-input-text"
                       data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label required" for="registeredOffice">Registered Office</label>
+                    <label class="bs-label-mand" for="registeredOffice">Registered Office</label>
                     <input type="text" id="registeredOffice" name="RegisteredOffice" class="bs-input-text"
                       data-corporate-field required />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="incorporationCountry">Incorporation Country</label>
+                    <label class="bs-label" for="incorporationCountry">Incorporation Country</label>
                     <select id="incorporationCountry" name="IncorporationCountryID" class="bs-select"
                       data-lookup="countries" data-corporate-field>
                       <option value="">--Select--</option>
                     </select>
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="industry">Industry</label>
+                    <label class="bs-label" for="industry">Industry</label>
                     <select id="industry" name="IndustryID" class="bs-select" data-lookup="industries"
                       data-corporate-field>
                       <option value="">--Select--</option>
                     </select>
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="turnover">Annual Turnover</label>
-                    <input type="number" id="turnover" name="AnnualTurnover" class="bs-input-text"
+                    <label class="bs-label" for="turnover">Annual Turnover</label>
+                    <input type="number" id="turnover" name="AnnualTurnover" class="bs-input-number"
                       data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="employees">Number of Employees</label>
-                    <input type="number" id="employees" name="NumberOfEmployees" class="bs-input-text"
+                    <label class="bs-label" for="employees">Number of Employees</label>
+                    <input type="number" id="employees" name="NumberOfEmployees" class="bs-input-number"
                       data-corporate-field />
                   </div>
                   <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="cbs-label" for="natureOfBusiness">Nature Of Business</label>
-                    <textarea id="natureOfBusiness" name="NatureOfBusiness" class="bs-input-text" rows="2"
+                    <label class="bs-label" for="natureOfBusiness">Nature Of Business</label>
+                    <textarea id="natureOfBusiness" name="NatureOfBusiness" class="bs-textarea" rows="2"
                       data-corporate-field></textarea>
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="corpContact">Corporate Contact</label>
+                    <label class="bs-label" for="corpContact">Corporate Contact</label>
                     <input type="text" id="corpContact" name="CorporateContactPerson" class="bs-input-text" />
                   </div>
                   <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="corpPhone">Contact Phone</label>
-                    <input type="tel" id="corpPhone" name="CorporatePhone" class="bs-input-text" />
+                    <label class="bs-label" for="corpPhone">Contact Phone</label>
+                    <input type="tel" id="corpPhone" name="CorporatePhone" class="bs-input-tel" />
                   </div>
                   <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="cbs-label" for="corpComments">Comments</label>
-                    <textarea id="corpComments" name="Comments" class="bs-input-text" rows="2"
+                    <label class="bs-label" for="corpComments">Comments</label>
+                    <textarea id="corpComments" name="Comments" class="bs-textarea" rows="2"
                       data-corporate-field></textarea>
                   </div>
                 </div>
@@ -503,7 +503,7 @@
                   <!-- Client Relation - Full width -->
                   <div class="cm-form-row cm-form-row--full">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="relationRelatedClientId">Client Relation</label>
+                      <label class="bs-label-mand" for="relationRelatedClientId">Client Relation</label>
                       <div class="input-group">
                         <input type="text" id="relationRelatedClientId" class="bs-input-text" data-relation-field="RelatedClientID"
                           placeholder="" />
@@ -518,12 +518,12 @@
                   <!-- Title | First Name -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationTitle">Title</label>
+                      <label class="bs-label" for="relationTitle">Title</label>
                       <select id="relationTitle" class="bs-select" data-relation-field="TitleID" data-lookup="titles"
                         data-placeholder="--Select--"></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationFirstName">First Name</label>
+                      <label class="bs-label" for="relationFirstName">First Name</label>
                       <input type="text" id="relationFirstName" class="bs-input-text" data-relation-field="FirstName" />
                     </div>
                   </div>
@@ -531,11 +531,11 @@
                   <!-- Middle Name | Last Name -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationMiddleName">Middle Name</label>
+                      <label class="bs-label" for="relationMiddleName">Middle Name</label>
                       <input type="text" id="relationMiddleName" class="bs-input-text" data-relation-field="MiddleName" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationLastName">Last Name</label>
+                      <label class="bs-label" for="relationLastName">Last Name</label>
                       <input type="text" id="relationLastName" class="bs-input-text" data-relation-field="LastName" />
                     </div>
                   </div>
@@ -543,24 +543,24 @@
                   <!-- Email | Mobile -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationEmail">Email</label>
-                      <input type="email" id="relationEmail" class="bs-input-text" data-relation-field="Email" />
+                      <label class="bs-label" for="relationEmail">Email</label>
+                      <input type="email" id="relationEmail" class="bs-input-email" data-relation-field="Email" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationMobile">Mobile</label>
-                      <input type="tel" id="relationMobile" class="bs-input-text" data-relation-field="Mobile" />
+                      <label class="bs-label" for="relationMobile">Mobile</label>
+                      <input type="tel" id="relationMobile" class="bs-input-tel" data-relation-field="Mobile" />
                     </div>
                   </div>
 
                   <!-- Gender | Relation Type -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationGender">Gender</label>
+                      <label class="bs-label" for="relationGender">Gender</label>
                       <select id="relationGender" class="bs-select" data-relation-field="GenderID" data-lookup="genders"
                         data-placeholder="--Select--"></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationType">Relation Type</label>
+                      <label class="bs-label" for="relationType">Relation Type</label>
                       <select id="relationType" class="bs-select" data-relation-field="RelationTypeID" data-lookup="relationTypes"
                         data-placeholder="--Select--"></select>
                     </div>
@@ -569,13 +569,13 @@
                   <!-- Relation | Share Percentage -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="relationRelation">Relation</label>
+                      <label class="bs-label-mand" for="relationRelation">Relation</label>
                       <select id="relationRelation" class="bs-select" data-relation-field="RelationID" data-lookup="relations"
                         data-placeholder="--Select--" aria-label="Relation" title="Relation"></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="relationShare">Share Percentage</label>
-                      <input type="number" min="0" max="100" step="0.01" id="relationShare" class="bs-input-text"
+                      <label class="bs-label" for="relationShare">Share Percentage</label>
+                      <input type="number" min="0" max="100" step="0.01" id="relationShare" class="bs-input-number"
                         data-relation-field="SharePercent" />
                     </div>
                   </div>
@@ -638,7 +638,7 @@
                       <small class="text-muted">* All figures are monthly based</small>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                      <span class="cbs-label mb-0">Income Type</span>
+                      <span class="bs-label mb-0">Income Type</span>
                       <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSalaried"
                           value="true" />
@@ -652,17 +652,17 @@
                   </div>
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="Occupation">Occupation</label>
+                      <label class="bs-label-mand" for="Occupation">Occupation</label>
                       <select id="Occupation" name="Occupation" class="bs-select" data-lookup="occupations"
                         data-placeholder="--Select--" data-legacy-id="Occupation" required></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="Designation">Position</label>
+                      <label class="bs-label-mand" for="Designation">Position</label>
                       <select id="Designation" name="Designation" class="bs-select" data-lookup="designations"
                         data-placeholder="--Select--" data-legacy-id="Designation" required></select>
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="CompanyType">Company Type</label>
+                      <label class="bs-label-mand" for="CompanyType">Company Type</label>
                       <select id="CompanyType" name="CompanyType" class="bs-select" data-lookup="companyTypes"
                         data-placeholder="--Select--" data-legacy-id="CompanyType" required></select>
                     </div>
@@ -670,93 +670,93 @@
 
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
                     <div class="cbs-field" data-employment-for="salaried">
-                      <label class="cbs-label" for="EmploymentCompanyName">Company Name</label>
+                      <label class="bs-label" for="EmploymentCompanyName">Company Name</label>
                       <input type="text" id="EmploymentCompanyName" name="EmploymentCompanyName" class="bs-input-text" />
                     </div>
                     <div class="cbs-field" data-employment-for="salaried">
-                      <label class="cbs-label" for="EmploymentCompanyCode">Company Code</label>
+                      <label class="bs-label" for="EmploymentCompanyCode">Company Code</label>
                       <input type="text" id="EmploymentCompanyCode" name="EmploymentCompanyCode" class="bs-input-text" />
                     </div>
                     <div class="cbs-field" data-employment-for="salaried">
-                      <label class="cbs-label" for="WorkPermitNo">Work Permit No</label>
+                      <label class="bs-label" for="WorkPermitNo">Work Permit No</label>
                       <input type="text" id="WorkPermitNo" name="WorkPermitNo" class="bs-input-text" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="WorkingSince">Working Since</label>
-                      <input type="date" id="WorkingSince" name="WorkingSince" class="bs-input-text" />
+                      <label class="bs-label" for="WorkingSince">Working Since</label>
+                      <input type="date" id="WorkingSince" name="WorkingSince" class="bs-input-date" />
                     </div>
                   </div>
 
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="MonthlyIncome">Average Monthly Income</label>
-                      <input type="number" id="MonthlyIncome" name="MonthlyIncome" class="bs-input-text"
+                      <label class="bs-label-mand" for="MonthlyIncome">Average Monthly Income</label>
+                      <input type="number" id="MonthlyIncome" name="MonthlyIncome" class="bs-input-number"
                         data-legacy-id="MonthlyIncome" min="0" step="0.01" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="OtherIncome">Other Income</label>
-                      <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-text" min="0"
+                      <label class="bs-label" for="OtherIncome">Other Income</label>
+                      <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-number" min="0"
                         step="0.01" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="AverageAnnualIncome">Average Annual Income</label>
-                      <input type="number" id="AverageAnnualIncome" name="AverageAnnualIncome" class="bs-input-text"
+                      <label class="bs-label-mand" for="AverageAnnualIncome">Average Annual Income</label>
+                      <input type="number" id="AverageAnnualIncome" name="AverageAnnualIncome" class="bs-input-number"
                         min="0" step="0.01" readonly />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="TotalIncome">Total Income</label>
-                      <input type="number" id="TotalIncome" name="TotalIncome" class="bs-input-text" min="0" step="0.01"
+                      <label class="bs-label" for="TotalIncome">Total Income</label>
+                      <input type="number" id="TotalIncome" name="TotalIncome" class="bs-input-number" min="0" step="0.01"
                         readonly />
                     </div>
                   </div>
 
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
                     <div class="cbs-field" data-employment-for="salaried">
-                      <label class="cbs-label" for="RentExpenses">Rent Expenses</label>
-                      <input type="number" id="RentExpenses" name="RentExpenses" class="bs-input-text" min="0"
+                      <label class="bs-label" for="RentExpenses">Rent Expenses</label>
+                      <input type="number" id="RentExpenses" name="RentExpenses" class="bs-input-number" min="0"
                         step="0.01" />
                     </div>
                     <div class="cbs-field" data-employment-for="salaried">
-                      <label class="cbs-label" for="OtherExpenses">Other Expenses</label>
-                      <input type="number" id="OtherExpenses" name="OtherExpenses" class="bs-input-text" min="0"
+                      <label class="bs-label" for="OtherExpenses">Other Expenses</label>
+                      <input type="number" id="OtherExpenses" name="OtherExpenses" class="bs-input-number" min="0"
                         step="0.01" />
                     </div>
                     <div class="cbs-field" data-employment-for="salaried">
-                      <label class="cbs-label" for="TotalExpenses">Total Expenses</label>
-                      <input type="number" id="TotalExpenses" name="TotalExpenses" class="bs-input-text" min="0"
+                      <label class="bs-label" for="TotalExpenses">Total Expenses</label>
+                      <input type="number" id="TotalExpenses" name="TotalExpenses" class="bs-input-number" min="0"
                         step="0.01" readonly />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="NetSavings">Net Savings</label>
-                      <input type="number" id="NetSavings" name="NetSavings" class="bs-input-text" min="0" step="0.01"
+                      <label class="bs-label" for="NetSavings">Net Savings</label>
+                      <input type="number" id="NetSavings" name="NetSavings" class="bs-input-number" min="0" step="0.01"
                         readonly />
                     </div>
                   </div>
 
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
                     <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="cbs-label required" for="BusinessOwnership">Business Ownership</label>
+                      <label class="bs-label-mand" for="BusinessOwnership">Business Ownership</label>
                       <select id="BusinessOwnership" name="BusinessOwnership" class="bs-select"
                         data-lookup="businessOwnerships" data-placeholder="--Select--"></select>
                     </div>
                     <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="cbs-label required" for="BusinessStartedYear">Business Started Year</label>
-                      <input type="number" id="BusinessStartedYear" name="BusinessStartedYear" class="bs-input-text"
+                      <label class="bs-label-mand" for="BusinessStartedYear">Business Started Year</label>
+                      <input type="number" id="BusinessStartedYear" name="BusinessStartedYear" class="bs-input-number"
                         min="1900" max="9999" />
                     </div>
                     <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="cbs-label required" for="BusinessLine">Business Line</label>
+                      <label class="bs-label-mand" for="BusinessLine">Business Line</label>
                       <select id="BusinessLine" name="BusinessLine" class="bs-select" data-lookup="businessLines"
                         data-placeholder="--Select--"></select>
                     </div>
                     <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="cbs-label required" for="NumberOfEmployees">No Of Employees / Members</label>
-                      <input type="number" id="NumberOfEmployees" name="NumberOfEmployees" class="bs-input-text"
+                      <label class="bs-label-mand" for="NumberOfEmployees">No Of Employees / Members</label>
+                      <input type="number" id="NumberOfEmployees" name="NumberOfEmployees" class="bs-input-number"
                         min="0" />
                     </div>
                     <div class="cbs-field cbs-full" data-employment-for="self-employed">
-                      <label class="cbs-label" for="EmploymentComments">Comments</label>
-                      <textarea id="EmploymentComments" name="EmploymentComments" class="bs-input-text"
+                      <label class="bs-label" for="EmploymentComments">Comments</label>
+                      <textarea id="EmploymentComments" name="EmploymentComments" class="bs-textarea"
                         rows="2"></textarea>
                     </div>
                   </div>
@@ -826,24 +826,24 @@
                         </div>
 
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="closeLawSuit">Close Law suit</label>
+                          <label class="bs-label" for="closeLawSuit">Close Law suit</label>
                           <select id="closeLawSuit" name="CloseLawSuit" class="bs-select" data-lookup="closeLawSuits"
                             data-placeholder="--Select--" aria-label="Close Law suit" title="Close Law suit"></select>
                         </div>
 
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="cnfso">CNFSO</label>
+                          <label class="bs-label" for="cnfso">CNFSO</label>
                           <select id="cnfso" name="CNFSO" class="bs-select" data-lookup="cnfsoStatuses"
                             data-placeholder="--Select--" aria-label="CNFSO" title="CNFSO"></select>
                         </div>
 
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="nbeImportAccount">NBE Import AccountID</label>
+                          <label class="bs-label" for="nbeImportAccount">NBE Import AccountID</label>
                           <input type="text" id="nbeImportAccount" name="NBEImportAccountID" class="bs-input-text" />
                         </div>
 
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="tradeLicenseNo">Trade License No</label>
+                          <label class="bs-label" for="tradeLicenseNo">Trade License No</label>
                           <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="bs-input-text" />
                         </div>
                       </div>
@@ -852,19 +852,19 @@
                     <div class="col-lg-6">
                       <div class="cm-other-details__card">
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="clientArea">Client Area</label>
+                          <label class="bs-label" for="clientArea">Client Area</label>
                           <select id="clientArea" name="ClientArea" class="bs-select" data-lookup="clientAreas"
                             data-placeholder="--Select--" aria-label="Client Area" title="Client Area"></select>
                         </div>
 
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="personalStatus">Personal Status</label>
+                          <label class="bs-label" for="personalStatus">Personal Status</label>
                           <select id="personalStatus" name="PersonalStatus" class="bs-select" data-lookup="personalStatuses"
                             data-placeholder="--Select--" aria-label="Personal Status" title="Personal Status"></select>
                         </div>
 
                         <div class="cm-other-details__field">
-                          <label class="cbs-label" for="nbeExportAccount">NBE Export AccountID</label>
+                          <label class="bs-label" for="nbeExportAccount">NBE Export AccountID</label>
                           <input type="text" id="nbeExportAccount" name="NBEExportAccountID" class="bs-input-text" />
                         </div>
 
@@ -946,7 +946,7 @@
                   <!-- Center ID | (empty - search button) -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="centerId">Center ID</label>
+                      <label class="bs-label" for="centerId">Center ID</label>
                       <div class="input-group">
                         <input type="text" id="centerId" name="CenterID" class="bs-input-text" />
                         <button type="button" class="btn btn-outline-secondary" data-search-trigger="center">
@@ -960,7 +960,7 @@
                   <!-- Group ID | (empty - search button) -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="groupId">Group ID</label>
+                      <label class="bs-label-mand" for="groupId">Group ID</label>
                       <div class="input-group">
                         <input type="text" id="groupId" name="GroupID" class="bs-input-text" required />
                         <button type="button" class="btn btn-outline-secondary" data-search-trigger="group">
@@ -974,7 +974,7 @@
                   <!-- Join On | (empty) -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="joinOn">Join On</label>
+                      <label class="bs-label-mand" for="joinOn">Join On</label>
                       <select id="joinOn" name="JoinOn" class="bs-select" data-placeholder="--Select--" required></select>
                     </div>
                     <div class="cbs-field"></div>
@@ -983,11 +983,11 @@
                   <!-- Maximum Group Loans | Maximum Group Loan Limit -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="maxGroupLoans">Maximum Group Loans</label>
+                      <label class="bs-label-mand" for="maxGroupLoans">Maximum Group Loans</label>
                       <input type="number" id="maxGroupLoans" name="MaxGroupLoans" class="bs-input-number" min="0" required />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label required" for="maxGroupLoanLimit">Maximum Group Loan Limit</label>
+                      <label class="bs-label-mand" for="maxGroupLoanLimit">Maximum Group Loan Limit</label>
                       <input type="number" id="maxGroupLoanLimit" name="MaxGroupLoanLimit" class="bs-input-number" min="0" step="0.01" required />
                     </div>
                   </div>
@@ -995,11 +995,11 @@
                   <!-- Maximum Other Loans | Maximum Other Loan Limit -->
                   <div class="cm-form-row">
                     <div class="cbs-field">
-                      <label class="cbs-label" for="maxOtherLoans">Maximum Other Loans</label>
+                      <label class="bs-label" for="maxOtherLoans">Maximum Other Loans</label>
                       <input type="number" id="maxOtherLoans" name="MaxOtherLoans" class="bs-input-number" min="0" />
                     </div>
                     <div class="cbs-field">
-                      <label class="cbs-label" for="maxOtherLoanLimit">Maximum Other Loan Limit</label>
+                      <label class="bs-label" for="maxOtherLoanLimit">Maximum Other Loan Limit</label>
                       <input type="number" id="maxOtherLoanLimit" name="MaxOtherLoanLimit" class="bs-input-number" min="0" step="0.01" />
                     </div>
                   </div>
@@ -1254,82 +1254,82 @@
     <article class="address-card" data-collection-item>
       <div class="cbs-grid cbs-grid--four cbs-grid--tight">
         <div class="cbs-field">
-          <label class="cbs-label required">Address Type</label>
+          <label class="bs-label-mand">Address Type</label>
           <select class="bs-select" name="AddressTypeID" data-lookup="addressTypes" data-placeholder="--Select--"
             required></select>
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">Address 1</label>
+          <label class="bs-label-mand">Address 1</label>
           <input type="text" class="bs-input-text" name="Address1" required />
         </div>
         <div class="cbs-field cbs-full">
-          <label class="cbs-label">Address 2</label>
+          <label class="bs-label">Address 2</label>
           <input type="text" class="bs-input-text" name="Address2" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Zip Code</label>
+          <label class="bs-label">Zip Code</label>
           <input type="text" class="bs-input-text" name="ZipCode" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">City</label>
+          <label class="bs-label-mand">City</label>
           <select class="bs-select" name="CityID" data-lookup="cities" required aria-label="City" title="City">
             <option value="">--Select--</option>
           </select>
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">Country</label>
+          <label class="bs-label-mand">Country</label>
           <select class="bs-select" name="CountryID" data-lookup="countries" required aria-label="Country" title="Country">
             <option value="">--Select--</option>
           </select>
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">Region</label>
+          <label class="bs-label-mand">Region</label>
           <select class="bs-select" name="Region" data-lookup="regions" data-placeholder="--Select--"
             required aria-label="Region" title="Region"></select>
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">Sub-City / Zone</label>
+          <label class="bs-label-mand">Sub-City / Zone</label>
           <select class="bs-select" name="SubCityZone" data-lookup="subCityZones" data-placeholder="--Select--"
             required aria-label="Sub-City / Zone" title="Sub-City / Zone"></select>
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">Wereda</label>
+          <label class="bs-label-mand">Wereda</label>
           <input type="text" class="bs-input-text" name="Wereda" required />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">Kebele</label>
+          <label class="bs-label-mand">Kebele</label>
           <input type="text" class="bs-input-text" name="Kebele" required />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label required">House Number</label>
+          <label class="bs-label-mand">House Number</label>
           <input type="text" class="bs-input-text" name="HouseNumber" required />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Language</label>
+          <label class="bs-label">Language</label>
           <select class="bs-select" name="Language" data-lookup="languages" data-placeholder="--Select--" aria-label="Language" title="Language"></select>
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Phone (Work)</label>
+          <label class="bs-label">Phone (Work)</label>
           <input type="text" class="bs-input-text" name="PhoneWork" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Phone (Home)</label>
+          <label class="bs-label">Phone (Home)</label>
           <input type="text" class="bs-input-text" name="PhoneHome" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Mobile</label>
+          <label class="bs-label">Mobile</label>
           <input type="text" class="bs-input-text" name="Mobile" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Email ID</label>
-          <input type="email" class="bs-input-text" name="Email" />
+          <label class="bs-label">Email ID</label>
+          <input type="email" class="bs-input-email" name="Email" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">Fax No</label>
+          <label class="bs-label">Fax No</label>
           <input type="text" class="bs-input-text" name="FaxNo" />
         </div>
         <div class="cbs-field">
-          <label class="cbs-label">TIN Number</label>
+          <label class="bs-label">TIN Number</label>
           <input type="text" class="bs-input-text" name="TINNumber" />
         </div>
       </div>
