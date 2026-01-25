@@ -141,6 +141,12 @@
   display: inline-block;
 }
 
+.bs-label-mand::after {
+  content: " *";
+  color: #E74C3C;
+  font-weight: 700;
+}
+
 .bs-label-conmand {
   color: var(--warning, #F39C12);
   font-weight: 800;
@@ -18427,8 +18433,6 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   }
 }
 
-<<<<<<< HEAD
-=======
 /* Global overrides to ensure consistent chrome backgrounds */
 .window {
   background-color: #E9ECF2 !important;
@@ -18442,7 +18446,6 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   background-color: #E9ECF2 !important;
 }
 
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
 /* Money/Currency Field Styles */
 .money-field,
 input[type="number"].money-field,
@@ -26808,8 +26811,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
   body.system-codes .su-bts-label {
     text-align: left;
   }
-<<<<<<< HEAD
-=======
+
 }
 
 
@@ -26895,9 +26897,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     display: flex;
     align-items: center;
     justify-content: center;
-<<<<<<< HEAD
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-=======
+
 }
 
 .form-row input[type="text"]:not([class*="kairo-"]),
@@ -26945,5 +26945,261 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 
 .input-full, .bs-input-text {
     width: 300px;
->>>>>>> 8db6c94634c6377ccf1ab05610f497ae04d2118e
 }
+/* ============================================
+   CLIENT MAINTENANCE COMPACT OVERRIDES
+   Added at end for highest specificity
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
+  width: 210px !important;
+  min-width: 210px !important;
+  max-width: 210px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav__item {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav__item span {
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-nav-toggle__label {
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cbs-field {
+  display: grid !important;
+  grid-template-columns: 190px 1fr !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cbs-field > .bs-label-mand,
+.client-maintenance[data-page="client-maintenance"] .cbs-label {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  min-width: 190px !important;
+  text-align: right !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-personal-grid .cbs-field,
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--four .cbs-field {
+  grid-template-columns: 190px 1fr !important;
+}
+
+/* CM-FORM-ROW - 2-column layout */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 4px 24px !important;
+}
+
+/* Force cbs-field to be horizontal grid layout */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field {
+  display: grid !important;
+  grid-template-columns: 200px 1fr !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+/* All labels inside form rows must be on single line */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label-mand {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  min-width: 200px !important;
+  width: 200px !important;
+  text-align: right !important;
+  padding-right: 8px !important;
+  font-size: 11px !important;
+}
+
+/* CM-FORM-ROW - 2-column layout */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 4px 24px !important;
+}
+
+/* Force cbs-field to be horizontal grid layout */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field {
+  display: grid !important;
+  grid-template-columns: 200px 1fr !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+/* All labels inside form rows must be on single line */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label-mand {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  min-width: 200px !important;
+  width: 200px !important;
+  text-align: right !important;
+  padding-right: 8px !important;
+  font-size: 11px !important;
+}
+
+/* ============================================
+   FIX ALL STEPPERS - Apply grid to all field containers
+   ============================================ */
+
+/* All cbs-field in stepper panels */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field {
+  display: grid !important;
+  grid-template-columns: 200px 1fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+  flex-direction: row !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label-mand {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  min-width: 200px !important;
+  width: 200px !important;
+  text-align: right !important;
+  padding-right: 8px !important;
+  font-size: 11px !important;
+}
+
+/* cbs-grid--four also needs grid layout */
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--four {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 4px 24px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--four > .cbs-field {
+  display: grid !important;
+  grid-template-columns: 200px 1fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+/* cm-personal-grid layout */
+.client-maintenance[data-page="client-maintenance"] .cm-personal-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 4px 24px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-personal-grid > .cbs-field {
+  display: grid !important;
+  grid-template-columns: 200px 1fr !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+
+/* ============================================
+   FIX LEFT NAV - Prevent overlap with content
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
+  position: relative !important;
+  z-index: 10 !important;
+  flex-shrink: 0 !important;
+  height: fit-content !important;
+  max-height: calc(100vh - 100px) !important;
+  overflow-y: auto !important;
+  align-self: flex-start !important;
+}
+
+/* DataEntry menu items - fully visible */
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav__item {
+  padding: 6px 8px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 28px !important;
+  width: 100% !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav__item span {
+  overflow: visible !important;
+  white-space: nowrap !important;
+  text-overflow: clip !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-legacy-nav__item i.me-2 {
+  margin-right: 0 !important;
+}
+
+/* View and Recent Activities toggles */
+.client-maintenance[data-page="client-maintenance"] .cm-nav-toggle {
+  overflow: visible !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-nav-toggle__label {
+  overflow: visible !important;
+  white-space: nowrap !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+/* ============================================
+   FIX TOP IDENTIFIERS - Labels visible
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] .cm-top-identifiers {
+  padding: 6px 10px !important;
+  margin-bottom: 4px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 6px 16px !important;
+  align-items: center !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field {
+  display: grid !important;
+  grid-template-columns: auto 1fr !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > .bs-label-mand {
+  white-space: nowrap !important;
+  overflow: visible !important;
+  text-align: right !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: #4A90E2 !important;
+}
+
+/* Behind The Scene - proper positioning */
+.client-maintenance[data-page="client-maintenance"] .section-header {
+  clear: both !important;
+  margin-top: 8px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .audit-section {
+  clear: both !important;
+}
+
