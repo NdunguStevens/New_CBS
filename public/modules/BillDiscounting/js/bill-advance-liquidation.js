@@ -149,14 +149,95 @@
         });
     }
 
+    function setFieldValue(fieldName, value) {
+        const el = form?.querySelector(`[name="${fieldName}"]`);
+        if (!el) return;
+        el.value = value ?? "";
+    }
+
+    async function resolveBranchName(branchId) {
+        const id = (branchId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = window.BillAccountService;
+        try {
+            const resp = await BillAccountService.searchBranches(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.BranchID ?? r?.branchId ?? '').trim() === id) || rows[0];
+            return match?.BranchName || match?.OurBranchName || null;
+        } catch { return null; }
+    }
+
+    async function resolveApplicationName(applicationId) {
+        const id = (applicationId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = window.BillAccountService;
+        try {
+            const resp = await BillAccountService.searchApplications(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.ApplicationID ?? r?.applicationId ?? '').trim() === id) || rows[0];
+            return match?.ClientName || match?.ApplicationID || null;
+        } catch { return null; }
+    }
+
+    async function resolveAccountName(accountId) {
+        const id = (accountId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = window.BillAccountService;
+        try {
+            const resp = await BillAccountService.searchAccounts(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.AccountID ?? r?.accountId ?? '').trim() === id) || rows[0];
+            return match?.AccountName || match?.Description || null;
+        } catch { return null; }
+    }
+
+    async function resolveProductName(productId) {
+        const id = (productId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = window.BillAccountService;
+        try {
+            const resp = await BillAccountService.searchProducts(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.ProductID ?? r?.productId ?? '').trim() === id) || rows[0];
+            return match?.ProductName || match?.Description || null;
+        } catch { return null; }
+    }
+
+    async function updateName(idFieldName, nameFieldName, resolveFn) {
+        const input = form?.querySelector(`[name="${idFieldName}"]`);
+        const id = (input?.value || '').trim();
+        if (!id) {
+            setFieldValue(nameFieldName, '');
+            return;
+        }
+        setFieldValue(nameFieldName, 'Resolving...');
+        const name = await resolveFn(id);
+        setFieldValue(nameFieldName, name || '');
+    }
+
     function init() {
         console.log("[BillAdvanceLiquidation] Initializing search handlers...");
 
         attachSearchHandler("[data-branch-search]", () => form?.querySelector("[name=BranchID]")?.value, "searchBranches", "Branch", "BranchID", "BranchName");
-        attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=ApplicationID]")?.value, "searchApplications", "Application", "ApplicationID", "");
+        attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=ApplicationID]")?.value, "searchApplications", "Application", "ApplicationID", "ApplicationName");
         attachSearchHandler("[data-debit-account-search]", () => form?.querySelector("[name=DebitAccountID]")?.value, "searchAccounts", "Debit Account", "AccountID", "AccountName");
         attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=LoanProductID]")?.value, "searchProducts", "Loan Product", "ProductID", "ProductName");
         attachSearchHandler("[data-loan-account-search]", () => form?.querySelector("[name=LoanAccountID]")?.value, "searchAccounts", "Loan Account", "AccountID", "AccountName");
+
+        // Blur Handlers
+        form?.querySelector("[name=BranchID]")?.addEventListener("blur", () => updateName("BranchID", "BranchName", resolveBranchName));
+        form?.querySelector("[name=ApplicationID]")?.addEventListener("blur", () => updateName("ApplicationID", "ApplicationName", resolveApplicationName));
+        form?.querySelector("[name=DebitAccountID]")?.addEventListener("blur", () => updateName("DebitAccountID", "AccountName", resolveAccountName));
+        form?.querySelector("[name=LoanProductID]")?.addEventListener("blur", () => updateName("LoanProductID", "ProductName", resolveProductName));
+        form?.querySelector("[name=LoanAccountID]")?.addEventListener("blur", () => updateName("LoanAccountID", "AccountName", resolveAccountName));
+
+        // Auto-load name resolution for all ID fields on blur (tab out)
+        // The blur handlers above automatically populate name fields when user tabs out after entering an ID
+        if (global.BillDiscountingAutoLoadUtil && dependenciesReady) {
+            // All blur handlers are already wired above
+            // This provides universal auto-load capability across all Trade Finance forms
+            console.log("[BillAdvanceLiquidation] Auto-load utilities available");
+        }
 
         console.log("[BillAdvanceLiquidation] Search handlers initialized");
     }

@@ -1,0 +1,408 @@
+/* Trade Finance modern theme (scoped)
+   Inspired by public/modules/account-maintenance/modern-account-maintenance.css
+   Apply by adding class="tf-modern" on <body> and including this stylesheet AFTER bill-discounting.css.
+*/
+
+body.tf-modern {
+    --primary: var(--copilot-primary, #4A90E2);
+    --primary-dark: var(--copilot-primary-hover, #357ABD);
+    --secondary: var(--kairo-form-actions-bg, #F5F7FA);
+    --border: var(--kairo-border-color, #DDE6ED);
+    --text-dark: var(--copilot-text-main, #2C3E50);
+    --text-gray: var(--copilot-text-muted, #5A6C7D);
+    --text-light: #8B98A5;
+    --white: #FFFFFF;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --info: #3498DB;
+    --radius: 3px;
+    --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+    --transition: all 0.2s ease;
+    --title-bar-height: 22px;
+
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    background: #F5F6F8;
+    color: var(--text-dark);
+}
+
+/* Hide decorative background used by older Trade Finance pages */
+body.tf-modern .cm-react-orbs {
+    display: none !important;
+}
+
+/* Title bar (Account Maintenance window style) */
+body.tf-modern .tf-title-bar {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: var(--title-bar-height);
+}
+
+body.tf-modern .tf-title-text {
+    font-weight: 700;
+    font-size: 12px;
+}
+
+body.tf-modern .tf-title-bar-right {
+    display: flex;
+    gap: 2px;
+}
+
+body.tf-modern .tf-title-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--white);
+    width: 20px;
+    height: 18px;
+    border-radius: 2px;
+    font-size: 10px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+body.tf-modern .tf-title-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+body.tf-modern .tf-title-btn:active {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+body.tf-modern .tf-title-btn:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 1px;
+}
+
+body.tf-modern .module-layout {
+    background: transparent;
+    grid-template-columns: 200px 1fr 110px;
+    min-height: calc(100vh - var(--title-bar-height));
+}
+
+/* Sidebar (match modern-account-maintenance visual) */
+body.tf-modern .sidebar {
+    background: var(--secondary);
+    height: calc(100vh - var(--title-bar-height));
+    top: var(--title-bar-height);
+}
+
+body.tf-modern .sidebar-title {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-dark);
+}
+
+body.tf-modern .nav-toggle {
+    padding: 0;
+    min-height: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: 1px solid var(--primary-dark);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(53, 122, 189, 0.15);
+    gap: 0;
+}
+
+body.tf-modern .nav-toggle:not(.collapsed) {
+    border-color: rgba(10, 107, 165, 0.65);
+    box-shadow: 0 0 0 2px rgba(10, 107, 165, 0.10);
+}
+
+body.tf-modern .nav-toggle > i:first-child {
+    margin-left: 10px;
+    margin-right: 8px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.80);
+}
+
+body.tf-modern .nav-toggle:hover {
+    filter: brightness(1.02);
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-color: var(--primary-dark);
+}
+
+body.tf-modern .nav-toggle-label {
+    padding: 7px 10px;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+body.tf-modern .nav-chevron {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.85);
+    transition: transform 0.2s ease;
+}
+
+body.tf-modern .nav-section .nav-items {
+    margin-top: 6px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0;
+    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.06);
+}
+
+body.tf-modern .nav-section .nav-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(10, 107, 165, 0.10);
+    border-radius: 0;
+    background: transparent;
+    font-size: 11px;
+    color: var(--text-gray);
+}
+
+body.tf-modern .nav-section .nav-items .nav-item:last-child {
+    border-bottom: none;
+}
+
+body.tf-modern .nav-section .nav-item.active {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+}
+
+body.tf-modern .nav-section .nav-item i {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+body.tf-modern .nav-section .nav-item.active i {
+    color: rgba(255, 255, 255, 0.90);
+}
+
+/* Main content spacing */
+body.tf-modern .content {
+    padding: 10px 10px;
+    height: calc(100vh - var(--title-bar-height));
+}
+
+/* Card headers (section-header look) */
+body.tf-modern .card-header {
+    background: #2f79bf;
+    color: var(--white);
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 12px;
+    border: 1px solid #2a6fb0;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+body.tf-modern .card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+body.tf-modern .card-body {
+    background: transparent;
+    padding: 10px 12px;
+}
+
+/* Account Maintenance uses text-only section headers/labels (no inline icons) */
+body.tf-modern .card-header>i,
+body.tf-modern .form-label>i {
+    display: none;
+}
+
+/* --- Form layout: left label / right input (Account Maintenance style) --- */
+
+/* Keep the existing grid, but make each field render as a row */
+body.tf-modern .form-grid {
+    gap: 6px 12px;
+}
+
+/* Header sections in Account Maintenance are stacked (one column) */
+body.tf-modern .tf-header-grid {
+    grid-template-columns: 1fr !important;
+}
+
+body.tf-modern .form-control-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-bottom: 4px;
+}
+
+/* Labels (blue + bold like modern-account-maintenance) */
+body.tf-modern .form-label {
+    flex: 0 0 130px;
+    text-align: right;
+    padding-right: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.tf-modern .form-label i {
+    color: var(--primary);
+}
+
+/* Ensure controls fill remaining space on the row */
+body.tf-modern .form-control-group>.form-control,
+body.tf-modern .form-control-group>select.form-control,
+body.tf-modern .form-control-group>textarea.form-control,
+body.tf-modern .form-control-group>.input-segmented {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Inputs (compact, bold) */
+body.tf-modern .form-control {
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #b4c8de;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+    border-radius: 4px;
+}
+
+body.tf-modern textarea.form-control {
+    height: auto;
+}
+
+body.tf-modern .form-control[readonly],
+body.tf-modern .form-control:disabled {
+    background: var(--secondary);
+    color: var(--text-gray);
+}
+
+/* Segmented lookup controls */
+body.tf-modern .input-segmented {
+    display: grid !important;
+    grid-template-columns: 90px 1fr 22px !important;
+    grid-auto-rows: 22px;
+    align-items: stretch;
+    gap: 3px;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+}
+
+/* Pin all segmented parts to the same row (prevents accidental wrapping/second-row placement) */
+body.tf-modern .input-segmented > .segment-id,
+body.tf-modern .input-segmented > .segment-desc,
+body.tf-modern .input-segmented > .btn-inline-search {
+    grid-row: 1 !important;
+}
+
+body.tf-modern .input-segmented .segment-id,
+body.tf-modern .input-segmented .segment-desc {
+    height: 22px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    border-radius: 0;
+    margin: 0;
+}
+
+body.tf-modern .input-segmented .segment-id {
+    grid-column: 1;
+    background: #fdfefe;
+    color: var(--text-dark);
+    border-radius: 3px 0 0 3px;
+    border-right: none;
+}
+
+body.tf-modern .input-segmented .segment-desc {
+    grid-column: 2;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
+    color: var(--text-gray);
+    border-radius: 0 3px 3px 0;
+    border-color: #a5bcd6;
+    border-left: 1px solid #8aa4c0;
+}
+
+body.tf-modern .btn-inline-search {
+    grid-column: 3 !important;
+    width: 22px !important;
+    height: 22px !important;
+    padding: 0 !important;
+    border-radius: 3px;
+    margin: 0;
+    border: 1px solid var(--primary);
+    background: var(--white);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.tf-modern .btn-inline-search:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+body.tf-modern .segment-divider {
+    display: none !important;
+}
+
+/* When a lookup has only ID + button (no name field), let ID span the first two columns.
+   This matches the "ID + Name + lookup" spacing feel without leaving a dead gap. */
+@supports selector(.x:has(.y)) {
+    body.tf-modern .input-segmented:not(:has(.segment-desc)) .segment-id {
+        grid-column: 1 / 3;
+        border-right: 1px solid #b4c8de;
+        border-radius: 3px;
+    }
+}
+
+/* Action panel styling closer to modern-account-maintenance */
+body.tf-modern .action-bar {
+    width: 110px;
+    background: var(--secondary);
+    padding: 8px 6px;
+    height: calc(100vh - var(--title-bar-height));
+    top: var(--title-bar-height);
+}
+
+body.tf-modern .action-btn,
+body.tf-modern .btn-action {
+    font-size: 11px;
+    height: 30px;
+}
+
+body.tf-modern .action-btn.save {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--white);
+    font-weight: 700;
+}
+
+body.tf-modern .action-btn.cancel {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--white);
+    font-weight: 700;
+}
