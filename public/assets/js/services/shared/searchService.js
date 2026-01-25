@@ -64,6 +64,15 @@
         console.error('[SearchService] Request error:', error.message);
         throw error;
       }
+    },
+
+    /**
+     * Perform a search for deals
+     * @param {object} requestData - Search parameters
+     * @returns {Promise} Normalized response
+     */
+    async searchDeals(requestData = {}) {
+      return this.searchClients(requestData); // Reuse the same method
     }
   };
 
