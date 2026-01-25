@@ -1643,6 +1643,16 @@ document.addEventListener("DOMContentLoaded", initApp);
 
 // Handle postMessage from iframes to open modals
 window.addEventListener('message', function (event) {
+  // Generic action telemetry from embedded iframes
+  if (event.data && event.data.type === 'kairo-action' && event.data.module && event.data.action) {
+    if (event.data.module === 'cash-transaction') {
+      console.log(`Cash Transaction (iframe): ${event.data.action} button clicked`);
+    } else {
+      console.log(`Iframe action: ${event.data.module}:${event.data.action}`);
+    }
+    return;
+  }
+
   if (event.data && event.data.action === 'openModal' && event.data.modalId) {
     const modalId = event.data.modalId;
     const bootstrapLib = window.bootstrap;

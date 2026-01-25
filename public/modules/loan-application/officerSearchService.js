@@ -54,6 +54,9 @@
             // Construct AdvFilterString
             // Relaxing filters: Removed ReportingBranchID and OfficerTypeID to find officer regardless of branch
             const advFilterString = `BankID='00'`;
+            
+            // Get branch ID from search criteria or session
+            const branchId = searchCriteria.branchId || sessionStorage.getItem('branchId') || "0603";
 
             const requestData = {
                 TableID: "ActiveOfficerID",
@@ -61,9 +64,9 @@
                 WhereStmt: whereStmt,
                 PrevOrNext: "0",
                 RefID: "",
-                OperatorID: "web_portal", // Should be dynamic
+                OperatorID: sessionStorage.getItem('operatorID') || "web_portal",
                 ModuleID: 7035,
-                OurBranchID: reportingBranchID,
+                OurBranchID: branchId,
                 LanguageID: "en"
             };
 

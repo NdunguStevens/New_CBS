@@ -228,7 +228,15 @@
     }
 
     async getDepreciationFrequencies() {
-      return getSystemCodeOptions("FrequencyID");
+      const options = await getSystemCodeOptions("CompFrequencyID");
+      if (options && options.length > 0) return options;
+
+      return [
+        { value: "MTH", label: "Monthly", order: 1 },
+        { value: "QTR", label: "Quarterly", order: 2 },
+        { value: "HLF", label: "Half Yearly", order: 3 },
+        { value: "YLY", label: "Yearly", order: 4 }
+      ];
     }
 
     // Client Maintenance (Other Details / KYC) lookups
@@ -354,7 +362,7 @@
     async searchClients(term) {
       return this.performLookup(term, "CLIENT_MAINTENANCE");
     }
-        async searchUsers(term) {
+    async searchUsers(term) {
       return this.performLookup(term, "USER_MAINTENANCE");
     }
 
