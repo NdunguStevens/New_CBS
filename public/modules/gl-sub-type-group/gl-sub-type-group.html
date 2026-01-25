@@ -32,7 +32,15 @@
           <div style="display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin-bottom: 12px; align-items: flex-end;">
             <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; text-align: right;">Account Type</label>
             <select class="form-select" id="accountTypeSelect">
-              <option selected>--Select--</option>
+              <option value="">--Select--</option>
+              <option value="A">Asset</option>
+              <option value="L">Liability</option>
+              <option value="S">Share Capital/Equity</option>
+              <option value="R">Retained Earning</option>
+              <option value="I">Income</option>
+              <option value="E">Expense</option>
+              <option value="CA">Contingent Asset</option>
+              <option value="CL">Contingent Liability</option>
             </select>
           </div>
 
@@ -136,6 +144,7 @@
   </div>
 </div>
 
+<script src="../../assets/js/services/shared/serviceLoader.js"></script>
 <script src="gl-sub-type-group.js"></script>
 </body>
 </html>

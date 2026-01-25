@@ -1,5 +1,8 @@
 (() => {
   const SUPPORTED_PAGE = "lc-banks";
+  
+  // Track removed rows for deletion
+  const removedRows = [];
 
   function toast(message, variant = "info") {
     const el = document.getElementById("lcBanksToast");
@@ -44,11 +47,12 @@
   }
 
   function clearFormData() {
-    console.log("[LC-Banks] Clearing form data, maintaining BranchID and ApplicationID");
+    console.log("[LC-Banks] Clearing form data, maintaining BranchID, ApplicationID, and BranchName");
     
-    // Store BranchID and ApplicationID
+    // Store BranchID, ApplicationID, and BranchName
     const branchId = document.getElementById("BranchID")?.value || "";
     const applicationId = document.getElementById("ApplicationID")?.value || "";
+    const branchName = document.getElementById("BranchName")?.value || "";
     
     // Clear all input fields
     const form = document.getElementById("lcBanksForm");
@@ -56,17 +60,19 @@
       form.querySelectorAll("input, select, textarea").forEach((field) => {
         if (field.type === "checkbox") {
           field.checked = false;
-        } else if (field.id !== "BranchID" && field.id !== "ApplicationID") {
+        } else if (field.id !== "BranchID" && field.id !== "ApplicationID" && field.id !== "BranchName") {
           field.value = "";
         }
       });
     }
     
-    // Restore BranchID and ApplicationID
+    // Restore BranchID, ApplicationID, and BranchName
     const branchIdField = document.getElementById("BranchID");
     const applicationIdField = document.getElementById("ApplicationID");
+    const branchNameField = document.getElementById("BranchName");
     if (branchIdField) branchIdField.value = branchId;
     if (applicationIdField) applicationIdField.value = applicationId;
+    if (branchNameField) branchNameField.value = branchName;
     
     // DON'T clear the table here - table should only be cleared when fetching new data
     // The table clearing is handled in fetchLCBankDetails()
@@ -242,6 +248,9 @@
   async function fetchLCBankDetails(branchId, applicationId) {
     try {
       console.log("[LC-Banks] Fetching bank details for:", { branchId, applicationId });
+      
+      // Clear removed rows tracking when fetching fresh data
+      removedRows.length = 0;
       
       const operatorId = window.sessionStorage?.getItem?.("operatorId") || "SYSTEM";
       
@@ -1053,6 +1062,23 @@
           return;
         }
         if (!confirm("Are you sure you want to remove this bank record?")) return;
+        
+        // Get row data before removing
+        const cells = selectedRow.querySelectorAll("td");
+        if (cells.length >= 7) {
+          const rowData = {
+            BankType: cells[0].textContent,
+            BankID: cells[1].textContent,
+            BranchID: cells[2].textContent,
+            Address1: cells[3].textContent,
+            Address2: cells[4].textContent,
+            Phone: cells[5].textContent,
+            Fax: cells[6].textContent
+          };
+          removedRows.push(rowData);
+          console.log("[LC-Banks] Row marked for deletion:", rowData);
+        }
+        
         selectedRow.remove();
         toast("Bank record removed from list. Click Save to persist.", "info");
       });
@@ -1221,19 +1247,35 @@
         }
         if (!confirm("Are you sure you want to delete this bank record?")) return;
         
+        // Get row data before removing
+        const cells = selectedRow.querySelectorAll("td");
+        if (cells.length >= 7) {
+          const rowData = {
+            BankType: cells[0].textContent,
+            BankID: cells[1].textContent,
+            BranchID: cells[2].textContent,
+            Address1: cells[3].textContent,
+            Address2: cells[4].textContent,
+            Phone: cells[5].textContent,
+            Fax: cells[6].textContent
+          };
+          removedRows.push(rowData);
+          console.log("[LC-Banks] Row marked for deletion:", rowData);
+        }
+
         selectedRow.remove();
-        
+
         // Check if table is now empty
         const remainingRows = tbody.querySelectorAll("tr");
         if (remainingRows.length === 0) {
           tbody.innerHTML = '<tr><td colspan="7">No records to display.</td></tr>';
           setHasRecord(false);
         }
-        
+
         // Enable save to persist the deletion
         if (saveBtn) saveBtn.disabled = false;
         if (cancelBtn) cancelBtn.disabled = false;
-        
+
         toast("Bank record removed. Click Save to persist.", "success");
       });
     }
@@ -1272,14 +1314,19 @@
         
         // UpdateCount logic:
         // - If ALL records are new (first time adding): UpdateCount = 1 (uses simple INSERT)
-        // - If mixing new and existing records: UpdateCount = 0 (uses complex DELETE/UPDATE/INSERT)
+        // - If mixing new and existing records OR if there are removed rows: UpdateCount = 0 (uses complex DELETE/UPDATE/INSERT)
         const allRecordsNew = Array.from(rows).every(row => row.dataset.isNew === "true");
-        const updateCount = allRecordsNew ? 1 : 0;
+        const hasRemovedRows = removedRows.length > 0;
+        const updateCount = (allRecordsNew && !hasRemovedRows) ? 1 : 0;
+        
+        console.log("[LC-Banks] UpdateCount:", updateCount, "AllNew:", allRecordsNew, "HasRemoved:", hasRemovedRows);
 
         const operatorId = window.sessionStorage?.getItem?.("operatorId") || "SYSTEM";
 
         // Build XML for stored procedure (without wrapper)
         let detailRecords = "";
+        
+        // Add existing/modified rows
         rows.forEach(row => {
           const cells = row.querySelectorAll("td");
           if (cells.length >= 7) {
@@ -1304,6 +1351,27 @@
             detailRecords += "</dt_LCBank>";
           }
         });
+        
+        // Add removed rows with ButtonMark='R' so the stored procedure deletes them
+        removedRows.forEach(rowData => {
+          detailRecords += "<dt_LCBank>";
+          detailRecords += `<OurBranchID>${branchId}</OurBranchID>`;
+          detailRecords += `<ApplicationID>${applicationId}</ApplicationID>`;
+          detailRecords += `<Phone>${rowData.Phone}</Phone>`;
+          detailRecords += `<Fax>${rowData.Fax}</Fax>`;
+          detailRecords += `<BankType>${rowData.BankType}</BankType>`;
+          detailRecords += `<BankID>${rowData.BankID}</BankID>`;
+          detailRecords += `<BranchID>${rowData.BranchID}</BranchID>`;
+          detailRecords += `<ButtonMark>R</ButtonMark>`;
+          detailRecords += `<Address1>${rowData.Address1}</Address1>`;
+          detailRecords += `<Address2>${rowData.Address2}</Address2>`;
+          detailRecords += `<CreatedBy>${operatorId}</CreatedBy>`;
+          detailRecords += `<ModifiedBy>${operatorId}</ModifiedBy>`;
+          detailRecords += `<UpdateCount>${updateCount}</UpdateCount>`;
+          detailRecords += "</dt_LCBank>";
+        });
+        
+        console.log("[LC-Banks] Built DetailRecords with", rows.length, "rows and", removedRows.length, "removed rows, UpdateCount:", updateCount);
         const now = new Date();
         const formatDateTime = (d) => {
           const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -1346,6 +1414,8 @@
             return;
           }
 
+          // When UpdateCount=0, the stored procedure will delete all existing records and re-insert
+          // This handles removals automatically - we just send the remaining rows
           const response = await window.tradeFinanceService.addEditLCBankDetails(requestData);
           console.log("Save bank details response:", response);
 
@@ -1364,6 +1434,10 @@
             toast("Bank details saved successfully.", "success");
             setHasRecord(true);
             setMode("view");
+            
+            // Clear removed rows tracking
+            removedRows.length = 0;
+            console.log("[LC-Banks] Removed rows cleared after successful save");
             
             // Clear form data while keeping BranchID and ApplicationID
             clearFormData();
@@ -1421,13 +1495,16 @@
         console.log("LC Banks received init message:", data);
         const branchId = data.branchId || "";
         const applicationId = data.applicationId || "";
+        const branchName = data.branchName || "";
         
-        // Populate BranchID and ApplicationID fields
+        // Populate BranchID, ApplicationID, and BranchName fields
         const branchIdField = document.getElementById("BranchID");
         const applicationIdField = document.getElementById("ApplicationID");
+        const branchNameField = document.getElementById("BranchName");
         
         if (branchIdField) branchIdField.value = branchId;
         if (applicationIdField) applicationIdField.value = applicationId;
+        if (branchNameField) branchNameField.value = branchName;
         
         // Fetch bank details
         if (branchId && applicationId) {
