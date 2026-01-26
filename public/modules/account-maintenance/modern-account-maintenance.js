@@ -225,6 +225,10 @@
                     openProductSearchPanel();
                     return;
                 }
+                if (input && input.id === 'BranchID') {
+                    openBranchSearchPanel();
+                    return;
+                }
                 alert('Lookup for: ' + (input ? input.value || 'Search' : 'Search'));
             });
         });
@@ -478,6 +482,197 @@
             }
         });
     }
+
+    // ============================================================================
+    // BRANCH SEARCH PANEL
+    // ============================================================================
+
+    function openBranchSearchPanel() {
+        const modalElement = document.getElementById('branchLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+            console.error('[AccountMaintenance] Bootstrap Modal not available');
+            return;
+        }
+        
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+        
+        const idInput = document.getElementById('branchSearchId');
+        if (idInput) {
+            setTimeout(() => idInput.focus(), 300);
+        }
+        resetBranchSearchPanel();
+    }
+
+    function closeBranchSearchPanel() {
+        const modalElement = document.getElementById('branchLookupModal');
+        if (!modalElement) return;
+        
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+            const modalInstance = ModalCtor.getInstance(modalElement);
+            if (modalInstance) modalInstance.hide();
+        }
+    }
+
+    function resetBranchSearchPanel() {
+        const form = document.getElementById('branchLookupForm');
+        const results = document.getElementById('branchSearchResults');
+        const empty = document.getElementById('branchSearchEmpty');
+        const loading = document.getElementById('branchSearchLoading');
+        if (form) form.reset();
+        if (results) results.innerHTML = '';
+        if (empty) {
+            empty.style.display = 'block';
+            empty.textContent = 'Enter at least one filter above and click Search to query branches.';
+        }
+        if (loading) loading.classList.add('d-none');
+    }
+
+    async function performBranchSearch(event) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('branchSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('branchSearchName')?.value || '').trim();
+        const idMode = document.getElementById('branchSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('branchSearchModeName')?.value || 'Like';
+        const results = document.getElementById('branchSearchResults');
+        const empty = document.getElementById('branchSearchEmpty');
+        const loading = document.getElementById('branchSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('OurBranchID', idMode, idValue);
+        const nameClause = buildClause('BranchName', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+        if (!whereStmt) {
+            if (loading) loading.style.display = 'none';
+            if (empty) {
+                empty.textContent = 'Enter at least one filter above and click Search.';
+                empty.style.display = 'block';
+            }
+            return;
+        }
+
+        const payload = {
+            TableID: 'BranchID',
+            WhereStmt: whereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            const service = window.ClientService || window.SearchService;
+            if (!service || typeof service.searchClients !== 'function' && typeof service.search !== 'function') {
+                throw new Error('Branch search service not available');
+            }
+            const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No branches matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const bid = r.OurBranchID || r.BranchID || r.BranchId || r.branchId || '';
+                    const name = r.BranchName || r.Description || r.Name || '';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${bid}</td>
+                        <td>${name}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const bid = row?.OurBranchID || row?.BranchID || row?.BranchId || row?.branchId || '';
+                        const bname = row?.BranchName || row?.Description || row?.Name || '';
+                        const input = document.getElementById('BranchID');
+                        if (input) input.value = bid;
+                        const nameInput = document.getElementById('BranchName');
+                        if (nameInput) nameInput.value = bname;
+                        closeBranchSearchPanel();
+                    });
+                });
+                results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('dblclick', () => {
+                        const idx = Number(tr.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const bid = row?.OurBranchID || row?.BranchID || row?.BranchId || row?.branchId || '';
+                        const bname = row?.BranchName || row?.Description || row?.Name || '';
+                        const input = document.getElementById('BranchID');
+                        if (input) input.value = bid;
+                        const nameInput = document.getElementById('BranchName');
+                        if (nameInput) nameInput.value = bname;
+                        closeBranchSearchPanel();
+                    });
+                });
+            }
+        } catch (err) {
+            console.error('[AccountMaintenance] Branch search failed:', err);
+            if (empty) {
+                empty.textContent = err?.message || 'Search failed';
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function wireBranchSearchPanel() {
+        const form = document.getElementById('branchLookupForm');
+        const submitBtn = document.getElementById('branchSearchSubmit');
+        const resetBtn = document.getElementById('branchSearchReset');
+        const refreshBtn = document.getElementById('branchSearchRefresh');
+        
+        if (form) form.addEventListener('submit', performBranchSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performBranchSearch);
+        if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetBranchSearchPanel(); });
+        if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetBranchSearchPanel(); });
+        
+        document.addEventListener('keydown', (e) => {
+            const modalElement = document.getElementById('branchLookupModal');
+            if (!modalElement) return;
+            const ModalCtor = window.bootstrap?.Modal;
+            if (!ModalCtor) return;
+            const instance = ModalCtor.getInstance(modalElement);
+            if (!instance) return;
+            if (e.key === 'Enter' && !e.ctrlKey && !e.shiftKey) {
+                const activeEl = document.activeElement;
+                if (activeEl && (activeEl.id === 'branchSearchId' || activeEl.id === 'branchSearchName')) {
+                    e.preventDefault();
+                    performBranchSearch(e);
+                }
+            }
+        });
+    }
+
+    // ============================================================================
+    // CLIENT SEARCH PANEL
+    // ============================================================================
 
     function openClientSearchPanel() {
         const modalElement = document.getElementById('clientLookupModal');
@@ -2171,6 +2366,7 @@
         wireSidebar();
         wireOverlayClose();
         wireLookupButtons();
+        wireBranchSearchPanel();
         wireClientSearchPanel();
         wireAccountSearchPanel();
         wireProductSearchPanel();

@@ -13,29 +13,29 @@
       <!-- Left Sidebar Menu -->
       <aside class="sidebar-menu">
         <div class="menu-section">
-          <button type="button" class="menu-toggle">
-            <span>DataEntry</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="menu-items">
-            <button type="button" class="menu-item" data-dataentry="center-loan-menu">
-              <span>Center Loan Menu</span>
-            </button>
-            <button type="button" class="menu-item active" data-dataentry="center-loan-scheme">
-              <span>Center Loan Scheme</span>
-            </button>
-            <button type="button" class="menu-item" data-dataentry="products">
-              <span>Products</span>
-            </button>
+          <div class="menu-toggle">
+            <span class="menu-label"><i class="bi bi-pencil-square me-2"></i> DataEntry</span>
+            <button type="button" class="menu-arrow" aria-label="Toggle DataEntry" aria-expanded="true" aria-controls="menu-dataentry"><i class="bi bi-chevron-up"></i></button>
+          </div>
+          <div class="menu-items" id="menu-dataentry">
+            <div class="menu-item" data-dataentry="center-loan-menu">
+              <i class="bi bi-menu-button-wide me-2"></i>Center Loan Menu
+            </div>
+            <div class="menu-item" data-dataentry="center-loan-scheme">
+              <i class="bi bi-file-earmark-text me-2"></i>Center Loan Scheme
+            </div>
+            <div class="menu-item" data-dataentry="products">
+              <i class="bi bi-box-seam me-2"></i>Products
+            </div>
           </div>
         </div>
 
         <div class="menu-section">
-          <button type="button" class="menu-toggle collapsed">
-            <span>Recent Activities</span>
-            <i class="bi bi-chevron-right"></i>
-          </button>
-          <div class="menu-items"></div>
+          <div class="menu-toggle">
+            <span class="menu-label"><i class="bi bi-clock-history me-2"></i> Recent Activities</span>
+            <button type="button" class="menu-arrow" aria-label="Toggle Recent Activities" aria-expanded="false" aria-controls="menu-recent"><i class="bi bi-chevron-down"></i></button>
+          </div>
+          <div class="menu-items" id="menu-recent" hidden></div>
         </div>
       </aside>
 
@@ -50,8 +50,7 @@
             <div class="card-body">
               <div class="form-grid">
                 <div class="form-control-group">
-                  <label class="form-label">
-                    <i class="bi bi-key"></i>
+                  <label class="form-label required">
                     Scheme ID
                   </label>
                   <div class="segmented-input">
@@ -71,8 +70,7 @@
 
               <div class="form-grid">
                 <div class="form-control-group">
-                  <label class="form-label">
-                    <i class="bi bi-bank"></i>
+                  <label class="form-label required">
                     Loan Product ID
                   </label>
                   <div class="segmented-input">
@@ -93,7 +91,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-diagram-3"></i>
                     Group Cycle Type ID
                   </label>
                   <select class="form-control" id="GroupCycleTypeId" name="GroupCycleTypeId">
@@ -113,7 +110,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-calendar-check"></i>
                     Installment Frequency
                   </label>
                   <input type="text" class="form-control" id="InstallmentFrequency" name="InstallmentFrequency">
@@ -130,7 +126,6 @@
               <div class="form-grid">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-arrow-up-circle"></i>
                     Advance Type ID
                   </label>
                   <div class="segmented-input">
@@ -151,7 +146,6 @@
               <div class="form-grid">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-collection"></i>
                     Center Collection Product ID
                   </label>
                   <div class="segmented-input">
@@ -204,7 +198,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-shield"></i>
                     Primary Collateral
                   </label>
                   <select class="form-control" id="PrimaryCollateral" name="PrimaryCollateral">
@@ -216,7 +209,6 @@
 
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-piggy-bank"></i>
                     Deposit Product ID
                   </label>
                   <div class="segmented-input">
@@ -233,7 +225,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-percent"></i>
                     Saving To Loan Ratio
                   </label>
                   <input type="text" class="form-control" id="SavingToLoanRatio" name="SavingToLoanRatio">
@@ -241,7 +232,6 @@
 
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-arrow-repeat"></i>
                     S/L Recovery Type
                   </label>
                   <select class="form-control" id="SLRecoveryType" name="SLRecoveryType">
@@ -265,7 +255,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-collection"></i>
                     Savings Collection Type
                   </label>
                   <select class="form-control" id="SavingsCollectionType" name="SavingsCollectionType">
@@ -277,7 +266,6 @@
 
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-currency-dollar"></i>
                     Savings Value
                   </label>
                   <input type="text" class="form-control" id="SavingsValue" name="SavingsValue">
@@ -296,7 +284,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-shield-fill-check"></i>
                     Secondary Collateral
                   </label>
                   <select class="form-control" id="SecondaryCollateral" name="SecondaryCollateral">
@@ -308,7 +295,6 @@
 
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-piggy-bank"></i>
                     Deposit Product ID
                   </label>
                   <div class="segmented-input">
@@ -334,7 +320,6 @@
               <div class="form-grid two-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-shield-plus"></i>
                     Additional Collateral
                   </label>
                   <select class="form-control" id="AdditionalCollateral" name="AdditionalCollateral">
@@ -346,7 +331,6 @@
 
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-piggy-bank"></i>
                     Deposit Product ID
                   </label>
                   <div class="segmented-input">
@@ -372,21 +356,18 @@
               <div class="form-grid three-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-person-plus"></i>
                     Created By
                   </label>
                   <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" disabled>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-pencil-square"></i>
                     Modified By
                   </label>
                   <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" disabled>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-eye"></i>
                     Supervised By
                   </label>
                   <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" disabled>
@@ -396,21 +377,18 @@
               <div class="form-grid three-col">
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-calendar-event"></i>
                     Created On
                   </label>
                   <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" disabled>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-calendar-check"></i>
                     Modified On
                   </label>
                   <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" disabled>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label">
-                    <i class="bi bi-calendar-check"></i>
                     Supervised On
                   </label>
                   <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" disabled>
@@ -423,46 +401,14 @@
 
       <!-- Action Panel -->
       <div class="action-panel">
-        <!-- Record Navigation -->
-        <div class="record-nav">
-          <button type="button" class="record-nav-btn" data-mcs-nav="prev" aria-label="Previous Record">
-            <i class="bi bi-arrow-left"></i>
-          </button>
-          <div class="record-nav-label">Record</div>
-          <button type="button" class="record-nav-btn" data-mcs-nav="next" aria-label="Next Record">
-            <i class="bi bi-arrow-right"></i>
-          </button>
+        <div class="action-buttons">
+          <button class="btn-action underline" data-mcs-action="view"><i class="bi bi-eye me-2"></i>View</button>
+          <button class="btn-action underline" data-mcs-action="add" disabled><i class="bi bi-plus-circle me-2"></i>Add</button>
+          <button class="btn-action" data-mcs-action="edit" disabled><i class="bi bi-pencil me-2"></i>Edit</button>
+          <button class="btn-action" data-mcs-action="delete" disabled><i class="bi bi-trash me-2"></i>Delete</button>
+          <button class="btn-action" data-mcs-action="save" disabled><i class="bi bi-check-circle me-2"></i>Save</button>
+          <button class="btn-action" data-mcs-action="cancel"><i class="bi bi-x-circle me-2"></i>Cancel</button>
         </div>
-
-        <div class="action-divider">Mode Switch</div>
-
-        <button type="button" class="btn btn-view" data-mcs-action="view">
-          <i class="bi bi-eye"></i>
-          <span>View</span>
-        </button>
-        <button type="button" class="btn btn-add" data-mcs-action="add" disabled>
-          <i class="bi bi-plus-circle"></i>
-          <span>Add</span>
-        </button>
-        <button type="button" class="btn btn-edit" data-mcs-action="edit" disabled>
-          <i class="bi bi-pencil"></i>
-          <span>Edit</span>
-        </button>
-        <button type="button" class="btn btn-delete" data-mcs-action="delete" disabled>
-          <i class="bi bi-trash"></i>
-          <span>Delete</span>
-        </button>
-
-        <div class="action-divider">Workflow</div>
-
-        <button type="button" class="btn btn-save" data-mcs-action="save" disabled>
-          <i class="bi bi-check-circle"></i>
-          <span>Save</span>
-        </button>
-        <button type="button" class="btn btn-cancel" data-mcs-action="cancel">
-          <i class="bi bi-x-circle"></i>
-          <span>Cancel</span>
-        </button>
       </div>
     </div>
   </div>
@@ -478,42 +424,29 @@
       const form = document.getElementById('center-loan-scheme-form');
       if (!form) return;
 
-      // Handle menu toggle
-      document.querySelectorAll('.menu-toggle').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const menuItems = btn.nextElementSibling;
-          const icon = btn.querySelector('.bi');
-          if (btn.classList.contains('collapsed')) {
-            btn.classList.remove('collapsed');
-            if (menuItems) menuItems.style.display = 'block';
-            if (icon) {
-              icon.classList.remove('bi-chevron-right');
-              icon.classList.add('bi-chevron-down');
-            }
+      // Handle menu toggle (matching user maintenance pattern)
+      document.querySelectorAll('.menu-arrow').forEach((arrow) => {
+        arrow.addEventListener('click', (e) => {
+          const menuSection = e.currentTarget.closest('.menu-section');
+          const menuItems = menuSection.querySelector('.menu-items');
+          const isExpanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
+          
+          if (isExpanded) {
+            menuItems.setAttribute('hidden', '');
+            e.currentTarget.setAttribute('aria-expanded', 'false');
+            e.currentTarget.querySelector('i').className = 'bi bi-chevron-down';
           } else {
-            btn.classList.add('collapsed');
-            if (menuItems) menuItems.style.display = 'none';
-            if (icon) {
-              icon.classList.remove('bi-chevron-down');
-              icon.classList.add('bi-chevron-right');
-            }
+            menuItems.removeAttribute('hidden');
+            e.currentTarget.setAttribute('aria-expanded', 'true');
+            e.currentTarget.querySelector('i').className = 'bi bi-chevron-up';
           }
         });
       });
-
-      // Set active menu item
-      const setActiveMenuItem = (btn) => {
-        const menuItems = btn.closest('.menu-items');
-        if (!menuItems) return;
-        menuItems.querySelectorAll('.menu-item').forEach((el) => el.classList.remove('active'));
-        btn.classList.add('active');
-      };
 
       // Handle data entry menu items
       document.querySelectorAll('[data-dataentry]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const type = btn.getAttribute('data-dataentry');
-          setActiveMenuItem(btn);
           openDataEntryModal(type);
         });
       });

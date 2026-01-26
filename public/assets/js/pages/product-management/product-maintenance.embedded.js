@@ -1,13 +1,12 @@
 document.addEventListener('DOMContentLoaded', function () {
       // Helper to open inline "modal"
       function openInlineModal(url) {
-        const mainContent = document.getElementById('main-product-content');
         const container = document.getElementById('data-entry-container');
         const iframe = document.getElementById('data-entry-iframe');
 
-        if (mainContent && container && iframe) {
-          mainContent.classList.add('d-none');
+        if (container && iframe) {
           container.classList.remove('d-none');
+          container.style.display = 'block'; // Show the container
           // Append ?inline=true to URL
           const separator = url.includes('?') ? '&' : '?';
           iframe.src = url + separator + 'inline=true';
@@ -16,13 +15,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
       // Exposed global for child pages to call
       window.closeModalWindow = function () {
-        const mainContent = document.getElementById('main-product-content');
         const container = document.getElementById('data-entry-container');
         const iframe = document.getElementById('data-entry-iframe');
 
-        if (mainContent && container && iframe) {
+        if (container && iframe) {
           container.classList.add('d-none');
-          mainContent.classList.remove('d-none');
+          container.style.display = 'none'; // Hide the container
           iframe.src = ''; // Clear source to stop processing
         }
       };

@@ -11,7 +11,8 @@
   const state = {
     mode: MODES.VIEW,
     hasLoaded: false,
-    canAddFromId: false,
+    recordNotFound: false,
+    isBusy: false,
   };
 
   function getOperatorId() {
@@ -41,12 +42,63 @@
   }
 
   function setToast(message, variant = "info") {
+    const text = String(message ?? "").trim();
+    if (!text) return;
+
+    if (window.Swal) {
+      const icon = variant === "success" ? "success" : variant === "danger" ? "error" : variant === "warning" ? "warning" : "info";
+      window.Swal.fire({
+        icon,
+        title: text,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
+    // Fallback: lightweight toast element (styled by styles.css)
     const toast = qs("#formToast");
     if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2400);
+
+    toast.classList.remove(
+      "d-none",
+      "is-show",
+      "kairo-toast--success",
+      "kairo-toast--danger",
+      "kairo-toast--warning",
+      "kairo-toast--info"
+    );
+
+    const variantClass =
+      variant === "danger" ? "kairo-toast--danger" : variant === "warning" ? "kairo-toast--warning" : variant === "info" ? "kairo-toast--info" : "kairo-toast--success";
+    toast.classList.add(variantClass);
+    toast.textContent = text;
+
+    window.requestAnimationFrame(() => toast.classList.add("is-show"));
+    window.clearTimeout(toast.__kairoTimer);
+    toast.__kairoTimer = window.setTimeout(() => {
+      toast.classList.remove("is-show");
+      window.setTimeout(() => toast.classList.add("d-none"), 180);
+    }, 2500);
+  }
+
+  async function confirmDialog({ title, text, confirmText = "OK", cancelText = "Cancel", icon = "warning" }) {
+    if (window.Swal) {
+      const res = await window.Swal.fire({
+        title,
+        text,
+        icon,
+        showCancelButton: true,
+        confirmButtonText: confirmText,
+        cancelButtonText: cancelText,
+        reverseButtons: true,
+      });
+      return !!res.isConfirmed;
+    }
+    return window.confirm(text || title || "Are you sure?");
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -136,7 +188,10 @@
     const normalizeTitle = (t) => {
       const s = String(t ?? "").trim();
       if (!s) return "";
-      const n = s.toLowerCase().replace(/[\s_]+/g, "-");
+      const n = s
+        .toLowerCase()
+        .replace(/[\.]/g, "")
+        .replace(/[\s_]+/g, "-");
       if (n === "dr" || n === "doctor") return "Doctor";
       if (n === "mr") return "Mr";
       if (n === "ms") return "Ms";
@@ -179,37 +234,27 @@
       el.value = "";
     });
     state.hasLoaded = false;
-    state.canAddFromId = false;
+    state.recordNotFound = false;
   }
 
-  function clearFormForAdd() {
+  function clearForm({ keepId = true } = {}) {
     const form = qs("#contact-person-form");
     if (!form) return;
-    const keepId = qs("#ContactPersonID")?.value || "";
+    const id = qs("#ContactPersonID")?.value ?? "";
     qsa("input, select, textarea", form).forEach((el) => {
       if (el.hasAttribute("data-always-enabled")) {
-        if (el.id === "ContactPersonID" || el.name === "ContactPersonID") el.value = keepId;
+        if (!keepId) el.value = "";
         return;
       }
-      if (el.type === "checkbox") {
+      if (el.type === "checkbox" || el.type === "radio") {
         el.checked = false;
-        return;
-      }
-      if (el.tagName === "SELECT") {
-        el.value = "";
         return;
       }
       el.value = "";
     });
 
-    // Audit fields stay blank & disabled.
-    qs("#CreatedBy") && (qs("#CreatedBy").value = "");
-    qs("#CreatedOn") && (qs("#CreatedOn").value = "");
-    qs("#ModifiedBy") && (qs("#ModifiedBy").value = "");
-    qs("#ModifiedOn") && (qs("#ModifiedOn").value = "");
-
+    if (keepId && qs("#ContactPersonID")) qs("#ContactPersonID").value = id;
     state.hasLoaded = false;
-    state.canAddFromId = !!keepId;
   }
 
   function getActionButtons() {
@@ -221,6 +266,19 @@
       save: qs('[data-contact-action="save"]'),
       cancel: qs('[data-contact-action="cancel"]'),
     };
+  }
+
+  function updateActionButtons() {
+    const { view, add, edit, del, save, cancel } = getActionButtons();
+    const isEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
+
+    // Requested UX: once a record exists (after View), disable View.
+    setButtonDisabled(view, isEditable || (state.mode === MODES.VIEW && state.hasLoaded));
+    setButtonDisabled(add, !state.recordNotFound);
+    setButtonDisabled(edit, !state.hasLoaded || state.mode === MODES.UPDATE);
+    setButtonDisabled(save, !isEditable);
+    setButtonDisabled(cancel, !(isEditable || state.hasLoaded || state.recordNotFound));
+    setButtonDisabled(del, !state.hasLoaded);
   }
 
   function setMode(nextMode, { initial = false } = {}) {
@@ -252,10 +310,12 @@
 
     qsa("button[data-always-enabled]", form).forEach((btn) => (btn.disabled = false));
 
-    const { view, add, edit, del, save, cancel } = getActionButtons();
-    setButtonDisabled(view, false);
-
     if (initial) {
+      // Initial load: only View enabled.
+      state.hasLoaded = false;
+      state.recordNotFound = false;
+      const { view, add, edit, del, save, cancel } = getActionButtons();
+      setButtonDisabled(view, false);
       setButtonDisabled(add, true);
       setButtonDisabled(edit, true);
       setButtonDisabled(del, true);
@@ -264,19 +324,7 @@
       return;
     }
 
-    const id = qs("#ContactPersonID")?.value?.trim() || "";
-    const canAddNow = !!id && !state.hasLoaded;
-    setButtonDisabled(add, !(canAddNow || isEditable || nextMode === MODES.ADD));
-
-    setButtonDisabled(edit, !state.hasLoaded);
-
-    // Save enabled only in Add/Edit.
-    setButtonDisabled(save, !isEditable);
-    // Delete enabled when an existing record is loaded (View or Edit).
-    setButtonDisabled(del, !(state.hasLoaded && nextMode !== MODES.ADD));
-
-    const canCancelInView = state.hasLoaded || state.canAddFromId;
-    setButtonDisabled(cancel, !(isEditable || canCancelInView));
+    updateActionButtons();
   }
 
   async function ensureServicesLoaded() {
@@ -330,6 +378,7 @@
   }
 
   async function handleSearchOrView(options = {}) {
+    if (state.isBusy) return;
     const quiet = !!options.quiet;
     const id = qs("#ContactPersonID")?.value?.trim() || "";
     if (!id) {
@@ -338,14 +387,16 @@
     }
 
     try {
+      state.isBusy = true;
+      if (!quiet) setToast("Searching...", "info");
       await ensureServicesLoaded();
       const result = await window.StaticDataService.getContactPerson(id, 0);
       console.info("[ContactPerson] dbo.p_GetContactPerson", result);
 
       if (!result?.success) {
+        clearForm({ keepId: true });
         state.hasLoaded = false;
-        state.canAddFromId = true;
-        clearFormForAdd();
+        state.recordNotFound = true;
         setMode(MODES.VIEW);
         if (!quiet) setToast("Record doesn't exist. Click Add.", "warning");
         return;
@@ -353,9 +404,9 @@
 
       const row = extractRow(result.data);
       if (!row || typeof row !== "object") {
+        clearForm({ keepId: true });
         state.hasLoaded = false;
-        state.canAddFromId = true;
-        clearFormForAdd();
+        state.recordNotFound = true;
         setMode(MODES.VIEW);
         if (!quiet) setToast("Record doesn't exist. Click Add.", "warning");
         return;
@@ -363,13 +414,16 @@
 
       applyDataToForm(row);
       state.hasLoaded = true;
-      state.canAddFromId = false;
+      state.recordNotFound = false;
       setMode(MODES.VIEW);
       if (!quiet) setToast("Loaded.", "success");
     } catch (e) {
       console.error(e);
       if (!quiet) setToast(e?.message || "Failed to load contact person.", "danger");
       else throw e;
+    } finally {
+      state.isBusy = false;
+      updateActionButtons();
     }
   }
 
@@ -444,13 +498,14 @@
       }
 
       setToast("Saved.", "success");
-      state.hasLoaded = true;
-      state.canAddFromId = false;
-      setMode(MODES.VIEW);
-      console.groupEnd();
 
-      // Refresh with latest server state (audit fields, normalized values).
-      await handleSearchOrView({ quiet: true });
+      // Match Insurance Code behavior: clear all fields after save.
+      clearForm({ keepId: false });
+      state.hasLoaded = false;
+      state.recordNotFound = false;
+      setMode(MODES.VIEW);
+      updateActionButtons();
+      console.groupEnd();
     } catch (e) {
       console.error(e);
       setToast(e?.message || "Save failed.", "danger");
@@ -473,7 +528,13 @@
       return;
     }
 
-    const ok = window.confirm(`Delete Contact Person '${id}'?`);
+    const ok = await confirmDialog({
+      title: "Delete Contact Person",
+      text: `Delete Contact Person '${id}'?`,
+      confirmText: "Yes, delete",
+      cancelText: "Cancel",
+      icon: "warning",
+    });
     if (!ok) return;
 
     console.groupCollapsed("[ContactPerson] dbo.P_DeleteContactPerson");
@@ -491,8 +552,11 @@
       }
 
       setToast("Deleted.", "success");
-      clearFormAll();
-      setMode(MODES.VIEW, { initial: true });
+      clearForm({ keepId: false });
+      state.hasLoaded = false;
+      state.recordNotFound = false;
+      setMode(MODES.VIEW);
+      updateActionButtons();
       console.groupEnd();
     } catch (e) {
       console.error(e);
@@ -513,32 +577,12 @@
         const nextMode = MODES[next.toUpperCase()];
 
         if (nextMode === MODES.ADD) {
-          const id = qs("#ContactPersonID")?.value?.trim() || "";
-          if (!id) {
-            setToast("Enter Contact Person ID first.", "warning");
+          if (!state.recordNotFound) {
+            setToast("Click View first. Add is enabled only when record doesn't exist.", "warning");
             return;
           }
 
-          // Only allow Add if the ID does not already exist.
-          try {
-            await ensureServicesLoaded();
-            const check = await window.StaticDataService.getContactPerson(id, 0);
-            if (check?.success) {
-              const row = extractRow(check.data);
-              if (row) {
-                applyDataToForm(row);
-                state.hasLoaded = true;
-                state.canAddFromId = false;
-                setMode(MODES.VIEW);
-                setToast("This ID already exists. Loaded in View.", "warning");
-                return;
-              }
-            }
-          } catch (e) {
-            console.warn(e);
-          }
-
-          clearFormForAdd();
+          clearForm({ keepId: true });
           setMode(MODES.ADD);
           setToast("Add mode.", "info");
           return;
@@ -564,9 +608,16 @@
     });
 
     qs('[data-contact-action="cancel"]')?.addEventListener("click", () => {
-      clearFormAll();
-      setMode(MODES.VIEW, { initial: true });
-      setToast("Cleared.", "info");
+      // Match Insurance Code behavior
+      if (state.hasLoaded) {
+        clearForm({ keepId: false });
+      } else {
+        clearForm({ keepId: true });
+      }
+      state.hasLoaded = false;
+      state.recordNotFound = false;
+      setMode(MODES.VIEW);
+      setToast("Changes canceled.", "info");
     });
 
     qs('[data-contact-action="save"]')?.addEventListener("click", () => void handleSave());
@@ -574,18 +625,20 @@
     qs('[data-contact-action="delete"]')?.addEventListener("click", () => void handleDelete());
   }
 
-  window.addEventListener("load", async () => {
+  document.addEventListener("DOMContentLoaded", () => {
     bindActions();
     // Initial state: only View enabled.
     state.hasLoaded = false;
     state.canAddFromId = false;
     setMode(MODES.VIEW, { initial: true });
 
-    // Best-effort preload.
-    try {
-      await ensureServicesLoaded();
-    } catch (e) {
-      console.warn(e);
-    }
+    // Best-effort preload (don't block UI wiring).
+    void (async () => {
+      try {
+        await ensureServicesLoaded();
+      } catch (e) {
+        console.warn(e);
+      }
+    })();
   });
 })();

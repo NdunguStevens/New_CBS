@@ -1,14 +1,82 @@
 // Collateral Maintenance - Kairo Banking Application
 
+// ========== API/WIRING HELPERS ==========
+function getOperatorId() {
+  try {
+    const sessionStr = localStorage.getItem('nimble_auth_session');
+    const session = sessionStr ? JSON.parse(sessionStr) : null;
+    return (
+      session?.operatorID ||
+      session?.operatorId ||
+      session?.OperatorID ||
+      session?.userId ||
+      session?.username ||
+      'CSADM'
+    );
+  } catch {
+    return 'CSADM';
+  }
+}
+
+/**
+ * Ensure a select element has an option with the given value, creating it if needed.
+ * This handles dropdown fields where backend codes might not be in static HTML options.
+ * @param {HTMLSelectElement} selectEl - The select element
+ * @param {string} value - The value/code to set (e.g., "01", "P")
+ * @param {string} labelIfMissing - Optional label/description to display if option doesn't exist
+ */
+function setSelectValue(selectEl, value, labelIfMissing) {
+  if (!selectEl || selectEl.tagName !== 'SELECT') return;
+  
+  // Handle empty values
+  if (value === undefined || value === null || value === '') {
+    selectEl.value = '';
+    return;
+  }
+  
+  const strVal = String(value).trim();
+  if (!strVal) {
+    selectEl.value = '';
+    return;
+  }
+  
+  // Check if option already exists
+  const existing = Array.from(selectEl.options).some((opt) => opt.value === strVal);
+  
+  if (!existing) {
+    // Create new option with code as value and description as label
+    const opt = document.createElement('option');
+    opt.value = strVal;
+    // If label provided, use it; otherwise show the code
+    opt.textContent = labelIfMissing || strVal;
+    selectEl.appendChild(opt);
+  }
+  
+  selectEl.value = strVal;
+}
+
+function toDateInputValue(isoDateTime) {
+  if (!isoDateTime) return '';
+  // Supports either "YYYY-MM-DD" or ISO strings
+  const str = String(isoDateTime);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const d = new Date(str);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toISOString().split('T')[0];
+}
+
 // ========== STATE MANAGEMENT ==========
 let isEditMode = false;
 let currentRecord = null;
 let activeSection = 'dataentry';
 
+let collateralLookupModal = null;
+
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
   initializeForm();
   setupEventListeners();
+  initializeLookupModal();
   disableEdit();
 });
 
@@ -56,6 +124,7 @@ function closeModal(modalId) {
   const modal = document.getElementById(modalId);
   if (modal) {
     modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
 }
@@ -87,6 +156,17 @@ function setupEventListeners() {
     e.preventDefault();
   });
 
+  // Convenience: press Enter on collateralId triggers view/fetch
+  const collateralIdInput = document.getElementById('collateralId');
+  if (collateralIdInput) {
+    collateralIdInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleView();
+      }
+    });
+  }
+
   // Insured checkbox dependency
   document.getElementById('insured').addEventListener('change', function() {
     if (this.checked) {
@@ -98,6 +178,233 @@ function setupEventListeners() {
   document.getElementById('buyingDate').addEventListener('change', function() {
     calculateCollateralAge();
   });
+}
+
+// ========== LOOKUP MODAL (SEARCH) ==========
+function openModal(modalId) {
+  const modal = document.getElementById(modalId);
+  if (modal) {
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function initializeLookupModal() {
+  collateralLookupModal = new CollateralLookupModal({
+    searchService: window.SearchService,
+    onSelect: (record) => {
+      if (!record?.CollateralID) return;
+      const collateralIdField = document.getElementById('collateralId');
+      if (collateralIdField) {
+        collateralIdField.value = record.CollateralID;
+        collateralIdField.focus();
+      }
+      closeModal('collateralLookupModal');
+      // Auto-fetch after selection (matches legacy "lookup then view" flow)
+      handleView();
+    }
+  });
+}
+
+class CollateralLookupModal {
+  constructor({ searchService, onSelect }) {
+    this.searchService = searchService;
+    this.onSelect = onSelect;
+
+    this.modalElement = document.getElementById('collateralLookupModal');
+    this.form = this.modalElement?.querySelector('[data-collateral-lookup-form]');
+    this.resultsBody = this.modalElement?.querySelector('[data-collateral-lookup-results]');
+    this.loadingState = this.modalElement?.querySelector('[data-collateral-lookup-loading]');
+    this.emptyState = this.modalElement?.querySelector('[data-collateral-lookup-empty]');
+    this.searchButton = this.modalElement?.querySelector('[data-collateral-lookup-submit]');
+    this.resetButton = this.modalElement?.querySelector('[data-collateral-lookup-reset]');
+    this.input = this.modalElement?.querySelector('#collateralLookupValue');
+
+    this.results = [];
+
+    this.bindEvents();
+  }
+
+  bindEvents() {
+    this.form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.performSearch();
+    });
+
+    this.searchButton?.addEventListener('click', (event) => {
+      event.preventDefault();
+      this.performSearch();
+    });
+
+    this.resetButton?.addEventListener('click', (event) => {
+      event.preventDefault();
+      this.resetCriteria();
+    });
+
+    this.resultsBody?.addEventListener('click', (event) => {
+      const button = event.target.closest?.('[data-select-index]');
+      if (!button) return;
+      const index = Number(button.getAttribute('data-select-index'));
+      if (Number.isNaN(index)) return;
+      this.applySelection(this.results[index]);
+    });
+
+    this.resultsBody?.addEventListener('dblclick', (event) => {
+      const row = event.target.closest?.('tr[data-row-index]');
+      if (!row) return;
+      const index = Number(row.getAttribute('data-row-index'));
+      if (Number.isNaN(index)) return;
+      this.applySelection(this.results[index]);
+    });
+  }
+
+  open(prefillValue = '') {
+    if (!this.modalElement) {
+      showStatusMessage('Lookup modal is missing in HTML', 'error');
+      return;
+    }
+    openModal('collateralLookupModal');
+    if (this.input) {
+      this.input.value = prefillValue?.trim() || '';
+      this.input.focus();
+      this.input.select?.();
+    }
+    this.renderResults([]);
+  }
+
+  resetCriteria() {
+    this.form?.querySelectorAll('[data-lookup-field]').forEach((field) => (field.value = ''));
+    const mode = this.form?.querySelector("[data-lookup-mode='CollateralID']");
+    if (mode) mode.value = 'Like';
+    this.renderResults([]);
+  }
+
+  setLoading(isLoading) {
+    if (this.loadingState) this.loadingState.style.display = isLoading ? 'block' : 'none';
+    if (isLoading) {
+      if (this.emptyState) this.emptyState.style.display = 'none';
+    }
+  }
+
+  showEmptyState(message = 'No results.') {
+    if (this.emptyState) {
+      this.emptyState.textContent = message;
+      this.emptyState.style.display = 'block';
+    }
+    if (this.resultsBody) this.resultsBody.innerHTML = '';
+  }
+
+  hideEmptyState() {
+    if (this.emptyState) this.emptyState.style.display = 'none';
+  }
+
+  buildClause(column, mode, value) {
+    if (!column || !value) return '';
+    const sanitized = String(value).replace(/'/g, "''");
+    if (mode === 'Exact') return `${column} = '${sanitized}'`;
+    return `${column} like '%${sanitized}%'`;
+  }
+
+  buildSearchPayload() {
+    const branchId = (document.getElementById('branchId')?.value || '0101').trim();
+    const operatorId = getOperatorId();
+
+    const value = this.form?.querySelector("[data-lookup-field='CollateralID']")?.value?.trim() || '';
+    const mode = this.form?.querySelector("[data-lookup-mode='CollateralID']")?.value || 'Like';
+
+    const whereStmt = this.buildClause('CollateralID', mode, value);
+
+    return {
+      TableID: 'CollateralID',
+      AdvFilterString: '',
+      WhereStmt: whereStmt,
+      PrevOrNext: '1',
+      RefID: '',
+      OperatorID: operatorId,
+      ModuleID: 1000,
+      OurBranchID: branchId
+    };
+  }
+
+  normalizeResults(response) {
+    const raw =
+      response?.Details?.SearchResults ||
+      response?.data?.Details?.SearchResults ||
+      response?.data?.SearchResults ||
+      response?.data ||
+      response?.Details ||
+      response?.SearchResults ||
+      [];
+
+    const list = Array.isArray(raw) ? raw : [];
+    return list.map((item) => ({
+      CollateralID: item.CollateralID || item.collateralId || item.CollateralId || item.ID || '',
+      Description: item.Description || item.CollateralDescription || item.Name || '',
+      OurBranchID: item.OurBranchID || item.BranchID || item.BranchId || '',
+      OwnerClientID: item.OwnerClientID || item.OwnerID || item.OwnerClientId || '',
+      OwnerClient: item.OwnerClient || item.OwnerName || item.ClientName || ''
+    }));
+  }
+
+  async performSearch() {
+    if (!this.searchService || typeof this.searchService.searchClients !== 'function') {
+      this.showEmptyState('SearchService not available (missing scripts)');
+      return;
+    }
+
+    const payload = this.buildSearchPayload();
+    if (!payload.WhereStmt) {
+      this.showEmptyState('Enter a value to search.');
+      return;
+    }
+
+    this.setLoading(true);
+    try {
+      const response = await this.searchService.searchClients(payload);
+      const results = this.normalizeResults(response);
+      this.renderResults(results);
+    } catch (error) {
+      console.error('Collateral lookup failed', error);
+      this.showEmptyState(error?.message || 'Search failed');
+    } finally {
+      this.setLoading(false);
+    }
+  }
+
+  renderResults(results) {
+    if (!this.resultsBody) return;
+    this.results = results || [];
+    this.resultsBody.innerHTML = '';
+
+    if (!this.results.length) {
+      this.showEmptyState('No results.');
+      return;
+    }
+
+    this.hideEmptyState();
+
+    this.results.forEach((record, index) => {
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-row-index', String(index));
+      tr.style.cursor = 'pointer';
+      tr.innerHTML = `
+        <td style="padding:8px;border-bottom:1px solid #eef2f7;">${record.CollateralID || ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #eef2f7;">${record.Description || ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #eef2f7;">${record.OurBranchID || ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #eef2f7;">${record.OwnerClient || record.OwnerClientID || ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #eef2f7;text-align:right;">
+          <button type="button" class="action-btn" style="height:28px;padding:2px 10px;" data-select-index="${index}">Select</button>
+        </td>
+      `;
+      this.resultsBody.appendChild(tr);
+    });
+  }
+
+  applySelection(record) {
+    if (!record) return;
+    this.onSelect?.(record);
+  }
 }
 
 // ========== UTILITY FUNCTIONS ==========
@@ -113,8 +420,99 @@ function calculateCollateralAge() {
 
 // ========== SEARCH FUNCTIONS ==========
 function searchCollateral() {
-  showStatusMessage('Search functionality requires backend connection', 'info');
-  console.log('Search Collateral triggered');
+  const currentValue = document.getElementById('collateralId')?.value || '';
+  if (!collateralLookupModal) {
+    initializeLookupModal();
+  }
+  collateralLookupModal?.open(currentValue);
+}
+
+/**
+ * Map backend collateral type codes to human-readable labels
+ * Extend this as you encounter more codes from your API
+ */
+const COLLATERAL_TYPE_LABELS = {
+  '01': 'Property/Land',
+  '02': 'Vehicle',
+  '03': 'Equipment',
+  '04': 'Securities',
+  '05': 'Cash Deposit',
+  '06': 'Inventory',
+  'PRO': 'Property',
+  'VEH': 'Vehicle',
+  'EQP': 'Equipment',
+  'SEC': 'Securities',
+  'CSH': 'Cash'
+};
+
+/**
+ * Map backend nature of charge codes to descriptions
+ */
+const NATURE_OF_CHARGE_LABELS = {
+  'P': 'Primary Charge',
+  'S': 'Secondary Charge',
+  'F': 'Fixed Charge',
+  'FL': 'Floating Charge',
+  'PL': 'Pledge',
+  'M': 'Mortgage',
+  'L': 'Lien'
+};
+
+function bindCollateralResponse(details01, details02) {
+  // Details02: header/main
+  if (details02) {
+    if (details02.OurBranchID) document.getElementById('branchId').value = details02.OurBranchID;
+    if (details02.CollateralID) document.getElementById('collateralId').value = details02.CollateralID;
+
+    document.getElementById('description').value = details02.Description || '';
+    document.getElementById('ownerId').value = details02.OwnerClientID || '';
+    document.getElementById('lodgedDate').value = toDateInputValue(details02.LodgedDate);
+
+    // Collateral Type: show code with description (e.g., "01 - Property/Land")
+    if (details02.CollateralTypeID) {
+      const typeCode = details02.CollateralTypeID;
+      const typeLabel = COLLATERAL_TYPE_LABELS[typeCode] || typeCode;
+      const displayLabel = typeLabel !== typeCode ? `${typeCode} - ${typeLabel}` : typeCode;
+      setSelectValue(document.getElementById('collateralType'), typeCode, displayLabel);
+    }
+
+    // Nature of Charge: show code with description (e.g., "P - Primary Charge")
+    if (details02.NatureOfChargeID) {
+      const chargeCode = details02.NatureOfChargeID;
+      const chargeLabel = NATURE_OF_CHARGE_LABELS[chargeCode] || chargeCode;
+      const displayLabel = chargeLabel !== chargeCode ? `${chargeCode} - ${chargeLabel}` : chargeCode;
+      setSelectValue(document.getElementById('natureOfCharge'), chargeCode, displayLabel);
+    }
+
+    document.getElementById('insured').checked = !!details02.IsInsured;
+    document.getElementById('remarks').value = details02.Remarks || '';
+
+    // Audit fields
+    document.getElementById('createdBy').value = details02.CreatedBy || '';
+    document.getElementById('createdOn').value = details02.CreatedOn || '';
+    document.getElementById('modifiedBy').value = details02.ModifiedBy || '';
+    document.getElementById('modifiedOn').value = details02.ModifiedOn || '';
+    document.getElementById('supervisedBy').value = details02.SupervisedBy || '';
+    document.getElementById('supervisedOn').value = details02.SupervisedOn || '';
+
+    // Prefer a human status if available from Details01; otherwise map from CollateralStatusID
+    if (details02.CollateralStatusID) {
+      document.getElementById('status').value = details02.CollateralStatusID;
+    }
+  }
+
+  // Details01: behind-the-scenes value/status
+  if (details01) {
+    document.getElementById('collateralValue').value = details01.CollateralValue ?? '';
+    document.getElementById('usedCollateralValue').value = details01.CollateralValueUsed ?? '';
+    document.getElementById('currencyId').value = details01.CurrencyID || '';
+    document.getElementById('valueType').value = details01.CollateralValueTypeID || '';
+    document.getElementById('withdrawnDate').value = toDateInputValue(details01.WithdrawnDate);
+    document.getElementById('withdrawnReason').value = details01.WithdrawnReason || '';
+    if (details01.CollateralStatus) {
+      document.getElementById('status').value = details01.CollateralStatus;
+    }
+  }
 }
 
 function searchOwner() {
@@ -124,14 +522,65 @@ function searchOwner() {
 
 // ========== CRUD OPERATIONS ==========
 function handleView() {
-  if (!currentRecord) {
-    showStatusMessage('Please select a record to view', 'warning');
+  fetchAndBindCollateral();
+}
+
+function fetchAndBindCollateral() {
+  const branchId = (document.getElementById('branchId')?.value || '').trim();
+  const collateralId = (document.getElementById('collateralId')?.value || '').trim();
+  const operatorId = getOperatorId();
+
+  if (!branchId) {
+    showStatusMessage('Branch ID is required', 'error');
+    document.getElementById('branchId')?.focus();
     return;
   }
 
-  disableEdit();
-  loadRecordData(currentRecord);
-  showStatusMessage('Viewing record in read-only mode', 'info');
+  if (!collateralId) {
+    showStatusMessage('Collateral ID is required', 'error');
+    document.getElementById('collateralId')?.focus();
+    return;
+  }
+
+  if (!window.CollateralService || typeof window.CollateralService.getCollaterals !== 'function') {
+    showStatusMessage('CollateralService not loaded (missing scripts)', 'error');
+    return;
+  }
+
+  showStatusMessage('Fetching collateral details...', 'info');
+
+  const requestData = {
+    OurBranchID: branchId,
+    CollateralID: collateralId,
+    OperatorID: operatorId,
+    Direction: '0'
+  };
+
+  window.CollateralService.getCollaterals(requestData)
+    .then((res) => {
+      if (!res?.success) {
+        showStatusMessage(res?.message || 'Failed to fetch collateral', 'error');
+        return;
+      }
+
+      const payload = res.data || {};
+      const details01 = payload.Details01?.[0] || null;
+      const details02 = payload.Details02?.[0] || null;
+
+      if (!details01 && !details02) {
+        showStatusMessage('No collateral records returned', 'warning');
+        return;
+      }
+
+      bindCollateralResponse(details01, details02);
+      currentRecord = { details01, details02 };
+      disableEdit();
+      showStatusMessage('Collateral loaded', 'success');
+    })
+    .catch((err) => {
+      console.error('getCollaterals failed:', err);
+      showStatusMessage(err?.message || 'Network request failed', 'error');
+    });
 }
 
 function handleAdd() {
@@ -260,6 +709,12 @@ function disableEdit() {
   inputs.forEach(input => {
     input.disabled = true;
   });
+
+  // Allow search parameters even in view mode
+  const branchId = document.getElementById('branchId');
+  const collateralId = document.getElementById('collateralId');
+  if (branchId) branchId.disabled = false;
+  if (collateralId) collateralId.disabled = false;
   
   document.getElementById('saveBtn').disabled = true;
   document.getElementById('cancelBtn').disabled = true;
