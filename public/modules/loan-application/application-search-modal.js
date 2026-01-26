@@ -298,14 +298,37 @@
                 // Extract applications from Details array
                 const applications = response.data.Details || [];
                 
-                // Map API response to our format
+                console.log('[ApplicationSearchModal] Raw API response:', applications);
+                
+                // Map API response to our format - include BranchID for viewing
                 allResults = applications.map(app => ({
                     applicationId: app.ApplicationID,
                     clientId: app.ClientID,
                     productId: app.ProductID,
                     clientName: app.ClientName,
-                    idNumber: app.IDNumber
+                    idNumber: app.IDNumber,
+                    branchId: app.BranchID || app.OurBranchID || ''
                 }));
+
+                // Sort by ApplicationID descending (newest/latest first)
+                // Use numeric sorting for the numeric part of the ID
+                allResults.sort((a, b) => {
+                    const idA = a.applicationId || '';
+                    const idB = b.applicationId || '';
+                    
+                    // Try numeric comparison first (extract numbers from ID)
+                    const numA = parseInt(idA.replace(/\D/g, ''), 10) || 0;
+                    const numB = parseInt(idB.replace(/\D/g, ''), 10) || 0;
+                    
+                    if (numA !== numB) {
+                        return numB - numA; // Descending order
+                    }
+                    
+                    // Fallback to string comparison
+                    return idB.localeCompare(idA);
+                });
+
+                console.log('[ApplicationSearchModal] Sorted results (latest first):', allResults.slice(0, 5));
 
                 totalResults = allResults.length;
                 currentPage = 1;
@@ -379,7 +402,7 @@
         const pageResults = allResults.slice(startIndex, endIndex);
 
         applicationResultsBody.innerHTML = pageResults.map((app, index) => `
-            <tr data-application-id="${app.applicationId}" data-client-id="${app.clientId}" data-product-id="${app.productId}" style="cursor: pointer;">
+            <tr data-application-id="${app.applicationId}" data-client-id="${app.clientId}" data-product-id="${app.productId}" data-branch-id="${app.branchId}" style="cursor: pointer;">
                 <td>${startIndex + index + 1}</td>
                 <td>${app.applicationId}</td>
                 <td>${app.clientId}</td>
@@ -405,11 +428,12 @@
         // Add selection to clicked row
         row.classList.add('table-active');
 
-        // Store selected application
+        // Store selected application - include branchId for viewing
         selectedApplication = {
             applicationId: row.dataset.applicationId,
             clientId: row.dataset.clientId,
-            productId: row.dataset.productId
+            productId: row.dataset.productId,
+            branchId: row.dataset.branchId || ''
         };
 
         console.log('Selected application:', selectedApplication);
