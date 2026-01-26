@@ -79,18 +79,21 @@
     const numValue = parseFloat(cleanValue);
 
     if (!isNaN(numValue)) {
+      // Get absolute value for formatting
+      const absValue = Math.abs(numValue);
+      
       // Format with thousands separator and 2 decimal places
-      const formatted = numValue.toLocaleString("en-US", {
+      const formatted = absValue.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
 
-      field.value = formatted;
-
-      // Apply red color for negative, black for positive
+      // If negative, wrap in brackets instead of using minus sign
       if (numValue < 0) {
+        field.value = `(${formatted})`;
         field.style.color = "#dc3545"; // Bootstrap danger red
       } else {
+        field.value = formatted;
         field.style.color = "inherit";
       }
     }
