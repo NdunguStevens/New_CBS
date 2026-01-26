@@ -51,15 +51,28 @@ function selectModule(index) {
         currentModuleIndex = index;
         const module = moduleConfigData[index];
         
-        document.getElementById('moduleType').value = module.moduleType || '';
-        document.getElementById('fieldName').value = module.fieldName || '';
-        document.getElementById('isMandatory').checked = module.isMandatory || false;
+        // Safely set values with null checks
+        const moduleTypeEl = document.getElementById('moduleType');
+        if (moduleTypeEl) moduleTypeEl.value = module.moduleType || '';
+        
+        const fieldNameEl = document.getElementById('fieldName');
+        if (fieldNameEl) fieldNameEl.value = module.fieldName || '';
+        
+        const isMandatoryEl = document.getElementById('isMandatory');
+        if (isMandatoryEl) isMandatoryEl.checked = module.isMandatory || false;
         
         // Populate audit fields
-        document.getElementById('createdBy').value = module.createdBy || '';
-        document.getElementById('createdOn').value = module.createdOn || '';
-        document.getElementById('supervisedBy').value = module.supervisedBy || '';
-        document.getElementById('supervisedOn').value = module.supervisedOn || '';
+        const createdByEl = document.getElementById('createdBy');
+        if (createdByEl) createdByEl.value = module.createdBy || '';
+        
+        const createdOnEl = document.getElementById('createdOn');
+        if (createdOnEl) createdOnEl.value = module.createdOn || '';
+        
+        const supervisedByEl = document.getElementById('supervisedBy');
+        if (supervisedByEl) supervisedByEl.value = module.supervisedBy || '';
+        
+        const supervisedOnEl = document.getElementById('supervisedOn');
+        if (supervisedOnEl) supervisedOnEl.value = module.supervisedOn || '';
         
         loadModuleTable();
         setEditMode(false);

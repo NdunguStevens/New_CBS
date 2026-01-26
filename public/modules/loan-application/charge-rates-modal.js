@@ -3,6 +3,14 @@ let charges = [];
 let selectedChargeIndex = null;
 let isEditMode = false;
 
+function showMessage(message, type = 'info') {
+    if (window.parent && window.parent.NotificationService) {
+        window.parent.NotificationService.showToast(message, type);
+    } else {
+        alert(message);
+    }
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
     attachEventListeners();

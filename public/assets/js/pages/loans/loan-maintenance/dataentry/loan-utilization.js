@@ -189,13 +189,26 @@
   });
 
   lookupButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.getAttribute('data-lookup') || 'lookup';
-      alert(`Lookup (${key}) is a prototype stub.`);
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const key = btn.getAttribute("data-lookup") || "lookup";
+      
+      if (global.LoanUtilizationService) {
+        if (key === "branch") {
+          global.LoanUtilizationService.displaySearchModal("BranchID", "DIM_BRANCH", "IsActive=1");
+        } else if (key === "client") {
+          global.LoanUtilizationService.displaySearchModal("ClientID", "DIM_CLIENT", "IsActive=1 AND BranchID=$BranchID$");
+        } else if (key === "account") {
+          global.LoanUtilizationService.displaySearchModal("AccountID", "DIM_ACCOUNT", "IsActive=1 AND ClientID=$ClientID$ AND BranchID=$BranchID$");
+        }
+      }
     });
   });
 
   // Init
   renderEmptyRow();
   setMode('view');
+  if (global.LoanUtilizationService) {
+    global.LoanUtilizationService.initializeLookupButtons();
+  }
 })(window);

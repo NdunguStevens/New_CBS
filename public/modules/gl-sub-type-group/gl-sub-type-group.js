@@ -1,308 +1,625 @@
 // GL Sub Type Group Module - Event Handlers and Functionality
+console.log('🚀 GL Sub Type Group module script loaded!');
 
-document.addEventListener('DOMContentLoaded', function() {
-  // Initialize module
-  initializeGLSubTypeGroup();
-  attachEventListeners();
-});
+(function() {
+  'use strict';
 
-function initializeGLSubTypeGroup() {
-  // Set default values
-  document.getElementById('accountTypeSelect').value = '--Select--';
-}
+  console.log('🚀 GL Sub Type Group IIFE executing...');
 
-function attachEventListeners() {
-  // Left Panel - DataEntry Button
-  const dataEntryBtn = document.getElementById('dataEntryBtn');
-  if (dataEntryBtn) {
-    dataEntryBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      toggleDataEntrySubmenu();
+  // Service references
+  let GeneralLedgerService = null;
+
+  // State management
+  let currentMode = 'view'; // 'view', 'edit', 'new'
+  let currentData = [];
+  let selectedRecord = null;
+
+  // Utility functions
+  const id = (elementId) => document.getElementById(elementId);
+  const qs = (selector) => document.querySelector(selector);
+
+  // Toast notification
+  function toast(message, type = 'info') {
+    console.log(`[${type.toUpperCase()}] ${message}`);
+    // TODO: Integrate with actual toast system
+  }
+
+  // Logger
+  function log(message, data = null) {
+    console.log(`[GL Sub Type Group] ${message}`, data || '');
+  }
+
+  // Format date helper
+  function formatDate(date) {
+    if (!date) return '';
+    const d = new Date(date);
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const year = d.getFullYear();
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    const seconds = String(d.getSeconds()).padStart(2, '0');
+    return `${month}/${day}/${year} ${hours}:${minutes}:${seconds}`;
+  }
+
+  /**
+   * Initialize module
+   */
+  async function initializeGLSubTypeGroup() {
+    try {
+      console.log('🔧 Initializing GL Sub Type Group module...');
+      
+      // Check if ServiceLoader is available
+      if (typeof ServiceLoader === 'undefined') {
+        console.error('❌ ServiceLoader not found!');
+        return;
+      }
+      
+      console.log('✅ ServiceLoader found, loading GeneralLedgerService...');
+      
+      // Load services
+      GeneralLedgerService = await ServiceLoader.loadService('generalLedger');
+      console.log('✅ Services loaded successfully:', GeneralLedgerService);
+      
+      // Set up Account Type change listener
+      const accountTypeSelect = id('accountTypeSelect');
+      if (accountTypeSelect) {
+        console.log('✅ Account Type select found, attaching listener');
+        accountTypeSelect.addEventListener('change', handleAccountTypeChange);
+      } else {
+        console.error('❌ Account Type select not found!');
+      }
+      
+      console.log('✅ Module initialized');
+    } catch (error) {
+      console.error('❌ Error initializing GL Sub Type Group:', error);
+      toast('Failed to initialize module', 'error');
+    }
+  }
+
+  /**
+   * Handle Account Type change
+   */
+  async function handleAccountTypeChange(event) {
+    const accountTypeId = event.target.value;
+    
+    if (!accountTypeId || accountTypeId === '--Select--') {
+      clearForm();
+      return;
+    }
+
+    log(`Account type changed to: ${accountTypeId}`);
+    // Auto-load data when account type is selected
+    await loadSubAccountTypes();
+  }
+
+  /**
+   * Get session data from localStorage
+   */
+  function getSessionData() {
+    return {
+      BankID: localStorage.getItem('BankID') || '',
+      BranchID: localStorage.getItem('BranchID') || '',
+      OperatorID: localStorage.getItem('OperatorID') || ''
+    };
+  }
+
+  /**
+   * Load Sub Account Types from API
+   */
+  async function loadSubAccountTypes() {
+    try {
+      const sessionData = getSessionData();
+      const accountTypeId = id('accountTypeSelect')?.value;
+      const glTypeGroupId = id('glTypeGroupIdField')?.value || '';
+
+      console.log('🔍 Session Data:', sessionData);
+      console.log('🔍 Account Type ID:', accountTypeId);
+      console.log('🔍 GL Type Group ID:', glTypeGroupId);
+
+      if (!accountTypeId) {
+        toast('Please select an Account Type', 'warning');
+        return;
+      }
+
+      log('Loading sub account types...', { accountTypeId, glTypeGroupId });
+
+      const requestData = {
+        BankID: sessionData.BankID,
+        OurBranchID: sessionData.BranchID,
+        GLAccountTypeID: accountTypeId,
+        GLTypeGroupID: glTypeGroupId,
+        OperatorID: sessionData.OperatorID
+      };
+
+      console.log('📤 Request Data:', requestData);
+
+      const result = await GeneralLedgerService.getGLSubAccountType(requestData);
+
+      console.log('📥 Full API Response:', result);
+      console.log('📥 Response data:', result.data);
+      console.log('📥 Details:', result.data?.Details);
+      console.log('📥 Details01:', result.data?.Details01);
+
+      if (result.success && result.data) {
+        // Extract data from Details01 array (actual data is in Details01, not Details)
+        const data = result.data.Details01 || [];
+        console.log('✅ Extracted data from Details01:', data);
+        console.log('✅ Data length:', data.length);
+        
+        currentData = data;
+        populateTable(data);
+        toast(`Loaded ${data.length} record(s)`, 'success');
+        log('Sub account types loaded successfully');
+      } else {
+        console.error('❌ API call failed:', result.message);
+        toast(result.message || 'Failed to load data', 'error');
+        currentData = [];
+        populateTable([]);
+      }
+    } catch (error) {
+      console.error('❌ Error loading sub account types:', error);
+      toast('Error loading data', 'error');
+      currentData = [];
+      populateTable([]);
+    }
+  }
+
+  /**
+   * Handle Account Type change
+   */
+  async function handleAccountTypeChange(event) {
+    const accountTypeId = event.target.value;
+    
+    if (!accountTypeId) {
+      clearForm();
+      currentData = [];
+      populateTable([]);
+      return;
+    }
+
+    log(`Account type changed to: ${accountTypeId}`);
+    // Auto-load data when account type is selected
+    await loadSubAccountTypes();
+  }
+
+  /**
+   * Populate table with data
+   */
+  function populateTable(data) {
+    const tbody = id('glTypeGroupTableBody');
+    console.log('📊 populateTable called with:', data);
+    console.log('📊 tbody element:', tbody);
+    
+    if (!tbody) {
+      console.error('❌ Table body element not found!');
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      console.log('⚠️ No data to display');
+      tbody.innerHTML = '<tr style="text-align: center; color: #c85c2d; font-size: 0.8rem;"><td colspan="2" style="padding: 20px;">No records to display.</td></tr>';
+      return;
+    }
+
+    console.log('✅ Populating table with', data.length, 'records');
+    
+    tbody.innerHTML = data.map((item, index) => {
+      console.log(`Row ${index}:`, item);
+      return `
+        <tr data-index="${index}" style="cursor: pointer;">
+          <td>${escapeHtml(item.GLSubAccountTypeID || '')}</td>
+          <td>${escapeHtml(item.Description || '')}</td>
+        </tr>
+      `;
+    }).join('');
+
+    log(`Table populated with ${data.length} records`);
+
+    // Add click handlers to rows
+    tbody.querySelectorAll('tr').forEach(row => {
+      row.addEventListener('click', function() {
+        const index = this.getAttribute('data-index');
+        handleRowClick(index);
+      });
     });
   }
 
-  // DataEntry Submenu Item - GL Account Sub Type
-  const glAccountSubTypeBtn = document.getElementById('glAccountSubTypeBtn');
-  if (glAccountSubTypeBtn) {
-    glAccountSubTypeBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      openGLAccountSubTypeModal();
-    });
+  /**
+   * Handle row click
+   */
+  function handleRowClick(index) {
+    const tbody = id('glTypeGroupTableBody');
+    if (!tbody) return;
+
+    // Remove selection from all rows
+    tbody.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
+    
+    // Select clicked row
+    const row = tbody.querySelector(`tr[data-index="${index}"]`);
+    if (row) {
+      row.classList.add('selected');
+      selectedRecord = currentData[index];
+      log('Selected record:', selectedRecord);
+    }
   }
 
-  // Content Area Action Buttons
-  const newBtn = document.getElementById('newBtn');
-  if (newBtn) {
-    newBtn.addEventListener('click', function(e) {
+  /**
+   * Clear form fields
+   */
+  function clearForm() {
+    id('glTypeGroupIdField').value = '';
+    id('descriptionField').value = '';
+    
+    // Clear Behind The Scene fields
+    id('createdByField').value = '';
+    id('modifiedByField').value = '';
+    id('supervisedByField').value = '';
+    id('createdOnField').value = '';
+    id('modifiedOnField').value = '';
+    id('supervisedOnField').value = '';
+
+    selectedRecord = null;
+    currentMode = 'view';
+    
+    // Clear table selection
+    const tbody = id('glTypeGroupTableBody');
+    if (tbody) {
+      tbody.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
+    }
+  }
+
+  /**
+   * Populate form with record data
+   */
+  function populateForm(record) {
+    if (!record) return;
+
+    id('glTypeGroupIdField').value = record.GLSubAccountTypeID || '';
+    id('descriptionField').value = record.Description || '';
+    
+    // Behind The Scene fields - format dates if they exist
+    id('createdByField').value = record.CreatedBy || '';
+    id('modifiedByField').value = record.ModifiedBy || '';
+    id('supervisedByField').value = record.SupervisedBy || '';
+    id('createdOnField').value = record.CreatedOn ? new Date(record.CreatedOn).toLocaleString() : '';
+    id('modifiedOnField').value = record.ModifiedOn ? new Date(record.ModifiedOn).toLocaleString() : '';
+    id('supervisedOnField').value = record.SupervisedOn ? new Date(record.SupervisedOn).toLocaleString() : '';
+
+    log('Form populated with record:', record);
+  }
+
+  // Event Handlers
+  function attachEventListeners() {
+    console.log('🔧 Attaching event listeners...');
+    
+    // DataEntry submenu toggle
+    const dataEntryBtn = id('dataEntryBtn');
+    if (dataEntryBtn) {
+      console.log('✅ DataEntry button found');
+      dataEntryBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        toggleDataEntrySubmenu();
+      });
+    } else {
+      console.warn('⚠️ DataEntry button not found');
+    }
+
+    const glAccountSubTypeBtn = id('glAccountSubTypeBtn');
+    if (glAccountSubTypeBtn) {
+      glAccountSubTypeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openGLAccountSubTypeModal();
+      });
+    }
+
+    // Content Area Buttons
+    id('newBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleNewAction();
     });
-  }
 
-  const alterBtn = document.getElementById('alterBtn');
-  if (alterBtn) {
-    alterBtn.addEventListener('click', function(e) {
+    id('alterBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleAlterAction();
     });
-  }
 
-  const removeBtn = document.getElementById('removeBtn');
-  if (removeBtn) {
-    removeBtn.addEventListener('click', function(e) {
+    id('removeBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleRemoveAction();
     });
-  }
 
-  const updateBtn = document.getElementById('updateBtn');
-  if (updateBtn) {
-    updateBtn.addEventListener('click', function(e) {
+    id('updateBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleUpdateAction();
     });
-  }
 
-  const clearBtn = document.getElementById('clearBtn');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', function(e) {
+    id('clearBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleClearAction();
-    });
-  }
+    })
+      ;
 
-  // Right Panel Action Buttons
-  const viewBtn = document.getElementById('viewBtn');
-  if (viewBtn) {
-    viewBtn.addEventListener('click', function(e) {
+    // Right Panel Buttons
+    id('viewBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleViewAction();
     });
-  }
 
-  const addBtn = document.getElementById('addBtn');
-  if (addBtn) {
-    addBtn.addEventListener('click', function(e) {
+    id('addBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleAddAction();
     });
-  }
 
-  const editBtn = document.getElementById('editBtn');
-  if (editBtn) {
-    editBtn.addEventListener('click', function(e) {
+    id('editBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleEditAction();
     });
-  }
 
-  const deleteBtn = document.getElementById('deleteBtn');
-  if (deleteBtn) {
-    deleteBtn.addEventListener('click', function(e) {
+    id('deleteBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleDeleteAction();
     });
-  }
 
-  const saveBtn = document.getElementById('saveBtn');
-  if (saveBtn) {
-    saveBtn.addEventListener('click', function(e) {
+    id('saveBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleSaveAction();
+    
+    console.log('✅ All event listeners attached');
     });
-  }
 
-  const cancelBtn = document.getElementById('cancelBtn');
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', function(e) {
+    id('cancelBtn')?.addEventListener('click', (e) => {
       e.preventDefault();
       handleCancelAction();
     });
   }
-}
 
-function handleNewAction() {
-  console.log('New action triggered');
-  // Clear form for new entry
-  handleClearAction();
-}
-
-function toggleDataEntrySubmenu() {
-  const submenu = document.getElementById('dataEntrySubmenu');
-  if (submenu) {
-    submenu.style.display = submenu.style.display === 'none' ? 'block' : 'none';
-  }
-}
-
-function openGLAccountSubTypeModal() {
-  console.log('Opening GL Account Sub Type modal');
-  // Close the submenu
-  const submenu = document.getElementById('dataEntrySubmenu');
-  if (submenu) {
-    submenu.style.display = 'none';
-  }
-  
-  // Find the parent modal and open GL Account Sub Type modal
-  try {
-    // Get the modal from parent window
-    const parentModal = window.parent.document.getElementById('glAccountSubTypeModal');
-    if (parentModal) {
-      const bootstrapModal = window.parent.bootstrap.Modal.getOrCreateInstance(parentModal);
-      bootstrapModal.show();
-    }
-  } catch (e) {
-    console.log('GL Account Sub Type modal will be opened');
-  }
-}
-
-function handleDataEntryAction() {
-  console.log('DataEntry action triggered');
-  // TODO: Implement DataEntry functionality
-}
-
-function handleAlterAction() {
-  console.log('Alter action triggered');
-  const selectedRow = document.querySelector('#glTypeGroupTableBody tr.selected');
-  if (selectedRow) {
-    // TODO: Load selected row data into form for editing
-    console.log('Altering selected record');
-  }
-}
-
-function handleRemoveAction() {
-  console.log('Remove action triggered');
-  const selectedRow = document.querySelector('#glTypeGroupTableBody tr.selected');
-  if (selectedRow) {
-    if (confirm('Are you sure you want to remove this record?')) {
-      selectedRow.remove();
-      // TODO: Make API call to remove record
+  function toggleDataEntrySubmenu() {
+    const submenu = id('dataEntrySubmenu');
+    if (submenu) {
+      submenu.style.display = submenu.style.display === 'none' ? 'block' : 'none';
     }
   }
-}
 
-function handleUpdateAction() {
-  console.log('Update action triggered');
-  // TODO: Implement update functionality
-}
-
-function handleClearAction() {
-  console.log('Clear action triggered');
-  
-  // Clear form fields
-  document.getElementById('accountTypeSelect').value = '--Select--';
-  document.getElementById('glTypeGroupIdField').value = '';
-  document.getElementById('descriptionField').value = '';
-  
-  // Clear Behind The Scene fields
-  document.getElementById('createdByField').value = '';
-  document.getElementById('modifiedByField').value = '';
-  document.getElementById('supervisedByField').value = '';
-  document.getElementById('createdOnField').value = '';
-  document.getElementById('modifiedOnField').value = '';
-  document.getElementById('supervisedOnField').value = '';
-}
-
-function handleViewAction() {
-  console.log('View action triggered');
-  const selectedRow = document.querySelector('#glTypeGroupTableBody tr.selected');
-  if (selectedRow) {
-    // TODO: Open view dialog for selected record
-  }
-}
-
-function handleAddAction() {
-  console.log('Add action triggered');
-  // Add current form data to table
-  addGLTypeGroupToTable();
-}
-
-function addGLTypeGroupToTable() {
-  const tableBody = document.getElementById('glTypeGroupTableBody');
-  
-  // Get form values
-  const glTypeGroupId = document.getElementById('glTypeGroupIdField').value;
-  const description = document.getElementById('descriptionField').value;
-
-  if (!glTypeGroupId) {
-    console.log('Please enter GLTypeGroupID');
-    return;
-  }
-
-  // Remove "No records to display" message if present
-  const noRecordsRow = tableBody.querySelector('tr:has(td[colspan="2"])');
-  if (noRecordsRow) {
-    noRecordsRow.remove();
-  }
-
-  // Add new row
-  const row = document.createElement('tr');
-  row.innerHTML = `
-    <td>${escapeHtml(glTypeGroupId)}</td>
-    <td>${escapeHtml(description)}</td>
-  `;
-  
-  row.addEventListener('click', function() {
-    // Remove selection from other rows
-    tableBody.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
-    // Select this row
-    this.classList.add('selected');
-  });
-  
-  tableBody.appendChild(row);
-}
-
-function handleEditAction() {
-  console.log('Edit action triggered');
-  const selectedRow = document.querySelector('#glTypeGroupTableBody tr.selected');
-  if (selectedRow) {
-    // TODO: Load selected row data into form for editing
-  }
-}
-
-function handleDeleteAction() {
-  console.log('Delete action triggered');
-  const selectedRow = document.querySelector('#glTypeGroupTableBody tr.selected');
-  if (selectedRow) {
-    if (confirm('Are you sure you want to delete this record?')) {
-      selectedRow.remove();
-      // TODO: Make API call to delete record
-      
-      // Show "No records" message if table is empty
-      const tableBody = document.getElementById('glTypeGroupTableBody');
-      if (tableBody.querySelectorAll('tr').length === 0) {
-        tableBody.innerHTML = '<tr style="text-align: center; color: #c85c2d; font-size: 0.8rem;">' +
-                             '<td colspan="2" style="padding: 20px;">No records to display.</td></tr>';
+  function openGLAccountSubTypeModal() {
+    log('Opening GL Account Sub Type modal');
+    const submenu = id('dataEntrySubmenu');
+    if (submenu) {
+      submenu.style.display = 'none';
+    }
+    
+    try {
+      const parentModal = window.parent.document.getElementById('glAccountSubTypeModal');
+      if (parentModal) {
+        const bootstrapModal = window.parent.bootstrap.Modal.getOrCreateInstance(parentModal);
+        bootstrapModal.show();
       }
+    } catch (e) {
+      log('GL Account Sub Type modal will be opened');
     }
   }
-}
 
-function handleSaveAction() {
-  console.log('Save action triggered');
-  
-  // Validate form
-  const glTypeGroupId = document.getElementById('glTypeGroupIdField').value;
-  if (!glTypeGroupId) {
-    console.log('Please enter GLTypeGroupID before saving.');
-    return;
+  function handleNewAction() {
+    log('New action triggered');
+    clearForm();
+    currentMode = 'new';
   }
 
-  // TODO: Implement save functionality - submit data to API
-  console.log('Saving GL Type Group...');
-}
+  function handleAlterAction() {
+    log('Alter action triggered');
+    if (!selectedRecord) {
+      toast('Please select a record to alter', 'warning');
+      return;
+    }
+    
+    populateForm(selectedRecord);
+    currentMode = 'edit';
+    toast('Ready to alter record', 'info');
+  }
 
-function handleCancelAction() {
-  console.log('Cancel action triggered');
-  handleClearAction();
-  
-  // Clear table
-  const tableBody = document.getElementById('glTypeGroupTableBody');
-  tableBody.innerHTML = '<tr style="text-align: center; color: #c85c2d; font-size: 0.8rem;">' +
-                       '<td colspan="2" style="padding: 20px;">No records to display.</td></tr>';
-}
+  function handleRemoveAction() {
+    log('Remove action triggered');
+    if (!selectedRecord) {
+      toast('Please select a record to remove', 'warning');
+      return;
+    }
+    
+    clearForm();
+    selectedRecord = null;
+  }
 
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
+  async function handleUpdateAction() {
+    log('Update action triggered');
+    if (currentMode !== 'edit' || !selectedRecord) {
+      toast('Please alter a record first', 'warning');
+      return;
+    }
+
+    try {
+      const sessionData = getSessionData();
+      const accountTypeId = id('accountTypeSelect')?.value;
+      const glTypeGroupId = id('glTypeGroupIdField')?.value;
+      const description = id('descriptionField')?.value;
+
+      if (!accountTypeId || !glTypeGroupId) {
+        toast('Please fill in required fields', 'warning');
+        return;
+      }
+
+      const requestData = {
+        BankID: sessionData.BankID,
+        GLAccountTypeID: accountTypeId,
+        GLTypeGroupID: selectedRecord.GLTypeGroupID || '',
+        GLSubAccountTypeID: glTypeGroupId,
+        Description: description,
+        CreatedBy: selectedRecord.CreatedBy || sessionData.OperatorID,
+        ModifiedBy: sessionData.OperatorID,
+        SupervisedBy: selectedRecord.SupervisedBy || '',
+        OperatorID: sessionData.OperatorID
+      };
+
+      log('Updating record...', requestData);
+
+      const result = await GeneralLedgerService.editGLSubAccountType(requestData);
+
+      if (result.success) {
+        toast('Record updated successfully', 'success');
+        await loadSubAccountTypes();
+        clearForm();
+        currentMode = 'view';
+      } else {
+        toast(result.message || 'Failed to update record', 'error');
+      }
+    } catch (error) {
+      console.error('Error updating record:', error);
+      toast('Error updating record', 'error');
+    }
+  }
+
+  function handleClearAction() {
+    log('Clear action triggered');
+    clearForm();
+  }
+
+  async function handleViewAction() {
+    log('View action triggered');
+    await loadSubAccountTypes();
+  }
+
+  function handleAddAction() {
+    log('Add action triggered');
+    // Add current form data to table (local only)
+    const glTypeGroupId = id('glTypeGroupIdField')?.value;
+    const description = id('descriptionField')?.value;
+
+    if (!glTypeGroupId) {
+      toast('Please enter GLTypeGroupID', 'warning');
+      return;
+    }
+
+    const newRecord = {
+      GLSubAccountTypeID: glTypeGroupId,
+      Description: description
+    };
+
+    currentData.push(newRecord);
+    populateTable(currentData);
+    clearForm();
+  }
+
+  async function handleEditAction() {
+    log('Edit action triggered');
+    if (!selectedRecord) {
+      toast('Please select a record to edit', 'warning');
+      return;
+    }
+    
+    populateForm(selectedRecord);
+    currentMode = 'edit';
+    toast('Ready to edit record', 'info');
+  }
+
+  async function handleDeleteAction() {
+    log('Delete action triggered');
+    if (!selectedRecord) {
+      toast('Please select a record to delete', 'warning');
+      return;
+    }
+
+    if (!confirm('Are you sure you want to delete this record?')) {
+      return;
+    }
+
+    try {
+      const sessionData = getSessionData();
+      const accountTypeId = id('accountTypeSelect')?.value;
+
+      const requestData = {
+        BankID: sessionData.BankID,
+        GLAccountTypeID: accountTypeId,
+        GLTypeGroupID: selectedRecord.GLTypeGroupID || '',
+        GLSubAccountTypeID: selectedRecord.GLSubAccountTypeID,
+        OperatorID: sessionData.OperatorID
+      };
+
+      log('Deleting record...', requestData);
+
+      const result = await GeneralLedgerService.deleteGLSubAccountType(requestData);
+
+      if (result.success) {
+        toast('Record deleted successfully', 'success');
+        await loadSubAccountTypes();
+        clearForm();
+      } else {
+        toast(result.message || 'Failed to delete record', 'error');
+      }
+    } catch (error) {
+      console.error('Error deleting record:', error);
+      toast('Error deleting record', 'error');
+    }
+  }
+
+  async function handleSaveAction() {
+    log('Save action triggered');
+    
+    try {
+      const sessionData = getSessionData();
+      const accountTypeId = id('accountTypeSelect')?.value;
+      const glTypeGroupId = id('glTypeGroupIdField')?.value;
+      const description = id('descriptionField')?.value;
+
+      if (!accountTypeId || !glTypeGroupId) {
+        toast('Please fill in required fields', 'warning');
+        return;
+      }
+
+      const requestData = {
+        BankID: sessionData.BankID,
+        GLAccountTypeID: accountTypeId,
+        GLTypeGroupID: '', // May need to be populated based on selection
+        GLSubAccountTypeID: glTypeGroupId,
+        Description: description,
+        OperatorID: sessionData.OperatorID
+      };
+
+      log('Saving record...', requestData);
+
+      const result = await GeneralLedgerService.saveGLSubAccountType(requestData);
+
+      if (result.success) {
+        toast('Record saved successfully', 'success');
+        await loadSubAccountTypes();
+        clearForm();
+      } else {
+        toast(result.message || 'Failed to save record', 'error');
+      }
+    } catch (error) {
+      console.error('Error saving record:', error);
+      toast('Error saving record', 'error');
+    }
+  }
+
+  function handleCancelAction() {
+    log('Cancel action triggered');
+    clearForm();
+    currentData = [];
+    populateTable([]);
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Initialize on DOM ready
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 DOM Content Loaded - Initializing GL Sub Type Group...');
+    initializeGLSubTypeGroup();
+    attachEventListeners();
+  });
+
+  console.log('🚀 GL Sub Type Group IIFE completed, DOM listener added');
+
+})();
