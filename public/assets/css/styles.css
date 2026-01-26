@@ -611,7 +611,8 @@
   color: var(--text-gray);
 }
 
-.label-blue {
+.label-blue,
+[class*="label--blue"] {
   color: var(--primary) !important;
   font-weight: 800;
 }
@@ -698,8 +699,8 @@ input[data-format="currency"] {
 }
 
 .btn-plus {
-  width: 28px;
-  height: 28px;
+  width: var(--bs-input-height);
+  height: var(--bs-input-height);
   padding: 0;
   border: 1px solid var(--border);
   background: var(--white);
@@ -719,11 +720,11 @@ input[data-format="currency"] {
 
 /* Behind The Scene alignment */
 .behind-scene .form-row.two-col {
-  gap: 10px;
+  gap: 8px;
 }
 
 .behind-scene .form-row.two-col .col {
-  gap: 3px;
+  gap: 4px;
 }
 
 .behind-scene .form-row.two-col .col label {
@@ -733,8 +734,8 @@ input[data-format="currency"] {
 
 .behind-scene .form-row.two-col .col input,
 .behind-scene .form-row.two-col .col select {
-  flex: 0 0 170px;
-  max-width: 170px;
+  flex: 0 0 180px;
+  max-width: 180px;
 }
 
 .behind-scene .btn-plus {
