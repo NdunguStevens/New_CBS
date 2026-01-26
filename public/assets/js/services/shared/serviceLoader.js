@@ -361,6 +361,15 @@
   }
 
   /**
+   * Load cost center service
+   * @returns {Promise} Resolves when cost center service is loaded
+   */
+  async function loadCostCenterService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/cost-center/costCenterService.js?v=20260122`);
+  }
+
+  /**
    * Load bill account service
    * @returns {Promise} Resolves when bill account service is loaded
    */
@@ -600,6 +609,7 @@
     loadRoleService,
     loadChargesRatesService,
     loadOtherModulesService,
+    loadCostCenterService,
     loadTransactionSupervisionService,
     loadChargeService,
     loadOverdraftService,
