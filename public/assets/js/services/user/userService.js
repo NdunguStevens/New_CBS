@@ -44,6 +44,46 @@
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_CloseUser", requestData);
       return CoreApi.post(endpoints.getUsers, envelope);
     },
+
+    /**
+     * Get user roles
+     * @param {object} requestData - { BankID, OurBranchID, RequireOperatorID, OperatorID }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    getUserRoles(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetUserRoles", requestData);
+      return CoreApi.post(endpoints.getUsers, envelope);
+    },
+
+    /**
+     * Get user terminals
+     * @param {object} requestData - { OurBranchID, OperatorID, LoginOperatorID }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    getUserTerminals(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetUserTerminals", requestData);
+      return CoreApi.post(endpoints.getUsers, envelope);
+    },
+
+    /**
+     * Get roles
+     * @param {object} requestData - { OurBranchID, RoleID, Direction }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    getRoles(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetRoles", requestData);
+      return CoreApi.post(endpoints.getUsers, envelope);
+    },
+
+    /**
+     * Add or edit user roles
+     * @param {object} requestData - { OurBranchID, OperatorID, OperatedBy, OperatedOn, SupervisedBy, UpdateCount, DetailRecords }
+     * @returns {Promise} Normalized response with { success, code, message, data }
+     */
+    addEditUserRoles(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditUserRoles", requestData);
+      return CoreApi.post(endpoints.getUsers, envelope);
+    },
   };
 
   global.UserService = UserService;

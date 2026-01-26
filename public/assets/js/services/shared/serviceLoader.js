@@ -595,6 +595,7 @@
     loadProductLoanService,
     loadProductBillContractService,
     loadProductSBCACSService,
+    loadSystemAuditService,
     loadUserService,
     loadRoleService,
     loadChargesRatesService,

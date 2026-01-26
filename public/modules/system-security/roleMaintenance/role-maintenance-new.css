@@ -23,9 +23,10 @@
 body {
     margin: 0;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    background: #E9ECF2;
     color: var(--text-dark);
     line-height: 1.4;
+    font-size: 11px;
 }
 
 .module-shell {
@@ -34,20 +35,131 @@ body {
 
 .module-layout {
     display: grid;
-    grid-template-columns: 200px 1fr 120px;
+    grid-template-columns: 180px 1fr 120px;
     min-height: 100vh;
-    background: rgba(255, 255, 255, 0.85);
+    background: #E9ECF2;
     align-items: flex-start;
 }
 
-.sidebar {
-    width: 200px;
-    background: var(--secondary);
+.sidebar-menu {
+    width: 180px;
+    background: #E9ECF2;
     border-right: 1px solid var(--border);
-    padding: 10px;
+    padding: 15px 10px;
     display: flex;
     flex-direction: column;
+    gap: 12px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+}
+
+.menu-section {
+    margin-bottom: 10px;
+}
+
+.menu-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    padding: 0;
+    min-height: 30px;
+    background: linear-gradient(90deg, #5BA3F5 0%, #4A90E2 100%);
+    border: 1px solid #4A90E2;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white);
+    box-shadow: 0 8px 18px rgba(53, 122, 189, 0.15);
+    transition: var(--transition);
+}
+
+.menu-label {
+    flex: 1;
+    padding: 7px 10px;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.menu-label i {
+    font-size: 12px;
+}
+
+.menu-arrow {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    background: transparent;
+    font-size: 12px;
+    line-height: 1;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    transition: var(--transition);
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    padding: 0;
+}
+
+.menu-arrow:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.menu-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    margin-top: 6px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.06);
+}
+
+.menu-items[hidden] {
+    display: none;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
     gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--text-gray);
+    white-space: nowrap;
+    background: transparent;
+    border-bottom: 1px solid rgba(10, 107, 165, 0.10);
+    border-radius: 0;
+    transition: var(--transition);
+}
+
+.menu-items .menu-item:last-child {
+    border-bottom: none;
+}
+
+.menu-item:hover {
+    color: var(--primary);
+    background: rgba(10, 107, 165, 0.06);
+    transform: none;
+}
+
+.menu-item i {
+    font-size: 12px;
+    color: var(--text-light);
 }
 
 .sidebar-title {
@@ -250,21 +362,25 @@ body {
 
 .form-control-group {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
 }
 
 .form-label {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--primary);
+    font-size: 11px;
+    color: #6B7280;
+    font-weight: 500;
+    min-width: 150px;
+    flex-shrink: 0;
 }
 
 .form-control {
-    padding: 4px 8px;
+    flex: 1;
+    padding: 5px 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     font-size: 11px;
@@ -442,7 +558,7 @@ textarea.form-control {
     color: var(--text-gray);
 }
 
-.action-bar {
+.action-panel {
     width: 104px;
     background: var(--secondary);
     border-left: 1px solid var(--border);
@@ -450,14 +566,17 @@ textarea.form-control {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    position: sticky;
+    top: 70px;
+    align-self: flex-start;
 }
 
-.content .action-bar {
+.content .action-panel {
     display: flex;
 }
 
-/* Docked action bar on the right */
-.action-bar {
+/* Docked action panel on the right */
+.action-panel {
     position: sticky;
     top: 70px;
     align-self: flex-start;
@@ -513,6 +632,46 @@ textarea.form-control {
     margin: 4px 0;
 }
 
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    justify-content: flex-start;
+}
+
+.btn-action {
+    padding: 6px 16px;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: var(--white);
+    border-radius: var(--radius);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-action:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn-action--secondary {
+    background: var(--white);
+    color: var(--text-gray);
+    border-color: var(--border);
+}
+
+.btn-action--secondary:hover {
+    background: var(--secondary);
+    border-color: var(--text-gray);
+}
+
+.btn-action.underline {
+    text-decoration: underline;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.16);
+}
+
 .is-invalid {
     border-color: var(--danger) !important;
     box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.15);
@@ -561,7 +720,7 @@ textarea.form-control {
         flex-direction: column;
     }
 
-    .sidebar {
+    .sidebar-menu {
         width: 100%;
         flex-direction: row;
         flex-wrap: wrap;
@@ -571,7 +730,7 @@ textarea.form-control {
         order: 2;
     }
 
-    .action-bar {
+    .action-panel {
         width: 100%;
         flex-direction: row;
         flex-wrap: wrap;
@@ -580,7 +739,7 @@ textarea.form-control {
         order: 3;
     }
 
-    .action-btn {
+    .btn-action {
         min-width: 70px;
         flex: 1 1 30%;
     }
@@ -607,7 +766,7 @@ textarea.form-control {
         justify-content: center;
     }
 
-    .dataentry-actions .action-btn {
+    .dataentry-actions .btn-action {
         min-width: 70px;
         flex: 1 1 30%;
     }
@@ -615,6 +774,15 @@ textarea.form-control {
     .form-grid.two-col,
     .form-grid.three-col {
         grid-template-columns: 1fr;
+    }
+
+    .form-control-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-label {
+        min-width: auto;
     }
 }
 
