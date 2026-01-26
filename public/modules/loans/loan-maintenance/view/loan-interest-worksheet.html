@@ -36,27 +36,29 @@
             </div>
           </div>
 
-          <div class="lm-liw-grid" aria-label="Loan Interest Worksheet Grid">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th class="lm-liw-col-main">Main Repayment AccountID</th>
-                    <th class="lm-liw-col-date">Date</th>
-                    <th class="lm-liw-col-money">Balance</th>
-                    <th class="lm-liw-col-money">Principal Balance</th>
-                    <th class="lm-liw-col-money">Interest</th>
-                    <th class="lm-liw-col-money">Loan Amount Due</th>
-                    <th class="lm-liw-col-money">Penalty Accrued</th>
-                    <th class="lm-liw-col-money">Cumulative</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colspan="8" class="lm-stmt-empty">No records to display.</td>
-                  </tr>
-                </tbody>
-              </table>
+          <div class="lm-liw-grid" aria-label="Loan Interest Worksheet Grid" style="height: 350px; display: flex; flex-direction: column;">
+            <div style="flex: 1 1 auto; min-height: 0; width: 100%; overflow-x: auto; overflow-y: auto;">
+              <div style="min-width: 900px;">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="lm-liw-col-main">Main Repayment AccountID</th>
+                      <th class="lm-liw-col-date">Date</th>
+                      <th class="lm-liw-col-money">Balance</th>
+                      <th class="lm-liw-col-money">Principal Balance</th>
+                      <th class="lm-liw-col-money">Interest</th>
+                      <th class="lm-liw-col-money">Loan Amount Due</th>
+                      <th class="lm-liw-col-money">Penalty Accrued</th>
+                      <th class="lm-liw-col-money">Cumulative</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="8" class="lm-stmt-empty">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
