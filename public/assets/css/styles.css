@@ -18427,8 +18427,7 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
   }
 }
 
-<<<<<<< HEAD
-=======
+
 /* Global overrides to ensure consistent chrome backgrounds */
 .window {
   background-color: #E9ECF2 !important;
@@ -18441,8 +18440,6 @@ body.forex-bureau-de-change[data-page="forex-bureau-de-change"] .card-surface {
 .action-panel {
   background-color: #E9ECF2 !important;
 }
-
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
 /* Money/Currency Field Styles */
 .money-field,
 input[type="number"].money-field,
@@ -26808,8 +26805,6 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
   body.system-codes .su-bts-label {
     text-align: left;
   }
-<<<<<<< HEAD
-=======
 }
 
 
@@ -26895,9 +26890,6 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     display: flex;
     align-items: center;
     justify-content: center;
-<<<<<<< HEAD
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-=======
 }
 
 .form-row input[type="text"]:not([class*="kairo-"]),
@@ -26945,5 +26937,4 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 
 .input-full, .bs-input-text {
     width: 300px;
->>>>>>> 8db6c94634c6377ccf1ab05610f497ae04d2118e
 }
