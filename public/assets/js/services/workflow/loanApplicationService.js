@@ -56,6 +56,21 @@
     alterLoanApplication(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AlterLoanApplication", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get the latest application ID for a branch
+     * @param {string} ourBranchID - The branch ID
+     * @returns {Promise<Object>} Normalized response with latest ApplicationID
+     */
+    getLatestApplicationID(ourBranchID) {
+      const requestData = {
+        OurBranchID: ourBranchID,
+        ApplicationID: '',
+        OperatorID: sessionStorage.getItem('operatorID') || 'web_portal'
+      };
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetWFLoanApplications", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 
