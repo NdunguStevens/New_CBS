@@ -111,6 +111,16 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
+
+          async function safeLoadAccrualFrequency() {
+            try {
+              await loadAccrualFrequency();
+              return { status: 'fulfilled', value: 'AccrualFrequency' };
+            } catch (e) {
+              console.warn('LoadAccrualFrequency failed:', e);
+              return { status: 'rejected', reason: e };
+            }
+          }
           
           // Execute all loaders
           const results = await Promise.all([
@@ -120,7 +130,8 @@ function initializeProductMaintenancePage() {
             safeLoadAccountClassIDs(),
             safeLoadInterestTypes(),
             safeLoadInterestCalcRules(),
-            safeLoadCustomerRestrictions()
+            safeLoadCustomerRestrictions(),
+            safeLoadAccrualFrequency()
           ]);
           
           // Log results
@@ -140,7 +151,7 @@ function initializeProductMaintenancePage() {
             throw new Error('Critical: ProductTypes dropdown failed to load. Check console for details.');
           }
           
-          console.log(`✓ Dropdown initialization complete (${7 - failureCount}/7 loaded)`);
+          console.log(`✓ Dropdown initialization complete (${8 - failureCount}/8 loaded)`);
           
           attachButtonHandlers();
           
@@ -357,6 +368,39 @@ function initializeProductMaintenancePage() {
           console.warn('⚠ Could not load CustomerRestrictions:', error.message);
         }
       }
+
+      async function loadAccrualFrequency() {
+        // Load for both Credit and Debit Int. Accrual Frequency and Int. Appl. Frequency dropdowns
+        const selects = [
+          document.getElementById('CreditIntAccrualFreq'),
+          document.getElementById('DebitIntAccrualFreq'),
+          document.getElementById('CreditIntApplFreq'),
+          document.getElementById('DebitIntApplFreq')
+        ].filter(el => el !== null);
+
+        if (selects.length === 0) return;
+
+        try {
+          const options = await LookupService.getSystemCodeOptions('AccrualFrequencyID');
+          if (Array.isArray(options)) {
+            selects.forEach(select => {
+              select.innerHTML = '<option value="">--Select--</option>';
+              for (const opt of options) {
+                const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
+                const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
+                if (!value) continue;
+                
+                const optionEl = document.createElement('option');
+                optionEl.value = String(value);
+                optionEl.textContent = String(label);
+                select.appendChild(optionEl);
+              }
+            });
+          }
+        } catch (error) {
+          console.warn('⚠ Could not load AccrualFrequency:', error.message);
+        }
+      }
       
       function attachButtonHandlers() {
         const buttons = document.querySelectorAll("[data-shell-mode], [data-submit-action]");
@@ -405,6 +449,12 @@ function initializeProductMaintenancePage() {
         if (cancelBtn) {
           console.log('✓ Cancel button found and attached');
           cancelBtn.addEventListener("click", handleCancel);
+        }
+        
+        // Product Search Button Handler
+        const productSearchBtn = document.querySelector('[aria-label="Search product"]');
+        if (productSearchBtn) {
+          productSearchBtn.addEventListener('click', openProductSearchModal);
         }
       }
       
@@ -594,6 +644,63 @@ function initializeProductMaintenancePage() {
         document.getElementById('Currency').value = "";
         document.getElementById('ProductCode').value = "";
         document.getElementById('ProductID').disabled = false;
+      }
+      
+      function openProductSearchModal() {
+        const overlay = document.createElement('div');
+        overlay.className = 'product-search-modal-overlay';
+        overlay.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+          z-index: 9999; display: flex; align-items: center; justify-content: center;
+          padding: 20px;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          width: 900px; height: 600px; background: white;
+          border-radius: 16px; overflow: hidden;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          display: flex; flex-direction: column;
+        `;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = '../common/product-search.html';
+        iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+        const header = document.createElement('div');
+        header.style.cssText = `
+          padding: 10px 20px; border-bottom: 1px solid #eee; 
+          display: flex; justify-content: space-between; align-items: center;
+          background: #f8fafc;
+        `;
+        header.innerHTML = `
+          <span style="font-weight:600">Product Search</span>
+          <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+        `;
+
+        header.querySelector('.close-btn').addEventListener('click', () => overlay.remove());
+
+        modal.appendChild(header);
+        modal.appendChild(iframe);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) overlay.remove();
+        });
+
+        // Listen for product selection from iframe
+        window.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'PRODUCT_SELECTED') {
+            const { productId, productTypeId } = event.data;
+            document.getElementById('ProductID').value = productId;
+            document.getElementById('ProductTypes').value = productTypeId;
+            overlay.remove();
+          } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+            overlay.remove();
+          }
+        });
       }
       
       // Initialize page

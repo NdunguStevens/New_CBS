@@ -10,75 +10,158 @@
   <link rel="stylesheet" href="../../../../assets/css/loans_styles.css" />
 </head>
 
-<body class="loan-maintenance-view copilot-theme" data-page="loan-maintenance-view" data-view="loan-statement">
+<body class="loan-maintenance-view copilot-theme" data-page="loan-maintenance-view">
   <main class="lm-view-root" aria-label="Loan Statement">
-    <section class="card-surface lm-view-shell" aria-label="Loan Statement">
-      <div class="lm-view-body">
-        <section class="lm-view-content" aria-label="Statement Content">
-          <div class="lm-stmt-filters" role="group" aria-label="Statement Filters">
-            <label class="lm-stmt-label" for="StatementFor">Statement For</label>
-            <select id="StatementFor" class="form-select form-select-sm" aria-label="Statement For">
-              <option value="current-month">Current Month</option>
-              <option value="previous-month">Previous Month</option>
-              <option value="custom">Custom Range</option>
-            </select>
+    <section class="card-surface lmstmt-shell" data-lmstmt-root aria-label="Loan Statement">
+      <div class="lmstmt-body">
+        <section class="lmstmt-content" aria-label="Statement">
+          <section class="lmstmt-panel" aria-label="Filters and Grid">
+            <div class="lmstmt-bar" aria-hidden="true"></div>
 
-            <label class="lm-stmt-label" for="FromDate">From Date</label>
-            <div class="input-group input-group-sm lm-date-group">
-              <input id="FromDate" class="form-control form-control-sm" type="text" value="01/Aug/2025" readonly />
-              <button class="btn lm-date-btn" type="button" aria-label="Pick From Date" data-action="pick-from"><i class="bi bi-caret-down-fill"></i></button>
+            <div class="lmstmt-filters" aria-label="Filters">
+              <div>
+                <label class="lmstmt-label" for="StatementFor">STATEMENT FOR</label>
+                <select class="form-select form-select-sm" id="StatementFor" name="StatementFor" aria-label="Statement For">
+                  <option value="">--Select--</option>
+                  <option value="CM">Current Month</option>
+                  <option value="DR">Date Range</option>
+                  <option value="LM">Current &amp; Previous Month</option>
+                </select>
+              </div>
+              <div>
+                <label class="lmstmt-label" for="FromDate">FROM DATE</label>
+                <input type="text" class="form-control form-control-sm" id="FromDate" name="FromDate" placeholder="DD-MM-YYYY" />
+              </div>
+              <div>
+                <label class="lmstmt-label" for="ToDate">TO DATE</label>
+                <input type="text" class="form-control form-control-sm" id="ToDate" name="ToDate" placeholder="DD-MM-YYYY" />
+              </div>
             </div>
 
-            <label class="lm-stmt-label" for="ToDate">To Date</label>
-            <div class="input-group input-group-sm lm-date-group">
-              <input id="ToDate" class="form-control form-control-sm" type="text" value="29/Aug/2025" readonly />
-              <button class="btn lm-date-btn" type="button" aria-label="Pick To Date" data-action="pick-to"><i class="bi bi-caret-down-fill"></i></button>
+            <div class="lmstmt-grid" aria-label="Loan Statement Grid">
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0 lmstmt-table">
+                  <thead>
+                    <tr>
+                      <th class="lmstmt-col-date">Trx Date</th>
+                      <th class="lmstmt-col-date">Value Date</th>
+                      <th class="lmstmt-col-particulars">Particulars</th>
+                      <th class="lmstmt-col-money">Debit</th>
+                      <th class="lmstmt-col-money">Credit</th>
+                      <th class="lmstmt-col-money">Closing</th>
+                      <th class="lmstmt-col-id">Operator ID</th>
+                      <th class="lmstmt-col-id">Supervisor ID</th>
+                      <th class="lmstmt-col-id">Trx Row ID</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="9" class="text-start">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          </section>
 
-          <div class="lm-stmt-grid" aria-label="Loan Statement Grid">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th class="lm-stmt-col-date">Date</th>
-                    <th class="lm-stmt-col-date">Value Date</th>
-                    <th>Particulars</th>
-                    <th class="text-end lm-stmt-col-money">Debit</th>
-                    <th class="text-end lm-stmt-col-money">Credit</th>
-                    <th class="text-end lm-stmt-col-money">Closing</th>
-                    <th class="text-end lm-stmt-col-money">Opening</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colspan="7" class="lm-stmt-empty">No records to display.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <div class="lmstmt-status" aria-label="Status"></div>
+          <div class="lmstmt-footer" aria-label="Footer">Nimble 1.0 Banking</div>
         </section>
 
-        <aside class="lm-view-actions" aria-label="Actions">
-          <div class="lm-view-actions__stack">
-            <button type="button" class="lm-view-action-btn" data-action="view">View</button>
-            <button type="button" class="lm-view-action-btn" data-action="print" disabled>Print</button>
+        <aside class="lmstmt-actions" aria-label="Actions">
+          <div class="lmstmt-actions__spacer" aria-hidden="true"></div>
+
+          <div class="lmstmt-actions__stack">
+            <button type="button" class="lmstmt-action-btn" data-action="view">View</button>
+            <button type="button" class="lmstmt-action-btn" data-action="print">Print</button>
           </div>
 
-          <div class="lm-view-actions__spacer" aria-hidden="true"></div>
+          <div class="lmstmt-actions__spacer" aria-hidden="true"></div>
 
-          <div class="lm-view-actions__stack">
-            <button type="button" class="lm-view-action-btn" data-action="reverse">Reverse</button>
-            <button type="button" class="lm-view-action-btn" data-action="cancel">Cancel</button>
-            <button type="button" class="lm-view-action-btn lm-view-action-btn--primary" data-action="back">Back</button>
-          </div>
+          <button type="button" class="lmstmt-action-btn lmstmt-action-btn--primary" data-action="back">Back</button>
         </aside>
       </div>
     </section>
   </main>
 
-  <script src="../../../../assets/js/pages/loans/loan-maintenance/view/loan-statement-view.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+      min-width: 120px;
+      text-align: right;
+    }
+
+    .lm-stmt-status {
+      padding: 8px 16px;
+      background: #fef2f2;
+      border-top: 1px solid #fecaca;
+      color: #991b1b;
+      font-weight: 600;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .lm-stmt-status:not(:empty) {
+      display: block;
+    }
+
+    .lm-stmt-footer {
+      padding: 6px 16px;
+      background: #f0f4f8;
+      color: #64748b;
+      font-size: 0.75rem;
+      border-top: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .lm-stmt-actions {
+      border-left: 1px solid #cbd5e1;
+      background: #f8fafc;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 0;
+      overflow-y: auto;
+    }
+
+    .lm-stmt-actions__spacer {
+      flex: 1;
+    }
+
+    .lm-stmt-actions__stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lm-stmt-action-btn {
+      width: 100%;
+      border: 1px solid #94a3b8;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 2px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: underline;
+      transition: all 0.2s ease;
+    }
+
+  <!-- Core Dependencies -->
+  <script src="../../../../assets/js/environment.js"></script>
+  <script src="../../../../assets/js/config.js"></script>
+  <script src="../../../../assets/js/services/shared/coreApi.js"></script>
+
+  <!-- Services -->
+  <script src="../../../../assets/js/services/loans/loanStatementService.js"></script>
+
+  <!-- Auth -->
+  <script src="../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../assets/js/app.js"></script>
+
+  <!-- Page Scripts -->
+  <script src="../../../../assets/js/pages/loans/loan-maintenance/View/loan-statement-view.js"></script>
 </body>
 
 </html>

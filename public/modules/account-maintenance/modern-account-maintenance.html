@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Maintenance</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
     <link rel="stylesheet" href="modern-account-maintenance.css?v=20260121">
 </head>
 <body>
@@ -73,50 +74,39 @@
             <div class="form-content">
                 <!-- Header Fields -->
                 <div class="form-row">
-                    <label class="label-blue" for="BranchID">Branch ID</label>
-                    <div class="kairo-branch-control" data-kairo-branch-control>
-                        <input type="text" id="BranchID" value="0101" class="kairo-branch-control__id" aria-label="Branch ID">
-                        <input type="text" id="BranchName" value="Head Office" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
-                        <button type="button" class="btn-lookup kairo-branch-control__lookup" data-target-input="BranchID" aria-label="Search Branch"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Branch ID</label>
+                    <input type="text" value="0101" class="input-small">
+                    <input type="text" value="Head Office" class="input-large">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue" for="ClientID">Client ID</label>
-                    <div class="kairo-client-control" data-kairo-client-control>
-                        <input type="text" id="ClientID" class="kairo-client-control__id" aria-label="Client ID">
-                        <input type="text" id="ClientName" class="kairo-client-control__name" aria-label="Client Name" placeholder="Client Name" readonly>
-                        <button type="button" class="btn-lookup kairo-client-control__lookup" data-target-input="ClientID" aria-label="Search Client"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Client ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue" for="ProductID">Product ID</label>
-                    <div class="kairo-product-control" data-kairo-product-control>
-                        <input type="text" id="ProductID" class="kairo-product-control__id" aria-label="Product ID">
-                        <input type="text" id="ProductName" class="kairo-product-control__name" aria-label="Product Name" placeholder="Product Name" readonly>
-                        <button type="button" class="btn-lookup kairo-product-control__lookup" data-target-input="ProductID" aria-label="Search Product"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Product ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <div class="form-row">
                     <label>Exempt PassBook</label>
-                    <input type="checkbox" id="ExemptPassBook" class="checkbox">
+                    <input type="checkbox" id="ExemptPassBook" class="bs-checkbox">
                 </div>
 
                 <div class="form-row">
                     <label class="label-blue">Passbook Serial ID</label>
-                    <input type="text" id="PassbookSerialID" class="input-full">
+                    <input type="text" id="PassbookSerialID" class="input-full bs-input-text">
                     <button class="btn-lookup" aria-label="Lookup Passbook Serial"><i class="bi bi-search"></i></button>
                 </div>
 
                 <div class="form-row">
-                    <label class="label-blue" for="AccountID">Account ID</label>
-                    <div class="kairo-account-control" data-kairo-account-control>
-                        <input type="text" id="AccountID" class="kairo-account-control__id" aria-label="Account ID">
-                        <input type="text" id="AccountName" class="kairo-account-control__name" aria-label="Account Name" placeholder="Account Name" readonly>
-                        <button type="button" class="btn-lookup kairo-account-control__lookup" data-target-input="AccountID" aria-label="Search Account"><i class="bi bi-search"></i></button>
-                    </div>
+                    <label class="label-blue">Account ID</label>
+                    <input type="text" class="input-full">
+                    <button class="btn-lookup">🔍</button>
                 </div>
 
                 <!-- Account Details Section -->
@@ -124,17 +114,17 @@
 
                 <div class="form-row">
                     <label>Short Name</label>
-                    <input type="text" id="ShortName" class="input-full">
+                    <input type="text" id="ShortName" class="input-full bs-input-text">
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label class="label-blue">Address 1</label>
-                        <input type="text" id="Address1">
+                        <input type="text" id="Address1" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Address 2</label>
-                        <input type="text" id="Address2">
+                        <input type="text" id="Address2" class="bs-input-text">
                     </div>
                 </div>
 
@@ -156,33 +146,33 @@
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Phone(Home)</label>
-                        <input type="text" id="PhoneHome">
+                        <input type="text" id="PhoneHome" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Phone(Work)</label>
-                        <input type="text" id="PhoneWork">
+                        <input type="text" id="PhoneWork" class="bs-input-text">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Fax No</label>
-                        <input type="text" id="FaxNo">
+                        <input type="text" id="FaxNo" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Mobile</label>
-                        <input type="text" id="Mobile">
+                        <input type="text" id="Mobile" class="bs-input-text">
                     </div>
                 </div>
 
                 <div class="form-row two-col">
                     <div class="col">
                         <label>Email ID</label>
-                        <input type="text" id="EmailID">
+                        <input type="text" id="EmailID" class="bs-input-text">
                     </div>
                     <div class="col">
                         <label>Contact Person</label>
-                        <input type="text" id="ContactPerson">
+                        <input type="text" id="ContactPerson" class="bs-input-text">
                     </div>
                 </div>
 
@@ -195,7 +185,7 @@
                     </div>
                     <div class="col">
                         <label>Operating Instructions</label>
-                        <input type="text" id="OperatingInstructions">
+                        <input type="text" id="OperatingInstructions" class="bs-input-text">
                     </div>
                 </div>
 
@@ -216,13 +206,13 @@
 
                 <div class="form-row">
                     <label>Liquidation AccountID</label>
-                    <input type="text" id="LiquidationAccountID" class="input-full">
+                    <input type="text" id="LiquidationAccountID" class="input-full bs-input-text">
                     <button class="btn-lookup" aria-label="Lookup Liquidation Account"><i class="bi bi-search"></i></button>
                 </div>
 
                 <div class="form-row">
                     <label>Sales Officer</label>
-                    <input type="text" id="SalesOfficer" class="input-full">
+                    <input type="text" id="SalesOfficer" class="input-full bs-input-text">
                     <button class="btn-lookup" aria-label="Lookup Sales Officer"><i class="bi bi-search"></i></button>
                 </div>
 
@@ -233,106 +223,106 @@
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Clear Balance</label>
-                            <input type="text" id="ClearBalance">
+                            <input type="text" id="ClearBalance" class="bs-input-text">
                         </div>
                         <div class="col">
                             <label>Currency ID</label>
-                            <input type="text" id="CurrencyID">
+                            <input type="text" id="CurrencyID" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Unclear Balance</label>
-                            <input type="text" id="UnclearBalance">
+                            <input type="text" id="UnclearBalance" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Unclear Balance"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Available Balance</label>
-                            <input type="text" id="AvailableBalance">
+                            <input type="text" id="AvailableBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Un Supervised Credits</label>
-                            <input type="text" id="UnSupervisedCredits">
+                            <input type="text" id="UnSupervisedCredits" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Un Supervised Credits"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Total Balance</label>
-                            <input type="text" id="TotalBalance">
+                            <input type="text" id="TotalBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Un Supervised Debits</label>
-                            <input type="text" id="UnSupervisedDebits">
+                            <input type="text" id="UnSupervisedDebits" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Un Supervised Debits"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Credit Interest</label>
-                            <input type="text" id="CreditInterest">
+                            <input type="text" id="CreditInterest" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Drawing Power</label>
-                            <input type="text" id="DrawingPower">
+                            <input type="text" id="DrawingPower" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Drawing Power"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Debit Interest</label>
-                            <input type="text" id="DebitInterest">
+                            <input type="text" id="DebitInterest" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Freezed Amount</label>
-                            <input type="text" id="FreezedAmount">
+                            <input type="text" id="FreezedAmount" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Freezed Amount"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Minimum Balance</label>
-                            <input type="text" id="MinimumBalance">
+                            <input type="text" id="MinimumBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Credit Rate</label>
-                            <input type="text" id="CreditRate">
+                            <input type="text" id="CreditRate" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Credit Rate"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Deposit Balance</label>
-                            <input type="text" id="DepositBalance">
+                            <input type="text" id="DepositBalance" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Debit Rate</label>
-                            <input type="text" id="DebitRate">
+                            <input type="text" id="DebitRate" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Debit Rate"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>Open Date</label>
-                            <input type="text" id="OpenDate">
+                            <input type="text" id="OpenDate" class="bs-input-text">
                         </div>
                     </div>
 
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Penalty Rate</label>
-                            <input type="text" id="PenaltyRate">
+                            <input type="text" id="PenaltyRate" class="bs-input-text">
                         </div>
                         <div class="col">
                             <label>Status</label>
-                            <input type="text" id="Status">
+                            <input type="text" id="Status" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Status"><i class="bi bi-plus-lg"></i></button>
                         </div>
                     </div>
@@ -340,12 +330,12 @@
                     <div class="form-row two-col">
                         <div class="col">
                             <label>Pending Charges</label>
-                            <input type="text" id="PendingCharges">
+                            <input type="text" id="PendingCharges" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add Pending Charges"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="col">
                             <label>System Lien</label>
-                            <input type="text" id="SystemLien">
+                            <input type="text" id="SystemLien" class="bs-input-text">
                             <button class="btn-plus" aria-label="Add System Lien"><i class="bi bi-plus-lg"></i></button>
                         </div>
                     </div>
@@ -356,29 +346,29 @@
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created By</label>
-                            <input type="text" id="CreatedBy" readonly>
+                            <input type="text" id="CreatedBy" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified By</label>
-                            <input type="text" id="ModifiedBy" readonly>
+                            <input type="text" id="ModifiedBy" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised By</label>
-                            <input type="text" id="SupervisedBy" readonly>
+                            <input type="text" id="SupervisedBy" class="bs-input-text" readonly>
                         </div>
                     </div>
                     <div class="audit-row">
                         <div class="audit-item">
                             <label>Created On</label>
-                            <input type="text" id="CreatedOn" readonly>
+                            <input type="text" id="CreatedOn" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Modified On</label>
-                            <input type="text" id="ModifiedOn" readonly>
+                            <input type="text" id="ModifiedOn" class="bs-input-text" readonly>
                         </div>
                         <div class="audit-item">
                             <label>Supervised On</label>
-                            <input type="text" id="SupervisedOn" readonly>
+                            <input type="text" id="SupervisedOn" class="bs-input-text" readonly>
                         </div>
                     </div>
                 </div>
@@ -556,6 +546,84 @@
                             Enter at least one filter above and click Search to query accounts.
                         </div>
                         <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Lookup Modal -->
+    <!-- Branch Lookup Modal -->
+    <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-0 small">Account Maintenance</p>
+                        <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="branchSearchRefresh" aria-label="Refresh">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <form class="row g-3 align-items-end mb-3" id="branchLookupForm">
+                        <div class="col-md-4">
+                            <label class="form-label">Branch ID</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="branchSearchModeId">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 0101" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Branch Name</label>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select" id="branchSearchModeName">
+                                    <option value="Like">Contains</option>
+                                    <option value="Exact">Exact</option>
+                                </select>
+                                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" />
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="branchSearchReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="branchSearchSubmit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="position-relative" style="min-height: 300px;">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Branch ID</th>
+                                        <th scope="col">Branch Name</th>
+                                        <th scope="col" class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="branchSearchResults"></tbody>
+                            </table>
+                        </div>
+                        <div id="branchSearchEmpty" class="text-center py-5 text-muted">
+                            Enter at least one filter above and click Search to query branches.
+                        </div>
+                        <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
