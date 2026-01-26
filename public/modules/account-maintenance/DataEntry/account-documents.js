@@ -412,13 +412,189 @@
   navButtons.prev?.addEventListener("click", () => void handleViewOrNavigate(-1));
   navButtons.next?.addEventListener("click", () => void handleViewOrNavigate(1));
 
+  // ============================================================================
+  // DOCUMENT SEARCH MODAL
+  // ============================================================================
+
+  function openDocumentSearchPanel() {
+    const modalElement = document.getElementById('documentLookupModal');
+    if (!modalElement) return;
+    
+    const ModalCtor = window.bootstrap?.Modal;
+    if (!ModalCtor) {
+      console.error('[AccountDocuments] Bootstrap Modal not available');
+      return;
+    }
+    
+    const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+    modalInstance.show();
+    
+    const idInput = document.getElementById('documentSearchId');
+    if (idInput) {
+      setTimeout(() => idInput.focus(), 300);
+    }
+    resetDocumentSearchPanel();
+  }
+
+  function closeDocumentSearchPanel() {
+    const modalElement = document.getElementById('documentLookupModal');
+    if (!modalElement) return;
+    
+    const ModalCtor = window.bootstrap?.Modal;
+    if (ModalCtor) {
+      const modalInstance = ModalCtor.getInstance(modalElement);
+      if (modalInstance) modalInstance.hide();
+    }
+  }
+
+  function resetDocumentSearchPanel() {
+    const form = document.getElementById('documentLookupForm');
+    const results = document.getElementById('documentSearchResults');
+    const empty = document.getElementById('documentSearchEmpty');
+    const loading = document.getElementById('documentSearchLoading');
+    if (form) form.reset();
+    if (results) results.innerHTML = '';
+    if (empty) {
+      empty.style.display = 'block';
+      empty.textContent = 'Enter a document ID and click Search to query documents.';
+    }
+    if (loading) loading.classList.add('d-none');
+  }
+
+  async function performDocumentSearch(event) {
+    if (event) event.preventDefault();
+    const idValue = (document.getElementById('documentSearchId')?.value || '').trim();
+    const idMode = document.getElementById('documentSearchModeId')?.value || 'Like';
+    const results = document.getElementById('documentSearchResults');
+    const empty = document.getElementById('documentSearchEmpty');
+    const loading = document.getElementById('documentSearchLoading');
+
+    if (results) results.innerHTML = '';
+    if (empty) empty.style.display = 'none';
+    if (loading) loading.classList.remove('d-none');
+
+    if (!idValue) {
+      if (loading) loading.classList.add('d-none');
+      if (empty) {
+        empty.textContent = 'Enter a document ID and click Search.';
+        empty.style.display = 'block';
+      }
+      return;
+    }
+
+    const buildClause = (col, mode, val) => {
+      if (!val) return null;
+      const safe = val.replace(/'/g, "''");
+      return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+    };
+    const idClause = buildClause('DocumentID', idMode, idValue);
+
+    const payload = {
+      TableID: 'DocumentID',
+      WhereStmt: idClause || '',
+      AdvFilterString: '',
+      PrevOrNext: '1',
+      RefID: '',
+      OperatorID: 'web_portal',
+      ModuleID: 1000
+    };
+
+    try {
+      const service = window.DocumentService;
+      if (!service || typeof service.searchDocuments !== 'function') {
+        throw new Error('DocumentService not available');
+      }
+
+      const response = await service.searchDocuments(payload);
+      let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+      if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+      if (!rows.length) {
+        if (empty) {
+          empty.textContent = 'No documents matched the search criteria.';
+          empty.style.display = 'block';
+        }
+        return;
+      }
+      if (results) {
+        results.innerHTML = rows.map((r, idx) => {
+          const docId = r.DocumentID || r.DocID || r.docId || '';
+          const docType = r.DocumentType || r.DocType || 'Original';
+          return `<tr data-result-index="${idx}" style="cursor: pointer;">
+              <td>${docId}</td>
+              <td>${docType}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+              </td>
+            </tr>`;
+        }).join('');
+        results.querySelectorAll('button[data-result-index]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-result-index'));
+            const row = rows[idx];
+            const docId = row?.DocumentID || row?.DocID || row?.docId || '';
+            const docInput = document.getElementById('documentId2');
+            if (docInput) docInput.value = docId;
+            closeDocumentSearchPanel();
+          });
+        });
+        results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+          tr.addEventListener('dblclick', () => {
+            const idx = Number(tr.getAttribute('data-result-index'));
+            const row = rows[idx];
+            const docId = row?.DocumentID || row?.DocID || row?.docId || '';
+            const docInput = document.getElementById('documentId2');
+            if (docInput) docInput.value = docId;
+            closeDocumentSearchPanel();
+          });
+        });
+      }
+    } catch (err) {
+      console.error('[AccountDocuments] Document search failed:', err);
+      if (empty) {
+        empty.textContent = err?.message || 'Search failed';
+        empty.style.display = 'block';
+      }
+    } finally {
+      if (loading) loading.classList.add('d-none');
+    }
+  }
+
+  function wireDocumentSearchPanel() {
+    const form = document.getElementById('documentLookupForm');
+    const submitBtn = document.getElementById('documentSearchSubmit');
+    const resetBtn = document.getElementById('documentSearchReset');
+    const refreshBtn = document.getElementById('documentSearchRefresh');
+    
+    if (form) form.addEventListener('submit', performDocumentSearch);
+    if (submitBtn) submitBtn.addEventListener('click', performDocumentSearch);
+    if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetDocumentSearchPanel(); });
+    if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetDocumentSearchPanel(); });
+    
+    document.addEventListener('keydown', (e) => {
+      const modalElement = document.getElementById('documentLookupModal');
+      if (!modalElement) return;
+      const ModalCtor = window.bootstrap?.Modal;
+      if (!ModalCtor) return;
+      const instance = ModalCtor.getInstance(modalElement);
+      if (!instance) return;
+      if (e.key === 'Enter' && !e.ctrlKey && !e.shiftKey) {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.id === 'documentSearchId') {
+          e.preventDefault();
+          performDocumentSearch(e);
+        }
+      }
+    });
+  }
+
   // Lookup buttons
   document.querySelectorAll(".acd-btn-lookup").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-lookup") || "";
-      document.getElementById(targetId)?.focus();
+      openDocumentSearchPanel();
     });
   });
+
+  wireDocumentSearchPanel();
 
   // Title bar buttons (refresh, minimize, close)
   document.querySelectorAll(".acd-title-btn").forEach((btn) => {
@@ -432,9 +608,5 @@
         window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
       }
     });
-  });
-
-  // Back button
-    window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
   });
 })();
