@@ -697,16 +697,39 @@
       el.value = value == null ? "" : String(value);
     }
 
+
+    function formatDateDDMMYYYY(dateStr) {
+      if (!dateStr) return "";
+      let text = String(dateStr);
+      // Remove time if present
+      if (text.includes("T")) text = text.split("T")[0];
+      // Accept YYYY-MM-DD or YYYY/MM/DD
+      const match = text.match(/^(\d{4})[-\/](\d{2})[-\/](\d{2})$/);
+      if (match) {
+        return `${match[3]}-${match[2]}-${match[1]}`;
+      }
+      // Already DD-MM-YYYY or invalid, return as is
+      return text;
+    }
+
     function toDateOnly(value) {
       if (!value) return "";
       const text = String(value);
-      // Common API format: 2024-12-17T00:00:00
       if (text.includes("T")) return text.split("T")[0];
       return text;
     }
 
     function setDateValue(id, value) {
-      setInputValue(id, toDateOnly(value));
+      // Use DD-MM-YYYY for specific date fields
+      const ddmmyyyyFields = [
+        "LoanStatementFromDate", "LoanStatementToDate",
+        "DisbursedDate", "LastRescheduleDate", "SanctionDate", "InstallmentStartDate", "MaturityDate"
+      ];
+      if (ddmmyyyyFields.includes(id)) {
+        setInputValue(id, formatDateDDMMYYYY(value));
+      } else {
+        setInputValue(id, toDateOnly(value));
+      }
     }
 
     function setCheckboxValue(id, value) {

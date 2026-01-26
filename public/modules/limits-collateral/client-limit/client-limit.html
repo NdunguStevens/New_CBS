@@ -21,7 +21,7 @@
           <label class="label-blue">Branch ID</label>
           <div class="lookup-group" style="width: 500px;">
             <input type="text" id="BranchId" value="0325" style="width: 60px;">
-            <input type="text" id="BranchName" value="Tillil" style="flex: 1;" readonly>
+            <input type="text" id="BranchName" value="" style="flex: 1;" readonly>
             <button class="btn-lookup">🔍</button>
           </div>
         </div>
@@ -74,6 +74,8 @@
             <label class="label-blue">Limit Type</label>
             <select id="LimitType" class="input-full">
               <option value="">--Select--</option>
+              <option value="Revolving">Revolving</option>
+              <option value="Non Revolving">Non Revolving</option>
             </select>
           </div>
         </div>
@@ -82,15 +84,21 @@
         <div class="form-row two-col">
           <div class="col">
             <label class="label-blue">Effective Date</label>
-            <select id="EffectiveDate" class="input-full">
-              <option value="">--Select--</option>
-            </select>
+            <div class="lookup-group">
+              <input type="date" id="EffectiveDate" class="input-full" />
+              <button type="button" class="btn-lookup btn-date" data-open-date="EffectiveDate" aria-label="Open calendar">
+                <i class="bi bi-calendar3"></i>
+              </button>
+            </div>
           </div>
           <div class="col">
             <label class="label-blue">Expiry Date</label>
-            <select id="ExpiryDate" class="input-full">
-              <option value="">--Select--</option>
-            </select>
+            <div class="lookup-group">
+              <input type="date" id="ExpiryDate" class="input-full" />
+              <button type="button" class="btn-lookup btn-date" data-open-date="ExpiryDate" aria-label="Open calendar">
+                <i class="bi bi-calendar3"></i>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -98,9 +106,12 @@
         <div class="form-row two-col">
           <div class="col">
             <label class="label-blue">Sanctioned Date</label>
-            <select id="SanctionedDate" class="input-full">
-              <option value="">--Select--</option>
-            </select>
+            <div class="lookup-group">
+              <input type="date" id="SanctionedDate" class="input-full" />
+              <button type="button" class="btn-lookup btn-date" data-open-date="SanctionedDate" aria-label="Open calendar">
+                <i class="bi bi-calendar3"></i>
+              </button>
+            </div>
           </div>
           <div class="col">
             <label class="label-blue">Sanctioned Limit</label>
@@ -114,6 +125,8 @@
             <label class="label-blue">DP Definition</label>
             <select id="DpDefinition" class="input-full">
               <option value="">--Select--</option>
+              <option value="Derived from Linked Collaterals">Derived from Linked Collaterals</option>
+              <option value="Sanctioned Limit">Sanctioned Limit</option>
             </select>
           </div>
           <div class="col">
@@ -122,11 +135,37 @@
           </div>
         </div>
 
+
         <!-- Row 8: Remarks -->
         <div class="form-row">
           <label>Remarks</label>
           <input type="text" id="Remarks" class="input-full" style="width: 100%; max-width: none;">
         </div>
+
+        <!-- LIMIT DETAILS TABULAR CARD (Legacy Style) -->
+        <div style="margin-top:18px;">
+          <div style="background:#1976d2;color:#fff;font-weight:bold;padding:6px 12px;border-top-left-radius:4px;border-top-right-radius:4px;">
+            Limit Details
+          </div>
+          <div style="border:1px solid #1976d2;border-top:none;border-bottom-left-radius:4px;border-bottom-right-radius:4px;background:#fff;overflow-x:auto;">
+            <table id="LimitDetailsTable" style="width:100%;border-collapse:collapse;" border="1">
+              <thead style="background:#e3e3e3;">
+                <tr style="text-align:center;">
+                  <th style="padding:4px 8px;">LimitID</th>
+                  <th style="padding:4px 8px;">ProductID</th>
+                  <th style="padding:4px 8px;">LimitAmount</th>
+                  <th style="padding:4px 8px;">UtilizedAmount</th>
+                  <th style="padding:4px 8px;">LimitTypeID</th>
+                  <th style="padding:4px 8px;">LimitStatusID</th>
+                  <th style="padding:4px 8px;">WithdrawnBy</th>
+                  <th style="padding:4px 8px;">WithdrawnReason</th>
+                </tr>
+              </thead>
+              <tbody id="LimitDetailsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- END LIMIT DETAILS TABULAR CARD -->
 
         <!-- Behind The Scene Section -->
         <div class="section-title">Behind The Scene</div>
@@ -209,7 +248,7 @@
   <!-- Alert Message -->
   <div id="formToast" class="alert-message"></div>
 
-  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="client-limit.js"></script>
 </body>
 

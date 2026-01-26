@@ -147,13 +147,14 @@
     const deleteBtn = getActionButton('Delete');
     const saveBtn = getActionButton('Save');
     const cancelBtn = getActionButton('Cancel');
+    const viewBtn = getActionButton('View');
 
     const setButtonDisabled = (btn, disabled) => {
       if (!btn) return;
       btn.disabled = Boolean(disabled);
     };
 
-    const setFormDisabled = (disabled, { keepFunderIdEnabled = false } = {}) => {
+    const setFormDisabled = (disabled, { keepFunderIdEnabled = true } = {}) => {
       const editableEls = [
         fields.funderId,
         fields.funderName,
@@ -172,11 +173,13 @@
       ].filter(Boolean);
 
       for (const el of editableEls) {
-        if (keepFunderIdEnabled && el === fields.funderId) {
+        if (!el) continue;
+        // Always keep funderId enabled for data entry
+        if (el === fields.funderId) {
           el.disabled = false;
-          continue;
+        } else {
+          el.disabled = Boolean(disabled);
         }
-        el.disabled = Boolean(disabled);
       }
     };
 
@@ -246,50 +249,74 @@
     let mode = 'view'; // 'view' | 'add' | 'edit'
     let lastLoadedDonor = null;
     let isSearching = false; // Flag to track if we're in search mode (view mode but no record loaded)
+    let currentUpdateCount = 0; // Track UpdateCount from fetched record for add/edit/delete operations
 
     const updateActionState = () => {
       const hasRecord = Boolean(lastLoadedDonor);
 
-      // View mode
-      if (mode === 'view') {
-        // Allow typing a DonorID to search in View mode.
-        setFormDisabled(true, { keepFunderIdEnabled: true });
-        
-        // Cancel is ALWAYS active (per BUTTON_GUIDE.MD)
-        setButtonDisabled(cancelBtn, false);
-        setButtonDisabled(saveBtn, true);
-        
-        if (isSearching && !hasRecord) {
-          // Role Not Found State: View ✅, Add ✅, Edit ❌, Delete ❌, Cancel ✅
-          setButtonDisabled(addBtn, false);
-          setButtonDisabled(editBtn, true);
-          setButtonDisabled(deleteBtn, true);
-        } else if (hasRecord) {
-          // Role Found State: View ✅, Edit ✅, Delete ✅, Add ❌, Cancel ✅
-          setButtonDisabled(addBtn, true);
-          setButtonDisabled(editBtn, false);
-          setButtonDisabled(deleteBtn, false);
-        } else {
-          // Default State (Page Load): View ✅, Cancel ✅, Add ❌, Edit ❌, Delete ❌
-          setButtonDisabled(addBtn, true);
-          setButtonDisabled(editBtn, true);
-          setButtonDisabled(deleteBtn, true);
-        }
+      // Helper to set opacity based on enabled/disabled state for visual consistency
+      const setBtnState = (btn, isEnabled) => {
+        if (!btn) return;
+        btn.disabled = !isEnabled;
+        // The CSS might handle opacity via :disabled, but specific requirements mention opacity.
+        // Usually framework CSS handles opacity for disabled buttons. 
+      };
+
+      // 4. Add Mode
+      if (mode === 'add') {
+        setFormDisabled(false);
+        // Fields enabled (except maybe some specific ones if needed, but 'add' suggests all writable)
+        if (fields.funderId) fields.funderId.disabled = false;
+
+        setBtnState(viewBtn, false);
+        setBtnState(addBtn, false);
+        setBtnState(editBtn, false);
+        setBtnState(deleteBtn, false);
+        setBtnState(saveBtn, true);
+        setBtnState(cancelBtn, true); // ACTIVE
         return;
       }
 
-      // Add Mode or Edit Mode
-      // In these modes, only Save and Cancel are active, all others disabled
-      setFormDisabled(false);
-      // Keep DonorID stable during Edit (but editable for Add).
-      if (fields.funderId) {
-        fields.funderId.disabled = mode === 'edit';
+      // 5. Edit Mode
+      if (mode === 'edit') {
+        setFormDisabled(false);
+        // Keep DonorID stable during Edit
+        if (fields.funderId) fields.funderId.disabled = true;
+
+        setBtnState(viewBtn, false);
+        setBtnState(addBtn, false);
+        setBtnState(editBtn, false);
+        setBtnState(deleteBtn, false);
+        setBtnState(saveBtn, true);
+        setBtnState(cancelBtn, true); // ACTIVE
+        return;
       }
-      setButtonDisabled(addBtn, true);
-      setButtonDisabled(editBtn, true);
-      setButtonDisabled(deleteBtn, true);
-      setButtonDisabled(saveBtn, false);
-      setButtonDisabled(cancelBtn, false);
+
+      // View Mode States
+      setFormDisabled(true, { keepFunderIdEnabled: true });
+      // Cancel always active
+      setBtnState(cancelBtn, true);
+      setBtnState(saveBtn, false);
+
+      if (hasRecord) {
+        // 3. Record Found State - View button disabled since record is already loaded
+        setBtnState(viewBtn, false);
+        setBtnState(addBtn, false);
+        setBtnState(editBtn, true);
+        setBtnState(deleteBtn, true);
+      } else if (isSearching) {
+        // 2. Record Not Found State
+        setBtnState(viewBtn, true);
+        setBtnState(addBtn, true);
+        setBtnState(editBtn, false);
+        setBtnState(deleteBtn, false);
+      } else {
+        // 1. Default State (Page Load)
+        setBtnState(viewBtn, true);
+        setBtnState(addBtn, false);
+        setBtnState(editBtn, false);
+        setBtnState(deleteBtn, false);
+      }
     };
 
     const renderRow = () => {
@@ -462,7 +489,7 @@
         ModifiedBy: mode === 'edit' ? getOperatorId() : (fields.modifiedBy?.value || '').trim(),
         ModifiedOn: (fields.modifiedOn?.value || '').trim(),
         SupervisedBy: (fields.supervisedBy?.value || '').trim(),
-        NewRecord: mode === 'add' ? 1 : 0
+        NewRecord: mode === 'add' ? 1 : currentUpdateCount // Use 1 for new records, UpdateCount for edits
       };
     };
 
@@ -484,17 +511,18 @@
       if (action.text === 'add') {
         // Preserve the Funder ID that was entered
         const preservedFunderId = fields.funderId?.value || '';
-        
+
         mode = 'add';
         lastLoadedDonor = null;
         isSearching = false;
+        currentUpdateCount = 0; // Reset for new record
         clearForm();
-        
+
         // Restore the Funder ID after clearing
         if (fields.funderId && preservedFunderId) {
           fields.funderId.value = preservedFunderId;
         }
-        
+
         updateActionState();
         setToast("Add mode active", "info");
         return;
@@ -512,10 +540,23 @@
       }
 
       if (action.text === 'cancel') {
-        console.log('[FundSourceMaintenance] Robust Cancel triggered');
+        console.log('[FundSourceMaintenance] Cancel triggered');
+
+        // 5. Edit Mode Cancel -> Revert to last loaded data and Return to Record Found
+        if (mode === 'edit' && lastLoadedDonor) {
+          populateFundSourceForm(lastLoadedDonor);
+          mode = 'view';
+          setToast("Edit cancelled. Record restored.", "info");
+          updateActionState();
+          return;
+        }
+
+        // For Default, Record Not Found, Record Found (View Mode), and Add Mode:
+        // Clear everything and return to Default State.
         clearForm();
         lastLoadedDonor = null;
         isSearching = false;
+        currentUpdateCount = 0;
         rows = [];
         rowIndex = 0;
         mode = 'view';
@@ -555,6 +596,7 @@
         clearForm();
         lastLoadedDonor = null;
         isSearching = false;
+        currentUpdateCount = 0;
         rows = [];
         rowIndex = 0;
         mode = 'view';
@@ -590,7 +632,7 @@
         const deletePayload = {
           BankID: getFirstNonEmpty(session.BankID, session.BankId, window.Environment?.bankId, cached.BankID),
           DonorID: donorId,
-          NewRecord: 0
+          NewRecord: currentUpdateCount // Use UpdateCount from fetched record
         };
 
         console.log('[FundSourceMaintenance] Calling dbo.p_DeleteDonors', deletePayload);
@@ -605,6 +647,7 @@
         setToast('Funder deleted successfully.', "success");
         clearForm();
         lastLoadedDonor = null;
+        currentUpdateCount = 0;
         rows = [];
         rowIndex = 0;
         mode = 'view';
@@ -689,20 +732,31 @@
       const donor = result?.data?.Details01?.[0];
       lastLoadedDonor = donor || null;
       
+      // Store UpdateCount from fetched record for use in add/edit/delete operations
+      currentUpdateCount = donor?.UpdateCount ?? 0;
+      console.log('[FundSourceMaintenance] UpdateCount from fetched record:', currentUpdateCount);
+
       // Check if no donor record was found
       if (!donor) {
         // Preserve the Funder ID before clearing the form
         const preservedFunderId = fields.funderId?.value || '';
-        
-        isSearching = true;
-        setToast("Record doesn't exist", "warning");
+        const wasIdProvided = (requestData.DonorID || '').trim().length > 0;
+
+        if (wasIdProvided) {
+          isSearching = true;
+          setToast("Record doesn't exist", "warning");
+        } else {
+          isSearching = false;
+          setToast("No records found.", "info");
+        }
+
         clearForm();
-        
+
         // Restore the Funder ID after clearing so user can add a new record with this ID
         if (fields.funderId && preservedFunderId) {
           fields.funderId.value = preservedFunderId;
         }
-        
+
         updateActionState();
         return;
       }
@@ -729,38 +783,54 @@
     function populateFundSourceForm(donor) {
       if (!donor) return;
 
-      const fieldMap = {
-        DonorID: 'funderId',
-        DonorName: 'funderName',
-        Address1: 'address1',
-        Address2: 'address2',
-        CityID: 'city',
-        CountryID: 'country',
-        ZipCode: 'zipCode',
-        Email: 'emailId',
-        Phone1: 'phone1',
-        Phone2: 'phone2',
-        Mobile: 'mobile',
-        Fax: 'faxNo',
-        ContactPerson: 'contactPerson',
-        Remarks: 'remarks',
-        CreatedBy: 'createdBy',
-        CreatedOn: 'createdOn',
-        ModifiedBy: 'modifiedBy',
-        ModifiedOn: 'modifiedOn',
-        SupervisedBy: 'supervisedBy',
-        SupervisedOn: 'supervisedOn'
+      // Update state for the loaded record
+      lastLoadedDonor = donor;
+      currentUpdateCount = donor.UpdateCount ?? 0;
+      console.log('[FundSourceMaintenance] UpdateCount from fetched record:', currentUpdateCount);
+
+      // Log the incoming donor object to debug field names
+      console.log('[FundSourceMaintenance] populateFundSourceForm - donor fields:', Object.keys(donor), donor);
+
+      // Helper to get value from donor with multiple possible field names
+      const getValue = (...keys) => {
+        for (const key of keys) {
+          if (donor[key] !== undefined && donor[key] !== null) {
+            return donor[key];
+          }
+        }
+        return '';
       };
 
-      Object.entries(fieldMap).forEach(([dataKey, elementId]) => {
+      // Map fields with fallback field names (API may return different naming conventions)
+      const setField = (elementId, ...dataKeys) => {
         const el = document.getElementById(elementId);
         if (!el) return;
+        el.value = getValue(...dataKeys);
+      };
 
-        const value = donor[dataKey];
+      // Main form fields
+      setField('funderId', 'DonorID', 'DonorId', 'DONORID', 'FunderID', 'FunderId');
+      setField('funderName', 'DonorName', 'DONORNAME', 'FunderName', 'Name');
+      setField('address1', 'Address1', 'ADDRESS1', 'AddressLine1');
+      setField('address2', 'Address2', 'ADDRESS2', 'AddressLine2');
+      setField('city', 'CityID', 'CityId', 'CITYID', 'City');
+      setField('country', 'CountryID', 'CountryId', 'COUNTRYID', 'Country');
+      setField('zipCode', 'ZipCode', 'ZIPCODE', 'Zipcode', 'PostalCode');
+      setField('emailId', 'Email', 'EMAIL', 'EmailID', 'EmailId', 'EmailAddress');
+      setField('phone1', 'Phone1', 'PHONE1', 'PhoneNo1', 'Telephone1');
+      setField('phone2', 'Phone2', 'PHONE2', 'PhoneNo2', 'Telephone2');
+      setField('mobile', 'Mobile', 'MOBILE', 'MobileNo', 'CellPhone');
+      setField('faxNo', 'Fax', 'FAX', 'FaxNo', 'FAXNO');
+      setField('contactPerson', 'ContactPerson', 'CONTACTPERSON', 'Contact');
+      setField('remarks', 'Remarks', 'REMARKS', 'Notes');
 
-        // handle null / undefined safely
-        el.value = value ?? '';
-      });
+      // Behind The Scene audit fields
+      setField('createdBy', 'CreatedBy', 'CREATEDBY', 'CreateBy');
+      setField('createdOn', 'CreatedOn', 'CREATEDON', 'CreateDate');
+      setField('modifiedBy', 'ModifiedBy', 'MODIFIEDBY', 'UpdatedBy', 'EditedBy');
+      setField('modifiedOn', 'ModifiedOn', 'MODIFIEDON', 'UpdatedOn', 'EditedOn');
+      setField('supervisedBy', 'SupervisedBy', 'SUPERVISEDBY', 'ApprovedBy');
+      setField('supervisedOn', 'SupervisedOn', 'SUPERVISEDON', 'ApprovedOn');
     }
 
 
@@ -768,5 +838,95 @@
     updateNavDisabled();
     // Initial state
     updateActionState();
+    // Do NOT trigger view button click on load
+
+    // Listen for FUNDER_SELECTED messages from the search modal iframe
+    window.addEventListener('message', async function(event) {
+      // Only handle FUNDER_SELECTED messages
+      if (!event.data || event.data.type !== 'FUNDER_SELECTED') return;
+
+      console.log('[FundSourceMaintenance] Received FUNDER_SELECTED message:', event.data);
+
+      const selectedData = event.data.data;
+      if (!selectedData) {
+        console.warn('[FundSourceMaintenance] No data in FUNDER_SELECTED message');
+        return;
+      }
+
+      // Get the DonorID from the search result
+      const donorId = selectedData.FunderID || selectedData.DonorID || '';
+      if (!donorId) {
+        console.warn('[FundSourceMaintenance] No DonorID in search result');
+        setToast('No Funder ID in search result', 'warning');
+        return;
+      }
+
+      // Fetch the complete record using getDonors API
+      // (Search API only returns minimal fields like ID and Name)
+      try {
+        // Ensure OtherModulesService is loaded
+        if (!window.OtherModulesService?.getDonors) {
+          if (ServiceLoader?.loadOtherModulesService) {
+            await ServiceLoader.loadOtherModulesService();
+            if (ServiceLoader.waitForService) {
+              await ServiceLoader.waitForService('OtherModulesService', 5000);
+            }
+          }
+        }
+
+        if (!window.OtherModulesService?.getDonors) {
+          setToast('Service not available. Please refresh.', 'danger');
+          return;
+        }
+
+        const session = getSession() || {};
+        const cached = getCachedContext();
+
+        const requestData = {
+          BankID: getFirstNonEmpty(session.BankID, session.BankId, session.bankID, session.bankId, window.Environment?.bankId, window.Environment?.bankID, cached.BankID) || '00',
+          OurBranchID: '0101',
+          DonorID: donorId,
+          OperatorID: getOperatorId(),
+          Direction: 0
+        };
+
+        console.log('[FundSourceMaintenance] Fetching complete record for DonorID:', donorId, requestData);
+        const result = await window.OtherModulesService.getDonors(requestData);
+        console.log('[FundSourceMaintenance] getDonors result:', result);
+
+        if (!result?.success) {
+          console.error('[FundSourceMaintenance] getDonors failed', result);
+          setToast(result?.message || 'Failed to load funder details', 'danger');
+          return;
+        }
+
+        const donor = result?.data?.Details01?.[0];
+        if (!donor) {
+          setToast(`Funder ${donorId} not found`, 'warning');
+          return;
+        }
+
+        // Populate the form with the complete funder data
+        populateFundSourceForm(donor);
+
+        // Update state - record is now loaded
+        lastLoadedDonor = donor;
+        currentUpdateCount = donor.UpdateCount ?? 0;
+        rows = [donor];
+        rowIndex = 0;
+        mode = 'view';
+        isSearching = true; // We have a record, so enable Edit/Delete
+
+        setToast(`Funder ${donorId} loaded`, 'success');
+        console.log('[FundSourceMaintenance] UpdateCount from fetched record:', currentUpdateCount);
+        updateActionState();
+        updateNavDisabled();
+
+        console.log('[FundSourceMaintenance] Form populated with complete record:', donor);
+      } catch (error) {
+        console.error('[FundSourceMaintenance] Error fetching funder details:', error);
+        setToast('Error loading funder details: ' + error.message, 'danger');
+      }
+    });
   })();
 })();

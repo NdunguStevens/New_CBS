@@ -79,9 +79,10 @@
                     <div class="form-row two-col">
                         <div class="col">
                             <label for="instrumentDate">Instrument Date</label>
-                            <select id="instrumentDate">
-                                <option value="" selected disabled>--Select--</option>
-                            </select>
+                            <input type="date" id="instrumentDate" />
+                            <button type="button" class="btn-lookup btn-date" data-open-date="instrumentDate" aria-label="Open calendar">
+                                <i class="fa-solid fa-calendar-days"></i>
+                            </button>
                         </div>
                         <div class="col">
                             <label for="referenceNo">Declaration/Ref No.</label>
