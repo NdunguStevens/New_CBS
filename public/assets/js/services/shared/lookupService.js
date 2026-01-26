@@ -403,6 +403,21 @@
     }
 
     /**
+     * Get branches
+     * @param {object} requestData - { BankID }
+     * @returns {Promise} Branch search results
+     */
+    async getBranches(requestData = {}) {
+      const formId = "dbo.pc_SearchSystemBranches";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
+      
+      envelope.RequestID = formId;
+      envelope.FormId = formId;
+      
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    /**
      * Clear cache for a specific code or all codes
      * @param {string} codeId - Optional code ID to clear, or clear all if not provided
      */

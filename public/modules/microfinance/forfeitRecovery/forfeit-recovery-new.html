@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forfeit Recovery · MicroFinance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="forfeit-recovery-new.css">
+</head>
+
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <main class="content">
+                <!-- Status Message -->
+                <div id="statusMsg" class="status hidden" role="alert">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span class="status-text">Status message appears here</span>
+                    <button type="button" class="status-close" aria-label="Close">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+
+                <!-- Client Details -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-person"></i>
+                        Client Details
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid two-col">
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <i class="bi bi-building"></i>
+                                    Center ID
+                                </label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="centerId" placeholder="Center ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="centerName" placeholder="Center Name" disabled>
+                                    </div>
+                                    <button type="button" class="search-btn" aria-label="Search Center">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <i class="bi bi-diagram-3"></i>
+                                    Group ID
+                                </label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="groupId" placeholder="Group ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="groupName" placeholder="Group Name" disabled>
+                                    </div>
+                                    <button type="button" class="search-btn" aria-label="Search Group">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <i class="bi bi-person-circle"></i>
+                                    Client ID
+                                </label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="clientId" placeholder="Client ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="clientName" placeholder="Client Name" disabled>
+                                    </div>
+                                    <button type="button" class="search-btn" aria-label="Search Client">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forfeit Recovery Details -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-cash-coin"></i>
+                        Forfeit Recovery Details
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid two-col">
+                            <div class="form-control-group">
+                                <label class="form-label">Amount Recovered</label>
+                                <input type="number" id="amountRecovered" placeholder="0.00" class="form-control">
+                            </div>
+                            <div class="form-control-group">
+                                <label class="form-label">Exchange Rate</label>
+                                <input type="number" id="exchangeRate" placeholder="1.00" class="form-control">
+                            </div>
+                            <div class="form-control-group">
+                                <label class="form-label">Credit Officer</label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="creditOfficer" placeholder="Officer ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="officerName" placeholder="Officer Name" disabled>
+                                    </div>
+                                    <button type="button" class="search-btn" aria-label="Search Officer">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="form-label">Remarks</label>
+                                <input type="text" id="remarks" placeholder="Enter remarks" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-grid two-col">
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <input type="checkbox" id="recoveredChargeOff">
+                                    Recovered Against Charge Off
+                                </label>
+                            </div>
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <input type="checkbox" id="recoveredForfeit">
+                                    Recovered Against Forfeit
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-control-group">
+                            <button type="button" class="btn-action" onclick="handleContinue()" style="margin-top: 10px;">
+                                <i class="bi bi-arrow-right-circle"></i>
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transaction Details -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="tabs">
+                            <button class="tab-button active" onclick="switchTab(0)">Transaction Details</button>
+                            <button class="tab-button" onclick="switchTab(1)">Recovery Details</button>
+                        </div>
+                        <div class="tab-content active">
+                            <div class="table-container">
+                                <table id="transactionTable" class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Account Type</th>
+                                            <th>Account ID</th>
+                                            <th>Description</th>
+                                            <th>Transaction Type</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="5">No records</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-content">
+                            <div class="table-container">
+                                <table id="recoveryTable" class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Account Type</th>
+                                            <th>Account ID</th>
+                                            <th>Description</th>
+                                            <th>Transaction Type</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="empty-row">
+                                            <td colspan="5">No records</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Action Panel -->
+            <aside class="action-panel">
+                <div class="action-buttons">
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-eye"></i>
+                        View
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-trash"></i>
+                        Delete
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-floppy"></i>
+                        Save
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/environment.js"></script>
+    <script src="../../assets/js/auth/auth.config.js"></script>
+    <script src="../../assets/js/auth/auth.service.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script src="../../assets/js/pages/microfinance/forfeit-recovery.embedded.js"></script>
+</body>
+
+</html>
