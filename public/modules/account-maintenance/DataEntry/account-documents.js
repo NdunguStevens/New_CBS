@@ -189,6 +189,7 @@
   const handleViewOrNavigate = async (direction = 0) => {
     if (!window.AccountService?.getAccountDocuments) {
       showMessage("AccountService not available.", "error");
+      console.error("[AccountDocuments] AccountService.getAccountDocuments not found");
       return;
     }
 
@@ -202,10 +203,14 @@
     state.direction = direction;
     
     try {
+      console.log("[AccountDocuments] Calling getAccountDocuments with:", { DocumentID: documentId, Direction: direction });
+      
       const result = await window.AccountService.getAccountDocuments({
         DocumentID: documentId,
         Direction: direction
       });
+
+      console.log("[AccountDocuments] Response:", result);
 
       if (!result?.success) {
         showMessage(result?.message || "Record not found.", "warning");
@@ -218,20 +223,35 @@
         return;
       }
 
-      // Handle result data
-      const row = Array.isArray(result.data) && result.data.length > 0 
-        ? result.data[0]
-        : (typeof result.data === "object") 
-          ? result.data 
-          : null;
+      // Extract row data from various possible response structures
+      let row = null;
+      
+      // Try Details02 first (Overdraft API style)
+      if (result.data?.Details02 && Array.isArray(result.data.Details02) && result.data.Details02.length > 0) {
+        row = result.data.Details02[0];
+      }
+      // Try Details array
+      else if (result.data?.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) {
+        row = result.data.Details[0];
+      }
+      // Try direct array
+      else if (Array.isArray(result.data) && result.data.length > 0) {
+        row = result.data[0];
+      }
+      // Try direct object
+      else if (typeof result.data === "object" && result.data !== null && result.data.DocumentID) {
+        row = result.data;
+      }
 
       if (!row) {
-        showMessage("No data returned.", "warning");
+        console.warn("[AccountDocuments] No row data found in response:", result);
+        showMessage("Record not found.", "warning");
         clearForm();
         setEditMode("NONE");
         return;
       }
 
+      console.log("[AccountDocuments] Binding data to form:", row);
       bindFormData(row);
       snapshotValues();
       setEditMode("NONE");
@@ -251,6 +271,7 @@
 
     if (!window.AccountService?.addEditAccountDocuments) {
       showMessage("AccountService not available.", "error");
+      console.error("[AccountDocuments] AccountService.addEditAccountDocuments not found");
       return;
     }
 
@@ -270,10 +291,14 @@
 
       actionButtons.save && (actionButtons.save.disabled = true);
 
+      console.log("[AccountDocuments] Saving with mode:", state.editMode, "Data:", formData);
+      
       const result = await window.AccountService.addEditAccountDocuments({
         ...formData,
         Mode: state.editMode
       });
+
+      console.log("[AccountDocuments] Save response:", result);
 
       if (!result?.success) {
         showMessage(result?.message || "Failed to save document.", "error");
@@ -306,6 +331,16 @@
 
   snapshotValues();
   setEditMode("NONE");
+
+  // Log initialization
+  console.log("[AccountDocuments] Initialized with state:", state);
+  console.log("[AccountDocuments] AccountService available:", !!window.AccountService);
+  if (window.AccountService) {
+    console.log("[AccountDocuments] Service methods:", {
+      getAccountDocuments: !!window.AccountService.getAccountDocuments,
+      addEditAccountDocuments: !!window.AccountService.addEditAccountDocuments
+    });
+  }
 
   // View button - load/view record
   actionButtons.view?.addEventListener("click", () => void handleViewOrNavigate(0));
