@@ -78,12 +78,52 @@
   }
 
   function setToast(message, variant = "success") {
+    // Prefer SweetAlert2 (matches Insurance Code/Policy)
+    if (window.Swal) {
+      const icon =
+        variant === "success"
+          ? "success"
+          : variant === "danger"
+            ? "error"
+            : variant === "warning"
+              ? "warning"
+              : "info";
+
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
+    // Fallback (Bootstrap toast markup copied into the page)
     const toast = qs("#formToast");
     if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2500);
+
+    toast.classList.remove("d-none", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info");
+    const bg =
+      variant === "success"
+        ? "text-bg-success"
+        : variant === "danger"
+          ? "text-bg-danger"
+          : variant === "warning"
+            ? "text-bg-warning"
+            : "text-bg-info";
+    toast.classList.add(bg);
+
+    const body = qs("#formToastBody", toast) || toast.querySelector(".toast-body") || toast;
+    body.textContent = message;
+
+    toast.classList.add("show");
+    window.setTimeout(() => {
+      toast.classList.remove("show");
+      toast.classList.add("d-none");
+    }, 2500);
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -239,32 +279,39 @@
     qsa("button[data-always-enabled]", form).forEach((b) => (b.disabled = false));
 
     const { view, add, edit, del, save, cancel } = getActionButtons();
-    setButtonDisabled(view, false);
+    // Default: disable everything, then selectively enable.
+    setButtonDisabled(view, true);
+    setButtonDisabled(add, true);
+    setButtonDisabled(edit, true);
+    setButtonDisabled(del, true);
+    setButtonDisabled(save, true);
+    setButtonDisabled(cancel, true);
 
     if (initial) {
-      setButtonDisabled(add, true);
-      setButtonDisabled(edit, true);
-      setButtonDisabled(del, true);
-      setButtonDisabled(save, true);
-      setButtonDisabled(cancel, true);
+      // Initial state: only View enabled.
+      setButtonDisabled(view, false);
       return;
     }
 
-    const id = qs("#LocationID")?.value?.trim() || "";
-    const canAddNow = !!id && !state.hasLoaded;
+    // Requested behavior:
+    // - In View mode (with a loaded record), only Cancel + Edit + Delete are active.
+    // - Save is only active in Add/Edit modes.
+    if (nextMode === MODES.VIEW) {
+      const canCancelInView = state.hasLoaded || state.canAddFromId;
+      setButtonDisabled(cancel, !canCancelInView);
+      // If a lookup showed the record doesn't exist, allow Add.
+      setButtonDisabled(add, !state.canAddFromId);
+      setButtonDisabled(edit, !state.hasLoaded);
+      setButtonDisabled(del, !state.hasLoaded);
+      // Keep View disabled in this state; search is available via the magnifier button.
+      return;
+    }
 
-    // Add allowed when ID entered and record not loaded.
-    setButtonDisabled(add, !(canAddNow || isFormEditable || nextMode === MODES.ADD));
-    // Edit allowed only when record loaded.
-    setButtonDisabled(edit, !state.hasLoaded);
-
-    // Save allowed only in Add/Edit.
-    setButtonDisabled(save, !isFormEditable);
-    // Delete allowed when an existing record is loaded (View or Edit).
-    setButtonDisabled(del, !(state.hasLoaded && nextMode !== MODES.ADD));
-
-    const canCancelInView = state.hasLoaded || state.canAddFromId;
-    setButtonDisabled(cancel, !(isFormEditable || canCancelInView));
+    if (nextMode === MODES.ADD || nextMode === MODES.UPDATE) {
+      setButtonDisabled(save, false);
+      setButtonDisabled(cancel, false);
+      setButtonDisabled(del, !(state.hasLoaded && nextMode === MODES.UPDATE));
+    }
   }
 
   function bindModeButtons() {
@@ -437,18 +484,18 @@
       }
 
       setToast("Saved.", "success");
-      state.hasLoaded = true;
-      state.canAddFromId = false;
-      setMode(MODES.VIEW);
+      // Per requirement: after saving, clear all fields.
+      clearFormAll();
+      setMode(MODES.VIEW, { initial: true });
       console.groupEnd();
-
-      await handleSearchOrView({ quiet: true });
     } catch (e) {
       console.error(e);
       setToast(e?.message || "Save failed.", "danger");
       console.groupEnd();
     } finally {
-      setMode(state.mode);
+      // Restore buttons/field enablement for the current state.
+      const isInitialView = state.mode === MODES.VIEW && !state.hasLoaded && !state.canAddFromId;
+      setMode(state.mode, { initial: isInitialView });
     }
   }
 

@@ -32,6 +32,7 @@
             await ServiceLoader.loadAuthService();
             await ServiceLoader.loadBillAccountService();
             await ServiceLoader.loadLookupService();
+            await ServiceLoader.loadChargeService();
 
             dependenciesReady = true;
             console.log("[BillContractMaintenance] Dependencies loaded");
@@ -55,6 +56,116 @@
 
     function hideToast() {
         toastEl?.classList.add("d-none");
+    }
+
+    function setFieldValue(fieldName, value) {
+        const el = form?.querySelector(`[name="${fieldName}"]`);
+        if (!el) return;
+        el.value = value ?? "";
+    }
+
+    async function resolveBranchName(branchId) {
+        const id = (branchId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = global.BillAccountService;
+        try {
+            const spinner = document.getElementById('contract-branch-name-spinner');
+            spinner?.classList.remove('d-none');
+            const resp = await BillAccountService.searchBranches(id);
+            console.log('[BillContract] resolveBranchName raw', resp);
+            const rows = resp?.data?.Details01 || resp?.data?.Details || (Array.isArray(resp?.data) ? resp.data : []);
+            const list = Array.isArray(rows) ? rows : [];
+            const match = list.find(r => String(r?.BranchID ?? r?.branchId ?? r?.OurBranchID ?? '').trim() === id) || list[0];
+            return match?.BranchName || match?.OurBranchName || null;
+        } catch (err) { console.error(err); return null; } finally { document.getElementById('contract-branch-name-spinner')?.classList.add('d-none'); }
+    }
+
+    async function resolveApplicationName(applicationId) {
+        const id = (applicationId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = global.BillAccountService;
+        try {
+            const spinner = document.getElementById('contract-application-name-spinner');
+            spinner?.classList.remove('d-none');
+            const resp = await BillAccountService.searchApplications(id);
+            console.log('[BillContract] resolveApplicationName raw', resp);
+            const rows = resp?.data?.Details01 || resp?.data?.Details || (Array.isArray(resp?.data) ? resp.data : []);
+            const list = Array.isArray(rows) ? rows : [];
+            const match = list.find(r => String(r?.ApplicationID ?? r?.applicationId ?? r?.SerialID ?? '').trim() === id) || list[0];
+            return match?.ClientName || match?.ApplicationID || null;
+        } catch (err) { console.error(err); return null; } finally { document.getElementById('contract-application-name-spinner')?.classList.add('d-none'); }
+    }
+
+    async function resolveAccountName(accountId) {
+        const id = (accountId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = global.BillAccountService;
+        try {
+            const spinner = document.getElementById('contract-account-name-spinner');
+            spinner?.classList.remove('d-none');
+            const resp = await BillAccountService.searchAccounts(id);
+            console.log('[BillContract] resolveAccountName raw', resp);
+            const rows = resp?.data?.Details01 || resp?.data?.Details || (Array.isArray(resp?.data) ? resp.data : []);
+            const list = Array.isArray(rows) ? rows : [];
+            const match = list.find(r => String(r?.AccountID ?? r?.accountId ?? r?.AccountId ?? '').trim() === id) || list[0];
+            return match?.AccountName || match?.Description || null;
+        } catch (err) { console.error(err); return null; } finally { document.getElementById('contract-account-name-spinner')?.classList.add('d-none'); }
+    }
+
+    async function resolveClientName(clientId) {
+        const id = (clientId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = global.BillAccountService;
+        try {
+            const spinner = document.getElementById('contract-client-name-spinner');
+            spinner?.classList.remove('d-none');
+            const resp = await BillAccountService.searchClients(id);
+            console.log('[BillContract] resolveClientName raw', resp);
+            const rows = resp?.data?.Details01 || resp?.data?.Details || (Array.isArray(resp?.data) ? resp.data : []);
+            const list = Array.isArray(rows) ? rows : [];
+            const match = list.find(r => String(r?.ClientID ?? r?.clientId ?? '').trim() === id) || list[0];
+            return match?.ClientName || match?.Name || null;
+        } catch (err) { console.error(err); return null; } finally { document.getElementById('contract-client-name-spinner')?.classList.add('d-none'); }
+    }
+
+    async function resolveProductName(productId) {
+        const id = (productId || "").toString().trim();
+        if (!id) return null;
+        const BillAccountService = global.BillAccountService;
+        try {
+            const spinner = document.getElementById('contract-product-name-spinner');
+            spinner?.classList.remove('d-none');
+            const resp = await BillAccountService.searchProducts(id);
+            console.log('[BillContract] resolveProductName raw', resp);
+            const rows = resp?.data?.Details01 || resp?.data?.Details || (Array.isArray(resp?.data) ? resp.data : []);
+            const list = Array.isArray(rows) ? rows : [];
+            const match = list.find(r => String(r?.ProductID ?? r?.productId ?? r?.ProductId ?? '').trim() === id) || list[0];
+            return match?.ProductName || match?.Description || null;
+        } catch (err) { console.error(err); return null; } finally { document.getElementById('contract-product-name-spinner')?.classList.add('d-none'); }
+    }
+
+    async function resolveCurrencyName(currencyId) {
+        const id = (currencyId || "").toString().trim();
+        if (!id) return null;
+        const ChargeService = global.ChargeService;
+        try {
+            const resp = await ChargeService.searchCurrencies(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.CurrencyID ?? r?.currencyId ?? '').trim() === id) || rows[0];
+            return match?.CurrencyName || match?.Description || null;
+        } catch { return null; }
+    }
+
+    async function updateName(idFieldName, nameFieldName, resolveFn) {
+        const input = form?.querySelector(`[name="${idFieldName}"]`);
+        const id = (input?.value || '').trim();
+        if (!id) {
+            setFieldValue(nameFieldName, '');
+            return;
+        }
+        setFieldValue(nameFieldName, 'Resolving...');
+        const name = await resolveFn(id);
+        setFieldValue(nameFieldName, name || '');
     }
 
     // ============================================
@@ -309,6 +420,88 @@
         });
     }
 
+    async function loadContractDataByApplicationId(applicationId) {
+        const BillAccountService = global.BillAccountService;
+        if (!BillAccountService?.getAccountApplication) {
+            console.warn("[BillContractMaintenance] BillAccountService.getAccountApplication not available");
+            return;
+        }
+
+        setToast("Loading contract data...", "info");
+
+        try {
+            const payload = {
+                ApplicationID: applicationId || "",
+                AccountID: "",
+                OperatorID: getOperatorId?.() || "",
+                Direction: 0,
+                OurBranchID: "0101",
+                BankID: "00"
+            };
+
+            console.log("[BillContractMaintenance] Loading contract data with payload:", payload);
+            const response = await BillAccountService.getAccountApplication(payload);
+
+            if (response?.success && response?.data?.Details01?.[0]) {
+                const contractData = response.data.Details01[0];
+                console.log("[BillContractMaintenance] Contract data loaded:", contractData);
+
+                // Populate form fields with the fetched data
+                if (contractData.ApplicationID) setFieldValue("ApplicationID", contractData.ApplicationID);
+                if (contractData.ApplicationName) setFieldValue("ApplicationName", contractData.ApplicationName);
+                if (contractData.ClientID) setFieldValue("ClientID", contractData.ClientID);
+                if (contractData.ClientName) setFieldValue("ClientName", contractData.ClientName);
+                if (contractData.AccountID) setFieldValue("AccountID", contractData.AccountID);
+                if (contractData.AccountName) setFieldValue("AccountName", contractData.AccountName);
+                if (contractData.BranchID) setFieldValue("BranchID", contractData.BranchID);
+                if (contractData.BranchName) setFieldValue("BranchName", contractData.BranchName);
+                if (contractData.ProductID) setFieldValue("ProductID", contractData.ProductID);
+                if (contractData.ProductName) setFieldValue("ProductName", contractData.ProductName);
+                if (contractData.BillNo) setFieldValue("BillNo", contractData.BillNo);
+                if (contractData.AgreementType) setFieldValue("AgreementType", contractData.AgreementType);
+
+                setToast("Contract data loaded successfully", "success");
+            } else {
+                const errorMsg = response?.message || "No contract found for this Application ID";
+                console.warn("[BillContractMaintenance] Failed to load contract:", errorMsg);
+                setToast(errorMsg, "warning");
+            }
+        } catch (error) {
+            console.error("[BillContractMaintenance] Error loading contract data:", error);
+            setToast("Error loading contract data: " + (error?.message || "Unknown error"), "danger");
+        }
+    }
+
+    function getOperatorId() {
+        try {
+            // Priority 1: AuthService (if loaded)
+            const session = global.AuthService?.getSession?.();
+
+            // Priority 2: Direct localStorage check
+            const rawSession = session || JSON.parse(localStorage.getItem('nimble_auth_session') || '{}');
+
+            const opId = rawSession?.operatorId ||
+                rawSession?.operatorID ||
+                rawSession?.OperatorId ||
+                rawSession?.OperatorID ||
+                rawSession?.UserID ||
+                rawSession?.userId ||
+                localStorage.getItem("OperatorID");
+
+            return opId;
+        } catch (err) {
+            console.error("[BillContractMaintenance] Error resolving OperatorID:", err);
+            return null;
+        }
+    }
+
+    function setFieldValue(fieldName, value) {
+        const el = form?.querySelector(`[name="${fieldName}"]`);
+        if (!el) return;
+        el.value = value ?? "";
+    }
+
+
     // ============================================
     // INITIALIZATION
     // ============================================
@@ -318,7 +511,7 @@
 
         // Attach search handlers for all lookup buttons
         attachSearchHandler("[data-branch-search]", () => form?.querySelector("[name=BranchID]")?.value, "searchBranches", "Branch", "BranchID", "BranchName");
-        attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=ApplicationID]")?.value, "searchApplications", "Application", "ApplicationID", "");
+        attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=ApplicationID]")?.value, "searchApplications", "Application", "ApplicationID", "ApplicationName");
         attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=AccountID]")?.value, "searchAccounts", "Account", "AccountID", "AccountName");
         attachSearchHandler("[data-client-search]", () => form?.querySelector("[name=ClientID]")?.value, "searchClients", "Client", "ClientID", "ClientName");
         attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=ProductID]")?.value, "searchProducts", "Product", "ProductID", "ProductName");
@@ -327,6 +520,99 @@
         attachSearchHandler("[data-loan-account-search]", () => form?.querySelector("[name=LoanAccountID]")?.value, "searchAccounts", "Loan Account", "AccountID", "AccountName");
         attachSearchHandler("[data-margin-account-search]", () => form?.querySelector("[name=MarginAccount]")?.value, "searchAccounts", "Margin Account", "AccountID", "AccountName");
         attachSearchHandler("[data-margin-currency-search]", () => form?.querySelector("[name=MarginCurrency]")?.value, "searchCurrencies", "Margin Currency", "CurrencyID", "CurrencyName");
+
+        // Auto-load Handlers with Blur, Double-click, and Enter key support
+        const attachIdFieldHandlers = (idFieldName, nameFieldName, resolveFn) => {
+          const idInput = form?.querySelector(`[name="${idFieldName}"]`);
+          if (!idInput) return;
+          
+          const triggerResolve = () => updateName(idFieldName, nameFieldName, resolveFn);
+          
+          idInput.addEventListener("blur", triggerResolve);
+          idInput.addEventListener("dblclick", triggerResolve);
+          idInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              triggerResolve();
+            }
+          });
+        };
+
+        attachIdFieldHandlers("BranchID", "BranchName", resolveBranchName);
+        attachIdFieldHandlers("ApplicationID", "ApplicationName", resolveApplicationName);
+        attachIdFieldHandlers("AccountID", "AccountName", resolveAccountName);
+        attachIdFieldHandlers("ClientID", "ClientName", resolveClientName);
+        attachIdFieldHandlers("ProductID", "ProductName", resolveProductName);
+        attachIdFieldHandlers("CurrencyID", "CurrencyName", resolveCurrencyName);
+        attachIdFieldHandlers("DebitAccount", "AccountName", resolveAccountName);
+        attachIdFieldHandlers("LoanAccountID", "AccountName", resolveAccountName);
+        attachIdFieldHandlers("MarginAccount", "AccountName", resolveAccountName);
+        attachIdFieldHandlers("MarginCurrency", "CurrencyName", resolveCurrencyName);
+
+        // Auto-load full record data when Application/Branch/Product/Currency/Account IDs are entered and blurred
+        // This uses the shared BillDiscountingAutoLoadUtil if available
+        if (global.BillDiscountingAutoLoadUtil && dependenciesReady) {
+            const BillAccountService = global.BillAccountService;
+            const ChargeService = global.ChargeService;
+            
+            // ApplicationID: load full application data (would need a dedicated fetch function)
+            // For now, this resolves the name field
+            const appIdInput = form?.querySelector('[name="ApplicationID"]');
+            if (appIdInput) {
+                appIdInput.addEventListener("blur", async () => {
+                    const appId = (appIdInput.value || '').toString().trim();
+                    if (appId) {
+                        const name = await resolveApplicationName(appId);
+                        if (name) {
+                            const nameInput = form?.querySelector('[name="ApplicationName"]');
+                            if (nameInput) nameInput.value = name;
+                        }
+                    }
+                });
+            }
+
+            // BranchID, ProductID, CurrencyID already have blur handlers above
+            // They call updateName which populates the name field
+        }
+
+        // Manual ApplicationID entry should auto-load the contract when the user tabs out
+        const applicationIdInput = form?.querySelector('[name="ApplicationID"]');
+        if (applicationIdInput) {
+          const triggerLoad = () => {
+            const appId = (applicationIdInput.value || '').toString().trim();
+            if (!appId) return;
+            
+            // Call the getContractData function to load full application data
+            if (global.BillAccountService && dependenciesReady) {
+              loadContractDataByApplicationId(appId);
+            }
+          };
+
+          applicationIdInput.addEventListener('change', triggerLoad);
+          applicationIdInput.addEventListener('blur', triggerLoad);
+          applicationIdInput.addEventListener('dblclick', triggerLoad);
+          applicationIdInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              triggerLoad();
+            }
+          });
+        }
+
+        // Mode switcher with focus management for Add button
+        document.querySelectorAll("[data-shell-mode]").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const mode = (btn.dataset.shellMode || "").toLowerCase();
+            
+            // UX: focus should start in ClientID when adding
+            if (mode === "add") {
+              setTimeout(() => {
+                form?.querySelector('[name="ClientID"]')?.focus();
+              }, 50);
+            }
+          });
+        });
 
         console.log("[BillContractMaintenance] Initialization complete");
     }
