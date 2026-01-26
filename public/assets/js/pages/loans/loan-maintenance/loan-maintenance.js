@@ -1410,12 +1410,12 @@
     const backBtn = document.getElementById("lmSubwindowBack");
 
     const viewRoutes = new Map([
-      ["installment-schedule", "View/installment-schedule.html"],
-      ["loan-statement", "View/loan-statement.html"],
-      ["penalty-interest-waive-off-history", "View/penalty-interest-waive-off-history.html"],
-      ["loan-history", "View/loan-history.html"],
-      ["guarantors", "View/guarantors.html"],
-      ["loan-interest-worksheet", "View/loan-interest-worksheet.html"],
+      ["installment-schedule", "view/installment-schedule.html"],
+      ["loan-statement", "view/loan-statement.html"],
+      ["penalty-interest-waive-off-history", "view/penalty-interest-waive-off-history.html"],
+      ["loan-history", "view/loan-history.html"],
+      ["guarantors", "view/guarantors.html"],
+      ["loan-interest-worksheet", "view/loan-interest-worksheet.html"],
     ]);
 
     const dataEntryRoutes = new Map([
