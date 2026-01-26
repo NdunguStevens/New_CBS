@@ -126,6 +126,7 @@
     } else if (resp && resp.success && Array.isArray(resp.Details)) {
       rows = resp.Details;
     }
+    // Do not sort rows; display as received from DB
     renderGrid(rows);
   }
 

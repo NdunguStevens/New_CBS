@@ -214,7 +214,7 @@
                             <button class="card-toggle" aria-expanded="true" aria-controls="card-audit-trail"><i class="bi bi-chevron-up"></i></button>
                         </div>
                         <div class="card-body" id="card-audit-trail">
-                            <div class="form-grid three-col">
+                            <div class="form-grid two-col">
                                 <div class="form-control-group">
                                     <label class="form-label">Created By</label>
                                     <input type="text" class="form-control" id="createdBy" readonly />
@@ -260,6 +260,13 @@
                     <button class="btn-action" data-mcs-action="save" disabled><i class="bi bi-check-circle me-2"></i>Save</button>
                     <button class="btn-action" data-mcs-action="cancel"><i class="bi bi-x-circle me-2"></i>Cancel</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- DataEntry Child Form Overlay (iframe host) -->
+        <div class="child-overlay" data-child-overlay aria-hidden="true">
+            <div class="child-frame" role="dialog" aria-modal="true" aria-label="DataEntry window">
+                <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
             </div>
         </div>
     </div>
