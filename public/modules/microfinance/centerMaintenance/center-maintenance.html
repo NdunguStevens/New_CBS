@@ -14,29 +14,27 @@
         <div class="module-layout">
             <!-- Sidebar Navigation -->
             <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-                <div class="cm-nav-section">
-                    <button type="button" class="cm-nav-toggle"
-                        onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-                        <span class="cm-nav-toggle__label">DataEntry</span>
-                        <i class="bi bi-chevron-down"></i>
-                    </button>
-                    <div class="cm-nav-items">
-                        <button type="button" class="cm-legacy-nav__item is-active" data-mcn-open="centerMaintenance/dataEntry/center-bank-details.html"><span>Center Bank Details</span></button>
-                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/user-defined-fields.html"><span>User Defined Fields</span></button>
-                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/group-details.html"><span>Group Details</span></button>
-                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/dataEntry/grt-details.html"><span>GRT Details</span></button>
+                <div class="menu-section">
+                    <div class="menu-toggle">
+                        <span class="menu-label"><i class="bi bi-pencil-square me-2"></i> DataEntry</span>
+                        <button type="button" class="menu-arrow" aria-label="Toggle DataEntry" aria-expanded="true" aria-controls="menu-dataentry"><i class="bi bi-chevron-up"></i></button>
+                    </div>
+                    <div class="menu-items" id="menu-dataentry">
+                        <div class="menu-item" data-mcn-open="centerMaintenance/dataEntry/center-bank-details.html"><i class="bi bi-bank me-2"></i>Center Bank Details</div>
+                        <div class="menu-item" data-mcn-open="centerMaintenance/dataEntry/user-defined-fields.html"><i class="bi bi-input-cursor-text me-2"></i>User Defined Fields</div>
+                        <div class="menu-item" data-mcn-open="centerMaintenance/dataEntry/group-details.html"><i class="bi bi-people me-2"></i>Group Details</div>
+                        <div class="menu-item" data-mcn-open="centerMaintenance/dataEntry/grt-details.html"><i class="bi bi-file-text me-2"></i>GRT Details</div>
                     </div>
                 </div>
 
-                <div class="cm-nav-section">
-                    <button type="button" class="cm-nav-toggle"
-                        onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-                        <span class="cm-nav-toggle__label">View</span>
-                        <i class="bi bi-chevron-right"></i>
-                    </button>
-                    <div class="cm-nav-items is-collapsed">
-                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/view/center-members.html"><span>Group Members</span></button>
-                        <button type="button" class="cm-legacy-nav__item" data-mcn-open="centerMaintenance/view/groups.html"><span>Groups</span></button>
+                <div class="menu-section">
+                    <div class="menu-toggle">
+                        <span class="menu-label"><i class="bi bi-eye me-2"></i> View</span>
+                        <button type="button" class="menu-arrow" aria-label="Toggle View" aria-expanded="false" aria-controls="menu-view"><i class="bi bi-chevron-down"></i></button>
+                    </div>
+                    <div class="menu-items" id="menu-view" hidden>
+                        <div class="menu-item" data-mcn-open="centerMaintenance/view/center-members.html"><i class="bi bi-person-lines-fill me-2"></i>Group Members</div>
+                        <div class="menu-item" data-mcn-open="centerMaintenance/view/groups.html"><i class="bi bi-diagram-3 me-2"></i>Groups</div>
                     </div>
                 </div>
             </aside>
@@ -125,13 +123,232 @@
                                 <label class="field-label" for="groupFormedBy">Group Formed By</label>
                                 <div class="field-control">
                                     <div class="input-segmented">
-                                        <input type="text" id="groupFormedBy" name="groupFormedBy" class="form-control segment-id" placeholder="Group Formed By">
+                                        <input type="text" id="groupFormedBy" name="groupFormedBy" class="segment-id" placeholder="Group Formed By">
                                         <div class="segment-divider"></div>
-                                        <input type="text" id="groupFormedByName" name="groupFormedByName" class="form-control segment-desc" placeholder="Group Formed By Name" readonly>
+                                        <input type="text" id="groupFormedByName" name="groupFormedByName" class="segment-desc" placeholder="Group Formed By Name" readonly>
                                         <button type="button" class="btn-inline-search" onclick="handleGroupFormedBySearch()" aria-label="Search group formed by">
                                             <i class="bi bi-search"></i>
                                         </button>
                                     </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="formationDate">Formation Date</label>
+                                <div class="field-control">
+                                    <select id="formationDate" name="formationDate" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="village">Village</label>
+                                <div class="field-control">
+                                    <input type="text" id="village" name="village" class="form-control" placeholder="Village">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="location">Location</label>
+                                <div class="field-control">
+                                    <select id="location" name="location" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="centre">Centre</label>
+                                <div class="field-control">
+                                    <select id="centre" name="centre" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="ngoId">NGO ID</label>
+                                <div class="field-control">
+                                    <div class="input-segmented">
+                                        <input type="text" id="ngoId" name="ngoId" class="segment-id" placeholder="NGO ID">
+                                        <div class="segment-divider"></div>
+                                        <input type="text" id="ngoName" name="ngoName" class="segment-desc" placeholder="NGO Name" readonly>
+                                        <button type="button" class="btn-inline-search" onclick="handleNgoSearch()" aria-label="Search NGO">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="firstMeetingDate">First Meeting Date</label>
+                                <div class="field-control">
+                                    <select id="firstMeetingDate" name="firstMeetingDate" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="meetingDay">Meeting Day</label>
+                                <div class="field-control">
+                                    <select id="meetingDay" name="meetingDay" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="firstDay">First Day</label>
+                                <div class="field-control">
+                                    <input type="text" id="firstDay" name="firstDay" class="form-control" placeholder="First Day">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="nextDay">Next Day</label>
+                                <div class="field-control">
+                                    <input type="text" id="nextDay" name="nextDay" class="form-control" placeholder="Next Day">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="meetingTime">Meeting Time</label>
+                                <div class="field-control">
+                                    <input type="text" id="meetingTime" name="meetingTime" class="form-control" placeholder="Meeting Time">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="nextMeetingDate">Next Meeting Date</label>
+                                <div class="field-control">
+                                    <select id="nextMeetingDate" name="nextMeetingDate" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="meetingPlace">Meeting Place</label>
+                                <div class="field-control">
+                                    <input type="text" id="meetingPlace" name="meetingPlace" class="form-control" placeholder="Meeting Place">
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="groupClass">Group Class</label>
+                                <div class="field-control">
+                                    <select id="groupClass" name="groupClass" class="form-control">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="status">Status</label>
+                                <div class="field-control">
+                                    <select id="status" name="status" class="form-control">
+                                        <option value="Active" selected>Active</option>
+                                        <option value="Inactive">Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="statusReason">Status Reason</label>
+                                <div class="field-control">
+                                    <input type="text" id="statusReason" name="statusReason" class="form-control" placeholder="Status Reason">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behind The Scene Card -->
+                <div class="card">
+                    <div class="card-header">Behind The Scene</div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-2col">
+                            <div class="field-row">
+                                <label class="field-label" for="totalMembers">Total Members</label>
+                                <div class="field-control">
+                                    <input type="text" id="totalMembers" name="totalMembers" class="form-control" placeholder="Total Members" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="zeroBalance">Zero Balance</label>
+                                <div class="field-control">
+                                    <input type="text" id="zeroBalance" name="zeroBalance" class="form-control" placeholder="Zero Balance" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="meetingFrequency">Meeting Frequency</label>
+                                <div class="field-control">
+                                    <input type="text" id="meetingFrequency" name="meetingFrequency" class="form-control" placeholder="Meeting Frequency" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="totalSavingsAcs">Total Savings A/Cs</label>
+                                <div class="field-control">
+                                    <input type="text" id="totalSavingsAcs" name="totalSavingsAcs" class="form-control" placeholder="Total Savings A/Cs" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="totalSavingsBalance">Total Savings Balance</label>
+                                <div class="field-control">
+                                    <input type="text" id="totalSavingsBalance" name="totalSavingsBalance" class="form-control" placeholder="Total Savings Balance" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="totalLoanAcs">Total Loan A/Cs</label>
+                                <div class="field-control">
+                                    <input type="text" id="totalLoanAcs" name="totalLoanAcs" class="form-control" placeholder="Total Loan A/Cs" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="totalLoanBalance">Total Loan Balance</label>
+                                <div class="field-control">
+                                    <input type="text" id="totalLoanBalance" name="totalLoanBalance" class="form-control" placeholder="Total Loan Balance" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="loanCycleType">Loan Cycle Type</label>
+                                <div class="field-control">
+                                    <input type="text" id="loanCycleType" name="loanCycleType" class="form-control" placeholder="Loan Cycle Type" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="loanCycleNo">Loan Cycle No.</label>
+                                <div class="field-control">
+                                    <input type="text" id="loanCycleNo" name="loanCycleNo" class="form-control" placeholder="Loan Cycle No." readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="savingOsLoan">Saving / OS Loan</label>
+                                <div class="field-control">
+                                    <input type="text" id="savingOsLoan" name="savingOsLoan" class="form-control" placeholder="Saving / OS Loan" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="createdBy">Created By</label>
+                                <div class="field-control">
+                                    <input type="text" id="createdBy" name="createdBy" class="form-control" placeholder="Created By" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="modifiedBy">Modified By</label>
+                                <div class="field-control">
+                                    <input type="text" id="modifiedBy" name="modifiedBy" class="form-control" placeholder="Modified By" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="supervisedBy">Supervised By</label>
+                                <div class="field-control">
+                                    <input type="text" id="supervisedBy" name="supervisedBy" class="form-control" placeholder="Supervised By" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="createdOn">Created On</label>
+                                <div class="field-control">
+                                    <input type="text" id="createdOn" name="createdOn" class="form-control" placeholder="Created On" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="modifiedOn">Modified On</label>
+                                <div class="field-control">
+                                    <input type="text" id="modifiedOn" name="modifiedOn" class="form-control" placeholder="Modified On" readonly>
+                                </div>
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="supervisedOn">Supervised On</label>
+                                <div class="field-control">
+                                    <input type="text" id="supervisedOn" name="supervisedOn" class="form-control" placeholder="Supervised On" readonly>
                                 </div>
                             </div>
                         </div>
@@ -141,12 +358,14 @@
 
             <!-- Action Bar -->
             <div class="action-bar">
-                <button class="action-button view" onclick="handleView()" title="View">View</button>
-                <button class="action-button add" onclick="handleAdd()" title="Add">Add</button>
-                <button class="action-button edit" onclick="handleEdit()" title="Edit" disabled>Edit</button>
-                <button class="action-button delete" onclick="handleDelete()" title="Delete" disabled>Delete</button>
-                <button class="action-button save" onclick="handleSave()" title="Save" disabled>Save</button>
-                <button class="action-button cancel" onclick="handleCancel()" title="Cancel">Cancel</button>
+                <div class="action-buttons">
+                    <button class="btn-action underline" onclick="handleView()" title="View"><i class="bi bi-eye me-2"></i>View</button>
+                    <button class="btn-action underline" onclick="handleAdd()" title="Add"><i class="bi bi-plus-circle me-2"></i>Add</button>
+                    <button class="btn-action" onclick="handleEdit()" title="Edit" disabled><i class="bi bi-pencil me-2"></i>Edit</button>
+                    <button class="btn-action" onclick="handleDelete()" title="Delete" disabled><i class="bi bi-trash me-2"></i>Delete</button>
+                    <button class="btn-action" onclick="handleSave()" title="Save" disabled><i class="bi bi-check-circle me-2"></i>Save</button>
+                    <button class="btn-action" onclick="handleCancel()" title="Cancel"><i class="bi bi-x-circle me-2"></i>Cancel</button>
+                </div>
             </div>
         </div>
     </div>

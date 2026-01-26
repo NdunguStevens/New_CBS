@@ -8,8 +8,9 @@
     return;
   }
 
-  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
-  const SEARCH_ENDPOINT = `${SYSTEM_CODES_BASE_URL}/api/OldAPI`;
+  // All search requests must go through baseUrlCommon/api/OldAPI (no extra env keys)
+  const BASE_URL = (Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
+  const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -64,6 +65,15 @@
         console.error('[SearchService] Request error:', error.message);
         throw error;
       }
+    },
+
+    /**
+     * Perform a search for deals
+     * @param {object} requestData - Search parameters
+     * @returns {Promise} Normalized response
+     */
+    async searchDeals(requestData = {}) {
+      return this.searchClients(requestData); // Reuse the same method
     }
   };
 

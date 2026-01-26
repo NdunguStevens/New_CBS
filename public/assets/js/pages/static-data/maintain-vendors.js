@@ -16,6 +16,13 @@
     canAddFromId: false,
     isBusy: false,
     lastLoadedRow: null,
+    updateCount: 0,
+
+    // Vendor lookup modal state (p_GetSearchResult)
+    lastSearchTableId: "",
+    vendorSearchFirstRefId: "",
+    vendorSearchLastRefId: "",
+    vendorSearchSelectedId: "",
   };
 
   function qs(sel, root = document) {
@@ -27,12 +34,435 @@
   }
 
   function setToast(message, variant = "info") {
+    const text = String(message ?? "").trim();
+    if (!text) return;
+
+    if (window.Swal) {
+      const icon = variant === "success" ? "success" : variant === "danger" ? "error" : variant === "warning" ? "warning" : "info";
+      window.Swal.fire({
+        icon,
+        title: text,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
     const toast = qs("#formToast");
     if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2400);
+
+    toast.classList.remove(
+      "d-none",
+      "is-show",
+      "kairo-toast--success",
+      "kairo-toast--danger",
+      "kairo-toast--warning",
+      "kairo-toast--info"
+    );
+
+    const variantClass =
+      variant === "danger" ? "kairo-toast--danger" : variant === "warning" ? "kairo-toast--warning" : variant === "info" ? "kairo-toast--info" : "kairo-toast--success";
+    toast.classList.add(variantClass);
+    toast.textContent = text;
+
+    window.requestAnimationFrame(() => toast.classList.add("is-show"));
+    window.clearTimeout(toast.__kairoTimer);
+    toast.__kairoTimer = window.setTimeout(() => {
+      toast.classList.remove("is-show");
+      window.setTimeout(() => toast.classList.add("d-none"), 180);
+    }, 2500);
+  }
+
+  function getOldApiBaseUrl() {
+    const env = window.Environment || {};
+    // Match Maintain Identity Types: search is typically hosted on System Codes gateway.
+    return (env.baseUrlSystemCodes || env.baseUrlCommon || "http://localhost:5059").replace(/\/+$/g, "");
+  }
+
+  async function postSearchOldApi(requestData) {
+    await window.ServiceLoader.loadCore();
+    const endpoint = `${getOldApiBaseUrl()}/api/OldAPI`;
+    const envelope = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+    return window.CoreApi.post(endpoint, envelope);
+  }
+
+  function pickRefId(row) {
+    if (!row || typeof row !== "object") return "";
+    const direct = row.RefID ?? row.RefId ?? row.refId ?? row.refID;
+    if (direct != null && String(direct).trim()) return String(direct).trim();
+    const keys = Object.keys(row);
+    const match = keys.find((k) => k.toLowerCase() === "refid" || k.toLowerCase() === "ref_id");
+    if (match && row[match] != null && String(row[match]).trim()) return String(row[match]).trim();
+    return "";
+  }
+
+  function extractVendorSearchRows(response) {
+    // Match the proven pattern used by Maintain Identity Types / Insurance Code.
+    const r = response?.data ?? response;
+    let rows = r?.Details?.SearchResults || r?.Details || r?.SearchResults || r?.data || [];
+    if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+    return rows;
+  }
+
+  function getVendorLookupElements() {
+    return {
+      modal: qs("#vendorLookupModal"),
+      form: qs("#vendorLookupForm"),
+      refresh: qs("#vendorSearchRefresh"),
+      reset: qs("#vendorSearchReset"),
+      modeId: qs("#vendorSearchModeId"),
+      modeName: qs("#vendorSearchModeName"),
+      id: qs("#vendorSearchId"),
+      name: qs("#vendorSearchName"),
+      results: qs("#vendorSearchResults"),
+      empty: qs("#vendorSearchEmpty"),
+      loading: qs("#vendorSearchLoading"),
+      prev: qs("#vendorSearchPrev"),
+      ok: qs("#vendorSearchOk"),
+      next: qs("#vendorSearchNext"),
+      pageInfo: qs("#vendorSearchPageInfo"),
+    };
+  }
+
+  let vendorLookupModalInstance = null;
+
+  function setVendorSearchPagingButtons() {
+    const { prev, next, ok } = getVendorLookupElements();
+    if (prev) prev.disabled = !state.vendorSearchFirstRefId;
+    if (next) next.disabled = !state.vendorSearchLastRefId;
+    if (ok) ok.disabled = !String(state.vendorSearchSelectedId || "").trim();
+  }
+
+  function setVendorSearchSelected(id) {
+    state.vendorSearchSelectedId = String(id || "").trim();
+
+    const { results } = getVendorLookupElements();
+    if (results) {
+      results.querySelectorAll("tr[data-vendor-id]").forEach((tr) => {
+        const isSelected = String(tr.getAttribute("data-vendor-id") || "").trim() === state.vendorSearchSelectedId;
+        tr.classList.toggle("table-active", isSelected);
+      });
+    }
+
+    setVendorSearchPagingButtons();
+  }
+
+  function confirmVendorSelection() {
+    const selectedId = String(state.vendorSearchSelectedId || "").trim();
+    if (!selectedId) return;
+    const vendorEl = qs("#VendorId");
+    if (vendorEl) vendorEl.value = selectedId;
+    vendorLookupModalInstance?.hide?.();
+    void handleViewOrSearch();
+  }
+
+  function renderVendorSearchRows(rows) {
+    const { results, empty } = getVendorLookupElements();
+    if (results) results.innerHTML = "";
+
+    // Clear any previous selection on new render.
+    state.vendorSearchSelectedId = "";
+
+    if (!rows || !rows.length) {
+      if (empty) empty.style.display = "block";
+      setVendorSearchPagingButtons();
+      return;
+    }
+
+    if (empty) empty.style.display = "none";
+
+    const frag = document.createDocumentFragment();
+    for (const r of rows) {
+      const vendorId = pickValue(r, ["VendorID", "VendorId", "Vendor"], ["vendorid", "vendor"]);
+      const vendorName = pickValue(r, ["VendorName", "Name"], ["vendorname", "name"]);
+      const idText = vendorId == null ? "" : String(vendorId);
+
+      const tr = document.createElement("tr");
+      tr.setAttribute("data-vendor-id", idText);
+      tr.style.cursor = "pointer";
+      tr.innerHTML = `
+        <td>${idText}</td>
+        <td>${vendorName == null ? "" : String(vendorName)}</td>
+        <td class="text-end"><button type="button" class="btn btn-sm btn-primary" data-vendor-select="1">Select</button></td>
+      `;
+      frag.appendChild(tr);
+    }
+
+    results?.appendChild(frag);
+    setVendorSearchPagingButtons();
+  }
+
+  async function performVendorSearch(eventOrOptions) {
+    let direction = "first";
+    if (eventOrOptions && typeof eventOrOptions === "object") {
+      if (typeof eventOrOptions.preventDefault === "function") {
+        eventOrOptions.preventDefault();
+      } else {
+        direction = eventOrOptions.direction || "first";
+      }
+    }
+
+    const { id, name, modeId, modeName, results, empty, loading, pageInfo } = getVendorLookupElements();
+    const idValue = (id?.value || "").trim();
+    const nameValue = (name?.value || "").trim();
+    const idMode = (modeId?.value || "Like").trim();
+    const nameMode = (modeName?.value || "Like").trim();
+
+    if (results) results.innerHTML = "";
+    if (empty) empty.style.display = "none";
+    if (pageInfo) pageInfo.textContent = "";
+    if (loading) loading.classList.remove("d-none");
+
+    const clauses = [];
+    const buildClause = (col, mode, val) => {
+      if (!val) return null;
+      const safe = String(val).replace(/'/g, "''");
+      return mode === "Exact" ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+    };
+
+    // Column names can vary by environment. Build OR clauses to improve match rates.
+    const orClause = (cols, mode, val) => {
+      const parts = cols.map((c) => buildClause(c, mode, val)).filter(Boolean);
+      return parts.length ? `(${parts.join(" OR ")})` : null;
+    };
+
+    // Keep column candidates tight to avoid backend "Invalid column name ..." errors.
+    // (Your environment confirms VendorNo/VendorCode/Code are not valid for this TableID.)
+    const idClause = orClause(["VendorID", "VendorId"], idMode, idValue);
+    const nameClause = orClause(["VendorName", "Name"], nameMode, nameValue);
+    if (idClause) clauses.push(idClause);
+    if (nameClause) clauses.push(nameClause);
+
+    const whereStmt = clauses.length ? clauses.join(" AND ") : "1=1";
+
+    const candidateTableIds = [
+      state.lastSearchTableId,
+      "Vendors",
+      "Vendor",
+      "VendorID",
+      "VendorId",
+      "VENDOR",
+      "VENDORS",
+      "VendorMaster",
+    ].filter(Boolean);
+
+    const basePayload = {
+      WhereStmt: whereStmt,
+      AdvFilterString: "",
+      PrevOrNext: "1",
+      RefID: "",
+      OperatorID: getOperatorId(),
+      ModuleID: 1000,
+      OurBranchID: getBranchId(),
+    };
+
+    const pagingCandidates = direction === "next" ? ["2", "3"] : direction === "prev" ? ["0", "-1"] : ["1"];
+    if (direction === "next" && !state.vendorSearchLastRefId) {
+      setToast("Next page is not available.", "warning");
+      if (loading) loading.classList.add("d-none");
+      return;
+    }
+    if (direction === "prev" && !state.vendorSearchFirstRefId) {
+      setToast("Previous page is not available.", "warning");
+      if (loading) loading.classList.add("d-none");
+      return;
+    }
+    if (direction === "next") basePayload.RefID = state.vendorSearchLastRefId;
+    if (direction === "prev") basePayload.RefID = state.vendorSearchFirstRefId;
+
+    try {
+      let response = null;
+      let usedTableId = null;
+      let usedPrevOrNext = null;
+      let rows = [];
+
+      // If backend returns success with empty rows (very common when TableID mapping is wrong),
+      // keep probing other TableIDs until we find a non-empty one.
+      let bestEmptyResponse = null;
+      let bestEmptyTableId = null;
+      let bestEmptyPrevOrNext = null;
+
+      for (const tableId of candidateTableIds) {
+        for (const prevOrNext of pagingCandidates) {
+          try {
+            const payload = { ...basePayload, TableID: tableId, PrevOrNext: prevOrNext };
+            const attempt = await postSearchOldApi(payload);
+
+            if (attempt && typeof attempt.success === "boolean" && !attempt.success) {
+              const msg = String(attempt.message || "").toLowerCase();
+              if (msg.includes("table") || msg.includes("invalid") || msg.includes("not found")) continue;
+            }
+
+            const attemptRows = extractVendorSearchRows(attempt);
+
+            // Accept immediately if we got data.
+            if (attemptRows.length) {
+              response = attempt;
+              usedTableId = tableId;
+              usedPrevOrNext = prevOrNext;
+              rows = attemptRows;
+              break;
+            }
+
+            // Keep a fallback: success-but-empty still tells us what TableID responded.
+            if (!bestEmptyResponse) {
+              bestEmptyResponse = attempt;
+              bestEmptyTableId = tableId;
+              bestEmptyPrevOrNext = prevOrNext;
+            }
+          } catch {
+            continue;
+          }
+        }
+        if (response) break;
+      }
+
+      if (!response && bestEmptyResponse) {
+        response = bestEmptyResponse;
+        usedTableId = bestEmptyTableId;
+        usedPrevOrNext = bestEmptyPrevOrNext;
+        rows = [];
+      }
+
+      if (!response) throw new Error("Search is not configured for Vendors (TableID mismatch).");
+      if (usedTableId) state.lastSearchTableId = usedTableId;
+
+      if (!rows.length) {
+        if (empty) {
+          empty.textContent = clauses.length ? "No vendors matched the filters." : "No vendors found.";
+          empty.style.display = "block";
+        }
+
+        // If a paging click returned no rows, disable that direction so it doesn't loop forever.
+        if (direction === "next") state.vendorSearchLastRefId = "";
+        if (direction === "prev") state.vendorSearchFirstRefId = "";
+        setVendorSearchPagingButtons();
+
+        if (pageInfo) pageInfo.textContent = usedTableId ? `TableID: ${usedTableId}${usedPrevOrNext ? ` · Page: ${usedPrevOrNext}` : ""}` : "";
+        return;
+      }
+
+      // Update paging reference IDs from results and/or response metadata.
+      const firstRef = pickRefId(rows[0]);
+      const lastRef = pickRefId(rows[rows.length - 1]);
+
+      // Some Vendor search datasets don't include RefID at all; in that case, paging usually works
+      // by passing the primary key as RefID.
+      const firstVendorKey = pickValue(rows[0], ["VendorID", "VendorId"], ["vendorid"]);
+      const lastVendorKey = pickValue(rows[rows.length - 1], ["VendorID", "VendorId"], ["vendorid"]);
+
+      // Beware: in some responses, Details is the *row array* not a metadata object.
+      const detailsCandidate = (response?.data ?? response)?.Details;
+      const details = detailsCandidate && !Array.isArray(detailsCandidate) ? detailsCandidate : {};
+      const prevRefFromResponse =
+        details.PrevRefID ?? details.PrevRefId ?? details.prevRefId ?? response?.PrevRefID ?? response?.PrevRefId;
+      const nextRefFromResponse =
+        details.NextRefID ?? details.NextRefId ?? details.nextRefId ?? response?.NextRefID ?? response?.NextRefId;
+      const refFromResponse = details.RefID ?? details.RefId ?? details.refId ?? response?.RefID ?? response?.RefId;
+
+      state.vendorSearchFirstRefId = (firstRef || firstVendorKey || prevRefFromResponse || "").toString().trim();
+      state.vendorSearchLastRefId = (lastRef || lastVendorKey || nextRefFromResponse || refFromResponse || "").toString().trim();
+
+      renderVendorSearchRows(rows);
+      setVendorSearchPagingButtons();
+
+      if (pageInfo) {
+        pageInfo.textContent = `${rows.length} record(s)${usedTableId ? ` · TableID: ${usedTableId}` : ""}${usedPrevOrNext ? ` · Page: ${usedPrevOrNext}` : ""}`;
+      }
+    } catch (e) {
+      console.error(e);
+      renderVendorSearchRows([]);
+      setVendorSearchPagingButtons();
+      setToast(e?.message || "Search failed.", "danger");
+    } finally {
+      if (loading) loading.classList.add("d-none");
+    }
+  }
+
+  function openVendorSearchPanel() {
+    const { modal } = getVendorLookupElements();
+    if (!modal) return;
+    vendorLookupModalInstance = vendorLookupModalInstance || new bootstrap.Modal(modal);
+
+    // Reset paging and perform list-all on open.
+    state.vendorSearchFirstRefId = "";
+    state.vendorSearchLastRefId = "";
+    state.vendorSearchSelectedId = "";
+    setVendorSearchPagingButtons();
+
+    vendorLookupModalInstance.show();
+    window.setTimeout(() => {
+      getVendorLookupElements().id?.focus();
+      void performVendorSearch({ direction: "first" });
+    }, 100);
+  }
+
+  function wireVendorSearchPanel() {
+    const { form, reset, refresh, prev, next, ok, results } = getVendorLookupElements();
+    if (!form) return;
+
+    form.addEventListener("submit", (e) => void performVendorSearch(e));
+    reset?.addEventListener("click", (e) => {
+      e.preventDefault();
+      const els = getVendorLookupElements();
+      if (els.id) els.id.value = "";
+      if (els.name) els.name.value = "";
+      if (els.modeId) els.modeId.value = "Like";
+      if (els.modeName) els.modeName.value = "Like";
+      state.vendorSearchFirstRefId = "";
+      state.vendorSearchLastRefId = "";
+      state.vendorSearchSelectedId = "";
+      void performVendorSearch({ direction: "first" });
+    });
+
+    refresh?.addEventListener("click", (e) => {
+      e.preventDefault();
+      state.vendorSearchFirstRefId = "";
+      state.vendorSearchLastRefId = "";
+      state.vendorSearchSelectedId = "";
+      void performVendorSearch({ direction: "first" });
+    });
+
+    prev?.addEventListener("click", (e) => {
+      e.preventDefault();
+      void performVendorSearch({ direction: "prev" });
+    });
+
+    next?.addEventListener("click", (e) => {
+      e.preventDefault();
+      void performVendorSearch({ direction: "next" });
+    });
+
+    results?.addEventListener("click", (e) => {
+      const selectBtn = e.target?.closest?.("button[data-vendor-select]");
+      if (selectBtn) {
+        const tr = selectBtn.closest?.("tr[data-vendor-id]");
+        const id = tr?.getAttribute?.("data-vendor-id") || "";
+        setVendorSearchSelected(id);
+        confirmVendorSelection();
+        return;
+      }
+      const tr = e.target?.closest?.("tr[data-vendor-id]");
+      if (!tr) return;
+      const id = tr.getAttribute("data-vendor-id") || "";
+      setVendorSearchSelected(id);
+    });
+
+    results?.addEventListener("dblclick", (e) => {
+      const tr = e.target?.closest?.("tr[data-vendor-id]");
+      if (!tr) return;
+      const id = tr.getAttribute("data-vendor-id") || "";
+      setVendorSearchSelected(id);
+      confirmVendorSelection();
+    });
+
+    ok?.addEventListener("click", (e) => {
+      e.preventDefault();
+      confirmVendorSelection();
+    });
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -317,6 +747,9 @@
   function applyDataToForm(row) {
     if (!row || typeof row !== "object") return;
 
+    const updateCount = pickValue(row, ["UpdateCount"], ["updatecount"]);
+    state.updateCount = updateCount != null && updateCount !== "" ? Number(updateCount) : 0;
+
     const vendorId = pickValue(row, ["VendorID", "VendorId"], ["vendorid"]);
     const name = pickValue(row, ["Name", "VendorName"], ["name", "vendorname"]);
     const address1 = pickValue(row, ["Address1"], ["address1"]);
@@ -393,6 +826,7 @@
     state.hasLoaded = false;
     state.canAddFromId = false;
     state.lastLoadedRow = null;
+    state.updateCount = 0;
   }
 
   function clearFormForAdd() {
@@ -423,34 +857,46 @@
     const vendorId = qs("#VendorId")?.value?.trim() || "";
     if (!vendorId) throw new Error("Vendor ID is required");
 
+    const vendorName = qs("#Name")?.value?.trim() || "";
+    if (!vendorName) throw new Error("Name is required");
+
     const bankId = getBankId();
     const operatorId = (getOperatorId() || "").trim();
     if (!operatorId || operatorId === "web_portal") {
       throw new Error("Operator ID is required for save (CreatedBy).");
     }
 
-    // IMPORTANT: Keep RequestData minimal to avoid backend "too many arguments".
-    // (Some OldAPI procs reject unknown keys.)
+    // IMPORTANT: Keep RequestData minimal and use backend parameter names.
+    // (Some OldAPI procs reject unknown keys with "too many arguments specified".)
     const existingCreatedBy = qs("#CreatedBy")?.value?.trim() || "";
     const existingCreatedOn = qs("#CreatedOn")?.value?.trim() || "";
     const existingModifiedOn = qs("#ModifiedOn")?.value?.trim() || "";
 
     const payload = {
       BankID: bankId || "",
+      OurBranchID: getBranchId() || "",
+      OperatorID: operatorId,
       VendorID: vendorId,
-      VendorName: qs("#Name")?.value?.trim() || "",
+      // Stored proc signature requires @VendorName in some deployments.
+      VendorName: vendorName,
       Address1: qs("#Address1")?.value?.trim() || "",
       Address2: qs("#Address2")?.value?.trim() || "",
       CityID: qs("#City")?.value?.trim() || "",
       CountryID: qs("#Country")?.value?.trim() || "",
       ZipCode: qs("#ZipCode")?.value?.trim() || "",
+      // Some deployments use legacy Phone1/Phone2 proc parameters.
       Phone1: qs("#PhoneHome")?.value?.trim() || "",
       Phone2: qs("#PhoneWork")?.value?.trim() || "",
       Mobile: qs("#Mobile")?.value?.trim() || "",
+      // Some deployments use legacy Email proc parameter.
       Email: qs("#EmailId")?.value?.trim() || "",
+      // Some deployments use legacy Fax proc parameter.
       Fax: qs("#FaxNo")?.value?.trim() || "",
+      // Some deployments use ContactPersonID proc parameter.
       ContactPersonID: qs("#ContactPerson")?.value?.trim() || "",
+      // Some deployments also require ContactPersonName.
       ContactPersonName: qs("#ContactPersonName")?.value?.trim() || "",
+      // Some deployments use legacy ProductDetails proc parameter.
       ProductDetails: qs("#ProductsDealingWith")?.value?.trim() || "",
 
       // Backend contract uses audit operator fields rather than OperatorID.
@@ -459,9 +905,13 @@
       CreatedOn: state.mode === MODES.ADD ? "" : existingCreatedOn,
       ModifiedBy: operatorId,
       ModifiedOn: state.mode === MODES.ADD ? "" : existingModifiedOn,
-      SupervisedBy: qs("#SupervisedBy")?.value?.trim() || "",
+      // Proc requires SupervisedBy in this environment; default to current operator if blank.
+      SupervisedBy: (qs("#SupervisedBy")?.value?.trim() || operatorId),
       NewRecord: state.mode === MODES.ADD ? 1 : 0,
     };
+
+    // NOTE: Do NOT send UpdateCount/UpdateCnt.
+    // Your environment reports: "@UpdateCount is not a parameter for procedure p_AddEditVendors".
 
     if (state.mode === MODES.UPDATE && !payload.CreatedBy) {
       // If the record wasn't loaded properly, updating is unsafe.
@@ -473,6 +923,94 @@
     }
 
     return payload;
+  }
+
+  function minimizeVendorSavePayload(payload, level = 1) {
+    const p = { ...(payload || {}) };
+
+    const keepLevel1 = new Set([
+      "BankID",
+      "OurBranchID",
+      "OperatorID",
+      "VendorID",
+      "VendorName",
+      "Address1",
+      "Address2",
+      "CityID",
+      "CountryID",
+      "ZipCode",
+      "Phone1",
+      "Phone2",
+      "Mobile",
+      "Email",
+      "Fax",
+      "ContactPersonID",
+      "ContactPersonName",
+      "ProductDetails",
+      "CreatedBy",
+      "CreatedOn",
+      "ModifiedBy",
+      "ModifiedOn",
+      "SupervisedBy",
+      "NewRecord",
+    ]);
+
+    const keepLevel2 = new Set([
+      // Level 2: data-only payload (helps when proc rejects audit fields).
+      "BankID",
+      // Some deployments use OperatorID for edit-lock checks.
+      "OperatorID",
+      "VendorID",
+      "VendorName",
+      "Address1",
+      "Address2",
+      "CityID",
+      "CountryID",
+      "ZipCode",
+      "Phone1",
+      "Phone2",
+      "Mobile",
+      "Email",
+      "Fax",
+      "ContactPersonID",
+      "ContactPersonName",
+      "ProductDetails",
+      // Some deployments still require CreatedBy/ModifiedBy even when other audit fields are rejected.
+      "CreatedBy",
+      "ModifiedBy",
+      // Some deployments also require supervision fields.
+      "SupervisedBy",
+      "NewRecord",
+    ]);
+
+    const keepLevel3 = new Set([
+      // Level 3: ultra-minimal, required-by-error set (drop BankID/audit timestamps/etc)
+      "VendorID",
+      "VendorName",
+      "Address1",
+      "Address2",
+      "CityID",
+      "CountryID",
+      "ZipCode",
+      "Phone1",
+      "Phone2",
+      "Mobile",
+      "Email",
+      "Fax",
+      "ContactPersonID",
+      "ContactPersonName",
+      "ProductDetails",
+      "CreatedBy",
+      "ModifiedBy",
+      "SupervisedBy",
+      "NewRecord",
+    ]);
+
+    const keep = level >= 3 ? keepLevel3 : level >= 2 ? keepLevel2 : keepLevel1;
+    Object.keys(p).forEach((k) => {
+      if (!keep.has(k)) delete p[k];
+    });
+    return p;
   }
 
   async function populateContactPersonName() {
@@ -512,6 +1050,45 @@
       cancel: qs('[data-mv-action="cancel"]'),
       search: qs('[data-mv-action="search"]'),
     };
+  }
+
+  function collectEditableFormValues() {
+    return {
+      VendorName: qs("#Name")?.value?.trim() || "",
+      Address1: qs("#Address1")?.value?.trim() || "",
+      Address2: qs("#Address2")?.value?.trim() || "",
+      CityID: qs("#City")?.value?.trim() || "",
+      CountryID: qs("#Country")?.value?.trim() || "",
+      ZipCode: qs("#ZipCode")?.value?.trim() || "",
+      Phone1: qs("#PhoneHome")?.value?.trim() || "",
+      Phone2: qs("#PhoneWork")?.value?.trim() || "",
+      Mobile: qs("#Mobile")?.value?.trim() || "",
+      Email: qs("#EmailId")?.value?.trim() || "",
+      Fax: qs("#FaxNo")?.value?.trim() || "",
+      ContactPersonID: qs("#ContactPerson")?.value?.trim() || "",
+      ContactPersonName: qs("#ContactPersonName")?.value?.trim() || "",
+      ProductDetails: qs("#ProductsDealingWith")?.value?.trim() || "",
+      SupervisedBy: qs("#SupervisedBy")?.value?.trim() || "",
+    };
+  }
+
+  function applyEditableFormValues(values) {
+    const v = values || {};
+    if (qs("#Name")) qs("#Name").value = String(v.VendorName ?? "");
+    if (qs("#Address1")) qs("#Address1").value = String(v.Address1 ?? "");
+    if (qs("#Address2")) qs("#Address2").value = String(v.Address2 ?? "");
+    if (qs("#City")) qs("#City").value = String(v.CityID ?? "");
+    if (qs("#Country")) qs("#Country").value = String(v.CountryID ?? "");
+    if (qs("#ZipCode")) qs("#ZipCode").value = String(v.ZipCode ?? "");
+    if (qs("#PhoneHome")) qs("#PhoneHome").value = String(v.Phone1 ?? "");
+    if (qs("#PhoneWork")) qs("#PhoneWork").value = String(v.Phone2 ?? "");
+    if (qs("#Mobile")) qs("#Mobile").value = String(v.Mobile ?? "");
+    if (qs("#EmailId")) qs("#EmailId").value = String(v.Email ?? "");
+    if (qs("#FaxNo")) qs("#FaxNo").value = String(v.Fax ?? "");
+    if (qs("#ContactPerson")) qs("#ContactPerson").value = String(v.ContactPersonID ?? "");
+    if (qs("#ContactPersonName")) qs("#ContactPersonName").value = String(v.ContactPersonName ?? "");
+    if (qs("#ProductsDealingWith")) qs("#ProductsDealingWith").value = String(v.ProductDetails ?? "");
+    if (qs("#SupervisedBy")) qs("#SupervisedBy").value = String(v.SupervisedBy ?? "");
   }
 
   function updateActionButtons() {
@@ -698,7 +1275,8 @@
   function bindActions() {
     const { save, cancel, del, search, view } = getActionButtons();
 
-    search?.addEventListener("click", () => void handleViewOrSearch());
+    // Search icon opens lookup modal (list-all + filter via p_GetSearchResult)
+    search?.addEventListener("click", () => openVendorSearchPanel());
     view?.addEventListener("click", () => void handleViewOrSearch());
 
     qs("#VendorId")?.addEventListener("keydown", (e) => {
@@ -727,9 +1305,44 @@
       setToast("Saving...", "info");
       try {
         await ensureServicesLoaded();
+
+        // If ContactPersonID is supplied but name is blank, try to hydrate it before save.
+        const cpId = qs("#ContactPerson")?.value?.trim() || "";
+        const cpNameEl = qs("#ContactPersonName");
+        if (cpId && cpNameEl && !(cpNameEl.value || "").trim()) {
+          await populateContactPersonName();
+        }
+
         const payload = buildSavePayload();
 
-        const resp = await window.StaticDataService.addEditVendors(payload);
+        let resp = await window.StaticDataService.addEditVendors(payload);
+        // Some environments reject any unexpected args.
+        if (resp && typeof resp.success === "boolean" && !resp.success) {
+          const msgLower = String(resp.message || "").toLowerCase();
+          if (msgLower.includes("too many arguments")) {
+            // Retry 1: keep a known-safe set of proc-like fields.
+            const minimal1 = minimizeVendorSavePayload(payload, 1);
+            resp = await window.StaticDataService.addEditVendors(minimal1);
+
+            // Retry 2: ultra-minimal (in case the proc only accepts core fields).
+            if (resp && typeof resp.success === "boolean" && !resp.success) {
+              const msgLower2 = String(resp.message || "").toLowerCase();
+              if (msgLower2.includes("too many arguments")) {
+                const minimal2 = minimizeVendorSavePayload(payload, 2);
+                resp = await window.StaticDataService.addEditVendors(minimal2);
+
+                // Retry 3: minimal required set only.
+                if (resp && typeof resp.success === "boolean" && !resp.success) {
+                  const msgLower3 = String(resp.message || "").toLowerCase();
+                  if (msgLower3.includes("too many arguments")) {
+                    const minimal3 = minimizeVendorSavePayload(payload, 3);
+                    resp = await window.StaticDataService.addEditVendors(minimal3);
+                  }
+                }
+              }
+            }
+          }
+        }
         if (DEBUG) {
           console.debug("[MaintainVendors] save payload=", payload);
           console.debug("[MaintainVendors] save resp=", resp);
@@ -742,11 +1355,79 @@
           // Common concurrency message from legacy procs.
           const m = String(msg || "").toLowerCase();
           if (m.includes("another user") || m.includes("already done") || m.includes("already updated") || m.includes("concurrent")) {
-            // Refresh to latest.
+            // Identity-Types-like optimistic locking UX: reload and optionally retry with user's changes.
+            const pending = collectEditableFormValues();
+
+            let shouldRetry = false;
+            if (window.Swal) {
+              const r = await window.Swal.fire({
+                icon: "warning",
+                title: "Record was changed",
+                text: "Another user updated this Vendor. Reload latest and retry saving your changes?",
+                showCancelButton: true,
+                confirmButtonText: "Reload & Retry",
+                cancelButtonText: "Cancel",
+              });
+              shouldRetry = !!r.isConfirmed;
+            } else {
+              shouldRetry = window.confirm("Another user updated this Vendor. Reload latest and retry saving your changes?");
+            }
+
             try {
               setMode(MODES.VIEW);
               await handleViewOrSearch();
-              setToast("Record changed by another user. Reloaded latest — try Edit again.", "warning");
+              if (!shouldRetry) {
+                setToast("Reloaded latest — review changes and try Edit again.", "warning");
+                return;
+              }
+
+              setMode(MODES.UPDATE);
+              applyEditableFormValues(pending);
+              // If ContactPersonID is supplied but name is blank, try to hydrate it.
+              const cpId2 = qs("#ContactPerson")?.value?.trim() || "";
+              const cpNameEl2 = qs("#ContactPersonName");
+              if (cpId2 && cpNameEl2 && !(cpNameEl2.value || "").trim()) {
+                await populateContactPersonName();
+              }
+
+              const payload2 = buildSavePayload();
+              let retryResp = await window.StaticDataService.addEditVendors(payload2);
+              if (retryResp && typeof retryResp.success === "boolean" && !retryResp.success) {
+                const retryLower = String(retryResp.message || "").toLowerCase();
+                if (retryLower.includes("too many arguments")) {
+                  const minimal1b = minimizeVendorSavePayload(payload2, 1);
+                  retryResp = await window.StaticDataService.addEditVendors(minimal1b);
+                  if (retryResp && typeof retryResp.success === "boolean" && !retryResp.success) {
+                    const retryLower2 = String(retryResp.message || "").toLowerCase();
+                    if (retryLower2.includes("too many arguments")) {
+                      const minimal2b = minimizeVendorSavePayload(payload2, 2);
+                      retryResp = await window.StaticDataService.addEditVendors(minimal2b);
+
+                      if (retryResp && typeof retryResp.success === "boolean" && !retryResp.success) {
+                        const retryLower3 = String(retryResp.message || "").toLowerCase();
+                        if (retryLower3.includes("too many arguments")) {
+                          const minimal3b = minimizeVendorSavePayload(payload2, 3);
+                          retryResp = await window.StaticDataService.addEditVendors(minimal3b);
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+
+              if (retryResp && typeof retryResp.success === "boolean" && !retryResp.success) {
+                const msg2 = retryResp.message || "Save failed.";
+                const code2 = retryResp.code ? ` (${retryResp.code})` : "";
+                setToast(`${msg2}${code2}`, "danger");
+                return;
+              }
+
+              state.hasLoaded = true;
+              state.canAddFromId = false;
+              setMode(MODES.VIEW);
+              setToast("Saved.", "success");
+              await handleViewOrSearch();
+              return;
             } catch {
               // ignore
             }
@@ -814,6 +1495,7 @@
     bindModeButtons();
     bindActions();
     bindNav();
+    wireVendorSearchPanel();
     setMode(MODES.VIEW);
     updateActionButtons();
 
