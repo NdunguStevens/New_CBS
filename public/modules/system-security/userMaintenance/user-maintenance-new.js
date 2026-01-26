@@ -1,18 +1,121 @@
 // User Maintenance Module with Service Integration
 (async function() {
-    const { ServiceLoader } = window;
+    console.log('🔄 User Maintenance: Initializing...');
     
-    // Load required services
-    await ServiceLoader.loadCore();
-    await ServiceLoader.loadUserService();
-    await ServiceLoader.loadLookupService();
-    await ServiceLoader.loadClientService();
+    let UserService, LookupService, ClientService;
     
-    // Get services
-    const UserService = window.UserService;
-    const LookupService = window.LookupService;
-    const ClientService = window.ClientService;
+    // Load required services with error handling
+    try {
+        const { ServiceLoader } = window;
+        if (!ServiceLoader) {
+            console.error('❌ ServiceLoader is not available. Check script loading order.');
+            if (window.ToastMessages) {
+                ToastMessages.error('Failed to load required services. Please refresh the page.');
+            }
+            // Don't return - continue with basic UI functionality
+        } else {
+            await ServiceLoader.loadCore();
+            await ServiceLoader.loadUserService();
+            await ServiceLoader.loadLookupService();
+            await ServiceLoader.loadClientService();
+            
+            UserService = window.UserService;
+            LookupService = window.LookupService;
+            ClientService = window.ClientService;
+            
+            console.log('✅ Services loaded successfully');
+        }
+    } catch (error) {
+        console.error('❌ Error loading services:', error);
+        if (window.ToastMessages) {
+            ToastMessages.error('Error loading services: ' + error.message);
+        }
+        // Continue anyway - UI should still work
+    }
     
+    // ═══════════════════════════════════════════════════════════════
+    // CHILD FORM OVERLAY SYSTEM (matching account maintenance)
+    // ═══════════════════════════════════════════════════════════════
+    const CHILD_FORMS = {
+        'copy-user': 'dataEntry/copy-user.html',
+        'terminal-restrictions': 'dataEntry/terminal-restrictions.html',
+        'time-restrictions': 'dataEntry/time-restrictions.html',
+        'user-blocking-unblocking': 'dataEntry/user-blocking-unblocking.html',
+        'user-role': 'dataEntry/user-role.html'
+    };
+
+    const THEME_VAR_KEYS = [
+        // Core theme vars used by user-maintenance.css and DataEntry overlay
+        '--copilot-bg-gradient',
+        '--copilot-primary',
+        '--copilot-primary-hover',
+        '--copilot-text-main',
+        '--copilot-text-muted',
+        '--copilot-card-bg',
+        '--kairo-border-color',
+        '--kairo-font-family',
+        '--kairo-font-size',
+        // New form background overrides
+        '--kairo-form-canvas-bg',
+        '--kairo-form-surface-bg',
+        '--kairo-form-actions-bg'
+    ];
+
+    function getOverlayEls() {
+        return {
+            overlay: document.querySelector('[data-child-overlay]'),
+            iframe: document.querySelector('[data-child-iframe]')
+        };
+    }
+
+    function copyThemeVarsToDocument(targetDoc) {
+        if (!targetDoc || !targetDoc.documentElement) return;
+        const computed = getComputedStyle(document.documentElement);
+        THEME_VAR_KEYS.forEach((key) => {
+            const value = computed.getPropertyValue(key);
+            const trimmed = value === undefined || value === null ? '' : String(value).trim();
+            if (trimmed) targetDoc.documentElement.style.setProperty(key, trimmed);
+        });
+    }
+
+    function applyThemeVarsToChildIframe() {
+        const { iframe } = getOverlayEls();
+        if (!iframe) return;
+        try {
+            const doc = iframe.contentDocument;
+            if (!doc) return;
+            copyThemeVarsToDocument(doc);
+        } catch {
+            // ignore
+        }
+    }
+
+    function setOverlayOpen(isOpen) {
+        const { overlay } = getOverlayEls();
+        if (!overlay) return;
+        overlay.classList.toggle('is-open', Boolean(isOpen));
+        overlay.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
+
+    function openChildForm(childKey) {
+        const path = CHILD_FORMS[childKey];
+        const { iframe } = getOverlayEls();
+        if (!path || !iframe) return;
+        iframe.onload = function () {
+            applyThemeVarsToChildIframe();
+        };
+        iframe.src = path;
+        setOverlayOpen(true);
+    }
+
+    function closeChildForm() {
+        const { iframe } = getOverlayEls();
+        if (iframe) {
+            iframe.src = 'about:blank';
+        }
+        setOverlayOpen(false);
+    }
+
     // ═══════════════════════════════════════════════════════════════
     // EXPOSE STATE GLOBALLY FOR CHILD WINDOWS (iframes)
     // ═══════════════════════════════════════════════════════════════
@@ -28,12 +131,19 @@
 
     // Initialize the module
     async function initializeUserMaintenance() {
-        await populateDropdowns();
-        setupEventListeners();
-        setupModalEventListeners();
-        initializeFormState();
-        setupMessageListeners();
-        console.log('✅ User Maintenance initialized with UserService');
+        console.log('🔄 Initializing User Maintenance...');
+        try {
+            if (LookupService) {
+                await populateDropdowns();
+            }
+            setupEventListeners();
+            setupModalEventListeners();
+            initializeFormState();
+            setupMessageListeners();
+            console.log('✅ User Maintenance initialized successfully');
+        } catch (error) {
+            console.error('❌ Error initializing User Maintenance:', error);
+        }
     }
 
     /**
@@ -81,8 +191,7 @@
                 languageSelect.innerHTML += `<option value="${option.value}">${option.label}</option>`;
             });
         } catch (error) {
-            console.error('Error populating dropdowns:', error);
-            showStatus('Failed to load dropdown options', 'warning');
+            ToastMessages.warning('Failed to load dropdown options');
         }
     }
 
@@ -121,10 +230,11 @@
                     handleLoginSearch();
                 }
             }
-            // Also listen for kairo-dataentry-close to close the modal
+            // Also listen for kairo-dataentry-close to close the modal and overlay
             if (event.data?.type === 'kairo-dataentry-close') {
                 hideClientSearchModal();
                 hideUserSearchModal();
+                closeChildForm();
             }
         });
     }
@@ -158,21 +268,21 @@
         });
         
         // Add click event for search button next to Client ID
-        const clientIdSearchButton = document.querySelector('#userId').parentElement.querySelector('.btn-inline-search');
+        const clientIdSearchButton = document.querySelector('.kairo-client-control__lookup');
         clientIdSearchButton?.addEventListener('click', (event) => {
             event.preventDefault();
             showClientSearchModal();
         });
         
         // Add click event for search button next to Login ID
-        const loginIdSearchButton = document.querySelector('#loginId').parentElement.querySelector('.btn-inline-search');
+        const loginIdSearchButton = document.querySelector('.kairo-user-control__lookup');
         loginIdSearchButton?.addEventListener('click', (event) => {
             event.preventDefault();
             showUserSearchModal();
         });
         
-        // Action bar buttons
-        document.querySelectorAll('.action-btn').forEach(btn => {
+        // Action buttons (matching account maintenance structure)
+        document.querySelectorAll('.btn-action[data-action]').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const action = e.currentTarget.dataset.action;
                 switch(action) {
@@ -185,7 +295,65 @@
                 }
             });
         });
-        
+
+        // Navigation section toggle (expand/collapse data entry)
+        document.querySelectorAll('.menu-arrow').forEach(arrow => {
+            arrow.addEventListener('click', (e) => {
+                const menuSection = e.currentTarget.closest('.menu-section');
+                const menuItems = menuSection.querySelector('.menu-items');
+                const isExpanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
+                
+                if (isExpanded) {
+                    menuItems.setAttribute('hidden', '');
+                    e.currentTarget.setAttribute('aria-expanded', 'false');
+                    e.currentTarget.querySelector('i').className = 'bi bi-chevron-down';
+                } else {
+                    menuItems.removeAttribute('hidden');
+                    e.currentTarget.setAttribute('aria-expanded', 'true');
+                    e.currentTarget.querySelector('i').className = 'bi bi-chevron-up';
+                }
+            });
+        });
+
+        // Card section toggle (expand/collapse form sections)
+        document.querySelectorAll('.card-toggle').forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                const card = e.currentTarget.closest('.card');
+                const cardBody = card.querySelector('.card-body');
+                const isExpanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
+                
+                if (isExpanded) {
+                    cardBody.setAttribute('hidden', '');
+                    e.currentTarget.setAttribute('aria-expanded', 'false');
+                    e.currentTarget.querySelector('i').className = 'bi bi-chevron-down';
+                } else {
+                    cardBody.removeAttribute('hidden');
+                    e.currentTarget.setAttribute('aria-expanded', 'true');
+                    e.currentTarget.querySelector('i').className = 'bi bi-chevron-up';
+                }
+            });
+        });
+
+        // Child form overlay buttons (data entry forms)
+        document.querySelectorAll('[data-child-form]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const childKey = e.currentTarget.dataset.childForm;
+                if (childKey && CHILD_FORMS[childKey]) {
+                    openChildForm(childKey);
+                }
+            });
+        });
+
+        // Close overlay when clicking outside or on close buttons
+        const overlay = document.querySelector('[data-child-overlay]');
+        if (overlay) {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeChildForm();
+                }
+            });
+        }
+
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             if (e.altKey) {
@@ -196,6 +364,13 @@
                     case 'D': handleDelete(); break;
                     case 'S': handleSave(); break;
                     case 'C': handleCancel(); break;
+                }
+            }
+            // Close overlay with Escape key
+            if (e.key === 'Escape') {
+                const { overlay } = getOverlayEls();
+                if (overlay && overlay.classList.contains('is-open')) {
+                    closeChildForm();
                 }
             }
         });
@@ -274,7 +449,6 @@
             };
             
             const response = await ClientService.getClient(requestData);
-            console.log('Client details response:', response);
             
             if (response.success && response.data) {
                 // Check if client data exists
@@ -317,7 +491,6 @@
                 showStatus(`Client ${clientId} not found`, 'error');
             }
         } catch (error) {
-            console.error('Error fetching client details:', error);
             showStatus(`Error fetching client ${clientId}: ${error.message}`, 'error');
         }
     }
@@ -329,13 +502,12 @@
         const loginId = document.getElementById('loginId').value.trim();
         
         if (!loginId) {
-            showStatus('Please enter a Login ID to search', 'error');
+            ToastMessages.error('Please enter a Login ID to search');
             return;
         }
 
         try {
-            showStatus('Fetching user data...', 'info');
-
+            ToastMessages.info('Fetching user data...');
             // Call UserService with appropriate parameters
             const result = await UserService.getUsers({
                 LoginOperatorID: loginId,
@@ -345,14 +517,13 @@
             });
 
             if (result.success && result.data) {
-                console.log(result.data)
 
                 // Check if Details01 and Details02 are empty (no user found)
                 const hasUserData = result.data.Details01?.length > 0 || result.data.Details02?.length > 0;
                 
                 if (!hasUserData) {
                     // Empty response - no user found
-                    showStatus(`User '${loginId}' not found, Click 'Add' to create a new user`, 'error');
+                    ToastMessages.error(`User '${loginId}' not found, Click 'Add' to create a new user`);
                     clearFormFields(true); // Preserve login ID for Add action
                     currentUser = null;
                     window.currentUser = null;  // ⚠️ SYNC
@@ -362,21 +533,28 @@
                 }
 
                 currentUser = result.data;
-                window.currentUser = result.data;  // ⚠️ SYNC
+                // Flatten user data for child forms
+                const operatorData = result.data.Details02?.[0] || {};
+                const personalData = result.data.Details01?.[0] || {};
+                window.currentUser = {
+                    ...result.data,
+                    OperatorID: operatorData.OperatorID,
+                    BranchID: operatorData.OurBranchID,
+                    OurBranchID: operatorData.OurBranchID,
+                    BankID: operatorData.BankID || "00"
+                };  // ⚠️ SYNC
                 userNotFound = false;
                 populateForm(result.data);
                 setEditMode(false);
                 
                 // Check if user is closed and show appropriate message
-                const operatorData = result.data.Details02?.[0] || {};
-                const personalData = result.data.Details01?.[0] || {};
                 if (operatorData.ClosedDate || personalData.ClosedDate) {
-                    showStatus(`User '${loginId}' has already been closed`, 'warning');
+                    ToastMessages.warning(`User '${loginId}' has already been closed`);
                 } else {
-                    showStatus(`User loaded successfully`, 'success');
+                    ToastMessages.success(`User loaded successfully`);
                 }
             } else {
-                showStatus(result.message || `User '${loginId}' not found`, 'error');
+                ToastMessages.error(result.message || `User '${loginId}' not found`);
                 clearFormFields(true); // Preserve login ID for Add action
                 currentUser = null;
                 window.currentUser = null;  // ⚠️ SYNC
@@ -385,8 +563,7 @@
                 updateButtonStates();
             }
         } catch (error) {
-            console.error('Error fetching user:', error);
-            showStatus('Failed to fetch user data. Please try again.', 'error');
+            ToastMessages.error('Failed to fetch user data. Please try again.');
             clearFormFields();
             currentUser = null;
             window.currentUser = null;  // ⚠️ SYNC
@@ -397,78 +574,13 @@
         const userId = document.getElementById('userId').value.trim();
         
         if (!userId) {
-            showStatus('Please enter a User ID to search', 'error');
+            ToastMessages.error('Please enter a User ID to search');
             return;
         }
         
         // For now, use loginId field to search
         document.getElementById('loginId').value = userId;
         handleLoginSearch();
-    }
-
-    /**
-     * Fetch client details using ClientService.getClient
-     * @param {string} clientId - The client ID to fetch
-     */
-    async function fetchClientDetails(clientId) {
-        try {
-            const operatorId = window.Environment?.operatorId || 'CSADM';
-            const branchId = window.Environment?.branchId || '0101';
-            
-            const requestData = {
-                ClientID: clientId,
-                OurBranchID: '0101',
-                OperatorID: 'CSADM',
-                Direction: 0
-            };
-            
-            const response = await ClientService.getClient(requestData);
-            console.log('Client details response:', response);
-            
-            if (response.success && response.data) {
-                // Check if client data exists
-                const hasClientData = response.data.Details01?.length > 0 || response.data.Details02?.length > 0;
-                
-                if (hasClientData) {
-                    // Extract client data from Details01 and Details02
-                    const clientData = response.data.Details01?.[0];
-                    const personalData = response.data.Details02?.[0];
-                    
-                    if (clientData) {
-                        // Populate fields from Details01
-                        document.getElementById('fullName').value = clientData.Name || '';
-                        document.getElementById('address').value = clientData.Address1 || '';
-                        document.getElementById('city').value = clientData.CityID || '';
-                        document.getElementById('country').value = clientData.CountryID || '';
-                        document.getElementById('phone').value = clientData.Phone1 || '';
-                        document.getElementById('mobile').value = clientData.Mobile || '';
-                        document.getElementById('email').value = clientData.Email || '';
-                    }
-                    
-                    if (personalData) {
-                        // Populate fields from Details02
-                        document.getElementById('title').value = personalData.TitleID || '';
-                        document.getElementById('gender').value = personalData.GenderID || '';
-                        
-                        // Format date for date input
-                        if (personalData.DateOfBirth) {
-                            const date = new Date(personalData.DateOfBirth);
-                            const formattedDate = date.toISOString().split('T')[0];
-                            document.getElementById('dateOfBirth').value = formattedDate;
-                        }
-                    }
-                    
-                    showStatus(`Client details loaded for ${clientId}`, 'success');
-                } else {
-                    showStatus(`Client ${clientId} not found`, 'error');
-                }
-            } else {
-                showStatus(`Client ${clientId} not found`, 'error');
-            }
-        } catch (error) {
-            console.error('Error fetching client details:', error);
-            showStatus(`Error fetching client ${clientId}: ${error.message}`, 'error');
-        }
     }
 
     /**
@@ -666,7 +778,7 @@
         if (!currentUser) {
             const loginId = document.getElementById('loginId').value.trim();
             if (!loginId) {
-                showStatus('Please enter a Login ID to view', 'error');
+                ToastMessages.error('Please enter a Login ID to view');
                 return;
             }
             // Try to fetch the user
@@ -676,7 +788,7 @@
         
         setEditMode(false);
         populateForm(currentUser);
-        showStatus(`Viewing user data`, 'info');
+        ToastMessages.info(`Viewing user data`);
     }
 
     function handleAdd() {
@@ -690,28 +802,136 @@
         } else {
             document.getElementById('loginId').focus();
         }
-        showStatus('Ready to add new user', 'info');
+        ToastMessages.info('Ready to add new user');
     }
 
     function handleEdit() {
         if (!currentUser) {
-            showStatus('Please select a user first', 'error');
+            ToastMessages.error('Please select a user first');
             return;
         }
         
         if (isEditMode) {
-            showStatus('Already in edit mode', 'warning');
+            ToastMessages.warning('Already in edit mode');
             return;
         }
         
         setEditMode(true);
         document.getElementById('fullName').focus();
-        showStatus(`Editing user data`, 'warning');
+        ToastMessages.warning(`Editing user data`);
+    }
+
+    async function handleSave() {
+        const loginId = document.getElementById('loginId').value.trim();
+        const employeeId = document.getElementById('employeeId').value.trim();
+        const userId = document.getElementById('userId').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const confirmPassword = document.getElementById('confirmPassword').value.trim();
+        const languageId = document.getElementById('languageId').value;
+        const remarks = document.getElementById('remarks').value.trim();
+        const email = document.getElementById('email').value.trim();
+        
+        // Validation - Mandatory fields only (Login ID, Employee ID, Password, Language, Remarks)
+        if (!loginId) {
+            ToastMessages.error('Login ID is required');
+            document.getElementById('loginId').focus();
+            return;
+        }
+        if (!employeeId) {
+            ToastMessages.error('Employee ID is required');
+            document.getElementById('employeeId').focus();
+            return;
+        }
+        if (!password && !currentUser) {
+            ToastMessages.error('Password is required for new users');
+            document.getElementById('password').focus();
+            return;
+        }
+        if (password && password !== confirmPassword) {
+            ToastMessages.error('Password and Confirm Password do not match');
+            document.getElementById('confirmPassword').focus();
+            return;
+        }
+        if (!languageId) {
+            ToastMessages.error('Language is required');
+            document.getElementById('languageId').focus();
+            return;
+        }
+        if (!remarks) {
+            ToastMessages.error('Remarks is required');
+            document.getElementById('remarks').focus();
+            return;
+        }
+        if (email && !isValidEmail(email)) {
+            ToastMessages.error('Invalid email format');
+            document.getElementById('email').focus();
+            return;
+        }
+        
+        try {
+            ToastMessages.info('Saving user data...');
+            
+            // Prepare request data - only essential login and client fields
+            const requestData = {
+                OperatorID: loginId,
+                EmployeeID: employeeId,
+                Password: password || null,
+                ClientID: userId || null,
+                LanguageID: languageId,
+                CanNotChangePassword: document.getElementById('cannotChangePassword').checked ? 1 : 0,
+                IsSuperUser: 0, // Default to non-super user
+                ChangePasswordAtNextLogon: document.getElementById('mustChangeNextLogin').checked ? 1 : 0,
+                IsLocked: document.getElementById('accountStatus').value === 'locked' ? 1 : 0,
+                IsBiometric: 0, // Default to non-biometric
+                Remarks: document.getElementById('remarks').value.trim() || null,
+                ShowTips: document.getElementById('allowPopupAlerts').checked ? 1 : 0,
+                CreatedBy: currentUser ? (currentUser.Details02?.[0]?.CreatedBy || 'CSADM') : 'CSADM',
+                CreatedOn: currentUser ? (currentUser.Details02?.[0]?.CreatedOn || new Date().toISOString()) : new Date().toISOString(),
+                ModifiedBy: 'CSADM  ', // Current operator
+                ModifiedOn: new Date().toISOString(),
+                SupervisedBy: null,
+                NewRecord: currentUser ? (currentUser.Details02?.[0]?.UpdateCount || 0) : 1, // 2 for add, UpdateCount for edit
+            };
+            
+            const result = await UserService.addEditUser(requestData);
+            
+            if (result.success) {
+                ToastMessages.success(`User ${currentUser ? 'updated' : 'created'} successfully`);
+                // Reset form to initial state
+                clearFormFields(false);
+                setEditMode(false);
+                currentUser = null;
+                window.currentUser = null;
+                userNotFound = false;
+                isUserClosed = false;
+            } else {
+                // Show error with details if present
+                const errorMsg = result.message || 'Failed to save user';
+                const details = result.Details || result.data;
+                if (details && (details.Status || details.Message)) {
+                    ToastMessages.error(`${errorMsg}\n[${details.Status || ''}] ${details.Message || ''}`);
+                } else {
+                    ToastMessages.error(errorMsg);
+                }
+            }
+        } catch (error) {
+            ToastMessages.error('Failed to save user data. Please try again.');
+        }
+    }
+
+    function handleCancel() {
+        clearFormFields(false); // Clear all fields
+        setEditMode(false);
+        currentUser = null;
+        window.currentUser = null;
+        userNotFound = false;
+        isUserClosed = false;
+        ToastMessages.info('Form reset to initial state');
     }
 
     function handleDelete() {
         if (!currentUser) {
-            showStatus('Please select a user first', 'error');
+            ToastMessages.error('Please select a user first');
             return;
         }
         // Show confirmation dialog first
@@ -754,16 +974,12 @@
         const closeBtn = document.getElementById('closeUserModalCloseBtn');
         const cancelBtn = document.getElementById('closeUserModalCancelBtn');
         const okBtn = document.getElementById('closeUserModalOkBtn');
-        if (closeBtn) closeBtn.addEventListener('click', () => {
-            console.log('Close user modal close button clicked');
-            hideCloseUserModal();
+        if (closeBtn) closeBtn.addEventListener('click', () => {            hideCloseUserModal();
         });
         if (cancelBtn) cancelBtn.addEventListener('click', () => {
-            console.log('Close user modal cancel button clicked');
             hideCloseUserModal();
         });
         if (okBtn) okBtn.addEventListener('click', () => {
-            console.log('Close user modal OK button clicked');
             handleCloseUserOk();
         });
 
@@ -772,15 +988,12 @@
         const confirmCancelBtn = document.getElementById('closeUserConfirmModalCancelBtn');
         const confirmYesBtn = document.getElementById('closeUserConfirmModalYesBtn');
         if (confirmCloseBtn) confirmCloseBtn.addEventListener('click', () => {
-            console.log('Confirm close button clicked');
             hideCloseUserConfirmModal();
         });
         if (confirmCancelBtn) confirmCancelBtn.addEventListener('click', () => {
-            console.log('Confirm cancel button clicked');
-            hideCloseUserConfirmModal();
+             hideCloseUserConfirmModal();
         });
         if (confirmYesBtn) confirmYesBtn.addEventListener('click', () => {
-            console.log('Confirm yes button clicked');
             hideCloseUserConfirmModal();
             showCloseUserModal();
         });
@@ -788,14 +1001,12 @@
         // Client Search Modal
         const clientSearchCloseBtn = document.getElementById('userMaintenanceClientSearchModalCloseBtn');
         if (clientSearchCloseBtn) clientSearchCloseBtn.addEventListener('click', () => {
-            console.log('Client search modal close button clicked');
             hideClientSearchModal();
         });
 
         // User Search Modal
         const userSearchCloseBtn = document.getElementById('userMaintenanceUserSearchModalCloseBtn');
         if (userSearchCloseBtn) userSearchCloseBtn.addEventListener('click', () => {
-            console.log('User search modal close button clicked');
             hideUserSearchModal();
         });
     }
@@ -809,11 +1020,11 @@
         const closeReasonId = document.getElementById('closeReasonDropdown').value;
         const closeReasonText = document.getElementById('closeReasonText').value.trim();
         if (!closeReasonId) {
-            showStatus('Please select a close reason', 'error');
+            ToastMessages.error('Please select a close reason');
             return;
         }
         if (!closeReasonText) {
-            showStatus('Please enter a reason', 'error');
+            ToastMessages.error('Please enter a reason');
             return;
         }
         const operatorId = document.getElementById('loginId').value.trim();
@@ -840,10 +1051,8 @@
             NewRecord: currentUser?.Details02?.[0]?.UpdateCount || 0  // Use UpdateCount for optimistic locking
         };
         try {
-            showStatus('Closing user...', 'info');
-            console.log('Close user request data:', requestData);
+            ToastMessages.info('Closing user...');
             const result = await UserService.closeUser(requestData);
-            console.log('Close user result:', result);
             if (result.success) {
                 hideCloseUserModal();
                 // Clear form and reset state after close
@@ -851,114 +1060,22 @@
                 setEditMode(false);
                 userNotFound = false;
                 updateButtonStates();
-                showStatus('User closed successfully', 'success');
+                ToastMessages.success('User closed successfully');
             } else {
-                showStatus(result.message || 'Failed to close user', 'error', result.Details || result.data || null);
+                const errorMsg = result.message || 'Failed to close user';
+                const details = result.Details || result.data;
+                if (details && (details.Status || details.Message)) {
+                    ToastMessages.error(`${errorMsg}\n[${details.Status || ''}] ${details.Message || ''}`);
+                } else {
+                    ToastMessages.error(errorMsg);
+                }
             }
         } catch (error) {
-            showStatus('Failed to close user. Please try again.', 'error');
+            ToastMessages.error('Failed to close user. Please try again.');
         }
     }
 
-    async function handleSave() {
-        const loginId = document.getElementById('loginId').value.trim();
-        const employeeId = document.getElementById('employeeId').value.trim();
-        const userId = document.getElementById('userId').value.trim();
-        const password = document.getElementById('password').value.trim();
-        const confirmPassword = document.getElementById('confirmPassword').value.trim();
-        const languageId = document.getElementById('languageId').value;
-        const remarks = document.getElementById('remarks').value.trim();
-        const email = document.getElementById('email').value.trim();
-        
-        // Validation - Mandatory fields only (Login ID, Employee ID, Password, Language, Remarks)
-        if (!loginId) {
-            showStatus('Login ID is required', 'error');
-            document.getElementById('loginId').focus();
-            return;
-        }
-        if (!employeeId) {
-            showStatus('Employee ID is required', 'error');
-            document.getElementById('employeeId').focus();
-            return;
-        }
-        if (!password && !currentUser) {
-            showStatus('Password is required for new users', 'error');
-            document.getElementById('password').focus();
-            return;
-        }
-        if (password && password !== confirmPassword) {
-            showStatus('Password and Confirm Password do not match', 'error');
-            document.getElementById('confirmPassword').focus();
-            return;
-        }
-        if (!languageId) {
-            showStatus('Language is required', 'error');
-            document.getElementById('languageId').focus();
-            return;
-        }
-        if (!remarks) {
-            showStatus('Remarks is required', 'error');
-            document.getElementById('remarks').focus();
-            return;
-        }
-        if (email && !isValidEmail(email)) {
-            showStatus('Invalid email format', 'error');
-            document.getElementById('email').focus();
-            return;
-        }
-        
-        try {
-            showStatus('Saving user data...', 'info');
-            
-            // Prepare request data - only essential login and client fields
-            const requestData = {
-                OperatorID: loginId,
-                EmployeeID: employeeId,
-                Password: password || null,
-                ClientID: userId || null,
-                LanguageID: languageId,
-                CanNotChangePassword: document.getElementById('cannotChangePassword').checked ? 1 : 0,
-                IsSuperUser: 0, // Default to non-super user
-                ChangePasswordAtNextLogon: document.getElementById('mustChangeNextLogin').checked ? 1 : 0,
-                IsLocked: document.getElementById('accountStatus').value === 'locked' ? 1 : 0,
-                IsBiometric: 0, // Default to non-biometric
-                Remarks: document.getElementById('remarks').value.trim() || null,
-                ShowTips: document.getElementById('allowPopupAlerts').checked ? 1 : 0,
-                CreatedBy: currentUser ? (currentUser.Details02?.[0]?.CreatedBy || 'CSADM') : 'CSADM',
-                CreatedOn: currentUser ? (currentUser.Details02?.[0]?.CreatedOn || new Date().toISOString()) : new Date().toISOString(),
-                ModifiedBy: 'CSADM  ', // Current operator
-                ModifiedOn: new Date().toISOString(),
-                SupervisedBy: null,
-                NewRecord: currentUser ? (currentUser.Details02?.[0]?.UpdateCount || 0) : 1, // 2 for add, UpdateCount for edit
-            };
-            console.log('Save user request data:', requestData);
-            
-            const result = await UserService.addEditUser(requestData);
-            
-            if (result.success) {
-                showStatus(`User ${currentUser ? 'updated' : 'created'} successfully`, 'success');
-                setEditMode(false);
-                userNotFound = false;
-                
-                // Refresh user data
-                await handleLoginSearch();
-            } else {
-                console.log(result);
-                // Show error with details if present
-                showStatus(result.message || 'Failed to save user', 'error', result.Details || result.data || null);
-            }
-        } catch (error) {
-            console.error('Error saving user:', error);
-            showStatus('Failed to save user data. Please try again.', 'error');
-        }
-    }
 
-    function handleCancel() {
-        clearFormFields();
-        setEditMode(false);
-        userNotFound = false; // Reset flag
-        showStatus('Cancelled', 'info');
-    }
 
     function setEditMode(enabled) {
         isEditMode = enabled;
@@ -985,8 +1102,12 @@
         // Personal details fields should not be editable in add/edit modes
         let editableFields;
         if (enabled && currentUser) {
-            // Edit mode: only allow password, employeeId, languageId, remarks
-            editableFields = ['password', 'confirmPassword', 'employeeId', 'languageId', 'remarks'];
+            // Edit mode: allow password, employeeId, languageId, password options, remarks
+            editableFields = [
+                'password', 'confirmPassword', 'employeeId', 'languageId',
+                'cannotChangePassword', 'mustChangeNextLogin', 'allowPopupAlerts',
+                'accountStatus', 'lockReason', 'remarks'
+            ];
         } else {
             // Add mode: allow login and advanced settings, but not personal details
             editableFields = [
@@ -1060,7 +1181,7 @@
     }
 
     function updateButtonStates() {
-        const buttons = document.querySelectorAll('.action-btn');
+        const buttons = document.querySelectorAll('.btn-action');
         buttons.forEach(btn => {
             const action = btn.dataset.action;
             if (isUserClosed) {
@@ -1072,17 +1193,17 @@
                 btn.style.opacity = (action === 'save' || action === 'cancel') ? '1' : '0.5';
                 btn.disabled = !(action === 'save' || action === 'cancel');
             } else if (currentUser) {
-                // User is loaded (viewing): View and Add are disabled, Edit and Delete are active, Cancel is active
+                // User is loaded (viewing): Edit, Delete, and Cancel are active
                 btn.style.opacity = (action === 'edit' || action === 'delete' || action === 'cancel') ? '1' : '0.5';
                 btn.disabled = !(action === 'edit' || action === 'delete' || action === 'cancel');
             } else if (userNotFound) {
-                // User not found after search: View, Add, and Cancel are active
-                btn.style.opacity = (action === 'view' || action === 'add' || action === 'cancel') ? '1' : '0.5';
-                btn.disabled = !(action === 'view' || action === 'add' || action === 'cancel');
+                // User not found after search: View, Add are active, Cancel is inactive
+                btn.style.opacity = (action === 'view' || action === 'add') ? '1' : '0.5';
+                btn.disabled = !(action === 'view' || action === 'add');
             } else {
-                // Initial state: only View and Cancel are active
-                btn.style.opacity = (action === 'view' || action === 'cancel') ? '1' : '0.5';
-                btn.disabled = !(action === 'view' || action === 'cancel');
+                // Initial state: only View is active
+                btn.style.opacity = (action === 'view') ? '1' : '0.5';
+                btn.disabled = !(action === 'view');
             }
         });
     }
@@ -1092,79 +1213,6 @@
         return re.test(email);
     }
 
-    function showStatus(message, type = 'info', details = null) {
-        const statusDiv = document.getElementById('statusMessage');
-        if (!statusDiv) {
-            console.warn('Status message element not found:', message);
-            return;
-        }
-        
-        let fullMessage = message;
-        // If error and details provided, append Status and Message from details
-        if (type === 'error' && details && (details.Status || details.Message)) {
-            fullMessage += `\n[${details.Status || ''}] ${details.Message || ''}`;
-        }
-        
-        // Map type to appropriate icon and color
-        const typeConfig = {
-            'info': { icon: 'bi-info-circle-fill', class: 'alert-info' },
-            'success': { icon: 'bi-check-circle-fill', class: 'alert-success' },
-            'warning': { icon: 'bi-exclamation-triangle-fill', class: 'alert-warning' },
-            'error': { icon: 'bi-x-circle-fill', class: 'alert-danger' },
-            'loading': { icon: 'bi-hourglass-split', class: 'alert-info' }
-        };
-        
-        const config = typeConfig[type] || typeConfig['info'];
-        
-        // Create snackbar content with icon
-        statusDiv.innerHTML = `
-            <i class="bi ${config.icon}" style="margin-right: 8px;"></i>
-            <span>${fullMessage}</span>
-            <button type="button" class="btn-close btn-close-white ms-auto" aria-label="Close"></button>
-        `;
-        
-        statusDiv.className = `alert ${config.class} d-flex align-items-center`;
-        statusDiv.style.display = 'flex';
-        
-        // Close button functionality
-        const closeBtn = statusDiv.querySelector('.btn-close');
-        if (closeBtn) {
-            closeBtn.onclick = (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (statusTimeout) {
-                    clearTimeout(statusTimeout);
-                    statusTimeout = null;
-                }
-                statusDiv.classList.add('hiding');
-                setTimeout(() => {
-                    statusDiv.style.display = 'none';
-                    statusDiv.classList.remove('hiding');
-                    statusDiv.className = 'alert';
-                    statusDiv.innerHTML = '';
-                }, 300);
-            };
-        }
-        
-        // Clear any existing timeout to prevent repeated animations
-        if (statusTimeout) {
-            clearTimeout(statusTimeout);
-            statusTimeout = null;
-        }
-        
-        // Auto-hide after 3 seconds
-        statusTimeout = setTimeout(() => {
-            statusDiv.classList.add('hiding');
-            setTimeout(() => {
-                statusDiv.style.display = 'none';
-                statusDiv.classList.remove('hiding');
-                statusDiv.className = 'alert';
-                statusDiv.innerHTML = '';
-                statusTimeout = null;
-            }, 300);
-        }, 3000);
-    }
-
     // Initialize when DOM is loaded
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initializeUserMaintenance);
@@ -1172,126 +1220,16 @@
         initializeUserMaintenance();
     }
 
-    // Add snackbar styling
-    const style = document.createElement('style');
-    style.textContent = `
-        /* Snackbar/Toast Notification Styles */
-        #statusMessage {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 9999;
-            min-width: 300px;
-            max-width: 500px;
-            padding: 16px 20px;
-            border-radius: 8px;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-            display: none !important;
-            align-items: center;
-            gap: 12px;
-            font-size: 14px;
-            font-weight: 500;
-            animation: slideInLeft 0.3s ease-out;
-            border: none;
-        }
-        
-        #statusMessage.d-flex {
-            display: flex !important;
-        }
-        
-        #statusMessage i {
-            font-size: 20px;
-            flex-shrink: 0;
-        }
-        
-        #statusMessage span {
-            flex: 1;
-            line-height: 1.5;
-        }
-        
-        #statusMessage .btn-close {
-            flex-shrink: 0;
-            opacity: 1;
-            width: 20px;
-            height: 20px;
-            padding: 0;
-            background: transparent;
-            background-size: 12px;
-            filter: brightness(0) invert(1);
-            border: none;
-        }
-        
-        #statusMessage .btn-close:hover {
-            opacity: 0.8;
-            transform: scale(1.1);
-        }
-        
-        /* Alert color overrides for better snackbar appearance */
-        #statusMessage.alert-success {
-            background-color: #28a745;
-            color: white;
-            border-left: 4px solid #1e7e34;
-        }
-        
-        #statusMessage.alert-danger {
-            background-color: #dc3545;
-            color: white;
-            border-left: 4px solid #bd2130;
-        }
-        
-        #statusMessage.alert-warning {
-            background-color: #ffc107;
-            color: #212529;
-            border-left: 4px solid #d39e00;
-        }
-        
-        #statusMessage.alert-warning .btn-close {
-            filter: brightness(0) invert(0);
-        }
-        
-        #statusMessage.alert-info {
-            background-color: #17a2b8;
-            color: white;
-            border-left: 4px solid #117a8b;
-        }
-        
-        @keyframes slideInLeft {
-            from {
-                transform: translateX(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-        
-        @keyframes slideOutLeft {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(-100%);
-                opacity: 0;
-            }
-        }
-        
-        #statusMessage.hiding {
-            animation: slideOutLeft 0.3s ease-in;
-        }
-        
-        /* Responsive design for mobile */
-        @media (max-width: 768px) {
-            #statusMessage {
-                top: 10px;
-                left: 10px;
-                right: 10px;
-                min-width: auto;
-                max-width: none;
-            }
-        }
-    `;
-    document.head.appendChild(style);
+    // Expose refreshForm to parent window for dashboard refresh button
+    window.refreshForm = function() {
+        clearFormFields(false);
+        setEditMode(false);
+        currentUser = null;
+        window.currentUser = null;
+        userNotFound = false;
+        isUserClosed = false;
+        updateButtonStates();
+        ToastMessages.info('Form refreshed to initial state');
+    };
 
 })();

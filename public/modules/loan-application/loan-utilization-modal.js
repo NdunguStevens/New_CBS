@@ -244,12 +244,17 @@ function toggleWidth() {
 }
 
 function showMessage(message, type) {
-    const icon = {
-        success: '✓',
-        error: '✗',
-        warning: '⚠',
-        info: 'ℹ'
-    };
-
-    alert(`${icon[type] || ''} ${message}`);
+    if (window.parent && window.parent.NotificationService) {
+        window.parent.NotificationService.showToast(message, type);
+    } else if (window.NotificationService) {
+        window.NotificationService.showToast(message, type);
+    } else {
+        const icon = {
+            success: '✓',
+            error: '✗',
+            warning: '⚠',
+            info: 'ℹ'
+        };
+        alert(`${icon[type] || ''} ${message}`);
+    }
 }

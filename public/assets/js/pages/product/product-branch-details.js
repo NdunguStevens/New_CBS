@@ -40,6 +40,334 @@
     });
   };
 
+  const normalizeKey = (value) => {
+    return String(value || "")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+  };
+
+  const buildRecordIndex = (record) => {
+    const index = new Map();
+    if (!record || typeof record !== "object") return index;
+    Object.keys(record).forEach((key) => {
+      index.set(normalizeKey(key), key);
+    });
+    return index;
+  };
+
+  const coerceBoolean = (value) => {
+    if (typeof value === "boolean") return value;
+    if (typeof value === "number") return value === 1;
+    const text = String(value ?? "").trim().toLowerCase();
+    return text === "y" || text === "yes" || text === "true" || text === "1";
+  };
+
+  const formatDateISO = (value) => {
+    if (!value) return "";
+    const text = String(value);
+    const match = text.match(/^\d{4}-\d{2}-\d{2}/);
+    return match ? match[0] : text;
+  };
+
+  const formatDateDisplay = (value) => {
+    const iso = formatDateISO(value);
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+    const [yyyy, mm, dd] = iso.split("-");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthIdx = Math.max(0, Math.min(11, Number(mm) - 1));
+    return `${dd}/${months[monthIdx]}/${yyyy}`;
+  };
+
+  const extractId = (value) => {
+    const text = String(value ?? "").trim();
+    if (!text) return "";
+    // Common patterns: "AL" or "AL - Something" or "AL|Something"
+    const match = text.match(/^([^\s\-|]+)\s*(?:-|\|)\s*.+$/);
+    return match ? match[1].trim() : text;
+  };
+
+  const addSelectOptionIfMissing = (selectEl, value) => {
+    if (!selectEl || selectEl.tagName !== "SELECT") return;
+    const v = value == null ? "" : String(value);
+    if (v === "") return;
+    const exists = Array.from(selectEl.options).some((o) => o.value === v);
+    if (exists) return;
+    const opt = document.createElement("option");
+    opt.value = v;
+    // If it looks like a date/time, show a friendly label.
+    opt.textContent = /^\d{4}-\d{2}-\d{2}/.test(v) ? formatDateDisplay(v) : v;
+    selectEl.appendChild(opt);
+  };
+
+  const getMappedKeyCandidates = (keyMapValue) => {
+    if (!keyMapValue) return [];
+    if (Array.isArray(keyMapValue)) return keyMapValue;
+    return [keyMapValue];
+  };
+
+  const findBestFuzzyKey = (recordIndex, normalizedFieldKey) => {
+    // recordIndex: Map<normalizedKey, originalKey>
+    const keys = Array.from(recordIndex.keys());
+    const candidates = [];
+
+    for (const normKey of keys) {
+      if (!normKey) continue;
+      if (normalizedFieldKey === normKey) continue;
+      const containsEither = normalizedFieldKey.includes(normKey) || normKey.includes(normalizedFieldKey);
+      if (!containsEither) continue;
+      const score = Math.min(normKey.length, normalizedFieldKey.length);
+      candidates.push({ normKey, score });
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+    const best = candidates[0];
+    const second = candidates[1];
+
+    // Guardrails: avoid accidental matches
+    if (!best || best.score < 6) return null;
+    if (second && second.score === best.score) return null;
+
+    return recordIndex.get(best.normKey) || null;
+  };
+
+  const getUnprefixedKey = (rawKey) => {
+    const text = String(rawKey || "");
+    if (/^(Cr|Dr)[A-Z]/.test(text)) return text.slice(2);
+    return "";
+  };
+
+  const bindRecordToForm = (form, record, keyMap = {}) => {
+    if (!form || !record || typeof record !== "object") return;
+    const recordIndex = buildRecordIndex(record);
+    const fields = Array.from(form.querySelectorAll("input, select, textarea"));
+
+    fields.forEach((field) => {
+      const rawKey = field.id || field.name;
+      if (!rawKey) return;
+
+      const mapped = keyMap[rawKey] || keyMap[field.id] || keyMap[field.name] || null;
+      const normalizedFieldKey = normalizeKey(rawKey);
+      let recordKey = null;
+
+      // 1) explicit mapping (can be multiple candidates)
+      for (const candidate of getMappedKeyCandidates(mapped)) {
+        const k = recordIndex.get(normalizeKey(candidate));
+        if (k) {
+          recordKey = k;
+          break;
+        }
+      }
+
+      // 2) direct match by field key
+      if (!recordKey) {
+        recordKey = recordIndex.get(normalizeKey(rawKey)) || null;
+      }
+
+      // 2b) if UI uses Cr*/Dr* prefix but backend doesn't (common for interest fields)
+      if (!recordKey) {
+        const unprefixed = getUnprefixedKey(rawKey);
+        if (unprefixed) {
+          recordKey = recordIndex.get(normalizeKey(unprefixed)) || null;
+        }
+      }
+
+      // 3) fuzzy match as last resort
+      if (!recordKey) {
+        recordKey = findBestFuzzyKey(recordIndex, normalizedFieldKey);
+      }
+      if (!recordKey) return;
+
+      const value = record[recordKey];
+      if (field.type === "checkbox") {
+        field.checked = coerceBoolean(value);
+        return;
+      }
+      if (field.dataset?.pbdDate != null || field.classList?.contains("pbd-date")) {
+        const iso = formatDateISO(value);
+        if (field._flatpickr) {
+          field._flatpickr.setDate(iso || null, false, "Y-m-d");
+        } else {
+          field.value = iso;
+        }
+        return;
+      }
+      if (field.type === "date") {
+        // Native date inputs require yyyy-mm-dd
+        field.value = formatDateISO(value);
+        return;
+      }
+      if (field.tagName === "SELECT") {
+        const nextValue = value == null ? "" : String(value);
+        addSelectOptionIfMissing(field, nextValue);
+        field.value = nextValue;
+        return;
+      }
+
+      const stringValue = value == null ? "" : String(value);
+      const shouldFormatDate =
+        /^\d{4}-\d{2}-\d{2}/.test(stringValue) &&
+        /(date|from|to|createdon|modifiedon|supervisedon|accrual|accrued|applyon|applied|startdate|upto|up to)/i.test(
+          rawKey
+        );
+      field.value = shouldFormatDate ? formatDateDisplay(stringValue) : stringValue;
+    });
+  };
+
+  const setFieldFromRecord = (form, record, fieldId, candidates = []) => {
+    const field = form?.querySelector?.(`#${CSS.escape(fieldId)}`);
+    if (!field || !record || typeof record !== "object") return false;
+
+    const recordIndex = buildRecordIndex(record);
+    const attemptKeys = [fieldId, getUnprefixedKey(fieldId), ...candidates].filter(Boolean);
+    let recordKey = null;
+
+    for (const key of attemptKeys) {
+      const k = recordIndex.get(normalizeKey(key));
+      if (k) {
+        recordKey = k;
+        break;
+      }
+    }
+
+    // As a last resort, scan for keys containing the important token
+    if (!recordKey) {
+      const token = normalizeKey(fieldId).replace(/^cr|^dr/, "");
+      for (const normKey of recordIndex.keys()) {
+        if (normKey && token && normKey.includes(token)) {
+          recordKey = recordIndex.get(normKey);
+          break;
+        }
+      }
+    }
+
+    if (!recordKey) return false;
+    const value = record[recordKey];
+
+    if (field.type === "checkbox") {
+      field.checked = coerceBoolean(value);
+      return true;
+    }
+    if (field.dataset?.pbdDate != null || field.classList?.contains("pbd-date")) {
+      const iso = formatDateISO(value);
+      if (field._flatpickr) {
+        field._flatpickr.setDate(iso || null, false, "Y-m-d");
+      } else {
+        field.value = iso;
+      }
+      return true;
+    }
+    if (field.type === "date") {
+      field.value = formatDateISO(value);
+      return true;
+    }
+    if (field.tagName === "SELECT") {
+      const nextValue = value == null ? "" : String(value);
+      addSelectOptionIfMissing(field, nextValue);
+      field.value = nextValue;
+      return true;
+    }
+
+    const stringValue = value == null ? "" : String(value);
+    const formatted = /^\d{4}-\d{2}-\d{2}/.test(stringValue) ? formatDateDisplay(stringValue) : stringValue;
+    field.value = formatted;
+    return true;
+  };
+
+  const buildBindReport = (form, record, keyMap = {}) => {
+    const report = {
+      matched: [],
+      unmatched: [],
+      availableKeys: record && typeof record === "object" ? Object.keys(record) : []
+    };
+    if (!form || !record || typeof record !== "object") return report;
+
+    const recordIndex = buildRecordIndex(record);
+    const fields = Array.from(form.querySelectorAll("input, select, textarea"));
+
+    fields.forEach((field) => {
+      const rawKey = field.id || field.name;
+      if (!rawKey) return;
+
+      const mapped = keyMap[rawKey] || keyMap[field.id] || keyMap[field.name] || null;
+      const normalizedFieldKey = normalizeKey(rawKey);
+      let recordKey = null;
+
+      for (const candidate of getMappedKeyCandidates(mapped)) {
+        const k = recordIndex.get(normalizeKey(candidate));
+        if (k) {
+          recordKey = k;
+          break;
+        }
+      }
+
+      if (!recordKey) recordKey = recordIndex.get(normalizeKey(rawKey)) || null;
+
+      if (!recordKey) {
+        const unprefixed = getUnprefixedKey(rawKey);
+        if (unprefixed) {
+          recordKey = recordIndex.get(normalizeKey(unprefixed)) || null;
+        }
+      }
+
+      if (!recordKey) recordKey = findBestFuzzyKey(recordIndex, normalizedFieldKey);
+
+      if (recordKey) report.matched.push({ field: rawKey, recordKey });
+      else report.unmatched.push({ field: rawKey });
+    });
+
+    return report;
+  };
+
+  const extractMergedRecord = (response) => {
+    const payload = response?.data && typeof response.data === "object" ? response.data : response;
+
+    // Merge Details, Details01, Details02... into one record.
+    const merged = {};
+    const detailKeys = Object.keys(payload || {}).filter((k) => /^Details\d*$/i.test(k));
+    // Ensure Details01 comes before Details02...
+    detailKeys.sort((a, b) => {
+      const an = a.toLowerCase() === "details" ? 0 : Number(a.replace(/\D/g, "") || "0");
+      const bn = b.toLowerCase() === "details" ? 0 : Number(b.replace(/\D/g, "") || "0");
+      return an - bn;
+    });
+
+    const isNonEmpty = (v) => {
+      if (v == null) return false;
+      if (typeof v === "string") return v.trim() !== "";
+      return true;
+    };
+
+    const mergeRecord = (record) => {
+      if (!record || typeof record !== "object") return;
+      for (const [k, v] of Object.entries(record)) {
+        if (!k) continue;
+        // Prefer the first non-empty value we see.
+        if (!isNonEmpty(merged[k]) && isNonEmpty(v)) {
+          merged[k] = v;
+        }
+        // Otherwise keep existing merged value.
+        if (merged[k] === undefined) merged[k] = v;
+      }
+    };
+
+    for (const key of detailKeys) {
+      const value = payload[key];
+      if (Array.isArray(value)) {
+        value.forEach((row) => mergeRecord(row));
+      } else {
+        mergeRecord(value);
+      }
+    }
+
+    // Fallback to response root if nothing merged
+    if (!Object.keys(merged).length && payload && typeof payload === "object") {
+      Object.assign(merged, payload);
+    }
+
+    return Object.keys(merged).length ? merged : null;
+  };
+
   const setActionState = ({ canEdit, canDelete, canSave, canCancel }) => {
     const editBtn = document.querySelector("[data-pbd-action='edit']");
     const deleteBtn = document.querySelector("[data-pbd-action='delete']");
@@ -52,24 +380,137 @@
     if (cancelBtn) cancelBtn.disabled = !canCancel;
   };
 
+  const isApiSuccess = (response) => {
+    if (!response) return false;
+    const status = response?.Details?.Status || response?.data?.Status || response?.code;
+    return (
+      response?.success === true ||
+      response?.success === "true" ||
+      response?.code === "00" ||
+      response?.code === 0 ||
+      status === "00" ||
+      status === "0" ||
+      status === 0
+    );
+  };
+
+  const setButtonState = (button, enabled) => {
+    if (!button) return;
+    button.style.opacity = enabled ? "1" : "0.5";
+    button.disabled = !enabled;
+  };
+
+  const parseNumberLike = (value) => {
+    const text = String(value ?? "").trim();
+    if (!text) return "";
+    const cleaned = text.replace(/,/g, "");
+    return cleaned;
+  };
+
+  const displayToIsoDate = (value) => {
+    const text = String(value ?? "").trim();
+    if (!text) return "";
+    // Already ISO or ISO-ish
+    const iso = formatDateISO(text);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+
+    // dd/Mon/yyyy -> yyyy-mm-dd
+    const m = text.match(/^(\d{2})\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/(\d{4})$/i);
+    if (m) {
+      const dd = m[1];
+      const mon = m[2].toLowerCase();
+      const yyyy = m[3];
+      const months = {
+        jan: "01",
+        feb: "02",
+        mar: "03",
+        apr: "04",
+        may: "05",
+        jun: "06",
+        jul: "07",
+        aug: "08",
+        sep: "09",
+        oct: "10",
+        nov: "11",
+        dec: "12"
+      };
+      const mm = months[mon];
+      if (mm) return `${yyyy}-${mm}-${dd}`;
+    }
+
+    return text;
+  };
+
+  const clearFormFields = (form, { preserveKeys } = { preserveKeys: true }) => {
+    if (!form) return;
+    const preserved = {
+      BranchId: preserveKeys ? String(document.getElementById("BranchId")?.value || "") : "",
+      BranchName: preserveKeys ? String(document.getElementById("BranchName")?.value || "") : "",
+      ProductId: preserveKeys ? String(document.getElementById("ProductId")?.value || "") : ""
+    };
+
+    const fields = form.querySelectorAll("input, select, textarea");
+    fields.forEach((field) => {
+      if (field.type === "checkbox") {
+        field.checked = false;
+        return;
+      }
+      if (field.tagName === "SELECT") {
+        field.selectedIndex = 0;
+        return;
+      }
+      if (!field.readOnly) {
+        field.value = "";
+      }
+    });
+
+    if (preserveKeys) {
+      const b = document.getElementById("BranchId");
+      const bn = document.getElementById("BranchName");
+      const p = document.getElementById("ProductId");
+      if (b) b.value = preserved.BranchId;
+      if (bn) bn.value = preserved.BranchName;
+      if (p) p.value = preserved.ProductId;
+    }
+  };
+
+  const getFieldValue = (id) => String(document.getElementById(id)?.value ?? "").trim();
+  const getCheckboxBit = (id) => (document.getElementById(id)?.checked ? 1 : 0);
+
   const init = () => {
     const form = document.getElementById("product-branch-details-form");
     if (!form) return;
 
-    const applyMode = (mode) => {
-      form.dataset.pbdMode = mode;
-      setModeLabel(mode);
-      setFeedback(null);
-
-      if (mode === MODES.VIEW) {
-        toggleFormEnabled(form, false);
-        setActionState({ canEdit: true, canDelete: true, canSave: false, canCancel: false });
+    const initDatePickers = () => {
+      const fp = global.flatpickr;
+      if (typeof fp !== "function") {
+        console.warn("[PBD] flatpickr is not available; date dropdowns will not initialize.");
         return;
       }
 
-      toggleFormEnabled(form, true);
-      setActionState({ canEdit: false, canDelete: false, canSave: true, canCancel: true });
+      form.querySelectorAll("input[data-pbd-date], input.pbd-date").forEach((el) => {
+        if (el._flatpickr) return;
+        fp(el, {
+          dateFormat: "Y-m-d", // value posted/saved
+          altInput: true,
+          altFormat: "d/M/Y", // friendly display
+          allowInput: true
+        });
+      });
     };
+
+    initDatePickers();
+
+    const STATES = {
+      DEFAULT: "default",
+      NOT_FOUND: "notFound",
+      FOUND: "found",
+      ADD: "add",
+      EDIT: "edit"
+    };
+
+    let state = STATES.DEFAULT;
+    let currentRecord = null;
 
     const viewBtn = document.querySelector("[data-pbd-action='view']");
     const addBtn = document.querySelector("[data-pbd-action='add']");
@@ -80,22 +521,446 @@
     const viewAllBtn = document.querySelector("[data-pbd-action='viewAll']");
     const backBtn = document.querySelector("[data-pbd-action='back']");
 
-    viewBtn?.addEventListener("click", () => applyMode(MODES.VIEW));
-    addBtn?.addEventListener("click", () => applyMode(MODES.ADD));
-    editBtn?.addEventListener("click", () => applyMode(MODES.EDIT));
+    const applyState = (nextState) => {
+      state = nextState;
 
-    deleteBtn?.addEventListener("click", () => {
-      setFeedback("Delete is not wired yet (UI only).", "warning");
+      // Mode label + form enablement
+      if (state === STATES.ADD) {
+        form.dataset.pbdMode = MODES.ADD;
+        setModeLabel(MODES.ADD);
+        toggleFormEnabled(form, true);
+      } else if (state === STATES.EDIT) {
+        form.dataset.pbdMode = MODES.EDIT;
+        setModeLabel(MODES.EDIT);
+        toggleFormEnabled(form, true);
+      } else {
+        form.dataset.pbdMode = MODES.VIEW;
+        setModeLabel(MODES.VIEW);
+        toggleFormEnabled(form, false);
+      }
+
+      // Button states (match Security Maintenance flow)
+      switch (state) {
+        case STATES.DEFAULT:
+          setButtonState(viewBtn, true);
+          setButtonState(addBtn, false);
+          setButtonState(editBtn, false);
+          setButtonState(deleteBtn, false);
+          setButtonState(saveBtn, false);
+          setButtonState(cancelBtn, true);
+          break;
+        case STATES.NOT_FOUND:
+          setButtonState(viewBtn, true);
+          setButtonState(addBtn, true);
+          setButtonState(editBtn, false);
+          setButtonState(deleteBtn, false);
+          setButtonState(saveBtn, false);
+          setButtonState(cancelBtn, true);
+          break;
+        case STATES.FOUND: {
+          const canDelete =
+            typeof global?.ProductLgLcService?.deleteProductBranchDetail === "function" ||
+            typeof global?.ProductLgLcService?.deleteProductBranchDetails === "function";
+          setButtonState(viewBtn, true);
+          setButtonState(addBtn, false);
+          setButtonState(editBtn, true);
+          setButtonState(deleteBtn, Boolean(canDelete));
+          setButtonState(saveBtn, false);
+          setButtonState(cancelBtn, true);
+          break;
+        }
+        case STATES.ADD:
+        case STATES.EDIT:
+          setButtonState(viewBtn, false);
+          setButtonState(addBtn, false);
+          setButtonState(editBtn, false);
+          setButtonState(deleteBtn, false);
+          setButtonState(saveBtn, true);
+          setButtonState(cancelBtn, true);
+          break;
+      }
+    };
+
+    const fetchBranchDetail = async () => {
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+
+      const ourBranchId = String(document.getElementById("BranchId")?.value || "").trim();
+      const productId = extractId(document.getElementById("ProductId")?.value);
+
+      if (!ourBranchId || !productId) {
+        setFeedback("Enter Branch ID and Product ID first.", "warning");
+        return;
+      }
+
+      setFeedback("Loading branch details...", "info");
+
+      await global.ServiceLoader.loadProductLgLcService();
+      if (!global.ProductLgLcService?.getProductBranchDetail) {
+        setFeedback("ProductLgLcService.getProductBranchDetail is not available.", "danger");
+        return;
+      }
+
+      const session = global.AuthService?.getSession?.() || null;
+      const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+
+      const requestData = {
+        OurBranchID: ourBranchId,
+        ProductID: productId,
+        OperatorID: operatorId || "JOY_WANJA",
+        Direction: "0"
+      };
+
+      const response = await global.ProductLgLcService.getProductBranchDetail(requestData);
+      console.log("Product Branch Detail Response:", response);
+      global.__pbdLastGetBranchDetailResponse = response;
+
+      if (!response?.success) {
+        currentRecord = null;
+        setFeedback(response?.message || "Failed to load branch details.", "danger");
+        applyState(STATES.DEFAULT);
+        return;
+      }
+
+      const record = extractMergedRecord(response);
+      const hasData =
+        record &&
+        (record.OurBranchID || record.BranchID || record.ProductID || record.ValidFrom || record.ValidTo || record.CreatedBy);
+
+      if (!record || !hasData) {
+        currentRecord = null;
+        clearFormFields(form, { preserveKeys: true });
+        setFeedback("No record found. You can click Add to create it.", "warning");
+        applyState(STATES.NOT_FOUND);
+        alert("Product Branch Detail not found. Click Add to create a new record for this Branch and Product.");
+        return;
+      }
+
+      // Map request keys into existing fields if backend returns canonical names
+      const keyMap = {
+        BranchId: ["OurBranchID", "BranchID", "BranchId"],
+        BranchName: ["BranchName", "OurBranchName", "BranchDesc", "BranchDescription"],
+        ProductId: ["ProductID", "ProductId"],
+
+        // Common checkbox name differences
+        IsBlocked: ["IsBlocked", "BranchBlocked", "Blocked"],
+        PrintPassbook: ["PrintPassbook", "PrintPassBook", "IsPrintPassbook"],
+
+        // Common date name differences
+        ValidFrom: ["ValidFrom", "ValidFromDate"],
+        ValidTo: ["ValidTo", "ValidToDate"],
+
+        // Limits / balances
+        MaxActiveAccounts: ["MaxActiveAccounts", "MaxClientAccounts", "MaxAccountPerClient", "MaxAccountPerClient"],
+
+        // Common LC/branch/product naming differences
+        ProductTypes: ["ProductTypeID", "ProductType", "ProductTypes"],
+        Currency: ["CurrencyID", "Currency", "CurrencyCode"],
+        AccountPrefix: ["AccountPrefix", "AccountPrefixID", "Prefix"],
+
+        // Credit interest fields sometimes come without Cr/Dr prefixes
+        CrMinInterestPayable: ["CrMinInterestPayable", "MinInterestPayable", "MinCreditInterest"],
+        CrMinInterestBearingBalance: ["CrMinInterestBearingBalance", "MinInterestBearingBalance", "MinIntBearingBalance"],
+        CrNextInterestApplyOn: ["CrNextInterestApplyOn", "NextInterestApplyOn", "NextCrIntApplyDate"],
+        CrInterestStartDate: ["CrInterestStartDate", "InterestStartDate", "CreditIntStartDate"],
+        CrNextAccrualOn: ["CrNextAccrualOn", "NextAccrualOn", "NextCrIntAccrualDate"],
+
+        CrInterestAppliedUpto: [
+          "CrInterestAppliedUpto",
+          "CrInterestAppliedUpTo",
+          "InterestAppliedUpto",
+          "InterestAppliedUptoCr",
+          "InterestAppliedUptoCredit",
+          "CrIntAppliedUpto",
+          "CreditInterestAppliedUpto",
+          "CreditInterestAppliedUpTo"
+        ],
+        CrInterestAccruedUpto: [
+          "CrInterestAccruedUpto",
+          "CrInterestAccruedUpTo",
+          "InterestAccruedUpto",
+          "InterestAccruedUptoCr",
+          "InterestAccruedUptoCredit",
+          "CrIntAccruedUpto",
+          "CreditInterestAccruedUpto",
+          "CreditInterestAccruedUpTo"
+        ],
+
+        DrMinInterestChargeable: ["DrMinInterestChargeable", "MinInterestChargeable", "MinDbInterest"],
+        DrMinPenalInterest: ["DrMinPenalInterest", "MinPenalInterest", "MinPenaltyInterest"],
+        DrNextInterestApplyOn: ["DrNextInterestApplyOn", "NextInterestApplyOn", "NextDbIntApplyDate"],
+        DrInterestStartDate: ["DrInterestStartDate", "InterestStartDate", "DebitIntStartDate"],
+        DrNextAccrualOn: ["DrNextAccrualOn", "NextAccrualOn", "NextDbAccrualDate"],
+        DrNextLossProvisionOn: ["DrNextLossProvisionOn", "NextLossProvisionOn", "NextLossProvisionDate"],
+        DrNextPenaltyApplyOn: ["DrNextPenaltyApplyOn", "NextPenaltyApplyOn", "NextPenaltyApplyDate"],
+
+        DrEmiAccruedUpto: ["DrEmiAccruedUpto", "DrEMIAccruedUpto", "EmiAccruedUpto", "EMIAccruedUpto", "DbEMIAccruedDate"],
+        DrInterestAppliedUpto: ["DrInterestAppliedUpto", "InterestAppliedUptoDr", "InterestAppliedUptoDebit"],
+        DrLossProvisionUpto: ["DrLossProvisionUpto", "LossProvisionUpto", "LossProvisionUpTo", "DebitLossProvisionUpto"],
+        DrInterestAccruedUpto: [
+          "DrInterestAccruedUpto",
+          "InterestAccruedUptoDr",
+          "InterestAccruedUptoDebit",
+          "DebitInterestAccruedUpto",
+          "DebitInterestAccruedUpTo"
+        ],
+        DrPenaltyAppliedUpto: ["DrPenaltyAppliedUpto", "PenaltyAppliedUpto", "PenaltyAppliedUpTo"],
+
+        // Audit fields
+        CreatedBy: ["CreatedBy", "CreatedByID"],
+        CreatedOn: ["CreatedOn", "CreatedDate"],
+        ModifiedBy: ["ModifiedBy", "ModifiedByID"],
+        ModifiedOn: ["ModifiedOn", "ModifiedDate"],
+        SupervisedBy: ["SupervisedBy", "SupervisedByID"],
+        SupervisedOn: ["SupervisedOn", "SupervisedDate"]
+      };
+
+      bindRecordToForm(form, record, keyMap);
+
+      // Ensure accrued/applied date fields populate even when backend uses generic key names.
+      const crAccruedOk = setFieldFromRecord(form, record, "CrInterestAccruedUpto", [
+        "InterestAccruedUpto",
+        "InterestAccruedUpTo",
+        "InterestAccruedUptoDate",
+        "CrInterestAccruedUptoDate",
+        "CrIntAccruedUpto",
+        "CrIntAccruedUpTo",
+        "CrIntAccruedDate"
+      ]);
+
+      const drAccruedOk = setFieldFromRecord(form, record, "DrInterestAccruedUpto", [
+        "InterestAccruedUpto",
+        "InterestAccruedUpTo",
+        "InterestAccruedUptoDate",
+        "DrInterestAccruedUptoDate",
+        "DrIntAccruedUpto",
+        "DrIntAccruedUpTo",
+        "DbIntAccruedDate"
+      ]);
+
+      setFieldFromRecord(form, record, "CrInterestAppliedUpto", [
+        "InterestAppliedUpto",
+        "InterestAppliedUpTo",
+        "CrIntAppliedDate"
+      ]);
+
+      setFieldFromRecord(form, record, "DrInterestAppliedUpto", [
+        "InterestAppliedUpto",
+        "InterestAppliedUpTo",
+        "DbIntAppliedDate"
+      ]);
+
+      setFieldFromRecord(form, record, "DrPenaltyAppliedUpto", ["PenaltyAppliedDate"]);
+      setFieldFromRecord(form, record, "DrLossProvisionUpto", ["LossProvisionDate"]);
+
+      if (!crAccruedOk) {
+        console.warn("[PBD] Could not bind CrInterestAccruedUpto; check __pbdLastMergedRecord keys.");
+      }
+      if (!drAccruedOk) {
+        console.warn("[PBD] Could not bind DrInterestAccruedUpto; check __pbdLastMergedRecord keys.");
+      }
+      const bindReport = buildBindReport(form, record, keyMap);
+      global.__pbdLastMergedRecord = record;
+      global.__pbdLastBindReport = bindReport;
+
+      if (bindReport.unmatched.length) {
+        console.groupCollapsed(`[PBD] Unmatched fields (${bindReport.unmatched.length})`);
+        console.table(bindReport.unmatched);
+        console.info("[PBD] Available record keys:", bindReport.availableKeys);
+        console.groupEnd();
+      }
+      currentRecord = record;
+      setFeedback("Branch details loaded.", "success");
+      applyState(STATES.FOUND);
+    };
+
+    viewBtn?.addEventListener("click", async () => {
+      applyState(STATES.DEFAULT);
+      await fetchBranchDetail();
     });
 
-    saveBtn?.addEventListener("click", () => {
-      setFeedback("Saved (UI stub). Hook this to your API when ready.", "success");
-      applyMode(MODES.VIEW);
+    addBtn?.addEventListener("click", () => {
+      currentRecord = null;
+      clearFormFields(form, { preserveKeys: true });
+      setFeedback("Add mode: enter details then Save.", "info");
+      applyState(STATES.ADD);
+    });
+
+    editBtn?.addEventListener("click", () => {
+      if (!currentRecord) {
+        alert("No record loaded to edit.");
+        return;
+      }
+      setFeedback("Edit mode: update details then Save.", "info");
+      applyState(STATES.EDIT);
+    });
+
+    deleteBtn?.addEventListener("click", async () => {
+      if (!currentRecord) {
+        alert("No record loaded to delete.");
+        return;
+      }
+
+      const confirmed = confirm("Are you sure you want to delete this Product Branch Detail?");
+      if (!confirmed) return;
+
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+      await global.ServiceLoader.loadProductLgLcService();
+
+      const deleteFn =
+        global.ProductLgLcService?.deleteProductBranchDetail || global.ProductLgLcService?.deleteProductBranchDetails;
+      if (typeof deleteFn !== "function") {
+        setFeedback(
+          "Delete is not available yet (missing delete SP/service method).",
+          "warning"
+        );
+        return;
+      }
+
+      try {
+        setFeedback("Deleting...", "info");
+        const session = global.AuthService?.getSession?.() || null;
+        const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+        const bankId =
+          session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+        const ourBranchId = getFieldValue("BranchId");
+        const productId = extractId(getFieldValue("ProductId"));
+
+        const requestData = {
+          BankID: bankId,
+          OurBranchID: ourBranchId,
+          ProductID: productId,
+          OperatorID: operatorId,
+          UpdateCount: currentRecord?.UpdateCount || 0
+        };
+
+        const response = await deleteFn.call(global.ProductLgLcService, requestData);
+        global.__pbdLastDeleteResponse = response;
+
+        if (!isApiSuccess(response)) {
+          const msg = response?.Details?.Message || response?.data?.Message || response?.message || "Delete failed.";
+          setFeedback(msg, "danger");
+          return;
+        }
+
+        clearFormFields(form, { preserveKeys: true });
+        currentRecord = null;
+        setFeedback("Deleted successfully.", "success");
+        applyState(STATES.DEFAULT);
+      } catch (err) {
+        console.error("[PBD] Delete failed:", err);
+        setFeedback("Delete failed. Check console for details.", "danger");
+      }
+    });
+
+    saveBtn?.addEventListener("click", async () => {
+      const ourBranchId = getFieldValue("BranchId");
+      const productId = extractId(getFieldValue("ProductId"));
+      if (!ourBranchId || !productId) {
+        setFeedback("Branch ID and Product ID are required.", "warning");
+        return;
+      }
+
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+
+      setFeedback("Saving...", "info");
+
+      await global.ServiceLoader.loadProductLgLcService();
+      if (!global.ProductLgLcService?.addEditProductBranchDetail) {
+        setFeedback("ProductLgLcService.addEditProductBranchDetail is not available.", "danger");
+        return;
+      }
+
+      const session = global.AuthService?.getSession?.() || null;
+      const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+      const bankId =
+        session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+
+      const requestData = {
+        BankID: bankId,
+        OurBranchID: ourBranchId,
+        ProductID: productId,
+        ValidFrom: displayToIsoDate(getFieldValue("ValidFrom")),
+        ValidTo: displayToIsoDate(getFieldValue("ValidTo")),
+        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")),
+        MinimumBalance: parseNumberLike(getFieldValue("MinimumBalance")),
+        PrintPassbook: getCheckboxBit("PrintPassbook"),
+
+        // Credit
+        MinIntBearingBalance: parseNumberLike(getFieldValue("CrMinInterestBearingBalance")),
+        MinCreditInterest: parseNumberLike(getFieldValue("CrMinInterestPayable")),
+        CreditIntStartDate: displayToIsoDate(getFieldValue("CrInterestStartDate")),
+        NextCrIntApplyDate: displayToIsoDate(getFieldValue("CrNextInterestApplyOn")),
+        NextCrIntAccrualDate: displayToIsoDate(getFieldValue("CrNextAccrualOn")),
+
+        // Debit
+        MinDbInterest: parseNumberLike(getFieldValue("DrMinInterestChargeable")),
+        MinPenaltyInterest: parseNumberLike(getFieldValue("DrMinPenalInterest")),
+        DebitIntStartDate: displayToIsoDate(getFieldValue("DrInterestStartDate")),
+        NextDbIntApplyDate: displayToIsoDate(getFieldValue("DrNextInterestApplyOn")),
+        NextDbAccrualDate: displayToIsoDate(getFieldValue("DrNextAccrualOn")),
+        NextPenaltyApplyDate: displayToIsoDate(getFieldValue("DrNextPenaltyApplyOn")),
+        NextLossProvisionDate: displayToIsoDate(getFieldValue("DrNextLossProvisionOn")),
+
+        CreatedBy: getFieldValue("CreatedBy") || operatorId,
+        CreatedOn: displayToIsoDate(getFieldValue("CreatedOn")),
+        ModifiedBy: operatorId,
+        ModifiedOn: displayToIsoDate(getFieldValue("ModifiedOn")),
+        SupervisedBy: getFieldValue("SupervisedBy"),
+        // UpdateCount: currentRecord?.UpdateCount || 2,
+        UpdateCount: state === STATES.EDIT ? currentRecord?.UpdateCount || 0 : 1,
+        ActivateAll: getFieldValue("ActivateAll"),
+        ReportingTo: getFieldValue("ReportingTo")
+      };
+
+      global.__pbdLastSaveRequestData = requestData;
+
+      try {
+        const response = await global.ProductLgLcService.addEditProductBranchDetail(requestData);
+        global.__pbdLastSaveResponse = response;
+
+        if (!isApiSuccess(response)) {
+          const msg = response?.Details?.Message || response?.data?.Message || response?.message || "Save failed.";
+          setFeedback(msg, "danger");
+          return;
+        }
+
+        setFeedback("Saved successfully.", "success");
+        // Refresh from backend to get latest UpdateCount + computed fields
+        await fetchBranchDetail();
+      } catch (err) {
+        console.error("[PBD] Save failed:", err);
+        setFeedback("Save failed. Check console for details.", "danger");
+      }
     });
 
     cancelBtn?.addEventListener("click", () => {
-      setFeedback("Cancelled (UI stub).", "info");
-      applyMode(MODES.VIEW);
+      if (state === STATES.ADD) {
+        clearFormFields(form, { preserveKeys: true });
+        setFeedback("Cancelled.", "info");
+        applyState(STATES.DEFAULT);
+        return;
+      }
+      if (state === STATES.EDIT) {
+        if (currentRecord) {
+          // Re-bind original record
+          bindRecordToForm(form, currentRecord, {});
+        }
+        setFeedback("Cancelled.", "info");
+        applyState(currentRecord ? STATES.FOUND : STATES.DEFAULT);
+        return;
+      }
+      // Default / NotFound / Found
+      setFeedback(null);
+      applyState(currentRecord ? STATES.FOUND : STATES.DEFAULT);
     });
 
     viewAllBtn?.addEventListener("click", () => {
@@ -116,7 +981,7 @@
       event.preventDefault();
     });
 
-    applyMode(MODES.VIEW);
+    applyState(STATES.DEFAULT);
   };
 
   if (document.readyState === "loading") {

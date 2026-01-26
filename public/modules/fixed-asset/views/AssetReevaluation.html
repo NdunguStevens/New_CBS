@@ -28,9 +28,9 @@
                 <div class="arev-row arev-row--branch">
                   <div class="arev-label">Branch ID</div>
                   <div class="arev-branch">
-                    <input id="branchId" type="text" class="form-control arev-branch__id" value="0101" />
-                    <input id="branchName" type="text" class="form-control arev-branch__name" value="Head Office" />
-                    <button type="button" class="arev-lookup" aria-label="Lookup branch" title="Lookup">
+                    <input id="branchId" type="text" class="bs-input-text arev-branch__id" value="0101" />
+                    <input id="branchName" type="text" class="bs-input-text arev-branch__name" value="Head Office" />
+                    <button type="button" class="arev-lookup bs-btn" aria-label="Lookup branch" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -39,8 +39,8 @@
                 <div class="arev-row">
                   <div class="arev-label">Reevaluation ID</div>
                   <div class="arev-field arev-field--lookup">
-                    <input id="reevaluationId" type="text" class="form-control arev-short" />
-                    <button type="button" class="arev-lookup" aria-label="Lookup reevaluation" title="Lookup">
+                    <input id="reevaluationId" type="text" class="bs-input-text arev-short" />
+                    <button type="button" class="arev-lookup bs-btn" aria-label="Lookup reevaluation" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -49,8 +49,8 @@
                 <div class="arev-row">
                   <div class="arev-label">Asset ID</div>
                   <div class="arev-field arev-field--lookup">
-                    <input id="assetId" type="text" class="form-control arev-short" />
-                    <button type="button" class="arev-lookup" aria-label="Lookup asset" title="Lookup">
+                    <input id="assetId" type="text" class="bs-input-text arev-short" />
+                    <button type="button" class="arev-lookup bs-btn" aria-label="Lookup asset" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -59,7 +59,7 @@
                 <div class="arev-row">
                   <div class="arev-label">Reevaluation Type</div>
                   <div class="arev-field">
-                    <select id="reevaluationType" class="form-select arev-select">
+                    <select id="reevaluationType" class="bs-select arev-select">
                       <option selected>--Select--</option>
                       <option>Increase</option>
                       <option>Decrease</option>
@@ -70,22 +70,22 @@
                 <div class="arev-row">
                   <div class="arev-label">Reevaluation Amount</div>
                   <div class="arev-field">
-                    <input id="reevaluationAmount" type="text" class="form-control arev-short" />
+                    <input id="reevaluationAmount" type="text" class="bs-input-text arev-short" />
                   </div>
                 </div>
 
                 <div class="arev-row">
                   <div class="arev-label">Reevaluation Period</div>
                   <div class="arev-field">
-                    <input id="reevaluationPeriod" type="text" class="form-control arev-short" />
+                    <input id="reevaluationPeriod" type="text" class="bs-input-text arev-short" />
                   </div>
                 </div>
 
                 <div class="arev-row">
                   <div class="arev-label">Reevaluation By</div>
                   <div class="arev-field arev-field--lookup">
-                    <input id="reevaluationBy" type="text" class="form-control arev-short" />
-                    <button type="button" class="arev-lookup" aria-label="Lookup reevaluation by" title="Lookup">
+                    <input id="reevaluationBy" type="text" class="bs-input-text arev-short" />
+                    <button type="button" class="arev-lookup bs-btn" aria-label="Lookup reevaluation by" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -94,8 +94,8 @@
                 <div class="arev-row">
                   <div class="arev-label">Reevaluation Date</div>
                   <div class="arev-field arev-field--lookup">
-                    <input id="reevaluationDate" type="text" class="form-control arev-date" placeholder="--Select--" />
-                    <button type="button" class="arev-lookup" aria-label="Pick reevaluation date" title="Pick date">
+                    <input id="reevaluationDate" type="text" class="bs-input-date arev-date" placeholder="--Select--" />
+                    <button type="button" class="arev-lookup bs-btn" aria-label="Pick reevaluation date" title="Pick date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
@@ -104,7 +104,7 @@
                 <div class="arev-row arev-row--remarks">
                   <div class="arev-label">Remarks</div>
                   <div class="arev-field">
-                    <textarea id="remarks" class="form-control" rows="4"></textarea>
+                    <textarea id="remarks" class="bs-textarea" rows="4"></textarea>
                   </div>
                 </div>
               </div>
@@ -119,14 +119,14 @@
                   <div class="row g-2">
                     <div class="col-6">
                       <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="createdBy">Created By</label>
-                        <input id="createdBy" type="text" class="form-control" />
+                        <label class="bs-label" for="createdBy">Created By</label>
+                        <input id="createdBy" type="text" class="bs-input-text" />
                       </div>
                     </div>
                     <div class="col-6">
                       <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="createdOn">Created On</label>
-                        <input id="createdOn" type="text" class="form-control" />
+                        <label class="bs-label" for="createdOn">Created On</label>
+                        <input id="createdOn" type="text" class="bs-input-text" />
                       </div>
                     </div>
                   </div>
@@ -136,14 +136,14 @@
                   <div class="row g-2">
                     <div class="col-6">
                       <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="supervisedBy">Supervised By</label>
-                        <input id="supervisedBy" type="text" class="form-control" />
+                        <label class="bs-label" for="supervisedBy">Supervised By</label>
+                        <input id="supervisedBy" type="text" class="bs-input-text" />
                       </div>
                     </div>
                     <div class="col-6">
                       <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="supervisedOn">Supervised On</label>
-                        <input id="supervisedOn" type="text" class="form-control" />
+                        <label class="bs-label" for="supervisedOn">Supervised On</label>
+                        <input id="supervisedOn" type="text" class="bs-input-text" />
                       </div>
                     </div>
                   </div>

@@ -2,6 +2,8 @@
 
 /* Theme Configuration page tweaks (keep consistent with System Utilities screens) */
 
+<<<<<<< HEAD
+=======
 body[data-page="theme-configuration"] {
   background: var(--page-bg, #f4f6fb);
   color: var(--text-dark);
@@ -31,6 +33,7 @@ body[data-page="theme-configuration"] .preview-pane {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
+>>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
 body[data-page="theme-configuration"] .section-title {
   margin: 14px 0 8px;
   font-weight: 700;

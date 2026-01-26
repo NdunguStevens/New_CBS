@@ -158,17 +158,20 @@
       const getOperatorId = () => (typeof window.getOperatorId === 'function' ? window.getOperatorId() : 'web_portal');
       const getOurBranchId = () => getValue('BranchID');
 
+      // Create modal instances once and reuse them
+      const branchModal = new SearchModal({
+        prefix: 'lm-branch-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // BranchID search
       const branchSearchBtn = document.querySelector('button[aria-label="Lookup branch"]');
       if (branchSearchBtn) {
         branchSearchBtn.addEventListener('click', (e) => {
           e.preventDefault();
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          branchModal.open({
             tableID: 'BranchID',
             searchFields: [
               { name: 'BranchID', label: 'Branch ID', column: 'OurBranchID' },
@@ -194,6 +197,14 @@
         });
       }
 
+      // Create client modal instance
+      const clientModal = new SearchModal({
+        prefix: 'lm-client-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // ClientID search
       const clientSearchBtn = document.querySelector('button[aria-label="Search client"]');
       if (clientSearchBtn) {
@@ -204,12 +215,7 @@
             alert('Please enter Branch ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          clientModal.open({
             tableID: 'ClientAccountID',
             whereStmt: `ProductTypeID='LN' AND OurBranchID = '${branchID}'`,
             searchFields: [
@@ -235,6 +241,14 @@
         });
       }
 
+      // Create account modal instance
+      const accountModal = new SearchModal({
+        prefix: 'lm-account-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // AccountID search
       const accountSearchBtn = document.querySelector('button[aria-label="Search account"]');
       if (accountSearchBtn) {
@@ -246,16 +260,11 @@
             alert('Please enter Branch ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
           let whereStmt = `OurBranchID = '${branchID}'`;
           if (clientID) {
             whereStmt += ` AND ClientID = '${clientID}'`;
           }
-          modal.open({
+          accountModal.open({
             tableID: 'LoanID',
             whereStmt,
             searchFields: [
@@ -283,6 +292,14 @@
         });
       }
 
+      // Create loan series modal instance
+      const loanSeriesModal = new SearchModal({
+        prefix: 'lm-loanseries-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // LoanSeries search
       const loanSeriesSearchBtn = document.querySelector('button[aria-label="Search loan series"]');
       if (loanSeriesSearchBtn) {
@@ -294,12 +311,7 @@
             alert('Please enter Branch ID and Account ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          loanSeriesModal.open({
             tableID: 'LoanSeriesID',
             whereStmt: `OurBranchID = '${branchID}' AND AccountID = '${accountID}'`,
             searchFields: [
@@ -326,6 +338,14 @@
         });
       }
 
+      // Create repayment modal instance
+      const repaymentModal = new SearchModal({
+        prefix: 'lm-repayment-search',
+        moduleID,
+        getOperatorId,
+        getOurBranchId
+      });
+
       // MainRepaymentAccountID search
       const repaymentSearchBtn = document.querySelector('button[aria-label="Search repayment account"]');
       if (repaymentSearchBtn) {
@@ -336,12 +356,7 @@
             alert('Please enter Client ID first');
             return;
           }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
+          repaymentModal.open({
             tableID: 'RepaymentAccountID',
             whereStmt: `ClientID = '${clientID}'`,
             searchFields: [
@@ -682,16 +697,39 @@
       el.value = value == null ? "" : String(value);
     }
 
+
+    function formatDateDDMMYYYY(dateStr) {
+      if (!dateStr) return "";
+      let text = String(dateStr);
+      // Remove time if present
+      if (text.includes("T")) text = text.split("T")[0];
+      // Accept YYYY-MM-DD or YYYY/MM/DD
+      const match = text.match(/^(\d{4})[-\/](\d{2})[-\/](\d{2})$/);
+      if (match) {
+        return `${match[3]}-${match[2]}-${match[1]}`;
+      }
+      // Already DD-MM-YYYY or invalid, return as is
+      return text;
+    }
+
     function toDateOnly(value) {
       if (!value) return "";
       const text = String(value);
-      // Common API format: 2024-12-17T00:00:00
       if (text.includes("T")) return text.split("T")[0];
       return text;
     }
 
     function setDateValue(id, value) {
-      setInputValue(id, toDateOnly(value));
+      // Use DD-MM-YYYY for specific date fields
+      const ddmmyyyyFields = [
+        "LoanStatementFromDate", "LoanStatementToDate",
+        "DisbursedDate", "LastRescheduleDate", "SanctionDate", "InstallmentStartDate", "MaturityDate"
+      ];
+      if (ddmmyyyyFields.includes(id)) {
+        setInputValue(id, formatDateDDMMYYYY(value));
+      } else {
+        setInputValue(id, toDateOnly(value));
+      }
     }
 
     function setCheckboxValue(id, value) {
@@ -956,6 +994,14 @@
       console.log('[LoanMaintenance] ===== ENTERING ENTRY MODE =====');
       currentMode = "entry";
       setAllFieldsDisabled(false);
+      
+      // Enable all search buttons in Entry mode
+      const searchButtons = form?.querySelectorAll('button.btn-outline-primary') || [];
+      searchButtons.forEach((btn) => {
+        btn.disabled = false;
+      });
+      console.log('[LoanMaintenance] Search buttons enabled, count:', searchButtons.length);
+      
       // In Entry mode: Only View is enabled, Edit/Save/Cancel are disabled
       setActionButtonsState({ view: true, edit: false, save: false, cancel: false });
       console.log('[LoanMaintenance] Entry mode set: View=enabled, Edit/Save/Cancel=disabled');
@@ -1364,29 +1410,30 @@
     const backBtn = document.getElementById("lmSubwindowBack");
 
     const viewRoutes = new Map([
-      ["installment-schedule", "View/Installment-Schedule/installment-schedule.html"],
-      ["loan-statement", "View/Loan-Statement/loan-statement.html"],
-      ["penalty-interest-waive-off-history", "View/Penalty-Interest-Waive-Off-History/penalty-interest-waive-off-history.html"],
-      ["loan-history", "View/Loan-History/loan-history.html"],
-      ["guarantors", "View/Guarantors/guarantors.html"],
-      ["loan-interest-worksheet", "View/Loan-Interest-Worksheet/loan-interest-worksheet.html"],
+      ["installment-schedule", "View/installment-schedule.html"],
+      ["loan-statement", "View/loan-statement.html"],
+      ["penalty-interest-waive-off-history", "View/penalty-interest-waive-off-history.html"],
+      ["loan-history", "View/loan-history.html"],
+      ["guarantors", "View/guarantors.html"],
+      ["loan-interest-worksheet", "View/loan-interest-worksheet.html"],
     ]);
 
     const dataEntryRoutes = new Map([
-      ["loan-collaterals", "Data-Entry/Loan-Collaterals/loan-collaterals.html"],
-      ["writeoff-recovery", "Data-Entry/Writeoff-Recovery/writeoff-recovery.html"],
-      ["insurance", "Data-Entry/Loan-Insurance/insurance.html"],
-      ["guarantor", "Data-Entry/Guarantor/guarantor.html"],
-      ["user-defined-fields", "Data-Entry/User-Defined-Fields-Loan/user-defined-fields.html"],
-      ["release-freeze", "Data-Entry/Release-Freeze-Instruction/release-freeze.html"],
-      // Legacy alias: these were treated as two separate menus, but are one module.
-      ["instruction", "Data-Entry/Release-Freeze-Instruction/release-freeze.html"],
-      ["loan-closing-opening", "Data-Entry/Loan-Closing-Opening/loan-closing-opening.html"],
-      ["loan-legal-remarks", "Data-Entry/Loan-Legal-Remarks/loan-legal-remarks.html"],
-      ["loan-utilization", "Data-Entry/Loan-Utilization/loan-utilization.html"],
-      ["loan-repayment-reversal", "Data-Entry/Loan-Repayment-Reversal/loan-repayment-reversal.html"],
-      ["legal-expense", "Data-Entry/Legal-Expense/legal-expense.html"],
-      ["repayment-accounts", "Data-Entry/Repayment-Accounts/repayment-accounts.html"],
+      ["guarantor", "dataentry/guarantor.html"],
+      ["instruction", "dataentry/instruction.html"],
+      ["insurance", "dataentry/insurance.html"],
+      ["legal-expense", "dataentry/legal-expense.html"],
+      ["loan-closing-opening", "dataentry/loan-closing-opening.html"],
+      ["loan-collaterals", "dataentry/loan-collaterals.html"],
+      ["loan-legal-remarks", "dataentry/loan-legal-remarks.html"],
+      ["loan-repayment-reversal", "dataentry/loan-repayment-reversal.html"],
+      ["loan-utilization", "dataentry/loan-utilization.html"],
+      ["repayment-accounts", "dataentry/repayment-accounts.html"],
+      ["release-freeze", "dataentry/release-freeze.html"],
+      ["user-defined-fields", "dataentry/user-defined-fields.html"],
+      ["writeoff-recovery", "dataentry/writeoff-recovery.html"],
+      ["loan-utilization-modal", "dataentry/loan-utilization-modal.html"],
+      ["repayment-accounts-modal", "dataentry/repayment-accounts-modal.html"],
     ]);
 
     let currentMainKey = "view";
@@ -1438,6 +1485,7 @@
         "lm-subwindow--no-actions",
         key === "loan-repayment-reversal" ||
           key === "installment-schedule" ||
+          key === "loan-history" ||
           key === "guarantors" ||
           key === "writeoff-recovery" ||
           key === "release-freeze" ||

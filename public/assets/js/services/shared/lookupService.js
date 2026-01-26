@@ -228,7 +228,15 @@
     }
 
     async getDepreciationFrequencies() {
-      return getSystemCodeOptions("FrequencyID");
+      const options = await getSystemCodeOptions("CompFrequencyID");
+      if (options && options.length > 0) return options;
+
+      return [
+        { value: "MTH", label: "Monthly", order: 1 },
+        { value: "QTR", label: "Quarterly", order: 2 },
+        { value: "HLF", label: "Half Yearly", order: 3 },
+        { value: "YLY", label: "Yearly", order: 4 }
+      ];
     }
 
     // Client Maintenance (Other Details / KYC) lookups
@@ -250,6 +258,74 @@
 
     async getOperatingModes() {
       return getSystemCodeOptions("OperatingModeID");
+    }
+
+    async getSecurityTypes() {
+      return getSystemCodeOptions("SecurityTypeID");
+    }
+
+    async getSecurityCategories() {
+      return getSystemCodeOptions("SecurityCategory");
+    }
+
+    async getRedemptionTypes() {
+      return getSystemCodeOptions("RedeemType");
+    }
+
+    async getMoneyMarketTypes() {
+      return getSystemCodeOptions("MoneyMarketTypeID");
+    }
+
+    async getMoneyMarketPurposes() {
+      return getSystemCodeOptions("MoneyMarketPurposeID");
+    }
+
+    async getBuySellTypes() {
+      return getSystemCodeOptions("BuySellID");
+    }
+
+    // Treasury: Buy/Sell dropdown (data-lookup="BuySell" => LookupService.getBuySell)
+    async getBuySell() {
+      // Prefer an env-specific CodeID, but fall back to generic BuySellID.
+      // Example override:
+      // Environment.systemCodeIds = { BuySell: "BuySellTypeID" }
+      const primaryCodeId = resolveCodeId("BuySell", "BuySell");
+      const primary = await getSystemCodeOptions(primaryCodeId);
+      if (Array.isArray(primary) && primary.length) return primary;
+
+      return getSystemCodeOptions("BuySellID");
+    }
+
+    async getTransactionModes() {
+      return getSystemCodeOptions("TrxModeID");
+    }
+
+    // Treasury: FX Transfer Mode dropdown (data-lookup="FXTransferMode" => LookupService.getFXTransferMode)
+    async getFXTransferMode() {
+      // Prefer an FX-specific CodeID, but fall back to generic Trx Modes.
+      // Example override:
+      // Environment.systemCodeIds = { FXTransferMode: "FXTransferModeID" }
+      const primaryCodeId = resolveCodeId("FXTransferMode", "FXTransferMode");
+      const primary = await getSystemCodeOptions(primaryCodeId);
+      if (Array.isArray(primary) && primary.length) return primary;
+
+      return getSystemCodeOptions("TrxModeID");
+    }
+
+    async getDealTypes() {
+      return getSystemCodeOptions("DealTypeID");
+    }
+
+    // Treasury: FX Deal Type dropdown (data-lookup="FXDealType" => LookupService.getFXDealType)
+    async getFXDealType() {
+      // Prefer an FX-specific CodeID, but fall back to generic Deal Types.
+      // Example override:
+      // Environment.systemCodeIds = { FXDealType: "FXDealTypeID" }
+      const primaryCodeId = resolveCodeId("FXDealType", "FXDealType");
+      const primary = await getSystemCodeOptions(primaryCodeId);
+      if (Array.isArray(primary) && primary.length) return primary;
+
+      return getSystemCodeOptions("DealTypeID");
     }
 
     /**
@@ -286,7 +362,7 @@
     async searchClients(term) {
       return this.performLookup(term, "CLIENT_MAINTENANCE");
     }
-        async searchUsers(term) {
+    async searchUsers(term) {
       return this.performLookup(term, "USER_MAINTENANCE");
     }
 
@@ -309,6 +385,21 @@
         LanguageID: 'en'
       };
       const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    /**
+     * Get branches
+     * @param {object} requestData - { BankID }
+     * @returns {Promise} Branch search results
+     */
+    async getBranches(requestData = {}) {
+      const formId = "dbo.pc_SearchSystemBranches";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
+      
+      envelope.RequestID = formId;
+      envelope.FormId = formId;
+      
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 

@@ -13,6 +13,99 @@
   const LoanApplicationService = window.LoanApplicationService;
   const SearchService = window.SearchService;
 
+  /**
+   * Show a styled confirmation modal (replaces browser confirm())
+   * @param {Object} options - Configuration options
+   * @param {string} options.title - Modal title
+   * @param {string} options.heading - Heading in body
+   * @param {string} options.message - Message text
+   * @param {string} options.confirmText - Button text
+   * @param {string} options.type - 'primary', 'success', 'warning', 'danger', 'info'
+   * @param {string} options.icon - Bootstrap icon class (e.g., 'bi-check-circle')
+   * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled
+   */
+  function showConfirmModal(options = {}) {
+      return new Promise((resolve) => {
+          const modalEl = document.getElementById('confirmActionModal');
+          if (!modalEl) {
+              // Fallback to native confirm if modal doesn't exist
+              resolve(confirm(options.message || 'Are you sure?'));
+              return;
+          }
+
+          const defaults = {
+              title: 'Confirm Action',
+              heading: 'Confirm',
+              message: 'Are you sure you want to proceed?',
+              confirmText: 'Confirm',
+              type: 'primary',
+              icon: 'bi-question-circle-fill'
+          };
+
+          const config = { ...defaults, ...options };
+
+          // Color mapping
+          const colors = {
+              primary: { bg: 'rgba(74, 144, 226, 0.1)', text: 'text-primary', btn: 'btn-primary' },
+              success: { bg: 'rgba(39, 174, 96, 0.1)', text: 'text-success', btn: 'btn-success' },
+              warning: { bg: 'rgba(243, 156, 18, 0.1)', text: 'text-warning', btn: 'btn-warning' },
+              danger: { bg: 'rgba(231, 76, 60, 0.1)', text: 'text-danger', btn: 'btn-danger' },
+              info: { bg: 'rgba(52, 152, 219, 0.1)', text: 'text-info', btn: 'btn-info' }
+          };
+
+          const colorConfig = colors[config.type] || colors.primary;
+
+          // Update modal content
+          const titleEl = document.getElementById('confirmActionTitle');
+          const headingEl = document.getElementById('confirmActionHeading');
+          const messageEl = document.getElementById('confirmActionMessage');
+          const iconWrapper = document.getElementById('confirmActionIconWrapper');
+          const bodyIcon = document.getElementById('confirmActionBodyIcon');
+          const confirmBtn = document.getElementById('confirmActionBtn');
+          const btnTextEl = document.getElementById('confirmActionBtnText');
+          const btnIconEl = document.getElementById('confirmActionBtnIcon');
+
+          if (titleEl) titleEl.textContent = config.title;
+          if (headingEl) headingEl.textContent = config.heading;
+          if (messageEl) messageEl.textContent = config.message;
+          if (iconWrapper) iconWrapper.style.background = colorConfig.bg;
+          if (bodyIcon) {
+              bodyIcon.className = `bi ${config.icon} fs-4 ${colorConfig.text}`;
+          }
+          if (confirmBtn) {
+              confirmBtn.className = `btn px-4 ${colorConfig.btn}`;
+          }
+          if (btnTextEl) btnTextEl.textContent = config.confirmText;
+          if (btnIconEl) btnIconEl.className = `bi ${config.icon} me-1`;
+
+          // Show modal
+          const modal = new bootstrap.Modal(modalEl);
+          modal.show();
+
+          // Handle confirm button
+          const newBtn = confirmBtn.cloneNode(true);
+          confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+          
+          // Restore content after clone
+          const newBtnText = newBtn.querySelector('#confirmActionBtnText') || newBtn;
+          if (newBtnText.id === 'confirmActionBtnText') {
+              newBtnText.textContent = config.confirmText;
+          }
+
+          newBtn.addEventListener('click', function() {
+              modal.hide();
+              resolve(true);
+          });
+
+          // Handle cancel/close
+          modalEl.addEventListener('hidden.bs.modal', function onHidden() {
+              modalEl.removeEventListener('hidden.bs.modal', onHidden);
+              // Only resolve false if not already resolved
+              resolve(false);
+          }, { once: true });
+      });
+  }
+
   // DOM Elements
   const sectionDropdown = document.getElementById('sectionDropdown');
 
@@ -118,11 +211,48 @@ searchDonorBtn.addEventListener('click', searchDonor);
 searchOfficerBtn.addEventListener('click', searchOfficer);
 searchSalesOfficerBtn.addEventListener('click', searchSalesOfficer);
 
-// Section Dropdown Navigation
-sectionDropdown.addEventListener('change', (e) => {
-    activeSection = e.target.value;
-    loadSection(activeSection);
-});
+// Sidebar Navigation - New collapsible style
+initSidebarNavigation();
+
+function initSidebarNavigation() {
+    // Add click handlers to all sidebar items
+    document.querySelectorAll('.sidebar-item[data-section]').forEach(item => {
+        item.addEventListener('click', function() {
+            const section = this.getAttribute('data-section');
+            
+            // Update active state
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Load section
+            activeSection = section;
+            loadSection(section);
+        });
+    });
+}
+
+// Toggle nav section (for collapsible sidebar)
+window.toggleNavSection = function(header) {
+    const section = header.closest('.nav-section');
+    const navItems = section.querySelector('.nav-items');
+    const arrow = header.querySelector('.nav-arrow');
+    
+    if (navItems.hidden) {
+        navItems.hidden = false;
+        arrow.setAttribute('aria-expanded', 'true');
+    } else {
+        navItems.hidden = true;
+        arrow.setAttribute('aria-expanded', 'false');
+    }
+};
+
+// Legacy dropdown support (keep for compatibility)
+if (sectionDropdown) {
+    sectionDropdown.addEventListener('change', (e) => {
+        activeSection = e.target.value;
+        loadSection(activeSection);
+    });
+}
 
 // Listen for messages from iframe modals
 window.addEventListener('message', function(event) {
@@ -392,6 +522,12 @@ function enableAdd() {
     clearForm();
     enableFormFields();
     
+    // Disable Application ID since it's auto-generated
+    applicationId.setAttribute('readonly', true);
+    applicationId.disabled = true;
+    applicationId.value = ''; // Clear any existing value
+    applicationId.placeholder = 'Auto-generated';
+    
     viewBtn.disabled = true;
     addBtn.disabled = true;
     editBtn.disabled = true;
@@ -427,82 +563,294 @@ function deleteApplication() {
         return;
     }
     
-    if (confirm('Are you sure you want to delete this loan application?')) {
-        async function deleteApp() {
-            try {
-                const result = await LoanApplicationService.deleteLoanApplication({
-                    ApplicationID: applicationId.value,
-                    OurBranchID: branchId.value,
-                    OperatorID: "web_portal"
-                });
-
-                if (result.success) {
-                    clearForm();
-                    currentApplication = null;
-                    showMessage('Application deleted successfully', 'success');
-                } else {
-                    showMessage(result.message || 'Failed to delete application', 'error');
-                }
-            } catch (error) {
-                console.error('Error deleting application:', error);
-                showMessage('Error deleting application: ' + error.message, 'error');
+    // Open the Custom Rejection Modal
+    const rejectModalEl = document.getElementById('rejectLoanModal');
+    if (rejectModalEl) {
+        const appIdToDelete = applicationId.value.trim();
+        
+        // Reset inputs
+        const reasonInput = document.getElementById('rejectionReasonInput');
+        const confirmInput = document.getElementById('confirmDeleteInput');
+        const confirmBtn = document.getElementById('confirmRejectBtn');
+        const appIdDisplay = document.getElementById('deleteAppIdDisplay');
+        const confirmText = document.getElementById('confirmDeleteText');
+        
+        if (reasonInput) reasonInput.value = '';
+        if (confirmInput) confirmInput.value = '';
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (appIdDisplay) appIdDisplay.textContent = appIdToDelete;
+        if (confirmText) confirmText.textContent = appIdToDelete;
+        
+        // Remove validation classes
+        reasonInput?.classList.remove('is-invalid');
+        confirmInput?.classList.remove('is-invalid');
+        
+        // Show modal
+        const rejectModal = new bootstrap.Modal(rejectModalEl);
+        rejectModal.show();
+        
+        // Validation function
+        const validateInputs = () => {
+            const reason = reasonInput?.value.trim() || '';
+            const confirmValue = confirmInput?.value.trim() || '';
+            const isValid = reason.length > 0 && confirmValue === appIdToDelete;
+            if (confirmBtn) confirmBtn.disabled = !isValid;
+        };
+        
+        // Add input listeners for real-time validation
+        reasonInput?.addEventListener('input', validateInputs);
+        confirmInput?.addEventListener('input', validateInputs);
+        
+        // Handle confirm button click
+        // Remove old listeners to prevent multiple clicks
+        const newBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+        newBtn.disabled = true;
+        
+        // Re-add validation to new button context
+        const newValidate = () => {
+            const reason = reasonInput?.value.trim() || '';
+            const confirmValue = confirmInput?.value.trim() || '';
+            const isValid = reason.length > 0 && confirmValue === appIdToDelete;
+            newBtn.disabled = !isValid;
+        };
+        reasonInput?.addEventListener('input', newValidate);
+        confirmInput?.addEventListener('input', newValidate);
+        
+        newBtn.addEventListener('click', function() {
+            const rejectionReason = reasonInput?.value.trim() || '';
+            const confirmValue = confirmInput?.value.trim() || '';
+            
+            let hasError = false;
+            
+            // Validate reason
+            if (!rejectionReason) {
+                reasonInput?.classList.add('is-invalid');
+                hasError = true;
+            } else {
+                reasonInput?.classList.remove('is-invalid');
             }
-        }
-        deleteApp();
+            
+            // Validate confirmation text
+            if (confirmValue !== appIdToDelete) {
+                confirmInput?.classList.add('is-invalid');
+                hasError = true;
+            } else {
+                confirmInput?.classList.remove('is-invalid');
+            }
+            
+            if (hasError) {
+                return;
+            }
+            
+            // Disable button to prevent double-click
+            newBtn.disabled = true;
+            newBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Deleting...';
+            
+            // Close modal
+            rejectModal.hide();
+            
+            // Proceed with deletion logic
+            performDeletion(rejectionReason);
+        });
+        
+        // Clean up listeners when modal is hidden
+        rejectModalEl.addEventListener('hidden.bs.modal', function onHidden() {
+            reasonInput?.removeEventListener('input', newValidate);
+            confirmInput?.removeEventListener('input', newValidate);
+            rejectModalEl.removeEventListener('hidden.bs.modal', onHidden);
+        }, { once: true });
+        
+    } else {
+        // Fallback if modal is missing (should not happen)
+        showMessage('Delete modal not found. Please refresh the page.', 'error');
     }
 }
 
-function saveApplication() {
+async function performDeletion(rejectionReason) {
+    // Store ApplicationID before clearing
+    const deletedAppId = applicationId.value;
+    
+    try {
+        // Determine IsIndividual based on GroupID existence
+        const isGroup = groupId && groupId.value;
+        
+        // Get operator from session or default
+        const operatorId = sessionStorage.getItem('operatorID') || 'web_portal';
+        
+        // Helper for date - Use ISO format (YYYY-MM-DD HH:MM:SS) which is safer for SQL Server conversions
+        const now = new Date();
+        const rejectedOn = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0') + ' ' +
+            String(now.getHours()).padStart(2, '0') + ':' +
+            String(now.getMinutes()).padStart(2, '0') + ':' +
+            String(now.getSeconds()).padStart(2, '0');
+
+        console.log('Performing deletion with payload:', {
+            OurBranchID: branchId.value,
+            ApplicationID: deletedAppId,
+            RejectedBy: operatorId,
+            RejectedOn: rejectedOn,
+            RejectedReason: rejectionReason,
+            IsIndividual: isGroup ? 0 : 1,
+            TypeOfApplication: 'N',
+            IsReverseFee: 0
+        });
+
+        const result = await LoanApplicationService.deleteLoanApplication({
+            OurBranchID: branchId.value,
+            ApplicationID: deletedAppId,
+            RejectedBy: operatorId,
+            RejectedOn: rejectedOn,
+            RejectedReason: rejectionReason,
+            IsIndividual: isGroup ? 0 : 1,
+            TypeOfApplication: 'N', // N = New, R = Renewal, T = Top-up
+            IsReverseFee: 0
+        });
+
+        console.log('Deletion result:', result);
+
+        // Check for success - handle different response patterns
+        if (result.success || result.code === '000' || result.Status === '000') {
+            clearForm();
+            currentApplication = null;
+            showMessage(`Application ${deletedAppId} has been successfully deleted.`, 'success');
+        } else {
+            // Show detailed error message
+            const errorMsg = result.message || result.Message || 'Failed to delete application';
+            showMessage(`Delete failed: ${errorMsg}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting application:', error);
+        showMessage('Error deleting application: ' + error.message, 'error');
+    }
+}
+
+async function saveApplication() {
     if (!validateForm()) {
         return;
     }
+
+    const confirmed = await showConfirmModal({
+        title: 'Save Application',
+        heading: 'Save Changes',
+        message: currentApplication 
+            ? 'Are you sure you want to save changes to this application?' 
+            : 'Are you sure you want to create this new loan application?',
+        confirmText: currentApplication ? 'Save Changes' : 'Create Application',
+        type: 'success',
+        icon: 'bi-check-circle-fill'
+    });
     
+    if (!confirmed) {
+        return;
+    }
+
+    // Helper to get raw number (strip currency symbols/commas)
+    const getRawNumber = (val) => {
+        if (!val) return 0;
+        return typeof val === 'string' ? parseFloat(val.replace(/[^\d.-]/g, '')) : val;
+    };
+
+    // Helper to format date for SQL (YYYY-MM-DD HH:MM:SS)
+    const getSqlDate = (dateVal) => {
+        const d = dateVal ? new Date(dateVal) : new Date();
+        if (isNaN(d.getTime())) {
+            const now = new Date();
+            return now.toISOString().slice(0, 19).replace('T', ' ');
+        }
+        return d.toISOString().slice(0, 19).replace('T', ' ');
+    };
+
+    // Determine Loan Type based on Group ID
+    const loanTypeID = groupId.value ? 'GRP' : 'IND'; 
+    
+    // Construct the payload for dbo.p_AddEditWFLoanApplications
     const applicationData = {
-        branchId: branchId.value,
-        centerId: centerId.value,
-        groupId: groupId.value,
-        applicationId: applicationId.value,
-        applicationDate: applicationDate.value,
-        clientBranchId: clientBranchId.value,
-        clientId: clientId.value,
-        productId: productId.value,
-        repaymentAccountId: repaymentAccountId.value,
-        donorId: donorId.value,
-        lineOfBusiness: lineOfBusiness.value,
-        loanPurpose: loanPurpose.value,
-        officerId: officerId.value,
-        loanAmount: loanAmount.value,
-        currencyId: currencyId.value,
-        term: term.value,
-        interestRate: interestRate.value,
-        commissionRate: commissionRate.value,
-        taxRate: taxRate.value,
-        effectiveRate: effectiveRate.value,
-        disbursementDate: disbursementDate.value,
-        monthlyProfit: monthlyProfit.value,
-        monthlyTurnOver: monthlyTurnOver.value,
-        totalAssets: totalAssets.value,
-        businessLocation: businessLocation.value,
-        businessStatus: businessStatus.value,
-        startupCapital: startupCapital.value,
-        collateralType: collateralType.value,
-        spread: spread.value,
-        loanLimitType: loanLimitType.value,
-        fileNumber: fileNumber.value,
-        salesOfficerId: salesOfficerId.value,
-        operatorID: "web_portal"
+        // IDs
+        OurBranchID: branchId.value.trim(), 
+        ApplicationID: currentApplication ? applicationId.value.trim() : "",
+        ApplicationDate: getSqlDate(applicationDate.value),
+        WFAdvTypeID: "LN", // Standard Loan Type
+        IsExistingClient: 1, 
+        ClientID: clientId.value.trim(),
+        ProductID: productId.value.trim(),
+        RepaymentAccountID: repaymentAccountId.value.trim(),
+        PurposeCodeID: loanPurpose.value,
+        CreditOfficerID: officerId.value,
+        SalesOfficerID: salesOfficerId ? salesOfficerId.value : "", // Fixed: Add SalesOfficerID
+
+        // Financials
+        LoanAmount: getRawNumber(loanAmount.value),
+        LoanTerm: parseInt(term.value) || 0,
+        LoanPeriodID: "MM", // Assumed 'Months'
+        DisbursementDate: getSqlDate(disbursementDate.value),
+        BusinessLineID: lineOfBusiness.value,
+        AccountClassID: "LAA",
+        FileNumber: fileNumber.value,
+        InterestRate: getRawNumber(interestRate.value),
+        BusinessDetails: JSON.stringify({
+            MonthlyProfit: getRawNumber(monthlyProfit.value),
+            MonthlyTurnOver: getRawNumber(monthlyTurnOver.value),
+            TotalAssets: getRawNumber(totalAssets.value),
+            BusinessLocation: businessLocation.value,
+            BusinessStatus: businessStatus.value,
+            StartUpCapitalCollatelar: startupCapital.value,
+            CollateralType: collateralType.value,
+            LoanLimitType: loanLimitType.value
+        }),
+        CommissionRate: getRawNumber(commissionRate.value),
+        TaxRate: getRawNumber(taxRate.value),
+        EffectiveRate: getRawNumber(effectiveRate.value),
+        Penalty: 0,
+        
+        // Audit
+        CreatedBy: "web_portal", 
+        CreatedOn: getSqlDate(),
+        ModifiedBy: "web_portal", 
+        ModifiedOn: getSqlDate(),
+        
+        // Logic
+        LoanTypeID: loanTypeID,
+        UpdateCount: 1, 
+        ProductEffective: getRawNumber(effectiveRate.value),
+        DonorID: donorId.value,
+        GroupID: groupId.value || "",
+        SubGroupID: "", 
+        LoanSchemeID: "", 
+        IsOutPutRequired: 1 
     };
     
     async function saveApp() {
         try {
+            console.log('Saving Application:', applicationData);
+            
+            // Use the unified create/update method which calls p_AddEditWFLoanApplications
             const result = currentApplication 
                 ? await LoanApplicationService.updateLoanApplication(applicationData)
                 : await LoanApplicationService.createLoanApplication(applicationData);
 
             if (result.success) {
                 disableEdit();
-                currentApplication = applicationData;
-                showMessage(currentApplication ? 'Application updated successfully' : 'Application created successfully', 'success');
+                
+                // Extract Returned ApplicationID
+                // The SP with IsOutPutRequired=1 should return the ID in the data
+                const responseData = result.data.Details02 ? result.data.Details02[0] : (result.data || {});
+                const newAppId = responseData.ApplicationID || responseData.Value || result.data.ApplicationID;
+
+                if (!currentApplication && newAppId) {
+                    applicationId.value = newAppId;
+                    showMessage(`Application created successfully! ID: ${newAppId}`, 'success');
+                    
+                    // Update current application state
+                    applicationData.ApplicationID = newAppId;
+                    currentApplication = applicationData;
+                } else {
+                    currentApplication = applicationData;
+                    showMessage('Application saved successfully', 'success');
+                }
+                
             } else {
                 showMessage(result.message || 'Failed to save application', 'error');
             }
@@ -515,9 +863,18 @@ function saveApplication() {
     saveApp();
 }
 
-function cancelOperation() {
+async function cancelOperation() {
     if (isEditMode) {
-        if (confirm('Discard changes?')) {
+        const confirmed = await showConfirmModal({
+            title: 'Discard Changes',
+            heading: 'Unsaved Changes',
+            message: 'You have unsaved changes. Are you sure you want to discard them?',
+            confirmText: 'Discard Changes',
+            type: 'warning',
+            icon: 'bi-exclamation-triangle-fill'
+        });
+        
+        if (confirmed) {
             disableEdit();
             if (currentApplication) {
                 loadApplicationData(currentApplication);
@@ -528,44 +885,59 @@ function cancelOperation() {
     }
 }
 
-function alterApplication() {
+async function alterApplication() {
     if (!currentApplication) {
         showMessage('No application selected. Please view an application first.', 'warning');
         return;
     }
     
-    if (confirm('Are you sure you want to alter this loan application?')) {
-        async function alterApp() {
-            try {
-                const result = await LoanApplicationService.alterLoanApplication({
-                    ApplicationID: applicationId.value,
-                    OurBranchID: branchId.value,
-                    OperatorID: "web_portal"
-                });
+    const confirmed = await showConfirmModal({
+        title: 'Alter Application',
+        heading: 'Alter Loan Application',
+        message: 'Are you sure you want to alter this loan application? This will modify the application status.',
+        confirmText: 'Alter Application',
+        type: 'info',
+        icon: 'bi-pencil-square'
+    });
+    
+    if (confirmed) {
+        try {
+            const result = await LoanApplicationService.alterLoanApplication({
+                ApplicationID: applicationId.value,
+                OurBranchID: branchId.value,
+                OperatorID: sessionStorage.getItem('operatorID') || "web_portal"
+            });
 
-                if (result.success) {
-                    showMessage('Application altered successfully', 'success');
-                    // Reload application data
-                    viewApplication();
-                } else {
-                    showMessage(result.message || 'Failed to alter application', 'error');
-                }
-            } catch (error) {
-                console.error('Error altering application:', error);
-                showMessage('Error altering application: ' + error.message, 'error');
+            if (result.success || result.code === '000') {
+                showMessage('Application altered successfully', 'success');
+                // Reload application data
+                viewApplication();
+            } else {
+                showMessage(result.message || 'Failed to alter application', 'error');
             }
+        } catch (error) {
+            console.error('Error altering application:', error);
+            showMessage('Error altering application: ' + error.message, 'error');
         }
-        alterApp();
     }
 }
 
-function updateApplication() {
+async function updateApplication() {
     if (!currentApplication) {
         showMessage('No application selected. Please view an application first.', 'warning');
         return;
     }
     
-    if (confirm('Are you sure you want to update this loan application?')) {
+    const confirmed = await showConfirmModal({
+        title: 'Update Application',
+        heading: 'Update Loan Application',
+        message: 'Are you sure you want to update this loan application with the current changes?',
+        confirmText: 'Update Application',
+        type: 'primary',
+        icon: 'bi-arrow-repeat'
+    });
+    
+    if (confirmed) {
         // This uses the same logic as save for update
         saveApplication();
     }
@@ -592,6 +964,10 @@ function disableEdit() {
         input.setAttribute('readonly', true);
     });
     
+    // Reset Application ID field state (in case it was in Add mode)
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
     viewBtn.disabled = false;
     addBtn.disabled = false;
     editBtn.disabled = false;
@@ -601,24 +977,47 @@ function disableEdit() {
 }
 
 function validateForm() {
+    // Mandatory Field Validation
+    if (!branchId.value.trim()) {
+        showMessage('Please select a Branch (OurBranchID is mandatory)', 'error');
+        branchId.focus();
+        return false;
+    }
+
     if (!clientId.value.trim()) {
         showMessage('Please select a Client', 'error');
+        clientId.focus();
         return false;
     }
     
     if (!productId.value.trim()) {
         showMessage('Please select a Product', 'error');
+        productId.focus();
         return false;
     }
     
     if (!loanAmount.value || parseFloat(loanAmount.value) <= 0) {
         showMessage('Please enter a valid Loan Amount', 'error');
+        loanAmount.focus();
         return false;
     }
     
     if (!term.value || parseInt(term.value) <= 0) {
         showMessage('Please enter a valid Term', 'error');
+        term.focus();
         return false;
+    }
+
+    if (!interestRate.value || parseFloat(interestRate.value) < 0) {
+        showMessage('Please enter a valid Interest Rate', 'error');
+        interestRate.focus();
+        return false;
+    }
+
+    // Check optional dates if provided
+    if (applicationDate.value && isNaN(Date.parse(applicationDate.value))) {
+         showMessage('Invalid Application Date', 'error');
+         return false;
     }
     
     return true;
@@ -714,6 +1113,10 @@ function closeAllModals() {
 }
 
 function clearForm() {
+    // Reset Application ID field state first
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
     centerId.value = '';
     centerName.value = '';
     groupId.value = '';
@@ -800,7 +1203,11 @@ function loadApplicationData(data) {
     // Parse BusinessDetails JSON string
     if (data.BusinessDetails) {
         try {
-            const businessDetails = JSON.parse(data.BusinessDetails);
+            // Handle case where it's already an object (not stringified)
+            const businessDetails = typeof data.BusinessDetails === 'object' 
+                ? data.BusinessDetails 
+                : JSON.parse(data.BusinessDetails);
+                
             monthlyProfit.value = businessDetails.MonthlyProfit || '';
             monthlyTurnOver.value = businessDetails.MonthlyTurnOver || '';
             totalAssets.value = businessDetails.TotalAssets || '';
@@ -819,6 +1226,141 @@ function loadApplicationData(data) {
     applicationStatus.value = data.WFAppStatus || '';
     salesOfficerId.value = data.SalesOfficerID || '';
     salesOfficerName.value = data.SalesOfficerName || '';
+    
+    // Explicitly set ID fields to ensure they are populated for async fetches
+    officerId.value = data.CreditOfficerID || data.OfficerID || ''; // Added fallback
+    centerId.value = data.CenterID || data.GroupID || ''; // Added fallback since Center often maps to Group
+    
+    console.log('Starting async data fetch for:', {
+        ClientId: clientId.value,
+        ProductId: productId.value,
+        AccountId: repaymentAccountId.value,
+        OfficerId: officerId.value,
+        GroupId: groupId.value,
+        CenterId: centerId.value
+    });
+
+    // Async Fetch Descriptions
+    (async () => {
+        try {
+            // Client Name
+            if (clientId.value && window.ClientSearchService) {
+                const clients = await window.ClientSearchService.searchClients({ 
+                    clientId: clientId.value, 
+                    clientIdOperator: 'equals' 
+                });
+                if (clients && clients.length > 0) {
+                    console.log('Client Found:', clients[0]);
+                    // Update main client fields
+                    clientName.value = clients[0].Name || '';
+                    // Only update Client Branch if it matches the client we found
+                    if (clientId.value === clients[0].ClientID) {
+                         if(clients[0].BranchID) clientBranchId.value = clients[0].BranchID;
+                         if(clients[0].BranchName) clientBranchName.value = clients[0].BranchName;
+                         // Try alternate fields if empty
+                         if(!clientBranchName.value) {
+                             clientBranchName.value = clients[0].OurBranchName || clients[0].Description || '';
+                         }
+                    }
+                }
+            }
+
+            // Fetch Main Branch Name (Ad-hoc)
+            if (branchId.value && window.CoreApi) {
+                try {
+                     const bEnv = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", {
+                        TableID: "WFAdvBranch",
+                        AdvFilterString: "",
+                        WhereStmt: `OurBranchID='${branchId.value}'`,
+                        PrevOrNext: "0",
+                        OperatorID: "web_portal",
+                        ModuleID: 7035,
+                        OurBranchID: branchId.value
+                     });
+                     // Assume endpoint similar to others
+                     const endpoint = (window.Environment && window.Environment.baseUrl) ? 
+                        window.Environment.baseUrl + '/api/OldAPI' : '/api/OldAPI';
+                        
+                     const bRes = await window.CoreApi.post(endpoint, bEnv);
+                     if (bRes && bRes.Details && bRes.Details.length > 0) {
+                         const branchObj = bRes.Details[0];
+                         branchName.value = branchObj.BranchName || branchObj.Description || branchObj.Name || '';
+                     }
+                } catch(err) { console.warn('Branch fetch failed', err); }
+            }
+
+            // Product Name
+            if (productId.value && window.ProductSearchService) {
+                console.log('Fetching Product Description for ID:', productId.value);
+                const products = await window.ProductSearchService.searchProducts({ 
+                    exactProductId: productId.value,
+                    // Pass current branch context if needed, though service defaults it
+                    branchId: branchId.value || '0603' 
+                });
+                console.log('Product Search Result:', products);
+                
+                if (products && products.length > 0) {
+                    // Try common column names for Product Name/Description
+                    productName.value = products[0].ProductName || 
+                                      products[0].Description || 
+                                      products[0].Name || 
+                                      '';
+                    console.log('Set Product Name to:', productName.value);
+                } else {
+                    console.warn('No product found for ID:', productId.value);
+                }
+            }
+
+            // Repayment Account Name
+            if (repaymentAccountId.value && window.RepaymentAccountSearchService) {
+                const accounts = await window.RepaymentAccountSearchService.searchRepaymentAccounts({ 
+                    accountId: repaymentAccountId.value, 
+                    accountIdOperator: 'equals' 
+                });
+                if (accounts && accounts.length > 0) {
+                    repaymentAccountName.value = accounts[0].Name || accounts[0].AccountName || '';
+                }
+            }
+
+            // Officer Name
+            if (officerId.value && window.OfficerSearchService) {
+                console.log('Fetching Officer for ID:', officerId.value);
+                const officers = await window.OfficerSearchService.searchOfficers({ 
+                    officerId: officerId.value, 
+                    officerIdOperator: 'equals' 
+                });
+                console.log('Officer Search Result:', officers);
+                if (officers && officers.length > 0) {
+                    officerName.value = officers[0].Name || officers[0].OfficerName || '';
+                } else {
+                    console.warn('No officer found for ID:', officerId.value);
+                }
+            }
+
+             // Group Name
+            if (groupId.value && window.GroupSearchService) {
+                const groups = await window.GroupSearchService.searchGroups({ 
+                    exactGroupId: groupId.value 
+                });
+                if (groups && groups.length > 0) {
+                    groupName.value = groups[0].GroupName || '';
+                }
+            }
+            
+            // Center Name
+            if (centerId.value && window.CenterSearchService) {
+                const centers = await window.CenterSearchService.searchCenters({ 
+                    exactCenterId: centerId.value 
+                });
+                if (centers && centers.length > 0) {
+                    centerName.value = centers[0].CenterName || centers[0].GroupName || '';
+                }
+            }
+
+        } catch (error) {
+            console.warn('Error fetching descriptions:', error);
+        }
+    })();
 }
 
 // Search Handlers
@@ -1066,11 +1608,87 @@ function searchClient() {
 }
 
 function searchProduct() {
-    showMessage('Product search feature - connect to backend', 'info');
+    console.log('searchProduct called');
+    // Open product search modal
+    if (window.ProductSearchModal) {
+        console.log('Opening ProductSearchModal');
+        ProductSearchModal.open((selectedProduct) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected product data:', selectedProduct);
+            
+            // Get elements directly to ensure they exist
+            const productIdField = document.getElementById('productId');
+            const productNameField = document.getElementById('productName');
+            
+            console.log('productIdField:', productIdField);
+            console.log('productNameField:', productNameField);
+            
+            if (!productIdField || !productNameField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            // Handle readonly attribute
+            const productIdReadonly = productIdField.hasAttribute('readonly');
+            const productNameReadonly = productNameField.hasAttribute('readonly');
+            
+            if (productIdReadonly) productIdField.removeAttribute('readonly');
+            if (productNameReadonly) productNameField.removeAttribute('readonly');
+            
+            // Set values
+            productIdField.value = selectedProduct.productId || '';
+            productNameField.value = selectedProduct.productName || '';
+            
+            // Restore readonly if needed
+            if (productIdReadonly) productIdField.setAttribute('readonly', 'readonly');
+            if (productNameReadonly) productNameField.setAttribute('readonly', 'readonly');
+            
+            // Dispatch events
+            productIdField.dispatchEvent(new Event('input', { bubbles: true }));
+            productIdField.dispatchEvent(new Event('change', { bubbles: true }));
+            productNameField.dispatchEvent(new Event('input', { bubbles: true }));
+            productNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            console.log('Product fields populated successfully');
+            showMessage('Product selected successfully', 'success');
+        });
+    } else {
+        console.error('ProductSearchModal not found');
+        showMessage('Product search modal not available', 'error');
+    }
 }
 
 function searchRepaymentAccount() {
-    showMessage('Repayment Account search feature - connect to backend', 'info');
+    if (typeof window.RepaymentAccountSearchModal === 'undefined') {
+        console.error('Repayment Account Search modal not available');
+        showMessage('Repayment Account search modal is not loaded', 'error');
+        return;
+    }
+
+    window.RepaymentAccountSearchModal.open((selectedAccount) => {
+        if (selectedAccount) {
+            // Check if fields are readonly and temporarily enable them
+            const accountIdField = repaymentAccountId;
+            const accountNameField = repaymentAccountName;
+            
+            const wasAccountIdReadonly = accountIdField.hasAttribute('readonly');
+            const wasAccountNameReadonly = accountNameField.hasAttribute('readonly');
+            
+            if (wasAccountIdReadonly) accountIdField.removeAttribute('readonly');
+            if (wasAccountNameReadonly) accountNameField.removeAttribute('readonly');
+            
+            // Set the values
+            accountIdField.value = selectedAccount.accountId || '';
+            accountNameField.value = selectedAccount.accountName || '';
+            
+            // Restore readonly state
+            if (wasAccountIdReadonly) accountIdField.setAttribute('readonly', 'readonly');
+            if (wasAccountNameReadonly) accountNameField.setAttribute('readonly', 'readonly');
+            
+            console.log('Repayment Account selected:', selectedAccount);
+        }
+    });
 }
 
 function searchDonor() {
@@ -1078,7 +1696,39 @@ function searchDonor() {
 }
 
 function searchOfficer() {
-    showMessage('Officer search feature - connect to backend', 'info');
+    if (typeof window.OfficerSearchModal === 'undefined') {
+        console.error('Officer Search modal not available');
+        showMessage('Officer search modal is not loaded', 'error');
+        return;
+    }
+
+    // Pass the branchId to the search modal if available
+    const currentBranchId = branchId.value.trim() || "0603";
+
+    window.OfficerSearchModal.open(currentBranchId, (selectedOfficer) => {
+        if (selectedOfficer) {
+            // Check if fields are readonly and temporarily enable them
+            const officerIdField = officerId;
+            const officerNameField = officerName;
+            
+            const wasIdReadonly = officerIdField.hasAttribute('readonly');
+            const wasNameReadonly = officerNameField.hasAttribute('readonly');
+            
+            if (wasIdReadonly) officerIdField.removeAttribute('readonly');
+            if (wasNameReadonly) officerNameField.removeAttribute('readonly');
+            
+            // Set the values
+            officerIdField.value = selectedOfficer.OfficerID || '';
+            officerNameField.value = selectedOfficer.Name || '';
+            
+            // Restore readonly state
+            if (wasIdReadonly) officerIdField.setAttribute('readonly', 'readonly');
+            if (wasNameReadonly) officerNameField.setAttribute('readonly', 'readonly');
+            
+            console.log('Officer selected:', selectedOfficer);
+            showMessage('Officer selected successfully', 'success');
+        }
+    });
 }
 
 function searchSalesOfficer() {
@@ -1086,14 +1736,18 @@ function searchSalesOfficer() {
 }
 
 function showMessage(message, type) {
-    const icon = {
-        success: '✓',
-        error: '✗',
-        warning: '⚠',
-        info: 'ℹ'
-    };
-
-    alert(`${icon[type] || ''} ${message}`);
+    if (window.NotificationService) {
+        window.NotificationService.showToast(message, type);
+    } else {
+        // Fallback if service not loaded
+        const icon = {
+            success: '✓',
+            error: '✗',
+            warning: '⚠',
+            info: 'ℹ'
+        };
+        alert(`${icon[type] || ''} ${message}`);
+    }
 }
 
 // Loan Utilization Modal Functions
@@ -1129,7 +1783,7 @@ function openChargeRatesModal() {
     
     if (!modalElement) {
         console.error('Charge Rates Modal element not found!');
-        alert('Error: Charge Rates modal not found. Please refresh the page.');
+        showMessage('Error: Charge Rates modal not found. Please refresh the page.', 'error');
         sectionDropdown.value = 'dataentry';
         return;
     }

@@ -162,11 +162,65 @@
         });
     }
 
+    function setFieldValue(fieldName, value) {
+        const el = form?.querySelector(`[name="${fieldName}"]`);
+        if (!el) return;
+        el.value = value ?? "";
+    }
+
+    async function resolveDiscrepancyName(discrepancyId) {
+        const id = (discrepancyId || "").toString().trim();
+        if (!id) return null;
+        const LookupService = window.LookupService;
+        try {
+            const resp = await LookupService.searchDiscrepancies(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.DiscrepancyID ?? '').trim() === id) || rows[0];
+            return match?.DiscrepancyName || match?.Description || null;
+        } catch { return null; }
+    }
+
+    async function resolveDocumentName(documentId) {
+        const id = (documentId || "").toString().trim();
+        if (!id) return null;
+        const LookupService = window.LookupService;
+        try {
+            const resp = await LookupService.searchDocuments(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.DocumentID ?? '').trim() === id) || rows[0];
+            return match?.DocumentName || match?.Description || null;
+        } catch { return null; }
+    }
+
+    async function updateName(idFieldName, nameFieldName, resolveFn) {
+        const input = form?.querySelector(`[name="${idFieldName}"]`);
+        const id = (input?.value || '').trim();
+        if (!id) {
+            setFieldValue(nameFieldName, '');
+            return;
+        }
+        setFieldValue(nameFieldName, 'Resolving...');
+        const name = await resolveFn(id);
+        setFieldValue(nameFieldName, name || '');
+    }
+
     function init() {
         console.log("[BillDiscrepancies] Initializing search handlers...");
 
         attachSearchHandler("[data-discrepancy-search]", () => form?.querySelector("[name=DiscrepancyID]")?.value, "searchDiscrepancies", "Discrepancy", "DiscrepancyID", "DiscrepancyName");
         attachSearchHandler("[data-document-search]", () => form?.querySelector("[name=DocumentID]")?.value, "searchDocuments", "Document", "DocumentID", "DocumentName");
+
+        // Blur Handlers
+        form?.querySelector("[name=DiscrepancyID]")?.addEventListener("blur", () => updateName("DiscrepancyID", "DiscrepancyName", resolveDiscrepancyName));
+        form?.querySelector("[name=DocumentID]")?.addEventListener("blur", () => updateName("DocumentID", "DocumentName", resolveDocumentName));
+
+        // Auto-load name resolution for all ID fields on blur (tab out)
+        // The blur handlers above automatically populate name fields when user tabs out after entering an ID
+        if (global.BillDiscountingAutoLoadUtil && dependenciesReady) {
+            // All blur handlers are already wired above
+            // This provides universal auto-load capability across all Trade Finance forms
+            console.log("[BillDiscrepancies] Auto-load utilities available");
+        }
 
         console.log("[BillDiscrepancies] Search handlers initialized");
     }
