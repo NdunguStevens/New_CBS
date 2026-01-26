@@ -10,7 +10,7 @@
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-(function (global) {
+;(function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -497,6 +497,33 @@
   }
 
   /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
+   * Load letter of guarantee service
+   * @returns {Promise} Resolves when letter of guarantee service is loaded
+   */
+  async function loadLetterOfGuaranteeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/letterOfGuarantee/letterOfGuaranteeService.js');
+  }
+
+  /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -628,6 +655,8 @@
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
     loadGeneralLedgerService,
+    loadCollateralService,
+    loadLetterOfGuaranteeService,
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
@@ -648,4 +677,5 @@ loadGeneralLedgerService: async function () {
   };
 
   global.ServiceLoader = ServiceLoader;
+  console.log('[ServiceLoader] Registered on window:', !!global.ServiceLoader);
 })(window);
