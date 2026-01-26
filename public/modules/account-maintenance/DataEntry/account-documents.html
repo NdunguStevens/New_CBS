@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Documents</title>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
   <link rel="stylesheet" href="account-documents.css" />
   <link rel="stylesheet" href="dataentry-theme.css" />
 </head>
@@ -15,9 +16,9 @@
         <span class="acd-title-bar__text">1010 ::</span>
       </div>
       <div class="acd-title-bar__right" aria-label="Window controls">
-        <button class="acd-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
-        <button class="acd-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
-        <button class="acd-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+        <button class="acd-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="acd-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="acd-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -28,22 +29,22 @@
         <form class="acd-form" autocomplete="off">
           <div class="acd-row acd-row--docid">
             <label class="acd-label acd-label--blue" for="documentId">Document ID</label>
-            <input id="documentId" name="documentId" type="text" class="acd-input acd-input--docid" />
-            <input id="documentId2" name="documentId2" type="text" class="acd-input acd-input--docid2" />
-            <button class="acd-btn-lookup" type="button" data-lookup="documentId2" aria-label="Lookup Document ID">🔍</button>
+            <input id="documentId" name="documentId" type="text" class="acd-input acd-input--docid bs-input-text" />
+            <input id="documentId2" name="documentId2" type="text" class="acd-input acd-input--docid2 bs-input-text" />
+            <button class="acd-btn-lookup" type="button" data-lookup="documentId2" aria-label="Lookup"><i class="bi bi-search"></i></button>
           </div>
 
           <div class="acd-row acd-row--split">
             <div class="acd-split">
               <label class="acd-label acd-label--blue" for="documentType">Document Type</label>
-              <select id="documentType" name="documentType" class="acd-select">
+              <select id="documentType" name="documentType" class="acd-select bs-select">
                 <option>Original</option>
                 <option>Copy</option>
               </select>
             </div>
             <div class="acd-split">
               <label class="acd-label acd-label--blue" for="documentClass">Document Class</label>
-              <select id="documentClass" name="documentClass" class="acd-select">
+              <select id="documentClass" name="documentClass" class="acd-select bs-select">
                 <option>--Select--</option>
               </select>
             </div>
@@ -51,32 +52,32 @@
 
           <div class="acd-row">
             <label class="acd-label acd-label--blue" for="receivedBy">Received By</label>
-            <input id="receivedBy" name="receivedBy" type="text" class="acd-input acd-input--xxl" />
+            <input id="receivedBy" name="receivedBy" type="text" class="acd-input acd-input--xxl bs-input-text" />
           </div>
 
           <div class="acd-row">
             <label class="acd-label" for="receivedDate">Received Date</label>
-            <select id="receivedDate" name="receivedDate" class="acd-select acd-select--date">
+            <select id="receivedDate" name="receivedDate" class="acd-select acd-select--date bs-select">
               <option>--Select--</option>
             </select>
           </div>
 
           <div class="acd-row">
             <label class="acd-label" for="location">Location</label>
-            <select id="location" name="location" class="acd-select acd-select--location">
+            <select id="location" name="location" class="acd-select acd-select--location bs-select">
               <option>--Select--</option>
             </select>
           </div>
 
           <div class="acd-row acd-row--image">
             <label class="acd-label" for="documentImage">Document Image</label>
-            <input id="documentImage" name="documentImage" type="text" class="acd-input acd-input--image" />
-            <button class="acd-btn-browse" type="button" data-action="browse">Browse</button>
+            <input id="documentImage" name="documentImage" type="text" class="acd-input acd-input--image bs-input-text" />
+            <button class="acd-btn-browse" type="button" data-action="browse"><i class="bi bi-folder2-open me-1"></i>Browse</button>
           </div>
 
           <div class="acd-row">
             <label class="acd-label" for="remarks">Remarks</label>
-            <input id="remarks" name="remarks" type="text" class="acd-input acd-input--xxl" />
+            <input id="remarks" name="remarks" type="text" class="acd-input acd-input--xxl bs-input-text" />
           </div>
 
           <div class="acd-spacer"></div>
@@ -87,57 +88,56 @@
             <div class="acd-audit-block">
               <div class="acd-audit-row">
                 <label class="acd-label" for="createdBy">Created By</label>
-                <input id="createdBy" name="createdBy" type="text" class="acd-input acd-input--audit" readonly />
+                <input id="createdBy" name="createdBy" type="text" class="acd-input acd-input--audit bs-input-text" readonly />
               </div>
               <div class="acd-audit-row">
                 <label class="acd-label" for="createdOn">Created On</label>
-                <input id="createdOn" name="createdOn" type="text" class="acd-input acd-input--audit" readonly />
+                <input id="createdOn" name="createdOn" type="text" class="acd-input acd-input--audit bs-input-text" readonly />
               </div>
             </div>
 
             <div class="acd-audit-block">
               <div class="acd-audit-row">
                 <label class="acd-label" for="modifiedBy">Modified By</label>
-                <input id="modifiedBy" name="modifiedBy" type="text" class="acd-input acd-input--audit" readonly />
+                <input id="modifiedBy" name="modifiedBy" type="text" class="acd-input acd-input--audit bs-input-text" readonly />
               </div>
               <div class="acd-audit-row">
                 <label class="acd-label" for="modifiedOn">Modified On</label>
-                <input id="modifiedOn" name="modifiedOn" type="text" class="acd-input acd-input--audit" readonly />
+                <input id="modifiedOn" name="modifiedOn" type="text" class="acd-input acd-input--audit bs-input-text" readonly />
               </div>
             </div>
 
             <div class="acd-audit-block">
               <div class="acd-audit-row">
                 <label class="acd-label" for="supervisedBy">Supervised By</label>
-                <input id="supervisedBy" name="supervisedBy" type="text" class="acd-input acd-input--audit" readonly />
+                <input id="supervisedBy" name="supervisedBy" type="text" class="acd-input acd-input--audit bs-input-text" readonly />
               </div>
               <div class="acd-audit-row">
                 <label class="acd-label" for="supervisedOn">Supervised On</label>
-                <input id="supervisedOn" name="supervisedOn" type="text" class="acd-input acd-input--audit" readonly />
+                <input id="supervisedOn" name="supervisedOn" type="text" class="acd-input acd-input--audit bs-input-text" readonly />
               </div>
             </div>
           </div>
         </form>
       </div>
 
-      <aside class="acd-action-panel" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions">
         <div class="acd-action-nav" aria-label="Record navigation">
-          <button class="acd-btn-nav" type="button" data-nav="prev" title="Previous">◀</button>
-          <button class="acd-btn-nav" type="button" data-nav="next" title="Next">▶</button>
+          <button class="acd-btn-nav" type="button" data-nav="prev" title="Previous"><i class="bi bi-chevron-left"></i></button>
+          <button class="acd-btn-nav" type="button" data-nav="next" title="Next"><i class="bi bi-chevron-right"></i></button>
         </div>
 
         <div class="acd-action-top" role="group" aria-label="Top actions">
-          <button class="acd-btn-action" type="button" data-action="showImage">ShowImage</button>
+          <button class="btn-action" type="button" data-action="showImage"><i class="bi bi-image me-1"></i>Show Image</button>
         </div>
 
-        <div class="acd-action-buttons" role="group" aria-label="Form actions">
-          <button class="acd-btn-action acd-btn-action--primary" type="button" data-action="view">View</button>
-          <button class="acd-btn-action" type="button" data-action="add">Add</button>
-          <button class="acd-btn-action" type="button" data-action="edit">Edit</button>
-          <button class="acd-btn-action" type="button" data-action="delete">Delete</button>
-          <button class="acd-btn-action" type="button" data-action="save">Save</button>
-          <button class="acd-btn-action" type="button" data-action="cancel">Cancel</button>
-          <button class="acd-btn-action acd-btn-action--back" type="button" data-action="back">Back</button>
+        <div class="action-buttons" role="group" aria-label="Form actions">
+          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
+          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
+          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
+          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
+          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
         </div>
       </aside>
     </div>

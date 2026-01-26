@@ -67,8 +67,94 @@
     showTab(active?.getAttribute("data-lm-tab") || "current-status");
   }
 
+  function formatSingleMoneyField(field) {
+    const value = field.value.trim();
+    if (!value) {
+      field.style.color = "inherit";
+      return;
+    }
+
+    // Remove all non-digit characters except minus and decimal point
+    const cleanValue = value.replace(/[^\d\-\.]/g, "");
+    const numValue = parseFloat(cleanValue);
+
+    if (!isNaN(numValue)) {
+      // Format with thousands separator and 2 decimal places
+      const formatted = numValue.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      field.value = formatted;
+
+      // Apply red color for negative, black for positive
+      if (numValue < 0) {
+        field.style.color = "#dc3545"; // Bootstrap danger red
+      } else {
+        field.style.color = "inherit";
+      }
+    }
+  }
+
+  function formatMoneyFields() {
+    const moneyFields = document.querySelectorAll("[data-money-format]");
+
+    moneyFields.forEach((field) => {
+      // Format on input/change events
+      field.addEventListener("change", () => {
+        formatSingleMoneyField(field);
+      });
+
+      field.addEventListener("input", () => {
+        // Just update color on input without reformatting
+        const value = field.value.trim();
+        const cleanValue = value.replace(/[^\d\-\.]/g, "");
+        const numValue = parseFloat(cleanValue);
+
+        if (!isNaN(numValue) && numValue < 0) {
+          field.style.color = "#dc3545";
+        } else {
+          field.style.color = "inherit";
+        }
+      });
+
+      // Format existing value on load
+      formatSingleMoneyField(field);
+    });
+  }
+
+  function watchMoneyFieldsForUpdates() {
+    // Just use periodic checks to catch programmatically set values
+    setInterval(() => {
+      const moneyFields = document.querySelectorAll("[data-money-format]");
+      moneyFields.forEach((field) => {
+        // Only format if value exists and is not empty
+        if (field.value && field.value.trim()) {
+          const currentValue = field.value.trim();
+          // Check if already formatted (has commas)
+          if (!currentValue.includes(",")) {
+            formatSingleMoneyField(field);
+          }
+        }
+      });
+    }, 300);
+  }
+
   function init() {
     initBehindTheSceneTabs();
+    formatMoneyFields();
+    watchMoneyFieldsForUpdates();
+    
+    // Also check periodically in case fields are populated after load
+    setTimeout(() => {
+      const moneyFields = document.querySelectorAll("[data-money-format]");
+      moneyFields.forEach(formatSingleMoneyField);
+    }, 500);
+    
+    setTimeout(() => {
+      const moneyFields = document.querySelectorAll("[data-money-format]");
+      moneyFields.forEach(formatSingleMoneyField);
+    }, 1500);
   }
 
   if (document.readyState === "loading") {

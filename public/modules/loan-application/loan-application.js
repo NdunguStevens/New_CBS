@@ -211,11 +211,48 @@ searchDonorBtn.addEventListener('click', searchDonor);
 searchOfficerBtn.addEventListener('click', searchOfficer);
 searchSalesOfficerBtn.addEventListener('click', searchSalesOfficer);
 
-// Section Dropdown Navigation
-sectionDropdown.addEventListener('change', (e) => {
-    activeSection = e.target.value;
-    loadSection(activeSection);
-});
+// Sidebar Navigation - New collapsible style
+initSidebarNavigation();
+
+function initSidebarNavigation() {
+    // Add click handlers to all sidebar items
+    document.querySelectorAll('.sidebar-item[data-section]').forEach(item => {
+        item.addEventListener('click', function() {
+            const section = this.getAttribute('data-section');
+            
+            // Update active state
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Load section
+            activeSection = section;
+            loadSection(section);
+        });
+    });
+}
+
+// Toggle nav section (for collapsible sidebar)
+window.toggleNavSection = function(header) {
+    const section = header.closest('.nav-section');
+    const navItems = section.querySelector('.nav-items');
+    const arrow = header.querySelector('.nav-arrow');
+    
+    if (navItems.hidden) {
+        navItems.hidden = false;
+        arrow.setAttribute('aria-expanded', 'true');
+    } else {
+        navItems.hidden = true;
+        arrow.setAttribute('aria-expanded', 'false');
+    }
+};
+
+// Legacy dropdown support (keep for compatibility)
+if (sectionDropdown) {
+    sectionDropdown.addEventListener('change', (e) => {
+        activeSection = e.target.value;
+        loadSection(activeSection);
+    });
+}
 
 // Listen for messages from iframe modals
 window.addEventListener('message', function(event) {
@@ -484,6 +521,12 @@ function enableAdd() {
     isEditMode = true;
     clearForm();
     enableFormFields();
+    
+    // Disable Application ID since it's auto-generated
+    applicationId.setAttribute('readonly', true);
+    applicationId.disabled = true;
+    applicationId.value = ''; // Clear any existing value
+    applicationId.placeholder = 'Auto-generated';
     
     viewBtn.disabled = true;
     addBtn.disabled = true;
@@ -921,6 +964,10 @@ function disableEdit() {
         input.setAttribute('readonly', true);
     });
     
+    // Reset Application ID field state (in case it was in Add mode)
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
     viewBtn.disabled = false;
     addBtn.disabled = false;
     editBtn.disabled = false;
@@ -1066,6 +1113,10 @@ function closeAllModals() {
 }
 
 function clearForm() {
+    // Reset Application ID field state first
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
     centerId.value = '';
     centerName.value = '';
     groupId.value = '';
