@@ -204,6 +204,7 @@ function initializeProductMaintenancePage() {
           console.log(`✓ Dropdown initialization complete (${8 - failureCount}/8 loaded)`);
 
           attachButtonHandlers();
+          setupSectionToggles();
 
           console.log('✓ Page initialization complete');
         } catch (error) {
@@ -530,6 +531,74 @@ function initializeProductMaintenancePage() {
         if (productSearchBtn) {
           productSearchBtn.addEventListener('click', openProductSearchModal);
         }
+
+        // Currency Search Button Handler
+        const currencySearchBtn = document.querySelector('[aria-label="Lookup Currency"]');
+        if (currencySearchBtn) {
+          currencySearchBtn.addEventListener('click', openCurrencySearchModal);
+        }
+      }
+
+      function setupSectionToggles() {
+        const creditCheckbox = document.getElementById('enableCreditInterest');
+        const debitCheckbox = document.getElementById('enableDebitInterest');
+        const swappingCheckbox = document.getElementById('enableSwapping');
+
+        // Credit Interest fields
+        const creditFields = [
+          'CreditInterestType', 'CreditInterestRateID', 'CreditInterestCalcRule',
+          'CreditInterestRounding', 'CreditIntApplFreq', 'CreditInterestStartMonth',
+          'CreditIntAccrualFreq', 'CreditTaxRule', 'isInterestTaxableCredit', 'accrueInterestCredit'
+        ];
+
+        // Debit Interest fields
+        const debitFields = [
+          'DebitInterestType', 'DebitInterestRateID', 'DebitInterestCalcRule',
+          'DebitInterestRounding', 'DebitIntApplFreq', 'DebitInterestStartMonth',
+          'DebitIntAccrualFreq', 'DebitTaxRule', 'PenaltyRule', 'PenaltyGraceDays',
+          'isInterestTaxableDebit', 'chargePenalty'
+        ];
+
+        // Swapping fields
+        const swappingFields = [
+          'SwapProductID', 'CeilingAmount', 'Multiplier', 'MinPeriod',
+          'SwapOrder', 'TODRateID', 'MaxNoOfTOD', 'MaxTODLimit',
+          'autoSwapping', 'allowTOD'
+        ];
+
+        function toggleFields(fieldIds, enable) {
+          fieldIds.forEach(id => {
+            const field = document.getElementById(id);
+            if (field) {
+              field.disabled = !enable;
+            }
+          });
+        }
+
+        // Initialize all sections as disabled
+        toggleFields(creditFields, false);
+        toggleFields(debitFields, false);
+        toggleFields(swappingFields, false);
+
+        if (creditCheckbox) {
+          creditCheckbox.addEventListener('change', function() {
+            toggleFields(creditFields, this.checked);
+          });
+        }
+
+        if (debitCheckbox) {
+          debitCheckbox.addEventListener('change', function() {
+            toggleFields(debitFields, this.checked);
+          });
+        }
+
+        if (swappingCheckbox) {
+          swappingCheckbox.addEventListener('change', function() {
+            toggleFields(swappingFields, this.checked);
+          });
+        }
+
+        console.log('✓ Section toggles initialized');
       }
 
       async function handleView() {
@@ -656,7 +725,10 @@ function initializeProductMaintenancePage() {
 
           if (result.success) {
             const message = isEditMode ? "Product updated successfully!" : "Product created successfully!";
-            alert(message);
+            
+            // Show green success notification
+            showNotification(message, 'success');
+            
             console.log('  ✓', message);
             
             // If we just created a product, load it to display
@@ -690,6 +762,34 @@ function initializeProductMaintenancePage() {
           console.error("  Error message:", error.message);
           alert("Error saving product: " + error.message);
         }
+      }
+
+      function showNotification(message, type = 'success') {
+        // Remove any existing notifications
+        const existingNotif = document.querySelector('.toast-notification');
+        if (existingNotif) {
+          existingNotif.remove();
+        }
+
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `toast-notification toast-${type}`;
+        notification.innerHTML = `
+          <i class="bi bi-check-circle-fill me-2"></i>
+          <span>${message}</span>
+        `;
+        
+        // Add to body
+        document.body.appendChild(notification);
+        
+        // Trigger animation
+        setTimeout(() => notification.classList.add('show'), 10);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+          notification.classList.remove('show');
+          setTimeout(() => notification.remove(), 300);
+        }, 3000);
       }
 
       function handleCancel() {
@@ -825,6 +925,33 @@ function initializeProductMaintenancePage() {
         const defaultBranchID = sessionStorage.getItem("OurBranchID") || "0101";
         const defaultOperatorID = sessionStorage.getItem("OperatorID") || "CSADM";
 
+        // Function to convert date from DD/MMM/YYYY to YYYY-MM-DD HH:MM:SS
+        function convertDateToSQL(dateStr) {
+          if (!dateStr) return null;
+          
+          try {
+            // Parse DD/MMM/YYYY format
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return null;
+            
+            const day = parts[0].padStart(2, '0');
+            const monthMap = {
+              'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+              'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+              'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+            };
+            const month = monthMap[parts[1]];
+            const year = parts[2];
+            
+            if (!month) return null;
+            
+            return `${year}-${month}-${day} 00:00:00`;
+          } catch (e) {
+            console.error('Error converting date:', dateStr, e);
+            return null;
+          }
+        }
+
         return {
           // System fields
           BankID: defaultBankID,
@@ -833,56 +960,72 @@ function initializeProductMaintenancePage() {
           
           // Product identification
           ProductID: document.getElementById('ProductID')?.value || '',
+          Description: '', // Placeholder - add Description field to form if needed
           ProductTypeID: document.getElementById('ProductTypes')?.value || '',
           ProductCategoryID: document.getElementById('ProductCategory')?.value || '',
+          ProductClassID: document.getElementById('AccountClassID')?.value || '',
           CurrencyID: document.getElementById('Currency')?.value || '',
-          ValidFrom: document.getElementById('ValidFrom')?.value || '01/Jan/0001',
-          ValidTo: document.getElementById('ValidTo')?.value || '31/Dec/9999',
+          ValidFrom: convertDateToSQL(document.getElementById('ValidFrom')?.value) || '0001-01-01 00:00:00',
+          ValidTo: convertDateToSQL(document.getElementById('ValidTo')?.value) || '9999-12-31 00:00:00',
           
           // General Settings
           ProductCode: document.getElementById('ProductCode')?.value || '',
-          CustomerRestriction: document.getElementById('CustomerRestriction')?.value || '',
-          AccountingRule: document.getElementById('AccountingRule')?.value || '',
-          AccountClassID: document.getElementById('AccountClassID')?.value || '',
-          IsCardAllowed: document.getElementById('isCardAllowed')?.checked ? 'Y' : 'N',
+          AccountingRule: document.getElementById('AccountingRule')?.value || null,
+          IsCardAllowed: document.getElementById('isCardAllowed')?.checked ? 1 : 0,
+          
+          // TOD Settings
+          AllowTOD: document.getElementById('allowTOD')?.checked ? 1 : 0,
+          MaxTODNo: document.getElementById('MaxNoOfTOD')?.value || null,
+          MaxTODLimit: document.getElementById('MaxTODLimit')?.value || null,
+          TODRateID: document.getElementById('TODRateID')?.value || null,
           
           // Credit Interest Procedure
-          CreditInterestType: document.getElementById('CreditInterestType')?.value || '',
-          CreditInterestRateID: document.getElementById('CreditInterestRateID')?.value || '',
-          CreditInterestCalcRule: document.getElementById('CreditInterestCalcRule')?.value || '',
-          CreditInterestRounding: document.getElementById('CreditInterestRounding')?.value || 'Nearest 0.01',
-          CreditIntApplFreq: document.getElementById('CreditIntApplFreq')?.value || '',
-          CreditInterestStartMonth: document.getElementById('CreditInterestStartMonth')?.value || '',
-          CreditIntAccrualFreq: document.getElementById('CreditIntAccrualFreq')?.value || '',
-          CreditTaxRule: document.getElementById('CreditTaxRule')?.value || '',
-          IsInterestTaxableCredit: document.getElementById('isInterestTaxableCredit')?.checked ? 'Y' : 'N',
-          AccrueInterestCredit: document.getElementById('accrueInterestCredit')?.checked ? 'Y' : 'N',
+          CrIntTypeID: document.getElementById('CreditInterestType')?.value || null,
+          CrIntRateID: document.getElementById('CreditInterestRateID')?.value || null,
+          CrIntCalcRuleID: document.getElementById('CreditInterestCalcRule')?.value || null,
+          CrRoundingID: document.getElementById('CreditInterestRounding')?.value || null,
+          CrIntApplFrequencyID: document.getElementById('CreditIntApplFreq')?.value || null,
+          CrIntStartMonth: document.getElementById('CreditInterestStartMonth')?.value || null,
+          IsCrIntTaxable: document.getElementById('isInterestTaxableCredit')?.checked ? 1 : 0,
+          CrIntTaxID: document.getElementById('CreditTaxRule')?.value || null,
+          IsCrIntAcrl: document.getElementById('accrueInterestCredit')?.checked ? 1 : 0,
+          CrIntAcrlFrequencyID: document.getElementById('CreditIntAccrualFreq')?.value || null,
           
           // Debit Interest Procedure
-          DebitInterestType: document.getElementById('DebitInterestType')?.value || '',
-          DebitInterestRateID: document.getElementById('DebitInterestRateID')?.value || '',
-          DebitInterestCalcRule: document.getElementById('DebitInterestCalcRule')?.value || '',
-          DebitInterestRounding: document.getElementById('DebitInterestRounding')?.value || 'Nearest 0.01',
-          DebitIntApplFreq: document.getElementById('DebitIntApplFreq')?.value || '',
-          DebitInterestStartMonth: document.getElementById('DebitInterestStartMonth')?.value || '',
-          DebitIntAccrualFreq: document.getElementById('DebitIntAccrualFreq')?.value || '',
-          DebitTaxRule: document.getElementById('DebitTaxRule')?.value || '',
-          PenaltyRule: document.getElementById('PenaltyRule')?.value || '',
-          PenaltyGraceDays: document.getElementById('PenaltyGraceDays')?.value || '0',
-          IsInterestTaxableDebit: document.getElementById('isInterestTaxableDebit')?.checked ? 'Y' : 'N',
-          ChargePenalty: document.getElementById('chargePenalty')?.checked ? 'Y' : 'N',
+          DbIntTypeID: document.getElementById('DebitInterestType')?.value || null,
+          DbIntRateID: document.getElementById('DebitInterestRateID')?.value || null,
+          DbIntCalcRuleID: document.getElementById('DebitInterestCalcRule')?.value || null,
+          DbRoundingID: document.getElementById('DebitInterestRounding')?.value || null,
+          DbIntApplFrequencyID: document.getElementById('DebitIntApplFreq')?.value || null,
+          DbIntStartMonth: document.getElementById('DebitInterestStartMonth')?.value || null,
+          IsDbIntTaxable: document.getElementById('isInterestTaxableDebit')?.checked ? 1 : 0,
+          DbIntTaxID: document.getElementById('DebitTaxRule')?.value || null,
+          IsDbIntAcrl: 0, // Not in form - default to 0
+          DbIntAcrlFrequencyID: document.getElementById('DebitIntAccrualFreq')?.value || null,
+          
+          // Penalty
+          IsChargePenalty: document.getElementById('chargePenalty')?.checked ? 1 : 0,
+          PenaltyRuleID: document.getElementById('PenaltyRule')?.value || null,
+          PenaltyGraceDays: document.getElementById('PenaltyGraceDays')?.value || null,
           
           // Allow Swapping
-          SwapProductID: document.getElementById('SwapProductID')?.value || '',
-          CeilingAmount: document.getElementById('CeilingAmount')?.value || '0',
-          Multiplier: document.getElementById('Multiplier')?.value || '0',
-          MinPeriod: document.getElementById('MinPeriod')?.value || '0',
-          SwapOrder: document.getElementById('SwapOrder')?.value || 'First In First Out',
-          TODRateID: document.getElementById('TODRateID')?.value || '',
-          MaxNoOfTOD: document.getElementById('MaxNoOfTOD')?.value || '0',
-          MaxTODLimit: document.getElementById('MaxTODLimit')?.value || '0',
-          AutoSwapping: document.getElementById('autoSwapping')?.checked ? 'Y' : 'N',
-          AllowTOD: document.getElementById('allowTOD')?.checked ? 'Y' : 'N'
+          IsAllowSwapping: null, // Not in form
+          SwapProductID: document.getElementById('SwapProductID')?.value || null,
+          SwapCeilingAmount: parseFloat(document.getElementById('CeilingAmount')?.value || 0),
+          Multiplier: parseFloat(document.getElementById('Multiplier')?.value || 0),
+          MinPeriod: parseInt(document.getElementById('MinPeriod')?.value || 0),
+          SwapDepCloseOrderID: document.getElementById('SwapOrder')?.value || null,
+          IsAutoSwap: document.getElementById('autoSwapping')?.checked ? 1 : 0,
+          
+          // Audit fields
+          CreatedBy: defaultOperatorID,
+          CreatedOn: null,
+          ModifiedBy: null,
+          ModifiedOn: null,
+          SupervisedBy: null,
+          UpdateCount: 1,
+          DetailRecord: null,
+          ReportingTo: null
         };
       }
 
@@ -991,6 +1134,62 @@ function initializeProductMaintenancePage() {
                 }
               }
             }
+            overlay.remove();
+          } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+            overlay.remove();
+          }
+        });
+      }
+
+      function openCurrencySearchModal() {
+        const overlay = document.createElement('div');
+        overlay.className = 'currency-search-modal-overlay';
+        overlay.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+          z-index: 9999; display: flex; align-items: center; justify-content: center;
+          padding: 20px;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          width: 900px; height: 600px; background: white;
+          border-radius: 16px; overflow: hidden;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          display: flex; flex-direction: column;
+        `;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = '../common/currency-search.html';
+        iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+        const header = document.createElement('div');
+        header.style.cssText = `
+          padding: 10px 20px; border-bottom: 1px solid #eee; 
+          display: flex; justify-content: space-between; align-items: center;
+          background: #f8fafc;
+        `;
+        header.innerHTML = `
+          <span style="font-weight:600">Currency Search</span>
+          <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+        `;
+
+        header.querySelector('.close-btn').addEventListener('click', () => overlay.remove());
+
+        modal.appendChild(header);
+        modal.appendChild(iframe);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) overlay.remove();
+        });
+
+        // Listen for currency selection from iframe
+        window.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'CURRENCY_SELECTED') {
+            const { currencyCode } = event.data;
+            document.getElementById('Currency').value = currencyCode ? String(currencyCode).trim() : '';
             overlay.remove();
           } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
             overlay.remove();

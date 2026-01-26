@@ -6,6 +6,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product (SB,CA,CS,SH)</title>
   <link rel="stylesheet" href="../../assets/css/styles.css">
+  <style>
+    .toast-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 10000;
+      opacity: 0;
+      transform: translateX(400px);
+      transition: all 0.3s ease;
+    }
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .toast-success {
+      background-color: #28a745;
+      color: white;
+    }
+    .toast-error {
+      background-color: #dc3545;
+      color: white;
+    }
+    .toast-notification i {
+      font-size: 18px;
+    }
+  </style>
 </head>
 
 <body>
@@ -124,7 +157,10 @@
         </div>
 
         <!-- Credit Interest Procedure Section -->
-        <div class="section-header">Credit Interest Procedure</div>
+        <div class="section-header">
+          <input type="checkbox" id="enableCreditInterest" class="bs-checkbox me-2">
+          <label for="enableCreditInterest" style="cursor: pointer; margin: 0;">Credit Interest Procedure</label>
+        </div>
 
         <div class="form-row two-col">
           <div class="col">
@@ -195,7 +231,10 @@
         </div>
 
         <!-- Debit Interest Procedure Section -->
-        <div class="section-header">Debit Interest Procedure</div>
+        <div class="section-header">
+          <input type="checkbox" id="enableDebitInterest" class="bs-checkbox me-2">
+          <label for="enableDebitInterest" style="cursor: pointer; margin: 0;">Debit Interest Procedure</label>
+        </div>
 
         <div class="form-row two-col">
           <div class="col">
@@ -279,7 +318,10 @@
         </div>
 
         <!-- Allow Swapping Section -->
-        <div class="section-header">Allow Swapping</div>
+        <div class="section-header">
+          <input type="checkbox" id="enableSwapping" class="bs-checkbox me-2">
+          <label for="enableSwapping" style="cursor: pointer; margin: 0;">Allow Swapping</label>
+        </div>
 
         <div class="form-row two-col">
           <div class="col">

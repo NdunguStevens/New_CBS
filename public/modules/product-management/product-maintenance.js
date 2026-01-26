@@ -1,13 +1,13 @@
 // Product Maintenance JavaScript
 (function () {
     const CHILD_FORMS = {
-        'product-gl-interface': 'data-entry-details/product-gl-interface.html',
-        'product-documents': 'data-entry-details/product-documents.html',
-        'dormant-account': 'data-entry-details/dormant-account.html',
-        'settings': 'data-entry-details/settings.html',
-        'user-defined-fields': 'data-entry-details/user-defined-fields.html',
-        'product-charges': 'data-entry-details/product-charges.html',
-        'product-notification': 'data-entry-details/product-notification.html'
+        'product-gl-interface': 'product-gl-interface.html',
+        'product-documents': 'product-documents.html',
+        'dormant-account': 'dormant-account.html',
+        'settings': 'product-parameters.html',
+        'user-defined-fields': 'user-defined-fields.html',
+        'product-charges': 'product-charges.html',
+        'product-notification': 'product-notification.html'
     };
 
     function getOverlayEls() {
