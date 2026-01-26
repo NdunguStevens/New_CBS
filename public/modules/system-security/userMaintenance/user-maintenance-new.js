@@ -124,6 +124,7 @@
     // Module state
     let currentUser = null;
     let isEditMode = false;
+    let isViewing = false;
     let selectedUserIndex = -1;
     let userNotFound = false; // Track if search returned no user
     let isUserClosed = false; // Track if user is closed/expired
@@ -199,6 +200,7 @@
      * Set initial form state - only View button active
      */
     function initializeFormState() {
+        isViewing = false;
         setEditMode(false);
         updateButtonStates();
     }
@@ -242,6 +244,11 @@
     function setupEventListeners() {
         const loginIdInput = document.getElementById('loginId');
         
+        // Prevent form submission on Enter key
+        document.getElementById('user-maintenance-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+        });
+        
         // Capitalize login ID and allow only alphanumeric characters
         loginIdInput.addEventListener('input', (e) => {
             const start = e.target.selectionStart;
@@ -268,23 +275,23 @@
         });
         
         // Add click event for search button next to Client ID
-        const clientIdSearchButton = document.querySelector('.kairo-client-control__lookup');
+        const clientIdSearchButton = document.querySelector('.search-btn[data-target-input="userId"]');
         clientIdSearchButton?.addEventListener('click', (event) => {
             event.preventDefault();
             showClientSearchModal();
         });
         
         // Add click event for search button next to Login ID
-        const loginIdSearchButton = document.querySelector('.kairo-user-control__lookup');
+        const loginIdSearchButton = document.querySelector('.search-btn[data-target-input="loginId"]');
         loginIdSearchButton?.addEventListener('click', (event) => {
             event.preventDefault();
             showUserSearchModal();
         });
         
         // Action buttons (matching account maintenance structure)
-        document.querySelectorAll('.btn-action[data-action]').forEach(btn => {
+        document.querySelectorAll('.btn-action[data-mcs-action]').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                const action = e.currentTarget.dataset.action;
+                const action = e.currentTarget.dataset.mcsAction;
                 switch(action) {
                     case 'view': handleView(); break;
                     case 'add': handleAdd(); break;
@@ -386,7 +393,7 @@
             modal.style.display = 'flex';
         }
         if (frame) {
-            frame.src = '../common/client-search.html';
+            frame.src = '../../../modules/common/searchDialogs/client-search/client-search.html';
         }
     }
 
@@ -414,7 +421,7 @@
             modal.style.display = 'flex';
         }
         if (frame) {
-            frame.src = '../common/user-search.html';
+            frame.src = '../../../modules/common/searchDialogs/user-search/user-search.html';
         }
     }
 
@@ -546,12 +553,13 @@
                 userNotFound = false;
                 populateForm(result.data);
                 setEditMode(false);
+                isViewing = true;
                 
                 // Check if user is closed and show appropriate message
                 if (operatorData.ClosedDate || personalData.ClosedDate) {
                     ToastMessages.warning(`User '${loginId}' has already been closed`);
                 } else {
-                    ToastMessages.success(`User loaded successfully`);
+                    ToastMessages.info(`Viewing user data`);
                 }
             } else {
                 ToastMessages.error(result.message || `User '${loginId}' not found`);
@@ -771,6 +779,7 @@
         
         // Reset closed user state and styling
         isUserClosed = false;
+        isViewing = false;
         applyClosedUserStyling(false);
     }
 
@@ -787,6 +796,7 @@
         }
         
         setEditMode(false);
+        isViewing = true;
         populateForm(currentUser);
         ToastMessages.info(`Viewing user data`);
     }
@@ -817,6 +827,7 @@
         }
         
         setEditMode(true);
+        isViewing = false;
         document.getElementById('fullName').focus();
         ToastMessages.warning(`Editing user data`);
     }
@@ -1170,11 +1181,11 @@
             }
         });
 
-        // Disable search button in edit mode only
-        const clientIdSearchButton = document.querySelector('#userId').parentElement.querySelector('.btn-inline-search');
+        // Client search should only be available during adding (not editing)
+        const clientIdSearchButton = document.querySelector('.search-btn[data-target-input="userId"]');
         if (clientIdSearchButton) {
-            clientIdSearchButton.disabled = enabled && currentUser;
-            clientIdSearchButton.style.opacity = (enabled && currentUser) ? '0.5' : '1';
+            clientIdSearchButton.disabled = !(enabled && !currentUser);
+            clientIdSearchButton.style.opacity = (enabled && !currentUser) ? '1' : '0.5';
         }
 
         updateButtonStates();
@@ -1183,7 +1194,7 @@
     function updateButtonStates() {
         const buttons = document.querySelectorAll('.btn-action');
         buttons.forEach(btn => {
-            const action = btn.dataset.action;
+            const action = btn.dataset.mcsAction;
             if (isUserClosed) {
                 // User is closed: only Cancel is active
                 btn.style.opacity = (action === 'cancel') ? '1' : '0.5';

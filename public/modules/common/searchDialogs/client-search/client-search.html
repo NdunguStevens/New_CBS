@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Client Search · System Security</title>
+  <title>Client Search</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="client-search.css" />
+  <link rel="stylesheet" href="../search-styles.css" />
 </head>
 <body>
   <div class="dataentry-container">
@@ -14,10 +14,6 @@
       <div class="dataentry-content">
         <form id="clientSearchForm" class="form" novalidate>
           <section class="card">
-            <div class="card-header">
-              <i class="bi bi-search" aria-hidden="true"></i>
-              <span>Client Search Criteria</span>
-            </div>
             <div class="card-body form-grid two-col">
               <div class="form-control-group">
                 <label for="ClientID" class="form-label"><i class="bi bi-hash" aria-hidden="true"></i><span>Client ID</span></label>
@@ -96,10 +92,6 @@
           </section>
 
           <section class="card">
-            <div class="card-header">
-              <i class="bi bi-table" aria-hidden="true"></i>
-              <span>Search Results</span>
-            </div>
             <div class="card-body">
               <div class="data-table">
                 <table style="width: 100%; border-collapse: collapse;">
@@ -149,7 +141,7 @@
   </script>
 
   <!-- Scripts -->
-  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="client-search-modal.js"></script>
 </body>
 </html>
