@@ -18,21 +18,23 @@
           <div class="lm-view-titlebar">
             <h6 class="lm-card-title mb-0">Loan Interest Worksheet</h6>
           </div>
-          <div class="lm-liw-filters" role="group" aria-label="Worksheet Filters">
-            <label class="lm-stmt-label" for="LIWFromDate">From Date</label>
-            <div class="input-group input-group-sm lm-date-group">
-              <input id="LIWFromDate" class="form-control" type="text" value="01/Aug/2025" readonly />
-              <button class="btn lm-date-btn" type="button" aria-label="Pick from date" data-action="pick-from">
-                <i class="bi bi-caret-down-fill"></i>
-              </button>
+          <div class="lmstmt-filters" aria-label="Filters">
+            <div>
+              <label class="lmstmt-label" for="StatementFor">STATEMENT FOR</label>
+              <select class="form-select form-select-sm" id="StatementFor" name="StatementFor" aria-label="Statement For">
+                <option value="">--Select--</option>
+                <option value="CM">Current Month</option>
+                <option value="DR">Date Range</option>
+                <option value="LM">Current &amp; Previous Month</option>
+              </select>
             </div>
-
-            <label class="lm-stmt-label" for="LIWToDate">To Date</label>
-            <div class="input-group input-group-sm lm-date-group">
-              <input id="LIWToDate" class="form-control" type="text" value="29/Aug/2025" readonly />
-              <button class="btn lm-date-btn" type="button" aria-label="Pick to date" data-action="pick-to">
-                <i class="bi bi-caret-down-fill"></i>
-              </button>
+            <div>
+              <label class="lmstmt-label" for="LIWFromDate">FROM DATE</label>
+              <input type="text" class="form-control form-control-sm" id="LIWFromDate" name="LIWFromDate" placeholder="DD-MM-YYYY" />
+            </div>
+            <div>
+              <label class="lmstmt-label" for="LIWToDate">TO DATE</label>
+              <input type="text" class="form-control form-control-sm" id="LIWToDate" name="LIWToDate" placeholder="DD-MM-YYYY" />
             </div>
           </div>
 
@@ -82,10 +84,21 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../../assets/js/app.js"></script>
-  <script src="../../../../assets/js/services/search.service.js"></script>
-  <script src="../../../../assets/js/pages/Loans/Loan-Maintenance/View/Loan-Interest-Worksheet/loan-interest-worksheet-view.js"></script>
+
+  <!-- Core Dependencies -->
+  <script src="../../../../../assets/js/environment.js"></script>
+  <script src="../../../../../assets/js/config.js"></script>
+  <script src="../../../../../assets/js/services/shared/coreApi.js"></script>
+
+  <!-- Services -->
+  <script src="../../../../../assets/js/services/loans/loanInterestWorksheetService.js"></script>
+
+  <!-- Auth -->
+  <script src="../../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../../assets/js/app.js"></script>
+
+  <!-- Page Scripts -->
+  <script src="../../../../../assets/js/pages/loans/loan-maintenance/View/loan-interest-worksheet-view.js"></script>
 </body>
 
 </html>
