@@ -1496,7 +1496,7 @@
           key === "loan-closing-opening" ||
           key === "loan-utilization" ||
           key === "loan-statement" ||
-          key === "penalty-interest-waive-off-history" ||
+
           key === "loan-interest-worksheet" ||
           key === "insurance" ||
           key === "legal-expense" ||
