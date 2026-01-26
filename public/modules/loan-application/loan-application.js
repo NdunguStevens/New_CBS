@@ -145,7 +145,6 @@ const branchName = document.getElementById('branchName');
 const centerId = document.getElementById('centerId');
 const centerName = document.getElementById('centerName');
 const groupId = document.getElementById('groupId');
-const groupName = document.getElementById('groupName');
 const applicationId = document.getElementById('applicationId');
 const applicationName = document.getElementById('applicationName');
 const applicationDate = document.getElementById('applicationDate');
@@ -496,7 +495,7 @@ function viewApplication() {
         try {
             const requestData = {
                 OurBranchID: branchId.value.trim(),
-                OperatorID: "web_portal" // Get from logged-in user context
+                OperatorID: sessionStorage.getItem('operatorId') || "web_portal"
             };
 
             // Only add ApplicationID if it's provided
@@ -506,11 +505,17 @@ function viewApplication() {
                 requestData.ApplicationID = "";
             }
 
+            console.log('[viewApplication] Fetching with:', requestData);
+            
             const result = await LoanApplicationService.getWFLoanApplications(requestData);
+            
+            console.log('[viewApplication] API Response:', result);
 
             if (result.success) {
                 // Backend returns Details02 array with application data
                 const applications = result.data.Details02 || result.data.Details || result.data;
+                
+                console.log('[viewApplication] Applications found:', applications);
                 
                 if (applications && applications.length > 0) {
                     // Load the first application or show list to select
@@ -884,6 +889,7 @@ async function saveApplication() {
 }
 
 async function cancelOperation() {
+    // If in edit mode, ask for confirmation before discarding changes
     if (isEditMode) {
         const confirmed = await showConfirmModal({
             title: 'Discard Changes',
@@ -896,12 +902,24 @@ async function cancelOperation() {
         
         if (confirmed) {
             disableEdit();
-            if (currentApplication) {
-                loadApplicationData(currentApplication);
-            } else {
-                clearForm();
-            }
+            clearForm();
+            currentApplication = null;
+            showMessage('Changes discarded', 'info');
         }
+    } else {
+        // Not in edit mode - just clear the form and reset
+        clearForm();
+        currentApplication = null;
+        
+        // Reset button states
+        viewBtn.disabled = false;
+        addBtn.disabled = false;
+        editBtn.disabled = true;
+        deleteBtn.disabled = true;
+        saveBtn.disabled = true;
+        cancelBtn.disabled = false;
+        
+        showMessage('Form cleared', 'info');
     }
 }
 
@@ -1140,7 +1158,6 @@ function clearForm() {
     centerId.value = '';
     centerName.value = '';
     groupId.value = '';
-    groupName.value = '';
     applicationId.value = '';
     applicationName.value = '';
     applicationDate.value = new Date().toISOString().split('T')[0];
@@ -1182,9 +1199,11 @@ function clearForm() {
 }
 
 function loadApplicationData(data) {
+    console.log('[loadApplicationData] Raw data from API:', data);
+    
     // Populate form with application data from backend response
-    branchId.value = data.OurBranchID || '';
-    centerId.value = ''; // Not in response
+    branchId.value = data.OurBranchID || data.BranchID || '';
+    centerId.value = data.CenterID || '';
     groupId.value = data.GroupID || '';
     applicationId.value = data.ApplicationID || '';
     
@@ -1196,21 +1215,25 @@ function loadApplicationData(data) {
         applicationDate.value = '';
     }
     
-    clientBranchId.value = data.ClientBranchID || '';
+    clientBranchId.value = data.ClientBranchID || data.OurBranchID || '';
     clientId.value = data.ClientID || '';
     productId.value = data.ProductID || '';
-    repaymentAccountId.value = data.RepaymentAccountID || '';
+    repaymentAccountId.value = data.RepaymentAccountID || data.MainRepaymentAccountID || '';
     donorId.value = data.DonorID || '';
-    lineOfBusiness.value = data.BusinessLineID || '';
-    loanPurpose.value = data.PurposeCodeID || '';
-    officerId.value = data.CreditOfficerID || '';
-    loanAmount.value = data.LoanAmount || '';
-    currencyId.value = data.CurrencyID || '';
-    term.value = data.LoanTerm || '';
-    interestRate.value = data.EffectiveRate || ''; // Use effective rate as interest rate
+    lineOfBusiness.value = data.BusinessLineID || data.LineOfBusinessID || '';
+    loanPurpose.value = data.PurposeCodeID || data.LoanPurposeID || '';
+    officerId.value = data.CreditOfficerID || data.OfficerID || '';
+    loanAmount.value = data.LoanAmount || data.Amount || '';
+    currencyId.value = data.CurrencyID || 'ETB';
+    term.value = data.LoanTerm || data.Term || '';
+    interestRate.value = data.InterestRate || data.EffectiveRate || '';
     commissionRate.value = data.CommissionRate || '';
     taxRate.value = data.TaxRate || '';
     effectiveRate.value = data.EffectiveRate || '';
+    spread.value = data.Spread || '';
+    fileNumber.value = data.FileNumber || '';
+    applicationStatus.value = data.WFAppStatus || data.ApplicationStatus || data.Status || '';
+    salesOfficerId.value = data.SalesOfficerID || '';
     
     // Format disbursement date
     if (data.DisbursementDate) {
@@ -1233,152 +1256,177 @@ function loadApplicationData(data) {
             totalAssets.value = businessDetails.TotalAssets || '';
             businessLocation.value = businessDetails.BusinessLocation || '';
             businessStatus.value = businessDetails.BusinessStatus || '';
-            startupCapital.value = businessDetails.StartUpCapitalCollatelar || '';
+            startupCapital.value = businessDetails.StartUpCapitalCollatelar || businessDetails.StartupCapital || '';
             collateralType.value = businessDetails.CollateralType || '';
             loanLimitType.value = businessDetails.LoanLimitType || '';
         } catch (error) {
             console.error('Error parsing BusinessDetails:', error);
         }
+    } else {
+        // Try to get business fields directly from data if BusinessDetails is not available
+        monthlyProfit.value = data.MonthlyProfit || '';
+        monthlyTurnOver.value = data.MonthlyTurnOver || '';
+        totalAssets.value = data.TotalAssets || '';
+        businessLocation.value = data.BusinessLocation || '';
+        businessStatus.value = data.BusinessStatus || '';
+        startupCapital.value = data.StartupCapital || '';
+        collateralType.value = data.CollateralType || '';
+        loanLimitType.value = data.LoanLimitType || '';
     }
     
-    spread.value = ''; // Not in response
-    fileNumber.value = data.FileNumber || '';
-    applicationStatus.value = data.WFAppStatus || '';
-    salesOfficerId.value = data.SalesOfficerID || '';
-    salesOfficerName.value = data.SalesOfficerName || '';
+    // Direct name fields from response if available
+    if (data.BranchName) branchName.value = data.BranchName;
+    if (data.ClientName) clientName.value = data.ClientName;
+    if (data.ProductName) productName.value = data.ProductName;
+    if (data.OfficerName || data.CreditOfficerName) officerName.value = data.OfficerName || data.CreditOfficerName;
+    if (data.CenterName) centerName.value = data.CenterName;
+    if (data.ClientBranchName) clientBranchName.value = data.ClientBranchName;
+    if (data.RepaymentAccountName) repaymentAccountName.value = data.RepaymentAccountName;
+    if (data.DonorName) donorName.value = data.DonorName;
+    if (data.SalesOfficerName) salesOfficerName.value = data.SalesOfficerName;
     
-    // Explicitly set ID fields to ensure they are populated for async fetches
-    officerId.value = data.CreditOfficerID || data.OfficerID || ''; // Added fallback
-    centerId.value = data.CenterID || data.GroupID || ''; // Added fallback since Center often maps to Group
-    
-    console.log('Starting async data fetch for:', {
-        ClientId: clientId.value,
-        ProductId: productId.value,
-        AccountId: repaymentAccountId.value,
-        OfficerId: officerId.value,
-        GroupId: groupId.value,
-        CenterId: centerId.value
-    });
+    console.log('[loadApplicationData] Fields populated, now fetching descriptions for missing fields...');
 
-    // Async Fetch Descriptions
+    // Async Fetch Descriptions for any missing name fields
     (async () => {
         try {
-            // Client Name
-            if (clientId.value && window.ClientSearchService) {
-                const clients = await window.ClientSearchService.searchClients({ 
-                    clientId: clientId.value, 
-                    clientIdOperator: 'equals' 
-                });
-                if (clients && clients.length > 0) {
-                    console.log('Client Found:', clients[0]);
-                    // Update main client fields
-                    clientName.value = clients[0].Name || '';
-                    // Only update Client Branch if it matches the client we found
-                    if (clientId.value === clients[0].ClientID) {
-                         if(clients[0].BranchID) clientBranchId.value = clients[0].BranchID;
-                         if(clients[0].BranchName) clientBranchName.value = clients[0].BranchName;
-                         // Try alternate fields if empty
-                         if(!clientBranchName.value) {
-                             clientBranchName.value = clients[0].OurBranchName || clients[0].Description || '';
-                         }
-                    }
-                }
-            }
-
-            // Fetch Main Branch Name (Ad-hoc)
-            if (branchId.value && window.CoreApi) {
-                try {
-                     const bEnv = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", {
-                        TableID: "WFAdvBranch",
-                        AdvFilterString: "",
-                        WhereStmt: `OurBranchID='${branchId.value}'`,
-                        PrevOrNext: "0",
-                        OperatorID: "web_portal",
-                        ModuleID: 7035,
-                        OurBranchID: branchId.value
-                     });
-                     // Assume endpoint similar to others
-                     const endpoint = (window.Environment && window.Environment.baseUrl) ? 
-                        window.Environment.baseUrl + '/api/OldAPI' : '/api/OldAPI';
-                        
-                     const bRes = await window.CoreApi.post(endpoint, bEnv);
-                     if (bRes && bRes.Details && bRes.Details.length > 0) {
-                         const branchObj = bRes.Details[0];
-                         branchName.value = branchObj.BranchName || branchObj.Description || branchObj.Name || '';
-                     }
-                } catch(err) { console.warn('Branch fetch failed', err); }
-            }
-
-            // Product Name
-            if (productId.value && window.ProductSearchService) {
-                console.log('Fetching Product Description for ID:', productId.value);
-                const products = await window.ProductSearchService.searchProducts({ 
-                    exactProductId: productId.value,
-                    // Pass current branch context if needed, though service defaults it
-                    branchId: branchId.value || '0603' 
-                });
-                console.log('Product Search Result:', products);
-                
-                if (products && products.length > 0) {
-                    // Try common column names for Product Name/Description
-                    productName.value = products[0].ProductName || 
-                                      products[0].Description || 
-                                      products[0].Name || 
-                                      '';
-                    console.log('Set Product Name to:', productName.value);
-                } else {
-                    console.warn('No product found for ID:', productId.value);
-                }
-            }
-
-            // Repayment Account Name
-            if (repaymentAccountId.value && window.RepaymentAccountSearchService) {
-                const accounts = await window.RepaymentAccountSearchService.searchRepaymentAccounts({ 
-                    accountId: repaymentAccountId.value, 
-                    accountIdOperator: 'equals' 
-                });
-                if (accounts && accounts.length > 0) {
-                    repaymentAccountName.value = accounts[0].Name || accounts[0].AccountName || '';
-                }
-            }
-
-            // Officer Name
-            if (officerId.value && window.OfficerSearchService) {
-                console.log('Fetching Officer for ID:', officerId.value);
-                const officers = await window.OfficerSearchService.searchOfficers({ 
-                    officerId: officerId.value, 
-                    officerIdOperator: 'equals' 
-                });
-                console.log('Officer Search Result:', officers);
-                if (officers && officers.length > 0) {
-                    officerName.value = officers[0].Name || officers[0].OfficerName || '';
-                } else {
-                    console.warn('No officer found for ID:', officerId.value);
-                }
-            }
-
-             // Group Name
-            if (groupId.value && window.GroupSearchService) {
-                const groups = await window.GroupSearchService.searchGroups({ 
-                    exactGroupId: groupId.value 
-                });
-                if (groups && groups.length > 0) {
-                    groupName.value = groups[0].GroupName || '';
+            const fetchPromises = [];
+            
+            // Branch Name - use local BRANCH_DATA first, then API
+            if (branchId.value && !branchName.value) {
+                const branch = BRANCH_DATA.find(b => b.OurBranchID === branchId.value);
+                if (branch) {
+                    branchName.value = branch.BranchName;
+                    console.log('[loadApplicationData] Branch name from local data:', branch.BranchName);
+                } else if (window.CoreApi) {
+                    fetchPromises.push(
+                        (async () => {
+                            try {
+                                const bEnv = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", {
+                                    TableID: "WFAdvBranch",
+                                    AdvFilterString: "",
+                                    WhereStmt: `OurBranchID='${branchId.value}'`,
+                                    PrevOrNext: "0",
+                                    OperatorID: "web_portal",
+                                    ModuleID: 7035,
+                                    OurBranchID: branchId.value
+                                });
+                                const endpoint = (window.Environment && window.Environment.baseUrl) ? 
+                                    window.Environment.baseUrl + '/api/OldAPI' : '/api/OldAPI';
+                                const bRes = await window.CoreApi.post(endpoint, bEnv);
+                                if (bRes && bRes.Details && bRes.Details.length > 0) {
+                                    branchName.value = bRes.Details[0].BranchName || bRes.Details[0].Description || bRes.Details[0].Name || '';
+                                }
+                            } catch(err) { console.warn('[loadApplicationData] Branch fetch failed', err); }
+                        })()
+                    );
                 }
             }
             
-            // Center Name
-            if (centerId.value && window.CenterSearchService) {
-                const centers = await window.CenterSearchService.searchCenters({ 
-                    exactCenterId: centerId.value 
-                });
-                if (centers && centers.length > 0) {
-                    centerName.value = centers[0].CenterName || centers[0].GroupName || '';
+            // Client Branch Name
+            if (clientBranchId.value && !clientBranchName.value) {
+                const branch = BRANCH_DATA.find(b => b.OurBranchID === clientBranchId.value);
+                if (branch) {
+                    clientBranchName.value = branch.BranchName;
                 }
             }
 
+            // Client Name
+            if (clientId.value && !clientName.value && window.ClientSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const clients = await window.ClientSearchService.searchClients({ 
+                                clientId: clientId.value, 
+                                clientIdOperator: 'equals' 
+                            });
+                            if (clients && clients.length > 0) {
+                                console.log('[loadApplicationData] Client Found:', clients[0]);
+                                clientName.value = clients[0].Name || clients[0].ClientName || '';
+                                if (!clientBranchName.value && clients[0].BranchName) {
+                                    clientBranchName.value = clients[0].BranchName;
+                                }
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Client fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Product Name
+            if (productId.value && !productName.value && window.ProductSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const products = await window.ProductSearchService.searchProducts({ 
+                                exactProductId: productId.value,
+                                branchId: branchId.value || '0603' 
+                            });
+                            if (products && products.length > 0) {
+                                productName.value = products[0].ProductName || products[0].Description || products[0].Name || '';
+                                console.log('[loadApplicationData] Product Name set to:', productName.value);
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Product fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Repayment Account Name
+            if (repaymentAccountId.value && !repaymentAccountName.value && window.RepaymentAccountSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const accounts = await window.RepaymentAccountSearchService.searchRepaymentAccounts({ 
+                                accountId: repaymentAccountId.value, 
+                                accountIdOperator: 'equals' 
+                            });
+                            if (accounts && accounts.length > 0) {
+                                repaymentAccountName.value = accounts[0].Name || accounts[0].AccountName || '';
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Account fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Officer Name
+            if (officerId.value && !officerName.value && window.OfficerSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const officers = await window.OfficerSearchService.searchOfficers({ 
+                                officerId: officerId.value, 
+                                officerIdOperator: 'equals' 
+                            });
+                            if (officers && officers.length > 0) {
+                                officerName.value = officers[0].Name || officers[0].OfficerName || '';
+                                console.log('[loadApplicationData] Officer Name set to:', officerName.value);
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Officer fetch failed', err); }
+                    })()
+                );
+            }
+            
+            // Center Name
+            if (centerId.value && !centerName.value && window.CenterSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const centers = await window.CenterSearchService.searchCenters({ 
+                                exactCenterId: centerId.value 
+                            });
+                            if (centers && centers.length > 0) {
+                                centerName.value = centers[0].CenterName || centers[0].GroupName || '';
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Center fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Wait for all description fetches to complete
+            await Promise.allSettled(fetchPromises);
+            console.log('[loadApplicationData] All description fetches completed');
+
         } catch (error) {
-            console.warn('Error fetching descriptions:', error);
+            console.warn('[loadApplicationData] Error fetching descriptions:', error);
         }
     })();
 }
@@ -1477,37 +1525,29 @@ function searchGroup() {
             
             // Get elements directly to ensure they exist
             const groupIdField = document.getElementById('groupId');
-            const groupNameField = document.getElementById('groupName');
             
             console.log('groupIdField:', groupIdField);
-            console.log('groupNameField:', groupNameField);
             
-            if (!groupIdField || !groupNameField) {
-                console.error('One or more fields not found!');
+            if (!groupIdField) {
+                console.error('Group ID field not found!');
                 showMessage('Error: Form fields not found', 'error');
                 return;
             }
             
             // Handle readonly attribute
             const groupIdReadonly = groupIdField.hasAttribute('readonly');
-            const groupNameReadonly = groupNameField.hasAttribute('readonly');
             
             if (groupIdReadonly) groupIdField.removeAttribute('readonly');
-            if (groupNameReadonly) groupNameField.removeAttribute('readonly');
             
             // Set values
             groupIdField.value = selectedGroup.groupId || '';
-            groupNameField.value = selectedGroup.groupName || '';
             
             // Restore readonly if needed
             if (groupIdReadonly) groupIdField.setAttribute('readonly', 'readonly');
-            if (groupNameReadonly) groupNameField.setAttribute('readonly', 'readonly');
             
             // Dispatch events
             groupIdField.dispatchEvent(new Event('input', { bubbles: true }));
             groupIdField.dispatchEvent(new Event('change', { bubbles: true }));
-            groupNameField.dispatchEvent(new Event('input', { bubbles: true }));
-            groupNameField.dispatchEvent(new Event('change', { bubbles: true }));
             
             console.log('Group fields populated successfully');
             showMessage('Group selected successfully', 'success');
@@ -1531,10 +1571,12 @@ function searchApplication() {
             const appIdField = document.getElementById('applicationId');
             const clientIdField = document.getElementById('clientId');
             const productIdField = document.getElementById('productId');
+            const branchIdField = document.getElementById('branchId');
             
             console.log('appIdField:', appIdField);
             console.log('clientIdField:', clientIdField);
             console.log('productIdField:', productIdField);
+            console.log('branchIdField:', branchIdField);
             
             if (!appIdField || !clientIdField || !productIdField) {
                 console.error('One or more fields not found!');
@@ -1556,10 +1598,18 @@ function searchApplication() {
                     console.log('Removed readonly from productId');
                 }
                 
-                // Set values
+                // Set values - including Branch ID if available
                 appIdField.value = selectedApp.applicationId || '';
                 clientIdField.value = selectedApp.clientId || '';
                 productIdField.value = selectedApp.productId || '';
+                
+                // Also set the Branch ID if returned from search
+                if (selectedApp.branchId && branchIdField) {
+                    branchIdField.value = selectedApp.branchId;
+                    console.log('  Branch ID set to:', selectedApp.branchId);
+                    // Trigger branch search to populate branch name
+                    searchBranch();
+                }
                 
                 console.log('Values set:');
                 console.log('  Application ID:', appIdField.value);
@@ -1778,7 +1828,37 @@ function searchOfficer() {
 }
 
 function searchSalesOfficer() {
-    showMessage('Sales Officer search feature - connect to backend', 'info');
+    if (typeof window.OfficerSearchModal === 'undefined') {
+        console.error('Officer Search modal not available');
+        showMessage('Sales Officer search modal is not loaded', 'error');
+        return;
+    }
+
+    const currentBranchId = branchId.value.trim() || '0603';
+
+    window.OfficerSearchModal.open(currentBranchId, (selectedOfficer) => {
+        if (!selectedOfficer) {
+            return;
+        }
+
+        const salesOfficerIdField = salesOfficerId;
+        const salesOfficerNameField = salesOfficerName;
+
+        const wasIdReadonly = salesOfficerIdField.hasAttribute('readonly');
+        const wasNameReadonly = salesOfficerNameField.hasAttribute('readonly');
+
+        if (wasIdReadonly) salesOfficerIdField.removeAttribute('readonly');
+        if (wasNameReadonly) salesOfficerNameField.removeAttribute('readonly');
+
+        salesOfficerIdField.value = selectedOfficer.OfficerID || '';
+        salesOfficerNameField.value = selectedOfficer.Name || '';
+
+        if (wasIdReadonly) salesOfficerIdField.setAttribute('readonly', 'readonly');
+        if (wasNameReadonly) salesOfficerNameField.setAttribute('readonly', 'readonly');
+
+        console.log('Sales Officer selected:', selectedOfficer);
+        showMessage('Sales Officer selected successfully', 'success');
+    }, { mode: 'sales-officer' });
 }
 
 function showMessage(message, type) {
