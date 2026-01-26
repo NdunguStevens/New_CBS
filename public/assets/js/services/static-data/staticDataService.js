@@ -142,8 +142,12 @@
    * @returns {Promise}
    */
   svc.getInsuranceCode = function getInsuranceCode(InsuranceCode) {
-
-    return postOldApi("dbo.P_GetInsuranceCode", { InsuranceCode }, APP_NAME);
+    // IMPORTANT:
+    // Some deployments require @InsuranceCode to always be supplied.
+    // NOTE: CoreApi envelope builders may drop null/undefined keys.
+    // Always pass a string value to ensure the parameter is supplied.
+    const code = InsuranceCode == null ? "" : String(InsuranceCode);
+    return postOldApi("dbo.P_GetInsuranceCode", { InsuranceCode: code }, APP_NAME);
   };
 
   svc.addEditInsuranceCode = function addEditInsuranceCode(payload) {

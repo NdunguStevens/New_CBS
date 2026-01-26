@@ -22,7 +22,8 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
-  // Modern SweetAlert2 popup for all messages (top-right toast style)
+  // Modern SweetAlert2 popup for all messages
+  // Identical SweetAlert2 + fallback toast logic as insurance-code.js
   function setToast(message, variant = "success") {
     if (window.Swal) {
       const icon = variant === "success" ? "success" : variant === "danger" ? "error" : variant === "warning" ? "warning" : "info";
@@ -40,8 +41,14 @@
       if (!toast) return;
       toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
       toast.classList.add(`alert-${variant}`);
-      toast.textContent = message;
-      window.setTimeout(() => toast.classList.add("d-none"), 2500);
+      // If using the copied markup, set the body div if present
+      const body = toast.querySelector(".toast-body") || toast;
+      body.textContent = message;
+      toast.classList.add("show");
+      window.setTimeout(() => {
+        toast.classList.remove("show");
+        toast.classList.add("d-none");
+      }, 2500);
     }
   }
 
@@ -248,14 +255,20 @@
   function setSelectValue(selectEl, value) {
     if (!selectEl) return;
     const v = value == null ? "" : String(value);
-    const has = Array.from(selectEl.options).some((o) => o.value === v);
+    console.log(`Setting ${selectEl.id} to value:`, v);
+    const options = Array.from(selectEl.options);
+    console.log(`Current options for ${selectEl.id}:`, options.map(o => ({value: o.value, text: o.text})));
+    const has = options.some((o) => o.value === v);
+    console.log(`Has option with value ${v}:`, has);
     if (!has && v) {
       const opt = document.createElement("option");
       opt.value = v;
       opt.textContent = v;
       selectEl.appendChild(opt);
+      console.log(`Added option for ${selectEl.id}:`, v);
     }
     selectEl.value = v;
+    console.log(`Set ${selectEl.id}.value to:`, selectEl.value);
   }
 
   function applyPolicyDataToForm(data) {
@@ -263,7 +276,12 @@
 
     // Prefer keys that match element IDs.
     for (const [key, value] of Object.entries(data)) {
-      const el = document.getElementById(key);
+      let el = document.getElementById(key);
+      if (!el) {
+        // Handle ID suffixes for selects
+        if (key === "CityID") el = document.getElementById("City");
+        else if (key === "CountryID") el = document.getElementById("Country");
+      }
       if (!el) continue;
 
       if (el.type === "date") {
@@ -534,9 +552,75 @@
     await ServiceLoader.loadStaticDataService();
   }
 
+  // Populate City and Country dropdowns using LookupService
+  async function populateDropdowns() {
+    console.log('populateDropdowns called');
+    // Wait for LookupService to be available
+    let tries = 0;
+    while ((!window.LookupService) && tries < 10) {
+      console.log('Waiting for LookupService, try:', tries);
+      await new Promise(r => setTimeout(r, 100));
+      tries++;
+    }
+    console.log('LookupService available:', !!window.LookupService);
+    const citySelect = qs('#City');
+    const countrySelect = qs('#Country');
+    console.log('City select found:', !!citySelect);
+    console.log('Country select found:', !!countrySelect);
+    if (window.LookupService) {
+      // Populate City
+      if (citySelect) {
+        try {
+          const cityResponse = await window.LookupService.getSystemCode({ CodeID: "CityID" });
+          console.log('City response:', cityResponse);
+          if (cityResponse.success && cityResponse.data) {
+            const cities = Array.isArray(cityResponse.data) ? cityResponse.data : [cityResponse.data];
+            console.log('Cities data:', cities);
+            console.log('First city row:', cities[0]);
+            const options = cities.map(row => ({
+              value: row.SubCodeID ?? row.id ?? row.value ?? row.CodeID ?? row.CityID ?? row.CountryID ?? '',
+              label: row.CodeDescription ?? row.name ?? row.label ?? row.CityName ?? row.CountryName ?? ''
+            })).filter(opt => opt.value && opt.label).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            console.log('City options:', options);
+            console.log('City options length:', options.length);
+            citySelect.innerHTML = '<option value="" selected>--Select--</option>' +
+              options.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('');
+            console.log('City select innerHTML set');
+          }
+        } catch (e) {
+          console.warn('Failed to load cities', e);
+        }
+      }
+      // Populate Country
+      if (countrySelect) {
+        try {
+          const countryResponse = await window.LookupService.getSystemCode({ CodeID: "CountryID" });
+          console.log('Country response:', countryResponse);
+          if (countryResponse.success && countryResponse.data) {
+            const countries = Array.isArray(countryResponse.data) ? countryResponse.data : [countryResponse.data];
+            console.log('Countries data:', countries);
+            console.log('First country row:', countries[0]);
+            const options = countries.map(row => ({
+              value: row.SubCodeID ?? row.id ?? row.value ?? row.CodeID ?? row.CityID ?? row.CountryID ?? '',
+              label: row.CodeDescription ?? row.name ?? row.label ?? row.CityName ?? row.CountryName ?? ''
+            })).filter(opt => opt.value && opt.label).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+            console.log('Country options:', options);
+            console.log('Country options length:', options.length);
+            countrySelect.innerHTML = '<option value="" selected>--Select--</option>' +
+              options.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join('');
+            console.log('Country select innerHTML set');
+          }
+        } catch (e) {
+          console.warn('Failed to load countries', e);
+        }
+      }
+    }
+  }
+
   window.addEventListener("load", async () => {
     try {
       await loadServices();
+      await populateDropdowns();
     } catch (error) {
       console.warn("Failed to load Insurance Policy services", error);
     }
