@@ -1,17 +1,19 @@
 document.addEventListener('DOMContentLoaded', () => {
             // Sidebar Toggles (Collapsed/Expanded)
             document.querySelectorAll('.nav-toggle').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const section = btn.closest('.nav-section');
-                    const items = section.querySelector('.nav-items');
-                    const icon = btn.querySelector('.nav-chevron');
+                const section = btn.closest('.nav-section');
+                const items = section?.querySelector('.nav-items');
 
-                    items.classList.toggle('collapsed');
-                    if (items.classList.contains('collapsed')) {
-                        icon.style.transform = 'rotate(-90deg)';
-                    } else {
-                        icon.style.transform = 'rotate(0deg)';
-                    }
+                // Keep initial state consistent for CSS selectors
+                if (items) {
+                    btn.classList.toggle('collapsed', items.classList.contains('collapsed'));
+                }
+
+                btn.addEventListener('click', () => {
+                    if (!items) return;
+
+                    const isCollapsed = items.classList.toggle('collapsed');
+                    btn.classList.toggle('collapsed', isCollapsed);
                 });
             });
 

@@ -77,11 +77,16 @@ function openBrowser(url) {
         `xdg-open "${url}"`;
 
   try {
-    spawn(command, {
+    const child = spawn(command, {
       shell: true,
       detached: true,
       stdio: 'ignore',
-    }).unref();
+    });
+
+    // If spawning fails, Node will emit an 'error' event; without a listener
+    // it can crash the process.
+    child.on('error', () => { });
+    child.unref();
   } catch {
     // Ignore failures (headless environments, locked-down systems, etc.)
   }
@@ -184,7 +189,9 @@ function startServer(startPort) {
       }
 
       console.warn(`Port ${port} is already in use. Retrying on ${nextPort}...`);
-      server.close(() => startServer(nextPort));
+      // This server never successfully started listening, so closing can cause
+      // ERR_SERVER_NOT_RUNNING on some Node versions. Just retry on a new port.
+      startServer(nextPort);
       return;
     }
 

@@ -296,6 +296,7 @@
 
     function setupNavigation() {
         const navLinks = document.querySelectorAll('.nav-item-link');
+
         const actions = {
             'Account Statement': 'account-statement.html',
             'Loan Schedule': 'loan-schedule.html',
@@ -314,25 +315,16 @@
                     e.preventDefault();
                     let url = actions[text];
 
-                    // Pass context
-                    if (text === 'Account Statement') {
-                        const clientId = txtClientId ? txtClientId.value.trim() : "";
-                        if (clientId) {
-                            url += `?clientId=${clientId}`;
+                    // Pass context if available for Account Statement
+                    if (selectedAccount && text === 'Account Statement') {
+                        const accId = selectedAccount.AccountID;
+                        const brId = selectedAccount.OurBranchID;
+                        if (accId) {
+                            url += `?accountId=${accId}&branchId=${brId}`;
                         }
-
-                        if (selectedAccount) {
-                            const accId = selectedAccount.AccountID || selectedAccount.AccountNumber || '';
-                            const brId = selectedAccount.OurBranchID || '';
-                            if (accId) {
-                                url += (url.includes('?') ? '&' : '?') + `accountId=${accId}&branchId=${brId}`;
-                            }
-                        }
-
-                        if (!clientId && (!selectedAccount || !(selectedAccount.AccountID || selectedAccount.AccountNumber))) {
-                            alert("Please load a client or select an account first.");
-                            return;
-                        }
+                    } else if (text === 'Account Statement' && !selectedAccount) {
+                        alert("Please select an account from the customer query result first.");
+                        return;
                     }
 
                     openModal(url);
@@ -355,16 +347,24 @@
             const activeClass = index === 0 ? 'table-active' : '';
             if (index === 0) selectedAccount = row;
 
+            const balance = Number(row.ClearBalance || 0);
+            const isNegative = balance < 0;
+            const formattedBalance = formatMoney(balance);
+            const balanceHTML = isNegative
+                ? `<span style="color: red;">(${formattedBalance.replace('-', '')})</span>`
+                : formattedBalance;
+
             return `
             <tr data-row="${rowData}" data-index="${index}" class="clickable-row ${activeClass}">
                 <td>${row.AccountType || row.Type || ''}</td>
                 <td>${row.OurBranchID || ''}</td>
                 <td>${row.ProductID || ''}</td>
                 <td>${row.AccountID || row.AccountNumber || ''}</td>
-                <td>${formatMoney(row.ClearBalance)}</td>
+                <td>${balanceHTML}</td>
             </tr>
         `}).join('');
 
+        // Add Click Listeners
         const trs = tableBody.querySelectorAll('tr');
         trs.forEach(tr => {
             tr.addEventListener('click', () => {
@@ -381,10 +381,8 @@
     }
 
     function bindBTS(record) {
-        // Loop through btsFields map and populate if key exists in record (case-insensitive try)
         if (!record) return;
 
-        // Create normalized record keys for easier matching
         const normalizedRecord = {};
         Object.keys(record).forEach(k => normalizedRecord[k.toLowerCase()] = record[k]);
 
@@ -392,32 +390,47 @@
             const input = btsFields[key];
             if (!input) return;
 
-            // Try exact match first, then lowercase match
             let val = record[key];
             if (val === undefined) {
                 val = normalizedRecord[key.toLowerCase()];
             }
 
-            // If it's a balance/money field, format it
             if (key.includes('Balance') || key.includes('Amount') || key.includes('Interest') || key.includes('DrawingPower') || key.includes('Credits') || key.includes('Debits')) {
-                input.value = formatMoney(val);
+                const numericVal = Number(val || 0);
+                const isN = numericVal < 0;
+                const fmt = formatMoney(numericVal);
+
+                if (isN) {
+                    input.value = `(${fmt.replace('-', '')})`;
+                    input.style.color = 'red';
+                } else {
+                    input.value = fmt;
+                    input.style.color = ''; // Reset
+                }
             } else {
                 input.value = val !== undefined && val !== null ? val : '';
+                input.style.color = ''; // Reset
             }
         });
     }
 
     function clearBTS() {
         Object.values(btsFields).forEach(input => {
-            if (input) input.value = '';
+            if (input) {
+                input.value = '';
+                input.style.color = '';
+            }
         });
     }
 
     function formatMoney(amount) {
         if (amount == null || amount === '') return '';
-        // Check if it's already formatted
-        if (typeof amount === 'string' && amount.includes(',')) return amount;
-        return Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        // If it's a string that already has commas, just clean it if negative handled elsewhere
+        // But better to convert to number to ensure standard formatting
+        const numeric = typeof amount === 'number' ? amount : Number(String(amount).replace(/,/g, ''));
+        if (isNaN(numeric)) return amount;
+
+        return numeric.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function getPayload(clientId) {

@@ -224,7 +224,15 @@
       // Using common base URL for OldAPI procedures
       const BASE_URL = (Environment.baseUrlCommon || Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
-    }
+    },
+
+    getClientAddressDetails(requestData) {
+      const formId = "dbo.p_GetClientAddress";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      // Using common base URL for OldAPI procedures
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
   };
 
   global.ClientService = ClientService;

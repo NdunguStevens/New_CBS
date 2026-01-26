@@ -155,26 +155,35 @@
                 </tr>
             `;
 
-            // Call API
-            const response = await window.ClientSearchService.searchClients();
+            // Get search criteria from inputs
+            const searchCriteria = {};
+            if (elements.searchClientIdFilter && elements.searchClientIdFilter.value.trim()) {
+                searchCriteria.clientId = elements.searchClientIdFilter.value.trim();
+                searchCriteria.clientIdOperator = elements.searchClientIdOperator?.value || 'like';
+            }
+            if (elements.searchClientNameFilter && elements.searchClientNameFilter.value.trim()) {
+                searchCriteria.clientName = elements.searchClientNameFilter.value.trim();
+                searchCriteria.clientNameOperator = elements.searchClientNameOperator?.value || 'like';
+            }
+
+            // Call API - returns array directly
+            const clients = await window.ClientSearchService.searchClients(searchCriteria);
             
-            if (response.success && response.data) {
-                // Extract clients from Details array
-                const clients = response.data.Details || [];
-                
+            // Handle response - it's already an array from the service
+            if (Array.isArray(clients)) {
                 clientSearchData = clients.map(client => ({
                     ClientID: client.ClientID,
                     Name: client.Name
                 }));
 
                 currentPage = 1;
-                totalPages = Math.ceil(clientSearchData.length / pageSize);
+                totalPages = Math.ceil(clientSearchData.length / pageSize) || 1;
                 selectedClient = null;
-                elements.btnSelectClient.disabled = true;
+                if (elements.btnSelectClient) elements.btnSelectClient.disabled = true;
 
                 displayClientResults();
             } else {
-                throw new Error(response.message || 'Failed to fetch clients');
+                throw new Error('Unexpected response format from client search');
             }
         } catch (error) {
             console.error('Error searching clients:', error);
@@ -326,9 +335,12 @@
 
     // Show message
     function showMessage(message, type = 'info') {
-        // You can implement toast notifications or alert messages here
-        console.log(`[${type.toUpperCase()}] ${message}`);
-        alert(message);
+        if (window.NotificationService) {
+            window.NotificationService.showToast(message, type);
+        } else {
+            console.log(`[${type.toUpperCase()}] ${message}`);
+            alert(message);
+        }
     }
 
     // Initialize on DOM load
