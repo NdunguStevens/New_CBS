@@ -53,11 +53,36 @@
 
                 if (action.includes('view')) {
                     onView();
+                } else if (action.includes('edit')) {
+                    toggleFields(false);
                 } else if (action.includes('back') || action.includes('cancel')) {
                     global.parent?.postMessage({ type: 'CLOSE_DATAENTRY' }, '*');
                 }
             });
         });
+
+        function toggleFields(disabled) {
+            const container = document.querySelector('.section-body-bordered');
+            if (!container) return;
+
+            const controls = container.querySelectorAll('input, select');
+            const buttons = container.querySelectorAll('.btn-lookup');
+
+            controls.forEach(ctrl => {
+                // If we are enabling fields (disabled is false), keep addressType disabled
+                if (ctrl.id === 'addressType' && !disabled) {
+                    ctrl.disabled = true;
+                } else {
+                    ctrl.disabled = disabled;
+                }
+            });
+
+            buttons.forEach(btn => {
+                btn.disabled = disabled;
+                btn.style.opacity = disabled ? '0.5' : '1';
+                btn.style.pointerEvents = disabled ? 'none' : 'auto';
+            });
+        }
 
         // Wire up navigation arrows
         document.querySelectorAll('.btn-nav').forEach(button => {
@@ -129,6 +154,7 @@
                     if (data) {
                         console.log('[ClientAddress] Mapping data from second dataset:', data);
                         populateFields(data);
+                        toggleFields(true); // Disable fields after loading
                     } else {
                         console.warn('[ClientAddress] No address data found in the expected dataset.');
                     }

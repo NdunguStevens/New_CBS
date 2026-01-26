@@ -1,3 +1,11 @@
+  /**
+   * Load base rates service
+   * @returns {Promise} Resolves when base rates service is loaded
+   */
+  async function loadBaseRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+  }
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
@@ -361,6 +369,15 @@
   }
 
   /**
+   * Load cost center service
+   * @returns {Promise} Resolves when cost center service is loaded
+   */
+  async function loadCostCenterService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/cost-center/costCenterService.js?v=20260122`);
+  }
+
+  /**
    * Load bill account service
    * @returns {Promise} Resolves when bill account service is loaded
    */
@@ -597,9 +614,11 @@
     loadProductSBCACSService,
     loadSystemAuditService,
     loadUserService,
+    loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
     loadOtherModulesService,
+    loadCostCenterService,
     loadTransactionSupervisionService,
     loadChargeService,
     loadOverdraftService,
