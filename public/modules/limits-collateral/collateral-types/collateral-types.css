@@ -1,0 +1,342 @@
+/* Collateral Types - Modern Blue Aesthetic Alignment */
+:root {
+    --primary: #4A90E2;
+    --primary-dark: #357ABD;
+    --secondary: #6c757d;
+    --success: #27AE60;
+    --info: #3498DB;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --white: #FFFFFF;
+    --border: #DDE6ED;
+    --text-dark: #2C3E50;
+    --text-gray: #5A6C7D;
+    --bg-main: #F5F6F8;
+    --action-w: 130px;
+    --radius: 4px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-size: 11px;
+    background: var(--bg-main);
+    color: var(--text-dark);
+}
+
+.window {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Form Content */
+.form-content {
+    flex: 1;
+    padding: 0;
+    overflow-y: auto;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+}
+
+.section-title {
+    background: #357ABD;
+    color: var(--white);
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 11.5px;
+    margin: 0;
+    border-radius: 0;
+    min-height: 25px;
+    display: flex;
+    align-items: center;
+}
+
+.main-form {
+    background: #FFFFFF;
+}
+
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+    min-height: 24px;
+    padding: 0 10px;
+}
+
+.label-left {
+    min-width: 160px;
+    text-align: right;
+    padding-right: 20px;
+    font-size: 11px;
+    color: var(--text-dark);
+    font-weight: 700;
+}
+
+.label-blue {
+    color: #0000FF !important;
+}
+
+input[type="text"],
+select {
+    height: 20px;
+    padding: 1px 6px;
+    border: 1px solid #CCCCCC;
+    border-radius: 2px;
+    font-size: 10.5px;
+    background: var(--white);
+}
+
+select {
+    padding: 0 5px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+}
+
+input[readonly] {
+    background: #FFFFFF;
+}
+
+.lookup-group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.lookup-group-legacy {
+    display: flex;
+    align-items: center;
+    border: 1px solid #CCCCCC;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #FFFFFF;
+    flex: 1;
+}
+
+.lookup-group-legacy input:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.lookup-group-legacy .divider {
+    width: 1px;
+    height: 16px;
+    background: #B5C7DE;
+}
+
+.input-full {
+    width: 100%;
+}
+
+.btn-lookup {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--primary);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+}
+
+/* BTS */
+.behind-scene {
+    background: #EBF2FA;
+    border-top: 1px solid #B5C7DE;
+    border-bottom: 1px solid #B5C7DE;
+    padding: 10px 0;
+}
+
+.form-row-grid {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 0 10px;
+}
+
+.form-row-grid.three-col .col {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.label-narrow {
+    min-width: 100px;
+    text-align: right;
+    font-size: 10.5px;
+}
+
+/* Action Panel */
+.action-panel {
+    width: var(--action-w);
+    background: var(--white);
+    padding: 15px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.nav-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.btn-nav-legacy {
+    background: #F0F0F0;
+    border: 1px solid #CCCCCC;
+    width: 34px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.btn-action {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    background: #fff;
+    border-radius: var(--radius);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.btn-action.underline {
+    text-decoration: underline;
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-action.primary {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.btn-action.primary:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-action.success {
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.btn-action.success:hover:not(:disabled) {
+    background: var(--success);
+    color: white;
+}
+
+.btn-action.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn-action.danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-action.warning {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+.btn-action.warning:hover:not(:disabled) {
+    background: var(--warning);
+    color: white;
+}
+
+.btn-action.info {
+    border-color: var(--info);
+    color: var(--info);
+}
+
+.btn-action.info:hover:not(:disabled) {
+    background: var(--info);
+    color: white;
+}
+
+.btn-action.secondary {
+    border-color: var(--secondary);
+    color: var(--secondary);
+}
+
+.btn-action.secondary:hover:not(:disabled) {
+    background: var(--secondary);
+    color: white;
+}
+
+/* Alert Toast */
+.alert-message {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 20px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    display: none;
+    z-index: 2000;
+    border-left: 4px solid var(--info);
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.alert-message.success {
+    border-left-color: var(--success);
+}
+
+.alert-message.error {
+    border-left-color: var(--danger);
+}
+
+/* Utility */
+.bs-checkbox {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.mt-2 {
+    margin-top: 8px;
+}

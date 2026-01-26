@@ -28,9 +28,9 @@
                 <div class="fad-row fad-row--branch">
                   <div class="fad-label">Branch ID</div>
                   <div class="fad-branch">
-                    <input id="branchId" type="text" class="form-control fad-branch__id" value="0101" />
-                    <input id="branchName" type="text" class="form-control fad-branch__name" value="Head Office" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup branch" title="Lookup">
+                    <input id="branchId" type="text" class="bs-input-text fad-branch__id" value="0101" />
+                    <input id="branchName" type="text" class="bs-input-text fad-branch__name" value="Head Office" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup branch" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -39,9 +39,9 @@
                 <div class="fad-row">
                   <div class="fad-label">Asset ID</div>
                   <div class="fad-field fad-field--lookup-wide">
-                    <input id="assetId" type="text" class="form-control fad-short" />
-                    <input id="assetDesc" type="text" class="form-control" aria-label="Asset description" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup asset" title="Lookup">
+                    <input id="assetId" type="text" class="bs-input-text fad-short" />
+                    <input id="assetDesc" type="text" class="bs-input-text" aria-label="Asset description" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup asset" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -50,7 +50,7 @@
                 <div class="fad-row">
                   <div class="fad-label">Serial No</div>
                   <div class="fad-field">
-                    <input id="serialNo" type="text" class="form-control" />
+                    <input id="serialNo" type="text" class="bs-input-text" />
                   </div>
                 </div>
               </div>
@@ -64,7 +64,7 @@
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">Disposal Type</div>
                   <div class="fad-field">
-                    <select id="disposalType" class="form-select fad-select">
+                    <select id="disposalType" class="bs-select fad-select">
                       <option selected>--Select--</option>
                       <option>Sale</option>
                       <option>Write Off</option>
@@ -74,19 +74,19 @@
 
                   <div class="fad-label">No Of Items</div>
                   <div class="fad-field">
-                    <input id="noOfItems" type="text" class="form-control fad-short" />
+                    <input id="noOfItems" type="text" class="bs-input-number fad-short" />
                   </div>
                 </div>
 
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">Disposal Value</div>
                   <div class="fad-field">
-                    <input id="disposalValue" type="text" class="form-control fad-short" />
+                    <input id="disposalValue" type="text" class="bs-input-number fad-short" />
                   </div>
 
                   <div class="fad-label">Profit/Loss</div>
                   <div class="fad-field">
-                    <input id="profitLoss" type="text" class="form-control fad-short" />
+                    <input id="profitLoss" type="text" class="bs-input-number fad-short" />
                   </div>
                 </div>
 
@@ -95,8 +95,8 @@
                 <div class="fad-row">
                   <div class="fad-label">Value Date</div>
                   <div class="fad-field fad-field--lookup">
-                    <input id="valueDate" type="text" class="form-control fad-date" placeholder="--Select--" />
-                    <button type="button" class="fad-lookup" aria-label="Pick value date" title="Pick date">
+                    <input id="valueDate" type="text" class="bs-input-date fad-date" placeholder="--Select--" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Pick value date" title="Pick date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
@@ -105,9 +105,9 @@
                 <div class="fad-row">
                   <div class="fad-label">Transferring Branch ID</div>
                   <div class="fad-field fad-field--lookup-wide">
-                    <input id="transferringBranchId" type="text" class="form-control fad-short" />
-                    <input id="transferringBranchName" type="text" class="form-control" aria-label="Transferring branch name" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup transferring branch" title="Lookup">
+                    <input id="transferringBranchId" type="text" class="bs-input-text fad-short" />
+                    <input id="transferringBranchName" type="text" class="bs-input-text" aria-label="Transferring branch name" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup transferring branch" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -116,9 +116,9 @@
                 <div class="fad-row">
                   <div class="fad-label">Contra GL Account ID</div>
                   <div class="fad-field fad-field--lookup-wide">
-                    <input id="contraGlId" type="text" class="form-control fad-short" />
-                    <input id="contraGlName" type="text" class="form-control" aria-label="Contra GL account name" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup contra GL" title="Lookup">
+                    <input id="contraGlId" type="text" class="bs-input-text fad-short" />
+                    <input id="contraGlName" type="text" class="bs-input-text" aria-label="Contra GL account name" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup contra GL" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -127,39 +127,39 @@
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">Exchange Rate</div>
                   <div class="fad-field">
-                    <input id="exchangeRate" type="text" class="form-control fad-short" />
+                    <input id="exchangeRate" type="text" class="bs-input-number fad-short" />
                   </div>
 
                   <div class="fad-label">Currency ID</div>
                   <div class="fad-field">
-                    <input id="currencyId" type="text" class="form-control fad-short" />
+                    <input id="currencyId" type="text" class="bs-input-text fad-short" />
                   </div>
                 </div>
 
                 <div class="fad-row">
                   <div class="fad-label">Narration</div>
                   <div class="fad-field">
-                    <input id="narration" type="text" class="form-control" />
+                    <input id="narration" type="text" class="bs-input-text" />
                   </div>
                 </div>
 
                 <div class="fad-row">
                   <div class="fad-label">Reference No.</div>
                   <div class="fad-field">
-                    <input id="referenceNo" type="text" class="form-control" />
+                    <input id="referenceNo" type="text" class="bs-input-text" />
                   </div>
                 </div>
 
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">Order No</div>
                   <div class="fad-field">
-                    <input id="orderNo" type="text" class="form-control fad-short" />
+                    <input id="orderNo" type="text" class="bs-input-text fad-short" />
                   </div>
 
                   <div class="fad-label">Order Date</div>
                   <div class="fad-field fad-field--lookup">
-                    <input id="orderDate" type="text" class="form-control fad-date" placeholder="--Select--" />
-                    <button type="button" class="fad-lookup" aria-label="Pick order date" title="Pick date">
+                    <input id="orderDate" type="text" class="bs-input-date fad-date" placeholder="--Select--" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Pick order date" title="Pick date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
@@ -168,13 +168,13 @@
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">Cheque No</div>
                   <div class="fad-field">
-                    <input id="chequeNo" type="text" class="form-control fad-short" />
+                    <input id="chequeNo" type="text" class="bs-input-text fad-short" />
                   </div>
 
                   <div class="fad-label">Cheque Date</div>
                   <div class="fad-field fad-field--lookup">
-                    <input id="chequeDate" type="text" class="form-control fad-date" placeholder="--Select--" />
-                    <button type="button" class="fad-lookup" aria-label="Pick cheque date" title="Pick date">
+                    <input id="chequeDate" type="text" class="bs-input-date fad-date" placeholder="--Select--" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Pick cheque date" title="Pick date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
@@ -183,7 +183,7 @@
                 <div class="fad-row">
                   <div class="fad-label">Bank Details</div>
                   <div class="fad-field">
-                    <input id="bankDetails" type="text" class="form-control" />
+                    <input id="bankDetails" type="text" class="bs-input-text" />
                   </div>
                 </div>
               </div>
@@ -197,9 +197,9 @@
                 <div class="fad-row">
                   <div class="fad-label">Control GL Account ID</div>
                   <div class="fad-field fad-field--lookup-wide">
-                    <input id="controlGlId" type="text" class="form-control fad-short" />
-                    <input id="controlGlName" type="text" class="form-control" aria-label="Control GL account name" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup control GL" title="Lookup">
+                    <input id="controlGlId" type="text" class="bs-input-text fad-short" />
+                    <input id="controlGlName" type="text" class="bs-input-text" aria-label="Control GL account name" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup control GL" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -208,9 +208,9 @@
                 <div class="fad-row">
                   <div class="fad-label">Profit GL Account ID</div>
                   <div class="fad-field fad-field--lookup-wide">
-                    <input id="profitGlId" type="text" class="form-control fad-short" />
-                    <input id="profitGlName" type="text" class="form-control" aria-label="Profit GL account name" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup profit GL" title="Lookup">
+                    <input id="profitGlId" type="text" class="bs-input-text fad-short" />
+                    <input id="profitGlName" type="text" class="bs-input-text" aria-label="Profit GL account name" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup profit GL" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -219,9 +219,9 @@
                 <div class="fad-row">
                   <div class="fad-label">Loss GL Account ID</div>
                   <div class="fad-field fad-field--lookup-wide">
-                    <input id="lossGlId" type="text" class="form-control fad-short" />
-                    <input id="lossGlName" type="text" class="form-control" aria-label="Loss GL account name" />
-                    <button type="button" class="fad-lookup" aria-label="Lookup loss GL" title="Lookup">
+                    <input id="lossGlId" type="text" class="bs-input-text fad-short" />
+                    <input id="lossGlName" type="text" class="bs-input-text" aria-label="Loss GL account name" />
+                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup loss GL" title="Lookup">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
@@ -230,24 +230,24 @@
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">Book Value</div>
                   <div class="fad-field">
-                    <input id="bookValue" type="text" class="form-control fad-short" />
+                    <input id="bookValue" type="text" class="bs-input-number fad-short" />
                   </div>
 
                   <div class="fad-label">Depreciation Applied Upto</div>
                   <div class="fad-field">
-                    <input id="depAppliedUpto" type="text" class="form-control fad-short" />
+                    <input id="depAppliedUpto" type="text" class="bs-input-text fad-short" />
                   </div>
                 </div>
 
                 <div class="fad-row fad-row--two">
                   <div class="fad-label">No. Of Items On Hand</div>
                   <div class="fad-field">
-                    <input id="itemsOnHand" type="text" class="form-control fad-short" />
+                    <input id="itemsOnHand" type="text" class="bs-input-number fad-short" />
                   </div>
 
                   <div class="fad-label">Asset Type</div>
                   <div class="fad-field">
-                    <input id="assetType" type="text" class="form-control fad-short" />
+                    <input id="assetType" type="text" class="bs-input-text fad-short" />
                   </div>
                 </div>
 
@@ -258,31 +258,14 @@
                     <div class="row g-2">
                       <div class="col-6">
                         <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="createdBy">Created By</label>
-                          <input id="createdBy" type="text" class="form-control" />
+                          <label class="bs-label" for="createdBy">Created By</label>
+                          <input id="createdBy" type="text" class="bs-input-text" />
                         </div>
                       </div>
                       <div class="col-6">
                         <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="createdOn">Created On</label>
-                          <input id="createdOn" type="text" class="form-control" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2">
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="modifiedBy">Modified By</label>
-                          <input id="modifiedBy" type="text" class="form-control" />
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="modifiedOn">Modified On</label>
-                          <input id="modifiedOn" type="text" class="form-control" />
+                          <label class="bs-label" for="createdOn">Created On</label>
+                          <input id="createdOn" type="text" class="bs-input-text" />
                         </div>
                       </div>
                     </div>
@@ -292,14 +275,31 @@
                     <div class="row g-2">
                       <div class="col-6">
                         <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="supervisedBy">Supervised By</label>
-                          <input id="supervisedBy" type="text" class="form-control" />
+                          <label class="bs-label" for="modifiedBy">Modified By</label>
+                          <input id="modifiedBy" type="text" class="bs-input-text" />
                         </div>
                       </div>
                       <div class="col-6">
                         <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="supervisedOn">Supervised On</label>
-                          <input id="supervisedOn" type="text" class="form-control" />
+                          <label class="bs-label" for="modifiedOn">Modified On</label>
+                          <input id="modifiedOn" type="text" class="bs-input-text" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="bs-label" for="supervisedBy">Supervised By</label>
+                          <input id="supervisedBy" type="text" class="bs-input-text" />
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="cbs-field cm-compact-field">
+                          <label class="bs-label" for="supervisedOn">Supervised On</label>
+                          <input id="supervisedOn" type="text" class="bs-input-text" />
                         </div>
                       </div>
                     </div>
