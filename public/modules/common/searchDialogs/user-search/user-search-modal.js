@@ -13,8 +13,7 @@
         try {
             await ServiceLoader.loadCore();
             await ServiceLoader.loadCommonServices(); // Loads SearchService
-            await ServiceLoader.loadScript('../../../assets/js/services/role-search-service.js');
-            await ServiceLoader.loadScript('../../../assets/js/auth/auth.service.js');
+            await ServiceLoader.loadScript('../../../../assets/js/auth/auth.service.js');
             init();
         } catch (err) {
             console.error('Error loading services:', err);
@@ -62,7 +61,7 @@
 
                 if (op === 'Like') {
                     conditions.push(`${fieldName} LIKE '%${val}%'`);
-                } else {
+                } else if (op === 'Exactly') {
                     conditions.push(`${fieldName} = '${val}'`);
                 }
             }
@@ -72,7 +71,7 @@
 
         // Get Session
         let operatorId = "CSADM";
-        let branchId = "0101";
+        let branchId = "0603";
         try {
             const session = global.AuthService?.getSession?.();
             if (session) {
@@ -80,18 +79,19 @@
                 branchId = session.branchId || branchId;
             }
         } catch (e) { }
+        console.log("whereStmt:", whereStmt, "OperatorID:", operatorId, "BranchID:", branchId);
 
         const payload = {
-            TableID: "Role",
-            AdvFilterString: "",
             WhereStmt: whereStmt,
-            PrevOrNext: false,
-            RefID: "",
             OperatorID: operatorId,
-            ModuleID: 0,
-            OurBranchID: branchId,
+            OurBranchID: '0603',
+            RefID: "",
+            TableID: "OperatorID",
+            ModuleID: 2315,
+            PrevOrNext: 0,
             SearchKey: "",
-            LanguageID: "ENG"
+            LanguageID: "en",
+            AdvFilterString: "IsLoginDeleted = 0"
         };
 
         console.log('Search Payload:', payload);
@@ -99,13 +99,13 @@
         if (tableBody) tableBody.innerHTML = '<tr><td colspan="3" class="text-center">Searching...</td></tr>';
 
         try {
-            const result = await global.RoleSearchService.searchRoles(payload);
+            const result = await global.SearchService.searchClients(payload);
             console.log('Search Result:', result);
 
-            if (result.success) {
-                renderResults(result.data);
+            if (result && Array.isArray(result)) {
+                renderResults(result);
             } else {
-                renderError(result.message || "Search failed.");
+                renderError("Search failed.");
             }
         } catch (err) {
             console.error('Search Error:', err);
@@ -127,19 +127,12 @@
             const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
             return `
                 <tr data-row="${jsonData}">
-                    <td>${row.RoleID || row.RoleId || ''}</td>
-                    <td>${row.RoleName || row.Name || ''}</td>
-                    <td>${getAccessLevelText(row.AccessLevel || 0)}</td>
+                    <td>${row.OperatorID || row.LoginID || ''}</td>
+                    <td>${row.ClientName || ''}</td>
+                    <td>${row.OurBranchID || ''}</td>
                 </tr>
             `;
         }).join('');
-    }
-
-    function getAccessLevelText(accessLevel) {
-        if (accessLevel >= 200) return 'High';
-        if (accessLevel >= 100) return 'Medium';
-        if (accessLevel > 0) return 'Low';
-        return 'Unknown';
     }
 
     function renderError(msg) {
@@ -151,8 +144,8 @@
 
         // Send message to parent
         window.parent.postMessage({
-            type: 'ROLE_SELECTED',
-            roleId: selectedData.RoleID || selectedData.RoleId,
+            type: 'USER_SELECTED',
+            loginId: selectedData.OperatorID || selectedData.LoginID,
             data: selectedData
         }, '*');
 

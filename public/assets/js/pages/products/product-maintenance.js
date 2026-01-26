@@ -1,46 +1,96 @@
 function initializeProductMaintenancePage() {
   const { ServiceLoader } = window;
-  
+
   console.log('🚀 initializeProductMaintenancePage called - DOM readyState:', document.readyState);
   console.log('🚀 Product Maintenance page initializing...');
-  
-  (async function() {
+
+  (async function () {
     try {
       // Load dependencies
       console.log('📚 Loading core services...');
       await ServiceLoader.loadCore();
       console.log('✓ Core loaded');
-      
+
       console.log('📚 Loading ProductSBCACSService...');
       await ServiceLoader.loadProductSBCACSService();
       console.log('✓ ProductSBCACSService loaded');
-      
+
       console.log('📚 Loading LookupService...');
       await ServiceLoader.loadLookupService();
       console.log('✓ LookupService loaded');
-      
+
+      console.log('📚 Loading SearchService...');
+      await ServiceLoader.loadSearchService();
+      console.log('✓ SearchService loaded');
+
       const ProductSBCACSService = window.ProductSBCACSService;
       const LookupService = window.LookupService;
-      
+      const CoreApi = window.CoreApi;
+
       console.log('✓ All services loaded successfully');
-      
+
       const DEFAULT_PRODUCT_TYPE_ID = 'SB';
       let currentProduct = null;
       let isEditMode = false;
-      
+      let comboData = null; // Store the combo data globally
+
+      // Function to load product combo data
+      async function loadProductComboData() {
+        console.log('📥 Loading Product Combo Data from p_GetProductLoanCombo...');
+        
+        try {
+          const BASE_URL = (Environment.baseUrlProducts || Environment.baseUrlCommon || "http://localhost:5000").replace(/\/+$/, "");
+          const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetProductLoanCombo", {
+            BankID: "00"
+          });
+          
+          const response = await CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+          
+          if (response.success && response.data) {
+            comboData = response.data;
+            console.log('✓ Product Combo Data loaded');
+            
+            // Log all available datasets
+            Object.keys(comboData).forEach(key => {
+              if (key.startsWith('Details') || key === 'Details') {
+                const dataset = comboData[key];
+                if (Array.isArray(dataset) && dataset.length > 0) {
+                  console.log(`📊 ${key}: ${dataset.length} rows - First row keys:`, Object.keys(dataset[0]));
+                  console.log(`   Sample data:`, dataset[0]);
+                } else {
+                  console.log(`📊 ${key}: ${Array.isArray(dataset) ? dataset.length : 0} rows`);
+                }
+              }
+            });
+            
+            console.log('Full combo data structure:', comboData);
+            return comboData;
+          } else {
+            console.warn('⚠ Product Combo Data returned no data');
+            return null;
+          }
+        } catch (error) {
+          console.error('❌ Error loading Product Combo Data:', error);
+          return null;
+        }
+      }
+
       // Initialize page
       async function initPage() {
         console.log('🎯 Initializing page...');
-        
+
         try {
           // Set default values from session storage
           const defaultBankID = sessionStorage.getItem("BankID") || "00";
           const defaultBranchID = sessionStorage.getItem("OurBranchID") || "0101";
           const defaultOperatorID = sessionStorage.getItem("OperatorID") || "CSADM";
-          
+
           // Load all dropdowns - use allSettled so one failure doesn't break the page
           console.log('📥 Loading all dropdowns...');
-          
+
+          // First load the combo data
+          await loadProductComboData();
+
           // Wrap each loader in try-catch to ensure isolation
           async function safeLoadProductTypes() {
             try {
@@ -51,7 +101,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           async function safeLoadProductCategories() {
             try {
               await loadProductCategories();
@@ -61,7 +111,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           async function safeLoadAccountingRules() {
             try {
               await loadAccountingRules();
@@ -71,7 +121,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           async function safeLoadAccountClassIDs() {
             try {
               await loadAccountClassIDs();
@@ -81,7 +131,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           async function safeLoadInterestTypes() {
             try {
               await loadInterestTypes();
@@ -91,7 +141,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           async function safeLoadInterestCalcRules() {
             try {
               await loadInterestCalcRules();
@@ -101,7 +151,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           async function safeLoadCustomerRestrictions() {
             try {
               await loadCustomerRestrictions();
@@ -121,7 +171,7 @@ function initializeProductMaintenancePage() {
               return { status: 'rejected', reason: e };
             }
           }
-          
+
           // Execute all loaders
           const results = await Promise.all([
             safeLoadProductTypes(),
@@ -133,7 +183,7 @@ function initializeProductMaintenancePage() {
             safeLoadCustomerRestrictions(),
             safeLoadAccrualFrequency()
           ]);
-          
+
           // Log results
           let failureCount = 0;
           results.forEach((result) => {
@@ -144,17 +194,18 @@ function initializeProductMaintenancePage() {
               failureCount++;
             }
           });
-          
+
           // Fail only if ProductTypes failed to load (critical)
           const productTypesResult = results[0];
           if (productTypesResult.status === 'rejected') {
             throw new Error('Critical: ProductTypes dropdown failed to load. Check console for details.');
           }
-          
+
           console.log(`✓ Dropdown initialization complete (${8 - failureCount}/8 loaded)`);
-          
+
           attachButtonHandlers();
-          
+          setupSectionToggles();
+
           console.log('✓ Page initialization complete');
         } catch (error) {
           console.error('❌ Error in initPage:', error);
@@ -163,53 +214,53 @@ function initializeProductMaintenancePage() {
           throw error;
         }
       }
-      
+
       async function loadProductTypes() {
         const select = document.getElementById('ProductTypes');
         if (!select) {
           console.warn('⚠ ProductTypes select not found');
           return;
         }
-        
+
         console.log('  📥 Loading ProductTypes from LookupService...');
-        
+
         if (!LookupService) {
           console.error('  ❌ LookupService not available');
           throw new Error('LookupService not loaded');
         }
-        
+
         if (typeof LookupService.getSystemCodeOptions !== 'function') {
           console.error('  ❌ LookupService.getSystemCodeOptions is not a function');
           console.error('  Available methods:', Object.keys(LookupService));
           throw new Error('getSystemCodeOptions method not found');
         }
-        
+
         console.log('  ✓ LookupService ready, calling getSystemCodeOptions("ProductTypeID")');
-        
+
         const options = await LookupService.getSystemCodeOptions('ProductTypeID');
         console.log('  📦 Options received from LookupService:', options, '(type:', typeof options, 'isArray:', Array.isArray(options), ')');
-        
+
         if (!Array.isArray(options)) {
           console.error('  ❌ Expected array but got:', typeof options);
           throw new Error('getSystemCodeOptions did not return an array');
         }
-        
+
         if (options.length === 0) {
           console.warn('  ⚠ No ProductType options returned from LookupService');
         }
-        
+
         select.innerHTML = '<option value="">--Select--</option>';
         let added = 0;
-        
+
         for (const opt of options) {
           const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
           const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
-          
+
           if (!value) {
             console.warn('  ⚠ Skipping option with no value:', opt);
             continue;
           }
-          
+
           const optionEl = document.createElement('option');
           optionEl.value = String(value);
           optionEl.textContent = String(label);
@@ -217,14 +268,14 @@ function initializeProductMaintenancePage() {
           added++;
           console.log(`    ✓ Added ProductType: "${String(value)}" = "${String(label)}"`);
         }
-        
+
         console.log(`  ✓ ProductTypes dropdown populated with ${added} options`);
       }
-      
+
       async function loadProductCategories() {
         const select = document.getElementById('ProductCategory');
         if (!select) return;
-        
+
         try {
           const options = await LookupService.getSystemCodeOptions('ProductCategoryID');
           if (Array.isArray(options)) {
@@ -233,7 +284,7 @@ function initializeProductMaintenancePage() {
               const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
               const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
               if (!value) continue;
-              
+
               const optionEl = document.createElement('option');
               optionEl.value = String(value);
               optionEl.textContent = String(label);
@@ -244,59 +295,83 @@ function initializeProductMaintenancePage() {
           console.warn('⚠ Could not load ProductCategories:', error.message);
         }
       }
-      
+
       async function loadAccountingRules() {
         const select = document.getElementById('AccountingRule');
-        if (!select) return;
-        
+        if (!select) {
+          console.error('⚠ AccountingRule select element not found');
+          console.log('All select elements with "Account" in id:', 
+            Array.from(document.querySelectorAll('select[id*="Account"]')).map(el => el.id));
+          return;
+        }
+
         try {
-          const options = await LookupService.getSystemCodeOptions('AccountingRuleID');
-          if (Array.isArray(options)) {
-            select.innerHTML = '<option value="">--Select--</option>';
-            for (const opt of options) {
-              const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
-              const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
-              if (!value) continue;
-              
-              const optionEl = document.createElement('option');
-              optionEl.value = String(value);
-              optionEl.textContent = String(label);
-              select.appendChild(optionEl);
+          console.log('Loading Accounting Rules from comboData.Details...');
+          // Use first dataset from comboData.Details
+          if (comboData && comboData.Details) {
+            const accountingRuleData = comboData.Details;
+            console.log('Accounting Rule data:', accountingRuleData);
+            if (Array.isArray(accountingRuleData)) {
+              select.innerHTML = '<option value="">--Select--</option>';
+              for (const row of accountingRuleData) {
+                const value = row.SubCodeID ?? row.AccountingRuleID ?? row.Code ?? row.Value ?? row.ProductID;
+                const label = row.CodeDescription ?? row.AccountingRuleName ?? row.Description ?? row.Label ?? value;
+                if (!value) continue;
+
+                const optionEl = document.createElement('option');
+                optionEl.value = String(value);
+                optionEl.textContent = String(label);
+                select.appendChild(optionEl);
+              }
+              console.log(`✓ Loaded ${accountingRuleData.length} Accounting Rule options from combo data`);
             }
+          } else {
+            console.warn('⚠ comboData.Details not available');
           }
         } catch (error) {
           console.warn('⚠ Could not load AccountingRules:', error.message);
         }
       }
-      
+
       async function loadAccountClassIDs() {
         const select = document.getElementById('AccountClassID');
-        if (!select) return;
-        
+        if (!select) {
+          console.warn('⚠ AccountClassID select element not found');
+          return;
+        }
+
         try {
-          const options = await LookupService.getSystemCodeOptions('AccountClassID');
-          if (Array.isArray(options)) {
-            select.innerHTML = '<option value="">--Select--</option>';
-            for (const opt of options) {
-              const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
-              const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
-              if (!value) continue;
-              
-              const optionEl = document.createElement('option');
-              optionEl.value = String(value);
-              optionEl.textContent = String(label);
-              select.appendChild(optionEl);
+          console.log('Loading Account Class from comboData.Details01...');
+          // Use second dataset from comboData.Details01
+          if (comboData && comboData.Details01) {
+            const accountClassData = comboData.Details01;
+            console.log('Account Class data:', accountClassData);
+            if (Array.isArray(accountClassData)) {
+              select.innerHTML = '<option value="">--Select--</option>';
+              for (const row of accountClassData) {
+                const value = row.SubCodeID ?? row.AccountClassID ?? row.Code ?? row.Value ?? row.ProductID;
+                const label = row.CodeDescription ?? row.AccountClassName ?? row.Description ?? row.Label ?? value;
+                if (!value) continue;
+
+                const optionEl = document.createElement('option');
+                optionEl.value = String(value);
+                optionEl.textContent = String(label);
+                select.appendChild(optionEl);
+              }
+              console.log(`✓ Loaded ${accountClassData.length} Account Class options from combo data`);
             }
+          } else {
+            console.warn('⚠ comboData.Details01 not available');
           }
         } catch (error) {
           console.warn('⚠ Could not load AccountClassIDs:', error.message);
         }
       }
-      
+
       async function loadInterestTypes() {
         const selects = document.querySelectorAll('[id$="InterestType"]');
         if (selects.length === 0) return;
-        
+
         for (const select of selects) {
           try {
             const options = await LookupService.getSystemCodeOptions('InterestTypeID');
@@ -306,7 +381,7 @@ function initializeProductMaintenancePage() {
                 const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
                 const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
                 if (!value) continue;
-                
+
                 const optionEl = document.createElement('option');
                 optionEl.value = String(value);
                 optionEl.textContent = String(label);
@@ -318,11 +393,11 @@ function initializeProductMaintenancePage() {
           }
         }
       }
-      
+
       async function loadInterestCalcRules() {
         const selects = document.querySelectorAll('[id$="InterestCalcRule"]');
         if (selects.length === 0) return;
-        
+
         for (const select of selects) {
           try {
             const options = await LookupService.getSystemCodeOptions('InterestCalculationRuleID');
@@ -332,7 +407,7 @@ function initializeProductMaintenancePage() {
                 const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
                 const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
                 if (!value) continue;
-                
+
                 const optionEl = document.createElement('option');
                 optionEl.value = String(value);
                 optionEl.textContent = String(label);
@@ -344,11 +419,11 @@ function initializeProductMaintenancePage() {
           }
         }
       }
-      
+
       async function loadCustomerRestrictions() {
         const select = document.getElementById('CustomerRestriction');
         if (!select) return;
-        
+
         try {
           const options = await LookupService.getSystemCodeOptions('CustomerRestrictionID');
           if (Array.isArray(options)) {
@@ -357,7 +432,7 @@ function initializeProductMaintenancePage() {
               const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
               const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
               if (!value) continue;
-              
+
               const optionEl = document.createElement('option');
               optionEl.value = String(value);
               optionEl.textContent = String(label);
@@ -389,7 +464,7 @@ function initializeProductMaintenancePage() {
                 const value = opt.value ?? opt.Value ?? opt.code ?? opt.Code;
                 const label = opt.label ?? opt.Label ?? opt.description ?? opt.Description ?? value;
                 if (!value) continue;
-                
+
                 const optionEl = document.createElement('option');
                 optionEl.value = String(value);
                 optionEl.textContent = String(label);
@@ -401,18 +476,18 @@ function initializeProductMaintenancePage() {
           console.warn('⚠ Could not load AccrualFrequency:', error.message);
         }
       }
-      
+
       function attachButtonHandlers() {
         const buttons = document.querySelectorAll("[data-shell-mode], [data-submit-action]");
         let viewBtn, addBtn, editBtn, deleteBtn, saveBtn, cancelBtn;
-        
+
         console.log('🔎 Found', buttons.length, 'action buttons');
         buttons.forEach((btn, idx) => {
           const mode = btn.getAttribute('data-shell-mode');
           const action = btn.getAttribute('data-submit-action');
           const text = mode || action;
           console.log(`  Button ${idx}: "${text}"`);
-          
+
           if (mode === 'View') viewBtn = btn;
           if (mode === 'Add') addBtn = btn;
           if (mode === 'Update') editBtn = btn;
@@ -420,53 +495,122 @@ function initializeProductMaintenancePage() {
           if (action === 'save') saveBtn = btn;
           if (action === 'cancel') cancelBtn = btn;
         });
-        
+
         if (viewBtn) {
           console.log('✓ View button found and attached');
           viewBtn.addEventListener("click", handleView);
         }
-        
+
         if (addBtn) {
           console.log('✓ Add button found and attached');
           addBtn.addEventListener("click", handleAdd);
         }
-        
+
         if (editBtn) {
           console.log('✓ Edit button found and attached');
           editBtn.addEventListener("click", handleEdit);
         }
-        
+
         if (deleteBtn) {
           console.log('✓ Delete button found and attached');
           deleteBtn.addEventListener("click", handleDelete);
         }
-        
+
         if (saveBtn) {
           console.log('✓ Save button found and attached');
           saveBtn.addEventListener("click", handleSave);
         }
-        
+
         if (cancelBtn) {
           console.log('✓ Cancel button found and attached');
           cancelBtn.addEventListener("click", handleCancel);
         }
-        
+
         // Product Search Button Handler
-        const productSearchBtn = document.querySelector('[aria-label="Search product"]');
+        const productSearchBtn = document.querySelector('[aria-label="Lookup Product"]');
         if (productSearchBtn) {
           productSearchBtn.addEventListener('click', openProductSearchModal);
         }
+
+        // Currency Search Button Handler
+        const currencySearchBtn = document.querySelector('[aria-label="Lookup Currency"]');
+        if (currencySearchBtn) {
+          currencySearchBtn.addEventListener('click', openCurrencySearchModal);
+        }
       }
-      
+
+      function setupSectionToggles() {
+        const creditCheckbox = document.getElementById('enableCreditInterest');
+        const debitCheckbox = document.getElementById('enableDebitInterest');
+        const swappingCheckbox = document.getElementById('enableSwapping');
+
+        // Credit Interest fields
+        const creditFields = [
+          'CreditInterestType', 'CreditInterestRateID', 'CreditInterestCalcRule',
+          'CreditInterestRounding', 'CreditIntApplFreq', 'CreditInterestStartMonth',
+          'CreditIntAccrualFreq', 'CreditTaxRule', 'isInterestTaxableCredit', 'accrueInterestCredit'
+        ];
+
+        // Debit Interest fields
+        const debitFields = [
+          'DebitInterestType', 'DebitInterestRateID', 'DebitInterestCalcRule',
+          'DebitInterestRounding', 'DebitIntApplFreq', 'DebitInterestStartMonth',
+          'DebitIntAccrualFreq', 'DebitTaxRule', 'PenaltyRule', 'PenaltyGraceDays',
+          'isInterestTaxableDebit', 'chargePenalty'
+        ];
+
+        // Swapping fields
+        const swappingFields = [
+          'SwapProductID', 'CeilingAmount', 'Multiplier', 'MinPeriod',
+          'SwapOrder', 'TODRateID', 'MaxNoOfTOD', 'MaxTODLimit',
+          'autoSwapping', 'allowTOD'
+        ];
+
+        function toggleFields(fieldIds, enable) {
+          fieldIds.forEach(id => {
+            const field = document.getElementById(id);
+            if (field) {
+              field.disabled = !enable;
+            }
+          });
+        }
+
+        // Initialize all sections as disabled
+        toggleFields(creditFields, false);
+        toggleFields(debitFields, false);
+        toggleFields(swappingFields, false);
+
+        if (creditCheckbox) {
+          creditCheckbox.addEventListener('change', function() {
+            toggleFields(creditFields, this.checked);
+          });
+        }
+
+        if (debitCheckbox) {
+          debitCheckbox.addEventListener('change', function() {
+            toggleFields(debitFields, this.checked);
+          });
+        }
+
+        if (swappingCheckbox) {
+          swappingCheckbox.addEventListener('change', function() {
+            toggleFields(swappingFields, this.checked);
+          });
+        }
+
+        console.log('✓ Section toggles initialized');
+      }
+
       async function handleView() {
         console.log('🔍 View button clicked');
-        const productID = document.getElementById('ProductID').value;
-        
+        const productIDRaw = document.getElementById('ProductID').value;
+        const productID = productIDRaw ? productIDRaw.trim() : '';
+
         if (!productID) {
           alert("Please enter Product ID");
           return;
         }
-        
+
         try {
           const result = await ProductSBCACSService.getProductSB({
             BankID: "00",
@@ -476,15 +620,17 @@ function initializeProductMaintenancePage() {
             OperatorID: "CSADM",
             Direction: 1
           });
-          
+
           console.log('📦 API Response:', result);
           console.log('  Success:', result.success);
           console.log('  Data:', result.data);
           console.log('  Message:', result.message);
-          
+
           if (result.success && result.data) {
             currentProduct = result.data;
             displayProductDetails(result.data);
+            enableFormFields(false);
+            isEditMode = false;
             console.log('✓ Product loaded successfully');
           } else if (result.success === false) {
             alert(`Error: ${result.message || 'Unknown error'}`);
@@ -499,14 +645,17 @@ function initializeProductMaintenancePage() {
           alert("Error loading product details: " + error.message);
         }
       }
-      
+
       function handleAdd() {
         console.log('➕ Add button clicked');
         clearForm();
         isEditMode = false;
+        currentProduct = null;
+        enableFormFields(true);
         document.getElementById('ProductID').disabled = false;
+        document.getElementById('ProductID').focus();
       }
-      
+
       function handleEdit() {
         console.log('✏️ Edit button clicked');
         if (!currentProduct) {
@@ -514,30 +663,31 @@ function initializeProductMaintenancePage() {
           return;
         }
         isEditMode = true;
+        enableFormFields(true);
         document.getElementById('ProductID').disabled = true;
       }
-      
+
       async function handleDelete() {
         console.log('🗑️ Delete button clicked');
         if (!currentProduct) {
           alert("Please view a product first");
           return;
         }
-        
+
         const productID = document.getElementById('ProductID').value;
         if (!confirm(`Are you sure you want to delete product ${productID}?`)) {
           console.log('  ℹ Delete cancelled by user');
           return;
         }
-        
+
         try {
           console.log('  Deleting product:', productID);
           const result = await ProductSBCACSService.deleteProductSB({
             ProductID: productID
           });
-          
+
           console.log('  📦 Delete response:', result);
-          
+
           if (result.success) {
             alert("Product deleted successfully!");
             clearForm();
@@ -552,34 +702,57 @@ function initializeProductMaintenancePage() {
           alert("Error deleting product: " + error.message);
         }
       }
-      
+
       async function handleSave() {
         console.log('💾 Save button clicked');
-        
+
         const productID = document.getElementById('ProductID').value;
         if (!productID) {
           alert("Product ID is required");
           return;
         }
-        
+
         const formData = getFormData();
         console.log('  Saving in', isEditMode ? 'UPDATE' : 'CREATE', 'mode');
         console.log('  Form data:', formData);
-        
+
         try {
           const result = isEditMode
             ? await ProductSBCACSService.updateProductSB(formData)
             : await ProductSBCACSService.createProductSB(formData);
-          
+
           console.log('  📦 Save response:', result);
-          
+
           if (result.success) {
             const message = isEditMode ? "Product updated successfully!" : "Product created successfully!";
-            alert(message);
+            
+            // Show green success notification
+            showNotification(message, 'success');
+            
             console.log('  ✓', message);
-            clearForm();
+            
+            // If we just created a product, load it to display
+            if (!isEditMode && productID) {
+              try {
+                const viewResult = await ProductSBCACSService.getProductSB({
+                  BankID: "00",
+                  OurBranchID: "0101",
+                  ProductID: productID,
+                  ProductTypeID: formData.ProductTypeID || 'SB',
+                  OperatorID: "CSADM",
+                  Direction: 1
+                });
+                if (viewResult.success && viewResult.data) {
+                  currentProduct = viewResult.data;
+                  displayProductDetails(viewResult.data);
+                }
+              } catch (err) {
+                console.warn('Could not reload product after creation:', err);
+              }
+            }
+            
             isEditMode = false;
-            currentProduct = null;
+            enableFormFields(false);
           } else {
             alert(`Error: ${result.message}`);
             console.warn('  ⚠ Save failed:', result.message);
@@ -590,62 +763,310 @@ function initializeProductMaintenancePage() {
           alert("Error saving product: " + error.message);
         }
       }
-      
+
+      function showNotification(message, type = 'success') {
+        // Remove any existing notifications
+        const existingNotif = document.querySelector('.toast-notification');
+        if (existingNotif) {
+          existingNotif.remove();
+        }
+
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `toast-notification toast-${type}`;
+        notification.innerHTML = `
+          <i class="bi bi-check-circle-fill me-2"></i>
+          <span>${message}</span>
+        `;
+        
+        // Add to body
+        document.body.appendChild(notification);
+        
+        // Trigger animation
+        setTimeout(() => notification.classList.add('show'), 10);
+        
+        // Auto remove after 3 seconds
+        setTimeout(() => {
+          notification.classList.remove('show');
+          setTimeout(() => notification.remove(), 300);
+        }, 3000);
+      }
+
       function handleCancel() {
         console.log('❌ Cancel button clicked');
         clearForm();
         isEditMode = false;
         currentProduct = null;
+        enableFormFields(false);
       }
-      
+
       function displayProductDetails(data) {
         if (!data) {
           console.error('❌ displayProductDetails called with null/undefined data');
           return;
         }
-        
+
         console.log('📋 Displaying product details, data structure:', Object.keys(data));
-        
-        const productData = Array.isArray(data.Details01) && data.Details01.length > 0 
-          ? data.Details01[0] 
+
+        const productData = Array.isArray(data.Details01) && data.Details01.length > 0
+          ? data.Details01[0]
           : data;
-        
+
         console.log('📋 Using data structure:', Object.keys(productData));
-        
+
         const productIDEl = document.getElementById('ProductID');
         const productTypesEl = document.getElementById('ProductTypes');
         const productCategoryEl = document.getElementById('ProductCategory');
         const currencyEl = document.getElementById('Currency');
         const productCodeEl = document.getElementById('ProductCode');
-        
+
         if (productIDEl) productIDEl.value = productData.ProductID || productData.productID || "";
         if (productTypesEl) productTypesEl.value = productData.ProductTypeID || productData.productTypeID || "";
         if (productCategoryEl) productCategoryEl.value = productData.ProductCategoryID || productData.productCategoryID || "";
         if (currencyEl) currencyEl.value = productData.CurrencyID || productData.currencyID || "";
         if (productCodeEl) productCodeEl.value = productData.ProductCode || productData.productCode || "";
-        
+
+        // Dates
+        const validFromEl = document.getElementById('ValidFrom');
+        const validToEl = document.getElementById('ValidTo');
+
+        if (validFromEl) validFromEl.value = productData.ValidFrom || productData.validFrom || "01/Jan/0001";
+        if (validToEl) validToEl.value = productData.ValidTo || productData.validTo || "31/Dec/9999";
+
+        // General Settings
+        const custRestrictionEl = document.getElementById('CustomerRestriction');
+        const acctRuleEl = document.getElementById('AccountingRule');
+        const acctClassEl = document.getElementById('AccountClassID');
+        const isCardAllowedEl = document.getElementById('isCardAllowed');
+
+        if (custRestrictionEl) custRestrictionEl.value = productData.CustomerRestriction || productData.customerRestriction || "";
+        if (acctRuleEl) acctRuleEl.value = productData.AccountingRule || productData.accountingRule || "";
+        if (acctClassEl) acctClassEl.value = productData.AccountClassID || productData.accountClassID || "";
+        if (isCardAllowedEl) isCardAllowedEl.checked = Boolean(productData.IsCardAllowed || productData.isCardAllowed);
+
+        // Credit Interest Procedure
+        const credIntTypeEl = document.getElementById('CreditInterestType');
+        const credIntRateIdEl = document.getElementById('CreditInterestRateID');
+        const credIntCalcRuleEl = document.getElementById('CreditInterestCalcRule');
+        const credIntRoundingEl = document.getElementById('CreditInterestRounding');
+        const credIntApplFreqEl = document.getElementById('CreditIntApplFreq');
+        const credIntStartMonthEl = document.getElementById('CreditInterestStartMonth');
+        const credIntAccrualFreqEl = document.getElementById('CreditIntAccrualFreq');
+        const credTaxRuleEl = document.getElementById('CreditTaxRule');
+        const isIntTaxableCreditEl = document.getElementById('isInterestTaxableCredit');
+        const accrueIntCreditEl = document.getElementById('accrueInterestCredit');
+
+        if (credIntTypeEl) credIntTypeEl.value = productData.CreditInterestType || productData.creditInterestType || "";
+        if (credIntRateIdEl) credIntRateIdEl.value = productData.CreditInterestRateID || productData.creditInterestRateID || "";
+        if (credIntCalcRuleEl) credIntCalcRuleEl.value = productData.CreditInterestCalcRule || productData.creditInterestCalcRule || "";
+        if (credIntRoundingEl) credIntRoundingEl.value = productData.CreditInterestRounding || productData.creditInterestRounding || "Nearest 0.01";
+        if (credIntApplFreqEl) credIntApplFreqEl.value = productData.CreditIntApplFreq || productData.creditIntApplFreq || "";
+        if (credIntStartMonthEl) credIntStartMonthEl.value = productData.CreditInterestStartMonth || productData.creditInterestStartMonth || "";
+        if (credIntAccrualFreqEl) credIntAccrualFreqEl.value = productData.CreditIntAccrualFreq || productData.creditIntAccrualFreq || "";
+        if (credTaxRuleEl) credTaxRuleEl.value = productData.CreditTaxRule || productData.creditTaxRule || "";
+        if (isIntTaxableCreditEl) isIntTaxableCreditEl.checked = Boolean(productData.IsInterestTaxableCredit || productData.isInterestTaxableCredit);
+        if (accrueIntCreditEl) accrueIntCreditEl.checked = Boolean(productData.AccrueInterestCredit || productData.accrueInterestCredit);
+
+        // Debit Interest Procedure
+        const debIntTypeEl = document.getElementById('DebitInterestType');
+        const debIntRateIdEl = document.getElementById('DebitInterestRateID');
+        const debIntCalcRuleEl = document.getElementById('DebitInterestCalcRule');
+        const debIntRoundingEl = document.getElementById('DebitInterestRounding');
+        const debIntApplFreqEl = document.getElementById('DebitIntApplFreq');
+        const debIntStartMonthEl = document.getElementById('DebitInterestStartMonth');
+        const debIntAccrualFreqEl = document.getElementById('DebitIntAccrualFreq');
+        const debTaxRuleEl = document.getElementById('DebitTaxRule');
+        const penaltyRuleEl = document.getElementById('PenaltyRule');
+        const penaltyGraceDaysEl = document.getElementById('PenaltyGraceDays');
+        const isIntTaxableDebitEl = document.getElementById('isInterestTaxableDebit');
+        const chargePenaltyEl = document.getElementById('chargePenalty');
+
+        if (debIntTypeEl) debIntTypeEl.value = productData.DebitInterestType || productData.debitInterestType || "";
+        if (debIntRateIdEl) debIntRateIdEl.value = productData.DebitInterestRateID || productData.debitInterestRateID || "";
+        if (debIntCalcRuleEl) debIntCalcRuleEl.value = productData.DebitInterestCalcRule || productData.debitInterestCalcRule || "";
+        if (debIntRoundingEl) debIntRoundingEl.value = productData.DebitInterestRounding || productData.debitInterestRounding || "Nearest 0.01";
+        if (debIntApplFreqEl) debIntApplFreqEl.value = productData.DebitIntApplFreq || productData.debitIntApplFreq || "";
+        if (debIntStartMonthEl) debIntStartMonthEl.value = productData.DebitInterestStartMonth || productData.debitInterestStartMonth || "";
+        if (debIntAccrualFreqEl) debIntAccrualFreqEl.value = productData.DebitIntAccrualFreq || productData.debitIntAccrualFreq || "";
+        if (debTaxRuleEl) debTaxRuleEl.value = productData.DebitTaxRule || productData.debitTaxRule || "";
+        if (penaltyRuleEl) penaltyRuleEl.value = productData.PenaltyRule || productData.penaltyRule || "";
+        if (penaltyGraceDaysEl) penaltyGraceDaysEl.value = productData.PenaltyGraceDays || productData.penaltyGraceDays || "";
+        if (isIntTaxableDebitEl) isIntTaxableDebitEl.checked = Boolean(productData.IsInterestTaxable || productData.isInterestTaxable); // Note: field name might vary, checking fuzzy
+        if (chargePenaltyEl) chargePenaltyEl.checked = Boolean(productData.ChargePenalty || productData.chargePenalty);
+
+        // Allow Swapping
+        const swapProductIdEl = document.getElementById('SwapProductID');
+        const ceilingAmountEl = document.getElementById('CeilingAmount');
+        const multiplierEl = document.getElementById('Multiplier');
+        const minPeriodEl = document.getElementById('MinPeriod');
+        const swapOrderEl = document.getElementById('SwapOrder');
+        const todRateIdEl = document.getElementById('TODRateID');
+        const maxNoOfTodEl = document.getElementById('MaxNoOfTOD');
+        const maxTodLimitEl = document.getElementById('MaxTODLimit');
+        const autoSwappingEl = document.getElementById('autoSwapping');
+        const allowTodEl = document.getElementById('allowTOD');
+
+        if (swapProductIdEl) swapProductIdEl.value = productData.SwapProductID || productData.swapProductID || "";
+        if (ceilingAmountEl) ceilingAmountEl.value = productData.CeilingAmount || productData.ceilingAmount || "";
+        if (multiplierEl) multiplierEl.value = productData.Multiplier || productData.multiplier || "";
+        if (minPeriodEl) minPeriodEl.value = productData.MinPeriod || productData.minPeriod || "";
+        if (swapOrderEl) swapOrderEl.value = productData.SwapOrder || productData.swapOrder || "First In First Out";
+        if (todRateIdEl) todRateIdEl.value = productData.TODRateID || productData.todRateID || "";
+        if (maxNoOfTodEl) maxNoOfTodEl.value = productData.MaxNoOfTOD || productData.maxNoOfTOD || "";
+        if (maxTodLimitEl) maxTodLimitEl.value = productData.MaxTODLimit || productData.maxTODLimit || "";
+        if (autoSwappingEl) autoSwappingEl.checked = Boolean(productData.AutoSwapping || productData.autoSwapping);
+        if (allowTodEl) allowTodEl.checked = Boolean(productData.AllowTOD || productData.allowTOD);
+
         console.log('✓ Product details displayed successfully');
       }
-      
+
       function getFormData() {
+        const defaultBankID = sessionStorage.getItem("BankID") || "00";
+        const defaultBranchID = sessionStorage.getItem("OurBranchID") || "0101";
+        const defaultOperatorID = sessionStorage.getItem("OperatorID") || "CSADM";
+
+        // Function to convert date from DD/MMM/YYYY to YYYY-MM-DD HH:MM:SS
+        function convertDateToSQL(dateStr) {
+          if (!dateStr) return null;
+          
+          try {
+            // Parse DD/MMM/YYYY format
+            const parts = dateStr.split('/');
+            if (parts.length !== 3) return null;
+            
+            const day = parts[0].padStart(2, '0');
+            const monthMap = {
+              'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+              'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+              'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+            };
+            const month = monthMap[parts[1]];
+            const year = parts[2];
+            
+            if (!month) return null;
+            
+            return `${year}-${month}-${day} 00:00:00`;
+          } catch (e) {
+            console.error('Error converting date:', dateStr, e);
+            return null;
+          }
+        }
+
         return {
-          ProductID: document.getElementById('ProductID').value,
-          ProductTypeID: document.getElementById('ProductTypes').value,
-          ProductCategoryID: document.getElementById('ProductCategory').value,
-          CurrencyID: document.getElementById('Currency').value,
-          ProductCode: document.getElementById('ProductCode').value
+          // System fields
+          BankID: defaultBankID,
+          OurBranchID: defaultBranchID,
+          OperatorID: defaultOperatorID,
+          
+          // Product identification
+          ProductID: document.getElementById('ProductID')?.value || '',
+          Description: '', // Placeholder - add Description field to form if needed
+          ProductTypeID: document.getElementById('ProductTypes')?.value || '',
+          ProductCategoryID: document.getElementById('ProductCategory')?.value || '',
+          ProductClassID: document.getElementById('AccountClassID')?.value || '',
+          CurrencyID: document.getElementById('Currency')?.value || '',
+          ValidFrom: convertDateToSQL(document.getElementById('ValidFrom')?.value) || '0001-01-01 00:00:00',
+          ValidTo: convertDateToSQL(document.getElementById('ValidTo')?.value) || '9999-12-31 00:00:00',
+          
+          // General Settings
+          ProductCode: document.getElementById('ProductCode')?.value || '',
+          AccountingRule: document.getElementById('AccountingRule')?.value || null,
+          IsCardAllowed: document.getElementById('isCardAllowed')?.checked ? 1 : 0,
+          
+          // TOD Settings
+          AllowTOD: document.getElementById('allowTOD')?.checked ? 1 : 0,
+          MaxTODNo: document.getElementById('MaxNoOfTOD')?.value || null,
+          MaxTODLimit: document.getElementById('MaxTODLimit')?.value || null,
+          TODRateID: document.getElementById('TODRateID')?.value || null,
+          
+          // Credit Interest Procedure
+          CrIntTypeID: document.getElementById('CreditInterestType')?.value || null,
+          CrIntRateID: document.getElementById('CreditInterestRateID')?.value || null,
+          CrIntCalcRuleID: document.getElementById('CreditInterestCalcRule')?.value || null,
+          CrRoundingID: document.getElementById('CreditInterestRounding')?.value || null,
+          CrIntApplFrequencyID: document.getElementById('CreditIntApplFreq')?.value || null,
+          CrIntStartMonth: document.getElementById('CreditInterestStartMonth')?.value || null,
+          IsCrIntTaxable: document.getElementById('isInterestTaxableCredit')?.checked ? 1 : 0,
+          CrIntTaxID: document.getElementById('CreditTaxRule')?.value || null,
+          IsCrIntAcrl: document.getElementById('accrueInterestCredit')?.checked ? 1 : 0,
+          CrIntAcrlFrequencyID: document.getElementById('CreditIntAccrualFreq')?.value || null,
+          
+          // Debit Interest Procedure
+          DbIntTypeID: document.getElementById('DebitInterestType')?.value || null,
+          DbIntRateID: document.getElementById('DebitInterestRateID')?.value || null,
+          DbIntCalcRuleID: document.getElementById('DebitInterestCalcRule')?.value || null,
+          DbRoundingID: document.getElementById('DebitInterestRounding')?.value || null,
+          DbIntApplFrequencyID: document.getElementById('DebitIntApplFreq')?.value || null,
+          DbIntStartMonth: document.getElementById('DebitInterestStartMonth')?.value || null,
+          IsDbIntTaxable: document.getElementById('isInterestTaxableDebit')?.checked ? 1 : 0,
+          DbIntTaxID: document.getElementById('DebitTaxRule')?.value || null,
+          IsDbIntAcrl: 0, // Not in form - default to 0
+          DbIntAcrlFrequencyID: document.getElementById('DebitIntAccrualFreq')?.value || null,
+          
+          // Penalty
+          IsChargePenalty: document.getElementById('chargePenalty')?.checked ? 1 : 0,
+          PenaltyRuleID: document.getElementById('PenaltyRule')?.value || null,
+          PenaltyGraceDays: document.getElementById('PenaltyGraceDays')?.value || null,
+          
+          // Allow Swapping
+          IsAllowSwapping: null, // Not in form
+          SwapProductID: document.getElementById('SwapProductID')?.value || null,
+          SwapCeilingAmount: parseFloat(document.getElementById('CeilingAmount')?.value || 0),
+          Multiplier: parseFloat(document.getElementById('Multiplier')?.value || 0),
+          MinPeriod: parseInt(document.getElementById('MinPeriod')?.value || 0),
+          SwapDepCloseOrderID: document.getElementById('SwapOrder')?.value || null,
+          IsAutoSwap: document.getElementById('autoSwapping')?.checked ? 1 : 0,
+          
+          // Audit fields
+          CreatedBy: defaultOperatorID,
+          CreatedOn: null,
+          ModifiedBy: null,
+          ModifiedOn: null,
+          SupervisedBy: null,
+          UpdateCount: 1,
+          DetailRecord: null,
+          ReportingTo: null
         };
       }
-      
+
+      function enableFormFields(enable) {
+        const formFields = document.querySelectorAll('.form-content input, .form-content select');
+        formFields.forEach(field => {
+          if (field.type === 'checkbox') {
+            field.disabled = !enable;
+          } else {
+            field.readOnly = !enable;
+            field.disabled = !enable;
+          }
+        });
+      }
+
       function clearForm() {
-        document.getElementById('ProductID').value = "";
-        document.getElementById('ProductTypes').value = "";
-        document.getElementById('ProductCategory').value = "";
-        document.getElementById('Currency').value = "";
-        document.getElementById('ProductCode').value = "";
+        // Clear all input fields
+        document.querySelectorAll('.form-content input[type="text"]').forEach(field => {
+          if (field.id === 'ValidFrom') {
+            field.value = '01/Jan/0001';
+          } else if (field.id === 'ValidTo') {
+            field.value = '31/Dec/9999';
+          } else {
+            field.value = '';
+          }
+        });
+        
+        // Clear all select fields
+        document.querySelectorAll('.form-content select').forEach(field => {
+          field.selectedIndex = 0;
+        });
+        
+        // Clear all checkboxes
+        document.querySelectorAll('.form-content input[type="checkbox"]').forEach(field => {
+          field.checked = false;
+        });
+        
+        enableFormFields(false);
         document.getElementById('ProductID').disabled = false;
       }
-      
+
       function openProductSearchModal() {
         const overlay = document.createElement('div');
         overlay.className = 'product-search-modal-overlay';
@@ -694,18 +1115,91 @@ function initializeProductMaintenancePage() {
         window.addEventListener('message', (event) => {
           if (event.data && event.data.type === 'PRODUCT_SELECTED') {
             const { productId, productTypeId } = event.data;
-            document.getElementById('ProductID').value = productId;
-            document.getElementById('ProductTypes').value = productTypeId;
+            document.getElementById('ProductID').value = productId ? String(productId).trim() : '';
+
+            // Try to set product type if provided
+            if (productTypeId) {
+              const trimmedType = String(productTypeId).trim();
+              const typeSelect = document.getElementById('ProductTypes');
+              if (typeSelect) {
+                typeSelect.value = trimmedType;
+                // If simple assignment didn't work (e.g. casing diff), try finding matching option
+                if (!typeSelect.value) {
+                  for (let i = 0; i < typeSelect.options.length; i++) {
+                    if (typeSelect.options[i].value.toLowerCase() === trimmedType.toLowerCase()) {
+                      typeSelect.selectedIndex = i;
+                      break;
+                    }
+                  }
+                }
+              }
+            }
             overlay.remove();
           } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
             overlay.remove();
           }
         });
       }
-      
+
+      function openCurrencySearchModal() {
+        const overlay = document.createElement('div');
+        overlay.className = 'currency-search-modal-overlay';
+        overlay.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+          z-index: 9999; display: flex; align-items: center; justify-content: center;
+          padding: 20px;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          width: 900px; height: 600px; background: white;
+          border-radius: 16px; overflow: hidden;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          display: flex; flex-direction: column;
+        `;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = '../common/currency-search.html';
+        iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+        const header = document.createElement('div');
+        header.style.cssText = `
+          padding: 10px 20px; border-bottom: 1px solid #eee; 
+          display: flex; justify-content: space-between; align-items: center;
+          background: #f8fafc;
+        `;
+        header.innerHTML = `
+          <span style="font-weight:600">Currency Search</span>
+          <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+        `;
+
+        header.querySelector('.close-btn').addEventListener('click', () => overlay.remove());
+
+        modal.appendChild(header);
+        modal.appendChild(iframe);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) overlay.remove();
+        });
+
+        // Listen for currency selection from iframe
+        window.addEventListener('message', (event) => {
+          if (event.data && event.data.type === 'CURRENCY_SELECTED') {
+            const { currencyCode } = event.data;
+            document.getElementById('Currency').value = currencyCode ? String(currencyCode).trim() : '';
+            overlay.remove();
+          } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+            overlay.remove();
+          }
+        });
+      }
+
       // Initialize page
       await initPage();
-      
+
     } catch (error) {
       console.error('❌ Fatal error during initialization:', error);
       alert('Error loading Product Maintenance page. Check browser console for details.');

@@ -1,3 +1,39 @@
+// On load, trigger a search to display all data by default
+document.addEventListener('DOMContentLoaded', function () {
+    // Try to find the Search button and click it programmatically
+    const searchBtn = document.querySelector('button[type="submit"], button.btn-search, button:contains("Search")');
+    if (searchBtn) {
+        // If the form has a submit event, trigger it
+        const form = searchBtn.closest('form');
+        if (form) {
+            // If the form uses submit, dispatch submit event
+            const event = new Event('submit', { bubbles: true, cancelable: true });
+            form.dispatchEvent(event);
+        } else {
+            // Otherwise, just click the button
+            searchBtn.click();
+        }
+    }
+});
+// Ensure Cancel button clears the search fields
+document.addEventListener('DOMContentLoaded', function () {
+    const cancelBtn = document.querySelector('button[type="button"].btn-cancel, button[type="button"].btn-danger, button[type="button"].btn-outline-danger');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function () {
+            // Find all input and select fields in the search form and clear them
+            const form = cancelBtn.closest('form');
+            if (form) {
+                form.querySelectorAll('input[type="text"], input[type="search"], select').forEach(function (el) {
+                    if (el.tagName === 'SELECT') {
+                        el.selectedIndex = 0;
+                    } else {
+                        el.value = '';
+                    }
+                });
+            }
+        });
+    }
+});
 (function (global) {
     const btnSearch = document.getElementById('btnSearch');
     const tableBody = document.getElementById('resultsBody');
@@ -9,11 +45,18 @@
     // Initialize when DOM is ready
     document.addEventListener('DOMContentLoaded', function() {
         init();
+        // After initializing, trigger a search to load all data by default
+        setTimeout(() => {
+            if (typeof onSearch === 'function') onSearch();
+        }, 0);
     });
 
     // Also initialize immediately if DOM is already loaded
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
         init();
+        setTimeout(() => {
+            if (typeof onSearch === 'function') onSearch();
+        }, 0);
     }
 
     function init() {

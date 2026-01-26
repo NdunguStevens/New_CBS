@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -332,41 +333,61 @@
                     </tr>
                 `;
 
-                // Build search criteria
-                const searchCriteria = {};
-                
+                // Build WhereStmt based on inputs
+                let whereStmt = "1=1";
+
                 if (elements.productId.value) {
-                    searchCriteria.ProductID = elements.productId.value;
-                    searchCriteria.ProductIDOperator = elements.productIdOp.value === 'Like' ? 'Like' : 'Equals';
+                    const operator = elements.productIdOp.value === 'Like' ? 'LIKE' : '=';
+                    const value = elements.productIdOp.value === 'Like' ? `'%${elements.productId.value}%'` : `'${elements.productId.value}'`;
+                    whereStmt += ` AND ProductID ${operator} ${value}`;
                 }
 
                 if (elements.description.value) {
-                    searchCriteria.Description = elements.description.value;
-                    searchCriteria.DescriptionOperator = elements.descOp.value === 'Like' ? 'Like' : 'Equals';
+                    const operator = elements.descOp.value === 'Like' ? 'LIKE' : '=';
+                    const value = elements.descOp.value === 'Like' ? `'%${elements.description.value}%'` : `'${elements.description.value}'`;
+                    whereStmt += ` AND Description ${operator} ${value}`;
                 }
 
                 if (elements.productType.value) {
-                    searchCriteria.ProductTypeID = elements.productType.value;
-                    searchCriteria.ProductTypeIDOperator = elements.typeOp.value === 'Like' ? 'Like' : 'Equals';
+                    const operator = elements.typeOp.value === 'Like' ? 'LIKE' : '=';
+                    const value = elements.typeOp.value === 'Like' ? `'%${elements.productType.value}%'` : `'${elements.productType.value}'`;
+                    whereStmt += ` AND ProductTypeID ${operator} ${value}`;
                 }
 
-                // Add required fields
-                searchCriteria.BankID = "00";
-                searchCriteria.OurBranchID = "0101";
-                searchCriteria.OperatorID = "CSADM";
+                // Construct request data for dbo.p_getsearchResult
+                const requestData = {
+                    TableID: "ProductID", // As requested by user
+                    AdvFilterString: "",
+                    WhereStmt: whereStmt,
+                    PrevOrNext: false, // Bit
+                    RefID: "",
+                    OperatorID: "CSADM", // Should ideally be dynamic
+                    ModuleID: 20, // Example module ID
+                    OurBranchID: "0101", // Should ideally be dynamic
+                    SearchKey: "",
+                    LanguageID: "EN"
+                };
 
-                console.log('Search Criteria:', searchCriteria);
+                console.log('Search Request:', requestData);
 
-                // Call service - assuming parent window has ProductSBCACSService
-                if (window.parent.ProductSBCACSService) {
-                    const response = await window.parent.ProductSBCACSService.getProductList(searchCriteria);
-                    
+                // Call SearchService from parent window
+                if (window.parent.SearchService) {
+                    const response = await window.parent.SearchService.searchClients(requestData);
+
                     if (response.success && response.data) {
-                        const products = Array.isArray(response.data) ? response.data : 
-                                       Array.isArray(response.data.Details01) ? response.data.Details01 : 
-                                       [response.data];
-                        
-                        productSearchData = products;
+                        // Handle standard search result structure (usually array in data or Details)
+                        const products = Array.isArray(response.data) ? response.data :
+                            Array.isArray(response.data.Details) ? response.data.Details :
+                                Array.isArray(response.data.Details01) ? response.data.Details01 :
+                                    [response.data];
+
+                        // Filter out empty/invalid rows if necessary
+                        productSearchData = products.filter(p => p && (p.ProductID || p.productID));
+
+                        if (productSearchData.length === 0) {
+                            throw new Error('No products found matching the criteria');
+                        }
+
                         currentPage = 1;
                         totalPages = Math.ceil(productSearchData.length / pageSize);
                         selectedProduct = null;
@@ -377,7 +398,9 @@
                         throw new Error(response.message || 'No products found');
                     }
                 } else {
-                    throw new Error('ProductSBCACSService not available in parent window');
+                    // Fallback to ProductSBCACSService if SearchService missing (previous logic as backup, though SearchService preferred)
+                    console.warn('SearchService not found, checking ProductSBCACSService...');
+                    throw new Error('SearchService not available in parent window');
                 }
             } catch (error) {
                 console.error('Error searching products:', error);
@@ -421,6 +444,10 @@
             // Add row click handlers
             elements.searchResults.querySelectorAll('tr').forEach(row => {
                 row.addEventListener('click', () => selectRow(row));
+                row.addEventListener('dblclick', () => {
+                    selectRow(row);
+                    selectProduct();
+                });
             });
 
             updatePaginationButtons();

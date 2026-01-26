@@ -127,7 +127,7 @@ function showRoleSearchModal() {
         modal.style.display = 'flex';
     }
     if (frame) {
-        frame.src = '../common/role-search/role-search.html';
+        frame.src = '../../../modules/common/searchDialogs/role-search/role-search.html';
     }
 }
 
