@@ -637,16 +637,21 @@ function displayChargeSearchResults(results) {
   
   results.forEach((charge, index) => {
     const row = document.createElement('tr');
-    row.onclick = () => selectChargeRow(index);
-    row.ondblclick = () => {
-      selectChargeRow(index);
-      selectChargeAndClose();
-    };
+    row.setAttribute('data-charge-index', index);
     row.innerHTML = `
       <td>${index + 1}</td>
       <td>${charge.ChargeID || ''}</td>
       <td>${charge.Description || ''}</td>
     `;
+    row.addEventListener('click', function () {
+      const idx = parseInt(this.getAttribute('data-charge-index'), 10);
+      selectChargeRow(idx);
+    });
+    row.addEventListener('dblclick', function (e) {
+      const idx = parseInt(this.getAttribute('data-charge-index'), 10);
+      selectChargeRow(idx);
+      selectChargeAndClose(chargeSearchResults[idx]);
+    });
     tbody.appendChild(row);
   });
 }
@@ -664,22 +669,20 @@ function selectChargeRow(index) {
   }
 }
 
-function selectChargeAndClose() {
-  if (selectedChargeIndex === null || !chargeSearchResults[selectedChargeIndex]) {
-    showStatusMessage('Please select a charge from the results', 'warning');
-    return;
+function selectChargeAndClose(selectedCharge) {
+  // If called from OK button, fallback to selectedChargeIndex
+  if (!selectedCharge) {
+    if (selectedChargeIndex === null || !chargeSearchResults[selectedChargeIndex]) {
+      showStatusMessage('Please select a charge from the results', 'warning');
+      return;
+    }
+    selectedCharge = chargeSearchResults[selectedChargeIndex];
   }
-  
-  const selectedCharge = chargeSearchResults[selectedChargeIndex];
-  
   // Set the Charge ID in the main form
   document.getElementById('chargeId').value = selectedCharge.ChargeID || '';
-  
   // Close the search modal
   closeModal('chargeSearchModal');
-  
   showStatusMessage('Charge selected: ' + selectedCharge.ChargeID, 'success');
-  
   // Optionally load full charge details
   loadChargeDetails(selectedCharge.ChargeID);
 }

@@ -1,3 +1,11 @@
+  /**
+   * Load base rates service
+   * @returns {Promise} Resolves when base rates service is loaded
+   */
+  async function loadBaseRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+  }
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
@@ -606,6 +614,7 @@
     loadProductSBCACSService,
     loadSystemAuditService,
     loadUserService,
+    loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
     loadOtherModulesService,
