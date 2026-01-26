@@ -18,226 +18,195 @@
   </div>
 
   <div class="cm-workspace">
-    <form id="fa-type-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
-      <section class="cm-legacy-content">
-        <section class="card-surface p-3">
-          <header class="d-flex align-items-center justify-content-between mb-2">
-            <h3 class="section-title mb-0">Fixed Asset Type</h3>
-            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
-          </header>
-
-          <div class="fat-layout">
-            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-              <div class="cm-nav-section">
-                <button type="button" class="cm-nav-toggle">
-                  <span class="cm-nav-toggle__label">DataEntry</span>
-                  <i class="bi bi-chevron-down"></i>
+    <form id="fa-type-form" class="cm-shell-form cm-shell-form--two-column form-content" autocomplete="off" novalidate>
+      <section class="card-surface p-3">
+        <header class="d-flex align-items-center justify-content-between mb-3">
+          <h3 class="section-title mb-0">Fixed Asset Type</h3>
+          <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+        </header>
+        <div class="fat-layout">
+          <aside class="sidebar card-surface" aria-label="Options menu">
+            <div class="nav-section">
+              <button type="button" class="nav-header">
+                <span class="nav-label">DataEntry</span>
+                <span class="nav-arrow"><i class="bi bi-chevron-down"></i></span>
+              </button>
+              <div class="nav-items">
+                <button type="button" class="sidebar-item" data-fa-type-nav="gl-interface">
+                  <span>Gl Interface</span>
                 </button>
-                <div class="cm-nav-items">
-                  <button type="button" class="cm-legacy-nav__item" data-fa-type-nav="gl-interface">
-                    <span>Gl Interface</span>
-                  </button>
-                  <button type="button" class="cm-legacy-nav__item" data-fa-type-nav="accounting-rule">
-                    <span>Accounting Rule</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="cm-nav-section">
-                <button type="button" class="cm-nav-toggle">
-                  <span class="cm-nav-toggle__label">View</span>
-                  <i class="bi bi-chevron-right"></i>
+                <button type="button" class="sidebar-item" data-fa-type-nav="accounting-rule">
+                  <span>Accounting Rule</span>
                 </button>
-                <div class="cm-nav-items is-collapsed">
-                  <button type="button" class="cm-legacy-nav__item" data-fa-type-nav="asset-rate-history">
-                    <span>Asset Rate History</span>
-                  </button>
-                </div>
               </div>
-            </aside>
-
-            <div class="fat-canvas">
-              <div class="fat-top-grid">
-                <div class="cbs-field cm-compact-field fat-type-id">
-                  <label class="cbs-label" for="FixedAssetType">Fixed Asset Type</label>
-                  <div class="input-group">
-                    <input type="text" class="form-control" id="FixedAssetType" name="FixedAssetType"
-                      data-always-enabled />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Select Fixed Asset Type"
-                      data-always-enabled>
-                      <i class="bi bi-caret-down-fill"></i>
-                    </button>
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search Fixed Asset Type"
-                      data-always-enabled>
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field fat-description">
-                  <label class="cbs-label" for="Description">Description</label>
-                  <input type="text" class="form-control" id="Description" name="Description" />
-                </div>
-
-                <div class="cbs-field cm-compact-field fat-reval">
-                  <label class="cbs-label" for="RevaluationType">Revaluation Type</label>
-                  <select class="form-select" id="RevaluationType" name="RevaluationType">
-                    <option value="" selected>--Select--</option>
-                    <option>Straight Line</option>
-                    <option>Declining Balance</option>
-                  </select>
-                </div>
-
-                <div class="fat-assetid">
-                  <div class="fat-assetid__label">Asset ID</div>
-                  <div class="fat-assetid__grid">
-                    <div class="fat-assetid__item">
-                      <div class="fat-assetid__mini">Prefix</div>
-                      <input type="text" class="form-control" id="AssetIdPrefix" name="AssetIdPrefix" />
-                    </div>
-
-                    <div class="fat-assetid__item fat-assetid__auto">
-                      <div class="fat-assetid__mini">Auto ID</div>
-                      <div class="form-check fat-assetid__check">
-                        <input class="form-check-input" type="checkbox" id="AutoId" name="AutoId" />
-                      </div>
-                    </div>
-
-                    <div class="fat-assetid__item">
-                      <div class="fat-assetid__mini">Length</div>
-                      <input type="text" class="form-control" id="AssetIdLength" name="AssetIdLength" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <section class="fat-box" aria-label="Depreciation">
-                <div class="fat-box__bar">Depreciation</div>
-                <div class="fat-box__body">
-                  <div class="fat-depr-grid">
-                    <div class="fat-row">
-                      <label class="fat-label" for="DepreciationMethod">Depreciation Method</label>
-                      <select class="form-select" id="DepreciationMethod" name="DepreciationMethod">
-                        <option value="" selected></option>
-                        <option>Declining Balance</option>
-                        <option>Straight Line</option>
-                      </select>
-                    </div>
-
-                    <div class="fat-row">
-                      <label class="fat-label" for="DepreciationFrequency">Depreciation Frequency</label>
-                      <select class="form-select" id="DepreciationFrequency" name="DepreciationFrequency">
-                        <option value="" selected>--Select--</option>
-                        <option>Monthly</option>
-                        <option>Quarterly</option>
-                        <option>Yearly</option>
-                      </select>
-                    </div>
-
-                    <div class="fat-row">
-                      <label class="fat-label" for="DepreciationRateType">Depreciation Rate Type</label>
-                      <select class="form-select" id="DepreciationRateType" name="DepreciationRateType">
-                        <option value="" selected></option>
-                        <option>Fixed</option>
-                        <option>Variable</option>
-                      </select>
-                    </div>
-
-                    <div class="fat-row">
-                      <label class="fat-label" for="RateMenu">Rate Menu</label>
-                      <select class="form-select" id="RateMenu" name="RateMenu">
-                        <option value="" selected>--Select--</option>
-                      </select>
-                    </div>
-
-                    <div class="fat-row">
-                      <label class="fat-label" for="DepreciationRate">Depreciation Rate</label>
-                      <input type="text" class="form-control" id="DepreciationRate" name="DepreciationRate" />
-                    </div>
-
-                    <div class="fat-row fat-row--life">
-                      <label class="fat-label" for="MaxExpectedLife">Max. Expected Life</label>
-                      <div class="fat-life">
-                        <input type="text" class="form-control" id="MaxExpectedLife" name="MaxExpectedLife" />
-                        <div class="fat-life__suffix">Year(s)</div>
-                      </div>
-                    </div>
-
-                    <div class="fat-row">
-                      <label class="fat-label" for="SalvageRate">Salvage Rate</label>
-                      <input type="text" class="form-control" id="SalvageRate" name="SalvageRate" />
-                    </div>
-
-                    <div class="fat-row fat-row--check">
-                      <label class="fat-label" for="GenerateSchedule">Generate Schedule</label>
-                      <div class="form-check fat-check">
-                        <input class="form-check-input" type="checkbox" id="GenerateSchedule" name="GenerateSchedule" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
             </div>
+            <div class="nav-section">
+              <button type="button" class="nav-header">
+                <span class="nav-label">View</span>
+                <span class="nav-arrow"><i class="bi bi-chevron-right"></i></span>
+              </button>
+              <div class="nav-items is-collapsed">
+                <button type="button" class="sidebar-item" data-fa-type-nav="asset-rate-history">
+                  <span>Asset Rate History</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+          <div class="fat-canvas">
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="FixedAssetType">Fixed Asset Type</label>
+                <div class="input-group">
+                  <input type="text" class="bs-input-text" id="FixedAssetType" name="FixedAssetType" data-always-enabled />
+                  <button class="bs-btn btn-lookup" type="button" aria-label="Select Fixed Asset Type" data-always-enabled>
+                    <i class="bi bi-caret-down-fill"></i>
+                  </button>
+                  <button class="bs-btn btn-lookup" type="button" aria-label="Search Fixed Asset Type" data-always-enabled>
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col">
+                <label class="bs-label" for="Description">Description</label>
+                <input type="text" class="bs-input-text" id="Description" name="Description" />
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="RevaluationType">Revaluation Type</label>
+                <select class="bs-select" id="RevaluationType" name="RevaluationType">
+                  <option value="" selected>--Select--</option>
+                  <option>Straight Line</option>
+                  <option>Declining Balance</option>
+                </select>
+              </div>
+              <div class="col">
+                <div class="label-blue mb-1">Asset ID</div>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="bs-label" for="AssetIdPrefix">Prefix</label>
+                    <input type="text" class="bs-input-text" id="AssetIdPrefix" name="AssetIdPrefix" />
+                  </div>
+                  <div class="col">
+                    <label class="bs-label" for="AutoId">Auto ID</label>
+                    <input class="bs-checkbox" type="checkbox" id="AutoId" name="AutoId" />
+                  </div>
+                  <div class="col">
+                    <label class="bs-label" for="AssetIdLength">Length</label>
+                    <input type="text" class="bs-input-text" id="AssetIdLength" name="AssetIdLength" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <section class="fat-box card-surface mt-3" aria-label="Depreciation">
+              <div class="fat-box__bar">Depreciation</div>
+              <div class="fat-box__body">
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="bs-label" for="DepreciationMethod">Depreciation Method</label>
+                    <select class="bs-select" id="DepreciationMethod" name="DepreciationMethod">
+                      <option value="" selected></option>
+                      <option>Declining Balance</option>
+                      <option>Straight Line</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label class="bs-label" for="DepreciationFrequency">Depreciation Frequency</label>
+                    <select class="bs-select" id="DepreciationFrequency" name="DepreciationFrequency">
+                      <option value="" selected>--Select--</option>
+                      <option>Monthly</option>
+                      <option>Quarterly</option>
+                      <option>Yearly</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="bs-label" for="DepreciationRateType">Depreciation Rate Type</label>
+                    <select class="bs-select" id="DepreciationRateType" name="DepreciationRateType">
+                      <option value="" selected></option>
+                      <option>Fixed</option>
+                      <option>Variable</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label class="bs-label" for="RateMenu">Rate Menu</label>
+                    <select class="bs-select" id="RateMenu" name="RateMenu">
+                      <option value="" selected>--Select--</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="bs-label" for="DepreciationRate">Depreciation Rate</label>
+                    <input type="text" class="bs-input-text" id="DepreciationRate" name="DepreciationRate" />
+                  </div>
+                  <div class="col">
+                    <label class="bs-label" for="MaxExpectedLife">Max. Expected Life</label>
+                    <div class="input-group">
+                      <input type="text" class="bs-input-text" id="MaxExpectedLife" name="MaxExpectedLife" />
+                      <span class="input-group-text">Year(s)</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="bs-label" for="SalvageRate">Salvage Rate</label>
+                    <input type="text" class="bs-input-text" id="SalvageRate" name="SalvageRate" />
+                  </div>
+                  <div class="col d-flex align-items-center">
+                    <label class="bs-label me-2" for="GenerateSchedule">Generate Schedule</label>
+                    <input class="bs-checkbox" type="checkbox" id="GenerateSchedule" name="GenerateSchedule" />
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
-        </section>
-
-        <div class="cm-scroll-region">
-          <section class="card-surface p-3 mt-2" aria-label="Behind The Scene">
-            <div class="fat-box__bar">Behind The Scene</div>
-            <div class="fat-bts-grid mt-3">
-              <div class="fat-bts-col" aria-label="Created">
-                <div class="fat-bts-row">
-                  <label class="fat-bts-label" for="CreatedBy">Created By</label>
-                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
-                </div>
-                <div class="fat-bts-row">
-                  <label class="fat-bts-label" for="CreatedOn">Created On</label>
-                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
-                </div>
-              </div>
-
-              <div class="fat-bts-col" aria-label="Modified">
-                <div class="fat-bts-row">
-                  <label class="fat-bts-label" for="ModifiedBy">Modified By</label>
-                  <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
-                </div>
-                <div class="fat-bts-row">
-                  <label class="fat-bts-label" for="ModifiedOn">Modified On</label>
-                  <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
-                </div>
-              </div>
-
-              <div class="fat-bts-col" aria-label="Supervised">
-                <div class="fat-bts-row">
-                  <label class="fat-bts-label" for="SupervisedBy">Supervised By</label>
-                  <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
-
-                </div>
-                <div class="fat-bts-row">
-                  <label class="fat-bts-label" for="SupervisedOn">Supervised On</label>
-                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
-                </div>
-              </div>
-            </div>
-
-            <div id="fatToast" class="alert alert-info mt-3 d-none" role="alert"></div>
-          </section>
         </div>
-      </section>
-
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-fa-type-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-type-action="save"
-              disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-fa-type-action="cancel"
-              data-always-enabled>Cancel</button>
+      <!-- Behind The Scene section moved below Depreciation -->
+      <section class="card-surface p-3 mt-3" aria-label="Behind The Scene">
+        <div class="section-header">Behind The Scene</div>
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="bs-label" for="CreatedBy">Created By</label>
+            <input type="text" class="bs-input-text" id="CreatedBy" name="CreatedBy" />
           </div>
+          <div class="col">
+            <label class="bs-label" for="CreatedOn">Created On</label>
+            <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" />
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="bs-label" for="ModifiedBy">Modified By</label>
+            <input type="text" class="bs-input-text" id="ModifiedBy" name="ModifiedBy" />
+          </div>
+          <div class="col">
+            <label class="bs-label" for="ModifiedOn">Modified On</label>
+            <input type="text" class="bs-input-text" id="ModifiedOn" name="ModifiedOn" />
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="bs-label" for="SupervisedBy">Supervised By</label>
+            <input type="text" class="bs-input-text" id="SupervisedBy" name="SupervisedBy" />
+          </div>
+          <div class="col">
+            <label class="bs-label" for="SupervisedOn">Supervised On</label>
+            <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" />
+          </div>
+        </div>
+        <!-- UpdateCount field removed from form -->
+        <div id="fatToast" class="kairo-toast d-none" role="alert"></div>
+      </section>
+      <aside class="action-panel card-surface mt-3" aria-label="Actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action" data-shell-mode="View">View</button>
+          <button type="button" class="btn-action" data-shell-mode="Add">Add</button>
+          <button type="button" class="btn-action" data-shell-mode="Update">Edit</button>
+          <button type="button" class="btn-action" data-fa-type-action="delete">Delete</button>
+          <button type="button" class="btn-action btn-action--success" data-fa-type-action="save" disabled>Save</button>
+          <button type="button" class="btn-action" data-fa-type-action="cancel" data-always-enabled>Cancel</button>
         </div>
       </aside>
     </form>

@@ -58,7 +58,27 @@
     }
 
     close() {
-      if (this.modalEl) this.modalEl.style.display = 'none';
+      if (this.modalEl) {
+        this.modalEl.style.display = 'none';
+        // Clear the configuration to prevent stale config from persisting
+        this.currentConfig = null;
+        this.filteredResults = [];
+        // Clear search input fields - scope to this modal only
+        const criteriaContainer = document.getElementById(`${this.prefix}-criteria`);
+        if (criteriaContainer) {
+          const criteriaInputs = criteriaContainer.querySelectorAll(`[data-search-field]`);
+          criteriaInputs.forEach(input => {
+            if (input) input.value = '';
+          });
+        }
+        // Clear results display
+        const resultsDiv = document.getElementById(`${this.prefix}-results`);
+        const emptyDiv = document.getElementById(`${this.prefix}-empty`);
+        const loadingDiv = document.getElementById(`${this.prefix}-loading`);
+        if (resultsDiv) resultsDiv.innerHTML = '';
+        if (emptyDiv) emptyDiv.style.display = 'none';
+        if (loadingDiv) loadingDiv.style.display = 'none';
+      }
     }
 
     renderCriteria(fields) {

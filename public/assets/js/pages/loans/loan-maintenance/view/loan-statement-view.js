@@ -9,11 +9,36 @@
     global.parent?.postMessage({ type: 'lm-subwindow-close' }, '*');
   }
 
+
   const buttons = {
     view: $('[data-action="view"]'),
     print: $('[data-action="print"]'),
     back: $('[data-action="back"]'),
   };
+
+  // Set default for StatementFor dropdown to 'CM' (Display 0) on load and set dates
+  const statementForSelect = $('#StatementFor');
+  const fromDateEl = $('#FromDate');
+  const toDateEl = $('#ToDate');
+  if (statementForSelect) {
+    statementForSelect.value = 'CM';
+    // Set From and To Date for 'Current Month' on load in DD-MM-YYYY format
+    if (fromDateEl && toDateEl) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const firstDay = `01-${mm}-${yyyy}`;
+      const lastDay = new Date(yyyy, today.getMonth() + 1, 0);
+      const lastDayStr = `${String(lastDay.getDate()).padStart(2, '0')}-${mm}-${yyyy}`;
+      // Convert to DD-MM-YYYY if needed (should already be in correct format)
+      fromDateEl.value = firstDay;
+      toDateEl.value = lastDayStr;
+      fromDateEl.setAttribute('readonly', 'readonly');
+      toDateEl.setAttribute('readonly', 'readonly');
+    }
+    // Optionally, trigger change event if needed
+    statementForSelect.dispatchEvent(new Event('change'));
+  }
 
   buttons.view?.addEventListener('click', loadStatement);
   buttons.print?.addEventListener('click', () => alert('Print (prototype).'));
@@ -132,7 +157,7 @@
   }
 
   // Listen for statement type change
-  const statementForSelect = $('#StatementFor');
+  // Use the already declared statementForSelect
   statementForSelect?.addEventListener('change', (e) => {
     calculateDates(e.target.value);
   });
@@ -198,20 +223,27 @@
       return;
     }
 
-    // Validate date format
-    if (!isValidDate(fromDateValue)) {
+    // Convert DD-MM-YYYY to YYYY-MM-DD for validation and API
+    function toISODate(str) {
+      if (!str) return '';
+      const parts = str.split('-');
+      if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      return str;
+    }
+    const fromDateISO = toISODate(fromDateValue);
+    const toDateISO = toISODate(toDateValue);
+    if (!isValidDate(fromDateISO)) {
       alert('Invalid From Date format. Please select a valid date.');
       return;
     }
-    if (!isValidDate(toDateValue)) {
+    if (!isValidDate(toDateISO)) {
       alert('Invalid To Date format. Please select a valid date.');
       return;
     }
-
     // Convert date to smalldatetime format
     // From date: start of day (00:00:00), To date: end of day (23:59:59)
-    const FromDate = dateToSmallDateTime(fromDateValue, false);
-    const ToDate = dateToSmallDateTime(toDateValue, true);
+    const FromDate = dateToSmallDateTime(fromDateISO, false);
+    const ToDate = dateToSmallDateTime(toDateISO, true);
     if (!window.LoanStatementService) {
       console.error('LoanStatementService not loaded');
       alert('Error: Service not loaded. Please refresh the page.');
@@ -243,6 +275,7 @@
       } else if (resp && resp.success && Array.isArray(resp.Details)) {
         rows = resp.Details;
       }
+      // Do not sort rows; display as received from DB
       renderGrid(rows);
     } catch (error) {
       console.error('Error loading loan statement:', error);

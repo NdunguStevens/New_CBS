@@ -283,6 +283,52 @@
         branchIdInput.addEventListener('input', () => {
             if (!branchIdInput.value.trim()) branchNameInput.value = '';
         });
+
+        // Auto-fill branch name when user tabs away from branch ID field
+        branchIdInput.addEventListener('blur', async () => {
+            const branchIdVal = branchIdInput.value.trim();
+            if (!branchIdVal) {
+                branchNameInput.value = '';
+                return;
+            }
+
+            // Skip if branch name already populated
+            if (branchNameInput.value.trim()) return;
+
+            try {
+                const payload = {
+                    TableID: 'BranchID',
+                    WhereStmt: `OurBranchID = '${branchIdVal.replace(/'/g, "''")}'`,
+                    AdvFilterString: '',
+                    PrevOrNext: '1',
+                    RefID: '',
+                    OperatorID: 'web_portal',
+                    ModuleID: 1000,
+                    OurBranchID: branchIdVal
+                };
+
+                const service = window.ClientService || window.SearchService;
+                if (!service || (typeof service.searchClients !== 'function' && typeof service.search !== 'function')) {
+                    console.warn('[AccountMaintenance] Branch search service not available');
+                    return;
+                }
+
+                const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+                let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+                if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+
+                if (rows.length > 0) {
+                    const branch = rows[0];
+                    const branchName = branch.BranchName || branch.Description || branch.Name || '';
+                    branchNameInput.value = branchName;
+                    console.log('[AccountMaintenance] Auto-filled branch name:', branchName);
+                } else {
+                    console.log('[AccountMaintenance] No branch found for ID:', branchIdVal);
+                }
+            } catch (err) {
+                console.error('[AccountMaintenance] Failed to auto-fill branch name:', err);
+            }
+        });
     }
 
     function wireAccountControl() {
@@ -1521,9 +1567,6 @@
                 btn.classList.remove('underline');
             }
         });
-
-        // Show confirmation toast
-        showToast('Form refreshed successfully', 'success');
 
         console.log('[AccountMaintenance] Form refreshed - all controls cleared except branch, buttons reset, mode reset to VIEW');
     }
