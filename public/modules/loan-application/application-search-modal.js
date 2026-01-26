@@ -310,6 +310,26 @@
                     branchId: app.BranchID || app.OurBranchID || ''
                 }));
 
+                // Sort by ApplicationID descending (newest/latest first)
+                // Use numeric sorting for the numeric part of the ID
+                allResults.sort((a, b) => {
+                    const idA = a.applicationId || '';
+                    const idB = b.applicationId || '';
+                    
+                    // Try numeric comparison first (extract numbers from ID)
+                    const numA = parseInt(idA.replace(/\D/g, ''), 10) || 0;
+                    const numB = parseInt(idB.replace(/\D/g, ''), 10) || 0;
+                    
+                    if (numA !== numB) {
+                        return numB - numA; // Descending order
+                    }
+                    
+                    // Fallback to string comparison
+                    return idB.localeCompare(idA);
+                });
+
+                console.log('[ApplicationSearchModal] Sorted results (latest first):', allResults.slice(0, 5));
+
                 totalResults = allResults.length;
                 currentPage = 1;
                 selectedApplication = null;
