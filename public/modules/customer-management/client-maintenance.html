@@ -12,6 +12,10 @@
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
+  <!-- Fixed top toast notification -->
+  <div id="formToast" class="alert alert-success d-none" role="alert" 
+       style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; min-width: 300px; max-width: 500px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"></div>
+  
   <div class="cm-react-orbs" aria-hidden="true">
     <span class="cm-react-orb cm-react-orb--primary"></span>
     <span class="cm-react-orb cm-react-orb--secondary"></span>
@@ -1210,7 +1214,6 @@
               </div>
             </div>
           </div>
-          <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
         </div>
       </section>
 
