@@ -607,6 +607,8 @@
   display: flex;
   align-items: center;
   gap: 3px;
+  margin-top: 8px;
+  margin-bottom: 8px;
 }
 
 .form-row label {
@@ -617,7 +619,8 @@
   color: var(--text-gray);
 }
 
-.label-blue {
+.label-blue,
+[class*="label--blue"] {
   color: var(--primary) !important;
   font-weight: 800;
 }
@@ -663,6 +666,29 @@
   max-width: 180px;
 }
 
+/* Three Column Layout */
+.form-row.three-col {
+  display: flex;
+  gap: 8px;
+}
+
+.form-row.three-col .col {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 4px;
+}
+
+.form-row.three-col .col label {
+  min-width: 80px;
+}
+
+.form-row.three-col .col input,
+.form-row.three-col .col select {
+  flex: 0 0 120px;
+  max-width: 120px;
+}
+
 /* Money/Balance fields - right align */
 input[id*="Balance"],
 input[id*="balance"],
@@ -704,8 +730,8 @@ input[data-format="currency"] {
 }
 
 .btn-plus {
-  width: 28px;
-  height: 28px;
+  width: var(--bs-input-height);
+  height: var(--bs-input-height);
   padding: 0;
   border: 1px solid var(--border);
   background: var(--white);
@@ -725,11 +751,11 @@ input[data-format="currency"] {
 
 /* Behind The Scene alignment */
 .behind-scene .form-row.two-col {
-  gap: 10px;
+  gap: 8px;
 }
 
 .behind-scene .form-row.two-col .col {
-  gap: 3px;
+  gap: 4px;
 }
 
 .behind-scene .form-row.two-col .col label {
@@ -739,8 +765,8 @@ input[data-format="currency"] {
 
 .behind-scene .form-row.two-col .col input,
 .behind-scene .form-row.two-col .col select {
-  flex: 0 0 170px;
-  max-width: 170px;
+  flex: 0 0 180px;
+  max-width: 180px;
 }
 
 .behind-scene .btn-plus {
@@ -915,12 +941,37 @@ input[data-format="currency"] {
 }
 
 .action-buttons .btn-action:nth-child(4) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.action-buttons .btn-action:nth-child(4):hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.action-buttons .btn-action:nth-child(5) {
   border-color: var(--primary);
   color: var(--primary);
 }
 
-.action-buttons .btn-action:nth-child(4):hover:not(:disabled) {
+.action-buttons .btn-action:nth-child(5):hover:not(:disabled) {
   background: var(--primary);
+  color: var(--white);
+}
+
+.action-buttons .btn-action:nth-child(6) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.action-buttons .btn-action:nth-child(6):hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.action-buttons .btn-action:nth-child(5):hover:not(:disabled) {
+  background: var(--danger);
   color: var(--white);
 }
 
@@ -957,7 +1008,8 @@ input[data-format="currency"] {
 .kairo-branch-control,
 .kairo-client-control,
 .kairo-product-control,
-.kairo-account-control {
+.kairo-account-control,
+.kairo-user-control {
   display: grid;
   grid-template-columns: 90px 1fr 22px;
   align-items: stretch;
@@ -970,7 +1022,8 @@ input[data-format="currency"] {
 .kairo-branch-control input[type="text"],
 .kairo-client-control input[type="text"],
 .kairo-product-control input[type="text"],
-.kairo-account-control input[type="text"] {
+.kairo-account-control input[type="text"],
+.kairo-user-control input[type="text"] {
   width: 100%;
   height: 22px;
   padding: 2px 6px;
@@ -982,7 +1035,8 @@ input[data-format="currency"] {
 .kairo-branch-control__id,
 .kairo-client-control__id,
 .kairo-product-control__id,
-.kairo-account-control__id {
+.kairo-account-control__id,
+.kairo-user-control__id {
   max-width: none;
   background: white;
   border-radius: 3px 0 0 3px;
@@ -992,7 +1046,8 @@ input[data-format="currency"] {
 .kairo-branch-control__name,
 .kairo-client-control__name,
 .kairo-product-control__name,
-.kairo-account-control__name {
+.kairo-account-control__name,
+.kairo-user-control__name {
   background: linear-gradient(180deg, #f9fbff 0%, #eef4fb 100%);
   border-color: #a5bcd6;
   border-radius: 0 3px 3px 0;
@@ -1001,7 +1056,8 @@ input[data-format="currency"] {
 .kairo-branch-control .btn-lookup,
 .kairo-client-control .btn-lookup,
 .kairo-product-control .btn-lookup,
-.kairo-account-control .btn-lookup {
+.kairo-account-control .btn-lookup,
+.kairo-user-control .btn-lookup {
   width: 22px;
   height: 22px;
   padding: 0;
@@ -5629,6 +5685,25 @@ body[data-page="module-dashboard"] .desktop-window {
 #accountMaintenanceModal .modal-header {
   padding: 0.2rem 0.5rem;
   min-height: 30px;
+}
+
+#userMaintenanceModal .modal-header,
+#roleMaintenanceModal .modal-header {
+  padding: 0.15rem 0.4rem;
+  min-height: 26px;
+}
+
+#userMaintenanceModal .modal-title,
+#roleMaintenanceModal .modal-title {
+  font-size: 0.8rem;
+}
+
+#userMaintenanceModal .window-control,
+#roleMaintenanceModal .window-control {
+  width: 20px;
+  height: 17px;
+  border-radius: 0.2rem;
+  font-size: 0.7rem;
 }
 
 #accountMaintenanceModal .modal-title {
@@ -26874,9 +26949,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
   body.system-codes .su-bts-label {
     text-align: left;
   }
-
 }
-
 
 /* Kairo Composite Controls - Module-specific */
 .kairo-client-control,
@@ -26960,7 +27033,6 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     display: flex;
     align-items: center;
     justify-content: center;
-
 }
 
 .form-row input[type="text"]:not([class*="kairo-"]),
@@ -26978,7 +27050,6 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     width: 80%;
     max-width: none;
 }
-
 
 .form-row input[type="text"]:focus,
 .form-row select:focus {
@@ -27009,6 +27080,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 .input-full, .bs-input-text {
     width: 300px;
 }
+
 /* ============================================
    CLIENT MAINTENANCE COMPACT OVERRIDES
    Added at end for highest specificity
@@ -27265,4 +27337,3 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 .client-maintenance[data-page="client-maintenance"] .audit-section {
   clear: both !important;
 }
-

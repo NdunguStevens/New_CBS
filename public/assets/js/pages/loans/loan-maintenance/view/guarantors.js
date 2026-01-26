@@ -1,6 +1,69 @@
 (function (global) {
   const root = document.querySelector('[data-lmgua-root]');
   if (!root) return;
+  const $ = (sel) => root.querySelector(sel);
+
+  // Utility to get parent Loan Maintenance values
+  function getLoanMaintenanceContext() {
+    try {
+      const parentDoc = global.parent?.document;
+      if (!parentDoc) return {};
+      return {
+        OurBranchID: parentDoc.getElementById('BranchID')?.value || '',
+        AccountID: parentDoc.getElementById('AccountID')?.value || '',
+        LoanSeries: parentDoc.getElementById('LoanSeries')?.value || '',
+        OperatorID: global.parent?.getOperatorId ? global.parent.getOperatorId() : (parentDoc.getElementById('OperatorID')?.value || 'web_portal')
+      };
+    } catch {
+      return {};
+    }
+  }
+
+  function renderGuarantors(rows) {
+    const tbody = root.querySelector('tbody');
+    if (!tbody) return;
+    if (!rows || !rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-start">No Details Found [No:1011]</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(row => `
+      <tr>
+        <td>${row.GuarantorID ?? ''}</td>
+        <td>${row.GuarantorName ?? ''}</td>
+        <td>${row.GuaranteeAmount ?? ''}</td>
+        <td>${row.GuarantorType ?? ''}</td>
+        <td>${row.GuaranteeSignedBy ?? ''}</td>
+        <td>${row.Networth ?? ''}</td>
+        <td>${row.Liability ?? ''}</td>
+      </tr>
+    `).join('');
+  }
+
+  function updateFooter() {
+    const footer = root.querySelector('.lmis-footer');
+    if (footer) footer.textContent = 'Nimble 1.0 Banking';
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    updateFooter();
+    if (!global.GuarantorService) return;
+    const ctx = getLoanMaintenanceContext();
+    if (!ctx.OurBranchID || !ctx.AccountID || !ctx.LoanSeries || !ctx.OperatorID) {
+      renderGuarantors([]);
+      return;
+    }
+    const rows = await global.GuarantorService.getGuarantors({
+      OurBranchID: ctx.OurBranchID,
+      AccountID: ctx.AccountID,
+      LoanSeries: ctx.LoanSeries,
+      OperatorID: ctx.OperatorID
+    });
+    renderGuarantors(rows);
+  });
+})(window);
+(function (global) {
+  const root = document.querySelector('[data-lmgua-root]');
+  if (!root) return;
 
   const $ = (sel) => root.querySelector(sel);
 

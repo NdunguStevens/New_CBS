@@ -883,7 +883,7 @@
         const cached = getCachedContext();
 
         const requestData = {
-          BankID: getFirstNonEmpty(session.BankID, session.BankId, session.bankID, session.bankId, window.Environment?.bankId, window.Environment?.bankID, cached.BankID) || '00',
+          BankID: getFirstNonEmpty(session.BankID, session.BankId, session.bankID, session.bankId, window.Environment?.bankId, window.Environment?.bankID, cached.BankID) ,
           OurBranchID: '0101',
           DonorID: donorId,
           OperatorID: getOperatorId(),
