@@ -318,67 +318,64 @@
         toast('InterBranch GL Parameter saved successfully', 'success');
         // Reload from backend to ensure persistence
         await loadInterBranchGLParameters();
-      } else {
-        toast((result && result.message) || 'Failed to save', 'error');
-      }
-      // ...existing code for edit/update below...
-      if (currentMode === 'edit' && selectedRecord) {
-          // Only update if explicitly in edit mode
-          const index = currentData.findIndex(r => 
-            r.OurBranchID === selectedRecord.OurBranchID && 
-            r.AccountTagID === selectedRecord.AccountTagID && 
-            r.CurrencyID === selectedRecord.CurrencyID
-          );
-          if (index !== -1) {
-            currentData[index] = {
-              ...currentData[index],
+        // ...existing code for edit/update below...
+        if (currentMode === 'edit' && selectedRecord) {
+            // Only update if explicitly in edit mode
+            const index = currentData.findIndex(r => 
+              r.OurBranchID === selectedRecord.OurBranchID && 
+              r.AccountTagID === selectedRecord.AccountTagID && 
+              r.CurrencyID === selectedRecord.CurrencyID
+            );
+            if (index !== -1) {
+              currentData[index] = {
+                ...currentData[index],
+                AccountTagID: AccountTagID,
+                CurrencyID: CurrencyID,
+                AccountID: AccountID,
+                ModifiedBy: sessionData.OperatorID,
+                ModifiedOn: new Date().toISOString(),
+                UpdateCount: (currentData[index].UpdateCount || 0) + 1
+              };
+              populateTable(currentData);
+            }
+          } else if (currentMode === 'add' && !selectedRecord) {
+            // Add new record to currentData (for new record flow)
+            let branchName = id('branchName')?.value || '';
+            let currencyName = '';
+            if (!branchName && OurBranchID) {
+              const found = currentData.find(r => r.OurBranchID === OurBranchID && r.BranchName);
+              if (found) branchName = found.BranchName;
+            }
+            if (CurrencyID) {
+              const found = currentData.find(r => r.CurrencyID === CurrencyID && r.CurrencyName);
+              if (found) currencyName = found.CurrencyName;
+            }
+            const newRecord = {
+              OurBranchID: OurBranchID,
+              BranchName: branchName,
               AccountTagID: AccountTagID,
+              AccountTagName: '',
               CurrencyID: CurrencyID,
+              CurrencyName: currencyName,
               AccountID: AccountID,
-              ModifiedBy: sessionData.OperatorID,
-              ModifiedOn: new Date().toISOString(),
-              UpdateCount: (currentData[index].UpdateCount || 0) + 1
+              AccountName: '',
+              CreatedBy: sessionData.OperatorID,
+              CreatedOn: new Date().toISOString(),
+              ModifiedBy: null,
+              ModifiedOn: null,
+              SupervisedBy: null,
+              SupervisedOn: null,
+              UpdateCount: 0
             };
+            currentData.push(newRecord);
             populateTable(currentData);
           }
-        } else if (currentMode === 'add' && !selectedRecord) {
-          // Add new record to currentData (for new record flow)
-          let branchName = id('branchName')?.value || '';
-          let currencyName = '';
-          if (!branchName && OurBranchID) {
-            const found = currentData.find(r => r.OurBranchID === OurBranchID && r.BranchName);
-            if (found) branchName = found.BranchName;
-          }
-          if (CurrencyID) {
-            const found = currentData.find(r => r.CurrencyID === CurrencyID && r.CurrencyName);
-            if (found) currencyName = found.CurrencyName;
-          }
-          const newRecord = {
-            OurBranchID: OurBranchID,
-            BranchName: branchName,
-            AccountTagID: AccountTagID,
-            AccountTagName: '',
-            CurrencyID: CurrencyID,
-            CurrencyName: currencyName,
-            AccountID: AccountID,
-            AccountName: '',
-            CreatedBy: sessionData.OperatorID,
-            CreatedOn: new Date().toISOString(),
-            ModifiedBy: null,
-            ModifiedOn: null,
-            SupervisedBy: null,
-            SupervisedOn: null,
-            UpdateCount: 0
-          };
-          currentData.push(newRecord);
-          populateTable(currentData);
-        }
-        
-        clearForm();
-        currentMode = 'view';
-        setButtonState(false);
+          
+          clearForm();
+          currentMode = 'view';
+          setButtonState(false);
       } else {
-        toast(result.message || 'Failed to save', 'error');
+        toast((result && result.message) || 'Failed to save', 'error');
       }
     } catch (error) {
       console.error('Error saving:', error);
