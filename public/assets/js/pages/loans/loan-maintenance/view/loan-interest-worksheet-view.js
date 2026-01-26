@@ -17,7 +17,31 @@ function formatDateDDMMYYYY(dateStr) {
   }
   global.__LoanInterestWorksheetViewLoaded = true;
 
+
   const $ = (sel, root = document) => root.querySelector(sel);
+
+  // Set default for StatementFor dropdown to 'CM' (Display 0) on load and set dates
+  const statementForSelect = $("#StatementFor");
+  const fromDateEl = $("#LIWFromDate");
+  const toDateEl = $("#LIWToDate");
+  if (statementForSelect) {
+    statementForSelect.value = 'CM';
+    // Set From and To Date for 'Current Month' on load in DD-MM-YYYY format
+    if (fromDateEl && toDateEl) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const firstDay = `01-${mm}-${yyyy}`;
+      const lastDay = new Date(yyyy, today.getMonth() + 1, 0);
+      const lastDayStr = `${String(lastDay.getDate()).padStart(2, '0')}-${mm}-${yyyy}`;
+      fromDateEl.value = firstDay;
+      toDateEl.value = lastDayStr;
+      fromDateEl.setAttribute('readonly', 'readonly');
+      toDateEl.setAttribute('readonly', 'readonly');
+    }
+    // Optionally, trigger change event if needed
+    statementForSelect.dispatchEvent(new Event('change'));
+  }
 
   function requestClose() {
     try {
@@ -142,18 +166,27 @@ function formatDateDDMMYYYY(dateStr) {
       renderGrid([]);
       return;
     }
-    if (!isValidDate(fromDateValue)) {
+    // Convert DD-MM-YYYY to YYYY-MM-DD for validation and API
+    function toISODate(str) {
+      if (!str) return '';
+      const parts = str.split('-');
+      if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      return str;
+    }
+    const fromDateISO = toISODate(fromDateValue);
+    const toDateISO = toISODate(toDateValue);
+    if (!isValidDate(fromDateISO)) {
       alert('Invalid From Date format. Please select a valid date.');
       renderGrid([]);
       return;
     }
-    if (!isValidDate(toDateValue)) {
+    if (!isValidDate(toDateISO)) {
       alert('Invalid To Date format. Please select a valid date.');
       renderGrid([]);
       return;
     }
-    const FromDate = dateToSmallDateTime(fromDateValue, false);
-    const ToDate = dateToSmallDateTime(toDateValue, true);
+    const FromDate = dateToSmallDateTime(fromDateISO, false);
+    const ToDate = dateToSmallDateTime(toDateISO, true);
     if (!window.LoanInterestWorksheetService) {
       alert('Error: Service not loaded. Please refresh the page.');
       renderGrid([]);
