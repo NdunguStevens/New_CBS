@@ -326,9 +326,12 @@
 
     // Show message
     function showMessage(message, type = 'info') {
-        // You can implement toast notifications or alert messages here
-        console.log(`[${type.toUpperCase()}] ${message}`);
-        alert(message);
+        if (window.NotificationService) {
+            window.NotificationService.showToast(message, type);
+        } else {
+            console.log(`[${type.toUpperCase()}] ${message}`);
+            alert(message);
+        }
     }
 
     // Initialize on DOM load

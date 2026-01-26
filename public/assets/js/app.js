@@ -293,9 +293,9 @@ const START_MENU_REGISTRY = {
   product: {
     title: "Product",
     items: [
-      { 
-        label: "Product (SB,CA,CS,SH)", 
-        icon: "fas fa-coins", 
+      {
+        label: "Product (SB,CA,CS,SH)",
+        icon: "fas fa-coins",
         modalId: "productModal",
         submenu: [
           { label: "Product GL Interface", icon: "fas fa-link", modalId: "productGLInterfaceModal" }
@@ -1222,7 +1222,7 @@ function initLegacyModuleDashboard() {
     button.type = "button";
     button.className = "taskbar-item";
     button.dataset.taskbarModal = modalEl.id;
-    button.innerHTML = `<i class="${iconClass}"></i> ${title}`;
+    button.innerHTML = `<i class="${iconClass}"></i> <span>${title}</span>`;
     button.addEventListener("click", () => {
       const isVisible = modalEl.classList.contains("show");
       if (isVisible) {
@@ -1277,18 +1277,40 @@ function initLegacyModuleDashboard() {
   document.addEventListener("click", (event) => {
     const control = event.target.closest("[data-window-action]");
     if (!control) return;
-    
+
     event.preventDefault();
     event.stopPropagation();
-    
+
     const modalEl = control.closest(".legacy-modal");
     if (!modalEl) return;
-    
+
     const action = control.dataset.windowAction;
     if (action === "minimize") {
       minimizeModal(modalEl);
     } else if (action === "maximize") {
       toggleMaximizeModal(modalEl, control);
+    } else if (action === "refresh") {
+      const iframe = modalEl.querySelector("iframe");
+      if (!iframe) return;
+
+      // Avoid cache issues by forcing a URL change on the iframe.
+      // This works even when the browser aggressively caches iframe resources.
+      const src = iframe.getAttribute("src") || iframe.src;
+      if (!src) return;
+
+      const parts = src.split("#");
+      const base = parts[0];
+      const hash = parts.length > 1 ? `#${parts.slice(1).join("#")}` : "";
+
+      const cacheBust = `__r=${Date.now()}`;
+      let nextBase;
+      if (/[?&]__r=\d+/.test(base)) {
+        nextBase = base.replace(/([?&])__r=\d+/, `$1${cacheBust}`);
+      } else {
+        nextBase = `${base}${base.includes("?") ? "&" : "?"}${cacheBust}`;
+      }
+
+      iframe.setAttribute("src", `${nextBase}${hash}`);
     } else if (action === "close") {
       closeModalWindow(modalEl);
     }
