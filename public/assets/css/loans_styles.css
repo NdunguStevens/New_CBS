@@ -1977,11 +1977,11 @@ body[data-page="loan-maintenance"] .cm-react-orbs {
 }
 
 body[data-page="loan-maintenance"] .cm-workspace {
-  max-width: 1400px;
+  max-width: clamp(340px, 95vw, 1400px);
   width: 100%;
   min-width: 340px;
   margin: 2.5vh auto;
-  padding-inline: clamp(0.5rem, 4vw, 2.5rem);
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
   position: relative;
   z-index: 1;
   transition: max-width 0.2s, padding-inline 0.2s;
@@ -1992,7 +1992,7 @@ body[data-page="loan-maintenance"] .cm-shell-form {
   border-radius: 0.7rem;
   border: 1px solid rgba(91, 159, 217, 0.18);
   box-shadow: 0 4px 32px 0 rgba(91, 159, 217, 0.10);
-  padding: clamp(0.5rem, 2vw, 2rem);
+  padding: clamp(0.5rem, 1.5vw, 1.5rem);
   min-height: 90vh;
   max-height: 98vh;
   overflow-y: auto;
@@ -5352,10 +5352,14 @@ body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-footer 
   font-size: 12px;
   color: rgba(15, 23, 42, 0.85);
 }
-
 body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-view-actions {
   background: #ffffff;
   border-left: 1px solid rgba(74, 163, 223, 0.55);
+}
+
+/* Hide all action buttons except the Back button */
+body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-view-action-btn:not([data-action="back"]) {
+  display: none !important;
 }
 
 body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-view-action-btn {
