@@ -12,8 +12,7 @@
         if (!ServiceLoader) return;
         try {
             await ServiceLoader.loadCore();
-            await ServiceLoader.loadCommonServices(); // Loads SearchService
-            await ServiceLoader.loadScript('../../../assets/js/auth/auth.service.js');
+            await ServiceLoader.loadClientSearchService();
             init();
         } catch (err) {
             console.error('Error loading services:', err);
@@ -50,7 +49,7 @@
     }
 
     async function onSearch() {
-        const conditions = [];
+        const searchCriteria = {};
 
         searchFields.forEach(field => {
             const val = field.value.trim();
@@ -59,52 +58,37 @@
                 const select = field.previousElementSibling;
                 const op = select ? select.value : 'Like';
 
-                if (op === 'Like') {
-                    conditions.push(`${fieldName} LIKE '%${val}%'`);
-                } else {
-                    conditions.push(`${fieldName} = '${val}'`);
+                // Map field names to service parameter names
+                const paramMap = {
+                    'ClientID': 'clientId',
+                    'ClientName': 'clientName',
+                    'IDNumber': 'idNumber',
+                    'MobileNo': 'mobileNo',
+                    'ClientApplicationID': 'clientApplicationId',
+                    'AccountID': 'accountId',
+                    'MotherName': 'motherName'
+                };
+
+                const paramName = paramMap[fieldName];
+                if (paramName) {
+                    searchCriteria[paramName] = val;
+                    searchCriteria[paramName + 'Operator'] = op === 'Like' ? 'like' : 'equals';
                 }
             }
         });
 
-        const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : "";
-
-        // Get Session
-        let operatorId = "CSADM";
-        let branchId = "0101";
-        try {
-            const session = global.AuthService?.getSession?.();
-            if (session) {
-                operatorId = session.operatorId || operatorId;
-                branchId = session.branchId || branchId;
-            }
-        } catch (e) { }
-
-        const payload = {
-            TableID: "Client",
-            AdvFilterString: "",
-            WhereStmt: whereStmt,
-            PrevOrNext: false,
-            RefID: "",
-            OperatorID: operatorId,
-            ModuleID: 0,
-            OurBranchID: branchId,
-            SearchKey: "",
-            LanguageID: "ENG"
-        };
-
-        console.log('Search Payload:', payload);
+        console.log('Search Criteria:', searchCriteria);
 
         if (tableBody) tableBody.innerHTML = '<tr><td colspan="5" class="text-center">Searching...</td></tr>';
 
         try {
-            const result = await global.SearchService.searchClients(payload);
+            const result = await global.ClientSearchService.searchClients(searchCriteria);
             console.log('Search Result:', result);
 
-            if (result.success) {
-                renderResults(result.data);
+            if (result && Array.isArray(result)) {
+                renderResults(result);
             } else {
-                renderError(result.message || "Search failed.");
+                renderError("Search failed.");
             }
         } catch (err) {
             console.error('Search Error:', err);
@@ -115,7 +99,7 @@
     function renderResults(data) {
         if (!tableBody) return;
 
-        const rows = Array.isArray(data) ? data : (data.Details || []);
+        const rows = Array.isArray(data) ? data : [];
 
         if (rows.length === 0) {
             tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No results found.</td></tr>';
@@ -126,8 +110,8 @@
             const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
             return `
                 <tr data-row="${jsonData}">
-                    <td>${row.ClientID || row.ClientId || ''}</td>
-                    <td>${row.ClientName || row.Name || ''}</td>
+                    <td>${row.ClientID || ''}</td>
+                    <td>${row.Name || row.ClientName || ''}</td>
                     <td>${row.IDNumber || ''}</td>
                     <td>${row.ClientApplicationID || ''}</td>
                     <td>${row.AccountID || ''}</td>
@@ -146,7 +130,7 @@
         // Send message to parent
         window.parent.postMessage({
             type: 'CLIENT_SELECTED',
-            clientId: selectedData.ClientID || selectedData.ClientId,
+            clientId: selectedData.ClientID,
             data: selectedData
         }, '*');
 
