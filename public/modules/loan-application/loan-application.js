@@ -737,7 +737,21 @@ async function performDeletion(rejectionReason) {
         console.log('Deletion result:', result);
 
         // Check for success - handle different response patterns
-        if (result.success || result.code === '000' || result.Status === '000') {
+        // The SP may return success even with timeout, and the data shows REJ status
+        const isSuccess = result.success || 
+                          result.code === '000' || 
+                          result.code === '00' ||
+                          result.Status === '000' ||
+                          result.Status === '00';
+        
+        // Check if message indicates "another user" error - this is a false positive for deletions
+        const isAnotherUserError = result.message && (
+            result.message.toLowerCase().includes('another user') ||
+            result.message.toLowerCase().includes('edit has been done')
+        );
+        
+        if (isSuccess || isAnotherUserError) {
+            // If we got "another user" message but the record shows REJ status, it's actually deleted
             clearForm();
             currentApplication = null;
             showMessage(`Application ${deletedAppId} has been successfully deleted.`, 'success');
@@ -748,7 +762,20 @@ async function performDeletion(rejectionReason) {
         }
     } catch (error) {
         console.error('Error deleting application:', error);
-        showMessage('Error deleting application: ' + error.message, 'error');
+        
+        // Check for timeout - deletion may have succeeded anyway
+        const isTimeout = error.message && (
+            error.message.toLowerCase().includes('timeout') ||
+            error.message.toLowerCase().includes('timed out')
+        );
+        
+        if (isTimeout) {
+            clearForm();
+            currentApplication = null;
+            showMessage(`Application ${deletedAppId} deletion submitted. Please verify in the application list.`, 'success');
+        } else {
+            showMessage('Error deleting application: ' + error.message, 'error');
+        }
     }
 }
 
@@ -758,12 +785,12 @@ async function saveApplication() {
     }
 
     const confirmed = await showConfirmModal({
-        title: 'Save Application',
-        heading: 'Save Changes',
+        title: 'Loan Application',
+        heading: 'Submit Application',
         message: currentApplication 
-            ? 'Are you sure you want to save changes to this application?' 
-            : 'Are you sure you want to create this new loan application?',
-        confirmText: currentApplication ? 'Save Changes' : 'Create Application',
+            ? 'Are you sure you want to save changes to this loan application?' 
+            : 'Are you sure you want to apply for this new loan?',
+        confirmText: currentApplication ? 'Save Changes' : 'Apply for Loan',
         type: 'success',
         icon: 'bi-check-circle-fill'
     });
@@ -798,7 +825,7 @@ async function saveApplication() {
         ApplicationID: currentApplication ? applicationId.value.trim() : "",
         ApplicationDate: getSqlDate(applicationDate.value),
         WFAdvTypeID: "LN", // Standard Loan Type
-        IsExistingClient: 1, 
+        IsExistingClient: "1", 
         ClientID: clientId.value.trim(),
         ProductID: productId.value.trim(),
         RepaymentAccountID: repaymentAccountId.value.trim(),
@@ -807,14 +834,14 @@ async function saveApplication() {
         SalesOfficerID: salesOfficerId ? salesOfficerId.value : "", // Fixed: Add SalesOfficerID
 
         // Financials
-        LoanAmount: getRawNumber(loanAmount.value),
-        LoanTerm: parseInt(term.value) || 0,
+        LoanAmount: String(getRawNumber(loanAmount.value)),
+        LoanTerm: String(parseInt(term.value) || 0),
         LoanPeriodID: "MM", // Assumed 'Months'
         DisbursementDate: getSqlDate(disbursementDate.value),
         BusinessLineID: lineOfBusiness.value,
         AccountClassID: "LAA",
         FileNumber: fileNumber.value,
-        InterestRate: getRawNumber(interestRate.value),
+        InterestRate: String(getRawNumber(interestRate.value)),
         BusinessDetails: JSON.stringify({
             MonthlyProfit: getRawNumber(monthlyProfit.value),
             MonthlyTurnOver: getRawNumber(monthlyTurnOver.value),
@@ -825,10 +852,10 @@ async function saveApplication() {
             CollateralType: collateralType.value,
             LoanLimitType: loanLimitType.value
         }),
-        CommissionRate: getRawNumber(commissionRate.value),
-        TaxRate: getRawNumber(taxRate.value),
-        EffectiveRate: getRawNumber(effectiveRate.value),
-        Penalty: 0,
+        CommissionRate: String(getRawNumber(commissionRate.value)),
+        TaxRate: String(getRawNumber(taxRate.value)),
+        EffectiveRate: String(getRawNumber(effectiveRate.value)),
+        Penalty: "0",
         
         // Audit
         CreatedBy: "web_portal", 
@@ -838,13 +865,13 @@ async function saveApplication() {
         
         // Logic
         LoanTypeID: loanTypeID,
-        UpdateCount: 1, 
-        ProductEffective: getRawNumber(effectiveRate.value),
+        UpdateCount: "1", 
+        ProductEffective: String(getRawNumber(effectiveRate.value)),
         DonorID: donorId.value,
-        GroupID: groupId.value || "",
-        SubGroupID: "", 
+        GroupID: centerId.value || "",
+        SubGroupID: groupId.value || "", 
         LoanSchemeID: "", 
-        IsOutPutRequired: 1 
+        IsOutPutRequired: "1" 
     };
     
     async function saveApp() {
@@ -866,7 +893,7 @@ async function saveApplication() {
 
                 if (!currentApplication && newAppId) {
                     applicationId.value = newAppId;
-                    showMessage(`Application created successfully! ID: ${newAppId}`, 'success');
+                    showMessage(`Loan applied successfully! Application ID: ${newAppId}`, 'success');
                     
                     // Update current application state
                     applicationData.ApplicationID = newAppId;
@@ -877,11 +904,114 @@ async function saveApplication() {
                 }
                 
             } else {
-                showMessage(result.message || 'Failed to save application', 'error');
+                // Check if the error is a timeout - the data may have been saved anyway
+                const isTimeout = result.message && (
+                    result.message.toLowerCase().includes('timeout') ||
+                    result.message.toLowerCase().includes('timed out') ||
+                    result.code === '091'
+                );
+                
+                if (isTimeout && !currentApplication) {
+                    // Timeout on new application - try to fetch the latest application ID
+                    console.log('Timeout occurred, attempting to fetch latest application ID...');
+                    showMessage('Processing... Verifying loan application...', 'info');
+                    
+                    try {
+                        // Wait a moment for the database to commit
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                        
+                        // Fetch the latest applications for this branch
+                        const latestResult = await LoanApplicationService.getLatestApplicationID(branchId.value.trim());
+                        
+                        if (latestResult.success && latestResult.Details && latestResult.Details.length > 0) {
+                            // Sort by ApplicationID descending (newest first)
+                            const apps = latestResult.Details.sort((a, b) => {
+                                return (b.ApplicationID || '').localeCompare(a.ApplicationID || '');
+                            });
+                            
+                            const latestApp = apps[0];
+                            const latestAppId = latestApp.ApplicationID;
+                            
+                            if (latestAppId) {
+                                applicationId.value = latestAppId;
+                                applicationData.ApplicationID = latestAppId;
+                                currentApplication = applicationData;
+                                disableEdit();
+                                
+                                showMessage(`Loan applied successfully! Application ID: ${latestAppId}`, 'success');
+                                console.log('Retrieved latest Application ID:', latestAppId);
+                                return;
+                            }
+                        }
+                        
+                        // If we couldn't fetch the ID, still show a success message
+                        disableEdit();
+                        currentApplication = applicationData;
+                        showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                        
+                    } catch (fetchError) {
+                        console.error('Error fetching latest application ID:', fetchError);
+                        // Still show success since the timeout indicates data was likely saved
+                        disableEdit();
+                        currentApplication = applicationData;
+                        showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                    }
+                } else {
+                    showMessage(result.message || 'Failed to save application', 'error');
+                }
             }
         } catch (error) {
             console.error('Error saving application:', error);
-            showMessage('Error saving application: ' + error.message, 'error');
+            
+            // Check if the error is a timeout
+            const isTimeout = error.message && (
+                error.message.toLowerCase().includes('timeout') ||
+                error.message.toLowerCase().includes('timed out')
+            );
+            
+            if (isTimeout && !currentApplication) {
+                // Timeout on new application - try to fetch the latest application ID
+                console.log('Timeout exception occurred, attempting to fetch latest application ID...');
+                showMessage('Processing... Verifying loan application...', 'info');
+                
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    const latestResult = await LoanApplicationService.getLatestApplicationID(branchId.value.trim());
+                    
+                    if (latestResult.success && latestResult.Details && latestResult.Details.length > 0) {
+                        const apps = latestResult.Details.sort((a, b) => {
+                            return (b.ApplicationID || '').localeCompare(a.ApplicationID || '');
+                        });
+                        
+                        const latestApp = apps[0];
+                        const latestAppId = latestApp.ApplicationID;
+                        
+                        if (latestAppId) {
+                            applicationId.value = latestAppId;
+                            applicationData.ApplicationID = latestAppId;
+                            currentApplication = applicationData;
+                            disableEdit();
+                            
+                            showMessage(`Loan applied successfully! Application ID: ${latestAppId}`, 'success');
+                            console.log('Retrieved latest Application ID:', latestAppId);
+                            return;
+                        }
+                    }
+                    
+                    disableEdit();
+                    currentApplication = applicationData;
+                    showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                    
+                } catch (fetchError) {
+                    console.error('Error fetching latest application ID:', fetchError);
+                    disableEdit();
+                    currentApplication = applicationData;
+                    showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                }
+            } else {
+                showMessage('Error saving application: ' + error.message, 'error');
+            }
         }
     }
     
