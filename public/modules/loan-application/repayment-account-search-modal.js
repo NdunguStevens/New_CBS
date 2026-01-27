@@ -141,7 +141,7 @@
             // Show loading state
             elements.repaymentAccountResultsBody.innerHTML = `
                 <tr>
-                    <td colspan="3" class="no-results">
+                    <td colspan="4" class="no-results">
                         <i class="bi bi-hourglass-split"></i>
                         Searching accounts...
                     </td>
@@ -164,7 +164,9 @@
             
             repaymentAccountSearchData = (accounts || []).map(account => ({
                 AccountID: account.AccountID,
-                AccountName: account.Name || account.AccountName
+                AccountName: account.Name || account.AccountName,
+                ProductID: account.ProductID,
+                LegacyAccountID: account.LegacyAccountID
             }));
 
             currentPage = 1;
@@ -177,7 +179,7 @@
             console.error('Error searching repayment accounts:', error);
             elements.repaymentAccountResultsBody.innerHTML = `
                 <tr>
-                    <td colspan="3" class="no-results">
+                    <td colspan="4" class="no-results">
                         <i class="bi bi-exclamation-triangle"></i>
                         Error searching accounts. Please try again.
                     </td>
@@ -191,7 +193,7 @@
         if (repaymentAccountSearchData.length === 0) {
             elements.repaymentAccountResultsBody.innerHTML = `
                 <tr>
-                    <td colspan="3" class="no-results">
+                    <td colspan="4" class="no-results">
                         <i class="bi bi-search"></i>
                         No accounts found. Try different search criteria.
                     </td>
@@ -209,10 +211,11 @@
         pageData.forEach((account, index) => {
             const rowNumber = startIndex + index + 1;
             html += `
-                <tr data-account-id="${account.AccountID}" data-account-name="${account.AccountName || ''}">
+                <tr data-account-id="${account.AccountID}" data-account-name="${account.AccountName || ''}" data-product-id="${account.ProductID || ''}">
                     <td>${rowNumber}</td>
                     <td>${account.AccountID || ''}</td>
                     <td>${account.AccountName || ''}</td>
+                    <td>${account.ProductID || ''}</td>
                 </tr>
             `;
         });
@@ -230,7 +233,8 @@
                 // Store selected account
                 selectedAccount = {
                     accountId: row.dataset.accountId,
-                    accountName: row.dataset.accountName
+                    accountName: row.dataset.accountName,
+                    productId: row.dataset.productId || ''
                 };
                 // Enable select button
                 elements.repaymentAccountSelectBtn.disabled = false;
@@ -240,7 +244,8 @@
             row.addEventListener('dblclick', () => {
                 selectedAccount = {
                     accountId: row.dataset.accountId,
-                    accountName: row.dataset.accountName
+                    accountName: row.dataset.accountName,
+                    productId: row.dataset.productId || ''
                 };
                 selectRepaymentAccount();
             });
@@ -302,7 +307,7 @@
         if (elements.repaymentAccountResultsBody) {
             elements.repaymentAccountResultsBody.innerHTML = `
                 <tr>
-                    <td colspan="3" class="no-results">
+                    <td colspan="4" class="no-results">
                         <i class="bi bi-search"></i>
                         No results. Click Search to find accounts.
                     </td>

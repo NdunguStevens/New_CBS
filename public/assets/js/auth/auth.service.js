@@ -90,7 +90,18 @@ class AuthService {
     static logout() {
         const storageKey = 'nimble_auth_session';
         localStorage.removeItem(storageKey);
-        window.location.replace("login.html");
+        // Use absolute path to prevent relative path resolution issues in nested modules
+        const loginPath = '/login.html';
+        // If inside an iframe, redirect the top window
+        if (window.self !== window.top) {
+            try {
+                window.top.location.replace(loginPath);
+            } catch (e) {
+                window.location.replace(loginPath);
+            }
+        } else {
+            window.location.replace(loginPath);
+        }
     }
 
     /**

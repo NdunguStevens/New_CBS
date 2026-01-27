@@ -7,8 +7,13 @@
     return;
   }
 
-  // Get base URL from environment
-  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
+  // Per project convention, route OldAPI calls through baseUrlCommon when available.
+  // Fallback to baseUrlSystemCodes for older deployments.
+  const SYSTEM_CODES_BASE_URL = (
+    Environment.baseUrlCommon ||
+    Environment.baseUrlSystemCodes ||
+    "http://localhost:5059"
+  ).replace(/\/+$/, "");
 
   // Optional overrides for system-code IDs (lets backend differ by env without UI hardcoding)
   // Example:
@@ -64,6 +69,15 @@
   }
 
   class LookupService {
+    /**
+     * Get system code options (cached)
+     * @param {string} codeId
+     * @returns {Promise<Array<{value:string,label:string,order:number}>>}
+     */
+    async getSystemCodeOptions(codeId) {
+      return getSystemCodeOptions(codeId);
+    }
+
     /**
      * Get system code/lookup data (direct API call)
      * @param {object} requestData - { CodeID, etc. }

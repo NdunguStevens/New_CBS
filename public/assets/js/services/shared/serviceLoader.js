@@ -1,8 +1,16 @@
+  /**
+   * Load base rates service
+   * @returns {Promise} Resolves when base rates service is loaded
+   */
+  async function loadBaseRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+  }
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-(function (global) {
+;(function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -489,6 +497,33 @@
   }
 
   /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
+   * Load letter of guarantee service
+   * @returns {Promise} Resolves when letter of guarantee service is loaded
+   */
+  async function loadLetterOfGuaranteeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/letterOfGuarantee/letterOfGuaranteeService.js');
+  }
+
+  /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -606,6 +641,7 @@
     loadProductSBCACSService,
     loadSystemAuditService,
     loadUserService,
+    loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
     loadOtherModulesService,
@@ -619,6 +655,8 @@
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
     loadGeneralLedgerService,
+    loadCollateralService,
+    loadLetterOfGuaranteeService,
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
@@ -627,16 +665,9 @@
     loadUIComponents,
     isServiceLoaded,
     waitForService,
-   loadGroupInsuranceTypeService: async function () {
-    return Promise.resolve();
-},
-
-loadGeneralLedgerService: async function () {
-    return Promise.resolve();
-},
-
     getBasePath,
   };
 
   global.ServiceLoader = ServiceLoader;
+  console.log('[ServiceLoader] Registered on window:', !!global.ServiceLoader);
 })(window);

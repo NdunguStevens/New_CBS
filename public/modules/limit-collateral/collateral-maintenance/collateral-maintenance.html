@@ -376,6 +376,75 @@
     </div>
   </div>
 
+  <!-- Collateral Lookup Modal -->
+  <div id="collateralLookupModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-container" style="max-width: 980px; height: 80vh;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #e6eef8;background:#f7fbff;">
+        <div style="font-weight:700;color:#003d82;display:flex;gap:8px;align-items:center;">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span>Collateral Lookup</span>
+        </div>
+        <button type="button" class="close-btn" onclick="closeModal('collateralLookupModal')" aria-label="Close">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div style="padding:12px;display:grid;gap:10px;overflow:auto;">
+        <form data-collateral-lookup-form style="display:grid;grid-template-columns:1fr 140px auto auto;gap:8px;align-items:end;">
+          <div>
+            <label for="collateralLookupValue" style="font-size:12px;font-weight:600;color:#2c3e50;margin-bottom:4px;display:block;">Collateral ID</label>
+            <input id="collateralLookupValue" data-lookup-field="CollateralID" class="form-control" style="height:34px;" placeholder="e.g. 0000000228001" />
+          </div>
+          <div>
+            <label for="collateralLookupMode" style="font-size:12px;font-weight:600;color:#2c3e50;margin-bottom:4px;display:block;">Match</label>
+            <select id="collateralLookupMode" data-lookup-mode="CollateralID" class="form-select" style="height:34px;">
+              <option value="Like" selected>Contains</option>
+              <option value="Exact">Exact</option>
+            </select>
+          </div>
+          <button type="button" class="action-btn" style="height:34px;" data-collateral-lookup-submit>
+            <i class="bi bi-search"></i>
+            <span>Search</span>
+          </button>
+          <button type="button" class="action-btn" style="height:34px;" data-collateral-lookup-reset>
+            <i class="bi bi-arrow-counterclockwise"></i>
+            <span>Reset</span>
+          </button>
+        </form>
+
+        <div data-collateral-lookup-loading style="display:none; padding:10px; border:1px dashed #cfe1f8; border-radius:4px; background:#fbfdff; color:#2c3e50;">
+          Loading results...
+        </div>
+
+        <div data-collateral-lookup-empty style="display:none; padding:10px; border:1px dashed #cfe1f8; border-radius:4px; background:#fbfdff; color:#2c3e50;">
+          No results.
+        </div>
+
+        <div style="border:1px solid #e6eef8;border-radius:4px;overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead style="background:#f5f7fa;">
+              <tr>
+                <th style="text-align:left;padding:8px;border-bottom:1px solid #e6eef8;">Collateral ID</th>
+                <th style="text-align:left;padding:8px;border-bottom:1px solid #e6eef8;">Description</th>
+                <th style="text-align:left;padding:8px;border-bottom:1px solid #e6eef8;">Branch</th>
+                <th style="text-align:left;padding:8px;border-bottom:1px solid #e6eef8;">Owner</th>
+                <th style="text-align:right;padding:8px;border-bottom:1px solid #e6eef8;">Action</th>
+              </tr>
+            </thead>
+            <tbody data-collateral-lookup-results></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared scripts (required for API calls) -->
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/services/collateral/collateralService.js"></script>
+
   <script src="collateral-maintenance.js"></script>
 </body>
 </html>
