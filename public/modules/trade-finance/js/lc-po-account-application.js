@@ -1311,7 +1311,7 @@
           form.reset();
           form.classList.remove("was-validated");
         }
-        
+
         // Reset date to today
         const dateEl = document.getElementById("applicationDate");
         if (dateEl) {
@@ -1561,7 +1561,7 @@
                 } catch (e) { /* ignore */ }
 
                 toast('Application loaded successfully.', 'success');
-                setMode('view');
+                setMode('view-with-data');
               } else { toast('No application data found.', 'warning'); }
             } catch (error) {
               console.error("[LC-PO] Error loading application:", error);
