@@ -27117,133 +27117,18 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
   align-items: center !important;
 }
 
-.client-maintenance[data-page="client-maintenance"] .cbs-field > label,
-.client-maintenance[data-page="client-maintenance"] .cbs-field > .bs-label,
-.client-maintenance[data-page="client-maintenance"] .cbs-field > .bs-label-mand,
-.client-maintenance[data-page="client-maintenance"] .cbs-label {
-  white-space: nowrap !important;
-  overflow: visible !important;
-  min-width: 190px !important;
-  text-align: right !important;
-}
+/* Client maintenance labels - REMOVED - now using client-maintenance-compact.css */
+/* Labels are now on TOP of inputs, not on the left side */
 
-.client-maintenance[data-page="client-maintenance"] .cm-personal-grid .cbs-field,
-.client-maintenance[data-page="client-maintenance"] .cbs-grid--four .cbs-field {
-  grid-template-columns: 190px 1fr !important;
-}
-
-/* CM-FORM-ROW - 2-column layout */
-.client-maintenance[data-page="client-maintenance"] .cm-form-row {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
-}
-
-/* Force cbs-field to be horizontal grid layout */
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  flex-direction: row !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
-
-/* All labels inside form rows must be on single line */
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > label,
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label,
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label-mand {
-  white-space: nowrap !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  min-width: 200px !important;
-  width: 200px !important;
-  text-align: right !important;
-  padding-right: 8px !important;
-  font-size: 11px !important;
-}
-
-/* CM-FORM-ROW - 2-column layout */
-.client-maintenance[data-page="client-maintenance"] .cm-form-row {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
-}
-
-/* Force cbs-field to be horizontal grid layout */
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  flex-direction: row !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
-
-/* All labels inside form rows must be on single line */
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > label,
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label,
-.client-maintenance[data-page="client-maintenance"] .cm-form-row > .cbs-field > .bs-label-mand {
-  white-space: nowrap !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-  min-width: 200px !important;
-  width: 200px !important;
-  text-align: right !important;
-  padding-right: 8px !important;
-  font-size: 11px !important;
-}
+/* CM-FORM-ROW - Now uses 4-column layout from compact.css */
 
 /* ============================================
-   FIX ALL STEPPERS - Apply grid to all field containers
+   FIX ALL STEPPERS - Compact.css handles this
    ============================================ */
 
-/* All cbs-field in stepper panels */
-.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  gap: 8px !important;
-  align-items: center !important;
-  flex-direction: row !important;
-}
+/* cbs-grid--four also needs grid layout - handled in compact.css */
 
-.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > label,
-.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label,
-.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label-mand {
-  white-space: nowrap !important;
-  overflow: visible !important;
-  min-width: 200px !important;
-  width: 200px !important;
-  text-align: right !important;
-  padding-right: 8px !important;
-  font-size: 11px !important;
-}
-
-/* cbs-grid--four also needs grid layout */
-.client-maintenance[data-page="client-maintenance"] .cbs-grid--four {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
-}
-
-.client-maintenance[data-page="client-maintenance"] .cbs-grid--four > .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
-
-/* cm-personal-grid layout */
-.client-maintenance[data-page="client-maintenance"] .cm-personal-grid {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
-}
-
-.client-maintenance[data-page="client-maintenance"] .cm-personal-grid > .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
+/* cm-personal-grid layout - handled in compact.css */
 
 /* ============================================
    FIX LEFT NAV - Prevent overlap with content
