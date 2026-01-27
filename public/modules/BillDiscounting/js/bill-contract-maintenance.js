@@ -192,15 +192,15 @@
             !['UpdateCount', 'EventID', 'NewData', 'CreatedOn', 'ModifiedOn', 'SupervisedOn'].includes(k)
         );
 
-        const tableHeaders = displayKeys.slice(0, 5).map(key => `<th>${key}</th>`).join('');
+        const tableHeaders = displayKeys.slice(0, 5).map(key => `<th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">${key}</th>`).join('');
 
         const modalHTML = `
       <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-xl">
           <div class="modal-content">
-            <div class="modal-header d-flex align-items-center justify-content-between">
+            <div class="modal-header d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); color: white;">
               <div class="d-flex align-items-center gap-3">
-                <h5 class="modal-title mb-0">${label} Search Results (${results.length} found)</h5>
+                <h5 class="modal-title mb-0" style="color: white;">${label} Search Results (${results.length} found)</h5>
                 <div class="input-group input-group-sm" style="width: 300px;">
                   <input type="text" class="form-control" id="inline-search-${modalId}" 
                          placeholder="Refine search..." value="${searchTerm || ''}">
@@ -209,15 +209,15 @@
                   </button>
                 </div>
               </div>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="color: white; filter: brightness(0) invert(1);"></button>
             </div>
             <div class="modal-body">
               <div class="table-responsive">
                 <table class="table table-hover table-sm">
-                  <thead class="table-dark">
+                  <thead style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">
                     <tr>
                       ${tableHeaders}
-                      <th>Action</th>
+                      <th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -503,11 +503,233 @@
 
 
     // ============================================
+    // LOAD CONTRACT DATA
+    // ============================================
+    async function loadContractDataByApplicationId(applicationId) {
+        console.log("[BillContractMaintenance] Loading contract data for ApplicationID:", applicationId);
+        
+        try {
+            setToast("Loading contract data...", "info");
+            
+            // Get form values
+            const branchId = form?.querySelector('[name="BranchID"]')?.value || "";
+            const accountId = form?.querySelector('[name="AccountID"]')?.value || "";
+            
+            // Build API request
+            const requestData = {
+                OurBranchID: branchId,
+                BillID: applicationId, // Using ApplicationID as BillID
+                AccountID: accountId,
+                OperatorID: "",  // Will be filled by backend
+                BankID: ""       // Will be filled by backend
+            };
+            
+            const apiRequest = {
+                RequestID: "dbo.p_GetBillMaintenance",
+                FormId: "dbo.p_GetBillMaintenance",
+                RequestData: requestData,
+                RequestTime: new Date().toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                }).replace(',', ''),
+                AppName: "PROJECT_KAIRO",
+                Checksum: ""
+            };
+            
+            console.log("[BillContractMaintenance] Sending API request:", apiRequest);
+            
+            const CoreApi = global.CoreApi || window.CoreApi;
+            if (!CoreApi) {
+                throw new Error("CoreApi not available");
+            }
+            
+            const response = await CoreApi.post("/api/OldAPI", apiRequest);
+            console.log("[BillContractMaintenance] API response:", response);
+            
+            if (response?.success && response?.data) {
+                // Parse and populate the form
+                populateFormFromData(response.data);
+                setToast("Contract data loaded successfully", "success");
+                console.log("[BillContractMaintenance] ✅ Contract data loaded");
+            } else {
+                throw new Error(response?.message || "Failed to load contract data");
+            }
+            
+        } catch (error) {
+            console.error("[BillContractMaintenance] Error loading contract data:", error);
+            setToast("Error loading contract data: " + error.message, "danger");
+        }
+    }
+    
+    // Populate form from API response data
+    function populateFormFromData(data) {
+        console.log("[BillContractMaintenance] Populating form with data:", data);
+        
+        // Extract data - could be in data.Details, data.Details01, or directly in data
+        let contractData = data;
+        if (data.Details01 && Array.isArray(data.Details01) && data.Details01.length > 0) {
+            contractData = data.Details01[0];
+        } else if (data.Details && typeof data.Details === 'object') {
+            contractData = Array.isArray(data.Details) ? data.Details[0] : data.Details;
+        }
+        
+        console.log("[BillContractMaintenance] Using contract data:", contractData);
+        
+        // Populate all fields using exact column names from stored procedure
+        if (contractData.ApplicationID) setFieldValue("ApplicationID", contractData.ApplicationID);
+        if (contractData.ClientID) setFieldValue("ClientID", contractData.ClientID);
+        if (contractData.ClientName) setFieldValue("ClientName", contractData.ClientName);
+        if (contractData.AccountID) setFieldValue("AccountID", contractData.AccountID);
+        if (contractData.AccountName) setFieldValue("AccountName", contractData.AccountName);
+        if (contractData.BillID) setFieldValue("BillNo", contractData.BillID); // BillID maps to BillNo field
+        if (contractData.ProductID) setFieldValue("ProductID", contractData.ProductID);
+        if (contractData.ProductName) setFieldValue("ProductName", contractData.ProductName);
+        if (contractData.ReferenceNumber) setFieldValue("CADLCRefID", contractData.ReferenceNumber); // LCReferenceNumber
+        if (contractData.AgreementTypeID) setFieldValue("AgreementType", contractData.AgreementTypeID);
+        if (contractData.LCType) setFieldValue("LCType", contractData.LCType);
+        if (contractData.InterestRate) setFieldValue("InterestRate", contractData.InterestRate);
+        if (contractData.CurrencyID) setFieldValue("CurrencyID", contractData.CurrencyID);
+        if (contractData.CurrencyName) setFieldValue("CurrencyName", contractData.CurrencyName);
+        if (contractData.DebitAccountID) setFieldValue("DebitAccount", contractData.DebitAccountID);
+        if (contractData.DebitAccountIDName) setFieldValue("DebitAccountName", contractData.DebitAccountIDName);
+        if (contractData.DrawerID) setFieldValue("DrawerID", contractData.DrawerID);
+        if (contractData.DrawerName) setFieldValue("DrawerName", contractData.DrawerName);
+        if (contractData.Amount) setFieldValue("Amount", contractData.Amount);
+        if (contractData.BillDate) setFieldValue("BillDate", contractData.BillDate);
+        if (contractData.GracePeriod) setFieldValue("GracePeriod", contractData.GracePeriod);
+        if (contractData.DueDate) setFieldValue("DueDate", contractData.DueDate);
+        if (contractData.MarginTypeID) setFieldValue("MarginTypeID", contractData.MarginTypeID);
+        if (contractData.MarginCurrency) setFieldValue("MarginCurrency", contractData.MarginCurrency);
+        if (contractData.MarginCurrencyName) setFieldValue("MarginCurrencyName", contractData.MarginCurrencyName);
+        if (contractData.MarginValue) setFieldValue("MarginAmount", contractData.MarginValue);
+        if (contractData.MarginAccount) setFieldValue("MarginAccount", contractData.MarginAccount);
+        if (contractData.UnpaidMargin) setFieldValue("UnpaidMargin", contractData.UnpaidMargin);
+        if (contractData.AccountMarginAmount) setFieldValue("AccountMarginAmount", contractData.AccountMarginAmount);
+        if (contractData.MarginAccountName) setFieldValue("MarginAccountName", contractData.MarginAccountName);
+        if (contractData.CreditAccount) setFieldValue("CreditAccount", contractData.CreditAccount);
+        if (contractData.CreditAccountName) setFieldValue("CreditAccountName", contractData.CreditAccountName);
+        if (contractData.OverDueAccount) setFieldValue("OverDueAccount", contractData.OverDueAccount);
+        if (contractData.OverDueAccountName) setFieldValue("OverDueAccountName", contractData.OverDueAccountName);
+        if (contractData.Remarks) setFieldValue("Remarks", contractData.Remarks);
+        if (contractData.BDApplStatusID) setFieldValue("ApplicationStatus", contractData.BDApplStatusID);
+        if (contractData.SettledAmount) setFieldValue("SettledAmount", contractData.SettledAmount);
+        if (contractData.OutStandingAmount) setFieldValue("OutStandingAmount", contractData.OutStandingAmount);
+        if (contractData.CancelledAmount) setFieldValue("CancelledAmount", contractData.CancelledAmount);
+        if (contractData.LimitAmount) setFieldValue("LimitAmount", contractData.LimitAmount);
+        if (contractData.SanctionedLimit) setFieldValue("SanctionedLimit", contractData.SanctionedLimit);
+        if (contractData.DrawingPower) setFieldValue("DrawingPower", contractData.DrawingPower);
+        if (contractData.LimitExpiryDate) setFieldValue("LimitExpiryDate", contractData.LimitExpiryDate);
+        if (contractData.ExchangeRate) setFieldValue("ExchangeRate", contractData.ExchangeRate);
+        if (contractData.ContractTypeID) setFieldValue("ContractTypeID", contractData.ContractTypeID);
+        if (contractData.SettlementRef) setFieldValue("SettlementRef", contractData.SettlementRef);
+        if (contractData.SettlementOption) setFieldValue("SettlementOption", contractData.SettlementOption);
+        if (contractData.LoanAmount) setFieldValue("LoanAmount", contractData.LoanAmount);
+        if (contractData.LoanAccountID) setFieldValue("LoanAccountID", contractData.LoanAccountID);
+        if (contractData.LoanAccountName) setFieldValue("LoanAccountName", contractData.LoanAccountName);
+        
+        // Audit fields
+        if (contractData.SanctionBy) setFieldValue("SanctionBy", contractData.SanctionBy);
+        if (contractData.SanctionOn) setFieldValue("SanctionOn", contractData.SanctionOn);
+        if (contractData.ClosedBy) setFieldValue("ClosedBy", contractData.ClosedBy);
+        if (contractData.ClosedOn) setFieldValue("ClosedOn", contractData.ClosedOn);
+        if (contractData.CreatedBy) setFieldValue("CreatedBy", contractData.CreatedBy);
+        if (contractData.CreatedOn) setFieldValue("CreatedOn", contractData.CreatedOn);
+        if (contractData.ModifiedBy) setFieldValue("ModifiedBy", contractData.ModifiedBy);
+        if (contractData.ModifiedOn) setFieldValue("ModifiedOn", contractData.ModifiedOn);
+        if (contractData.SuperVisedBy) setFieldValue("SuperVisedBy", contractData.SuperVisedBy);
+        if (contractData.SuperVisedOn) setFieldValue("SuperVisedOn", contractData.SuperVisedOn);
+        
+        console.log("[BillContractMaintenance] Form populated with all fields");
+    }
+
+    // ============================================
     // INITIALIZATION
     // ============================================
 
     function init() {
         console.log("[BillContractMaintenance] Initializing...");
+
+        // Title bar button handlers - with debugging
+        const titleBtns = document.querySelectorAll(".tf-title-btn");
+        console.log("[BillContractMaintenance] Found title buttons:", titleBtns.length);
+        
+        titleBtns.forEach((btn, index) => {
+            const action = btn.dataset.action;
+            console.log(`[BillContractMaintenance] Attaching handler for button ${index}: action=${action}`);
+            
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log(`[BillContractMaintenance] Button clicked: action=${action}`);
+                
+                if (action === "refresh") {
+                    console.log("[BillContractMaintenance] Refresh clicked");
+                    const iframe = window.parent?.document?.querySelector(".legacy-modal__iframe");
+                    if (iframe) {
+                        console.log("[BillContractMaintenance] Reloading iframe");
+                        iframe.src = iframe.src;
+                    } else {
+                        console.warn("[BillContractMaintenance] Could not find iframe to refresh");
+                    }
+                } else if (action === "minimize") {
+                    console.log("[BillContractMaintenance] Minimize clicked");
+                    try {
+                        window.parent?.postMessage({ type: "window-action", action: "minimize" }, "*");
+                    } catch (err) {
+                        console.warn("[BillContractMaintenance] Could not minimize:", err);
+                    }
+                } else if (action === "maximize") {
+                    console.log("[BillContractMaintenance] Maximize clicked");
+                    try {
+                        window.parent?.postMessage({ type: "window-action", action: "maximize" }, "*");
+                    } catch (err) {
+                        console.warn("[BillContractMaintenance] Could not maximize:", err);
+                    }
+                } else if (action === "close") {
+                    console.log("[BillContractMaintenance] Close clicked");
+                    try {
+                        if (window.parent && window.parent.document) {
+                            const modal = window.parent.document.querySelector("#billContractMaintenanceModal");
+                            if (modal) {
+                                console.log("[BillContractMaintenance] Found modal, attempting to close");
+                                if (window.parent.bootstrap && window.parent.bootstrap.Modal) {
+                                    const bootstrapModal = window.parent.bootstrap.Modal.getInstance(modal);
+                                    if (bootstrapModal) {
+                                        bootstrapModal.hide();
+                                        console.log("[BillContractMaintenance] Closed via Bootstrap");
+                                        return;
+                                    }
+                                }
+                                modal.style.display = 'none';
+                                modal.classList.remove('show');
+                                modal.classList.remove('fade');
+                                modal.setAttribute('aria-hidden', 'true');
+                                const backdrop = window.parent.document.querySelector('.modal-backdrop');
+                                if (backdrop) backdrop.remove();
+                                console.log("[BillContractMaintenance] Closed via manual method");
+                                return;
+                            }
+                        }
+                        if (window.parent && window.parent.document) {
+                            const dismissBtn = window.parent.document.querySelector("#billContractMaintenanceModal .btn-close");
+                            if (dismissBtn) {
+                                dismissBtn.click();
+                                console.log("[BillContractMaintenance] Closed via btn-close");
+                                return;
+                            }
+                        }
+                        console.warn("[BillContractMaintenance] Could not find modal to close");
+                    } catch (err) {
+                        console.warn("[BillContractMaintenance] Error closing modal:", err);
+                    }
+                }
+            });
+        });
 
         // Attach search handlers for all lookup buttons
         attachSearchHandler("[data-branch-search]", () => form?.querySelector("[name=BranchID]")?.value, "searchBranches", "Branch", "BranchID", "BranchName");
