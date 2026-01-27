@@ -221,7 +221,12 @@
                         <div class="form-row-2col">
                             <div class="form-group">
                                 <label for="loanAmount" class="label-blue">Loan Amount</label>
-                                <input type="number" id="loanAmount" class="form-input" placeholder="" step="0.01">
+                                <div class="input-display-group">
+                                    <input type="number" id="loanAmount" class="form-input-segment-name" placeholder="" step="0.01">
+                                    <button type="button" class="search-icon-btn-inline" id="productInfoBtn" title="View Product Rate Details" disabled>
+                                        <i class="bi bi-info-circle-fill"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="currencyId">Currency ID</label>
@@ -625,6 +630,119 @@
                     </button>
                     <button type="button" class="kairo-btn kairo-btn-confirm" id="confirmActionBtn">
                         <i class="bi bi-check-circle" id="confirmActionBtnIcon"></i> <span id="confirmActionBtnText">Confirm</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Loan Application Modal (Unique Theme) -->
+    <div class="modal fade" id="submitLoanModal" tabindex="-1" aria-labelledby="submitLoanModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content kairo-submit-modal">
+                <div class="modal-header kairo-submit-header">
+                    <div class="kairo-submit-icon">
+                        <i class="bi bi-send-fill"></i>
+                    </div>
+                    <h5 class="modal-title" id="submitLoanModalLabel">Submit Loan Application</h5>
+                    <button type="button" class="kairo-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="modal-body kairo-submit-body">
+                    <div class="kairo-submit-app-info">
+                        <div class="kairo-submit-app-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
+                        <div class="kairo-submit-app-details">
+                            <span class="kairo-submit-label" id="submitAppLabel">Application ID</span>
+                            <span class="kairo-submit-value" id="submitAppIdDisplay">New Application</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kairo-submit-message">
+                        <div class="kairo-submit-message-icon">
+                            <i class="bi bi-question-circle-fill"></i>
+                        </div>
+                        <div class="kairo-submit-message-text">
+                            <h6 id="submitHeading">Submit Application</h6>
+                            <p id="submitMessage">Are you sure you want to apply for this new loan?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="kairo-submit-info-box">
+                        <i class="bi bi-shield-check-fill"></i>
+                        <span>Your application will be reviewed by the credit team.</span>
+                    </div>
+                </div>
+                <div class="modal-footer kairo-submit-footer">
+                    <button type="button" class="kairo-btn kairo-btn-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="button" class="kairo-btn kairo-btn-submit" id="confirmSubmitBtn">
+                        <i class="bi bi-send-fill"></i> <span id="submitBtnText">Apply for Loan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Rate Details Modal -->
+    <div class="modal fade kairo-search-modal" id="productRateDetailsModal" tabindex="-1" aria-labelledby="productRateDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productRateDetailsModalLabel">
+                        <i class="bi bi-graph-up-arrow"></i> Product Rate Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Product Info Summary -->
+                    <div class="search-section mb-3">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label">Product ID</label>
+                                <input type="text" class="form-control form-control-sm" id="rateDetailProductId" readonly>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" class="form-control form-control-sm" id="rateDetailProductName" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rate Slabs Table -->
+                    <div class="results-header">
+                        <h6><i class="bi bi-table"></i> Rate Slabs & Terms</h6>
+                    </div>
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-hover results-table" id="rateDetailsTable">
+                            <thead>
+                                <tr>
+                                    <th>Amount From</th>
+                                    <th>Amount To</th>
+                                    <th>Term From</th>
+                                    <th>Term To</th>
+                                    <th>Min Variance</th>
+                                    <th>Max Variance</th>
+                                    <th>Effective Rate From</th>
+                                    <th>Effective Rate</th>
+                                    <th>Effective Rate To</th>
+                                    <th>Penalty</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rateDetailsTableBody">
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted">No rate details available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn modal-btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Close
                     </button>
                 </div>
             </div>
