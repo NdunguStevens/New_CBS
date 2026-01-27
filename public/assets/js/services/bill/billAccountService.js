@@ -48,6 +48,27 @@
         },
 
         /**
+         * Get Bill Application details using p_GetBillApplication stored procedure
+         * @param {object} requestData - { ApplicationID, OperatorID, Direction, OurBranchID, BankID }
+         * @returns {Promise} Normalized response
+         */
+        getBillApplication(requestData) {
+            console.log("[BillAccountService] getBillApplication called with:", requestData);
+            const envelope = CoreApi.makeRequestEnvelope("p_GetBillApplication", requestData);
+            console.log("[BillAccountService] Request envelope:", envelope);
+            console.log("[BillAccountService] Posting to:", OLD_API_ENDPOINT);
+
+            const promise = CoreApi.post(OLD_API_ENDPOINT, envelope);
+            promise.then(response => {
+                console.log("[BillAccountService] getBillApplication response:", response);
+            }).catch(error => {
+                console.error("[BillAccountService] getBillApplication error:", error);
+            });
+
+            return promise;
+        },
+
+        /**
          * Add/Edit Bill Account Application (save)
          * Expected by backend: dbo.p_AddEditAccountApplication
          * @param {object} requestData - stored procedure params

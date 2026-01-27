@@ -9,39 +9,91 @@
       this.modalEl = null;
       this.currentConfig = null;
       this.filteredResults = [];
-      this.createModal(); // Call async method
+      this.modalReady = this.createModal(); // Store the promise
     }
 
     async createModal() {
       const existing = document.getElementById(`${this.prefix}-search-modal`);
       if (existing) {
         this.modalEl = existing;
+        console.log(`[SearchModal] Found existing modal: ${this.prefix}-search-modal`);
         return;
       }
 
-      try {
-        // Load HTML template from file
-        const response = await fetch('/modules/shared/search-modal.html');
-        let html = await response.text();
+      console.log(`[SearchModal] Creating new modal with prefix: ${this.prefix}`);
 
-        // Replace template placeholders with actual prefix
-        html = html.replace(/{{prefix}}/g, this.prefix);
+      try {
+        // Use inline template directly - more reliable than fetch in iframe contexts
+        const html = this.getInlineTemplate().replace(/{{prefix}}/g, this.prefix);
 
         document.body.insertAdjacentHTML('beforeend', html);
         this.modalEl = document.getElementById(`${this.prefix}-search-modal`);
 
-        document.getElementById(`${this.prefix}-close`).addEventListener('click', () => this.close());
-        document.getElementById(`${this.prefix}-ok`).addEventListener('click', () => this.close());
-        document.getElementById(`${this.prefix}-search-btn`).addEventListener('click', () => this.executeSearch());
+        if (!this.modalEl) {
+          console.error(`[SearchModal] Modal element not found after insertion: ${this.prefix}-search-modal`);
+          console.error(`[SearchModal] document.body innerHTML length: ${document.body.innerHTML.length}`);
+          return;
+        }
+
+        const closeBtn = document.getElementById(`${this.prefix}-close`);
+        const okBtn = document.getElementById(`${this.prefix}-ok`);
+        const searchBtn = document.getElementById(`${this.prefix}-search-btn`);
+        
+        console.log(`[SearchModal] Wiring buttons - close: ${!!closeBtn}, ok: ${!!okBtn}, search: ${!!searchBtn}`);
+        
+        if (closeBtn) closeBtn.addEventListener('click', () => this.close());
+        if (okBtn) okBtn.addEventListener('click', () => this.close());
+        if (searchBtn) searchBtn.addEventListener('click', () => this.executeSearch());
+        
         this.modalEl.addEventListener('click', (e) => {
           if (e.target === this.modalEl) this.close();
         });
+        
+        console.log(`[SearchModal] Modal created successfully with prefix: ${this.prefix}`);
       } catch (error) {
-        console.error('[SearchModal] Failed to load HTML template:', error);
+        console.error('[SearchModal] Failed to create modal:', error);
       }
     }
 
-    open(config) {
+    getInlineTemplate() {
+      return `<div id="{{prefix}}-search-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.45); z-index: 9999; justify-content: center; align-items: center;">
+  <div style="background:#fff; border-radius:6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width:900px; width:90%; max-height:80vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);">
+      <h5 id="{{prefix}}-title" style="margin:0; font-size:16px; font-weight:600; color:#ffffff;">Search Results</h5>
+      <button type="button" id="{{prefix}}-close" style="background:none; border:none; font-size:22px; cursor:pointer; color:#ffffff;">&times;</button>
+    </div>
+    <div style="padding:12px 20px; border-bottom:1px solid #e0e0e0;">
+      <div id="{{prefix}}-criteria" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;"></div>
+      <div style="text-align:center; margin-top:10px;">
+        <button type="button" id="{{prefix}}-search-btn" style="padding:6px 28px; background:#e0e0e0; border:1px solid #999; border-radius:3px; cursor:pointer; font-size:13px; font-weight:500;">Search</button>
+      </div>
+    </div>
+    <div style="flex:1; overflow-y:auto; padding:12px 20px;">
+      <div id="{{prefix}}-loading" style="text-align:center; padding:24px; color:#666; display:none;">Loading...</div>
+      <div id="{{prefix}}-results" style="display:none;"></div>
+      <div id="{{prefix}}-empty" style="display:none; text-align:center; padding:24px; color:#999;">No results found</div>
+    </div>
+    <div style="padding:10px 16px; border-top:1px solid #e0e0e0; background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); display:flex; justify-content:center;">
+      <button type="button" id="{{prefix}}-ok" style="padding:6px 24px; background:#e0e0e0; border:1px solid #999; border-radius:3px; cursor:pointer; font-size:13px; font-weight:500;">OK</button>
+    </div>
+  </div>
+</div>`;
+    }
+
+    async open(config) {
+      console.log('[SearchModal] open() called with config:', config?.tableID);
+      
+      // Wait for modal to be ready before opening
+      await this.modalReady;
+      
+      if (!this.modalEl) {
+        console.error('[SearchModal] Modal element not available after waiting');
+        this.onError('Search modal failed to initialize');
+        return;
+      }
+      
+      console.log('[SearchModal] Modal element ready:', this.modalEl.id);
+      
       this.currentConfig = config;
       // Set modal title if provided in config
       const titleEl = document.getElementById(`${this.prefix}-title`);
@@ -54,7 +106,11 @@
     }
 
     show() {
-      if (this.modalEl) this.modalEl.style.display = 'flex';
+      console.log('[SearchModal] show() called, modalEl:', !!this.modalEl);
+      if (this.modalEl) {
+        this.modalEl.style.display = 'flex';
+        console.log('[SearchModal] Modal display set to flex, current display:', this.modalEl.style.display);
+      }
     }
 
     close() {
