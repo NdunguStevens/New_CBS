@@ -37,22 +37,43 @@ function attachEventListeners() {
     }
 
     // Sidebar Actions
-    document.getElementById('viewBtn').addEventListener('click', viewCharge);
-    document.getElementById('addBtn').addEventListener('click', enableAdd);
-    document.getElementById('editBtn').addEventListener('click', enableEdit);
-    document.getElementById('deleteBtn').addEventListener('click', deleteCharge);
-    document.getElementById('saveBtnSidebar').addEventListener('click', saveCharges);
-    document.getElementById('cancelBtnSidebar').addEventListener('click', cancelOperation);
+    const viewBtn = document.getElementById('viewBtn');
+    if (viewBtn) viewBtn.addEventListener('click', viewCharge);
+    
+    const addBtn = document.getElementById('addBtn');
+    if (addBtn) addBtn.addEventListener('click', enableAdd);
+    
+    const editBtn = document.getElementById('editBtn');
+    if (editBtn) editBtn.addEventListener('click', enableEdit);
+    
+    const deleteBtn = document.getElementById('deleteBtn');
+    if (deleteBtn) deleteBtn.addEventListener('click', deleteCharge);
+    
+    const saveBtnSidebar = document.getElementById('saveBtnSidebar');
+    if (saveBtnSidebar) saveBtnSidebar.addEventListener('click', saveCharges);
+    
+    const cancelBtnSidebar = document.getElementById('cancelBtnSidebar');
+    if (cancelBtnSidebar) cancelBtnSidebar.addEventListener('click', cancelOperation);
 
     // Form Buttons
-    document.getElementById('newBtn').addEventListener('click', newCharge);
-    document.getElementById('alterBtn').addEventListener('click', alterCharge);
-    document.getElementById('removeBtn').addEventListener('click', removeCharge);
-    document.getElementById('updateBtn').addEventListener('click', updateCharge);
-    document.getElementById('clearBtn').addEventListener('click', clearForm);
+    const newBtn = document.getElementById('newBtn');
+    if (newBtn) newBtn.addEventListener('click', newCharge);
+    
+    const alterBtn = document.getElementById('alterBtn');
+    if (alterBtn) alterBtn.addEventListener('click', alterCharge);
+    
+    const removeBtn = document.getElementById('removeBtn');
+    if (removeBtn) removeBtn.addEventListener('click', removeCharge);
+    
+    const updateBtn = document.getElementById('updateBtn');
+    if (updateBtn) updateBtn.addEventListener('click', updateCharge);
+    
+    const clearBtn = document.getElementById('clearBtn');
+    if (clearBtn) clearBtn.addEventListener('click', clearForm);
 
     // Search button
-    document.getElementById('searchChargeBtn').addEventListener('click', searchCharge);
+    const searchChargeBtn = document.getElementById('searchChargeBtn');
+    if (searchChargeBtn) searchChargeBtn.addEventListener('click', searchCharge);
 }
 
 function searchCharge() {

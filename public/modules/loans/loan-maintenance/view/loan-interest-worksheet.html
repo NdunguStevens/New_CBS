@@ -12,78 +12,148 @@
 
 <body class="loan-maintenance-view copilot-theme" data-page="loan-maintenance-view" data-view="loan-interest-worksheet">
   <main class="lm-view-root" aria-label="Loan Interest Worksheet">
-    <section class="card-surface lm-view-shell" aria-label="Loan Interest Worksheet">
-      <div class="lm-view-body">
-        <section class="lm-view-content" aria-label="Worksheet Content">
-          <div class="lm-view-titlebar">
-            <h6 class="lm-card-title mb-0">Loan Interest Worksheet</h6>
-          </div>
-          <div class="lm-liw-filters" role="group" aria-label="Worksheet Filters">
-            <label class="lm-stmt-label" for="LIWFromDate">From Date</label>
-            <div class="input-group input-group-sm lm-date-group">
-              <input id="LIWFromDate" class="form-control" type="text" value="01/Aug/2025" readonly />
-              <button class="btn lm-date-btn" type="button" aria-label="Pick from date" data-action="pick-from">
-                <i class="bi bi-caret-down-fill"></i>
-              </button>
+    <section class="card-surface lmstmt-shell" data-lmstmt-root aria-label="Loan Interest Worksheet">
+      <div class="lmstmt-body">
+        <section class="lmstmt-content" aria-label="Worksheet Content">
+          <section class="lmstmt-panel" aria-label="Filters and Grid">
+            <div class="lmstmt-bar" aria-hidden="true"></div>
+            <div class="lmstmt-filters" aria-label="Filters">
+              <div>
+                <label class="lmstmt-label" for="StatementFor">STATEMENT FOR</label>
+                <select class="form-select form-select-sm" id="StatementFor" name="StatementFor" aria-label="Statement For">
+                  <option value="">--Select--</option>
+                  <option value="CM">Current Month</option>
+                  <option value="DR">Date Range</option>
+                  <option value="LM">Current &amp; Previous Month</option>
+                </select>
+              </div>
+              <div>
+                <label class="lmstmt-label" for="LIWFromDate">FROM DATE</label>
+                <input type="date" class="form-control form-control-sm" id="LIWFromDate" name="LIWFromDate" placeholder="DD-MM-YYYY" />
+              </div>
+              <div>
+                <label class="lmstmt-label" for="LIWToDate">TO DATE</label>
+                <input type="date" class="form-control form-control-sm" id="LIWToDate" name="LIWToDate" placeholder="DD-MM-YYYY" />
+              </div>
             </div>
-
-            <label class="lm-stmt-label" for="LIWToDate">To Date</label>
-            <div class="input-group input-group-sm lm-date-group">
-              <input id="LIWToDate" class="form-control" type="text" value="29/Aug/2025" readonly />
-              <button class="btn lm-date-btn" type="button" aria-label="Pick to date" data-action="pick-to">
-                <i class="bi bi-caret-down-fill"></i>
-              </button>
+            <div class="lmstmt-grid" aria-label="Loan Interest Worksheet Grid">
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0 lmstmt-table">
+                  <thead>
+                    <tr>
+                      <th class="lm-liw-col-date">Date</th>
+                      <th class="lm-liw-col-money">Balance</th>
+                      <th class="lm-liw-col-money">Principal Balance</th>
+                      <th class="lm-liw-col-money">Interest</th>
+                      <th class="lm-liw-col-money">Loan Amount Due</th>
+                      <th class="lm-liw-col-money">Penalty Accrued</th>
+                      <th class="lm-liw-col-money">Cumulative</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="7" class="lm-stmt-empty">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
-
-          <div class="lm-liw-grid" aria-label="Loan Interest Worksheet Grid">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th class="lm-liw-col-main">Main Repayment AccountID</th>
-                    <th class="lm-liw-col-date">Date</th>
-                    <th class="lm-liw-col-money">Balance</th>
-                    <th class="lm-liw-col-money">Principal Balance</th>
-                    <th class="lm-liw-col-money">Interest</th>
-                    <th class="lm-liw-col-money">Loan Amount Due</th>
-                    <th class="lm-liw-col-money">Penalty Accrued</th>
-                    <th class="lm-liw-col-money">Cumulative</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colspan="8" class="lm-stmt-empty">No records to display.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          </section>
+          <div class="lmstmt-status" aria-label="Status"></div>
+          <div class="lmstmt-footer" aria-label="Footer">Nimble 1.0 Banking</div>
         </section>
-
-        <aside class="lm-view-actions" aria-label="Actions">
-          <div class="lm-view-actions__stack">
-            <button type="button" class="lm-view-action-btn" data-action="view">View</button>
-            <button type="button" class="lm-view-action-btn" data-action="print">Print</button>
+        <aside class="lmstmt-actions" aria-label="Actions">
+          <div class="lmstmt-actions__spacer" aria-hidden="true"></div>
+          <div class="lmstmt-actions__stack">
+            <button type="button" class="lmstmt-action-btn" data-action="view">View</button>
+            <button type="button" class="lmstmt-action-btn" data-action="print">Print</button>
           </div>
-
-          <div class="lm-view-actions__spacer" aria-hidden="true"></div>
-
-          <div class="lm-view-actions__stack">
-            <button type="button" class="lm-view-action-btn" data-action="reverse">Reverse</button>
-            <button type="button" class="lm-view-action-btn" data-action="cancel">Cancel</button>
-            <button type="button" class="lm-view-action-btn lm-view-action-btn--primary" data-action="back">Back</button>
-          </div>
+          <div class="lmstmt-actions__spacer" aria-hidden="true"></div>
+          <button type="button" class="lmstmt-action-btn lmstmt-action-btn--primary" data-action="back">Back</button>
         </aside>
       </div>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../../assets/js/app.js"></script>
-  <script src="../../../../assets/js/services/search.service.js"></script>
-  <script src="../../../../assets/js/pages/Loans/Loan-Maintenance/View/Loan-Interest-Worksheet/loan-interest-worksheet-view.js"></script>
+
+  <!-- Core Dependencies -->
+  <script src="../../../../../assets/js/environment.js"></script>
+  <script src="../../../../../assets/js/config.js"></script>
+  <script src="../../../../../assets/js/services/shared/coreApi.js"></script>
+
+  <!-- Services -->
+  <script src="../../../../../assets/js/services/loans/loanInterestWorksheetService.js"></script>
+
+  <!-- Auth -->
+  <script src="../../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../../assets/js/app.js"></script>
+
+  <!-- Page Scripts -->
+  <script src="../../../../../assets/js/pages/loans/loan-maintenance/view/loan-interest-worksheet-view.js"></script>
+  <script>
+document.addEventListener('DOMContentLoaded', function() {
+  const statementFor = document.getElementById('StatementFor');
+  const fromDate = document.getElementById('LIWFromDate');
+  const toDate = document.getElementById('LIWToDate');
+  const viewBtn = document.querySelector('[data-action="view"]');
+  if (statementFor && fromDate && toDate) {
+    statementFor.value = 'CM';
+    setDatesForType('CM');
+    statementFor.addEventListener('change', function() {
+      setDatesForType(statementFor.value);
+    });
+  }
+  function setDatesForType(type) {
+    const today = new Date();
+    function pad(n) { return String(n).padStart(2, '0'); }
+    if (type === 'CM') {
+      const yyyy = today.getFullYear();
+      const mm = pad(today.getMonth() + 1);
+      fromDate.value = `${yyyy}-${mm}-01`;
+      toDate.value = `${yyyy}-${mm}-${pad(today.getDate())}`;
+      fromDate.disabled = true;
+      toDate.disabled = true;
+    } else if (type === 'LM') {
+      const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      const yyyy = prevMonth.getFullYear();
+      const mm = pad(prevMonth.getMonth() + 1);
+      fromDate.value = `${yyyy}-${mm}-01`;
+      toDate.value = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+      fromDate.disabled = true;
+      toDate.disabled = true;
+    } else if (type === 'DR') {
+      fromDate.value = '';
+      toDate.value = '';
+      fromDate.disabled = false;
+      toDate.disabled = false;
+    } else {
+      fromDate.value = '';
+      toDate.value = '';
+      fromDate.disabled = true;
+      toDate.disabled = true;
+    }
+  }
+  if (viewBtn) {
+    viewBtn.addEventListener('click', function() {
+      const fromVal = fromDate.value;
+      const toVal = toDate.value;
+      if (!fromVal || !toVal) {
+        alert('From Date and To Date are required.');
+        return;
+      }
+      // Accept YYYY-MM-DD only, and ensure value is not empty
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(fromVal) || !dateRegex.test(toVal)) {
+        alert('Please select valid dates using the date picker.');
+        return;
+      }
+      // Proceed to call the database/API here
+      // ...
+    });
+  }
+});
+</script>
 </body>
 
 </html>

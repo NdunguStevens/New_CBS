@@ -675,14 +675,6 @@
     loadUIComponents,
     isServiceLoaded,
     waitForService,
-   loadGroupInsuranceTypeService: async function () {
-    return Promise.resolve();
-},
-
-loadGeneralLedgerService: async function () {
-    return Promise.resolve();
-},
-
     getBasePath,
   };
 

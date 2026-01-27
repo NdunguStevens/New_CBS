@@ -15,6 +15,16 @@
     --radius: 3px;
     --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
     --transition: all 0.2s ease;
+    /* Client Maintenance theme variables */
+    --cm-primary-900: #0f172a;
+    --cm-primary-800: #1e3a8a;
+    --cm-primary-700: #1d4ed8;
+    --cm-primary-500: #5b9fd9;
+    --cm-secondary-500: #8b5cf6;
+    --cm-accent-500: #10b981;
+    --cm-surface: rgba(255, 255, 255, 0.92);
+    --cm-border: rgba(91, 159, 217, 0.18);
+    --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
 }
 
 body, .cc-container {
@@ -247,6 +257,89 @@ section.card {
     font-size: 14px;
     margin-right: 4px;
 }
+
+/* Client Maintenance theme styles for form fields */
+.cbs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: auto;
+}
+
+.cbs-label {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1f2937;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.cbs-label.required::after {
+    content: " *";
+    color: #ef4444;
+}
+
+.form-control {
+    min-height: 1.85rem;
+    height: auto;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.78rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--cm-border);
+    background: var(--cm-surface);
+    color: var(--cm-primary-900);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--cm-primary-500);
+    box-shadow: 0 0 0 3px rgba(91, 159, 217, 0.18);
+}
+
+.input-group .btn {
+    width: auto;
+    min-height: 1.65rem;
+    height: auto;
+    padding: 0 0.35rem;
+    border-radius: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    line-height: 1;
+    border: 1px solid var(--cm-border);
+    background: var(--cm-surface);
+    color: var(--cm-primary-700);
+}
+
+.input-group .btn:hover {
+    background: var(--cm-primary-500);
+    color: white;
+    border-color: var(--cm-primary-500);
+}
+
+.input-group {
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+}
+
+.input-group .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+}
+
+.input-group .btn {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: none;
+}
+
 @media (max-width: 900px) {
     .cc-main-content {
         padding: 12px 4px;

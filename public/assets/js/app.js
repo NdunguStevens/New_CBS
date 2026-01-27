@@ -1,6 +1,6 @@
 const routeMap = {
-  login: "login.html",
-  dashboard: "dashboard.html",
+  login: "/login.html",
+  dashboard: "/dashboard.html",
   productMaintenance: "modules/product-management/product-maintenance.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
@@ -539,6 +539,26 @@ async function handleLogin(event) {
 function requireAuth() {
   if (typeof AuthService === 'undefined') return; // Safety check if script not loaded yet
 
+  const page = document.body?.dataset?.page || '';
+  
+  // Skip auth for submodule view pages (they're loaded in iframes from authenticated parent)
+  // These pages have data-page ending in '-view' or are known iframe-only pages
+  const isSubmoduleView = page.endsWith('-view') || page.includes('submodule');
+  
+  // Also check if we're inside an iframe
+  let isInIframe = false;
+  try {
+    isInIframe = window.self !== window.top;
+  } catch (e) {
+    // Cross-origin iframe - assume we're in iframe
+    isInIframe = true;
+  }
+  
+  if (isInIframe || isSubmoduleView) {
+    console.log('[Auth] Skipping auth check - submodule view or iframe context');
+    return; // Parent already authenticated
+  }
+  
   if (!AuthService.isAuthenticated()) {
     window.location.replace(routeMap.login);
   }
