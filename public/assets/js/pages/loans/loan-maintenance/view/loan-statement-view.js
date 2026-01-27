@@ -13,13 +13,13 @@
   function formatMoney(val, isDebit = false) {
     if (val === null || val === undefined || val === '') return '';
     let num = Number(val);
-    if (isNaN(num)) return val;
-    let absVal = Math.abs(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (isNaN(num)) return `<span style="font-weight:bold">${val}</span>`;
+    let absVal = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     if (isDebit && num !== 0) {
       // Show debits in red and brackets
-      return `<span style="color:#b91c1c;font-weight:bold">(${absVal})</span>`;
+      return `<span style=\"color:#b91c1c;font-weight:bold\">(${absVal})</span>`;
     }
-    return `<span style="font-weight:bold">${val}</span>`;
+    return `<span style=\"font-weight:bold\">${absVal}</span>`;
   }
 
   // Helper to wrap any value in bold
