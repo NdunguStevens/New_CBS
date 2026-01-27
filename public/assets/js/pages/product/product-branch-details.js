@@ -477,6 +477,17 @@
   const getFieldValue = (id) => String(document.getElementById(id)?.value ?? "").trim();
   const getCheckboxBit = (id) => (document.getElementById(id)?.checked ? 1 : 0);
 
+  const getCurrentDateTime = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  };
+
   const init = () => {
     const form = document.getElementById("product-branch-details-form");
     if (!form) return;
@@ -884,41 +895,42 @@
       const bankId =
         session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
 
+      const currentDateTime = getCurrentDateTime();
       const requestData = {
         BankID: bankId,
         OurBranchID: ourBranchId,
         ProductID: productId,
         ValidFrom: displayToIsoDate(getFieldValue("ValidFrom")),
         ValidTo: displayToIsoDate(getFieldValue("ValidTo")),
-        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")),
-        MinimumBalance: parseNumberLike(getFieldValue("MinimumBalance")),
+        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")) || 0,
+        MinimumBalance: parseNumberLike(getFieldValue("MinimumBalance")) || 0,
         PrintPassbook: getCheckboxBit("PrintPassbook"),
+        IsBlocked: getCheckboxBit("IsBlocked"),
 
         // Credit
-        MinIntBearingBalance: parseNumberLike(getFieldValue("CrMinInterestBearingBalance")),
-        MinCreditInterest: parseNumberLike(getFieldValue("CrMinInterestPayable")),
+        MinIntBearingBalance: parseNumberLike(getFieldValue("CrMinInterestBearingBalance")) || 0,
+        MinCreditInterest: parseNumberLike(getFieldValue("CrMinInterestPayable")) || 0,
         CreditIntStartDate: displayToIsoDate(getFieldValue("CrInterestStartDate")),
         NextCrIntApplyDate: displayToIsoDate(getFieldValue("CrNextInterestApplyOn")),
         NextCrIntAccrualDate: displayToIsoDate(getFieldValue("CrNextAccrualOn")),
 
         // Debit
-        MinDbInterest: parseNumberLike(getFieldValue("DrMinInterestChargeable")),
-        MinPenaltyInterest: parseNumberLike(getFieldValue("DrMinPenalInterest")),
+        MinDbInterest: parseNumberLike(getFieldValue("DrMinInterestChargeable")) || 0,
+        MinPenaltyInterest: parseNumberLike(getFieldValue("DrMinPenalInterest")) || 0,
         DebitIntStartDate: displayToIsoDate(getFieldValue("DrInterestStartDate")),
         NextDbIntApplyDate: displayToIsoDate(getFieldValue("DrNextInterestApplyOn")),
         NextDbAccrualDate: displayToIsoDate(getFieldValue("DrNextAccrualOn")),
         NextPenaltyApplyDate: displayToIsoDate(getFieldValue("DrNextPenaltyApplyOn")),
         NextLossProvisionDate: displayToIsoDate(getFieldValue("DrNextLossProvisionOn")),
 
-        CreatedBy: getFieldValue("CreatedBy") || operatorId,
-        CreatedOn: displayToIsoDate(getFieldValue("CreatedOn")),
+        CreatedBy: state === STATES.ADD ? operatorId : (getFieldValue("CreatedBy") || operatorId),
+        CreatedOn: state === STATES.ADD ? currentDateTime : (displayToIsoDate(getFieldValue("CreatedOn")) || currentDateTime),
         ModifiedBy: operatorId,
-        ModifiedOn: displayToIsoDate(getFieldValue("ModifiedOn")),
-        SupervisedBy: getFieldValue("SupervisedBy"),
-        // UpdateCount: currentRecord?.UpdateCount || 2,
-        UpdateCount: state === STATES.EDIT ? currentRecord?.UpdateCount || 0 : 1,
-        ActivateAll: getFieldValue("ActivateAll"),
-        ReportingTo: getFieldValue("ReportingTo")
+        ModifiedOn: currentDateTime,
+        SupervisedBy: getFieldValue("SupervisedBy") || '',
+        UpdateCount: state === STATES.EDIT ? (currentRecord?.UpdateCount || 1) : 1,
+        ActivateAll: getFieldValue("ActivateAll") || '1',
+        ReportingTo: getFieldValue("ReportingTo") || ''
       };
 
       global.__pbdLastSaveRequestData = requestData;

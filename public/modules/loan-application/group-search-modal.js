@@ -163,7 +163,7 @@
                 <tr>
                     <td colspan="3" class="no-results">
                         <i class="fas fa-inbox"></i>
-                        <div>No groups found</div>
+                        <div>No records found [No:000302]</div>
                     </td>
                 </tr>
             `;

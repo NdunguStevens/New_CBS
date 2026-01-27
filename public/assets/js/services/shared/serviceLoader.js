@@ -1,8 +1,16 @@
+  /**
+   * Load base rates service
+   * @returns {Promise} Resolves when base rates service is loaded
+   */
+  async function loadBaseRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+  }
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-(function (global) {
+;(function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -361,6 +369,15 @@
   }
 
   /**
+   * Load cost center service
+   * @returns {Promise} Resolves when cost center service is loaded
+   */
+  async function loadCostCenterService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/cost-center/costCenterService.js?v=20260122`);
+  }
+
+  /**
    * Load bill account service
    * @returns {Promise} Resolves when bill account service is loaded
    */
@@ -477,6 +494,33 @@
   async function loadSystemBranchesService() {
     await loadCore();
     await loadScript('/assets/js/services/system-audit/systemBranchesService.js');
+  }
+
+  /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
+   * Load letter of guarantee service
+   * @returns {Promise} Resolves when letter of guarantee service is loaded
+   */
+  async function loadLetterOfGuaranteeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/letterOfGuarantee/letterOfGuaranteeService.js');
+  }
+
+  /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
   }
 
   /**
@@ -605,10 +649,13 @@
     loadProductLoanService,
     loadProductBillContractService,
     loadProductSBCACSService,
+    loadSystemAuditService,
     loadUserService,
+    loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
     loadOtherModulesService,
+    loadCostCenterService,
     loadTransactionSupervisionService,
     loadChargeService,
     loadOverdraftService,
@@ -618,6 +665,8 @@
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
     loadGeneralLedgerService,
+    loadCollateralService,
+    loadLetterOfGuaranteeService,
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
@@ -626,16 +675,9 @@
     loadUIComponents,
     isServiceLoaded,
     waitForService,
-   loadGroupInsuranceTypeService: async function () {
-    return Promise.resolve();
-},
-
-loadGeneralLedgerService: async function () {
-    return Promise.resolve();
-},
-
     getBasePath,
   };
 
   global.ServiceLoader = ServiceLoader;
+  console.log('[ServiceLoader] Registered on window:', !!global.ServiceLoader);
 })(window);

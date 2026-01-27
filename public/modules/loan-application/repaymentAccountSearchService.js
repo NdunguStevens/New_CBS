@@ -7,7 +7,7 @@
     
     const RepaymentAccountSearchService = {
         /**
-         * Search for repayment accounts using p_GetSearchResult with RepaymentAccountID
+         * Search for repayment accounts using p_GetSearchResult with AccountID
          * @param {Object} searchCriteria - Search parameters
          * @param {string} searchCriteria.accountId - Account ID to search for
          * @param {string} searchCriteria.accountName - Account name to search for
@@ -56,14 +56,14 @@
             const whereStmt = whereConditions.join(' AND ');
 
             const requestData = {
-                TableID: "RepaymentAccountID",
+                TableID: "AccountID",
                 AdvFilterString: "",
                 WhereStmt: whereStmt,
                 PrevOrNext: "1",
                 RefID: "",
                 OperatorID: sessionStorage.getItem('operatorId') || "web_portal",
-                ModuleID: 7035,
-                OurBranchID: sessionStorage.getItem('branchId') || Environment.OurBranchID || "0603"
+                ModuleID: 1000,
+                OurBranchID: (sessionStorage.getItem('branchId') || branchIdFromForm() || Environment.OurBranchID || "002")
             };
 
             // Create envelope using CoreApi helper
@@ -92,6 +92,16 @@
             }
         }
     };
+
+    function branchIdFromForm() {
+        try {
+            const branchField = document.getElementById('branchId');
+            return branchField ? branchField.value.trim() : '';
+        } catch (error) {
+            console.warn('[RepaymentAccountSearchService] Unable to read branchId field:', error);
+            return '';
+        }
+    }
 
     global.RepaymentAccountSearchService = RepaymentAccountSearchService;
 })(window);

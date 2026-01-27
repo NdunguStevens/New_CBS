@@ -52,22 +52,20 @@
             const whereStmt = whereConditions.join(' AND ');
 
             // Construct AdvFilterString
-            // Relaxing filters: Removed ReportingBranchID and OfficerTypeID to find officer regardless of branch
-            const advFilterString = `BankID='00'`;
+            const advFilterString = "BankID='00' AND OfficerTypeID='CO'";
             
             // Get branch ID from search criteria or session
-            const branchId = searchCriteria.branchId || sessionStorage.getItem('branchId') || "0603";
+            const branchId = ""; // OfficerID search requires empty branch ID
 
             const requestData = {
-                TableID: "ActiveOfficerID",
+                TableID: "OfficerID",
                 AdvFilterString: advFilterString,
                 WhereStmt: whereStmt,
-                PrevOrNext: "0",
+                PrevOrNext: "1",
                 RefID: "",
                 OperatorID: sessionStorage.getItem('operatorID') || "web_portal",
-                ModuleID: 7035,
-                OurBranchID: branchId,
-                LanguageID: "en"
+                ModuleID: 1000,
+                OurBranchID: branchId
             };
 
             const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);

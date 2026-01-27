@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center Loan/Disbursement-Reversal</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="center-loan-disbursement-reversal-new.css">
+</head>
+<body>
+    <div class="module-shell">
+        <div class="module-layout">
+            <main class="content">
+                <div id="statusMessage" class="status hidden" role="alert">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <span class="status-text">Status message appears here</span>
+                    <button type="button" class="status-close" aria-label="Close">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+
+                <!-- Search Details Section -->
+                <div class="form-section" data-section="search-details">
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                                Search Details
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-building"></i>
+                                        Branch ID
+                                    </label>
+                                    <div class="segmented-input">
+                                        <div class="id-part">
+                                            <input type="text" id="branchId" placeholder="Branch ID" value="0101" readonly>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="description-part">
+                                            <input type="text" id="branchName" placeholder="Branch Name" disabled>
+                                        </div>
+                                        <button type="button" class="search-btn" aria-label="Search Branch">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-diagram-3"></i>
+                                        Center ID
+                                    </label>
+                                    <div class="segmented-input">
+                                        <div class="id-part">
+                                            <input type="text" id="centerId" placeholder="Center ID">
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="description-part">
+                                            <input type="text" id="centerName" placeholder="Center Name" disabled>
+                                        </div>
+                                        <button type="button" class="search-btn" aria-label="Search Center">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-people"></i>
+                                        Group ID
+                                    </label>
+                                    <div class="segmented-input">
+                                        <div class="id-part">
+                                            <input type="text" id="groupId" placeholder="Group ID">
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="description-part">
+                                            <input type="text" id="groupName" placeholder="Group Name" disabled>
+                                        </div>
+                                        <button type="button" class="search-btn" aria-label="Search Group">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-card-list"></i>
+                                        Scheme ID
+                                    </label>
+                                    <div class="segmented-input">
+                                        <div class="id-part">
+                                            <input type="text" id="schemeId" placeholder="Scheme ID">
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div class="description-part">
+                                            <input type="text" id="schemeName" placeholder="Scheme Name" disabled>
+                                        </div>
+                                        <button type="button" class="search-btn" aria-label="Search Scheme">
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Group Loan Accounts -->
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-table" aria-hidden="true"></i>
+                                Group Loan Accounts
+                            </div>
+                            <div class="card-body">
+                                <div class="table-container">
+                                    <table id="loanAccountsTable" class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th><input type="checkbox" id="selectAll" onclick="handleSelectAll()"></th>
+                                                <th>Client ID</th>
+                                                <th>Client Name</th>
+                                                <th>Application ID</th>
+                                                <th>Loan Account ID</th>
+                                                <th>Loan Amount</th>
+                                                <th>Disbursed Amount</th>
+                                                <th>Disbursed By</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="empty-row">
+                                                <td colspan="8">No records to display</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Cancellation Reason -->
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                                Cancellation Reason
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        Reason
+                                    </label>
+                                    <select id="cancellationReason" class="form-control">
+                                        <option value="">Select Reason</option>
+                                        <option value="operational">Operational Mistake</option>
+                                        <option value="wrongCenter">Wrong Center</option>
+                                        <option value="duplicate">Duplicate Disbursement</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-chat-left-text"></i>
+                                        Remarks
+                                    </label>
+                                    <input type="text" id="remarks" placeholder="Enter remarks" class="form-control">
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Behind The Scene -->
+                        <section class="card">
+                            <div class="card-header">
+                                <i class="bi bi-gear" aria-hidden="true"></i>
+                                Behind The Scene
+                            </div>
+                            <div class="card-body form-grid two-col">
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-box"></i>
+                                        Product ID
+                                    </label>
+                                    <input type="text" id="productId" placeholder="Product ID" readonly class="form-control">
+                                </div>
+
+                                <div class="form-control-group">
+                                    <label class="form-label">
+                                        <i class="bi bi-currency-exchange"></i>
+                                        Currency ID
+                                    </label>
+                                    <input type="text" id="currencyId" placeholder="Currency ID" readonly class="form-control">
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+            </main>
+
+            <aside class="action-panel">
+                <div class="action-buttons">
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-eye"></i>
+                        View
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-pencil"></i>
+                        Edit
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-trash"></i>
+                        Delete
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-floppy"></i>
+                        Save
+                    </button>
+                    <button type="button" class="btn-action">
+                        <i class="bi bi-x-circle"></i>
+                        Cancel
+                    </button>
+                </div>
+            </aside>
+        </div> 
+    </div>
+    <script src="center-loan-disbursement-reversal-new.js"></script>
+</body>
+</html>

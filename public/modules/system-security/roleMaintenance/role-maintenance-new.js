@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         await ServiceLoader.loadCore();
         await ServiceLoader.loadRoleService();
         await ServiceLoader.loadLookupService(); // For dropdowns
+        await ServiceLoader.loadCommonServices(); // For SearchService
         
         initializeRoleMaintenance();
     } catch (error) {
@@ -66,6 +67,8 @@ let statusTimeout = null; // Track status message timeout
 // Initialize the module
 function initializeRoleMaintenance() {
     setupEventListeners();
+    setupModalEventListeners();
+    setupMessageListeners();
     initializeFormState();
 }
 
@@ -103,7 +106,7 @@ function setupEventListeners() {
     };
     
     Object.entries(actionButtons).forEach(([action, handler]) => {
-        const button = document.querySelector(`.action-btn[data-action="${action}"]`);
+        const button = document.querySelector(`.btn-action[data-mcs-action="${action}"]`);
         if (button) {
             button.addEventListener('click', handler);
         }
@@ -111,27 +114,56 @@ function setupEventListeners() {
 }
 
 function handleRoleSearch() {
-    const roleId = document.getElementById('roleId').value.trim();
-    
-    if (!roleId) {
-        showStatus('Please enter a Role ID to search', 'error');
-        return;
+    showRoleSearchModal();
+}
+
+/**
+ * Show the role search modal
+ */
+function showRoleSearchModal() {
+    const modal = document.getElementById('roleMaintenanceRoleSearchModal');
+    const frame = document.getElementById('roleMaintenanceRoleSearchFrame');
+    if (modal) {
+        modal.style.display = 'flex';
     }
-    
-    const role = rolesData.find(r => r.id === roleId || r.RoleID === roleId);
-    
-    if (!role) {
-        showStatus(`Role ID '${roleId}' not found`, 'error');
-        clearFormFields();
-        return;
+    if (frame) {
+        frame.src = '../../../modules/common/searchDialogs/role-search/role-search.html';
     }
-    
-    selectedRoleIndex = rolesData.indexOf(role);
-    currentRole = { ...role };
-    window.currentRole = currentRole;
-    populateForm(role);
-    setEditMode(false);
-    showStatus(`Role '${role.name || role.RoleName}' loaded successfully`, 'success');
+}
+
+window.hideRoleSearchModal = hideRoleSearchModal;
+
+/**
+ * Setup message listeners for iframe communication
+ */
+function setupMessageListeners() {
+    window.addEventListener('message', (event) => {
+        console.log('Message received in role maintenance:', event.data.type, 'from source:', event.source);
+        if (event.data.type === 'ROLE_SELECTED') {
+            // Handle role selection from search modal
+            const roleData = event.data.data;
+            currentRole = roleData;
+            window.currentRole = currentRole;
+            populateForm(roleData);
+            setEditMode(false);
+            hideRoleSearchModal();
+            showStatus(`Role '${roleData.RoleName || roleData.Name}' loaded successfully`, 'success');
+        } else if (event.data.type === 'kairo-dataentry-close') {
+            // Handle cancel/close from search modal
+            hideRoleSearchModal();
+        }
+    });
+}
+
+/**
+ * Setup modal event listeners
+ */
+function setupModalEventListeners() {
+    // Role Search Modal close button
+    const closeBtn = document.getElementById('roleMaintenanceRoleSearchModalCloseBtn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', hideRoleSearchModal);
+    }
 }
 
 function populateForm(role) {
@@ -201,13 +233,12 @@ async function handleView() {
         
         const requestData = {
             RoleID: roleId,
-            OurBranchID: window.Environment?.defaultBranchId || '002',
+            OurBranchID: window.Environment?.defaultBranchId || '0603',
             OperatorID: window.Environment?.operatorId || 'CSADM',
             Direction: ''
         };
         
         const response = await window.RoleService.getRoles(requestData);
-        console.log('Role search response:', response);
         if (!response.success) {
             currentRole = null;
             window.currentRole = null;
@@ -581,12 +612,12 @@ function setEditMode(enabled) {
 }
 
 function updateButtonStates() {
-    const viewBtn = document.querySelector('.action-btn[data-action="view"]');
-    const addBtn = document.querySelector('.action-btn[data-action="add"]');
-    const editBtn = document.querySelector('.action-btn[data-action="edit"]');
-    const deleteBtn = document.querySelector('.action-btn[data-action="delete"]');
-    const saveBtn = document.querySelector('.action-btn[data-action="save"]');
-    const cancelBtn = document.querySelector('.action-btn[data-action="cancel"]');
+    const viewBtn = document.querySelector('.btn-action[data-mcs-action="view"]');
+    const addBtn = document.querySelector('.btn-action[data-mcs-action="add"]');
+    const editBtn = document.querySelector('.btn-action[data-mcs-action="edit"]');
+    const deleteBtn = document.querySelector('.btn-action[data-mcs-action="delete"]');
+    const saveBtn = document.querySelector('.btn-action[data-mcs-action="save"]');
+    const cancelBtn = document.querySelector('.btn-action[data-mcs-action="cancel"]');
     
     // Cancel is always active
     if (cancelBtn) cancelBtn.style.opacity = '1';
@@ -1019,3 +1050,25 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// Expose refreshForm to parent window for dashboard refresh button
+window.refreshForm = function() {
+    console.log('[RoleMaintenance] Refreshing form...');
+    // Clear the form and reset to initial state
+    const form = document.querySelector('form') || document.body;
+    const inputs = form.querySelectorAll('input:not([type="checkbox"]):not([readonly]), select, textarea');
+    inputs.forEach(input => {
+        input.value = input.defaultValue || '';
+    });
+    // Clear checkboxes separately
+    const checkboxes = form.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = checkbox.defaultChecked || false;
+    });
+    // Reset status message
+    const statusMessage = document.getElementById('statusMessage');
+    if (statusMessage) {
+        statusMessage.classList.add('hidden');
+    }
+    console.log('[RoleMaintenance] Form refreshed');
+};

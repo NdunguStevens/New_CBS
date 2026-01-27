@@ -1065,27 +1065,33 @@
         return;
       }
 
-      // Keep the first option (--Select-- or placeholder)
-      const firstOption = element.options[0];
-      element.innerHTML = "";
-      
-      if (firstOption) {
-        element.appendChild(firstOption);
-      } else {
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "--Select--";
-        element.appendChild(option);
-      }
+      // Always clear and add placeholder
+      element.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '--Select--';
+      element.appendChild(placeholder);
 
       // Add options
       options.forEach((opt) => {
-        const option = document.createElement("option");
+        const option = document.createElement('option');
         option.value = opt.value;
         option.textContent = opt.label;
         element.appendChild(option);
       });
-      
+
+      // Set default selection: first DB value if present, else placeholder
+      if (options.length > 0) {
+        element.selectedIndex = 1;
+      } else {
+        element.selectedIndex = 0;
+      }
+
+      // If a value is already set and not in the list, fallback to placeholder
+      if (element.value && !options.some(opt => opt.value === element.value)) {
+        element.selectedIndex = 0;
+      }
+
       console.log(`[LoanMaintenanceService] Populated ${elementId} with ${options.length} options:`, options.slice(0, 3));
     }
   }

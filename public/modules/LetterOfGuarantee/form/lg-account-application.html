@@ -45,11 +45,11 @@
         <div class="cm-content-scroll">
           <section id="lg-application" class="cm-section cm-section--active" data-step="lg-application">
             <div class="card-surface p-3">
-              <div class="cbs-grid cbs-grid--four">
-                <div class="cbs-field" style="grid-column: span 4;">
+              <div class="cbs-grid cbs-grid--quad">
+                <div class="cbs-field" style="grid-column: span 2;">
                   <label class="cbs-label required" for="BranchID">Branch ID</label>
                   <div class="input-group">
-                    <input type="text" class="form-control cbs-lookup-id" id="BranchID" name="BranchID" placeholder="e.g. 0101" required data-editable="true" />
+                    <input type="text" class="form-control cbs-lookup-id" id="BranchID" name="BranchID" placeholder="e.g. 0101" required />
                     <button class="btn btn-outline-primary" type="button" data-lookup="branch" aria-label="Search branch">
                       <i class="bi bi-search"></i>
                     </button>
@@ -60,7 +60,7 @@
                 <div class="cbs-field">
                   <label class="cbs-label required" for="ApplicationID">Application ID</label>
                   <div class="input-group">
-                    <input type="text" class="form-control" id="ApplicationID" name="ApplicationID" required data-editable="true" />
+                    <input type="text" class="form-control" id="ApplicationID" name="ApplicationID" required />
                     <button class="btn btn-outline-primary" type="button" data-lookup="application" aria-label="Search application">
                       <i class="bi bi-search"></i>
                     </button>
@@ -72,9 +72,7 @@
                   <input type="date" class="form-control" id="ApplicationDate" name="ApplicationDate" data-editable="true" />
                 </div>
 
-                <div class="cbs-field" style="grid-column: span 2;"></div>
-
-                <div class="cbs-field" style="grid-column: span 4;">
+                <div class="cbs-field" style="grid-column: span 2;">
                   <label class="cbs-label required" for="ClientID">Client ID</label>
                   <div class="input-group">
                     <input type="text" class="form-control cbs-lookup-id" id="ClientID" name="ClientID" required data-editable="true" />
@@ -85,7 +83,7 @@
                   </div>
                 </div>
 
-                <div class="cbs-field" style="grid-column: span 4;">
+                <div class="cbs-field" style="grid-column: span 2;">
                   <label class="cbs-label required" for="ProductID">Product ID</label>
                   <div class="input-group">
                     <input type="text" class="form-control cbs-lookup-id" id="ProductID" name="ProductID" required data-editable="true" />
@@ -96,7 +94,7 @@
                   </div>
                 </div>
 
-                <div class="cbs-field" style="grid-column: span 4;">
+                <div class="cbs-field" style="grid-column: span 2;">
                   <label class="cbs-label" for="AccountID">Account ID</label>
                   <div class="input-group">
                     <input type="text" class="form-control cbs-lookup-id" id="AccountID" name="AccountID" data-editable="true" />
@@ -136,7 +134,7 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="LocalAmount">Local Amount</label>
-                  <input type="number" class="form-control" id="LocalAmount" name="LocalAmount" data-editable="true" />
+                  <input type="number" class="form-control" id="LocalAmount" name="LocalAmount" data-editable="true" readonly />
                 </div>
 
                 <div class="cbs-field" style="grid-column: span 4;">
@@ -235,24 +233,269 @@
         </div>
 
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action" data-lg-mode="view">View</button>
+          <button type="button" class="cm-shell__action" id="viewBtn" data-lg-mode="view">View</button>
           <button type="button" class="cm-shell__action" data-lg-mode="add">Add</button>
-          <button type="button" class="cm-shell__action" data-lg-mode="edit">Edit</button>
-          <button type="button" class="cm-shell__action" data-lg-action="delete">Delete</button>
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-lg-action="save" disabled>Save</button>
+          <button type="button" class="cm-shell__action" data-lg-mode="edit" disabled>Edit</button>
+          <button type="button" class="cm-shell__action" data-lg-action="delete" disabled>Delete</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" id="saveBtn" data-lg-action="save" disabled>Save</button>
           <button type="button" class="cm-shell__action cm-shell__action--danger" data-lg-action="cancel" disabled>Cancel</button>
         </div>
       </aside>
     </form>
   </div>
 
+  <!-- Lookup Modal -->
+  <div class="modal fade" id="lookupModal" tabindex="-1" aria-labelledby="lookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="lookupModalLabel">Lookup</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2 align-items-end mb-3" id="lookupSimpleSearch">
+            <div class="col-12 col-md-8">
+              <label for="lookupSearchInput" class="form-label mb-1">Search</label>
+              <input type="text" class="form-control" id="lookupSearchInput" placeholder="Type to search..." />
+            </div>
+            <div class="col-12 col-md-4 d-flex gap-2">
+              <button type="button" class="btn btn-primary flex-fill" id="lookupSearchBtn">Search</button>
+              <button type="button" class="btn btn-outline-secondary flex-fill" id="lookupClearBtn">Clear</button>
+            </div>
+          </div>
+
+          <!-- Advanced product search (shown only for ProductID lookup) -->
+          <div class="mb-3 d-none" id="lookupAdvancedSearch">
+            <form class="row g-2 align-items-end" id="lookupAdvancedForm" data-lookup-form>
+              <!-- Branch lookup fields -->
+              <div class="row g-2 align-items-end" data-lookup-scope="branch">
+                <div class="col-12 col-lg-6">
+                  <label class="form-label mb-1">Branch ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="OurBranchID" aria-label="Branch ID Filter Type" title="Branch ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="OurBranchID" placeholder="e.g. 0101" title="Branch ID Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <label class="form-label mb-1">Branch Name</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="BranchName" aria-label="Branch Name Filter Type" title="Branch Name Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="BranchName" placeholder="Branch name" title="Branch Name Search Term" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- LG Application lookup fields -->
+              <div class="row g-2 align-items-end d-none" data-lookup-scope="application">
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Application ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ApplicationID" aria-label="Application ID Filter Type" title="Application ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ApplicationID" placeholder="e.g. 2024000008" title="Application ID Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Client ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ClientID" aria-label="Client ID Filter Type" title="Client ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ClientID" placeholder="e.g. CSK00092" title="Client ID Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Product ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ProductID" aria-label="Product ID Filter Type" title="Product ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ProductID" placeholder="e.g. LG001" title="Product ID Search Term" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Client lookup fields (mirrors client maintenance) -->
+              <div class="row g-2 align-items-end d-none" data-lookup-scope="client">
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Client ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ClientID" aria-label="Client ID Filter Type" title="Client ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ClientID" placeholder="e.g. CSK00092" title="Client ID Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Client Name</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ClientName" aria-label="Client Name Filter Type" title="Client Name Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ClientName" placeholder="Client name" title="Client Name Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">ID Number</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="IDNumber" aria-label="ID Number Filter Type" title="ID Number Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="IDNumber" placeholder="National ID" title="ID Number Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Mobile No</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="MobileNo" aria-label="Mobile No Filter Type" title="Mobile No Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="MobileNo" placeholder="e.g. 0712..." title="Mobile No Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Legacy Account ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="LegacyAccountID" aria-label="Legacy Account ID Filter Type" title="Legacy Account ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="LegacyAccountID" placeholder="Legacy account" title="Legacy Account Search Term" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Product lookup fields -->
+              <div class="row g-2 align-items-end d-none" data-lookup-scope="product">
+                <div class="col-12 col-lg-6">
+                  <label class="form-label mb-1">Product ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ProductID" aria-label="Product ID Filter Type" title="Product ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ProductID" placeholder="e.g. LG001" title="Product ID Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                  <label class="form-label mb-1">Description</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="Description" aria-label="Description Filter Type" title="Description Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="Description" placeholder="Product name / description" title="Description Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Product Type</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="ProductTypeID" aria-label="Product Type Filter Type" title="Product Type Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="ProductTypeID" placeholder="e.g. LG" title="Product Type Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Currency</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="CurrencyID" aria-label="Currency Filter Type" title="Currency Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="CurrencyID" placeholder="e.g. ETB" title="Currency Search Term" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Account lookup fields -->
+              <div class="row g-2 align-items-end d-none" data-lookup-scope="account">
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Account ID</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="AccountID" aria-label="Account ID Filter Type" title="Account ID Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="AccountID" placeholder="Account ID" title="Account ID Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Account Name</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="AccountName" aria-label="Account Name Filter Type" title="Account Name Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="AccountName" placeholder="Account name" title="Account Name Search Term" />
+                  </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                  <label class="form-label mb-1">Currency</label>
+                  <div class="input-group">
+                    <select class="form-select" data-lookup-mode="CurrencyID" aria-label="Currency Filter Type" title="Currency Filter Type">
+                      <option value="Like" selected>Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-lookup-field="CurrencyID" placeholder="e.g. ETB" title="Currency Search Term" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-primary" id="lookupAdvancedSearchBtn">Search</button>
+                <button type="button" class="btn btn-outline-secondary" id="lookupAdvancedClearBtn">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle" id="lookupResultsTable">
+              <thead>
+                <tr id="lookupResultsHeader"></tr>
+              </thead>
+              <tbody id="lookupResultsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="text-muted small" id="lookupResultsMeta"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../assets/js/environment.js"></script>
-  <script src="../../../assets/js/config.js"></script>
-  <script src="../../../assets/js/auth/auth.config.js"></script>
-  <script src="../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../assets/js/app.js"></script>
-  <script src="../../../assets/js/pages/customer-management/lg-application.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../js/lg-account-application.js"></script>
 </body>
 
