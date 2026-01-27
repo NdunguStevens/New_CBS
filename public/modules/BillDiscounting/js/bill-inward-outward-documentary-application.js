@@ -32,6 +32,7 @@
       await ServiceLoader.loadAuthService();
       await ServiceLoader.loadBillAccountService();
       await ServiceLoader.loadLookupService();
+      await ServiceLoader.loadChargeService();
 
       dependenciesReady = true;
       console.log("[BillInwardOutwardDocApp] Dependencies loaded");
@@ -69,6 +70,11 @@
     toastEl?.classList.add("d-none");
   }
 
+  // Lightweight wrapper to surface search status/messages via the toast
+  function renderSearchFeedback(message, variant = "info") {
+    setToast(message, variant);
+  }
+
   function setMode(mode) {
     activeMode = (mode || "view").toLowerCase();
     hideToast();
@@ -84,6 +90,24 @@
   function setFieldValue(fieldName, value) {
     const el = form?.querySelector(`[name="${fieldName}"]`);
     if (!el) return;
+    const nameLower = (el.getAttribute("name") || "").toLowerCase();
+    const isAmountLike = el.hasAttribute("data-format-amount") || ((nameLower.includes("amount") || nameLower.includes("limit")) && !nameLower.includes("rate"));
+    const isRateLike = el.hasAttribute("data-format-rate") || nameLower.includes("rate");
+
+    if (isAmountLike && global.AmountFormatter?.setFormattedAmount) {
+      el.setAttribute("data-format-amount", "");
+      el.classList.add("text-end");
+      global.AmountFormatter.setFormattedAmount(el, value ?? "");
+      return;
+    }
+
+    if (isRateLike && global.RateFormatter?.setFormattedRate) {
+      el.setAttribute("data-format-rate", "");
+      el.classList.add("text-end");
+      global.RateFormatter.setFormattedRate(el, value ?? "");
+      return;
+    }
+
     el.value = value ?? "";
   }
 
@@ -168,36 +192,49 @@
     } catch { return null; }
   }
 
+  async function resolveCurrencyName(currencyId) {
+    const id = (currencyId || "").toString().trim();
+    if (!id) return null;
+    const ChargeService = global.ChargeService;
+    if (!ChargeService?.searchCurrencies) return null;
+    try {
+      const resp = await ChargeService.searchCurrencies(id);
+      const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+      const match = rows.find(r => String(r?.CurrencyID ?? r?.currencyId ?? '').trim() === id) || rows[0];
+      return match?.CurrencyName || match?.Description || null;
+    } catch { return null; }
+  }
+
   async function updateName(idFieldName, nameFieldName, resolveFn) {
     if (activeMode === MODES.VIEW) return;
-    const input = form?.querySelector(`[name="${idFieldName}"]`);
-    const id = (input?.value || '').trim();
+    const idInput = form?.querySelector(`[name="${idFieldName}"]`);
+    const nameInput = form?.querySelector(`[name="${nameFieldName}"]`);
+    const id = (idInput?.value || '').trim();
     if (!id) {
-      setFieldValue(nameFieldName, '');
+      if (nameInput) nameInput.value = "";
       return;
     }
-    setFieldValue(nameFieldName, 'Resolving...');
-    const name = await resolveFn(id);
-    setFieldValue(nameFieldName, name || '');
-  }
-
-  // ============================================
-  // MODAL & SEARCH FUNCTIONS (Consistent with BillAccountApplication)
-  // ============================================
-
-  function renderSearchFeedback(message, variant = "info") {
-    setToast(message, variant);
-  }
-
-  function showSearchResults(label, results, idField, nameField, searchTerm, searchFnName) {
-    if (!results || results.length === 0) {
-      renderSearchFeedback(`No ${label} results found.`, "warning");
-      return;
+    try {
+      renderSearchFeedback(`Resolving ${idFieldName}...`, "info");
+      const name = await resolveFn?.(id);
+      if (name && nameInput) {
+        nameInput.value = name;
+        renderSearchFeedback(`${idFieldName} resolved`, "success");
+      } else {
+        renderSearchFeedback(`${idFieldName} not found`, "warning");
+      }
+    } catch (err) {
+      console.error("[BillInwardOutwardDocApp] updateName error:", err);
+      renderSearchFeedback(`Failed to resolve ${idFieldName}`, "danger");
     }
+  }
 
+  // Render search results in a modal with inline refine and prev/next
+  function showSearchResults(label, results, idField, nameField, term, searchFnName) {
+    const searchTerm = term || "";
     const modalId = `search-results-${Date.now()}`;
-    const firstResult = results[0];
-    const columnKeys = Object.keys(firstResult || {});
+    const firstResult = results[0] || {};
+    const columnKeys = Object.keys(firstResult);
     const displayKeys = columnKeys.filter(k =>
       !['UpdateCount', 'EventID', 'NewData', 'CreatedOn', 'ModifiedOn', 'SupervisedOn'].includes(k)
     );
@@ -213,7 +250,7 @@
                 <h5 class="modal-title mb-0" style="color: white;">${label} Search Results (${results.length} found)</h5>
                 <div class="input-group input-group-sm" style="width: 300px;">
                   <input type="text" class="form-control" id="inline-search-${modalId}" 
-                         placeholder="Refine search..." value="${searchTerm || ''}">
+                         placeholder="Refine search..." value="${searchTerm}">
                   <button class="btn btn-primary" type="button" id="inline-search-btn-${modalId}">
                     <i class="bi bi-search"></i> Find
                   </button>
@@ -233,16 +270,15 @@
                   <tbody>
                     ${results.slice(0, 50).map((item, idx) => `
                       <tr data-result-index="${idx}">
-                        ${displayKeys.slice(0, 5).map(key => `<td>${item[key] || ''}</td>`).join('')}
+                        ${displayKeys.slice(0, 5).map(key => `<td>${item[key] ?? ''}</td>`).join('')}
                         <td>
-                          <button type="button" class="btn btn-sm btn-primary select-result">
-                            Select
-                          </button>
+                          <button type="button" class="btn btn-sm btn-primary select-result">Select</button>
                         </td>
                       </tr>
                     `).join('')}
                   </tbody>
                 </table>
+                ${results.length === 0 ? '<div class="text-center py-3">No results found</div>' : ''}
               </div>
             </div>
             <div class="modal-footer justify-content-between">
@@ -263,32 +299,53 @@
     document.body.appendChild(modalContainer);
 
     const modalEl = document.getElementById(modalId);
-    const modal = new (window.bootstrap?.Modal || window.Modal)(modalEl, { backdrop: 'static', keyboard: false });
+    const ModalCtor = window.bootstrap?.Modal || window.Modal;
+    const modal = new ModalCtor(modalEl, { backdrop: 'static', keyboard: false });
 
     modalEl.querySelectorAll('.select-result').forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const result = results[idx];
         modal.hide();
 
-        const idValue = result[idField] || '';
+        const idValue = result[idField]
+          || (idField === 'HeaderApplicationID' ? (result.ApplicationID || result.ApplicationId || result.AppID || result.BillID || result.SerialID || result.SerialId || '') : '')
+          || '';
         let nameValue = '';
 
-        if (idField === 'BranchID') nameValue = result.BranchName || result.OurBranchName || '';
-        else if (idField === 'ClientID') nameValue = result.ClientName || result.Name || '';
-        else if (idField === 'ProductID') nameValue = result.ProductName || result.Name || '';
-        else if (idField === 'AccountID') nameValue = result.AccountName || result.Name || '';
+        if (idField === 'BranchID' || idField === 'HeaderBranchID') nameValue = result.BranchName || result.OurBranchName || '';
+        else if (idField === 'ClientID' || idField === 'HeaderClientID') nameValue = result.ClientName || result.Name || '';
+        else if (idField === 'ProductID' || idField === 'HeaderAccountProductID') nameValue = result.ProductName || result.Name || '';
+        else if (idField === 'AccountID' || idField === 'HeaderAccountID') nameValue = result.AccountName || result.Name || '';
+        else if (idField === 'HeaderApplicationID') nameValue = result.ApplicationName || result.BillName || result.Name || '';
         else nameValue = result.Name || result.Description || '';
 
         if (idField) {
           const idInput = form?.querySelector(`[name="${idField}"]`);
-          if (idInput) idInput.value = idValue;
+          if (idInput) {
+            idInput.value = idValue;
+            console.log(`[BillInwardOutwardDocApp] Set ${idField} field to:`, idValue);
+          } else {
+            console.warn(`[BillInwardOutwardDocApp] Could not find input field with name="${idField}"`);
+          }
         }
         if (nameField && nameValue) {
           const nameInput = form?.querySelector(`[name="${nameField}"]`);
-          if (nameInput) nameInput.value = nameValue;
+          if (nameInput) {
+            nameInput.value = nameValue;
+            console.log(`[BillInwardOutwardDocApp] Set ${nameField} field to:`, nameValue);
+          }
         }
 
-        renderSearchFeedback(`${label} selected: ${idValue}`, "success");
+        renderSearchFeedback(`${label} selected: ${idValue}`, 'success');
+
+        if (idField === 'HeaderApplicationID' && idValue) {
+          console.log('[BillInwardOutwardDocApp] ApplicationID selected from search, triggering data load for:', idValue);
+          setTimeout(async () => {
+            console.log('[BillInwardOutwardDocApp] Now calling onLoadBillApplication after 300ms delay...');
+            await onLoadBillApplication();
+          }, 300);
+        }
+
         setTimeout(() => modalEl.remove(), 500);
       });
     });
@@ -307,34 +364,34 @@
 
     modal.show();
 
-    // Wire inline search
     const inlineInput = modalEl.querySelector(`#inline-search-${modalId}`);
     const inlineBtn = modalEl.querySelector(`#inline-search-btn-${modalId}`);
-
     const triggerRefinedSearch = () => {
-      const term = inlineInput.value.trim();
+      const term2 = inlineInput.value.trim();
       modal.hide();
       setTimeout(() => modalEl.remove(), 500);
-      performLookupSearch({ term, label, searchFnName, idField, nameField });
+      performLookupSearch({ term: term2, label, searchFnName, idField, nameField });
     };
-
     inlineBtn?.addEventListener('click', triggerRefinedSearch);
-    inlineInput?.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') triggerRefinedSearch();
-    });
+    inlineInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') triggerRefinedSearch(); });
 
-    // Autofocus the inline search input
     setTimeout(() => {
       inlineInput?.focus();
-      const val = inlineInput.value;
-      inlineInput.value = '';
-      inlineInput.value = val;
-    }, 500);
+      const val = inlineInput?.value || '';
+      if (inlineInput) { inlineInput.value = ''; inlineInput.value = val; }
+    }, 300);
   }
 
   async function performLookupSearch({ term, label, searchFnName, idField, nameField, prevOrNext = 0 }) {
+    // Match Bill Account Application behavior: allow empty to fetch all, and auto-wildcard non-empty terms
     const cleaned = (term || "").trim();
-    const searchTerm = cleaned || "%";
+    const toSearchPattern = (value) => {
+      const raw = (value || "").trim();
+      if (!raw) return "%";           // empty -> all
+      if (/[%_]/.test(raw)) return raw; // keep user wildcards
+      return `${raw}%`;                 // prefix match
+    };
+    const searchTerm = toSearchPattern(cleaned);
 
     const BillAccountService = global.BillAccountService;
     const LookupService = global.LookupService;
@@ -378,12 +435,36 @@
 
   function attachSearchHandler(selector, getTerm, searchFnName, label, idField, nameField) {
     const button = document.querySelector(selector);
-    button?.addEventListener("click", async (event) => {
+    console.log(`[BillInwardOutwardDocApp] attachSearchHandler for ${label}: button found?`, !!button, selector);
+    if (!button) {
+      console.warn(`[BillInwardOutwardDocApp] Search button not found for selector: ${selector}`);
+      return;
+    }
+    
+    // Create handler function
+    const handleClick = async (event) => {
+      console.log(`[BillInwardOutwardDocApp] ${label} search button clicked!`, 'target:', event.target.tagName, 'currentTarget:', event.currentTarget.tagName);
       event.preventDefault();
+      event.stopPropagation();
       hideToast();
       let initialTerm = getTerm?.();
+      console.log(`[BillInwardOutwardDocApp] ${label} search - initialTerm:`, initialTerm);
+      if (initialTerm === null) {
+        console.warn(`[BillInwardOutwardDocApp] ${label} search aborted - getTerm returned null`);
+        return; // Don't proceed if getTerm explicitly returned null
+      }
       await performLookupSearch({ term: initialTerm || "", label, searchFnName, idField, nameField });
-    });
+    };
+    
+    // Attach to button with capture phase to intercept clicks before they bubble
+    button.addEventListener("click", handleClick, true);
+    
+    // Also attach directly to icon child if exists
+    const icon = button.querySelector('i, svg');
+    if (icon) {
+      console.log(`[BillInwardOutwardDocApp] Also attaching click handler to icon for ${label}`);
+      icon.addEventListener("click", handleClick, true);
+    }
   }
 
   async function loadDocumentaryDataByApplicationId(applicationId) {
@@ -599,11 +680,7 @@
     }
   }
 
-  function setFieldValue(fieldName, value) {
-    const el = form?.querySelector(`[name="${fieldName}"]`);
-    if (!el) return;
-    el.value = value ?? "";
-  }
+  
 
   function getFormPayload() {
     if (!form) return {};
@@ -1010,40 +1087,6 @@
       });
     }
 
-    // Load BranchName when BranchID changes
-    const branchIdInput = form?.querySelector('[name="BranchID"]');
-    console.log("[BillInwardOutwardDocApp] BranchID input found?", !!branchIdInput, branchIdInput);
-    if (branchIdInput) {
-      console.log("[BillInwardOutwardDocApp] Attaching BranchID event listeners...");
-      
-      // Simple test handler
-      branchIdInput.addEventListener('input', () => {
-        console.log("[BillInwardOutwardDocApp] BranchID input event fired - value:", branchIdInput.value);
-      });
-      
-      branchIdInput.addEventListener('change', () => {
-        console.log("[BillInwardOutwardDocApp] BranchID change event fired - value:", branchIdInput.value);
-        void onLoadBranchName();
-      });
-      
-      branchIdInput.addEventListener('blur', () => {
-        console.log("[BillInwardOutwardDocApp] BranchID blur event fired - value:", branchIdInput.value);
-        void onLoadBranchName();
-      });
-      
-      branchIdInput.addEventListener('keydown', (e) => {
-        console.log("[BillInwardOutwardDocApp] BranchID keydown event fired - key:", e.key);
-        if (e.key === 'Enter') {
-          console.log("[BillInwardOutwardDocApp] BranchID Enter key pressed");
-          e.preventDefault();
-          void onLoadBranchName();
-        }
-      });
-      console.log("[BillInwardOutwardDocApp] BranchID event listeners attached successfully");
-    } else {
-      console.error("[BillInwardOutwardDocApp] BranchID input NOT FOUND!");
-    }
-
     // Auto-load when ApplicationID changes
     const applicationIdInput = form?.querySelector('[name="HeaderApplicationID"]');
     if (applicationIdInput) {
@@ -1066,189 +1109,63 @@
       });
     }
 
-    // ALSO monitor the ApplicationID field in the "Application Details" section
-    const detailsApplicationIdInput = form?.querySelector('[name="ApplicationID"]');
-    console.log("[BillInwardOutwardDocApp] ApplicationID (details) input found?", !!detailsApplicationIdInput, detailsApplicationIdInput);
-    if (detailsApplicationIdInput) {
-      console.log("[BillInwardOutwardDocApp] Attaching ApplicationID (details) event listeners...");
-      detailsApplicationIdInput.addEventListener('change', () => {
-        console.log("[BillInwardOutwardDocApp] ApplicationID (details section) change event fired");
-        void onLoadBillApplication();
-      });
-      
-      detailsApplicationIdInput.addEventListener('blur', () => {
-        console.log("[BillInwardOutwardDocApp] ApplicationID (details section) blur event fired");
-        void onLoadBillApplication();
-      });
-      
-      detailsApplicationIdInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          console.log("[BillInwardOutwardDocApp] ApplicationID (details section) Enter key pressed");
-          e.preventDefault();
-          void onLoadBillApplication();
-        }
-      });
-      console.log("[BillInwardOutwardDocApp] ApplicationID (details) event listeners attached successfully");
-    } else {
-      console.error("[BillInwardOutwardDocApp] ApplicationID (details) input NOT FOUND!");
-    }
-
     // Search Handlers - updated to use Header* field names
     attachSearchHandler("[data-branch-search]", () => form?.querySelector("[name=HeaderBranchID]")?.value, "searchBranches", "Branch", "HeaderBranchID", "HeaderBranchName");
-    attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=HeaderApplicationID]")?.value, "searchApplications", "Application", "HeaderApplicationID", "HeaderApplicationName");
+    // Ensure branch is set before application search so envelope uses correct OurBranchID
+    attachSearchHandler("[data-application-search]", () => {
+      const branch = form?.querySelector("[name=HeaderBranchID]")?.value
+        || form?.querySelector("[name=BranchID]")?.value
+        || "";
+      if (!branch) {
+        setToast("Please enter/select Branch ID first", "warning");
+        return null;
+      }
+      return form?.querySelector("[name=HeaderApplicationID]")?.value;
+    }, "searchApplications", "Application", "HeaderApplicationID", "HeaderApplicationName");
     attachSearchHandler("[data-client-search]", () => form?.querySelector("[name=HeaderClientID]")?.value, "searchClients", "Client", "HeaderClientID", "HeaderClientName");
     attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=HeaderAccountProductID]")?.value, "searchProducts", "Product", "HeaderAccountProductID", "HeaderAccountProductName");
     attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=HeaderAccountID]")?.value, "searchAccounts", "Account", "HeaderAccountID", "HeaderAccountName");
 
-    // Special handler for Application Details BranchID search - includes onLoadBranchName callback
+    // Currency Search Handlers
+    const currencySearchButtons = form?.querySelectorAll("[data-currency-search]");
+    currencySearchButtons?.forEach((button, index) => {
+      let currencyIdField, currencyNameField;
+      
+      // Determine which currency fields to use based on the button's position
+      const parentDiv = button.closest('.input-segmented');
+      const idInput = parentDiv?.querySelector('input[id$="CurrencyID"]');
+      const nameInput = parentDiv?.querySelector('input[id$="CurrencyName"]');
+      
+      if (idInput && nameInput) {
+        const idFieldName = idInput.id || idInput.name;
+        const nameFieldName = nameInput.id || nameInput.name;
+        
+        button.addEventListener("click", async () => {
+          const currentValue = document.getElementById(idFieldName)?.value || "";
+          try {
+            const result = await global.LookupService.showLookup(
+              "Currency",
+              "searchCurrencies",
+              idFieldName,
+              nameFieldName,
+              currentValue
+            );
+            if (result) {
+              console.log(`[BillInwardOutwardDocApp] Currency selected:`, result);
+            }
+          } catch (error) {
+            console.error(`[BillInwardOutwardDocApp] Currency search error:`, error);
+            setToast("Currency search failed", "danger");
+          }
+        });
+        console.log(`[BillInwardOutwardDocApp] Currency search handler attached for ${idFieldName}`);
+      }
+    });
+
+    /* REMOVED: Special handler for Application Details BranchID - this section was removed from HTML
     const appBranchSearchBtn = document.querySelector("[data-app-branch-search]");
-    console.log("[BillInwardOutwardDocApp] App branch search button found?", !!appBranchSearchBtn, appBranchSearchBtn);
-    if (appBranchSearchBtn) {
-      console.log("[BillInwardOutwardDocApp] Attaching app branch search handler...");
-      appBranchSearchBtn.addEventListener("click", async (event) => {
-        event.preventDefault();
-        console.log("[BillInwardOutwardDocApp] App branch search button clicked!");
-        hideToast();
-        const initialTerm = form?.querySelector("[name=BranchID]")?.value || "";
-        
-        // Perform the search
-        const cleaned = (initialTerm || "").trim();
-        const searchTerm = cleaned || "%";
-        const BillAccountService = global.BillAccountService;
-        
-        try {
-          const response = await BillAccountService.searchBranches(searchTerm);
-          let results = [];
-          
-          if (response?.success) {
-            if (Array.isArray(response.data)) {
-              results = response.data;
-            } else if (typeof response.data === 'object' && response.data !== null) {
-              results = response.data.Details01 || response.data.Details || response.data.TableResults || response.data.Result || response.data.Results || [];
-              if (results.length === 0) {
-                for (const key of Object.keys(response.data)) {
-                  if (Array.isArray(response.data[key]) && response.data[key].length > 0) {
-                    results = response.data[key];
-                    break;
-                  }
-                }
-              }
-            }
-          }
-          
-          // Show results with special callback
-          if (!results || results.length === 0) {
-            renderSearchFeedback("No Branch results found.", "warning");
-            return;
-          }
-
-          const modalId = `search-results-${Date.now()}`;
-          const firstResult = results[0];
-          const columnKeys = Object.keys(firstResult || {});
-          const displayKeys = columnKeys.filter(k =>
-            !['UpdateCount', 'EventID', 'NewData', 'CreatedOn', 'ModifiedOn', 'SupervisedOn'].includes(k)
-          );
-
-          const tableHeaders = displayKeys.slice(0, 5).map(key => `<th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">${key}</th>`).join('');
-
-          const modalHTML = `
-            <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
-              <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                  <div class="modal-header d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); color: white;">
-                    <h5 class="modal-title mb-0" style="color: white;">Branch Search Results (${results.length} found)</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="color: white; filter: brightness(0) invert(1);"></button>
-                  </div>
-                  <div class="modal-body">
-                    <div class="table-responsive">
-                      <table class="table table-hover table-sm">
-                        <thead style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">
-                          <tr>
-                            ${tableHeaders}
-                            <th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          ${results.slice(0, 50).map((item, idx) => `
-                            <tr data-result-index="${idx}">
-                              ${displayKeys.slice(0, 5).map(key => `<td>${item[key] || ''}</td>`).join('')}
-                              <td>
-                                <button type="button" class="btn btn-sm btn-primary select-result">
-                                  Select
-                                </button>
-                              </td>
-                            </tr>
-                          `).join('')}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-
-          const modalContainer = document.createElement('div');
-          modalContainer.innerHTML = modalHTML;
-          document.body.appendChild(modalContainer);
-
-          const modalEl = document.getElementById(modalId);
-          const modal = new (window.bootstrap?.Modal || window.Modal)(modalEl, { backdrop: 'static', keyboard: false });
-
-          // Function to handle selection
-          const selectBranchAt = async (resultIndex) => {
-            const idx = Number(resultIndex);
-            const result = results[idx];
-            
-            if (!result) {
-              console.error("[BillInwardOutwardDocApp] No result at index:", idx);
-              renderSearchFeedback("Could not select branch - no matching data found", "warning");
-              return;
-            }
-
-            console.log("[BillInwardOutwardDocApp] Branch selection handling:", { idx, result });
-
-            // Extract branch ID and name
-            const branchId = result.OurBranchID || result.BranchID || '';
-            const branchName = result.BranchName || '';
-
-            console.log("[BillInwardOutwardDocApp] Selected branch:", { branchId, branchName });
-
-            // Set the values
-            const branchIdField = form?.querySelector('[name="BranchID"]');
-            const branchNameField = form?.querySelector('[name="BranchName"]');
-
-            if (branchIdField) {
-              branchIdField.value = branchId;
-              console.log("[BillInwardOutwardDocApp] Set BranchID field to:", branchId);
-            }
-
-            if (branchNameField) {
-              branchNameField.value = branchName;
-              console.log("[BillInwardOutwardDocApp] Set BranchName field to:", branchName);
-            }
-
-            modal.hide();
-            renderSearchFeedback(`Branch selected: ${branchId}`, "success");
-
-            // Remove modal after brief delay
-            setTimeout(() => modalEl.remove(), 500);
-          };
-
-          // Wire selection buttons
-          modalEl.querySelectorAll('.select-result').forEach((btn, idx) => {
-            btn.addEventListener('click', async () => {
-              await selectBranchAt(idx);
-            });
-          });
-
-          modal.show();
-        } catch (error) {
-          console.error("[BillInwardOutwardDocApp] Search error:", error);
-          renderSearchFeedback(error?.message || "Search failed", "danger");
-        }
-      });
-    }
+    ... obsolete code removed ...
+    */
 
     // Blur & Double-click Handlers for auto-resolution - updated to use Header* field names
     const attachIdFieldHandlers = (idFieldName, nameFieldName, resolveFn) => {
@@ -1272,6 +1189,11 @@
     attachIdFieldHandlers("HeaderClientID", "HeaderClientName", resolveClientName);
     attachIdFieldHandlers("HeaderAccountProductID", "HeaderAccountProductName", resolveProductName);
     attachIdFieldHandlers("HeaderAccountID", "HeaderAccountName", resolveAccountName);
+    
+    // Currency field handlers
+    attachIdFieldHandlers("CurrencyID", "CurrencyName", resolveCurrencyName);
+    attachIdFieldHandlers("MarginCurrencyID", "MarginCurrencyName", resolveCurrencyName);
+    attachIdFieldHandlers("DocCurrencyID", "DocCurrencyName", resolveCurrencyName);
 
     // Auto-load name resolution for all ID fields on blur (tab out)
     // The blur handlers above are already wired, so when user enters an ID and tabs out,
