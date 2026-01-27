@@ -13,18 +13,6 @@
 </head>
 <body>
     <div class="base-rates-container">
-        <!-- Left Sidebar (minimal navigation) -->
-        <div class="base-rates-sidebar">
-            <div class="nav-section" data-nav-section>
-                <div class="nav-header">
-                    <span class="nav-label"><i class="bi bi-percent"></i>Base Rates</span>
-                </div>
-                <div class="nav-items">
-                    <div class="sidebar-item active" data-section="main"><i class="bi bi-file-earmark-text"></i>Main Form</div>
-                </div>
-            </div>
-        </div>
-
         <!-- Main Content -->
         <div class="base-rates-content">
             <div class="content-scroll">
@@ -97,6 +85,16 @@
                     <div class="card-header">
                         <h3><i class="bi bi-table"></i>Rate History</h3>
                     </div>
+                    
+                    <!-- Grid Command Buttons -->
+                    <div class="grid-actions">
+                        <button type="button" class="btn-form" id="cmdNew">New</button>
+                        <button type="button" class="btn-form btn-alter" id="cmdAlter" disabled>Alter</button>
+                        <button type="button" class="btn-form" id="cmdRemove" disabled>Remove</button>
+                        <button type="button" class="btn-form btn-update" id="cmdUpdate" disabled>Update</button>
+                        <button type="button" class="btn-form" id="cmdClear">Clear</button>
+                    </div>
+                    
                     <div class="table-container">
                         <table class="data-table" id="ratesGrid">
                             <thead>
@@ -112,15 +110,6 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
-
-                <!-- Grid Command Buttons -->
-                <div class="form-actions">
-                    <button type="button" class="btn-form" id="cmdNew">New</button>
-                    <button type="button" class="btn-form btn-alter" id="cmdAlter" disabled>Alter</button>
-                    <button type="button" class="btn-form" id="cmdRemove" disabled>Remove</button>
-                    <button type="button" class="btn-form btn-update" id="cmdUpdate" disabled>Update</button>
-                    <button type="button" class="btn-form" id="cmdClear">Clear</button>
                 </div>
 
                 <!-- Behind The Scene Card -->

@@ -45,101 +45,6 @@ body {
     padding: 8px;
 }
 
-/* Left Sidebar - Modern Card Style */
-.base-rates-sidebar {
-    width: 170px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    border: 1px solid var(--panel-border);
-    border-radius: 8px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    gap: 4px;
-    overflow-y: auto;
-    box-shadow: var(--shadow-sm);
-}
-
-/* Navigation Section */
-.nav-section {
-    margin-bottom: 8px;
-    border-radius: var(--radius);
-    overflow: hidden;
-}
-
-.nav-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 8px;
-    background: transparent;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-    user-select: none;
-}
-
-.nav-header:hover {
-    background: rgba(37, 99, 235, 0.05);
-}
-
-.nav-label {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.nav-label i {
-    color: var(--primary-blue);
-    font-size: 11px;
-    opacity: 0.9;
-    margin-right: 0;
-}
-
-.nav-items {
-    padding: 4px 0 4px 0;
-}
-
-.sidebar-item {
-    padding: 5px 8px 5px 24px;
-    font-size: 10px;
-    color: var(--text-muted);
-    cursor: pointer;
-    border-radius: 5px;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    font-weight: 500;
-    margin-bottom: 1px;
-    position: relative;
-}
-
-.sidebar-item:hover {
-    background: rgba(37, 99, 235, 0.05);
-    color: var(--primary-blue);
-    transform: translateX(2px);
-}
-
-.sidebar-item.active {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-}
-
-.sidebar-item i {
-    margin-right: 6px;
-    font-size: 10px;
-    width: 12px;
-    text-align: center;
-}
-
-.sidebar-item.active i {
-    color: white;
-}
-
 /* Main Content */
 .base-rates-content {
     flex: 1;
@@ -175,26 +80,28 @@ body {
 }
 
 .card-header {
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
-    padding: 5px 10px;
-    border-bottom: 1px solid var(--panel-border);
+    background: transparent;
+    padding: 12px 16px 10px 16px;
+    border-bottom: 2px solid var(--panel-border);
+    margin-bottom: 2px;
 }
 
 .card-header h3 {
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 600;
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 10px;
-    color: var(--primary-dark);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    gap: 8px;
+    color: var(--text-dark);
+    text-transform: none;
+    letter-spacing: 0;
 }
 
 .card-header h3 i {
     font-size: 16px;
     color: var(--primary-blue);
+    opacity: 0.85;
 }
 
 /* Form Grid */
@@ -498,6 +405,18 @@ body {
     border-top: none;
     margin-top: 0;
 }
+
+/* Grid Actions - Positioned above data grid */
+.grid-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    background: transparent;
+    border-bottom: 1px solid var(--border-color);
+    margin: 0;
+}
+
 
 .btn-form {
     min-width: 120px;
