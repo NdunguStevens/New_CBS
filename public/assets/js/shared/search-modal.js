@@ -20,6 +20,14 @@
       }
 
       try {
+        // Load CSS for search modal styling
+        if (!document.querySelector('link[href="/modules/shared/search-modal.css"]')) {
+          const cssLink = document.createElement('link');
+          cssLink.rel = 'stylesheet';
+          cssLink.href = '/modules/shared/search-modal.css';
+          document.head.appendChild(cssLink);
+        }
+
         // Load HTML template from file
         const response = await fetch('/modules/shared/search-modal.html');
         let html = await response.text();
