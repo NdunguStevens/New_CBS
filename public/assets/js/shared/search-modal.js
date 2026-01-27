@@ -20,16 +20,24 @@
       }
 
       try {
+        // Load CSS for search modal styling
+        if (!document.querySelector('link[href="/modules/shared/search-modal.css"]')) {
+          const cssLink = document.createElement('link');
+          cssLink.rel = 'stylesheet';
+          cssLink.href = '/modules/shared/search-modal.css';
+          document.head.appendChild(cssLink);
+        }
+
         // Load HTML template from file
         const response = await fetch('/modules/shared/search-modal.html');
         let html = await response.text();
-        
+
         // Replace template placeholders with actual prefix
         html = html.replace(/{{prefix}}/g, this.prefix);
 
         document.body.insertAdjacentHTML('beforeend', html);
         this.modalEl = document.getElementById(`${this.prefix}-search-modal`);
-        
+
         document.getElementById(`${this.prefix}-close`).addEventListener('click', () => this.close());
         document.getElementById(`${this.prefix}-ok`).addEventListener('click', () => this.close());
         document.getElementById(`${this.prefix}-search-btn`).addEventListener('click', () => this.executeSearch());
@@ -43,6 +51,11 @@
 
     open(config) {
       this.currentConfig = config;
+      // Set modal title if provided in config
+      const titleEl = document.getElementById(`${this.prefix}-title`);
+      if (titleEl && config.title) {
+        titleEl.textContent = config.title;
+      }
       this.renderCriteria(config.searchFields || []);
       this.show();
       setTimeout(() => this.executeSearch(), 80);
@@ -115,11 +128,11 @@
 
     normalizeResults(response) {
       if (!response) return [];
-      let results = response?.Details?.SearchResults 
-        || response?.Details 
-        || response?.data?.SearchResults 
-        || response?.data 
-        || response?.SearchResults 
+      let results = response?.Details?.SearchResults
+        || response?.Details
+        || response?.data?.SearchResults
+        || response?.data
+        || response?.SearchResults
         || response?.result?.ResultSets?.[0]
         || response?.result
         || response?.Data?.RecordSet
@@ -152,7 +165,33 @@
 
       try {
         const resp = await global.SearchService.search(payload);
-        const results = this.normalizeResults(resp);
+        let results = this.normalizeResults(resp);
+        console.log('[SearchModal] Raw results normalized:', results);
+
+        // Deduplicate if requested in config
+        if (this.currentConfig.uniqueBy && results.length > 0) {
+          const uniqueKeys = Array.isArray(this.currentConfig.uniqueBy)
+            ? this.currentConfig.uniqueBy
+            : [this.currentConfig.uniqueBy];
+
+          const seen = new Set();
+          results = results.filter(row => {
+            const rowKeys = Object.keys(row);
+            // Create a composite key based on the specified unique fields
+            const compositeKey = uniqueKeys.map(k => {
+              const targetK = k.toLowerCase();
+              const actualK = rowKeys.find(rk => rk.toLowerCase() === targetK);
+              const val = actualK ? row[actualK] : '';
+              return String(val).trim();
+            }).join('|');
+
+            if (seen.has(compositeKey)) return false;
+            seen.add(compositeKey);
+            return true;
+          });
+          console.log(`[SearchModal] Deduplicated ${results.length} unique records`);
+        }
+
         this.renderResults(results);
       } catch (err) {
         this.onError(err);
@@ -175,7 +214,14 @@
 
       emptyDiv.style.display = 'none';
       this.filteredResults = results;
-      const columns = Object.keys(results[0]);
+
+      // Determine columns to display: use config.displayFields or all keys from first result
+      let columns = [];
+      if (this.currentConfig && this.currentConfig.displayFields) {
+        columns = this.currentConfig.displayFields;
+      } else {
+        columns = Object.keys(results[0]).map(key => ({ key, label: key }));
+      }
 
       const table = document.createElement('table');
       table.style.width = '100%';
@@ -198,7 +244,7 @@
 
       columns.forEach(col => {
         const th = document.createElement('th');
-        th.textContent = col;
+        th.textContent = col.label;
         th.style.padding = '8px';
         th.style.textAlign = 'left';
         th.style.border = '1px solid #2868ab';
@@ -228,7 +274,25 @@
 
         columns.forEach(col => {
           const td = document.createElement('td');
-          td.textContent = row[col] || '';
+
+          // Case-insensitive key lookup
+          const rowKeys = Object.keys(row);
+          const targetKey = col.key.toLowerCase();
+          const actualKey = rowKeys.find(k => k.toLowerCase() === targetKey);
+
+          let val = actualKey ? row[actualKey] : '';
+
+          // Special fallback for Name/ClientName common mismatch
+          if (!val && targetKey === 'name') {
+            const nameKey = rowKeys.find(k => k.toLowerCase() === 'clientname');
+            if (nameKey) val = row[nameKey];
+          }
+          if (!val && targetKey === 'clientname') {
+            const nameKey = rowKeys.find(k => k.toLowerCase() === 'name');
+            if (nameKey) val = row[nameKey];
+          }
+
+          td.textContent = val || '';
           td.style.padding = '6px 8px';
           td.style.border = '1px solid #ddd';
           tr.appendChild(td);

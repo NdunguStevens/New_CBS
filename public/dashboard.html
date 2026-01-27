@@ -2895,6 +2895,11 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">LC/PO Account Application</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#lcpoAccountApplicationModal iframe'); if(iframe && iframe.contentWindow) { iframe.contentWindow.location.reload(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -9044,28 +9049,10 @@
     aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bill Inward/Outward Documentary Application</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
         <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe"
             src="modules/BillDiscounting/form/bill-inward-outward-documentary-application.html"
             title="Bill Inward/Outward Documentary Application Workspace" loading="lazy"></iframe>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
@@ -9076,18 +9063,6 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
       style="max-width: 98vw; height: 95vh;">
       <div class="modal-content h-100">
-        <div class="modal-header py-1 px-2 border-bottom shadow-sm handle"
-          style="cursor: move; background: linear-gradient(to right, #eef2f7, #ffffff);">
-          <div class="d-flex align-items-center gap-2">
-            <i class="fas fa-file-invoice text-primary"></i>
-            <h4 class="modal-title fs-6 fw-bold text-dark mb-0 py-1" data-window-title="Bill Contract Maintenance">Bill
-              Contract
-              Maintenance/Liquidation/Cancellation</h4>
-          </div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-        </div>
         <div class="modal-body p-0" style="overflow: hidden;">
           <iframe src="modules/BillDiscounting/form/bill-contract-maintenance.html"
             class="w-100 h-100 border-0"></iframe>
@@ -9236,21 +9211,6 @@
     data-bs-backdrop="static" data-window-icon="fas fa-file-circle-plus" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bill Account Application</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
         <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe" src="modules/BillDiscounting/form/bill-account-application.html"
             title="Bill Account Application Workspace" loading="lazy"></iframe>
