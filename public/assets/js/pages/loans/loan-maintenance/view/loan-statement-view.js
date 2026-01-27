@@ -9,6 +9,25 @@
     global.parent?.postMessage({ type: 'lm-subwindow-close' }, '*');
   }
 
+  // Helper to format money/amount fields
+  function formatMoney(val, isDebit = false) {
+    if (val === null || val === undefined || val === '') return '';
+    let num = Number(val);
+    if (isNaN(num)) return val;
+    let absVal = Math.abs(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (isDebit && num !== 0) {
+      // Show debits in red and brackets
+      return `<span style="color:#b91c1c;font-weight:bold">(${absVal})</span>`;
+    }
+    return `<span style="font-weight:bold">${val}</span>`;
+  }
+
+  // Helper to wrap any value in bold
+  function bold(val) {
+    if (val === null || val === undefined) return '';
+    return `<span style="font-weight:bold">${val}</span>`;
+  }
+
 
   const buttons = {
     view: $('[data-action="view"]'),
@@ -22,17 +41,14 @@
   const toDateEl = $('#ToDate');
   if (statementForSelect) {
     statementForSelect.value = 'CM';
-    // Set From and To Date for 'Current Month' on load in DD-MM-YYYY format
+    // Set From and To Date for 'Current Month' on load in YYYY-MM-DD format
     if (fromDateEl && toDateEl) {
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const firstDay = `01-${mm}-${yyyy}`;
-      const lastDay = new Date(yyyy, today.getMonth() + 1, 0);
-      const lastDayStr = `${String(lastDay.getDate()).padStart(2, '0')}-${mm}-${yyyy}`;
-      // Convert to DD-MM-YYYY if needed (should already be in correct format)
-      fromDateEl.value = firstDay;
-      toDateEl.value = lastDayStr;
+      const dd = String(today.getDate()).padStart(2, '0');
+      fromDateEl.value = `${yyyy}-${mm}-01`;
+      toDateEl.value = `${yyyy}-${mm}-${dd}`;
       fromDateEl.setAttribute('readonly', 'readonly');
       toDateEl.setAttribute('readonly', 'readonly');
     }
@@ -183,21 +199,21 @@
       statusEl.textContent = '';
       statusEl.style.display = 'none';
     }
-    for (const row of rows) {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${row.TrxDate ? row.TrxDate.split('T')[0] : ''}</td>
-        <td>${row.ValueDate ? row.ValueDate.split('T')[0] : ''}</td>
-        <td>${row.Particulars ?? ''}</td>
-        <td class="text-end">${row.Debit ?? ''}</td>
-        <td class="text-end">${row.Credit ?? ''}</td>
-        <td class="text-end">${row.Closing ?? ''}</td>
-        <td>${row.OperatorID ?? ''}</td>
-        <td>${row.SupervisorID ?? ''}</td>
-        <td>${row.TrxRowID ?? ''}</td>
-      `;
-      tbody.appendChild(tr);
-    }
+      for (const row of rows) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${bold(row.TrxDate ? row.TrxDate.split('T')[0] : '')}</td>
+          <td>${bold(row.ValueDate ? row.ValueDate.split('T')[0] : '')}</td>
+          <td>${bold(row.Particulars ?? '')}</td>
+          <td class="text-end">${formatMoney(row.Debit, true)}</td>
+          <td class="text-end">${formatMoney(row.Credit)}</td>
+          <td class="text-end">${formatMoney(row.Closing)}</td>
+          <td>${bold(row.OperatorID ?? '')}</td>
+          <td>${bold(row.SupervisorID ?? '')}</td>
+          <td>${bold(row.TrxRowID ?? '')}</td>
+        `;
+        tbody.appendChild(tr);
+      }
   }
 
   // Fetch and display loan statement
@@ -222,28 +238,19 @@
       alert('From Date and To Date are required.');
       return;
     }
-
-    // Convert DD-MM-YYYY to YYYY-MM-DD for validation and API
-    function toISODate(str) {
-      if (!str) return '';
-      const parts = str.split('-');
-      if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
-      return str;
-    }
-    const fromDateISO = toISODate(fromDateValue);
-    const toDateISO = toISODate(toDateValue);
-    if (!isValidDate(fromDateISO)) {
+    // Use input value directly (YYYY-MM-DD from <input type="date">)
+    if (!isValidDate(fromDateValue)) {
       alert('Invalid From Date format. Please select a valid date.');
       return;
     }
-    if (!isValidDate(toDateISO)) {
+    if (!isValidDate(toDateValue)) {
       alert('Invalid To Date format. Please select a valid date.');
       return;
     }
     // Convert date to smalldatetime format
     // From date: start of day (00:00:00), To date: end of day (23:59:59)
-    const FromDate = dateToSmallDateTime(fromDateISO, false);
-    const ToDate = dateToSmallDateTime(toDateISO, true);
+    const FromDate = dateToSmallDateTime(fromDateValue, false);
+    const ToDate = dateToSmallDateTime(toDateValue, true);
     if (!window.LoanStatementService) {
       console.error('LoanStatementService not loaded');
       alert('Error: Service not loaded. Please refresh the page.');
