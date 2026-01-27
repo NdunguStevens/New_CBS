@@ -437,6 +437,9 @@
             <button class="btn-sidebar btn-secondary" id="cancelBtn">
                 <i class="bi bi-x-circle"></i> Cancel
             </button>
+            <button class="btn-sidebar btn-outline-secondary" id="clearFormBtn">
+                <i class="bi bi-eraser"></i> Clear Form
+            </button>
         </div>
     </div>
 
@@ -535,77 +538,93 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Rejection Confirmation Modal (GitHub-style) -->
+    <!-- Delete Confirmation Modal (Modern Kairo Style) -->
     <div class="modal fade" id="rejectLoanModal" tabindex="-1" aria-labelledby="rejectLoanModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content kairo-modal-content">
-                <div class="modal-header kairo-modal-header text-white">
-                    <h5 class="modal-title" id="rejectLoanModalLabel"><i class="bi bi-trash3-fill me-2"></i>Delete Application</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content kairo-delete-modal">
+                <div class="modal-header kairo-delete-header">
+                    <div class="kairo-header-icon">
+                        <i class="bi bi-trash3-fill"></i>
+                    </div>
+                    <h5 class="modal-title" id="rejectLoanModalLabel">Delete Application</h5>
+                    <button type="button" class="kairo-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
-                <div class="modal-body p-4">
-                    <div class="d-flex align-items-start mb-3">
-                        <div class="bg-danger bg-opacity-10 text-danger rounded-circle p-3 me-3">
-                            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                <div class="modal-body kairo-delete-body">
+                    <div class="kairo-warning-box">
+                        <div class="kairo-warning-icon">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
                         </div>
-                        <div>
-                            <h6 class="fw-bold mb-1">This action cannot be undone</h6>
-                            <p class="text-secondary small mb-0">This will permanently delete the loan application <strong id="deleteAppIdDisplay" class="text-danger"></strong>.</p>
+                        <div class="kairo-warning-text">
+                            <h6>This action cannot be undone</h6>
+                            <p>This will permanently delete the loan application <strong id="deleteAppIdDisplay"></strong></p>
                         </div>
                     </div>
                     
-                    <div class="alert alert-warning py-2 px-3 small mb-3">
-                        <i class="bi bi-info-circle-fill me-1"></i>
-                        Please read this carefully before proceeding.
+                    <div class="kairo-info-box">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>Please review carefully before proceeding with deletion.</span>
                     </div>
                     
-                    <div class="mb-3">
-                        <label for="rejectionReasonInput" class="form-label small fw-bold">Reason for Deletion <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="rejectionReasonInput" rows="2" placeholder="e.g., Customer request, Duplicate entry, Data error..."></textarea>
-                        <div class="invalid-feedback" id="reasonError">Please provide a reason for deletion.</div>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label for="confirmDeleteInput" class="form-label small">
-                            To confirm, type <strong class="text-danger" id="confirmDeleteText"></strong> below:
+                    <div class="kairo-form-group">
+                        <label for="rejectionReasonInput">
+                            Reason for Deletion <span class="required">*</span>
                         </label>
-                        <input type="text" class="form-control" id="confirmDeleteInput" placeholder="Type the Application ID to confirm" autocomplete="off">
-                        <div class="invalid-feedback" id="confirmError">Please type the Application ID exactly to confirm.</div>
+                        <textarea id="rejectionReasonInput" rows="2" placeholder="e.g., Customer request, Duplicate entry, Data error..."></textarea>
+                        <div class="kairo-error-msg" id="reasonError">Please provide a reason for deletion.</div>
+                    </div>
+                    
+                    <div class="kairo-form-group">
+                        <label for="confirmDeleteInput">
+                            To confirm, type <strong id="confirmDeleteText"></strong> below:
+                        </label>
+                        <input type="text" id="confirmDeleteInput" placeholder="Type the Application ID to confirm" autocomplete="off">
+                        <div class="kairo-error-msg" id="confirmError">Please type the Application ID exactly to confirm.</div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0 pb-4 px-4">
-                    <button type="button" class="btn btn-light text-secondary fw-medium px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-danger px-4" id="confirmRejectBtn" disabled>
-                        <i class="bi bi-trash3 me-1"></i> I understand, delete this application
+                <div class="modal-footer kairo-delete-footer">
+                    <button type="button" class="kairo-btn kairo-btn-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="button" class="kairo-btn kairo-btn-delete" id="confirmRejectBtn" disabled>
+                        <i class="bi bi-trash3"></i> Delete Application
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Generic Confirmation Modal -->
+    <!-- Generic Confirmation Modal (Modern Kairo Style) -->
     <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content kairo-modal-content">
-                <div class="modal-header kairo-modal-header text-white">
-                    <h5 class="modal-title" id="confirmActionModalLabel"><i class="bi bi-question-circle-fill me-2" id="confirmActionIcon"></i><span id="confirmActionTitle">Confirm Action</span></h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content kairo-action-modal">
+                <div class="modal-header kairo-action-header" id="confirmActionHeader">
+                    <div class="kairo-header-icon" id="confirmActionIconWrapper">
+                        <i class="bi bi-question-circle-fill" id="confirmActionIcon"></i>
+                    </div>
+                    <h5 class="modal-title" id="confirmActionModalLabel"><span id="confirmActionTitle">Confirm Action</span></h5>
+                    <button type="button" class="kairo-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
-                <div class="modal-body p-4">
-                    <div class="d-flex align-items-start mb-3">
-                        <div class="rounded-circle p-3 me-3" id="confirmActionIconWrapper" style="background: rgba(74, 144, 226, 0.1);">
-                            <i class="bi bi-info-circle-fill fs-4 text-primary" id="confirmActionBodyIcon"></i>
+                <div class="modal-body kairo-action-body">
+                    <div class="kairo-action-message">
+                        <div class="kairo-action-icon-lg" id="confirmActionBodyIconWrapper">
+                            <i class="bi bi-info-circle-fill" id="confirmActionBodyIcon"></i>
                         </div>
-                        <div>
-                            <h6 class="fw-bold mb-1" id="confirmActionHeading">Confirm Action</h6>
-                            <p class="text-secondary small mb-0" id="confirmActionMessage">Are you sure you want to proceed?</p>
+                        <div class="kairo-action-text">
+                            <h6 id="confirmActionHeading">Confirm Action</h6>
+                            <p id="confirmActionMessage">Are you sure you want to proceed?</p>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0 pb-4 px-4">
-                    <button type="button" class="btn btn-light text-secondary fw-medium px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn px-4" id="confirmActionBtn">
-                        <i class="bi me-1" id="confirmActionBtnIcon"></i><span id="confirmActionBtnText">Confirm</span>
+                <div class="modal-footer kairo-action-footer">
+                    <button type="button" class="kairo-btn kairo-btn-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="button" class="kairo-btn kairo-btn-confirm" id="confirmActionBtn">
+                        <i class="bi bi-check-circle" id="confirmActionBtnIcon"></i> <span id="confirmActionBtnText">Confirm</span>
                     </button>
                 </div>
             </div>
