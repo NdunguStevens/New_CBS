@@ -26,12 +26,6 @@
   function setEditable(enabled) {
     const editable = form.querySelectorAll('[data-editable="true"]');
     editable.forEach((el) => {
-      if (el.id === 'BranchID' || el.id === 'branchId' || el.id === 'OurBranchID') {
-        el.disabled = false;
-        el.readOnly = false;
-        return;
-      }
-
       if (el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
         el.disabled = !enabled;
         el.readOnly = !enabled && el.tagName === 'INPUT' && el.type !== 'checkbox' && el.type !== 'radio';
@@ -45,10 +39,6 @@
 
     const lookups = form.querySelectorAll('[data-lookup]');
     lookups.forEach((btn) => {
-      if (btn.getAttribute('data-lookup') === 'branch') {
-        btn.disabled = false;
-        return;
-      }
       btn.disabled = !enabled;
     });
 
@@ -67,18 +57,31 @@
     const btnCancel = q('[data-scr-action="cancel"]');
     const btnShowImage = q('[data-scr-action="show-image"]');
 
-    const canEdit = state.mode === 'edit' || state.mode === 'add';
+    const approve = q('[data-scr-workflow="approve"]');
+    const reject = q('[data-scr-workflow="reject"]');
 
+    if (state.mode === 'view') {
+      if (btnView) btnView.disabled = false;
+      if (btnAdd) btnAdd.disabled = false;
+      if (btnEdit) btnEdit.disabled = true;
+      if (btnDelete) btnDelete.disabled = true;
+      if (btnSave) btnSave.disabled = true;
+      if (btnCancel) btnCancel.disabled = true;
+      if (btnShowImage) btnShowImage.disabled = true;
+      if (approve) approve.disabled = true;
+      if (reject) reject.disabled = true;
+      return;
+    }
+
+    // For add/edit modes, keep previous logic
+    const canEdit = state.mode === 'edit' || state.mode === 'add';
     if (btnView) btnView.disabled = false;
     if (btnAdd) btnAdd.disabled = canEdit;
-    if (btnEdit) btnEdit.disabled = canEdit; // enable after view/load
-    if (btnDelete) btnDelete.disabled = canEdit; // enable after view/load
+    if (btnEdit) btnEdit.disabled = canEdit;
+    if (btnDelete) btnDelete.disabled = canEdit;
     if (btnSave) btnSave.disabled = !canEdit;
     if (btnCancel) btnCancel.disabled = !canEdit;
     if (btnShowImage) btnShowImage.disabled = true;
-
-    const approve = q('[data-scr-workflow="approve"]');
-    const reject = q('[data-scr-workflow="reject"]');
     if (approve) approve.disabled = true;
     if (reject) reject.disabled = true;
   }
@@ -245,7 +248,7 @@
   }
 
   // Start in view mode; fields non-editable until Add/Edit
-  setMode('view');
+  setMode('add');
 
   // Ensure bootstrap tabs are initialized for older browsers
   const tabTriggers = [].slice.call(document.querySelectorAll('button[data-bs-toggle="tab"]'));
