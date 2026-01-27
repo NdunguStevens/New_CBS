@@ -1,37 +1,43 @@
-/* Product Search Modal Styling - Modern Theme Matching Loan Application */
-/* Reuses the same styles as other search modals */
+/* =====================================================
+   PRODUCT SEARCH MODAL - MATCHING LOAN APPLICATION THEME
+   Field sizes, fonts, and appearance match the main form
+   ===================================================== */
 
 :root {
-    --primary-blue: #4A90E2;
-    --primary-dark: #357ABD;
-    --success: #27AE60;
-    --secondary-gray: #F5F7FA;
-    --border-color: #DDE6ED;
-    --text-dark: #2C3E50;
-    --text-gray: #5A6C7D;
-    --white: #FFFFFF;
+    --primary-blue: #2563eb;
+    --primary-dark: #1e40af;
+    --primary-light: #60a5fa;
+    --secondary-gray: #f8fafc;
+    --border-color: #cbd5e1;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --white: #ffffff;
+    --success: #10b981;
+    --success-dark: #059669;
 }
 
+/* Modal Container */
 #productSearchModal .modal-dialog {
-    max-width: 750px;
+    max-width: 700px;
 }
 
 #productSearchModal .modal-content {
-    border-radius: 6px;
     border: 1px solid var(--border-color);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
 }
 
+/* Modal Header - Matches loan application cards */
 #productSearchModal .modal-header {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
-    border-bottom: none;
-    padding: 10px 15px;
-    border-radius: 6px 6px 0 0;
+    padding: 8px 12px;
+    border: none;
 }
 
 #productSearchModal .modal-title {
-    font-size: 12px;
+    color: white;
+    font-size: 11px;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -39,139 +45,164 @@
 }
 
 #productSearchModal .modal-title i {
-    font-size: 13px;
+    font-size: 12px;
 }
 
 #productSearchModal .btn-close {
     filter: brightness(0) invert(1);
     opacity: 0.8;
-    font-size: 10px;
+    font-size: 8px;
+    padding: 6px;
 }
 
 #productSearchModal .btn-close:hover {
     opacity: 1;
 }
 
+/* Modal Body */
 #productSearchModal .modal-body {
-    padding: 12px;
-    background-color: var(--secondary-gray);
+    padding: 10px;
+    background: var(--secondary-gray);
 }
 
+/* Search Section - Matches form-card styling */
 #productSearchModal .search-section {
-    background: white;
-    padding: 12px;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    border: 1px solid var(--border-color);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
 }
 
 #productSearchModal .search-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 10px;
 }
 
 #productSearchModal .search-field {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     gap: 4px;
 }
 
+/* Labels - Matching loan application labels */
 #productSearchModal .search-label {
-    font-size: 11px;
+    min-width: 80px;
+    font-size: 10px;
     font-weight: 600;
-    color: var(--text-dark);
+    color: var(--primary-blue);
+    text-align: right;
+    padding-right: 4px;
 }
 
+/* Input Group - Matching input-display-group */
 #productSearchModal .search-input-group {
     display: flex;
+    align-items: stretch;
     border: 1px solid var(--border-color);
     border-radius: 4px;
+    background: var(--white);
     overflow: hidden;
-    background: white;
+    height: 18px;
+    flex: 1;
+    transition: all 0.2s ease;
 }
 
+#productSearchModal .search-input-group:focus-within {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* Select dropdown - Matching form styling */
 #productSearchModal .search-select {
-    flex: 0 0 90px;
-    padding: 6px 8px;
-    font-size: 11px;
+    flex: 0 0 70px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 800;
     border: none;
     border-right: 1px solid var(--border-color);
-    background-color: var(--secondary-gray);
+    background: var(--secondary-gray);
     color: var(--text-dark);
     cursor: pointer;
     outline: none;
+    height: 100%;
 }
 
 #productSearchModal .search-select:focus {
-    background-color: #e8f0fe;
+    background: rgba(37, 99, 235, 0.05);
 }
 
+/* Text Input - Matching form-input styling */
 #productSearchModal .search-input {
     flex: 1;
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 800;
     border: none;
     outline: none;
     color: var(--text-dark);
+    background: var(--white);
+    height: 100%;
 }
 
 #productSearchModal .search-input:focus {
-    background-color: #f8fbff;
+    background: rgba(37, 99, 235, 0.05);
 }
 
 #productSearchModal .search-input::placeholder {
-    color: var(--text-gray);
-    opacity: 0.6;
+    color: var(--text-muted);
+    font-weight: 500;
+    opacity: 0.7;
 }
 
+/* Search Action Buttons - Matching btn-sidebar style */
 #productSearchModal .search-actions {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 #productSearchModal .search-btn {
-    padding: 7px 20px;
-    font-size: 11px;
-    font-weight: 500;
-    border: 1px solid;
+    padding: 4px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    outline: none;
+    gap: 4px;
+    background: var(--white);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 #productSearchModal .search-btn i {
-    font-size: 12px;
+    font-size: 10px;
 }
 
 #productSearchModal .search-btn-primary {
-    border-color: var(--primary-blue);
     color: var(--primary-blue);
-    background: white;
+    border-color: var(--primary-blue);
 }
 
 #productSearchModal .search-btn-primary:hover:not(:disabled) {
     background: var(--primary-blue);
     color: white;
-    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
 }
 
 #productSearchModal .search-btn-secondary {
-    border-color: #95A5A6;
-    color: #95A5A6;
-    background: white;
+    color: var(--text-muted);
 }
 
 #productSearchModal .search-btn-secondary:hover:not(:disabled) {
-    background: #95A5A6;
-    color: white;
-    box-shadow: 0 2px 4px rgba(149, 165, 166, 0.3);
+    background: #f1f5f9;
+    transform: translateY(-1px);
 }
 
 #productSearchModal .search-btn:disabled {
@@ -179,35 +210,43 @@
     cursor: not-allowed;
 }
 
+/* Results Header - Matching card-header */
 #productSearchModal .results-header {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
-    padding: 6px 12px;
-    font-size: 11px;
-    font-weight: 600;
-    border-radius: 4px 4px 0 0;
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
     display: flex;
     align-items: center;
     gap: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 #productSearchModal .results-header i {
-    font-size: 12px;
+    font-size: 11px;
+    color: var(--primary-blue);
 }
 
+/* Results Table Wrapper */
 #productSearchModal .results-table-wrapper {
-    background: white;
-    border: 1px solid var(--border-color);
+    background: var(--white);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     border-top: none;
-    border-radius: 0 0 4px 4px;
-    max-height: 350px;
+    border-radius: 0 0 6px 6px;
+    max-height: 200px;
     overflow-y: auto;
 }
 
+/* Table - Matching data-table styling */
 #productSearchModal .results-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 #productSearchModal .results-table thead {
@@ -217,19 +256,21 @@
 }
 
 #productSearchModal .results-table thead th {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
+    background: #f1f5f9;
+    color: var(--text-muted);
     font-weight: 600;
-    font-size: 11px;
-    padding: 8px 10px;
+    font-size: 10px;
+    padding: 6px 8px;
     text-align: left;
-    border: none;
+    border-bottom: 1px solid var(--border-color);
 }
 
 #productSearchModal .results-table tbody td {
-    padding: 7px 10px;
-    border-bottom: 1px solid #F0F3F5;
+    padding: 5px 8px;
+    border-bottom: 1px solid #f1f5f9;
     color: var(--text-dark);
+    font-size: 10px;
+    font-weight: 500;
 }
 
 #productSearchModal .results-table tbody tr {
@@ -238,54 +279,55 @@
 }
 
 #productSearchModal .results-table tbody tr:hover {
-    background-color: #F8FAFB;
+    background: var(--secondary-gray);
 }
 
 #productSearchModal .results-table tbody tr.table-active {
-    background-color: #E3F2FD;
-    font-weight: 500;
+    background: #dbeafe;
 }
 
 #productSearchModal .results-table tbody tr.table-active td {
     color: var(--primary-blue);
+    font-weight: 600;
 }
 
 #productSearchModal .results-table tbody .no-results {
     text-align: center;
-    color: var(--text-gray);
+    color: var(--text-muted);
     font-style: italic;
-    padding: 30px;
+    padding: 25px;
 }
 
 #productSearchModal .results-table tbody .no-results i {
-    font-size: 16px;
+    font-size: 18px;
     display: block;
-    margin-bottom: 8px;
-    opacity: 0.5;
+    margin-bottom: 6px;
+    opacity: 0.4;
 }
 
+/* Pagination - Matching button styles */
 #productSearchModal .pagination-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0 0;
+    padding: 8px 0 0;
 }
 
 #productSearchModal .pagination-buttons {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
 #productSearchModal .pagination-btn {
-    padding: 6px 12px;
-    font-size: 11px;
-    font-weight: 500;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 600;
     border: 1px solid var(--primary-blue);
     border-radius: 4px;
-    background: white;
+    background: var(--white);
     color: var(--primary-blue);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -304,61 +346,59 @@
 }
 
 #productSearchModal .pagination-info {
-    font-size: 11px;
-    color: var(--text-gray);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
+/* Modal Footer */
 #productSearchModal .modal-footer {
-    background-color: var(--secondary-gray);
+    background: var(--secondary-gray);
     border-top: 1px solid var(--border-color);
-    padding: 10px 15px;
-    border-radius: 0 0 6px 6px;
+    padding: 8px 12px;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
 }
 
 #productSearchModal .modal-btn {
-    padding: 7px 18px;
-    font-size: 11px;
-    font-weight: 500;
-    border: 1px solid;
+    padding: 5px 16px;
+    font-size: 10px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-width: 85px;
-    justify-content: center;
+    background: var(--white);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 #productSearchModal .modal-btn i {
-    font-size: 12px;
+    font-size: 10px;
 }
 
 #productSearchModal .modal-btn-secondary {
-    border-color: #95A5A6;
-    color: #95A5A6;
-    background: white;
+    color: var(--text-muted);
 }
 
 #productSearchModal .modal-btn-secondary:hover:not(:disabled) {
-    background: #95A5A6;
-    color: white;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    background: #f1f5f9;
+    transform: translateY(-1px);
 }
 
 #productSearchModal .modal-btn-success {
-    border-color: var(--success);
     color: var(--success);
-    background: white;
+    border-color: var(--success);
 }
 
 #productSearchModal .modal-btn-success:hover:not(:disabled) {
     background: var(--success);
     color: white;
-    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
 }
 
 #productSearchModal .modal-btn:disabled {
@@ -366,6 +406,7 @@
     cursor: not-allowed;
 }
 
+/* Scrollbar - Matching loan application */
 #productSearchModal .results-table-wrapper::-webkit-scrollbar {
     width: 6px;
 }
@@ -380,9 +421,10 @@
 }
 
 #productSearchModal .results-table-wrapper::-webkit-scrollbar-thumb:hover {
-    background: var(--text-gray);
+    background: var(--text-muted);
 }
 
+/* Responsive */
 @media (max-width: 768px) {
     #productSearchModal .modal-dialog {
         max-width: 95%;
@@ -393,12 +435,14 @@
         grid-template-columns: 1fr;
     }
 
-    #productSearchModal .results-table {
-        font-size: 10px;
+    #productSearchModal .search-field {
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    #productSearchModal .results-table thead th,
-    #productSearchModal .results-table tbody td {
-        padding: 6px 8px;
+    #productSearchModal .search-label {
+        text-align: left;
+        min-width: auto;
+        margin-bottom: 2px;
     }
 }
