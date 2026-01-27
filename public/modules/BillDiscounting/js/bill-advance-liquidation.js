@@ -224,12 +224,21 @@
         attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=LoanProductID]")?.value, "searchProducts", "Loan Product", "ProductID", "ProductName");
         attachSearchHandler("[data-loan-account-search]", () => form?.querySelector("[name=LoanAccountID]")?.value, "searchAccounts", "Loan Account", "AccountID", "AccountName");
 
-        // Blur Handlers
-        form?.querySelector("[name=BranchID]")?.addEventListener("blur", () => updateName("BranchID", "BranchName", resolveBranchName));
-        form?.querySelector("[name=ApplicationID]")?.addEventListener("blur", () => updateName("ApplicationID", "ApplicationName", resolveApplicationName));
-        form?.querySelector("[name=DebitAccountID]")?.addEventListener("blur", () => updateName("DebitAccountID", "AccountName", resolveAccountName));
-        form?.querySelector("[name=LoanProductID]")?.addEventListener("blur", () => updateName("LoanProductID", "ProductName", resolveProductName));
-        form?.querySelector("[name=LoanAccountID]")?.addEventListener("blur", () => updateName("LoanAccountID", "AccountName", resolveAccountName));
+        // Blur Handlers - Using event delegation to survive form clears/refreshes
+        form?.addEventListener("blur", (e) => {
+            console.log("[BillAdvanceLiquidation] Blur event on:", e.target.name);
+            if (e.target.name === "BranchID") {
+                updateName("BranchID", "BranchName", resolveBranchName);
+            } else if (e.target.name === "ApplicationID") {
+                updateName("ApplicationID", "ApplicationName", resolveApplicationName);
+            } else if (e.target.name === "DebitAccountID") {
+                updateName("DebitAccountID", "AccountName", resolveAccountName);
+            } else if (e.target.name === "LoanProductID") {
+                updateName("LoanProductID", "ProductName", resolveProductName);
+            } else if (e.target.name === "LoanAccountID") {
+                updateName("LoanAccountID", "AccountName", resolveAccountName);
+            }
+        }, true);
 
         // Auto-load name resolution for all ID fields on blur (tab out)
         // The blur handlers above automatically populate name fields when user tabs out after entering an ID

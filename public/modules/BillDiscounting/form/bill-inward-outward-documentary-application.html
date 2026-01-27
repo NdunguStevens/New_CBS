@@ -37,19 +37,22 @@
 </head>
 
 <body data-page="bill-inward-outward-documentary-application" class="tf-modern">
-  <div class="tf-title-bar" role="banner">
+  <div class="tf-title-bar" role="banner" style="pointer-events: auto; user-select: none;">
     <div class="tf-title-bar-left">
       <span class="tf-title-text">Bill Inward/Outward Documentary Application</span>
     </div>
-    <div class="tf-title-bar-right" aria-label="Window controls">
-      <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh" aria-label="Refresh">
+    <div class="tf-title-bar-right" aria-label="Window controls" style="pointer-events: auto;">
+      <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh" aria-label="Refresh" style="pointer-events: auto; cursor: pointer;">
         <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
       </button>
-      <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize" aria-label="Minimize">
+      <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize" aria-label="Minimize" style="pointer-events: auto; cursor: pointer;">
         <i class="bi bi-dash-lg" aria-hidden="true"></i>
       </button>
-      <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize" aria-label="Maximize">
+      <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize" aria-label="Maximize" style="pointer-events: auto; cursor: pointer;">
         <i class="bi bi-square" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="tf-title-btn" data-action="close" title="Close" aria-label="Close" style="color: #dc3545; pointer-events: auto; cursor: pointer;">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
     </div>
   </div>
@@ -63,7 +66,6 @@
     <div class="module-layout">
       <!-- Sidebar -->
       <aside class="sidebar">
-        <div class="sidebar-title">Bill Inward/Outward Documentary</div>
         <div class="nav-section">
           <button type="button" class="nav-toggle">
             <i class="bi bi-pencil-square"></i>
@@ -129,6 +131,7 @@
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="HeaderApplicationID" placeholder="Application ID">
                   <button type="button" class="btn-inline-search" data-application-search><i class="bi bi-search"></i></button>
+                  <button type="button" id="btn-load-bill-application" class="btn-inline-search" title="Load Application Data"><i class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
@@ -303,73 +306,6 @@
                   <div class="form-control-group full-row">
                     <label class="form-label"><span>Remarks</span></label>
                     <textarea class="form-control" name="ApplicationRemarks" rows="2" placeholder="Enter remarks..."></textarea>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Application Details Card (Original) -->
-              <section class="card">
-                <div class="card-header">
-                  <span>Application Details</span>
-                </div>
-                <div class="card-body form-grid two-col tf-header-grid">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Branch ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="BranchID" placeholder="Branch ID">
-                      <button type="button" class="btn-inline-search" data-branch-search><i
-                          class="bi bi-search"></i></button>
-                      <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name"
-                        readonly>
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Application ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="ApplicationID" placeholder="App ID">
-                      <button type="button" class="btn-inline-search" data-application-search><i
-                          class="bi bi-search"></i></button>
-                      <input type="text" class="form-control segment-desc" name="ApplicationName" placeholder="" readonly aria-label="Application Name">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Application Date</span></label>
-                    <input type="date" class="form-control" name="ApplicationDate">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Application Status</span></label>
-                    <input type="text" class="form-control" name="ApplicationStatus" placeholder="Application Status"
-                      readonly>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Client ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="ClientID" placeholder="Client ID">
-                      <button type="button" class="btn-inline-search" data-client-search><i
-                          class="bi bi-search"></i></button>
-                      <input type="text" class="form-control segment-desc" name="ClientName" placeholder="Client Name"
-                        readonly>
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Product ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="ProductID" placeholder="Product ID">
-                      <button type="button" class="btn-inline-search" data-product-search><i
-                          class="bi bi-search"></i></button>
-                      <input type="text" class="form-control segment-desc" name="ProductName" placeholder="Product Name"
-                        readonly>
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Account ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="AccountID" placeholder="Account ID">
-                      <button type="button" class="btn-inline-search" data-account-search><i
-                          class="bi bi-search"></i></button>
-                      <input type="text" class="form-control segment-desc" name="AccountName" placeholder="Account Name"
-                        readonly>
-                    </div>
                   </div>
                 </div>
               </section>
@@ -961,10 +897,54 @@
             </div>
           </div>
 
+          <!-- Marginable Section -->
+          <section class="card shadow-sm mt-3">
+            <div class="card-header">
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" name="Marginable" id="marginableCheck">
+                <label class="form-check-label fw-bold" for="marginableCheck">Marginable</label>
+              </div>
+            </div>
+            <div class="card-body form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label"><span>Margin Type</span></label>
+                <select class="form-control" name="MarginType">
+                  <option value="">--Select--</option>
+                  <option value="Percentage">Percentage</option>
+                  <option value="Amount">Amount</option>
+                </select>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><span>Margin Account ID</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="MarginAccountID" placeholder="Account ID">
+                  <button type="button" class="btn-inline-search" data-margin-account-search><i class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-desc" name="MarginAccountName" placeholder="Account Name" readonly>
+                </div>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><span>Margin Amount/Percentage</span></label>
+                <input type="number" class="form-control" name="MarginAmountPercentage" placeholder="0.00" step="0.01">
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><span>Account Margin Amount</span></label>
+                <input type="number" class="form-control" name="AccountMarginAmount" placeholder="0.00" step="0.01" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label"><span>Margin Currency</span></label>
+                <div class="input-segmented">
+                  <input type="text" class="form-control segment-id" name="MarginCurrency" placeholder="Currency">
+                  <button type="button" class="btn-inline-search" data-margin-currency-search><i class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-desc" name="MarginCurrencyName" placeholder="Currency Name" readonly>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <!-- Behind The Scene Card -->
           <section class="card shadow-sm mt-3">
             <div class="card-header">
-              <span>Behind The Scene</span>
+              <span>Audit & Behind The Scene</span>
             </div>
             <div class="card-body form-grid two-col">
               <div class="form-control-group">
