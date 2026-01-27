@@ -201,6 +201,12 @@ editBtn.addEventListener('click', enableEdit);
 deleteBtn.addEventListener('click', deleteApplication);
 saveBtn.addEventListener('click', saveApplication);
 cancelBtn.addEventListener('click', cancelOperation);
+
+// Clear Form button
+const clearFormBtn = document.getElementById('clearFormBtn');
+if (clearFormBtn) {
+    clearFormBtn.addEventListener('click', clearFormKeepBranch);
+}
 alterBtn.addEventListener('click', alterApplication);
 updateBtn.addEventListener('click', updateApplication);
 
@@ -1328,6 +1334,73 @@ function clearForm() {
     currentApplication = null;
 }
 
+/**
+ * Clear form but keep Branch ID and Client Branch ID
+ * Used by the Clear Form button
+ */
+function clearFormKeepBranch() {
+    // Store current branch values
+    const currentBranchId = branchId.value;
+    const currentBranchName = branchName.value;
+    const currentClientBranchId = clientBranchId.value;
+    const currentClientBranchName = clientBranchName.value;
+    
+    // Reset Application ID field state first
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
+    // Clear all fields except branch
+    centerId.value = '';
+    centerName.value = '';
+    groupId.value = '';
+    applicationId.value = '';
+    applicationName.value = '';
+    applicationDate.value = new Date().toISOString().split('T')[0];
+    clientId.value = '';
+    clientName.value = '';
+    productId.value = '';
+    productName.value = '';
+    repaymentAccountId.value = '';
+    repaymentAccountName.value = '';
+    donorId.value = '';
+    donorName.value = '';
+    lineOfBusiness.value = '';
+    loanPurpose.value = '';
+    officerId.value = '';
+    officerName.value = '';
+    loanAmount.value = '';
+    currencyId.value = '';
+    term.value = '';
+    interestRate.value = '';
+    commissionRate.value = '';
+    taxRate.value = '';
+    effectiveRate.value = '';
+    disbursementDate.value = '';
+    monthlyProfit.value = '';
+    monthlyTurnOver.value = '';
+    totalAssets.value = '';
+    businessLocation.value = '';
+    businessStatus.value = '';
+    startupCapital.value = '';
+    collateralType.value = '';
+    spread.value = '';
+    loanLimitType.value = '';
+    fileNumber.value = '';
+    applicationStatus.value = '';
+    salesOfficerId.value = '';
+    salesOfficerName.value = '';
+    
+    // Restore branch values
+    branchId.value = currentBranchId;
+    branchName.value = currentBranchName;
+    clientBranchId.value = currentClientBranchId;
+    clientBranchName.value = currentClientBranchName;
+    
+    currentApplication = null;
+    
+    showMessage('Form cleared. Branch ID retained.', 'info');
+}
+
 function loadApplicationData(data) {
     console.log('[loadApplicationData] Raw data from API:', data);
     
@@ -1838,7 +1911,7 @@ function searchProduct() {
     // Open product search modal
     if (window.ProductSearchModal) {
         console.log('Opening ProductSearchModal');
-        ProductSearchModal.open((selectedProduct) => {
+        ProductSearchModal.open(async (selectedProduct) => {
             console.log('=== CALLBACK EXECUTED ===');
             console.log('Selected product data:', selectedProduct);
             
@@ -1877,12 +1950,130 @@ function searchProduct() {
             productNameField.dispatchEvent(new Event('change', { bubbles: true }));
             
             console.log('Product fields populated successfully');
-            showMessage('Product selected successfully', 'success');
+            
+            // Now fetch and auto-populate product details
+            if (selectedProduct.productId && window.ProductSearchService && window.ProductSearchService.getProductDetails) {
+                try {
+                    showMessage('Loading product details...', 'info');
+                    
+                    const branchIdValue = document.getElementById('branchId')?.value || '';
+                    const productDetails = await ProductSearchService.getProductDetails({
+                        branchId: branchIdValue,
+                        productId: selectedProduct.productId
+                    });
+                    
+                    console.log('Product details received:', productDetails);
+                    
+                    if (productDetails && productDetails.productInfo) {
+                        populateProductFields(productDetails.productInfo, productDetails.rateSlabs);
+                        showMessage('Product selected and details loaded', 'success');
+                    } else {
+                        showMessage('Product selected successfully', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error fetching product details:', error);
+                    showMessage('Product selected but details could not be loaded', 'warning');
+                }
+            } else {
+                showMessage('Product selected successfully', 'success');
+            }
         });
     } else {
         console.error('ProductSearchModal not found');
         showMessage('Product search modal not available', 'error');
     }
+}
+
+/**
+ * Populate form fields with product details from p_GetWFProductDetails
+ * @param {Object} productInfo - Main product information
+ * @param {Array} rateSlabs - Rate slab information
+ */
+function populateProductFields(productInfo, rateSlabs) {
+    console.log('Populating product fields with:', productInfo);
+    console.log('Rate slabs:', rateSlabs);
+    
+    // Helper function to set field value
+    const setFieldValue = (fieldId, value) => {
+        const field = document.getElementById(fieldId);
+        if (field && value !== undefined && value !== null) {
+            const wasReadonly = field.hasAttribute('readonly');
+            if (wasReadonly) field.removeAttribute('readonly');
+            
+            field.value = value;
+            
+            if (wasReadonly) field.setAttribute('readonly', 'readonly');
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    };
+    
+    // Populate Currency ID
+    if (productInfo.CurrencyID) {
+        setFieldValue('currencyId', productInfo.CurrencyID);
+    }
+    
+    // Populate Interest Rate from product effective rate or rate slabs
+    if (rateSlabs && rateSlabs.length > 0) {
+        const firstSlab = rateSlabs[0];
+        
+        // EffectiveRate from rate slabs
+        if (firstSlab.EffectiveRate !== undefined) {
+            setFieldValue('interestRate', firstSlab.EffectiveRate);
+        }
+        
+        // ProductEffectiveRate
+        if (firstSlab.ProductEffectiveRate !== undefined) {
+            setFieldValue('effectiveRate', firstSlab.ProductEffectiveRate);
+        }
+        
+        // Tax Rate
+        if (firstSlab.TaxRate !== undefined) {
+            setFieldValue('taxRate', firstSlab.TaxRate);
+        }
+        
+        // Commission Rate
+        if (firstSlab.CommissionRate !== undefined) {
+            setFieldValue('commissionRate', firstSlab.CommissionRate);
+        }
+        
+        // Marking Rate (Spread)
+        if (firstSlab.MarkingRate !== undefined) {
+            setFieldValue('spread', firstSlab.MarkingRate);
+        }
+        
+        // Term constraints from slabs (can be used for validation later)
+        if (firstSlab.TermFrom !== undefined && firstSlab.TermTo !== undefined) {
+            console.log(`Term range: ${firstSlab.TermFrom} to ${firstSlab.TermTo}`);
+        }
+        
+        // Amount constraints from slabs (can be used for validation later)
+        if (firstSlab.AmountSlabFrom !== undefined && firstSlab.AmountSlabTo !== undefined) {
+            console.log(`Amount range: ${firstSlab.AmountSlabFrom} to ${firstSlab.AmountSlabTo}`);
+        }
+    }
+    
+    // Additional product info fields
+    if (productInfo.LoanPeriod) {
+        console.log('Loan Period:', productInfo.LoanPeriod);
+    }
+    
+    if (productInfo.MinLoanAmount !== undefined) {
+        console.log('Min Loan Amount:', productInfo.MinLoanAmount);
+    }
+    
+    if (productInfo.MaxLoanAmount !== undefined) {
+        console.log('Max Loan Amount:', productInfo.MaxLoanAmount);
+    }
+    
+    if (productInfo.MinLoanTerm !== undefined) {
+        console.log('Min Loan Term:', productInfo.MinLoanTerm);
+    }
+    
+    if (productInfo.MaxLoanTerm !== undefined) {
+        console.log('Max Loan Term:', productInfo.MaxLoanTerm);
+    }
+    
+    console.log('Product fields populated successfully');
 }
 
 function searchRepaymentAccount() {

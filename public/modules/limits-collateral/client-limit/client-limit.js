@@ -174,12 +174,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function loadSystemDropdowns() {
         if (!window.LookupService) {
-            console.warn('[ClientLimit] LookupService not found, cannot load system dropdowns');
             return;
         }
 
         try {
-            console.log('[ClientLimit] Loading dynamic dropdowns...');
             const dpOptions = await window.LookupService.getSystemCodeOptions('DPDefinitionID');
 
             if (dpOptions && dpOptions.length > 0) {
@@ -193,7 +191,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         o.textContent = opt.label;
                         select.appendChild(o);
                     });
-                    console.log(`[ClientLimit] Loaded ${dpOptions.length} options for DPDefinitionID`);
                 }
             } else {
                 console.warn('[ClientLimit] No options returned for DPDefinitionID');
@@ -216,7 +213,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const code = els.branchId.value.trim();
         const name = branchMap[code] || (code === getCurrentBranchId() ? getCurrentBranchName() : '');
         els.branchName.value = name;
-        console.log('[ClientLimit] Branch Name update:', code, '->', name);
     }
 
     function requireValue(value, label) {
@@ -289,7 +285,6 @@ document.addEventListener('DOMContentLoaded', function () {
             (Array.isArray(details01) ? details01[0] : details01) ||
             (Array.isArray(details) ? details[0] : details) || {};
 
-        console.log('[ClientLimit] Populating header with:', d);
 
         // Search / Header
         setElValue(els.branchId, coalesceValue(d.OurBranchID, d.OurBranchId, d.BranchID, els.branchId?.value));
@@ -332,13 +327,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const gridRows = (Array.isArray(details01) && details01.length > 0) ? details01 :
             (Array.isArray(details) && details.length > 1) ? details : [];
 
-        console.log('[ClientLimit] populateFormAndGrid - Grid candidates:', { details01Len: details01.length, detailsLen: details.length });
 
         if (gridRows.length > 0) {
-            console.log('[ClientLimit] Populating grid from main response:', gridRows.length, 'rows');
             renderLimitDetailsGrid(gridRows);
         } else {
-            console.log('[ClientLimit] Main response empty of grid data, triggering secondary fetch...');
             void loadLimitClientDetails();
         }
 
@@ -383,7 +375,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            console.log('[ClientLimit] loadLimitClientDetails - Fetching for Client:', clientId, 'Limit:', (els.limitId?.value || 'N'));
             const resp = await LimitsCollateralService.getLimitClientDetails({
                 OurBranchID: els.branchId?.value || getCurrentBranchId(),
                 ClientID: clientId,
@@ -391,17 +382,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 OperatorID: getCurrentOperatorId()
             });
 
-            console.log('[ClientLimit] loadLimitClientDetails - Response:', resp);
 
             if (resp.success) {
                 const rows = resp.data || resp.Details || [];
-                console.log('[ClientLimit] loadLimitClientDetails - Rendering', rows.length, 'rows');
                 renderLimitDetailsGrid(rows);
             } else {
-                console.warn('[ClientLimit] loadLimitClientDetails - API failed:', resp.message);
             }
         } catch (err) {
-            console.error('[ClientLimit] Failed to load limit details:', err);
         }
     }
 
@@ -519,7 +506,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function switchMode(mode) {
         currentMode = mode.toUpperCase();
-        console.log(`📋 Logic switched to mode: ${currentMode}`);
         notifyParent('mode', { mode: currentMode });
 
         const isView = currentMode === 'VIEW';
@@ -576,7 +562,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const brId = getCurrentBranchId();
             const opName = getCurrentOperatorName();
 
-            console.log('[ClientLimit] ADD mode pre-population:', { brId, opName });
 
             if (els.branchId) {
                 els.branchId.value = brId;
@@ -584,9 +569,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             if (els.createdBy) {
                 els.createdBy.value = opName;
-                console.log('[ClientLimit] Set els.createdBy.value =', opName);
             } else {
-                console.warn('[ClientLimit] els.createdBy element not found');
             }
         }
     }
@@ -624,7 +607,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 Direction: "1"
             });
 
-            console.log('[ClientLimit] loadRecord response:', resp);
 
             if (resp.success && resp.data) {
                 populateFormAndGrid(resp.data);
@@ -677,7 +659,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function saveRecord() {
-        console.log('[ClientLimit] Save button clicked, mode:', currentMode);
         if (currentMode === 'VIEW') {
             console.warn('[ClientLimit] Save ignored: in VIEW mode');
             return;
@@ -729,12 +710,10 @@ document.addEventListener('DOMContentLoaded', function () {
             NewRecord: currentMode === 'ADD' ? 1 : 0
         };
 
-        console.log('[ClientLimit] Save: prepared data', data);
 
         try {
             // Use addClientLimit for ADD operation
             const result = await LimitsCollateralService.addClientLimit(data);
-            console.log('[ClientLimit] Save: API response', result);
 
             if (result.success) {
                 // Extract the generated LimitID from response (for new records)
@@ -752,7 +731,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     if (generatedLimitID) {
                         els.limitId.value = generatedLimitID;
-                        console.log('✅ Generated LimitID:', generatedLimitID);
                         showMessage(`Record saved successfully. Limit ID: ${generatedLimitID}`, 'success');
                     } else {
                         console.warn('[ClientLimit] LimitID not found in response:', result);
@@ -813,7 +791,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const value = field.value ? field.value.trim() : '';
-            console.log(`[ClientLimit] Validation: ${name} = "${value}"`);
 
             if (!value || value === '' || value === '--Select--') {
                 field.classList.add('is-invalid');
@@ -832,7 +809,6 @@ document.addEventListener('DOMContentLoaded', function () {
             firstInvalidField.focus();
             console.error(`[ClientLimit] Validation failed. Missing fields:`, invalidFields);
         } else {
-            console.log('[ClientLimit] ✅ Validation passed');
         }
         return isValid;
     }
@@ -920,7 +896,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (nextLimitId) {
                     setElValue(els.limitId, nextLimitId);
                     showMessage(`Limit ID generated: ${nextLimitId}`, 'success');
-                    console.log('[ClientLimit] Generated Limit ID:', nextLimitId);
                     return nextLimitId;
                 } else {
                     console.warn('[ClientLimit] Limit ID not found in response:', response.data);
@@ -1014,7 +989,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const selectedText = (selectedOption?.textContent || '').trim();
         const sanctionedLimitVal = parseFloat((els.sanctionedLimit.value || '0').replace(/,/g, '')) || 0;
 
-        console.log('[ClientLimit] DPDefinition changed:', selectedText);
 
         if (selectedText === 'Sanctioned Limit') {
             // State 1: Sanctioned Limit
@@ -1047,7 +1021,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            console.log('[ClientLimit] Fetching linked collaterals for Limit:', LimitID);
             const resp = await LimitsCollateralService.getLimitCollaterals({
                 OurBranchID,
                 LimitID,
@@ -1057,7 +1030,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (resp.success) {
                 const rows = resp.data || resp.Details || [];
-                console.log('[ClientLimit] Collaterals loaded:', rows.length);
                 renderCollateralDetailsGrid(rows);
                 calculateDPFromCollaterals(rows);
             }
@@ -1145,7 +1117,6 @@ document.addEventListener('DOMContentLoaded', function () {
         // Basic wiring with normal flow UI rules.
         if (els.btnAdd) {
             els.btnAdd.addEventListener('click', () => {
-                console.log('[ClientLimit] Add clicked');
                 notifyParent('add');
                 switchMode('ADD');
             });
@@ -1153,7 +1124,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnView) {
             els.btnView.addEventListener('click', () => {
-                console.log('[ClientLimit] View clicked');
                 notifyParent('view');
                 void viewRecord();
             });
@@ -1161,7 +1131,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnEdit) {
             els.btnEdit.addEventListener('click', () => {
-                console.log('[ClientLimit] Edit clicked');
                 notifyParent('edit');
                 switchMode('EDIT');
             });
@@ -1169,7 +1138,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnCancel) {
             els.btnCancel.addEventListener('click', () => {
-                console.log('[ClientLimit] Cancel clicked');
                 notifyParent('cancel');
                 if (currentMode === 'VIEW') {
                     showMessage('Warning: Nothing to cancel in View mode.', 'warning');
@@ -1182,7 +1150,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnSave) {
             els.btnSave.addEventListener('click', () => {
-                console.log('[ClientLimit] Save clicked');
                 notifyParent('save');
                 if (currentMode === 'VIEW') {
                     showMessage('Warning: Click Add/Edit before Save.', 'warning');
@@ -1195,7 +1162,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnWithdraw) {
             els.btnWithdraw.addEventListener('click', () => {
-                console.log('[ClientLimit] Withdraw clicked');
                 notifyParent('withdraw');
                 if (!currentData) {
                     showMessage('Warning: Load a record before Withdraw.', 'warning');
@@ -1207,7 +1173,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnPrevious) {
             els.btnPrevious.addEventListener('click', () => {
-                console.log('[ClientLimit] Previous clicked');
                 notifyParent('previous');
                 showMessage('Warning: Previous/Next navigation is not wired (basic wiring only).', 'warning');
             });
@@ -1215,7 +1180,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnNext) {
             els.btnNext.addEventListener('click', () => {
-                console.log('[ClientLimit] Next clicked');
                 notifyParent('next');
                 showMessage('Warning: Previous/Next navigation is not wired (basic wiring only).', 'warning');
             });
@@ -1225,7 +1189,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // Load Record on Enter
     els.limitId?.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
-            console.log('[ClientLimit] Enter pressed on LimitId: triggering view');
             notifyParent('load');
             void viewRecord();
         }
@@ -1262,7 +1225,6 @@ document.addEventListener('DOMContentLoaded', function () {
             onError: (err) => showMessage(String(err), 'error')
         });
 
-        console.log('[ClientLimit] SearchModal initialized');
     }
 
     // Search Configurations
@@ -1409,7 +1371,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        console.log('[ClientLimit] Search buttons wired');
     }
 
     // Initialize search modal and wire buttons after a short delay to ensure DOM is ready
@@ -1422,7 +1383,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Default state: View mode (Save/Cancel disabled; fields read-only)
     switchMode('VIEW');
-    console.log('[ClientLimit] Initialized');
 
     if (!BASIC_WIRING_ONLY) {
         // Kick off service loading in the background (do NOT block wiring)

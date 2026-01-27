@@ -20,7 +20,9 @@
     await ServiceLoader.loadSearchService();
 
     const CostCenterService = window.CostCenterService;
+    const SearchService = window.SearchService;
     console.log('CostCenterService loaded:', !!CostCenterService);
+    console.log('SearchService loaded:', !!SearchService);
 
     /**
      * Initialize button event listeners
@@ -93,6 +95,12 @@
             return;
         }
 
+        // Auto-populate Branch Name if Branch ID is provided
+        await populateBranchName(branchId);
+
+        // Auto-populate Cost Center Name if Cost Center ID is provided
+        await populateCostCenterName(costCenterId);
+
         const viewBtn = document.querySelector('.btn-action[data-action="view"]');
 
         try {
@@ -118,6 +126,7 @@
             const record = extractFirstRecord(result.data);
             console.log('Extracted record:', record);
             if (!record) {
+                clearFormFields();
                 showNotification('No data found for the specified CostCenter ID', 'warning');
                 return;
             }
@@ -375,6 +384,85 @@
         updateActivateButtonText();
     }
 
+    async function populateBranchName(branchId) {
+        
+        if (!branchId || !branchId.trim()) {
+            document.getElementById('BranchName').value = '';
+            return;
+        }
+
+        try {
+            
+            // Use the existing branch search functionality to get branch info
+            const payload = {
+                TableID: 'BranchID',
+                WhereStmt: `OurBranchID = '${branchId}'`,
+                AdvFilterString: '',
+                PrevOrNext: '1',
+                RefID: '',
+                OperatorID: 'web_portal',
+                ModuleID: 1000,
+                OurBranchID: branchId
+            };
+
+            const result = await SearchService.search(payload);
+            
+            if (result && result.success && result.data && result.data.Details && result.data.Details.length > 0) {
+                const branch = result.data.Details[0];
+                const branchName = branch.BranchName || branch.Name || '';
+                document.getElementById('BranchName').value = branchName;
+            } else {
+                // Branch not found, clear the name field
+                document.getElementById('BranchName').value = '';
+            }
+        } catch (error) {
+            console.error('Error fetching branch name:', error);
+            // Don't show error notification for auto-population, just clear the field
+            document.getElementById('BranchName').value = '';
+        }
+    }
+
+    /**
+     * Auto-populate Cost Center Name based on Cost Center ID
+     */
+    async function populateCostCenterName(costCenterId) {
+        
+        if (!costCenterId || !costCenterId.trim()) {
+            document.getElementById('Name').value = '';
+            return;
+        }
+
+        try {
+            
+            // Use the existing cost center search functionality to get cost center info
+            const payload = {
+                TableID: 'CostCenterID',
+                WhereStmt: `CostCenterID = '${costCenterId}'`,
+                AdvFilterString: '',
+                PrevOrNext: '1',
+                RefID: '',
+                OperatorID: 'web_portal',
+                ModuleID: 1000,
+                OurBranchID: document.getElementById('BranchID')?.value || ''
+            };
+
+            const result = await SearchService.search(payload);
+            
+            if (result && result.success && result.data && result.data.Details && result.data.Details.length > 0) {
+                const costCenter = result.data.Details[0];
+                const costCenterName = costCenter.Name || costCenter.CostCenterName || '';
+                document.getElementById('Name').value = costCenterName;
+            } else {
+                // Cost Center not found, clear the name field
+                document.getElementById('Name').value = '';
+            }
+        } catch (error) {
+            console.error('Error fetching cost center name:', error);
+            // Don't show error notification for auto-population, just clear the field
+            document.getElementById('Name').value = '';
+        }
+    }
+
     /**
      * Setup form interactions
      */
@@ -390,6 +478,34 @@
                 this.style.borderColor = '#d1d5db';
             });
         });
+
+        // Auto-populate Branch Name when Branch ID changes
+        const branchIdField = document.getElementById('BranchID');
+        if (branchIdField) {
+            branchIdField.addEventListener('blur', async function() {
+                const branchId = this.value.trim();
+                if (branchId) {
+                    await populateBranchName(branchId);
+                } else {
+                    // Clear Branch Name if Branch ID is empty
+                    document.getElementById('BranchName').value = '';
+                }
+            });
+        }
+
+        // Auto-populate Cost Center Name when Cost Center ID changes
+        const costCenterIdField = document.getElementById('CostCenterID');
+        if (costCenterIdField) {
+            costCenterIdField.addEventListener('blur', async function() {
+                const costCenterId = this.value.trim();
+                if (costCenterId) {
+                    await populateCostCenterName(costCenterId);
+                } else {
+                    // Clear Cost Center Name if Cost Center ID is empty
+                    document.getElementById('Name').value = '';
+                }
+            });
+        }
     }
 
     /**
@@ -508,11 +624,173 @@
         document.head.appendChild(style);
     })();
 
+    // Branch Search Functions
+    function openBranchSearchPanel() {
+        const modal = new bootstrap.Modal(document.getElementById('branchLookupModal'));
+        modal.show();
+        // Auto-load all branches on modal open
+        setTimeout(() => performBranchSearch(null, true), 100);
+    }
+
+    function closeBranchSearchPanel() {
+        const modal = bootstrap.Modal.getInstance(document.getElementById('branchLookupModal'));
+        if (modal) modal.hide();
+    }
+
+    function resetBranchSearchPanel() {
+        document.getElementById('branchSearchId').value = '';
+        document.getElementById('branchSearchName').value = '';
+        document.getElementById('branchSearchModeId').value = 'Like';
+        document.getElementById('branchSearchModeName').value = 'Like';
+        document.getElementById('branchSearchResults').innerHTML = '';
+        document.getElementById('branchSearchEmpty').style.display = 'block';
+        document.getElementById('branchSearchEmpty').textContent = 'Enter at least one filter above and click Search to query branches.';
+        document.getElementById('branchSearchLoading').classList.add('d-none');
+    }
+
+    async function performBranchSearch(event, forceLoadAll = false) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('branchSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('branchSearchName')?.value || '').trim();
+        const idMode = document.getElementById('branchSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('branchSearchModeName')?.value || 'Like';
+        const results = document.getElementById('branchSearchResults');
+        const empty = document.getElementById('branchSearchEmpty');
+        const loading = document.getElementById('branchSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('OurBranchID', idMode, idValue);
+        const nameClause = buildClause('BranchName', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+
+        // If no filters and not forcing load all, show empty message
+        if (!whereStmt && !forceLoadAll) {
+            if (loading) loading.classList.add('d-none');
+            if (empty) {
+                empty.textContent = 'Enter at least one filter above and click Search to query branches.';
+                empty.style.display = 'block';
+            }
+            return;
+        }
+
+        // For loading all branches, use a condition that matches everything
+        const finalWhereStmt = forceLoadAll && !whereStmt ? '1=1' : whereStmt;
+
+        const payload = {
+            TableID: 'BranchID',
+            WhereStmt: finalWhereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            if (!SearchService || typeof SearchService.search !== 'function') {
+                throw new Error('Search service not available');
+            }
+            const response = await SearchService.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No branches matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            // Sort rows by BranchID descending (numerically, highest to lowest)
+            rows.sort((a, b) => {
+                const aId = (a.OurBranchID || a.BranchID || '').toString().trim();
+                const bId = (b.OurBranchID || b.BranchID || '').toString().trim();
+
+                // Extract numeric part for sorting (handle leading zeros and mixed content)
+                const aMatch = aId.match(/^(\d+)/);
+                const bMatch = bId.match(/^(\d+)/);
+
+                if (aMatch && bMatch) {
+                    const aNum = parseInt(aMatch[1], 10);
+                    const bNum = parseInt(bMatch[1], 10);
+                    if (!isNaN(aNum) && !isNaN(bNum)) {
+                        return bNum - aNum; // Descending order: highest numbers first
+                    }
+                }
+
+                // Fallback to string comparison with numeric awareness (reversed)
+                return bId.localeCompare(aId, undefined, { numeric: true, sensitivity: 'base' });
+            });
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const branchId = r.OurBranchID || r.BranchID || '';
+                    const branchName = r.BranchName || r.Name || '';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${branchId}</td>
+                        <td>${branchName}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                // Add click handlers for rows and buttons
+                results.querySelectorAll('tr[data-result-index]').forEach(row => {
+                    row.addEventListener('click', () => {
+                        const idx = parseInt(row.dataset.resultIndex);
+                        selectBranch(rows[idx]);
+                    });
+                });
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const idx = parseInt(btn.dataset.resultIndex);
+                        selectBranch(rows[idx]);
+                    });
+                });
+            }
+        } catch (error) {
+            console.error('Branch search error:', error);
+            if (empty) {
+                empty.textContent = `Search failed: ${error.message}`;
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function selectBranch(branch) {
+        const branchId = branch.OurBranchID || branch.BranchID || '';
+        const branchName = branch.BranchName || branch.Name || '';
+        document.getElementById('BranchID').value = branchId;
+        document.getElementById('BranchName').value = branchName;
+
+        closeBranchSearchPanel();
+        showNotification(`Branch ID - ${branchId} Description - ${branchName}`, 'success');
+    }
+
+    function handleBranchLookup() {
+        openBranchSearchPanel();
+    }
+
     // Cost Center Search Functions
     function openCostCenterSearchPanel() {
         const modal = new bootstrap.Modal(document.getElementById('costCenterLookupModal'));
         modal.show();
         resetCostCenterSearchPanel();
+        // Auto-load all cost centers on modal open
+        setTimeout(() => performCostCenterSearch(null, true), 100);
     }
 
     function closeCostCenterSearchPanel() {
@@ -531,7 +809,7 @@
         document.getElementById('costCenterSearchLoading').classList.add('d-none');
     }
 
-    async function performCostCenterSearch(event) {
+    async function performCostCenterSearch(event, forceLoadAll = false) {
         if (event) event.preventDefault();
         const idValue = (document.getElementById('costCenterSearchId')?.value || '').trim();
         const nameValue = (document.getElementById('costCenterSearchName')?.value || '').trim();
@@ -556,10 +834,13 @@
         [idClause, nameClause].forEach(c => c && clauses.push(c));
 
         const whereStmt = clauses.join(' AND ');
-        if (!whereStmt) {
+
+        // If no filters and not forcing load all, show empty message
+        const finalWhereStmt = forceLoadAll && !whereStmt ? '1=1' : whereStmt;
+        if (!finalWhereStmt) {
             if (loading) loading.classList.add('d-none');
             if (empty) {
-                empty.textContent = 'Enter at least one filter above and click Search.';
+                empty.textContent = 'Enter at least one filter above and click Search to query cost centers.';
                 empty.style.display = 'block';
             }
             return;
@@ -567,7 +848,7 @@
 
         const payload = {
             TableID: 'CostCenterID',
-            WhereStmt: whereStmt,
+            WhereStmt: finalWhereStmt,
             AdvFilterString: '',
             PrevOrNext: '1',
             RefID: '',
@@ -577,11 +858,10 @@
         };
 
         try {
-            const service = window.SearchService;
-            if (!service || typeof service.search !== 'function') {
+            if (!SearchService || typeof SearchService.search !== 'function') {
                 throw new Error('Search service not available');
             }
-            const response = await service.search(payload);
+            const response = await SearchService.search(payload);
             let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
             if (!Array.isArray(rows)) rows = rows ? [rows] : [];
             if (!rows.length) {
@@ -593,13 +873,13 @@
             }
             if (results) {
                 results.innerHTML = rows.map((r, idx) => {
-                    const ccid = r.CostCenterID || r.CostCenter || '';
-                    const name = r.CostCenter || r.Name || r.CostCenterName || '';
-                    const status = r.IsActive ? 'Active' : 'Inactive';
+                    const ccid = r.CostCenterID || '';
+                    const costCenter = r.CostCenter || r.Name || r.CostCenterName || '';
+                    const branchId = r.OurBranchID || r.BranchID || '';
                     return `<tr data-result-index="${idx}" style="cursor: pointer;">
                         <td>${ccid}</td>
-                        <td>${name}</td>
-                        <td>${status}</td>
+                        <td>${costCenter}</td>
+                        <td>${branchId}</td>
                         <td class="text-end">
                             <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
                         </td>
@@ -638,19 +918,15 @@
     }
 
     function selectCostCenter(costCenter) {
-        const costCenterId = costCenter.CostCenterID || costCenter.CostCenter || '';
+        const costCenterId = costCenter.CostCenterID || '';
+        const costCenterName = costCenter.CostCenter || costCenter.Name || '';
+        const branchId = costCenter.OurBranchID || costCenter.BranchID || '';
         document.getElementById('CostCenterID').value = costCenterId;
-        
-        // Optionally populate other fields if available
-        if (costCenter.CostCenter) {
-            document.getElementById('Name').value = costCenter.CostCenter;
-        }
-        if (costCenter.IsActive !== undefined) {
-            document.getElementById('Status').value = costCenter.IsActive ? 'Active' : 'Inactive';
-        }
+        document.getElementById('Name').value = costCenterName;
+        document.getElementById('BranchID').value = branchId;
         
         closeCostCenterSearchPanel();
-        showNotification(`Selected cost center: ${costCenterId}`, 'success');
+        showNotification(`CostCenterID - ${costCenterId} CostCenter - ${costCenterName} OurBranchID - ${branchId}`, 'success');
     }
 
     /**
@@ -667,8 +943,15 @@
     
     // Handle lookup buttons
     document.addEventListener('click', function(e) {
-        if (e.target.closest('.btn-lookup')) {
-            handleLookup();
+        const button = e.target.closest('button[aria-label]');
+        if (button) {
+            const ariaLabel = button.getAttribute('aria-label');
+            
+            if (ariaLabel === 'Lookup Branch') {
+                handleBranchLookup();
+            } else if (ariaLabel === 'Lookup CostCenter') {
+                handleLookup(); // Cost center lookup
+            }
         }
     });
 
@@ -676,7 +959,18 @@
     document.getElementById('costCenterLookupForm')?.addEventListener('submit', performCostCenterSearch);
     document.getElementById('costCenterSearchReset')?.addEventListener('click', resetCostCenterSearchPanel);
     document.getElementById('costCenterSearchRefresh')?.addEventListener('click', () => {
+        resetCostCenterSearchPanel();
         performCostCenterSearch();
     });
+    document.getElementById('costCenterSearchCancel')?.addEventListener('click', closeCostCenterSearchPanel);
+
+    // Wire branch search panel
+    document.getElementById('branchLookupForm')?.addEventListener('submit', performBranchSearch);
+    document.getElementById('branchSearchReset')?.addEventListener('click', resetBranchSearchPanel);
+    document.getElementById('branchSearchRefresh')?.addEventListener('click', () => {
+        resetBranchSearchPanel();
+        performBranchSearch();
+    });
+    document.getElementById('branchSearchCancel')?.addEventListener('click', closeBranchSearchPanel);
 
 })();
