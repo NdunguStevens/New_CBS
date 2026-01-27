@@ -1475,6 +1475,18 @@
               this.showToast("Complete required fields before continuing.", "warning");
               return;
             }
+            // Save the current step before advancing
+            const activeStep = this.stepper?.activeStep;
+            const saveResult = await this.saveStepDraft(activeStep);
+            if (isOldApiFailure(saveResult)) {
+              const msg = saveResult?.message || saveResult?.ResponseMessage || "Failed to save step.";
+              this.showToast(msg, "danger");
+              return;
+            }
+            // Show success toast for step save
+            const activeTrigger = this.stepper?.triggers?.find((t) => t.dataset.stepId === activeStep);
+            const stepLabel = activeTrigger?.querySelector(".cm-stepper__label")?.textContent?.trim() || activeStep || "Step";
+            this.showToast(`${stepLabel} saved successfully.`, "success");
             this.stepper?.next();
           } else {
             this.stepper?.prev();

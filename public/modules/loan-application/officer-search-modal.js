@@ -13,6 +13,28 @@
     let totalPages = 1;
     let selectionCallback = null;
     let currentBranchId = "0603"; // Default
+    let currentMode = 'officer';
+
+    const MODE_CONFIG = {
+        officer: {
+            titleHtml: '<i class="bi bi-person-badge"></i> Active Officer Search',
+            idLabel: 'Officer ID',
+            nameLabel: 'Officer Name',
+            loadingMessage: 'Searching officers...',
+            emptyMessage: 'No officers found.',
+            initialMessage: 'Click search to find officers.',
+            errorMessage: 'Error searching officers.'
+        },
+        'sales-officer': {
+            titleHtml: '<i class="bi bi-person-badge"></i> Sales Officer Search',
+            idLabel: 'Sales Officer ID',
+            nameLabel: 'Sales Officer Name',
+            loadingMessage: 'Searching sales officers...',
+            emptyMessage: 'No sales officers found.',
+            initialMessage: 'Click search to find sales officers.',
+            errorMessage: 'Error searching sales officers.'
+        }
+    };
 
     // DOM Elements
     const elements = {
@@ -27,7 +49,10 @@
         officerSelectBtn: null,
         officerPrevPageBtn: null,
         officerNextPageBtn: null,
-        officerPageInfo: null
+        officerPageInfo: null,
+        modalTitle: null,
+        officerIdLabel: null,
+        officerNameLabel: null
     };
 
     // Initialize modal
@@ -35,6 +60,7 @@
         loadModalHTML().then(() => {
             setupDOMElements();
             attachEventListeners();
+            applyModeConfig();
             console.log('Officer Search Modal initialized');
         });
     }
@@ -53,6 +79,9 @@
         elements.officerPrevPageBtn = document.getElementById('officerPrevPageBtn');
         elements.officerNextPageBtn = document.getElementById('officerNextPageBtn');
         elements.officerPageInfo = document.getElementById('officerPageInfo');
+        elements.modalTitle = document.getElementById('officerSearchModalLabel');
+        elements.officerIdLabel = elements.officerIdSearch ? elements.officerIdSearch.closest('.search-field')?.querySelector('.search-label') : null;
+        elements.officerNameLabel = elements.officerNameSearch ? elements.officerNameSearch.closest('.search-field')?.querySelector('.search-label') : null;
     }
 
     // Attach event listeners
@@ -70,6 +99,17 @@
                 });
             }
         });
+    }
+
+    function getModeConfig() {
+        return MODE_CONFIG[currentMode] || MODE_CONFIG.officer;
+    }
+
+    function applyModeConfig() {
+        const config = getModeConfig();
+        if (elements.modalTitle) elements.modalTitle.innerHTML = config.titleHtml;
+        if (elements.officerIdLabel) elements.officerIdLabel.textContent = config.idLabel;
+        if (elements.officerNameLabel) elements.officerNameLabel.textContent = config.nameLabel;
     }
 
     // Load modal HTML
@@ -90,12 +130,15 @@
     }
 
     // Open modal
-    async function openOfficerSearchModal(branchId, callback) {
+    async function openOfficerSearchModal(branchId, callback, options = {}) {
         if (!elements.modal) {
             await loadModalHTML();
             setupDOMElements();
             attachEventListeners();
         }
+
+        currentMode = options.mode || 'officer';
+        applyModeConfig();
         
         selectionCallback = callback;
         currentBranchId = branchId || "0603";
@@ -112,6 +155,7 @@
     // Handle Search
     async function handleOfficerSearch() {
         try {
+            const config = getModeConfig();
             if (elements.officerSelectBtn) elements.officerSelectBtn.disabled = true;
             if (elements.officerResultsBody) {
                 elements.officerResultsBody.innerHTML = `
@@ -120,7 +164,7 @@
                             <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
-                            <div class="mt-2">Searching officers...</div>
+                            <div class="mt-2">${config.loadingMessage}</div>
                         </td>
                     </tr>
                 `;
@@ -131,18 +175,43 @@
             const officerIdOperator = elements.officerIdOperator ? elements.officerIdOperator.value : 'like';
             const officerNameOperator = elements.officerNameOperator ? elements.officerNameOperator.value : 'like';
 
-            const officers = await window.OfficerSearchService.searchOfficers({
-                officerId,
-                officerName,
-                officerIdOperator,
-                officerNameOperator,
-                branchId: currentBranchId
-            });
-            
-            officerSearchData = (officers || []).map(o => ({
-                OfficerID: o.OfficerID,
-                Name: o.Name
-            }));
+            let officers = [];
+
+            if (currentMode === 'sales-officer') {
+                if (typeof window.SalesOfficerSearchService === 'undefined') {
+                    throw new Error('Sales officer search service not loaded');
+                }
+                officers = await window.SalesOfficerSearchService.searchSalesOfficers({
+                    officerId,
+                    officerName,
+                    officerIdOperator,
+                    officerNameOperator,
+                    branchId: currentBranchId
+                });
+                officerSearchData = (officers || []).map(o => ({
+                    OfficerID: o.AccountID,
+                    Name: o.Name,
+                    ProductID: o.ProductID,
+                    LegacyAccountID: o.LegacyAccountID
+                }));
+            } else {
+                if (typeof window.OfficerSearchService === 'undefined') {
+                    throw new Error('Officer search service not loaded');
+                }
+                officers = await window.OfficerSearchService.searchOfficers({
+                    officerId,
+                    officerName,
+                    officerIdOperator,
+                    officerNameOperator,
+                    branchId: currentBranchId
+                });
+                officerSearchData = (officers || []).map(o => ({
+                    OfficerID: o.OfficerID,
+                    Name: o.Name,
+                    ProductID: o.ProductID,
+                    LegacyAccountID: o.LegacyAccountID
+                }));
+            }
 
             currentPage = 1;
             totalPages = Math.ceil(officerSearchData.length / pageSize);
@@ -151,12 +220,13 @@
 
             displayOfficerResults();
         } catch (error) {
+            const config = getModeConfig();
             console.error('Error searching officers:', error);
             elements.officerResultsBody.innerHTML = `
                 <tr>
                     <td colspan="3" class="no-results text-danger">
                         <i class="bi bi-exclamation-triangle"></i>
-                        Error searching officers.
+                        ${config.errorMessage}
                     </td>
                 </tr>
             `;
@@ -165,12 +235,13 @@
 
     // Display Results
     function displayOfficerResults() {
+        const config = getModeConfig();
         if (officerSearchData.length === 0) {
             elements.officerResultsBody.innerHTML = `
                 <tr>
                     <td colspan="3" class="no-results">
                         <i class="bi bi-search"></i>
-                        No officers found.
+                        ${config.emptyMessage}
                     </td>
                 </tr>
             `;
@@ -186,7 +257,7 @@
         pageData.forEach((officer, index) => {
             const rowNumber = startIndex + index + 1;
             html += `
-                <tr data-officer-id="${officer.OfficerID}" data-officer-name="${officer.Name || ''}">
+                <tr data-officer-id="${officer.OfficerID}" data-officer-name="${officer.Name || ''}" data-product-id="${officer.ProductID || ''}">
                     <td>${rowNumber}</td>
                     <td>${officer.OfficerID || ''}</td>
                     <td>${officer.Name || ''}</td>
@@ -204,7 +275,8 @@
                 row.classList.add('active-row');
                 selectedOfficer = {
                     OfficerID: row.dataset.officerId,
-                    Name: row.dataset.officerName
+                    Name: row.dataset.officerName,
+                    ProductID: row.dataset.productId || ''
                 };
                 elements.officerSelectBtn.disabled = false;
             });
@@ -212,7 +284,8 @@
             row.addEventListener('dblclick', () => {
                 selectedOfficer = {
                     OfficerID: row.dataset.officerId,
-                    Name: row.dataset.officerName
+                    Name: row.dataset.officerName,
+                    ProductID: row.dataset.productId || ''
                 };
                 selectOfficer();
             });
@@ -258,6 +331,7 @@
 
     // Clear Search
     function clearOfficerSearch() {
+        const config = getModeConfig();
         if (elements.officerIdSearch) elements.officerIdSearch.value = '';
         if (elements.officerNameSearch) elements.officerNameSearch.value = '';
         officerSearchData = [];
@@ -270,7 +344,7 @@
                 <tr>
                     <td colspan="3" class="no-results">
                         <i class="bi bi-search"></i>
-                        Click search to find officers.
+                        ${config.initialMessage}
                     </td>
                 </tr>
             `;

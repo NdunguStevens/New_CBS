@@ -12,42 +12,48 @@
 
 <body class="loan-maintenance-view copilot-theme" data-page="loan-maintenance-view" data-view="loan-history">
   <main class="lm-view-root" aria-label="Loan History">
-    <section class="card-surface lm-view-shell" aria-label="Loan History">
-      <div class="lm-view-body">
-        <section class="lm-view-content" aria-label="History Content">
-          <div class="lm-lh-grid" aria-label="Loan History Grid">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th class="lm-lh-col-med">Application ID</th>
-                    <th class="lm-lh-col-med">Loan Series</th>
-                    <th class="lm-lh-col-date">First Disbursement Date</th>
-                    <th class="text-end lm-lh-col-money">Sanctioned Amount</th>
-                    <th class="text-end lm-lh-col-money">Disbursed Amount</th>
-                    <th class="lm-lh-col-narrow">Term</th>
-                    <th class="lm-lh-col-narrow">Interest Rate</th>
-                    <th class="lm-lh-col-date">Closed Date</th>
-                    <th class="lm-lh-col-med">File Number</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colspan="9" class="lm-stmt-empty">No records to display.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+    <section class="card-surface lmis-shell" data-lmis-root aria-label="Loan History">
+      <div class="lmis-body">
+        <section class="lmis-content" aria-label="History Content">
+          <section class="lmis-panel" aria-label="Loan History Grid">
+            <div class="lmis-bar" aria-hidden="true"></div>
 
-          <div class="lm-lh-status is-error" role="status" style="display: none;"></div>
-          <div class="lm-lh-footer" aria-label="Footer">Nimble 1.0 Banking</div>
+            <div class="lmis-grid" aria-label="Loan History Grid">
+              <div class="lm-lh-grid table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0 lmis-table">
+                  <thead>
+                    <tr>
+                      <th class="lm-lh-col-med">Application ID</th>
+                      <th class="lm-lh-col-med">Loan Series</th>
+                      <th class="lm-lh-col-date">First Disbursement Date</th>
+                      <th class="text-end lm-lh-col-money">Sanctioned Amount</th>
+                      <th class="text-end lm-lh-col-money">Disbursed Amount</th>
+                      <th class="lm-lh-col-narrow">Term</th>
+                      <th class="lm-lh-col-narrow">Interest Rate</th>
+                      <th class="lm-lh-col-date">Closed Date</th>
+                      <th class="lm-lh-col-med">File Number</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="9" class="lm-stmt-empty">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <div class="lm-lh-status is-error lmis-status" role="status" style="display: none;"></div>
+          <div class="lmis-footer" aria-label="Footer">Nimble 1.0 Banking</div>
         </section>
 
-        <aside class="lm-view-actions" aria-label="Actions">
-          <div class="lm-view-actions__spacer" aria-hidden="true"></div>
+        <aside class="lmis-actions" aria-label="Actions">
+          <div class="lmis-actions__spacer" aria-hidden="true"></div>
 
-          <button type="button" class="lm-view-action-btn lm-view-action-btn--primary" data-action="back">Back</button>
+          <div class="lmis-actions__spacer" aria-hidden="true"></div>
+
+          <button type="button" class="lmis-action-btn lmis-action-btn--primary" data-action="back">Back</button>
         </aside>
       </div>
     </section>
@@ -68,7 +74,7 @@
   <script src="../../../../assets/js/app.js"></script>
   
   <!-- Page Scripts -->
-  <script src="../../../../assets/js/pages/loans/loan-maintenance/View/loan-history-view.js"></script>
+  <script src="../../../../assets/js/pages/loans/loan-maintenance/view/loan-history-view.js"></script>
 </body>
 
 </html>
