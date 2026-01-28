@@ -189,6 +189,12 @@
             color: var(--white);
         }
 
+        .btn-lookup:disabled {
+            cursor: default !important;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
         /* Input group for lookup fields */
         .input-group {
             display: flex;
@@ -261,19 +267,38 @@
         .btn-action {
             padding: 7px 10px;
             border-radius: var(--radius);
-            border: 1px solid var(--primary);
+            border: 1.5px solid var(--primary);
             background: var(--white);
             color: var(--primary);
             font-weight: 600;
             font-size: 11px;
             cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: all 0.2s ease;
             text-align: center;
         }
 
-        .btn-action:hover {
+        .btn-action:hover:not(:disabled) {
             background: var(--primary);
             color: var(--white);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.25);
+            transform: translateY(-2px);
+            font-weight: 700;
+        }
+
+        .btn-action:disabled {
+            opacity: 0.15;
+            cursor: default !important;
+            pointer-events: none;
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+            color: #ccc;
+        }
+
+        input:disabled,
+        select:disabled {
+            cursor: default !important;
+            background-color: #f8f9fa !important;
+            color: #6c757d !important;
         }
 
         .btn-action.action-view {
@@ -397,6 +422,42 @@
             background: #ffffff;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
         }
+
+        /* Toast Styles */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 10px 20px;
+            border-radius: 4px;
+            background: #333;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 9999;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-notification--visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast--success {
+            background-color: var(--success);
+        }
+
+        .toast--error {
+            background-color: var(--danger);
+        }
+
+        .toast--info {
+            background-color: var(--danger);
+        }
     </style>
 </head>
 
@@ -413,10 +474,9 @@
                     <div class="form-row">
                         <label class="label-blue" for="addressType">Address Type</label>
                         <select id="addressType" class="input-full">
-                            <option value="Residential">Residential Address</option>
-                            <option value="Business">Business Address</option>
-                            <option value="Correspondence">Correspondence Address</option>
-                            <option value="Mailing">Mailing Address</option>
+                            <option value="R">Residential Address</option>
+                            <option value="B">Business Address</option>
+                            <option value="O">Office Address</option>
                         </select>
                     </div>
 
@@ -578,6 +638,12 @@
                 </div>
             </div>
 
+            <!-- Toast Notification -->
+            <div id="toast" class="toast-notification">
+                <i class="bi bi-info-circle"></i>
+                <span id="toastMessage"></span>
+            </div>
+
             <!-- Right Action Panel -->
             <aside class="action-panel">
                 <div class="nav-group">
@@ -620,6 +686,3 @@
     <script src="../../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="../../../assets/js/pages/customer-management/client-address.js"></script>
-</body>
-
-</html>
