@@ -180,27 +180,14 @@
                                 <label for="lineOfBusiness" class="label-blue">Line Of Business</label>
                                 <select id="lineOfBusiness" class="form-input">
                                     <option value="">--Select--</option>
-                                    <option value="retail">Retail Banking</option>
-                                    <option value="corporate">Corporate Banking</option>
-                                    <option value="sme">SME Banking</option>
-                                    <option value="agriculture">Agriculture</option>
-                                    <option value="manufacturing">Manufacturing</option>
-                                    <option value="trade">Trade & Commerce</option>
+                                    <!-- Options loaded dynamically from database -->
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label for="loanPurpose" class="label-blue">Loan Purpose</label>
                                 <select id="loanPurpose" class="form-input">
                                     <option value="">--Select--</option>
-                                    <option value="working-capital">Working Capital</option>
-                                    <option value="business-expansion">Business Expansion</option>
-                                    <option value="equipment">Equipment Purchase</option>
-                                    <option value="inventory">Inventory Financing</option>
-                                    <option value="construction">Construction</option>
-                                    <option value="agriculture">Agricultural Inputs</option>
-                                    <option value="education">Education</option>
-                                    <option value="medical">Medical Expenses</option>
-                                    <option value="other">Other</option>
+                                    <!-- Options loaded dynamically from database -->
                                 </select>
                             </div>
                         </div>
@@ -221,7 +208,12 @@
                         <div class="form-row-2col">
                             <div class="form-group">
                                 <label for="loanAmount" class="label-blue">Loan Amount</label>
-                                <input type="number" id="loanAmount" class="form-input" placeholder="" step="0.01">
+                                <div class="input-display-group">
+                                    <input type="number" id="loanAmount" class="form-input-segment-name" placeholder="" step="0.01">
+                                    <button type="button" class="search-icon-btn-inline" id="productInfoBtn" title="View Product Rate Details" disabled>
+                                        <i class="bi bi-info-circle-fill"></i>
+                                    </button>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <label for="currencyId">Currency ID</label>
@@ -261,11 +253,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="disbursementDate">Disbursement Date</label>
-                                <select id="disbursementDate" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <option value="immediate">Immediate</option>
-                                    <option value="scheduled">Scheduled</option>
-                                </select>
+                                <input type="date" id="disbursementDate" class="form-input">
                             </div>
                         </div>
 
@@ -304,19 +292,14 @@
                                 <label for="businessStatus" class="label-blue">Business Status</label>
                                 <select id="businessStatus" class="form-input">
                                     <option value="">--Select--</option>
-                                    <option value="operational">Operational</option>
-                                    <option value="startup">Startup</option>
-                                    <option value="expanding">Expanding</option>
-                                    <option value="established">Established</option>
+                                    <!-- Options loaded dynamically from database -->
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label for="startupCapital" class="label-blue">StartUp Capital-Collatelar</label>
                                 <select id="startupCapital" class="form-input">
                                     <option value="">--Select--</option>
-                                    <option value="own">Own Capital</option>
-                                    <option value="loan">Loan</option>
-                                    <option value="mixed">Mixed</option>
+                                    <!-- Options loaded dynamically from database -->
                                 </select>
                             </div>
                         </div>
@@ -326,13 +309,7 @@
                             <label for="collateralType">Collateral Type</label>
                             <select id="collateralType" class="form-input">
                                 <option value="">--Select--</option>
-                                <option value="property">Property</option>
-                                <option value="vehicle">Vehicle</option>
-                                <option value="equipment">Equipment</option>
-                                <option value="inventory">Inventory</option>
-                                <option value="guarantor">Guarantor</option>
-                                <option value="cash">Cash Collateral</option>
-                                <option value="other">Other</option>
+                                <!-- Options loaded dynamically from database -->
                             </select>
                         </div>
 
@@ -346,9 +323,7 @@
                                 <label for="loanLimitType">Loan Limit Type</label>
                                 <select id="loanLimitType" class="form-input">
                                     <option value="">--Select--</option>
-                                    <option value="individual">Individual</option>
-                                    <option value="group">Group</option>
-                                    <option value="corporate">Corporate</option>
+                                    <!-- Options loaded dynamically from database -->
                                 </select>
                             </div>
                         </div>
@@ -631,9 +606,207 @@
         </div>
     </div>
 
+    <!-- Submit Loan Application Modal (Unique Theme) -->
+    <div class="modal fade" id="submitLoanModal" tabindex="-1" aria-labelledby="submitLoanModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content kairo-submit-modal">
+                <div class="modal-header kairo-submit-header">
+                    <div class="kairo-submit-icon">
+                        <i class="bi bi-send-fill"></i>
+                    </div>
+                    <h5 class="modal-title" id="submitLoanModalLabel">Submit Loan Application</h5>
+                    <button type="button" class="kairo-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="modal-body kairo-submit-body">
+                    <div class="kairo-submit-app-info">
+                        <div class="kairo-submit-app-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
+                        <div class="kairo-submit-app-details">
+                            <span class="kairo-submit-label" id="submitAppLabel">Application ID</span>
+                            <span class="kairo-submit-value" id="submitAppIdDisplay">New Application</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Loan Details Summary -->
+                    <div class="kairo-submit-details-summary" id="submitDetailsSummary">
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Branch:</span>
+                            <span class="kairo-detail-value" id="submitBranchName">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Client:</span>
+                            <span class="kairo-detail-value" id="submitClientName">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Product:</span>
+                            <span class="kairo-detail-value" id="submitProductName">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Loan Amount:</span>
+                            <span class="kairo-detail-value" id="submitLoanAmount">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Term:</span>
+                            <span class="kairo-detail-value" id="submitTerm">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Interest Rate:</span>
+                            <span class="kairo-detail-value" id="submitInterestRate">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kairo-submit-message">
+                        <div class="kairo-submit-message-icon">
+                            <i class="bi bi-question-circle-fill"></i>
+                        </div>
+                        <div class="kairo-submit-message-text">
+                            <h6 id="submitHeading">Submit Application</h6>
+                            <p id="submitMessage">Are you sure you want to apply for this new loan?</p>
+                        </div>
+                    </div>
+                    
+                    <div class="kairo-submit-info-box">
+                        <i class="bi bi-shield-check-fill"></i>
+                        <span>Your application will be reviewed by the credit team.</span>
+                    </div>
+                </div>
+                <div class="modal-footer kairo-submit-footer">
+                    <button type="button" class="kairo-btn kairo-btn-cancel" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="button" class="kairo-btn kairo-btn-submit" id="confirmSubmitBtn">
+                        <i class="bi bi-send-fill"></i> <span id="submitBtnText">Apply for Loan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal - Displays New Application ID -->
+    <div class="modal fade" id="successLoanModal" tabindex="-1" aria-labelledby="successLoanModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content kairo-submit-modal success-modal">
+                <div class="modal-header kairo-success-header">
+                    <div class="kairo-success-icon">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h5 class="modal-title" id="successLoanModalLabel">Application Submitted Successfully!</h5>
+                </div>
+                <div class="modal-body kairo-submit-body">
+                    <div class="kairo-success-app-id-container">
+                        <div class="kairo-success-message">
+                            <i class="bi bi-award-fill"></i>
+                            <span>The Applied New Loan ID is:</span>
+                        </div>
+                        <div class="kairo-new-app-id" id="newApplicationIdDisplay">
+                            <!-- Application ID will be displayed here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Success Details Summary -->
+                    <div class="kairo-submit-details-summary" id="successDetailsSummary">
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Branch:</span>
+                            <span class="kairo-detail-value" id="successBranchName">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Client:</span>
+                            <span class="kairo-detail-value" id="successClientName">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Product:</span>
+                            <span class="kairo-detail-value" id="successProductName">-</span>
+                        </div>
+                        <div class="kairo-detail-row">
+                            <span class="kairo-detail-label">Loan Amount:</span>
+                            <span class="kairo-detail-value" id="successLoanAmount">-</span>
+                        </div>
+                    </div>
+                    
+                    <div class="kairo-submit-info-box success-info">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span>Please note this Application ID for your records. The application will be reviewed by the credit team.</span>
+                    </div>
+                </div>
+                <div class="modal-footer kairo-submit-footer">
+                    <button type="button" class="kairo-btn kairo-btn-success" data-bs-dismiss="modal" id="successOkBtn">
+                        <i class="bi bi-check-lg"></i> OK - Clear Form
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Rate Details Modal -->
+    <div class="modal fade kairo-search-modal" id="productRateDetailsModal" tabindex="-1" aria-labelledby="productRateDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productRateDetailsModalLabel">
+                        <i class="bi bi-graph-up-arrow"></i> Product Rate Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Product Info Summary -->
+                    <div class="search-section mb-3">
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label">Product ID</label>
+                                <input type="text" class="form-control form-control-sm" id="rateDetailProductId" readonly>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" class="form-control form-control-sm" id="rateDetailProductName" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rate Slabs Table -->
+                    <div class="results-header">
+                        <h6><i class="bi bi-table"></i> Rate Slabs & Terms</h6>
+                    </div>
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-hover results-table" id="rateDetailsTable">
+                            <thead>
+                                <tr>
+                                    <th>Amount From</th>
+                                    <th>Amount To</th>
+                                    <th>Term From</th>
+                                    <th>Term To</th>
+                                    <th>Min Variance</th>
+                                    <th>Max Variance</th>
+                                    <th>Effective Rate From</th>
+                                    <th>Effective Rate</th>
+                                    <th>Effective Rate To</th>
+                                    <th>Penalty</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rateDetailsTableBody">
+                                <tr>
+                                    <td colspan="10" class="text-center text-muted">No rate details available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn modal-btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Services -->
     <script src="../../assets/js/services/workflow/notificationService.js"></script>
+    <script src="../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../assets/js/services/shared/lookupService.js"></script>
     <script src="centerSearchService.js"></script>
     <script src="officerSearchService.js"></script>
     <script src="salesOfficerSearchService.js"></script>
