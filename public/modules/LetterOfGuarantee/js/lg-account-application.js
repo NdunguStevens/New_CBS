@@ -917,6 +917,14 @@
             if (addBtn) addBtn.disabled = false;
           }
           
+          // Disable navigation and reinstate buttons on cancel
+          const previousBtn = form.querySelector('[data-lg-nav="previous"]');
+          const nextBtn = form.querySelector('[data-lg-nav="next"]');
+          const reinstateBtn = form.querySelector('[data-lg-action="reinstate"]');
+          if (previousBtn) previousBtn.disabled = true;
+          if (nextBtn) nextBtn.disabled = true;
+          if (reinstateBtn) reinstateBtn.disabled = true;
+          
           applyModeButtonState();
           hasLoadedRecord = false;
           return false;
@@ -934,19 +942,24 @@
       }
       
       // Handle navigation buttons
-      const navBtn = target.closest('[aria-label*="Application"]');
-      if (navBtn && navBtn.classList.contains('btn')) {
-        const ariaLabel = navBtn.getAttribute('aria-label');
-        console.log('[LGAccountApplication] Navigation button clicked:', ariaLabel);
+      const navBtn = target.closest('[data-lg-nav]');
+      if (navBtn) {
+        const navDirection = navBtn.getAttribute('data-lg-nav');
+        console.log('[LGAccountApplication] Navigation button clicked:', navDirection);
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
         
-        if (ariaLabel === 'Previous Application') {
-          console.log('[LGAccountApplication] Navigate to previous application - not yet implemented');
-        } else if (ariaLabel === 'Next Application') {
-          console.log('[LGAccountApplication] Navigate to next application - not yet implemented');
+        // Determine direction: previous = -1, next = 1
+        let direction = 0;
+        if (navDirection === 'previous') {
+          direction = -1;
+        } else if (navDirection === 'next') {
+          direction = 1;
         }
+        
+        // Call handleViewApplication with the determined direction
+        handleViewApplication(direction);
         return false;
       }
     }, true); // Capture phase - runs BEFORE any other click handlers
@@ -1488,8 +1501,8 @@
     }
   }
 
-  async function handleViewApplication() {
-    console.log('[LGAccountApplication] View application requested');
+  async function handleViewApplication(direction = 0) {
+    console.log('[LGAccountApplication] View application requested with direction:', direction);
     const applicationID = document.getElementById('ApplicationID')?.value?.trim?.();
     const branchID = document.getElementById('BranchID')?.value?.trim?.();
 
@@ -1508,7 +1521,7 @@
         ApplicationID: applicationID,
         OurBranchID: branchID,
         OperatorID: getOperatorId(),
-        Direction: '0',
+        Direction: direction,  // Use the direction parameter (0 for view, 1 for next, -1 for previous)
         BankID: getBankId()
       };
 
@@ -1521,6 +1534,20 @@
           const form = document.getElementById('lg-application-form');
           if (form) setMode(form, 'view');
           else updateViewAddButtonState(form);
+
+          // Enable navigation buttons when record is loaded
+          const previousBtn = form?.querySelector('[data-lg-nav="previous"]');
+          const nextBtn = form?.querySelector('[data-lg-nav="next"]');
+          if (previousBtn) previousBtn.disabled = false;
+          if (nextBtn) nextBtn.disabled = false;
+          
+          // Enable reinstate button only if ExitDate (or similar status field) is not null/undefined
+          const reinstateBtn = form?.querySelector('[data-lg-action="reinstate"]');
+          if (reinstateBtn) {
+            // Check if the record has an exit-like status (you can adjust the field name as needed)
+            const exitDate = document.getElementById('ExitDate')?.value;
+            reinstateBtn.disabled = !exitDate;
+          }
 
           // Share context for child LG forms opened from this application.
           // sessionStorage is shared across same-origin iframes within the tab.
@@ -1551,14 +1578,26 @@
           const form = document.getElementById('lg-application-form');
           if (form) setMode(form, 'view');
           updateViewAddButtonState(form);
-          showToast('No record found for the provided Branch ID and Application ID', 'warning');
+          
+          // If navigation returned no records, keep the current record displayed
+          if (direction !== 0) {
+            showToast('No more records available in this direction', 'info');
+          } else {
+            showToast('No record found for the provided Branch ID and Application ID', 'warning');
+          }
         }
       } else {
         hasLoadedRecord = false;
         const form = document.getElementById('lg-application-form');
         if (form) setMode(form, 'view');
         updateViewAddButtonState(form);
-        showToast(result.message || 'Failed to load application', 'danger');
+        
+        // If navigation returned no records, keep the current record displayed
+        if (direction !== 0) {
+          showToast('No more records available in this direction', 'info');
+        } else {
+          showToast(result.message || 'Failed to load application', 'danger');
+        }
       }
     } catch (error) {
       console.error('[LGAccountApplication] Error loading application:', error);

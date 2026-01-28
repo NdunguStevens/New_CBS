@@ -65,7 +65,21 @@
       form.querySelectorAll('[data-cmm-nav]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const which = btn.getAttribute('data-cmm-nav');
-          window.alert('Navigate (' + which + ') is a UI stub in this prototype.');
+          
+          // Determine direction: previous = -1, next = 1
+          let direction = 0;
+          if (which === 'previous') {
+            direction = -1;
+          } else if (which === 'next') {
+            direction = 1;
+          }
+          
+          // Call the parent window's viewMemberMaintence function with direction
+          if (window.parent?.viewMemberMaintence) {
+            window.parent.viewMemberMaintence(direction);
+          } else {
+            window.alert('Navigate (' + which + ') is not yet fully integrated.');
+          }
         });
       });
 
@@ -76,6 +90,15 @@
             const modalEl = window.frameElement?.closest?.('.modal');
             const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
             modal?.hide?.();
+            
+            // Disable navigation and reinstate buttons on cancel
+            const previousBtn = form.querySelector('[data-cmm-nav="previous"]');
+            const nextBtn = form.querySelector('[data-cmm-nav="next"]');
+            const reinstateBtn = form.querySelector('[data-cmm-action="reinstate"]');
+            if (previousBtn) previousBtn.disabled = true;
+            if (nextBtn) nextBtn.disabled = true;
+            if (reinstateBtn) reinstateBtn.disabled = true;
+            
             return;
           }
 

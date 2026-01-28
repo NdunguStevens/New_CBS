@@ -1069,7 +1069,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  async function viewMemberMaintence() {
+  async function viewMemberMaintence(direction = 0) {
     const clientId = String(clientIdInput?.value || '').trim();
     if (!clientId) {
       showToast('Client ID is required to view member details.', 'warning');
@@ -1096,12 +1096,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         branchId,
         operatorId,
         refId,
-        series
+        series,
+        direction  // Pass direction parameter to service
       });
 
       const first = Array.isArray(result?.members) ? result.members[0] : null;
 
       if (!first) {
+        // If navigation returned no records, keep the current record displayed
+        if (direction !== 0) {
+          showToast('No more records available in this direction', 'info');
+          setDisabled(viewBtn, false);
+          return;
+        }
         clearMemberDetails();
         showToast('No Center Member Details Found', 'warning');
         setDisabled(viewBtn, false);
@@ -1113,6 +1120,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       currentUpdateCount = first.UpdateCount || 0;
       setDisabled(viewBtn, true);
       setFormState('edit');
+      
+      // Enable navigation buttons when record is loaded
+      const previousBtn = document.querySelector('[data-cmm-nav="previous"]');
+      const nextBtn = document.querySelector('[data-cmm-nav="next"]');
+      if (previousBtn) previousBtn.disabled = false;
+      if (nextBtn) nextBtn.disabled = false;
+      
+      // Enable reinstate button only if ExitDate is not null/undefined
+      const reinstateBtn = document.querySelector('[data-cmm-action="reinstate"]');
+      if (reinstateBtn) {
+        const exitDate = first.ExitDate;
+        reinstateBtn.disabled = !exitDate;
+      }
     } catch (err) {
       console.error('[CenterMemberMaintenance] View failed:', err);
       showToast(err?.message || 'Failed to load member details.', 'danger');
@@ -1471,6 +1491,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelector('[data-cmm-action="delete"]')?.addEventListener('click', (e) => {
     e.preventDefault();
     deleteClientMember();
+  });
+
+  // Navigation button handlers
+  document.querySelector('[data-cmm-nav="previous"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    console.log('[CenterMemberMaintenance] Previous navigation button clicked');
+    viewMemberMaintence(-1);  // Direction = -1 for previous
+  });
+
+  document.querySelector('[data-cmm-nav="next"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    console.log('[CenterMemberMaintenance] Next navigation button clicked');
+    viewMemberMaintence(1);   // Direction = 1 for next
   });
 
   window.viewMemberMaintence = viewMemberMaintence;

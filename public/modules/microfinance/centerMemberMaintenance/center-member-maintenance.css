@@ -395,6 +395,58 @@ select.form-control {
   margin-top: auto;
 }
 
+/* Navigation Buttons Container */
+.action-buttons-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nav-buttons-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.nav-buttons-group button {
+  padding: 0 !important;
+  border: 1px solid var(--success) !important;
+  background: var(--white) !important;
+  color: var(--success) !important;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.nav-buttons-group button:hover:not(:disabled) {
+  background: var(--success) !important;
+  color: var(--white) !important;
+  transform: translateY(-1px);
+}
+
+.nav-buttons-group button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nav-buttons-group .text-secondary {
+  font-size: 11px;
+  margin: 0 2px;
+}
+
 .btn-action {
   padding: 8px 10px;
   border: 1px solid var(--primary);
