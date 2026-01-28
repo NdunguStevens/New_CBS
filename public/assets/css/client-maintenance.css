@@ -1,4 +1,42 @@
-/* Compact header and form fields for denser UI */
+﻿/* Compact header and form fields for denser UI */
+
+/* Ensure stepper panels are properly hidden/shown */
+body.client-maintenance .cm-stepper__panel {
+  display: none !important;
+}
+body.client-maintenance .cm-stepper__panel.is-active {
+  display: flex !important;
+  flex-direction: column;
+}
+
+/* Ensure stepper takes proper height and Behind The Scene appears below */
+body.client-maintenance .cm-stepper.card-surface {
+  flex: 0 0 auto !important;
+  min-height: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+body.client-maintenance .cm-stepper__panels {
+  overflow: visible !important;
+  min-height: auto !important;
+  height: auto !important;
+}
+
+/* Behind The Scene section - ensure it's below all stepper content */
+body.client-maintenance .section-header {
+  clear: both !important;
+  float: none !important;
+  position: static !important;
+  margin-top: 16px !important;
+}
+
+body.client-maintenance .audit-section {
+  clear: both !important;
+  float: none !important;
+  position: static !important;
+}
+
 body.client-maintenance .cm-header-window {
   min-height: 32px;
   height: 36px;
@@ -13,17 +51,9 @@ body.client-maintenance .cm-header-window-controls .btn {
   font-size: 1.1rem;
   line-height: 1;
 }
-body.client-maintenance input.form-control,
-body.client-maintenance select.form-select,
-body.client-maintenance textarea.form-control {
-  min-height: 22px;
-  height: 26px;
-  font-size: 0.93rem;
-  padding-top: 1px;
-  padding-bottom: 1px;
-}
+/* REMOVED: Input height/font-size overrides - use global bs-input-* styles from styles.css */
 
-/* Page backdrop + inner panel (reduce “too white”) */
+/* Page backdrop + inner panel (reduce â€œtoo whiteâ€) */
 body.client-maintenance {
   background: #eef2f6;
   --cm-primary: var(--copilot-primary, #4A90E2);
@@ -47,17 +77,37 @@ body.client-maintenance .cm-legacy-content {
   border: 1px solid rgba(15, 23, 42, 0.10);
   border-radius: 14px;
   padding: 0.6rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+}
+
+/* Fixed left/right panels with scrollable middle content */
+body.client-maintenance .cm-shell-form {
+  height: calc(100vh - 60px);
+  max-height: calc(100vh - 60px);
+}
+
+body.client-maintenance .cm-legacy-nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+body.client-maintenance .cm-legacy-actions {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
 }
 
 body.client-maintenance .card-surface,
 body.client-maintenance .cm-panel-card {
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
 }
-body.client-maintenance .form-label,
-body.client-maintenance .cbs-label {
-  font-size: 0.93rem;
-  margin-bottom: 1px;
-}
+/* REMOVED: Label font-size/color overrides - use global bs-label and bs-label-mand styles from styles.css */
 
 /* Keep workspace variables for any top-level fields that may need them */
 body.client-maintenance .cm-workspace {
@@ -80,8 +130,8 @@ body.client-maintenance .cm-workspace {
     align-items: start;
   }
 
-  body.client-maintenance .cm-workspace .cbs-field > :not(.cbs-label):not(.form-label),
-  body.client-maintenance .cm-workspace .cm-compact-field > :not(.cbs-label):not(.form-label) {
+  body.client-maintenance .cm-workspace .cbs-field > :not(.cbs-label):not(.form-label):not(.bs-label):not(.bs-label-mand),
+  body.client-maintenance .cm-workspace .cm-compact-field > :not(.cbs-label):not(.form-label):not(.bs-label):not(.bs-label-mand) {
     grid-column: 1;
   }
 }
@@ -138,13 +188,25 @@ body.client-maintenance .cm-stepper__text {
 }
 /* Deepen input/select outlines for better visibility */
 body.client-maintenance input.form-control,
-body.client-maintenance select.form-select {
+body.client-maintenance select.form-select,
+body.client-maintenance input.bs-input-text,
+body.client-maintenance input.bs-input-date,
+body.client-maintenance input.bs-input-number,
+body.client-maintenance input.bs-input-email,
+body.client-maintenance input.bs-input-tel,
+body.client-maintenance select.bs-select {
   border: 2px solid #cbd5e1;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 body.client-maintenance input.form-control:focus,
-body.client-maintenance select.form-select:focus {
+body.client-maintenance select.form-select:focus,
+body.client-maintenance input.bs-input-text:focus,
+body.client-maintenance input.bs-input-date:focus,
+body.client-maintenance input.bs-input-number:focus,
+body.client-maintenance input.bs-input-email:focus,
+body.client-maintenance input.bs-input-tel:focus,
+body.client-maintenance select.bs-select:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
@@ -154,7 +216,7 @@ body.client-maintenance .cm-top-identifiers__grid {
   align-items: center;
 }
 
-/* Left nav (Data Entry / View / Recent Activities) – closer to Role Maintenance */
+/* Left nav (Data Entry / View / Recent Activities) â€“ closer to Role Maintenance */
 body.client-maintenance .cm-legacy-nav {
   border-radius: 14px;
   border: 1px solid rgba(15, 23, 42, 0.10);
@@ -162,9 +224,9 @@ body.client-maintenance .cm-legacy-nav {
 }
 
 body.client-maintenance .cm-nav-section {
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 body.client-maintenance .cm-nav-toggle {
@@ -173,8 +235,8 @@ body.client-maintenance .cm-nav-toggle {
   justify-content: space-between;
   gap: 0;
   padding: 0;
-  min-height: 24px;
-  font-size: 10.5px;
+  min-height: 30px;
+  font-size: 11px;
   font-weight: 700;
   color: #ffffff;
   background: linear-gradient(90deg, var(--cm-primary) 0%, var(--cm-primary-dark) 100%);
@@ -189,7 +251,7 @@ body.client-maintenance .cm-nav-toggle:hover {
 
 body.client-maintenance .cm-nav-toggle__label {
   flex: 1;
-  padding: 5px 8px;
+  padding: 7px 10px;
   user-select: none;
   display: flex;
   align-items: center;
@@ -207,9 +269,9 @@ body.client-maintenance .cm-nav-toggle .cm-nav-toggle__chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  margin-right: 4px;
+  width: 30px;
+  height: 30px;
+  margin-right: 0;
   border-left: 1px solid rgba(255, 255, 255, 0.28);
   border-top-right-radius: 6px;
   border-bottom-right-radius: 6px;
@@ -252,10 +314,10 @@ body.client-maintenance .cm-legacy-nav__item {
   align-items: center;
   flex-direction: row;
   justify-content: flex-start;
-  gap: 6px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 8px 10px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--cm-text-gray);
   white-space: nowrap;
   background: transparent;
@@ -265,7 +327,7 @@ body.client-maintenance .cm-legacy-nav__item {
   transition: all 0.2s ease;
 }
 
-/* Force modern sidebar rows (override shared styles.css “tiles”) */
+/* Force modern sidebar rows (override shared styles.css â€œtilesâ€) */
 body.client-maintenance[data-page="client-maintenance"] .cm-nav-items .cm-legacy-nav__item {
   display: flex;
   flex-direction: row;
@@ -274,7 +336,7 @@ body.client-maintenance[data-page="client-maintenance"] .cm-nav-items .cm-legacy
   gap: 8px;
   width: 100%;
   text-align: left;
-  padding: 7px 10px;
+  padding: 8px 10px;
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -340,7 +402,7 @@ body.client-maintenance[data-page="client-maintenance"] .cm-shell-form {
   grid-template-columns: clamp(180px, 16vw, 260px) minmax(0, 1fr) clamp(96px, 7.5vw, 120px);
 }
 
-/* Right workflow buttons – more like Role Maintenance action bar */
+/* Right workflow buttons â€“ more like Role Maintenance action bar */
 body.client-maintenance .cm-legacy-actions {
   border-radius: 14px;
   border: 1px solid rgba(15, 23, 42, 0.10);
@@ -513,7 +575,7 @@ body.client-maintenance .cm-shell__action[data-submit-action="clear"]:hover {
   background: var(--cm-warning);
 }
 
-/* Behind the scenes – card header like Role Maintenance */
+/* Behind the scenes â€“ card header like Role Maintenance */
 body.client-maintenance .cm-collapsible-head {
   background: linear-gradient(90deg, var(--cm-primary) 0%, var(--cm-primary-dark) 100%);
   color: #ffffff;
@@ -701,7 +763,13 @@ body.client-maintenance .cm-other-details__cond-spacer {
 
 /* Keep form controls compact within the Other Details tab */
 body.client-maintenance .cm-other-details__card .form-control,
-body.client-maintenance .cm-other-details__card .form-select {
+body.client-maintenance .cm-other-details__card .form-select,
+body.client-maintenance .cm-other-details__card .bs-input-text,
+body.client-maintenance .cm-other-details__card .bs-input-date,
+body.client-maintenance .cm-other-details__card .bs-input-number,
+body.client-maintenance .cm-other-details__card .bs-input-email,
+body.client-maintenance .cm-other-details__card .bs-input-tel,
+body.client-maintenance .cm-other-details__card .bs-select {
   font-size: 0.9rem;
 }
 
@@ -760,10 +828,19 @@ body.client-maintenance .cm-stepper__panels .cm-personal-grid .cm-compact-field 
 
 /* Labels */
 body.client-maintenance .cm-stepper__panels .cm-personal-grid .cbs-label,
-body.client-maintenance .cm-stepper__panels .cm-personal-grid .form-label {
+body.client-maintenance .cm-stepper__panels .cm-personal-grid .form-label,
+body.client-maintenance .cm-stepper__panels .cm-personal-grid .bs-label {
   margin: 0 !important;
   padding: 0 !important;
   grid-column: 1 !important;
+  /* color uses global styles */}
+
+body.client-maintenance .cm-stepper__panels .cm-personal-grid .bs-label-mand {
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-column: 1 !important;
+  color: var(--copilot-primary, #4A90E2) !important;
+  font-weight: 800 !important;
 }
 
 /* Inputs */
@@ -793,10 +870,19 @@ body.client-maintenance .cm-stepper__panels .cbs-grid--four > .cm-compact-field 
 }
 
 body.client-maintenance .cm-stepper__panels .cbs-grid--four .cbs-label,
-body.client-maintenance .cm-stepper__panels .cbs-grid--four .form-label {
+body.client-maintenance .cm-stepper__panels .cbs-grid--four .form-label,
+body.client-maintenance .cm-stepper__panels .cbs-grid--four .bs-label {
   margin: 0 !important;
   padding: 0 !important;
   grid-column: 1 !important;
+  /* color uses global styles */}
+
+body.client-maintenance .cm-stepper__panels .cbs-grid--four .bs-label-mand {
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-column: 1 !important;
+  color: var(--copilot-primary, #4A90E2) !important;
+  font-weight: 800 !important;
 }
 
 body.client-maintenance .cm-stepper__panels .cbs-grid--four input,
@@ -851,7 +937,9 @@ body.client-maintenance .cm-stepper__panel .input-group {
   align-items: stretch !important;
 }
 
-body.client-maintenance .cm-stepper__panel .input-group > .form-control {
+body.client-maintenance .cm-stepper__panel .input-group > .form-control,
+body.client-maintenance .cm-stepper__panel .input-group > .bs-input-text,
+body.client-maintenance .cm-stepper__panel .input-group > [class^="bs-input-"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   border-top-right-radius: 0 !important;
@@ -895,16 +983,34 @@ body.client-maintenance .cm-form-row .cbs-field {
   justify-content: end !important;
 }
 
-body.client-maintenance .cm-form-row .cbs-field > .cbs-label {
+body.client-maintenance .cm-form-row .cbs-field > .cbs-label,
+body.client-maintenance .cm-form-row .cbs-field > .bs-label {
   margin: 0 !important;
   white-space: nowrap !important;
   text-align: right !important;
-  font-size: 0.72rem !important;
+  /* font-size uses global styles */
   justify-self: end !important;
+  /* color uses global styles */
+}
+
+body.client-maintenance .cm-form-row .cbs-field > .bs-label-mand {
+  margin: 0 !important;
+  white-space: nowrap !important;
+  text-align: right !important;
+  font-size: 10px !important;
+  justify-self: end !important;
+  color: var(--copilot-primary, #4A90E2) !important;
+  font-weight: 800 !important;
 }
 
 body.client-maintenance .cm-form-row .cbs-field > .form-control,
-body.client-maintenance .cm-form-row .cbs-field > .form-select {
+body.client-maintenance .cm-form-row .cbs-field > .form-select,
+body.client-maintenance .cm-form-row .cbs-field > .bs-input-text,
+body.client-maintenance .cm-form-row .cbs-field > .bs-input-date,
+body.client-maintenance .cm-form-row .cbs-field > .bs-input-number,
+body.client-maintenance .cm-form-row .cbs-field > .bs-input-email,
+body.client-maintenance .cm-form-row .cbs-field > .bs-input-tel,
+body.client-maintenance .cm-form-row .cbs-field > .bs-select {
   width: 180px !important;
   min-width: 180px !important;
   max-width: 180px !important;
@@ -918,7 +1024,9 @@ body.client-maintenance .cm-form-row .cbs-field > .input-group {
   flex-wrap: nowrap !important;
 }
 
-body.client-maintenance .cm-form-row .cbs-field > .input-group > .form-control {
+body.client-maintenance .cm-form-row .cbs-field > .input-group > .form-control,
+body.client-maintenance .cm-form-row .cbs-field > .input-group > .bs-input-text,
+body.client-maintenance .cm-form-row .cbs-field > .input-group > [class^="bs-input-"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: auto !important;
@@ -949,7 +1057,9 @@ body.client-maintenance .cm-form-row .input-group {
   flex-wrap: nowrap !important;
 }
 
-body.client-maintenance .cm-form-row .input-group > .form-control {
+body.client-maintenance .cm-form-row .input-group > .form-control,
+body.client-maintenance .cm-form-row .input-group > .bs-input-text,
+body.client-maintenance .cm-form-row .input-group > [class^="bs-input-"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   border-top-right-radius: 0 !important;
@@ -976,7 +1086,28 @@ body.client-maintenance .cm-form-row--full {
 }
 
 body.client-maintenance .cm-form-row--full .cbs-field {
-  grid-template-columns: 140px minmax(0, 1fr) !important;
+  display: grid !important;
+  grid-template-columns: 150px 1fr !important;
+  justify-content: start !important;
+}
+
+body.client-maintenance .cm-form-row--full .cbs-field > .form-control,
+body.client-maintenance .cm-form-row--full .cbs-field > .form-select,
+body.client-maintenance .cm-form-row--full .cbs-field > .bs-input-text,
+body.client-maintenance .cm-form-row--full .cbs-field > .bs-input-date,
+body.client-maintenance .cm-form-row--full .cbs-field > .bs-input-number,
+body.client-maintenance .cm-form-row--full .cbs-field > .bs-input-email,
+body.client-maintenance .cm-form-row--full .cbs-field > .bs-input-tel,
+body.client-maintenance .cm-form-row--full .cbs-field > .bs-select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+body.client-maintenance .cm-form-row--full .cbs-field > .input-group {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
 }
 
 /* ============================================
@@ -1039,14 +1170,29 @@ body.client-maintenance .cm-top-identifiers__grid .cbs-field {
   align-items: center !important;
 }
 
-body.client-maintenance .cm-top-identifiers__grid .cbs-field > .cbs-label {
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .cbs-label,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-label {
   margin: 0 !important;
   white-space: nowrap !important;
+  /* color uses global styles */
+}
+
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-label-mand {
+  margin: 0 !important;
+  white-space: nowrap !important;
+  color: var(--copilot-primary, #4A90E2) !important;
+  font-weight: 800 !important;
 }
 
 body.client-maintenance .cm-top-identifiers__grid .cbs-field > .form-control,
 body.client-maintenance .cm-top-identifiers__grid .cbs-field > .form-select,
-body.client-maintenance .cm-top-identifiers__grid .cbs-field > .input-group {
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .input-group,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-input-text,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-input-date,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-input-number,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-input-email,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-input-tel,
+body.client-maintenance .cm-top-identifiers__grid .cbs-field > .bs-select {
   grid-column: 2 !important;
   width: 100% !important;
 }
@@ -1066,7 +1212,10 @@ body.client-maintenance .cm-top-identifiers__grid .input-group {
 }
 
 body.client-maintenance .cm-top-identifiers__grid .input-group > .form-control,
-body.client-maintenance .cm-top-identifiers__grid .input-group > .form-select {
+body.client-maintenance .cm-top-identifiers__grid .input-group > .form-select,
+body.client-maintenance .cm-top-identifiers__grid .input-group > .bs-input-text,
+body.client-maintenance .cm-top-identifiers__grid .input-group > .bs-select,
+body.client-maintenance .cm-top-identifiers__grid .input-group > [class^="bs-input-"] {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   border-top-right-radius: 0 !important;

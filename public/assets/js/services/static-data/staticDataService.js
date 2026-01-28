@@ -132,4 +132,29 @@
       APP_NAME
     );
   };
+  
+  // ============================
+  // Insurance Code
+  // ============================
+  /**
+   * Fetch Insurance Code details by InsuranceCode
+   * @param {string} InsuranceCode
+   * @returns {Promise}
+   */
+  svc.getInsuranceCode = function getInsuranceCode(InsuranceCode) {
+    // IMPORTANT:
+    // Some deployments require @InsuranceCode to always be supplied.
+    // NOTE: CoreApi envelope builders may drop null/undefined keys.
+    // Always pass a string value to ensure the parameter is supplied.
+    const code = InsuranceCode == null ? "" : String(InsuranceCode);
+    return postOldApi("dbo.P_GetInsuranceCode", { InsuranceCode: code }, APP_NAME);
+  };
+
+  svc.addEditInsuranceCode = function addEditInsuranceCode(payload) {
+    return postOldApi("dbo.P_AddEditInsuranceCode", payload || {}, APP_NAME);
+  };
+
+  svc.deleteInsuranceCode = function deleteInsuranceCode(InsuranceCode) {
+    return postOldApi("dbo.P_DeleteInsuranceCode", { InsuranceCode }, APP_NAME);
+  };
 })(window);

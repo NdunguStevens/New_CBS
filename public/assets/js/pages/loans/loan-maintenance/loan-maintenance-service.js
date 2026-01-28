@@ -60,6 +60,50 @@
       this.searchModalElement = null;
       this.currentSearchField = null;
       this.eventType = "None";
+      this.searchConfigHistory = [];  // Track all config changes for debugging
+    }
+
+    /**
+     * Log and track config changes for debugging AccountID search bug
+     */
+    trackConfigChange(context, newConfig) {
+      const entry = {
+        timestamp: new Date().toISOString(),
+        context: context,
+        searchField: this.currentSearchField,
+        config: JSON.parse(JSON.stringify(newConfig)), // Deep copy
+        stackTrace: new Error().stack
+      };
+      
+      this.searchConfigHistory.push(entry);
+      if (this.searchConfigHistory.length > 50) {
+        this.searchConfigHistory.shift(); // Keep last 50
+      }
+      
+      console.log('%c[CONFIG_TRACKER]', 'background: #673AB7; color: white; font-weight: bold;', context);
+      console.log('  TableID:', newConfig.tableID);
+      console.log('  Field:', newConfig.fieldName);
+      console.log('  History entries:', this.searchConfigHistory.length);
+    }
+
+    /**
+     * Validate that AccountID search always has TableID=LoanID
+     */
+    validateSearchConfig() {
+      if (!this.currentSearchConfig) return false;
+      
+      const isValid = !(
+        this.currentSearchField === 'AccountID' && 
+        this.currentSearchConfig.tableID !== 'LoanID'
+      );
+      
+      if (!isValid) {
+        console.error('%c[VALIDATION FAILED]', 'background: red; color: white; font-weight: bold;',
+          'AccountID search has TableID:', this.currentSearchConfig.tableID, 
+          'Expected: LoanID');
+      }
+      
+      return isValid;
     }
 
     /**
@@ -214,16 +258,34 @@
      * Display search modal with results
      */
     displaySearchModal(fieldName, tableID, whereStmt = '', advFilterString = '') {
-      console.log('[LoanMaintenanceService] displaySearchModal called:', { fieldName, tableID, whereStmt, advFilterString });
+      console.log('%c========== DISPLAY SEARCH MODAL ==========', 'background: #9C27B0; color: white; font-size: 14px; font-weight: bold;');
+      console.log('[LoanMaintenanceService] displaySearchModal called with:');
+      console.log('  fieldName:', fieldName);
+      console.log('  tableID:', tableID);
+      console.log('  whereStmt:', whereStmt);
+      console.log('  advFilterString:', advFilterString);
+      console.log('%c=========================================', 'background: #9C27B0; color: white; font-size: 14px; font-weight: bold;');
 
       this.initializeSearchModal();
       this.currentSearchField = fieldName;
+      
+      // CRITICAL: Store configuration with protective flags to prevent accidental modification
       this.currentSearchConfig = {
-        tableID,
-        whereStmt,
-        fieldName,
-        advFilterString
+        tableID: tableID,
+        whereStmt: whereStmt,
+        fieldName: fieldName,
+        advFilterString: advFilterString,
+        _originalTableID: tableID,  // Immutable backup reference
+        _initialized: new Date().toISOString()
       };
+      
+      // Track this config change for debugging
+      this.trackConfigChange('displaySearchModal', this.currentSearchConfig);
+      
+      console.log('%c[LoanMaintenanceService] currentSearchConfig INITIALIZED:', 'background: #FF9800; color: white; font-size: 13px; font-weight: bold;');
+      console.log(JSON.stringify(this.currentSearchConfig, null, 2));
+      console.log('[LoanMaintenanceService] Will render search criteria for TableID:', tableID, 'in renderSearchCriteria method');
+      
       // keep dynamic context up to date
       this.setDynamicValue("BranchID", this.getOurBranchId());
 
@@ -240,7 +302,7 @@
       const emptyDiv = document.getElementById('lm-search-modal-empty');
       const loadingDiv = document.getElementById('lm-search-modal-loading');
 
-      titleEl.textContent = `Search Results`;
+      titleEl.textContent = `Search Results - ${tableID}`;
       loadingDiv.style.display = 'block';
       resultsDiv.innerHTML = '';
       emptyDiv.style.display = 'none';
@@ -262,6 +324,8 @@
      * Render search criteria inputs dynamically based on TableID
      */
     renderSearchCriteria(container, tableID) {
+      console.log('[LoanMaintenanceService] renderSearchCriteria called with tableID:', tableID);
+      
       // Define search fields for each TableID
       const searchFields = {
         'BranchID': [
@@ -274,7 +338,8 @@
         ],
         'LoanID': [
           { name: 'AccountID', label: 'Account ID', column: 'AccountID' },
-          { name: 'AccountName', label: 'Account Name', column: 'AccountName' }
+          { name: 'LoanSeries', label: 'Loan Series', column: 'LoanSeries' },
+          { name: 'FileNumber', label: 'File Number', column: 'FileNumber' }
         ],
         'LoanSeriesID': [
           { name: 'LoanSeriesID', label: 'Loan Series ID', column: 'LoanSeriesID' },
@@ -294,12 +359,21 @@
         ]
       };
 
-      const fields = searchFields[tableID] || [
+      const fields = searchFields[tableID];
+      
+      if (!fields) {
+        console.warn('[LoanMaintenanceService] No search fields defined for TableID:', tableID);
+        console.warn('[LoanMaintenanceService] Falling back to default fields');
+      }
+      
+      const fieldsToUse = fields || [
         { name: 'ID', label: 'ID', column: 'ID' },
         { name: 'Name', label: 'Name', column: 'Name' }
       ];
 
-      container.innerHTML = fields.map(field => `
+      console.log('[LoanMaintenanceService] Rendering search criteria for', tableID, 'with fields:', fieldsToUse);
+
+      container.innerHTML = fieldsToUse.map(field => `
         <div style="display: flex; flex-direction: column; gap: 4px;">
           <label style="font-size: 12px; font-weight: 500; color: #555;">${field.label}</label>
           <div style="display: flex; gap: 8px;">
@@ -311,6 +385,8 @@
           </div>
         </div>
       `).join('');
+      
+      console.log('[LoanMaintenanceService] Search criteria rendered successfully');
     }
 
     /**
@@ -326,16 +402,49 @@
         return;
       }
 
-      console.log('[LoanMaintenanceService] Current search config:', this.currentSearchConfig);
+      console.log('[LoanMaintenanceService] Current search config:', JSON.stringify(this.currentSearchConfig, null, 2));
+      console.log('[LoanMaintenanceService] Current search field:', this.currentSearchField);
+      console.log('[LoanMaintenanceService] TableID from config:', this.currentSearchConfig.tableID);
+      console.log('[LoanMaintenanceService] FieldName from config:', this.currentSearchConfig.fieldName);
+      
+      // VALIDATE config before proceeding
+      const configValid = this.validateSearchConfig();
+      if (!configValid) {
+        console.error('%c[CRITICAL] Search config validation FAILED!', 'background: red; color: white; font-weight: bold;');
+        console.error('AccountID search must use TableID=LoanID');
+        return;  // Exit early - do not execute with wrong config
+      }
+      
+      console.log('%c✓ Config validation passed', 'background: green; color: white; font-weight: bold;');
+      
+      // CRITICAL: Preserve the original tableID - do NOT allow it to change
+      const ORIGINAL_TABLEID = this.currentSearchConfig._originalTableID || this.currentSearchConfig.tableID;
+      
+      // Verify TableID is correct for AccountID searches
+      if (this.currentSearchField === 'AccountID') {
+        if (ORIGINAL_TABLEID !== 'LoanID') {
+          console.error('%c[LoanMaintenanceService] CRITICAL ERROR: AccountID search has wrong TableID!', 'background: red; color: white; font-size: 16px; font-weight: bold;');
+          console.error('[LoanMaintenanceService] Expected TableID: LoanID, Got:', ORIGINAL_TABLEID);
+          console.error('[LoanMaintenanceService] This indicates a configuration problem - aborting search');
+          return;
+        }
+        console.log('%c[LoanMaintenanceService] ✓ AccountID search correctly configured with TableID=LoanID', 'background: green; color: white; font-size: 14px; font-weight: bold;');
+      }
 
       const criteriaInputs = document.querySelectorAll('[data-search-field]');
       const filters = [];
       
+      console.log('[LoanMaintenanceService] Processing', criteriaInputs.length, 'search criteria inputs');
+      
       criteriaInputs.forEach(input => {
         const value = input.value?.trim();
+        const fieldName = input.dataset.searchField;
+        const column = input.dataset.searchColumn;
+        
+        console.log(`[LoanMaintenanceService] Field: ${fieldName}, Value: "${value}", Column: ${column}`);
+        
         if (value) {
-          const column = input.dataset.searchColumn;
-          const mode = document.querySelector(`[data-search-mode="${input.dataset.searchField}"]`)?.value || 'Like';
+          const mode = document.querySelector(`[data-search-mode="${fieldName}"]`)?.value || 'Like';
           const sanitized = value.replace(/'/g, "''");
           
           if (mode === 'Exact') {
@@ -343,6 +452,7 @@
           } else {
             filters.push(`${column} LIKE '%${sanitized}%'`);
           }
+          console.log(`[LoanMaintenanceService] ✓ Added filter: ${column} ${mode} '${sanitized}'`);
         }
       });
 
@@ -353,6 +463,8 @@
         whereStmt = whereStmt ? `${whereStmt} AND ${userFilter}` : userFilter;
       }
 
+      console.log('[LoanMaintenanceService] Final WHERE statement:', whereStmt);
+
       const loadingDiv = document.getElementById('lm-search-modal-loading');
       const emptyDiv = document.getElementById('lm-search-modal-empty');
       
@@ -361,7 +473,7 @@
 
       try {
         const payload = {
-          TableID: this.currentSearchConfig.tableID,
+          TableID: ORIGINAL_TABLEID,  // ALWAYS use the original TableID
           WhereStmt: whereStmt,
           PrevOrNext: '1',
           RefID: '',
@@ -374,7 +486,9 @@
           payload.AdvFilterString = this.currentSearchConfig.advFilterString;
         }
 
-        console.log('[LoanMaintenanceService] Executing search with payload:', payload);
+        console.log('%c[LoanMaintenanceService] FINAL SEARCH PAYLOAD:', 'background: #4CAF50; color: white; font-size: 14px; font-weight: bold;');
+        console.log(JSON.stringify(payload, null, 2));
+        console.log('%c========================================', 'background: #4CAF50; color: white; font-size: 14px; font-weight: bold;');
         
         if (!SearchService) {
           throw new Error('SearchService is not loaded');
@@ -692,16 +806,23 @@
     /**
      * SEARCH: AccountID
      * TableID: "LoanID"
-     * WhereStmt: "OurBranchID = $BranchID$ AND ClientID = $ClientID$"
+     * WhereStmt: user's search criteria only
+     * AdvFilterString: "OurBranchID = $BranchID$"
      * @param {string} branchID - Branch ID
-     * @param {string} clientID - Client ID
+     * @param {string} clientID - Client ID (optional)
      * @returns {Promise} Search result
      */
     async searchAccounts(branchID, clientID) {
       this.setDynamicValue("BranchID", branchID);
       this.setDynamicValue("ClientID", clientID);
-      const whereStmt = this.resolvePlaceholders("OurBranchID = '$BranchID$' AND ClientID = '$ClientID$'");
-      this.displaySearchModal('AccountID', 'LoanID', whereStmt);
+      
+      // Use AdvFilterString for OurBranchID filter, not WhereStmt
+      const advFilterString = `OurBranchID='${branchID}'`;
+      
+      // WhereStmt will be built from user input in the modal
+      const whereStmt = '';
+      
+      this.displaySearchModal('AccountID', 'LoanID', whereStmt, advFilterString);
     }
 
     /**
@@ -944,27 +1065,33 @@
         return;
       }
 
-      // Keep the first option (--Select-- or placeholder)
-      const firstOption = element.options[0];
-      element.innerHTML = "";
-      
-      if (firstOption) {
-        element.appendChild(firstOption);
-      } else {
-        const option = document.createElement("option");
-        option.value = "";
-        option.textContent = "--Select--";
-        element.appendChild(option);
-      }
+      // Always clear and add placeholder
+      element.innerHTML = '';
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '--Select--';
+      element.appendChild(placeholder);
 
       // Add options
       options.forEach((opt) => {
-        const option = document.createElement("option");
+        const option = document.createElement('option');
         option.value = opt.value;
         option.textContent = opt.label;
         element.appendChild(option);
       });
-      
+
+      // Set default selection: first DB value if present, else placeholder
+      if (options.length > 0) {
+        element.selectedIndex = 1;
+      } else {
+        element.selectedIndex = 0;
+      }
+
+      // If a value is already set and not in the list, fallback to placeholder
+      if (element.value && !options.some(opt => opt.value === element.value)) {
+        element.selectedIndex = 0;
+      }
+
       console.log(`[LoanMaintenanceService] Populated ${elementId} with ${options.length} options:`, options.slice(0, 3));
     }
   }

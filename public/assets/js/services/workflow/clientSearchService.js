@@ -22,10 +22,25 @@
          * @returns {Promise} API response
          */
         async searchClients(searchCriteria = {}) {
+            // Build WhereStmt based on criteria
+            let whereConditions = [];
+            
+            if (searchCriteria.clientId) {
+                const operator = searchCriteria.clientIdOperator || 'like';
+                if (operator === 'like') whereConditions.push(`ClientID LIKE '%${searchCriteria.clientId}%'`);
+                else if (operator === 'equals') whereConditions.push(`ClientID='${searchCriteria.clientId}'`);
+            }
+            
+            if (searchCriteria.clientName) {
+                const operator = searchCriteria.clientNameOperator || 'like';
+                if (operator === 'like') whereConditions.push(`Name LIKE '%${searchCriteria.clientName}%'`);
+                else if (operator === 'equals') whereConditions.push(`Name='${searchCriteria.clientName}'`);
+            }
+
             const requestData = {
                 TableID: "WFClientExistID",
                 AdvFilterString: "",
-                WhereStmt: "",
+                WhereStmt: whereConditions.join(' AND '),
                 PrevOrNext: "1",
                 RefID: "",
                 OperatorID: sessionStorage.getItem('operatorId') || "web_portal",
@@ -38,7 +53,7 @@
 
             // Add timeout wrapper
             const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error(`Client search timeout (>5000ms)`)), 5000)
+                setTimeout(() => reject(new Error(`Client search timeout (>30000ms)`)), 30000)
             );
 
             try {
@@ -50,7 +65,7 @@
                 ]);
 
                 console.log('[ClientSearchService] Response:', result);
-                return result;
+                return result.Details || [];
             } catch (error) {
                 console.error('[ClientSearchService] Request error:', error.message);
                 throw error;

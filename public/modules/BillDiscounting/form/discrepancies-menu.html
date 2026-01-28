@@ -8,9 +8,10 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="bill-discounting.css">
+    <link rel="stylesheet" href="trade-finance-modern.css">
 </head>
 
-<body data-page="bill-discrepancies">
+<body data-page="bill-discrepancies" class="tf-modern">
     <div class="cm-react-orbs" aria-hidden="true">
         <span class="cm-react-orb cm-react-orb--primary"></span>
         <span class="cm-react-orb cm-react-orb--secondary"></span>
@@ -64,30 +65,31 @@
                     <!-- Identifiers Card -->
                     <section class="card">
                         <div class="card-header">
-                            <i class="bi bi-search"></i>
                             <span>Discrepancy Selection</span>
                         </div>
                         <div class="card-body form-grid two-col">
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-search"></i><span>Discrepancy
-                                        ID</span></label>
+                                <label class="form-label"><span>Discrepancy ID</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="DiscrepancyID">
                                     <button type="button" class="btn-inline-search" data-discrepancy-search><i
                                             class="bi bi-search"></i></button>
+                                    <input type="text" class="form-control segment-desc" name="DiscrepancyName"
+                                        placeholder="Description" readonly>
                                 </div>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-file-earmark-check"></i><span>Document
-                                        ID</span></label>
+                                <label class="form-label"><span>Document ID</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="DocumentID">
                                     <button type="button" class="btn-inline-search" data-document-search><i
                                             class="bi bi-search"></i></button>
+                                    <input type="text" class="form-control segment-desc" name="DocumentName"
+                                        placeholder="Document Name" readonly>
                                 </div>
                             </div>
                             <div class="form-control-group full-row">
-                                <label class="form-label"><i class="bi bi-image"></i><span>Document Image</span></label>
+                                <label class="form-label"><span>Document Image</span></label>
                                 <div class="input-group">
                                     <input type="text" class="form-control" name="DocumentImage" readonly
                                         placeholder="No image selected">
@@ -100,41 +102,36 @@
                     <!-- Status Details Card -->
                     <section class="card">
                         <div class="card-header">
-                            <i class="bi bi-info-circle"></i>
                             <span>Status & Reporting</span>
                         </div>
                         <div class="card-body form-grid two-col">
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-info-square"></i><span>Status</span></label>
+                                <label class="form-label"><span>Status</span></label>
                                 <select class="form-control professional-select" name="Status">
                                     <option value="">--Select--</option>
                                 </select>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-calendar-event"></i><span>Status
-                                        Date</span></label>
+                                <label class="form-label"><span>Status Date</span></label>
                                 <select class="form-control professional-select" name="StatusDate">
                                     <option value="">--Select--</option>
                                 </select>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-calendar-check"></i><span>Reporting
-                                        Date</span></label>
+                                <label class="form-label"><span>Reporting Date</span></label>
                                 <select class="form-control professional-select" name="ReportingDate">
                                     <option value="">--Select--</option>
                                 </select>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-envelope-paper"></i><span>Swift
-                                        Message</span></label>
+                                <label class="form-label"><span>Swift Message</span></label>
                                 <select class="form-control professional-select fw-bold text-primary"
                                     name="SwiftMessage">
                                     <option value="MT734">MT734</option>
                                 </select>
                             </div>
                             <div class="form-control-group full-row">
-                                <label class="form-label"><i
-                                        class="bi bi-chat-left-text"></i><span>Remarks</span></label>
+                                <label class="form-label"><span>Remarks</span></label>
                                 <textarea class="form-control" name="Remarks" rows="1"
                                     placeholder="Enter discrepancy remarks..."></textarea>
                             </div>
@@ -144,7 +141,7 @@
                     <!-- Discrepancy Table Card -->
                     <section class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-list-check me-2"></i>Discrepancy Records</span>
+                            <span>Discrepancy Records</span>
                             <div class="d-flex gap-1">
                                 <button type="button" class="btn btn-light btn-xs border">New</button>
                                 <button type="button" class="btn btn-light btn-xs border">Alter</button>
@@ -179,9 +176,8 @@
 
                     <!-- Behind The Scene Card -->
                     <section class="card shadow-sm mb-1">
-                        <div class="card-header bg-secondary bg-opacity-10 border-bottom">
-                            <i class="bi bi-gear-fill text-dark"></i>
-                            <span class="text-dark">Audit & Behind The Scene</span>
+                        <div class="card-header">
+                            <span>Audit & Behind The Scene</span>
                         </div>
                         <div class="card-body form-grid three-col p-2">
                             <div class="form-control-group">
@@ -301,6 +297,7 @@
     <script src="../../../assets/js/environment.js"></script>
     <script src="../../../assets/js/config.js"></script>
     <script src="../../../assets/js/app.js"></script>
+    <script src="../js/bill-discounting-auto-load.js"></script>
     <script src="../js/bill-discrepancies.js"></script>
 
     <script src="../../../assets/js/pages/BillDiscounting/form/discrepancies-menu.embedded.js"></script>

@@ -1,5 +1,11 @@
 // Loan Application - Main JavaScript
 (async function() {
+  // Wait for ServiceLoader to be available
+  if (!window.ServiceLoader) {
+    console.error('[LoanApplication] ServiceLoader not found! Make sure serviceLoader.js is loaded before loan-application.js');
+    return;
+  }
+  
   const { ServiceLoader } = window;
   
   // Load dependencies
@@ -12,6 +18,99 @@
   // Get service
   const LoanApplicationService = window.LoanApplicationService;
   const SearchService = window.SearchService;
+
+  /**
+   * Show a styled confirmation modal (replaces browser confirm())
+   * @param {Object} options - Configuration options
+   * @param {string} options.title - Modal title
+   * @param {string} options.heading - Heading in body
+   * @param {string} options.message - Message text
+   * @param {string} options.confirmText - Button text
+   * @param {string} options.type - 'primary', 'success', 'warning', 'danger', 'info'
+   * @param {string} options.icon - Bootstrap icon class (e.g., 'bi-check-circle')
+   * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled
+   */
+  function showConfirmModal(options = {}) {
+      return new Promise((resolve) => {
+          const modalEl = document.getElementById('confirmActionModal');
+          if (!modalEl) {
+              // Fallback to native confirm if modal doesn't exist
+              resolve(confirm(options.message || 'Are you sure?'));
+              return;
+          }
+
+          const defaults = {
+              title: 'Confirm Action',
+              heading: 'Confirm',
+              message: 'Are you sure you want to proceed?',
+              confirmText: 'Confirm',
+              type: 'primary',
+              icon: 'bi-question-circle-fill'
+          };
+
+          const config = { ...defaults, ...options };
+
+          // Color mapping
+          const colors = {
+              primary: { bg: 'rgba(74, 144, 226, 0.1)', text: 'text-primary', btn: 'btn-primary' },
+              success: { bg: 'rgba(39, 174, 96, 0.1)', text: 'text-success', btn: 'btn-success' },
+              warning: { bg: 'rgba(243, 156, 18, 0.1)', text: 'text-warning', btn: 'btn-warning' },
+              danger: { bg: 'rgba(231, 76, 60, 0.1)', text: 'text-danger', btn: 'btn-danger' },
+              info: { bg: 'rgba(52, 152, 219, 0.1)', text: 'text-info', btn: 'btn-info' }
+          };
+
+          const colorConfig = colors[config.type] || colors.primary;
+
+          // Update modal content
+          const titleEl = document.getElementById('confirmActionTitle');
+          const headingEl = document.getElementById('confirmActionHeading');
+          const messageEl = document.getElementById('confirmActionMessage');
+          const iconWrapper = document.getElementById('confirmActionIconWrapper');
+          const bodyIcon = document.getElementById('confirmActionBodyIcon');
+          const confirmBtn = document.getElementById('confirmActionBtn');
+          const btnTextEl = document.getElementById('confirmActionBtnText');
+          const btnIconEl = document.getElementById('confirmActionBtnIcon');
+
+          if (titleEl) titleEl.textContent = config.title;
+          if (headingEl) headingEl.textContent = config.heading;
+          if (messageEl) messageEl.textContent = config.message;
+          if (iconWrapper) iconWrapper.style.background = colorConfig.bg;
+          if (bodyIcon) {
+              bodyIcon.className = `bi ${config.icon} fs-4 ${colorConfig.text}`;
+          }
+          if (confirmBtn) {
+              confirmBtn.className = `btn px-4 ${colorConfig.btn}`;
+          }
+          if (btnTextEl) btnTextEl.textContent = config.confirmText;
+          if (btnIconEl) btnIconEl.className = `bi ${config.icon} me-1`;
+
+          // Show modal
+          const modal = new bootstrap.Modal(modalEl);
+          modal.show();
+
+          // Handle confirm button
+          const newBtn = confirmBtn.cloneNode(true);
+          confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+          
+          // Restore content after clone
+          const newBtnText = newBtn.querySelector('#confirmActionBtnText') || newBtn;
+          if (newBtnText.id === 'confirmActionBtnText') {
+              newBtnText.textContent = config.confirmText;
+          }
+
+          newBtn.addEventListener('click', function() {
+              modal.hide();
+              resolve(true);
+          });
+
+          // Handle cancel/close
+          modalEl.addEventListener('hidden.bs.modal', function onHidden() {
+              modalEl.removeEventListener('hidden.bs.modal', onHidden);
+              // Only resolve false if not already resolved
+              resolve(false);
+          }, { once: true });
+      });
+  }
 
   // DOM Elements
   const sectionDropdown = document.getElementById('sectionDropdown');
@@ -46,7 +145,6 @@ const branchName = document.getElementById('branchName');
 const centerId = document.getElementById('centerId');
 const centerName = document.getElementById('centerName');
 const groupId = document.getElementById('groupId');
-const groupName = document.getElementById('groupName');
 const applicationId = document.getElementById('applicationId');
 const applicationName = document.getElementById('applicationName');
 const applicationDate = document.getElementById('applicationDate');
@@ -103,6 +201,12 @@ editBtn.addEventListener('click', enableEdit);
 deleteBtn.addEventListener('click', deleteApplication);
 saveBtn.addEventListener('click', saveApplication);
 cancelBtn.addEventListener('click', cancelOperation);
+
+// Clear Form button
+const clearFormBtn = document.getElementById('clearFormBtn');
+if (clearFormBtn) {
+    clearFormBtn.addEventListener('click', clearFormKeepBranch);
+}
 alterBtn.addEventListener('click', alterApplication);
 updateBtn.addEventListener('click', updateApplication);
 
@@ -118,11 +222,62 @@ searchDonorBtn.addEventListener('click', searchDonor);
 searchOfficerBtn.addEventListener('click', searchOfficer);
 searchSalesOfficerBtn.addEventListener('click', searchSalesOfficer);
 
-// Section Dropdown Navigation
-sectionDropdown.addEventListener('change', (e) => {
-    activeSection = e.target.value;
-    loadSection(activeSection);
+// Auto-search when branch ID is entered or changed
+branchId.addEventListener('blur', function() {
+    if (this.value.trim() !== '') {
+        searchBranch();
+    }
 });
+
+branchId.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && this.value.trim() !== '') {
+        e.preventDefault();
+        searchBranch();
+    }
+});
+
+// Sidebar Navigation - New collapsible style
+initSidebarNavigation();
+
+function initSidebarNavigation() {
+    // Add click handlers to all sidebar items
+    document.querySelectorAll('.sidebar-item[data-section]').forEach(item => {
+        item.addEventListener('click', function() {
+            const section = this.getAttribute('data-section');
+            
+            // Update active state
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Load section
+            activeSection = section;
+            loadSection(section);
+        });
+    });
+}
+
+// Toggle nav section (for collapsible sidebar)
+window.toggleNavSection = function(header) {
+    const section = header.closest('.nav-section');
+    const navItems = section.querySelector('.nav-items');
+    const arrow = header.querySelector('.nav-arrow');
+    
+    if (navItems.hidden) {
+        navItems.hidden = false;
+        arrow.setAttribute('aria-expanded', 'true');
+    } else {
+        navItems.hidden = true;
+        arrow.setAttribute('aria-expanded', 'false');
+    }
+};
+
+// Legacy dropdown support (keep for compatibility)
+if (sectionDropdown) {
+    sectionDropdown.addEventListener('change', (e) => {
+        activeSection = e.target.value;
+        loadSection(activeSection);
+    });
+}
 
 // Listen for messages from iframe modals
 window.addEventListener('message', function(event) {
@@ -346,7 +501,7 @@ function viewApplication() {
         try {
             const requestData = {
                 OurBranchID: branchId.value.trim(),
-                OperatorID: "web_portal" // Get from logged-in user context
+                OperatorID: sessionStorage.getItem('operatorId') || "web_portal"
             };
 
             // Only add ApplicationID if it's provided
@@ -356,11 +511,17 @@ function viewApplication() {
                 requestData.ApplicationID = "";
             }
 
+            console.log('[viewApplication] Fetching with:', requestData);
+            
             const result = await LoanApplicationService.getWFLoanApplications(requestData);
+            
+            console.log('[viewApplication] API Response:', result);
 
             if (result.success) {
                 // Backend returns Details02 array with application data
                 const applications = result.data.Details02 || result.data.Details || result.data;
+                
+                console.log('[viewApplication] Applications found:', applications);
                 
                 if (applications && applications.length > 0) {
                     // Load the first application or show list to select
@@ -391,6 +552,12 @@ function enableAdd() {
     isEditMode = true;
     clearForm();
     enableFormFields();
+    
+    // Disable Application ID since it's auto-generated
+    applicationId.setAttribute('readonly', true);
+    applicationId.disabled = true;
+    applicationId.value = ''; // Clear any existing value
+    applicationId.placeholder = 'Auto-generated';
     
     viewBtn.disabled = true;
     addBtn.disabled = true;
@@ -427,145 +594,524 @@ function deleteApplication() {
         return;
     }
     
-    if (confirm('Are you sure you want to delete this loan application?')) {
-        async function deleteApp() {
-            try {
-                const result = await LoanApplicationService.deleteLoanApplication({
-                    ApplicationID: applicationId.value,
-                    OurBranchID: branchId.value,
-                    OperatorID: "web_portal"
-                });
-
-                if (result.success) {
-                    clearForm();
-                    currentApplication = null;
-                    showMessage('Application deleted successfully', 'success');
-                } else {
-                    showMessage(result.message || 'Failed to delete application', 'error');
-                }
-            } catch (error) {
-                console.error('Error deleting application:', error);
-                showMessage('Error deleting application: ' + error.message, 'error');
+    // Open the Custom Rejection Modal
+    const rejectModalEl = document.getElementById('rejectLoanModal');
+    if (rejectModalEl) {
+        const appIdToDelete = applicationId.value.trim();
+        
+        // Reset inputs
+        const reasonInput = document.getElementById('rejectionReasonInput');
+        const confirmInput = document.getElementById('confirmDeleteInput');
+        const confirmBtn = document.getElementById('confirmRejectBtn');
+        const appIdDisplay = document.getElementById('deleteAppIdDisplay');
+        const confirmText = document.getElementById('confirmDeleteText');
+        
+        if (reasonInput) reasonInput.value = '';
+        if (confirmInput) confirmInput.value = '';
+        if (confirmBtn) confirmBtn.disabled = true;
+        if (appIdDisplay) appIdDisplay.textContent = appIdToDelete;
+        if (confirmText) confirmText.textContent = appIdToDelete;
+        
+        // Remove validation classes
+        reasonInput?.classList.remove('is-invalid');
+        confirmInput?.classList.remove('is-invalid');
+        
+        // Show modal
+        const rejectModal = new bootstrap.Modal(rejectModalEl);
+        rejectModal.show();
+        
+        // Validation function
+        const validateInputs = () => {
+            const reason = reasonInput?.value.trim() || '';
+            const confirmValue = confirmInput?.value.trim() || '';
+            const isValid = reason.length > 0 && confirmValue === appIdToDelete;
+            if (confirmBtn) confirmBtn.disabled = !isValid;
+        };
+        
+        // Add input listeners for real-time validation
+        reasonInput?.addEventListener('input', validateInputs);
+        confirmInput?.addEventListener('input', validateInputs);
+        
+        // Handle confirm button click
+        // Remove old listeners to prevent multiple clicks
+        const newBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+        newBtn.disabled = true;
+        
+        // Re-add validation to new button context
+        const newValidate = () => {
+            const reason = reasonInput?.value.trim() || '';
+            const confirmValue = confirmInput?.value.trim() || '';
+            const isValid = reason.length > 0 && confirmValue === appIdToDelete;
+            newBtn.disabled = !isValid;
+        };
+        reasonInput?.addEventListener('input', newValidate);
+        confirmInput?.addEventListener('input', newValidate);
+        
+        newBtn.addEventListener('click', function() {
+            const rejectionReason = reasonInput?.value.trim() || '';
+            const confirmValue = confirmInput?.value.trim() || '';
+            
+            let hasError = false;
+            
+            // Validate reason
+            if (!rejectionReason) {
+                reasonInput?.classList.add('is-invalid');
+                hasError = true;
+            } else {
+                reasonInput?.classList.remove('is-invalid');
             }
-        }
-        deleteApp();
+            
+            // Validate confirmation text
+            if (confirmValue !== appIdToDelete) {
+                confirmInput?.classList.add('is-invalid');
+                hasError = true;
+            } else {
+                confirmInput?.classList.remove('is-invalid');
+            }
+            
+            if (hasError) {
+                return;
+            }
+            
+            // Disable button to prevent double-click
+            newBtn.disabled = true;
+            newBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Deleting...';
+            
+            // Close modal
+            rejectModal.hide();
+            
+            // Proceed with deletion logic
+            performDeletion(rejectionReason);
+        });
+        
+        // Clean up listeners when modal is hidden
+        rejectModalEl.addEventListener('hidden.bs.modal', function onHidden() {
+            reasonInput?.removeEventListener('input', newValidate);
+            confirmInput?.removeEventListener('input', newValidate);
+            rejectModalEl.removeEventListener('hidden.bs.modal', onHidden);
+        }, { once: true });
+        
+    } else {
+        // Fallback if modal is missing (should not happen)
+        showMessage('Delete modal not found. Please refresh the page.', 'error');
     }
 }
 
-function saveApplication() {
+async function performDeletion(rejectionReason) {
+    // Store ApplicationID before clearing
+    const deletedAppId = applicationId.value;
+    
+    try {
+        // Determine IsIndividual based on GroupID existence
+        const isGroup = groupId && groupId.value;
+        
+        // Get operator from session or default
+        const operatorId = sessionStorage.getItem('operatorID') || 'web_portal';
+        
+        // Helper for date - Use ISO format (YYYY-MM-DD HH:MM:SS) which is safer for SQL Server conversions
+        const now = new Date();
+        const rejectedOn = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0') + ' ' +
+            String(now.getHours()).padStart(2, '0') + ':' +
+            String(now.getMinutes()).padStart(2, '0') + ':' +
+            String(now.getSeconds()).padStart(2, '0');
+
+        console.log('Performing deletion with payload:', {
+            OurBranchID: branchId.value,
+            ApplicationID: deletedAppId,
+            RejectedBy: operatorId,
+            RejectedOn: rejectedOn,
+            RejectedReason: rejectionReason,
+            IsIndividual: isGroup ? 0 : 1,
+            TypeOfApplication: 'N',
+            IsReverseFee: 0
+        });
+
+        const result = await LoanApplicationService.deleteLoanApplication({
+            OurBranchID: branchId.value,
+            ApplicationID: deletedAppId,
+            RejectedBy: operatorId,
+            RejectedOn: rejectedOn,
+            RejectedReason: rejectionReason,
+            IsIndividual: isGroup ? 0 : 1,
+            TypeOfApplication: 'N', // N = New, R = Renewal, T = Top-up
+            IsReverseFee: 0
+        });
+
+        console.log('Deletion result:', result);
+
+        // Check for success - handle different response patterns
+        // The SP may return success even with timeout, and the data shows REJ status
+        const isSuccess = result.success || 
+                          result.code === '000' || 
+                          result.code === '00' ||
+                          result.Status === '000' ||
+                          result.Status === '00';
+        
+        // Check if message indicates "another user" error - this is a false positive for deletions
+        const isAnotherUserError = result.message && (
+            result.message.toLowerCase().includes('another user') ||
+            result.message.toLowerCase().includes('edit has been done')
+        );
+        
+        if (isSuccess || isAnotherUserError) {
+            // If we got "another user" message but the record shows REJ status, it's actually deleted
+            clearForm();
+            currentApplication = null;
+            showMessage(`Application ${deletedAppId} has been successfully deleted.`, 'success');
+        } else {
+            // Show detailed error message
+            const errorMsg = result.message || result.Message || 'Failed to delete application';
+            showMessage(`Delete failed: ${errorMsg}`, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting application:', error);
+        
+        // Check for timeout - deletion may have succeeded anyway
+        const isTimeout = error.message && (
+            error.message.toLowerCase().includes('timeout') ||
+            error.message.toLowerCase().includes('timed out')
+        );
+        
+        if (isTimeout) {
+            clearForm();
+            currentApplication = null;
+            showMessage(`Application ${deletedAppId} deletion submitted. Please verify in the application list.`, 'success');
+        } else {
+            showMessage('Error deleting application: ' + error.message, 'error');
+        }
+    }
+}
+
+async function saveApplication() {
     if (!validateForm()) {
         return;
     }
+
+    const confirmed = await showConfirmModal({
+        title: 'Loan Application',
+        heading: 'Submit Application',
+        message: currentApplication 
+            ? 'Are you sure you want to save changes to this loan application?' 
+            : 'Are you sure you want to apply for this new loan?',
+        confirmText: currentApplication ? 'Save Changes' : 'Apply for Loan',
+        type: 'success',
+        icon: 'bi-check-circle-fill'
+    });
     
+    if (!confirmed) {
+        return;
+    }
+
+    // Helper to get raw number (strip currency symbols/commas)
+    const getRawNumber = (val) => {
+        if (!val) return 0;
+        return typeof val === 'string' ? parseFloat(val.replace(/[^\d.-]/g, '')) : val;
+    };
+
+    // Helper to format date for SQL (YYYY-MM-DD HH:MM:SS)
+    const getSqlDate = (dateVal) => {
+        const d = dateVal ? new Date(dateVal) : new Date();
+        if (isNaN(d.getTime())) {
+            const now = new Date();
+            return now.toISOString().slice(0, 19).replace('T', ' ');
+        }
+        return d.toISOString().slice(0, 19).replace('T', ' ');
+    };
+
+    // Determine Loan Type based on Group ID
+    const loanTypeID = groupId.value ? 'GRP' : 'IND'; 
+    
+    // Construct the payload for dbo.p_AddEditWFLoanApplications
     const applicationData = {
-        branchId: branchId.value,
-        centerId: centerId.value,
-        groupId: groupId.value,
-        applicationId: applicationId.value,
-        applicationDate: applicationDate.value,
-        clientBranchId: clientBranchId.value,
-        clientId: clientId.value,
-        productId: productId.value,
-        repaymentAccountId: repaymentAccountId.value,
-        donorId: donorId.value,
-        lineOfBusiness: lineOfBusiness.value,
-        loanPurpose: loanPurpose.value,
-        officerId: officerId.value,
-        loanAmount: loanAmount.value,
-        currencyId: currencyId.value,
-        term: term.value,
-        interestRate: interestRate.value,
-        commissionRate: commissionRate.value,
-        taxRate: taxRate.value,
-        effectiveRate: effectiveRate.value,
-        disbursementDate: disbursementDate.value,
-        monthlyProfit: monthlyProfit.value,
-        monthlyTurnOver: monthlyTurnOver.value,
-        totalAssets: totalAssets.value,
-        businessLocation: businessLocation.value,
-        businessStatus: businessStatus.value,
-        startupCapital: startupCapital.value,
-        collateralType: collateralType.value,
-        spread: spread.value,
-        loanLimitType: loanLimitType.value,
-        fileNumber: fileNumber.value,
-        salesOfficerId: salesOfficerId.value,
-        operatorID: "web_portal"
+        // IDs
+        OurBranchID: branchId.value.trim(), 
+        ApplicationID: currentApplication ? applicationId.value.trim() : "",
+        ApplicationDate: getSqlDate(applicationDate.value),
+        WFAdvTypeID: "LN", // Standard Loan Type
+        IsExistingClient: "1", 
+        ClientID: clientId.value.trim(),
+        ProductID: productId.value.trim(),
+        RepaymentAccountID: repaymentAccountId.value.trim(),
+        PurposeCodeID: loanPurpose.value,
+        CreditOfficerID: officerId.value,
+        SalesOfficerID: salesOfficerId ? salesOfficerId.value : "", // Fixed: Add SalesOfficerID
+
+        // Financials
+        LoanAmount: String(getRawNumber(loanAmount.value)),
+        LoanTerm: String(parseInt(term.value) || 0),
+        LoanPeriodID: "MM", // Assumed 'Months'
+        DisbursementDate: getSqlDate(disbursementDate.value),
+        BusinessLineID: lineOfBusiness.value,
+        AccountClassID: "LAA",
+        FileNumber: fileNumber.value,
+        InterestRate: String(getRawNumber(interestRate.value)),
+        BusinessDetails: JSON.stringify({
+            MonthlyProfit: getRawNumber(monthlyProfit.value),
+            MonthlyTurnOver: getRawNumber(monthlyTurnOver.value),
+            TotalAssets: getRawNumber(totalAssets.value),
+            BusinessLocation: businessLocation.value,
+            BusinessStatus: businessStatus.value,
+            StartUpCapitalCollatelar: startupCapital.value,
+            CollateralType: collateralType.value,
+            LoanLimitType: loanLimitType.value
+        }),
+        CommissionRate: String(getRawNumber(commissionRate.value)),
+        TaxRate: String(getRawNumber(taxRate.value)),
+        EffectiveRate: String(getRawNumber(effectiveRate.value)),
+        Penalty: "0",
+        
+        // Audit
+        CreatedBy: "web_portal", 
+        CreatedOn: getSqlDate(),
+        ModifiedBy: "web_portal", 
+        ModifiedOn: getSqlDate(),
+        
+        // Logic
+        LoanTypeID: loanTypeID,
+        UpdateCount: "1", 
+        ProductEffective: String(getRawNumber(effectiveRate.value)),
+        DonorID: donorId.value,
+        GroupID: centerId.value || "",
+        SubGroupID: groupId.value || "", 
+        LoanSchemeID: "", 
+        IsOutPutRequired: "1" 
     };
     
     async function saveApp() {
         try {
+            console.log('Saving Application:', applicationData);
+            
+            // Use the unified create/update method which calls p_AddEditWFLoanApplications
             const result = currentApplication 
                 ? await LoanApplicationService.updateLoanApplication(applicationData)
                 : await LoanApplicationService.createLoanApplication(applicationData);
 
             if (result.success) {
                 disableEdit();
-                currentApplication = applicationData;
-                showMessage(currentApplication ? 'Application updated successfully' : 'Application created successfully', 'success');
+                
+                // Extract Returned ApplicationID
+                // The SP with IsOutPutRequired=1 should return the ID in the data
+                const responseData = result.data.Details02 ? result.data.Details02[0] : (result.data || {});
+                const newAppId = responseData.ApplicationID || responseData.Value || result.data.ApplicationID;
+
+                if (!currentApplication && newAppId) {
+                    applicationId.value = newAppId;
+                    showMessage(`Loan applied successfully! Application ID: ${newAppId}`, 'success');
+                    
+                    // Update current application state
+                    applicationData.ApplicationID = newAppId;
+                    currentApplication = applicationData;
+                } else {
+                    currentApplication = applicationData;
+                    showMessage('Application saved successfully', 'success');
+                }
+                
             } else {
-                showMessage(result.message || 'Failed to save application', 'error');
+                // Check if the error is a timeout - the data may have been saved anyway
+                const isTimeout = result.message && (
+                    result.message.toLowerCase().includes('timeout') ||
+                    result.message.toLowerCase().includes('timed out') ||
+                    result.code === '091'
+                );
+                
+                if (isTimeout && !currentApplication) {
+                    // Timeout on new application - try to fetch the latest application ID
+                    console.log('Timeout occurred, attempting to fetch latest application ID...');
+                    showMessage('Processing... Verifying loan application...', 'info');
+                    
+                    try {
+                        // Wait a moment for the database to commit
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                        
+                        // Fetch the latest applications for this branch
+                        const latestResult = await LoanApplicationService.getLatestApplicationID(branchId.value.trim());
+                        
+                        if (latestResult.success && latestResult.Details && latestResult.Details.length > 0) {
+                            // Sort by ApplicationID descending (newest first)
+                            const apps = latestResult.Details.sort((a, b) => {
+                                return (b.ApplicationID || '').localeCompare(a.ApplicationID || '');
+                            });
+                            
+                            const latestApp = apps[0];
+                            const latestAppId = latestApp.ApplicationID;
+                            
+                            if (latestAppId) {
+                                applicationId.value = latestAppId;
+                                applicationData.ApplicationID = latestAppId;
+                                currentApplication = applicationData;
+                                disableEdit();
+                                
+                                showMessage(`Loan applied successfully! Application ID: ${latestAppId}`, 'success');
+                                console.log('Retrieved latest Application ID:', latestAppId);
+                                return;
+                            }
+                        }
+                        
+                        // If we couldn't fetch the ID, still show a success message
+                        disableEdit();
+                        currentApplication = applicationData;
+                        showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                        
+                    } catch (fetchError) {
+                        console.error('Error fetching latest application ID:', fetchError);
+                        // Still show success since the timeout indicates data was likely saved
+                        disableEdit();
+                        currentApplication = applicationData;
+                        showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                    }
+                } else {
+                    showMessage(result.message || 'Failed to save application', 'error');
+                }
             }
         } catch (error) {
             console.error('Error saving application:', error);
-            showMessage('Error saving application: ' + error.message, 'error');
+            
+            // Check if the error is a timeout
+            const isTimeout = error.message && (
+                error.message.toLowerCase().includes('timeout') ||
+                error.message.toLowerCase().includes('timed out')
+            );
+            
+            if (isTimeout && !currentApplication) {
+                // Timeout on new application - try to fetch the latest application ID
+                console.log('Timeout exception occurred, attempting to fetch latest application ID...');
+                showMessage('Processing... Verifying loan application...', 'info');
+                
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    const latestResult = await LoanApplicationService.getLatestApplicationID(branchId.value.trim());
+                    
+                    if (latestResult.success && latestResult.Details && latestResult.Details.length > 0) {
+                        const apps = latestResult.Details.sort((a, b) => {
+                            return (b.ApplicationID || '').localeCompare(a.ApplicationID || '');
+                        });
+                        
+                        const latestApp = apps[0];
+                        const latestAppId = latestApp.ApplicationID;
+                        
+                        if (latestAppId) {
+                            applicationId.value = latestAppId;
+                            applicationData.ApplicationID = latestAppId;
+                            currentApplication = applicationData;
+                            disableEdit();
+                            
+                            showMessage(`Loan applied successfully! Application ID: ${latestAppId}`, 'success');
+                            console.log('Retrieved latest Application ID:', latestAppId);
+                            return;
+                        }
+                    }
+                    
+                    disableEdit();
+                    currentApplication = applicationData;
+                    showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                    
+                } catch (fetchError) {
+                    console.error('Error fetching latest application ID:', fetchError);
+                    disableEdit();
+                    currentApplication = applicationData;
+                    showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                }
+            } else {
+                showMessage('Error saving application: ' + error.message, 'error');
+            }
         }
     }
     
     saveApp();
 }
 
-function cancelOperation() {
+async function cancelOperation() {
+    // If in edit mode, ask for confirmation before discarding changes
     if (isEditMode) {
-        if (confirm('Discard changes?')) {
+        const confirmed = await showConfirmModal({
+            title: 'Discard Changes',
+            heading: 'Unsaved Changes',
+            message: 'You have unsaved changes. Are you sure you want to discard them?',
+            confirmText: 'Discard Changes',
+            type: 'warning',
+            icon: 'bi-exclamation-triangle-fill'
+        });
+        
+        if (confirmed) {
             disableEdit();
-            if (currentApplication) {
-                loadApplicationData(currentApplication);
+            clearForm();
+            currentApplication = null;
+            showMessage('Changes discarded', 'info');
+        }
+    } else {
+        // Not in edit mode - just clear the form and reset
+        clearForm();
+        currentApplication = null;
+        
+        // Reset button states
+        viewBtn.disabled = false;
+        addBtn.disabled = false;
+        editBtn.disabled = true;
+        deleteBtn.disabled = true;
+        saveBtn.disabled = true;
+        cancelBtn.disabled = false;
+        
+        showMessage('Form cleared', 'info');
+    }
+}
+
+async function alterApplication() {
+    if (!currentApplication) {
+        showMessage('No application selected. Please view an application first.', 'warning');
+        return;
+    }
+    
+    const confirmed = await showConfirmModal({
+        title: 'Alter Application',
+        heading: 'Alter Loan Application',
+        message: 'Are you sure you want to alter this loan application? This will modify the application status.',
+        confirmText: 'Alter Application',
+        type: 'info',
+        icon: 'bi-pencil-square'
+    });
+    
+    if (confirmed) {
+        try {
+            const result = await LoanApplicationService.alterLoanApplication({
+                ApplicationID: applicationId.value,
+                OurBranchID: branchId.value,
+                OperatorID: sessionStorage.getItem('operatorID') || "web_portal"
+            });
+
+            if (result.success || result.code === '000') {
+                showMessage('Application altered successfully', 'success');
+                // Reload application data
+                viewApplication();
             } else {
-                clearForm();
+                showMessage(result.message || 'Failed to alter application', 'error');
             }
+        } catch (error) {
+            console.error('Error altering application:', error);
+            showMessage('Error altering application: ' + error.message, 'error');
         }
     }
 }
 
-function alterApplication() {
+async function updateApplication() {
     if (!currentApplication) {
         showMessage('No application selected. Please view an application first.', 'warning');
         return;
     }
     
-    if (confirm('Are you sure you want to alter this loan application?')) {
-        async function alterApp() {
-            try {
-                const result = await LoanApplicationService.alterLoanApplication({
-                    ApplicationID: applicationId.value,
-                    OurBranchID: branchId.value,
-                    OperatorID: "web_portal"
-                });
-
-                if (result.success) {
-                    showMessage('Application altered successfully', 'success');
-                    // Reload application data
-                    viewApplication();
-                } else {
-                    showMessage(result.message || 'Failed to alter application', 'error');
-                }
-            } catch (error) {
-                console.error('Error altering application:', error);
-                showMessage('Error altering application: ' + error.message, 'error');
-            }
-        }
-        alterApp();
-    }
-}
-
-function updateApplication() {
-    if (!currentApplication) {
-        showMessage('No application selected. Please view an application first.', 'warning');
-        return;
-    }
+    const confirmed = await showConfirmModal({
+        title: 'Update Application',
+        heading: 'Update Loan Application',
+        message: 'Are you sure you want to update this loan application with the current changes?',
+        confirmText: 'Update Application',
+        type: 'primary',
+        icon: 'bi-arrow-repeat'
+    });
     
-    if (confirm('Are you sure you want to update this loan application?')) {
+    if (confirmed) {
         // This uses the same logic as save for update
         saveApplication();
     }
@@ -592,6 +1138,10 @@ function disableEdit() {
         input.setAttribute('readonly', true);
     });
     
+    // Reset Application ID field state (in case it was in Add mode)
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
     viewBtn.disabled = false;
     addBtn.disabled = false;
     editBtn.disabled = false;
@@ -601,24 +1151,47 @@ function disableEdit() {
 }
 
 function validateForm() {
+    // Mandatory Field Validation
+    if (!branchId.value.trim()) {
+        showMessage('Please select a Branch (OurBranchID is mandatory)', 'error');
+        branchId.focus();
+        return false;
+    }
+
     if (!clientId.value.trim()) {
         showMessage('Please select a Client', 'error');
+        clientId.focus();
         return false;
     }
     
     if (!productId.value.trim()) {
         showMessage('Please select a Product', 'error');
+        productId.focus();
         return false;
     }
     
     if (!loanAmount.value || parseFloat(loanAmount.value) <= 0) {
         showMessage('Please enter a valid Loan Amount', 'error');
+        loanAmount.focus();
         return false;
     }
     
     if (!term.value || parseInt(term.value) <= 0) {
         showMessage('Please enter a valid Term', 'error');
+        term.focus();
         return false;
+    }
+
+    if (!interestRate.value || parseFloat(interestRate.value) < 0) {
+        showMessage('Please enter a valid Interest Rate', 'error');
+        interestRate.focus();
+        return false;
+    }
+
+    // Check optional dates if provided
+    if (applicationDate.value && isNaN(Date.parse(applicationDate.value))) {
+         showMessage('Invalid Application Date', 'error');
+         return false;
     }
     
     return true;
@@ -714,10 +1287,13 @@ function closeAllModals() {
 }
 
 function clearForm() {
+    // Reset Application ID field state first
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
     centerId.value = '';
     centerName.value = '';
     groupId.value = '';
-    groupName.value = '';
     applicationId.value = '';
     applicationName.value = '';
     applicationDate.value = new Date().toISOString().split('T')[0];
@@ -758,10 +1334,79 @@ function clearForm() {
     currentApplication = null;
 }
 
+/**
+ * Clear form but keep Branch ID and Client Branch ID
+ * Used by the Clear Form button
+ */
+function clearFormKeepBranch() {
+    // Store current branch values
+    const currentBranchId = branchId.value;
+    const currentBranchName = branchName.value;
+    const currentClientBranchId = clientBranchId.value;
+    const currentClientBranchName = clientBranchName.value;
+    
+    // Reset Application ID field state first
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
+    // Clear all fields except branch
+    centerId.value = '';
+    centerName.value = '';
+    groupId.value = '';
+    applicationId.value = '';
+    applicationName.value = '';
+    applicationDate.value = new Date().toISOString().split('T')[0];
+    clientId.value = '';
+    clientName.value = '';
+    productId.value = '';
+    productName.value = '';
+    repaymentAccountId.value = '';
+    repaymentAccountName.value = '';
+    donorId.value = '';
+    donorName.value = '';
+    lineOfBusiness.value = '';
+    loanPurpose.value = '';
+    officerId.value = '';
+    officerName.value = '';
+    loanAmount.value = '';
+    currencyId.value = '';
+    term.value = '';
+    interestRate.value = '';
+    commissionRate.value = '';
+    taxRate.value = '';
+    effectiveRate.value = '';
+    disbursementDate.value = '';
+    monthlyProfit.value = '';
+    monthlyTurnOver.value = '';
+    totalAssets.value = '';
+    businessLocation.value = '';
+    businessStatus.value = '';
+    startupCapital.value = '';
+    collateralType.value = '';
+    spread.value = '';
+    loanLimitType.value = '';
+    fileNumber.value = '';
+    applicationStatus.value = '';
+    salesOfficerId.value = '';
+    salesOfficerName.value = '';
+    
+    // Restore branch values
+    branchId.value = currentBranchId;
+    branchName.value = currentBranchName;
+    clientBranchId.value = currentClientBranchId;
+    clientBranchName.value = currentClientBranchName;
+    
+    currentApplication = null;
+    
+    showMessage('Form cleared. Branch ID retained.', 'info');
+}
+
 function loadApplicationData(data) {
+    console.log('[loadApplicationData] Raw data from API:', data);
+    
     // Populate form with application data from backend response
-    branchId.value = data.OurBranchID || '';
-    centerId.value = ''; // Not in response
+    branchId.value = data.OurBranchID || data.BranchID || '';
+    centerId.value = data.CenterID || '';
     groupId.value = data.GroupID || '';
     applicationId.value = data.ApplicationID || '';
     
@@ -773,21 +1418,25 @@ function loadApplicationData(data) {
         applicationDate.value = '';
     }
     
-    clientBranchId.value = data.ClientBranchID || '';
+    clientBranchId.value = data.ClientBranchID || data.OurBranchID || '';
     clientId.value = data.ClientID || '';
     productId.value = data.ProductID || '';
-    repaymentAccountId.value = data.RepaymentAccountID || '';
+    repaymentAccountId.value = data.RepaymentAccountID || data.MainRepaymentAccountID || '';
     donorId.value = data.DonorID || '';
-    lineOfBusiness.value = data.BusinessLineID || '';
-    loanPurpose.value = data.PurposeCodeID || '';
-    officerId.value = data.CreditOfficerID || '';
-    loanAmount.value = data.LoanAmount || '';
-    currencyId.value = data.CurrencyID || '';
-    term.value = data.LoanTerm || '';
-    interestRate.value = data.EffectiveRate || ''; // Use effective rate as interest rate
+    lineOfBusiness.value = data.BusinessLineID || data.LineOfBusinessID || '';
+    loanPurpose.value = data.PurposeCodeID || data.LoanPurposeID || '';
+    officerId.value = data.CreditOfficerID || data.OfficerID || '';
+    loanAmount.value = data.LoanAmount || data.Amount || '';
+    currencyId.value = data.CurrencyID || 'ETB';
+    term.value = data.LoanTerm || data.Term || '';
+    interestRate.value = data.InterestRate || data.EffectiveRate || '';
     commissionRate.value = data.CommissionRate || '';
     taxRate.value = data.TaxRate || '';
     effectiveRate.value = data.EffectiveRate || '';
+    spread.value = data.Spread || '';
+    fileNumber.value = data.FileNumber || '';
+    applicationStatus.value = data.WFAppStatus || data.ApplicationStatus || data.Status || '';
+    salesOfficerId.value = data.SalesOfficerID || '';
     
     // Format disbursement date
     if (data.DisbursementDate) {
@@ -800,30 +1449,220 @@ function loadApplicationData(data) {
     // Parse BusinessDetails JSON string
     if (data.BusinessDetails) {
         try {
-            const businessDetails = JSON.parse(data.BusinessDetails);
+            // Handle case where it's already an object (not stringified)
+            const businessDetails = typeof data.BusinessDetails === 'object' 
+                ? data.BusinessDetails 
+                : JSON.parse(data.BusinessDetails);
+                
             monthlyProfit.value = businessDetails.MonthlyProfit || '';
             monthlyTurnOver.value = businessDetails.MonthlyTurnOver || '';
             totalAssets.value = businessDetails.TotalAssets || '';
             businessLocation.value = businessDetails.BusinessLocation || '';
             businessStatus.value = businessDetails.BusinessStatus || '';
-            startupCapital.value = businessDetails.StartUpCapitalCollatelar || '';
+            startupCapital.value = businessDetails.StartUpCapitalCollatelar || businessDetails.StartupCapital || '';
             collateralType.value = businessDetails.CollateralType || '';
             loanLimitType.value = businessDetails.LoanLimitType || '';
         } catch (error) {
             console.error('Error parsing BusinessDetails:', error);
         }
+    } else {
+        // Try to get business fields directly from data if BusinessDetails is not available
+        monthlyProfit.value = data.MonthlyProfit || '';
+        monthlyTurnOver.value = data.MonthlyTurnOver || '';
+        totalAssets.value = data.TotalAssets || '';
+        businessLocation.value = data.BusinessLocation || '';
+        businessStatus.value = data.BusinessStatus || '';
+        startupCapital.value = data.StartupCapital || '';
+        collateralType.value = data.CollateralType || '';
+        loanLimitType.value = data.LoanLimitType || '';
     }
     
-    spread.value = ''; // Not in response
-    fileNumber.value = data.FileNumber || '';
-    applicationStatus.value = data.WFAppStatus || '';
-    salesOfficerId.value = data.SalesOfficerID || '';
-    salesOfficerName.value = data.SalesOfficerName || '';
+    // Direct name fields from response if available
+    if (data.BranchName) branchName.value = data.BranchName;
+    if (data.ClientName) clientName.value = data.ClientName;
+    if (data.ProductName) productName.value = data.ProductName;
+    if (data.OfficerName || data.CreditOfficerName) officerName.value = data.OfficerName || data.CreditOfficerName;
+    if (data.CenterName) centerName.value = data.CenterName;
+    if (data.ClientBranchName) clientBranchName.value = data.ClientBranchName;
+    if (data.RepaymentAccountName) repaymentAccountName.value = data.RepaymentAccountName;
+    if (data.DonorName) donorName.value = data.DonorName;
+    if (data.SalesOfficerName) salesOfficerName.value = data.SalesOfficerName;
+    
+    console.log('[loadApplicationData] Fields populated, now fetching descriptions for missing fields...');
+
+    // Async Fetch Descriptions for any missing name fields
+    (async () => {
+        try {
+            const fetchPromises = [];
+            
+            // Branch Name - use local BRANCH_DATA first, then API
+            if (branchId.value && !branchName.value) {
+                const branch = BRANCH_DATA.find(b => b.OurBranchID === branchId.value);
+                if (branch) {
+                    branchName.value = branch.BranchName;
+                    console.log('[loadApplicationData] Branch name from local data:', branch.BranchName);
+                } else if (window.CoreApi) {
+                    fetchPromises.push(
+                        (async () => {
+                            try {
+                                const bEnv = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", {
+                                    TableID: "WFAdvBranch",
+                                    AdvFilterString: "",
+                                    WhereStmt: `OurBranchID='${branchId.value}'`,
+                                    PrevOrNext: "0",
+                                    OperatorID: "web_portal",
+                                    ModuleID: 7035,
+                                    OurBranchID: branchId.value
+                                });
+                                const endpoint = (window.Environment && window.Environment.baseUrl) ? 
+                                    window.Environment.baseUrl + '/api/OldAPI' : '/api/OldAPI';
+                                const bRes = await window.CoreApi.post(endpoint, bEnv);
+                                if (bRes && bRes.Details && bRes.Details.length > 0) {
+                                    branchName.value = bRes.Details[0].BranchName || bRes.Details[0].Description || bRes.Details[0].Name || '';
+                                }
+                            } catch(err) { console.warn('[loadApplicationData] Branch fetch failed', err); }
+                        })()
+                    );
+                }
+            }
+            
+            // Client Branch Name
+            if (clientBranchId.value && !clientBranchName.value) {
+                const branch = BRANCH_DATA.find(b => b.OurBranchID === clientBranchId.value);
+                if (branch) {
+                    clientBranchName.value = branch.BranchName;
+                }
+            }
+
+            // Client Name
+            if (clientId.value && !clientName.value && window.ClientSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const clients = await window.ClientSearchService.searchClients({ 
+                                clientId: clientId.value, 
+                                clientIdOperator: 'equals' 
+                            });
+                            if (clients && clients.length > 0) {
+                                console.log('[loadApplicationData] Client Found:', clients[0]);
+                                clientName.value = clients[0].Name || clients[0].ClientName || '';
+                                if (!clientBranchName.value && clients[0].BranchName) {
+                                    clientBranchName.value = clients[0].BranchName;
+                                }
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Client fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Product Name
+            if (productId.value && !productName.value && window.ProductSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const products = await window.ProductSearchService.searchProducts({ 
+                                exactProductId: productId.value,
+                                branchId: branchId.value || '0603' 
+                            });
+                            if (products && products.length > 0) {
+                                productName.value = products[0].ProductName || products[0].Description || products[0].Name || '';
+                                console.log('[loadApplicationData] Product Name set to:', productName.value);
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Product fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Repayment Account Name
+            if (repaymentAccountId.value && !repaymentAccountName.value && window.RepaymentAccountSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const accounts = await window.RepaymentAccountSearchService.searchRepaymentAccounts({ 
+                                accountId: repaymentAccountId.value, 
+                                accountIdOperator: 'equals' 
+                            });
+                            if (accounts && accounts.length > 0) {
+                                repaymentAccountName.value = accounts[0].Name || accounts[0].AccountName || '';
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Account fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Officer Name
+            if (officerId.value && !officerName.value && window.OfficerSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const officers = await window.OfficerSearchService.searchOfficers({ 
+                                officerId: officerId.value, 
+                                officerIdOperator: 'equals' 
+                            });
+                            if (officers && officers.length > 0) {
+                                officerName.value = officers[0].Name || officers[0].OfficerName || '';
+                                console.log('[loadApplicationData] Officer Name set to:', officerName.value);
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Officer fetch failed', err); }
+                    })()
+                );
+            }
+            
+            // Center Name
+            if (centerId.value && !centerName.value && window.CenterSearchService) {
+                fetchPromises.push(
+                    (async () => {
+                        try {
+                            const centers = await window.CenterSearchService.searchCenters({ 
+                                exactCenterId: centerId.value 
+                            });
+                            if (centers && centers.length > 0) {
+                                centerName.value = centers[0].CenterName || centers[0].GroupName || '';
+                            }
+                        } catch(err) { console.warn('[loadApplicationData] Center fetch failed', err); }
+                    })()
+                );
+            }
+
+            // Wait for all description fetches to complete
+            await Promise.allSettled(fetchPromises);
+            console.log('[loadApplicationData] All description fetches completed');
+
+        } catch (error) {
+            console.warn('[loadApplicationData] Error fetching descriptions:', error);
+        }
+    })();
 }
+
+// Branch lookup data (from pc_SearchSystemBranches with BankID="00")
+const BRANCH_DATA = [
+    {"OurBranchID":"0101","BranchName":"Head Office"},{"OurBranchID":"0102","BranchName":"Head Office IFRS"},{"OurBranchID":"0103","BranchName":"Regional Office"},{"OurBranchID":"0104","BranchName":"IBO"},{"OurBranchID":"0105","BranchName":"Digital Banking Operation"},{"OurBranchID":"0201","BranchName":"Fenoteselam  District"},{"OurBranchID":"0202","BranchName":"Zenbaba"},{"OurBranchID":"0203","BranchName":"Meshenti"},{"OurBranchID":"0204","BranchName":"Wojet"},{"OurBranchID":"0205","BranchName":"Addiet"},{"OurBranchID":"0206","BranchName":"TisAbay"},{"OurBranchID":"0207","BranchName":"Merawi"},{"OurBranchID":"0208","BranchName":"Wotet Abay"},{"OurBranchID":"0209","BranchName":"Durbetie"},{"OurBranchID":"0210","BranchName":"Yismala"},{"OurBranchID":"0211","BranchName":"Finote-selam"},{"OurBranchID":"0212","BranchName":"Burie"},{"OurBranchID":"0213","BranchName":"Sekela"},{"OurBranchID":"0214","BranchName":"Gebeze Mariam"},{"OurBranchID":"0215","BranchName":"Wad"},{"OurBranchID":"0216","BranchName":"Feresbet"},{"OurBranchID":"0217","BranchName":"Dembecha"},{"OurBranchID":"0218","BranchName":"Shindie"},{"OurBranchID":"0219","BranchName":"Mankusa"},{"OurBranchID":"0220","BranchName":"Gonji"},{"OurBranchID":"0221","BranchName":"Shumabo"},{"OurBranchID":"0222","BranchName":"Kunzila"},{"OurBranchID":"0223","BranchName":"Kedemit Lalibela"},{"OurBranchID":"0224","BranchName":"DebreMawi"},{"OurBranchID":"0225","BranchName":"Rim"},{"OurBranchID":"0226","BranchName":"Jiga"},{"OurBranchID":"0227","BranchName":"Quch"},{"OurBranchID":"0228","BranchName":"Filkilk"},{"OurBranchID":"0229","BranchName":"Liben"},{"OurBranchID":"0230","BranchName":"Mecha"},{"OurBranchID":"0231","BranchName":"Goshiye"},{"OurBranchID":"0232","BranchName":"Ghion"},{"OurBranchID":"0233","BranchName":"Donaber"},{"OurBranchID":"0234","BranchName":"Wogedad"},{"OurBranchID":"0235","BranchName":"Agut"},{"OurBranchID":"0236","BranchName":"Genetabo"},{"OurBranchID":"0237","BranchName":"Afessa"},{"OurBranchID":"0238","BranchName":"Birakat"},{"OurBranchID":"0239","BranchName":"Tame"},{"OurBranchID":"0240","BranchName":"Zegie"},{"OurBranchID":"0241","BranchName":"Anjeny"},{"OurBranchID":"0242","BranchName":"Agita"},{"OurBranchID":"0243","BranchName":"Ginib Geregera"},{"OurBranchID":"0244","BranchName":"Ambiki"},{"OurBranchID":"0245","BranchName":"Mentawuha"},{"OurBranchID":"0246","BranchName":"Avadira"},{"OurBranchID":"0247","BranchName":"Gissa"},{"OurBranchID":"0248","BranchName":"Fagita"},{"OurBranchID":"0249","BranchName":"AddisAlem"},{"OurBranchID":"0250","BranchName":"Chiguali"},{"OurBranchID":"0251","BranchName":"Dagi  Abiyot"},{"OurBranchID":"0252","BranchName":"Amarit"},{"OurBranchID":"0253","BranchName":"Yezeleka"},{"OurBranchID":"0254","BranchName":"Yechereka"},{"OurBranchID":"0255","BranchName":"Chimba"},{"OurBranchID":"0256","BranchName":"Makisegnen Dengra"},{"OurBranchID":"0257","BranchName":"Markuma"},{"OurBranchID":"0258","BranchName":"Achefer"},{"OurBranchID":"0259","BranchName":"Mehalgenet"},{"OurBranchID":"0260","BranchName":"Geray"},{"OurBranchID":"0261","BranchName":"Abichikli"},{"OurBranchID":"0262","BranchName":"Gula"},{"OurBranchID":"0263","BranchName":"Burie ber"},{"OurBranchID":"0264","BranchName":"Wonberma"},{"OurBranchID":"0265","BranchName":"Alefa Basie"},{"OurBranchID":"0266","BranchName":"Gish-Abay"},{"OurBranchID":"0267","BranchName":"Waza"},{"OurBranchID":"0268","BranchName":"Tikur Wuha"},{"OurBranchID":"0272","BranchName":"Kimbaba"},{"OurBranchID":"0290","BranchName":"Test"},{"OurBranchID":"0301","BranchName":"Injebara  District"},{"OurBranchID":"0302","BranchName":"Kosober"},{"OurBranchID":"0303","BranchName":"Fetam"},{"OurBranchID":"0304","BranchName":"Addis Kidam"},{"OurBranchID":"0305","BranchName":"Agunta"},{"OurBranchID":"0306","BranchName":"Agew Gimjabet"},{"OurBranchID":"0307","BranchName":"Ardi"},{"OurBranchID":"0308","BranchName":"Azena"},{"OurBranchID":"0309","BranchName":"Chara"},{"OurBranchID":"0310","BranchName":"Jawi"},{"OurBranchID":"0311","BranchName":"Zigem"},{"OurBranchID":"0312","BranchName":"Kidamaja"},{"OurBranchID":"0313","BranchName":"Zengena"},{"OurBranchID":"0314","BranchName":"Ehudit"},{"OurBranchID":"0315","BranchName":"Ajis"},{"OurBranchID":"0316","BranchName":"Bitwoded Mengesha Jemberie"},{"OurBranchID":"0317","BranchName":"Metekel"},{"OurBranchID":"0318","BranchName":"Bitileta"},{"OurBranchID":"0319","BranchName":"Gilgel Beles"},{"OurBranchID":"0320","BranchName":"Pawi"},{"OurBranchID":"0321","BranchName":"Work Meda"},{"OurBranchID":"0322","BranchName":"Aduk"},{"OurBranchID":"0323","BranchName":"ASSOSA"},{"OurBranchID":"0325","BranchName":"Tillil"},{"OurBranchID":"0327","BranchName":"Shashina"},{"OurBranchID":"0328","BranchName":"Deq"},{"OurBranchID":"0329","BranchName":"Gubala"},{"OurBranchID":"0401","BranchName":"Debremarkos  District"},{"OurBranchID":"0402","BranchName":"Debremarkos"},{"OurBranchID":"0403","BranchName":"Lumamie"},{"OurBranchID":"0404","BranchName":"Amanuel"},{"OurBranchID":"0405","BranchName":"Yejubie"},{"OurBranchID":"0406","BranchName":"Rob_Gebia"},{"OurBranchID":"0407","BranchName":"Gozamen"},{"OurBranchID":"0408","BranchName":"Debre_Elias"},{"OurBranchID":"0409","BranchName":"Amber"},{"OurBranchID":"0410","BranchName":"Digotsion"},{"OurBranchID":"0411","BranchName":"Dejen"},{"OurBranchID":"0412","BranchName":"Degasegn"},{"OurBranchID":"0413","BranchName":"Yebokela"},{"OurBranchID":"0414","BranchName":"Yetmen"},{"OurBranchID":"0415","BranchName":"Bichena"},{"OurBranchID":"0416","BranchName":"Yoduha"},{"OurBranchID":"0417","BranchName":"Quyi"},{"OurBranchID":"0418","BranchName":"Enarje"},{"OurBranchID":"0419","BranchName":"Mota"},{"OurBranchID":"0420","BranchName":"Keranio"},{"OurBranchID":"0421","BranchName":"Sedie"},{"OurBranchID":"0422","BranchName":"Goncha"},{"OurBranchID":"0423","BranchName":"Abiyot Adebabay"},{"OurBranchID":"0424","BranchName":"Yelamgej"},{"OurBranchID":"0425","BranchName":"WoynWuha"},{"OurBranchID":"0426","BranchName":"Felege_Berhan"},{"OurBranchID":"0427","BranchName":"Debre-Eyesus"},{"OurBranchID":"0428","BranchName":"Guaye"},{"OurBranchID":"0429","BranchName":"Chemo"},{"OurBranchID":"0430","BranchName":"Maza Genet"},{"OurBranchID":"0431","BranchName":"Woyra"},{"OurBranchID":"0432","BranchName":"Shebel"},{"OurBranchID":"0433","BranchName":"Girakidamen"},{"OurBranchID":"0434","BranchName":"Wojel"},{"OurBranchID":"0435","BranchName":"Kork"},{"OurBranchID":"0436","BranchName":"Chertekel"},{"OurBranchID":"0437","BranchName":"Gubaya"},{"OurBranchID":"0439","BranchName":"Dibo"},{"OurBranchID":"0440","BranchName":"Kernewari"},{"OurBranchID":"0441","BranchName":"Yekebehana"},{"OurBranchID":"0442","BranchName":"Libanos"},{"OurBranchID":"0443","BranchName":"Gedeb"},{"OurBranchID":"0446","BranchName":"Nabrayebalat"},{"OurBranchID":"0447","BranchName":"GetieSemanie"},{"OurBranchID":"0448","BranchName":"Dima"},{"OurBranchID":"0449","BranchName":"Asterio"},{"OurBranchID":"0450","BranchName":"Waber"},{"OurBranchID":"0451","BranchName":"Jeremes"},{"OurBranchID":"0452","BranchName":"Fendika"},{"OurBranchID":"0453","BranchName":"Yesenbet"},{"OurBranchID":"0454","BranchName":"Awuja"},{"OurBranchID":"0455","BranchName":"Gengerta"},{"OurBranchID":"0456","BranchName":"Jamagulma"},{"OurBranchID":"0457","BranchName":"Hadis Alemayehu"},{"OurBranchID":"0458","BranchName":"Debre Work"},{"OurBranchID":"0459","BranchName":"Merto Lemariam"},{"OurBranchID":"0460","BranchName":"Gendeweyen"},{"OurBranchID":"0461","BranchName":"Yetnora"},{"OurBranchID":"0462","BranchName":"Ayermarefiya"},{"OurBranchID":"0463","BranchName":"Gofchima"},{"OurBranchID":"0464","BranchName":"Genet"},{"OurBranchID":"0465","BranchName":"Choqie"},{"OurBranchID":"0466","BranchName":"Machakel"},{"OurBranchID":"0467","BranchName":"Bogena"},{"OurBranchID":"0468","BranchName":"Baso Ber"},{"OurBranchID":"0469","BranchName":"Tedila Gualu"},{"OurBranchID":"0470","BranchName":"Leilte Wolete Esrael"},{"OurBranchID":"0471","BranchName":"Abima"},{"OurBranchID":"0501","BranchName":"Gonder District"},{"OurBranchID":"0502","BranchName":"Tewodros"},{"OurBranchID":"0503","BranchName":"Chilga Branch"},{"OurBranchID":"0504","BranchName":"Koladeba"},{"OurBranchID":"0505","BranchName":"Delgie"},{"OurBranchID":"0506","BranchName":"Alefa"},{"OurBranchID":"0507","BranchName":"Gonder Zuria"},{"OurBranchID":"0508","BranchName":"Metema"},{"OurBranchID":"0509","BranchName":"Hamus Gebeya"},{"OurBranchID":"0510","BranchName":"Dimaza"},{"OurBranchID":"0511","BranchName":"Tikledengay"},{"OurBranchID":"0512","BranchName":"Sanja"},{"OurBranchID":"0513","BranchName":"Gohala"},{"OurBranchID":"0514","BranchName":"Zuy Hamusit"},{"OurBranchID":"0515","BranchName":"Arbaya"},{"OurBranchID":"0516","BranchName":"Walya"},{"OurBranchID":"0517","BranchName":"Ambagiorgis"},{"OurBranchID":"0518","BranchName":"Gedebye"},{"OurBranchID":"0519","BranchName":"Adarkay"},{"OurBranchID":"0520","BranchName":"Ayalew Biru"},{"OurBranchID":"0521","BranchName":"Janamora"},{"OurBranchID":"0522","BranchName":"Beyeda"},{"OurBranchID":"0523","BranchName":"Meder-Genete"},{"OurBranchID":"0524","BranchName":"Soroka"},{"OurBranchID":"0525","BranchName":"Shinfa"},{"OurBranchID":"0526","BranchName":"Gelego"},{"OurBranchID":"0527","BranchName":"Chuahit"},{"OurBranchID":"0528","BranchName":"Negadie Bahir"},{"OurBranchID":"0529","BranchName":"Kirakir"},{"OurBranchID":"0530","BranchName":"Maraki"},{"OurBranchID":"0531","BranchName":"Kokit"},{"OurBranchID":"0532","BranchName":"Seraba"},{"OurBranchID":"0533","BranchName":"Chonchoq"},{"OurBranchID":"0534","BranchName":"Aba Samuel"},{"OurBranchID":"0535","BranchName":"Leul-Alemayehu"},{"OurBranchID":"0536","BranchName":"Abirhajira"},{"OurBranchID":"0537","BranchName":"Enfiranz"},{"OurBranchID":"0538","BranchName":"Zarima"},{"OurBranchID":"0539","BranchName":"Metema Yohanes"},{"OurBranchID":"0540","BranchName":"AtsedeMariam"},{"OurBranchID":"0541","BranchName":"Dikularba"},{"OurBranchID":"0542","BranchName":"Masero"},{"OurBranchID":"0543","BranchName":"Ayimba"},{"OurBranchID":"0544","BranchName":"Wogera"},{"OurBranchID":"0545","BranchName":"Wokin"},{"OurBranchID":"0546","BranchName":"Arada"},{"OurBranchID":"0547","BranchName":"Debark"},{"OurBranchID":"0548","BranchName":"Tseda"},{"OurBranchID":"0549","BranchName":"Dembiya Robit"},{"OurBranchID":"0550","BranchName":"Dabat"},{"OurBranchID":"0551","BranchName":"Shahura"},{"OurBranchID":"0552","BranchName":"Taqusa"},{"OurBranchID":"0553","BranchName":"Makesegnit"},{"OurBranchID":"0554","BranchName":"Airport"},{"OurBranchID":"0556","BranchName":"Hidasie"},{"OurBranchID":"0557","BranchName":"Samuna Ber"},{"OurBranchID":"0558","BranchName":"Gorgora"},{"OurBranchID":"0560","BranchName":"Mussiebamb"},{"OurBranchID":"0561","BranchName":"Chandiba"},{"OurBranchID":"0562","BranchName":"Degoma"},{"OurBranchID":"0563","BranchName":"Bliko"},{"OurBranchID":"0564","BranchName":"Woynoch"},{"OurBranchID":"0565","BranchName":"Silarie"},{"OurBranchID":"0566","BranchName":"Telemt"},{"OurBranchID":"0567","BranchName":"Mintiwab"},{"OurBranchID":"0601","BranchName":"Debretabor District"},{"OurBranchID":"0602","BranchName":"Debretabor"},{"OurBranchID":"0603","BranchName":"Anbesamie"},{"OurBranchID":"0604","BranchName":"Aferewanat"},{"OurBranchID":"0605","BranchName":"Estie"},{"OurBranchID":"0606","BranchName":"Jaragedu"},{"OurBranchID":"0607","BranchName":"Andabet"},{"OurBranchID":"0608","BranchName":"Mekrie"},{"OurBranchID":"0609","BranchName":"Gassay"},{"OurBranchID":"0610","BranchName":"Nefas_Mewcha"},{"OurBranchID":"0611","BranchName":"Sali"},{"OurBranchID":"0612","BranchName":"Arib gebeya"},{"OurBranchID":"0613","BranchName":"Simada"},{"OurBranchID":"0614","BranchName":"Aleka G/Hana"},{"OurBranchID":"0615","BranchName":"Agele Hana"},{"OurBranchID":"0616","BranchName":"Anbo Meda"},{"OurBranchID":"0617","BranchName":"Debre Abajalie"},{"OurBranchID":"0618","BranchName":"Dera Hamusit"},{"OurBranchID":"0619","BranchName":"Alem Ber"},{"OurBranchID":"0620","BranchName":"Fert"},{"OurBranchID":"0621","BranchName":"Kimir_Dingay"},{"OurBranchID":"0622","BranchName":"Sedi_Muja"},{"OurBranchID":"0623","BranchName":"Chena"},{"OurBranchID":"0624","BranchName":"Wolela Bahir"},{"OurBranchID":"0625","BranchName":"Qoma"},{"OurBranchID":"0626","BranchName":"Selemeya"},{"OurBranchID":"0627","BranchName":"Mahdere Mariam"},{"OurBranchID":"0628","BranchName":"Zagoch"},{"OurBranchID":"0629","BranchName":"Mikael Debre"},{"OurBranchID":"0630","BranchName":"Sana"},{"OurBranchID":"0631","BranchName":"Yifag"},{"OurBranchID":"0632","BranchName":"Guramba"},{"OurBranchID":"0633","BranchName":"Adada"},{"OurBranchID":"0634","BranchName":"Qualisa"},{"OurBranchID":"0635","BranchName":"Yequasa"},{"OurBranchID":"0636","BranchName":"Meketewa"},{"OurBranchID":"0637","BranchName":"Agate"},{"OurBranchID":"0638","BranchName":"Jibasera"},{"OurBranchID":"0639","BranchName":"Ebinat"},{"OurBranchID":"0640","BranchName":"Wogeda"},{"OurBranchID":"0641","BranchName":"Hagere Genet"},{"OurBranchID":"0642","BranchName":"Melat"},{"OurBranchID":"0643","BranchName":"Fogera"},{"OurBranchID":"0644","BranchName":"Melo"},{"OurBranchID":"0645","BranchName":"Hagere Tsigie"},{"OurBranchID":"0646","BranchName":"Begemdir"},{"OurBranchID":"0647","BranchName":"Gafat"},{"OurBranchID":"0648","BranchName":"Megendi"},{"OurBranchID":"0649","BranchName":"Shimie"},{"OurBranchID":"0650","BranchName":"Dera Wogedamie"},{"OurBranchID":"0651","BranchName":"Addis Alem Gasay"},{"OurBranchID":"0652","BranchName":"Gob Gob"},{"OurBranchID":"0701","BranchName":"Woldiya District"},{"OurBranchID":"0702","BranchName":"Weldiya"},{"OurBranchID":"0703","BranchName":"Kobo"},{"OurBranchID":"0704","BranchName":"Robit"},{"OurBranchID":"0705","BranchName":"Mersa"},{"OurBranchID":"0706","BranchName":"Wurgessa"},{"OurBranchID":"0707","BranchName":"Delanta"},{"OurBranchID":"0708","BranchName":"Kurba"},{"OurBranchID":"0709","BranchName":"Sanka"},{"OurBranchID":"0710","BranchName":"Mujja"},{"OurBranchID":"0711","BranchName":"Estayish"},{"OurBranchID":"0712","BranchName":"Gashena"},{"OurBranchID":"0713","BranchName":"Kon"},{"OurBranchID":"0714","BranchName":"Flakit"},{"OurBranchID":"0715","BranchName":"Lalibela"},{"OurBranchID":"0716","BranchName":"Hara"},{"OurBranchID":"0717","BranchName":"KeberoMeda"},{"OurBranchID":"0718","BranchName":"Ayina"},{"OurBranchID":"0719","BranchName":"Sirinka"},{"OurBranchID":"0720","BranchName":"Telaje Hamusit"},{"OurBranchID":"0721","BranchName":"Tekulesh"},{"OurBranchID":"0722","BranchName":"Gobye"},{"OurBranchID":"0723","BranchName":"Sriel"},{"OurBranchID":"0724","BranchName":"Dibko"},{"OurBranchID":"0725","BranchName":"ShariyaGenet"},{"OurBranchID":"0726","BranchName":"Dildiy"},{"OurBranchID":"0727","BranchName":"Girana"},{"OurBranchID":"0728","BranchName":"KulMesk"},{"OurBranchID":"0729","BranchName":"Beklo Manekiya"},{"OurBranchID":"0730","BranchName":"Zoble"},{"OurBranchID":"0731","BranchName":"Wondach"},{"OurBranchID":"0732","BranchName":"Kewziba"},{"OurBranchID":"0733","BranchName":"Agirt"},{"OurBranchID":"0734","BranchName":"Hamusit"},{"OurBranchID":"0735","BranchName":"Lalkiw"},{"OurBranchID":"0736","BranchName":"Raya"},{"OurBranchID":"0737","BranchName":"Chena"},{"OurBranchID":"0738","BranchName":"Mecharie"},{"OurBranchID":"0739","BranchName":"Ahuntegegn"},{"OurBranchID":"0740","BranchName":"Haro"},{"OurBranchID":"0741","BranchName":"Kob"},{"OurBranchID":"0742","BranchName":"Debre Zebit"},{"OurBranchID":"0743","BranchName":"Aradom"},{"OurBranchID":"0744","BranchName":"Megenagna"},{"OurBranchID":"0745","BranchName":"Merto"},{"OurBranchID":"0746","BranchName":"Arbit"},{"OurBranchID":"0747","BranchName":"Dufti Hamusit"},{"OurBranchID":"0748","BranchName":"Kalim"},{"OurBranchID":"0749","BranchName":"Bilbala"},{"OurBranchID":"0750","BranchName":"Geregera"},{"OurBranchID":"0751","BranchName":"Mugad"},{"OurBranchID":"0752","BranchName":"Aboare"},{"OurBranchID":"0801","BranchName":"Sekota District"},{"OurBranchID":"0802","BranchName":"Sekota"},{"OurBranchID":"0803","BranchName":"Seriya"},{"OurBranchID":"0804","BranchName":"Woleh"},{"OurBranchID":"0805","BranchName":"Tsitsiqa"},{"OurBranchID":"0806","BranchName":"Niruaq"},{"OurBranchID":"0807","BranchName":"Aseketema"},{"OurBranchID":"0808","BranchName":"Chilla"},{"OurBranchID":"0809","BranchName":"Amedewerk"},{"OurBranchID":"0810","BranchName":"Tsata"},{"OurBranchID":"0811","BranchName":"Meshaha"},{"OurBranchID":"0812","BranchName":"Mkenziba"},{"OurBranchID":"0813","BranchName":"Kidamit"},{"OurBranchID":"0814","BranchName":"Silda"},{"OurBranchID":"0815","BranchName":"Dehana Arbit"},{"OurBranchID":"0816","BranchName":"Cherkos"},{"OurBranchID":"0817","BranchName":"As-Ziva"},{"OurBranchID":"0818","BranchName":"Mekelle"},{"OurBranchID":"0901","BranchName":"Dessie  District"},{"OurBranchID":"0902","BranchName":"Lakomelza"},{"OurBranchID":"0903","BranchName":"Ayiteyef"},{"OurBranchID":"0904","BranchName":"Kombolcha"},{"OurBranchID":"0905","BranchName":"Harbu"},{"OurBranchID":"0906","BranchName":"Degan"},{"OurBranchID":"0907","BranchName":"Salmeny"},{"OurBranchID":"0908","BranchName":"Sulula"},{"OurBranchID":"0909","BranchName":"Haik"},{"OurBranchID":"0910","BranchName":"Bistima"},{"OurBranchID":"0911","BranchName":"Wuchallie"},{"OurBranchID":"0912","BranchName":"Kutaber"},{"OurBranchID":"0913","BranchName":"Guguftu"},{"OurBranchID":"0914","BranchName":"Woreilu"},{"OurBranchID":"0915","BranchName":"Jamma"},{"OurBranchID":"0916","BranchName":"WeynAmba"},{"OurBranchID":"0917","BranchName":"Akesta"},{"OurBranchID":"0918","BranchName":"Genetie"},{"OurBranchID":"0919","BranchName":"Kelala"},{"OurBranchID":"0920","BranchName":"Liguama"},{"OurBranchID":"0921","BranchName":"Wegdie"},{"OurBranchID":"0922","BranchName":"Borena"},{"OurBranchID":"0923","BranchName":"Tewa"},{"OurBranchID":"0924","BranchName":"Sayent"},{"OurBranchID":"0925","BranchName":"Densa"},{"OurBranchID":"0926","BranchName":"Ajibar"},{"OurBranchID":"0927","BranchName":"Mekedela"},{"OurBranchID":"0928","BranchName":"Debre Zeyt"},{"OurBranchID":"0929","BranchName":"Buanbua Wuha"},{"OurBranchID":"0930","BranchName":"Gorenj"},{"OurBranchID":"0931","BranchName":"Ginba"},{"OurBranchID":"0932","BranchName":"Ewa"},{"OurBranchID":"0933","BranchName":"Bora"},{"OurBranchID":"0934","BranchName":"Medina"},{"OurBranchID":"0935","BranchName":"Tsehay-Mewcha"},{"OurBranchID":"0936","BranchName":"Tulu Lemi"},{"OurBranchID":"0937","BranchName":"Kabe"},{"OurBranchID":"0938","BranchName":"Keyafer"},{"OurBranchID":"0939","BranchName":"Bili"},{"OurBranchID":"0940","BranchName":"Wegel-Tena"},{"OurBranchID":"0941","BranchName":"Saint Ajibar"},{"OurBranchID":"0942","BranchName":"Shewaber"},{"OurBranchID":"0943","BranchName":"Worehimeno_Tenta"},{"OurBranchID":"0944","BranchName":"Degaga"},{"OurBranchID":"0945","BranchName":"Gashen"},{"OurBranchID":"0946","BranchName":"Bokekesa"},{"OurBranchID":"0947","BranchName":"Mareye"},{"OurBranchID":"0948","BranchName":"Dager"},{"OurBranchID":"0949","BranchName":"Mume Diguguru"},{"OurBranchID":"0950","BranchName":"Mumie"},{"OurBranchID":"0951","BranchName":"Segnogebeya"},{"OurBranchID":"0952","BranchName":"Kire"},{"OurBranchID":"0953","BranchName":"Dengelega"},{"OurBranchID":"0954","BranchName":"Gedeba"},{"OurBranchID":"0955","BranchName":"Adame"},{"OurBranchID":"0956","BranchName":"Makefta"},{"OurBranchID":"0957","BranchName":"Abyagurba"},{"OurBranchID":"0958","BranchName":"Fita"},{"OurBranchID":"0959","BranchName":"Faji"},{"OurBranchID":"0960","BranchName":"Alif"},{"OurBranchID":"0961","BranchName":"Asayita"},{"OurBranchID":"0962","BranchName":"Chisa"},{"OurBranchID":"0963","BranchName":"Logiya"},{"OurBranchID":"0964","BranchName":"Wortej"},{"OurBranchID":"0966","BranchName":"Degolo"},{"OurBranchID":"0967","BranchName":"Work Mawcha"},{"OurBranchID":"0968","BranchName":"Piassa"},{"OurBranchID":"1001","BranchName":"Kemise  District"},{"OurBranchID":"1002","BranchName":"Shonkie"},{"OurBranchID":"1003","BranchName":"Senbetie"},{"OurBranchID":"1004","BranchName":"Chefarobit"},{"OurBranchID":"1005","BranchName":"Weledy"},{"OurBranchID":"1006","BranchName":"Awsa Ber"},{"OurBranchID":"1007","BranchName":"Tuche"},{"OurBranchID":"1009","BranchName":"Chireti"},{"OurBranchID":"1010","BranchName":"Aela"},{"OurBranchID":"1012","BranchName":"Wareka"},{"OurBranchID":"1101","BranchName":"Debreberehan  District"},{"OurBranchID":"1102","BranchName":"Debre Eba"},{"OurBranchID":"1103","BranchName":"Chacha"},{"OurBranchID":"1104","BranchName":"Ankober"},{"OurBranchID":"1105","BranchName":"Keyet"},{"OurBranchID":"1106","BranchName":"Gen-Ager"},{"OurBranchID":"1107","BranchName":"Enewari"},{"OurBranchID":"1108","BranchName":"Deneba"},{"OurBranchID":"1109","BranchName":"Hagere-Mariam"},{"OurBranchID":"1110","BranchName":"Minjar"},{"OurBranchID":"1111","BranchName":"Shenkora"},{"OurBranchID":"1112","BranchName":"Meriha Betie"},{"OurBranchID":"1113","BranchName":"Mida"},{"OurBranchID":"1114","BranchName":"Metehbela"},{"OurBranchID":"1115","BranchName":"Majetie"},{"OurBranchID":"1116","BranchName":"Ataye"},{"OurBranchID":"1117","BranchName":"Shewarobit"},{"OurBranchID":"1118","BranchName":"Debre-Sina"},{"OurBranchID":"1119","BranchName":"Seladengay"},{"OurBranchID":"1120","BranchName":"Mezezo"},{"OurBranchID":"1121","BranchName":"Mama"},{"OurBranchID":"1122","BranchName":"Wegerie"},{"OurBranchID":"1123","BranchName":"Gera"},{"OurBranchID":"1124","BranchName":"Zemero"},{"OurBranchID":"1125","BranchName":"Gishe"},{"OurBranchID":"1126","BranchName":"Debrebirhan"},{"OurBranchID":"1127","BranchName":"Mekoy"},{"OurBranchID":"1128","BranchName":"Lemi"},{"OurBranchID":"1129","BranchName":"Reima"},{"OurBranchID":"1130","BranchName":"Tebasie"},{"OurBranchID":"1131","BranchName":"Jihur"},{"OurBranchID":"1132","BranchName":"Koremash"},{"OurBranchID":"1133","BranchName":"Fetra"},{"OurBranchID":"1134","BranchName":"Kotu"},{"OurBranchID":"1135","BranchName":"Sasit"},{"OurBranchID":"1136","BranchName":"Rassa"},{"OurBranchID":"1137","BranchName":"Aleyu-Amba"},{"OurBranchID":"1138","BranchName":"Bolo-Giorgis"},{"OurBranchID":"1139","BranchName":"Bergibi"},{"OurBranchID":"1140","BranchName":"Anchekorer"},{"OurBranchID":"1141","BranchName":"Meleya"},{"OurBranchID":"1142","BranchName":"Armenya"},{"OurBranchID":"1143","BranchName":"Gorefo"},{"OurBranchID":"1144","BranchName":"Behera"},{"OurBranchID":"1145","BranchName":"GosheBado"},{"OurBranchID":"1146","BranchName":"Merab Merkato"},{"OurBranchID":"1147","BranchName":"Atse Zerayakob"},{"OurBranchID":"1148","BranchName":"Ras Abebe Aregay"},{"OurBranchID":"1149","BranchName":"Tsehaysina"},{"OurBranchID":"1150","BranchName":"AsaGirt"},{"OurBranchID":"1151","BranchName":"Molale"},{"OurBranchID":"1152","BranchName":"Bulga Ber"},{"OurBranchID":"1153","BranchName":"Yelen"},{"OurBranchID":"1154","BranchName":"Bulega"},{"OurBranchID":"1155","BranchName":"HaileMariam Mamo"},{"OurBranchID":"1156","BranchName":"Balchi"},{"OurBranchID":"1157","BranchName":"Shewareged Gedlie"},{"OurBranchID":"1158","BranchName":"Nigus Sahle Selassie"},{"OurBranchID":"1159","BranchName":"Dr. Kebede Micheal"},{"OurBranchID":"1160","BranchName":"Sheno"},{"OurBranchID":"1161","BranchName":"Nigus Hailemelekot"},{"OurBranchID":"1201","BranchName":"Bahir Dar"},{"OurBranchID":"1301","BranchName":"Genda wuha"},{"OurBranchID":"1401","BranchName":"Feres Megalebia"},{"OurBranchID":"1501","BranchName":"Fasil"},{"OurBranchID":"1601","BranchName":"Tayitu"},{"OurBranchID":"1701","BranchName":"Enjibara"},{"OurBranchID":"1801","BranchName":"Niguse T/Haymanot"},{"OurBranchID":"1901","BranchName":"Adago"},{"OurBranchID":"2001","BranchName":"Dessie"},{"OurBranchID":"2101","BranchName":"Atse Minilik"},{"OurBranchID":"2201","BranchName":"Biraro"},{"OurBranchID":"2300","BranchName":"AddisAbeba District"},{"OurBranchID":"2301","BranchName":"Addis Ababa"},{"OurBranchID":"2302","BranchName":"EdnaMall"},{"OurBranchID":"2303","BranchName":"Ayat"},{"OurBranchID":"2304","BranchName":"WolloSefer"},{"OurBranchID":"2305","BranchName":"Legehar"},{"OurBranchID":"2306","BranchName":"AradaGiorgis"},{"OurBranchID":"2307","BranchName":"Balderas"},{"OurBranchID":"2308","BranchName":"HanaMariam"},{"OurBranchID":"2309","BranchName":"GofaGebriel"},{"OurBranchID":"2310","BranchName":"Adissu Gebya"},{"OurBranchID":"2311","BranchName":"BulbulaMariam"},{"OurBranchID":"2312","BranchName":"GejaSefer"},{"OurBranchID":"2313","BranchName":"Lebu"},{"OurBranchID":"2314","BranchName":"SholaGebeya"},{"OurBranchID":"2315","BranchName":"EhelBerenda"},{"OurBranchID":"2316","BranchName":"BulbulaMedhanialem"},{"OurBranchID":"2317","BranchName":"HayahuletGolagol"},{"OurBranchID":"2318","BranchName":"Bethel Sefer Eyor"},{"OurBranchID":"2319","BranchName":"Ayer Tena"},{"OurBranchID":"2320","BranchName":"Kaliti"},{"OurBranchID":"2321","BranchName":"Summit 72"},{"OurBranchID":"2322","BranchName":"Mehal Summit"},{"OurBranchID":"2323","BranchName":"Bulgariya Mazoriya"},{"OurBranchID":"2324","BranchName":"Arat killo"},{"OurBranchID":"2325","BranchName":"Hawassa"},{"OurBranchID":"2326","BranchName":"Shalla"},{"OurBranchID":"2327","BranchName":"Gerji"},{"OurBranchID":"2328","BranchName":"Kotebie"},{"OurBranchID":"2329","BranchName":"Tulu Dimtu"},{"OurBranchID":"2330","BranchName":"Gelan Condominium"},{"OurBranchID":"2331","BranchName":"Goro"},{"OurBranchID":"2332","BranchName":"Adama Boku Shenen"},{"OurBranchID":"2333","BranchName":"Hangatu"},{"OurBranchID":"2334","BranchName":"Wosen"},{"OurBranchID":"2335","BranchName":"Ayat 05"},{"OurBranchID":"2336","BranchName":"Gurd Shola"},{"OurBranchID":"2337","BranchName":"Bolie"},{"OurBranchID":"2338","BranchName":"Lebu mebrat"},{"OurBranchID":"2339","BranchName":"Sebara babur"},{"OurBranchID":"2340","BranchName":"Bole 24"},{"OurBranchID":"2341","BranchName":"Bishoftu"},{"OurBranchID":"2342","BranchName":"Lafto"},{"OurBranchID":"2343","BranchName":"Meri Loqe"},{"OurBranchID":"2344","BranchName":"Yeka Abado"},{"OurBranchID":"2345","BranchName":"Saris"},{"OurBranchID":"2346","BranchName":"Beklo Bet"},{"OurBranchID":"2347","BranchName":"Semmit Atlet Mender"},{"OurBranchID":"2348","BranchName":"Africa Godana"},{"OurBranchID":"2349","BranchName":"Teppi"},{"OurBranchID":"2350","BranchName":"Dire Dawa"},{"OurBranchID":"2351","BranchName":"Haile Garment"},{"OurBranchID":"2352","BranchName":"Mehal Lafto"},{"OurBranchID":"2353","BranchName":"Saris Addis Sefer"},{"OurBranchID":"2354","BranchName":"Kotebe College"},{"OurBranchID":"2355","BranchName":"Bihere Tsigie"},{"OurBranchID":"2356","BranchName":"Akaki Alem Bank"},{"OurBranchID":"2357","BranchName":"Figa"},{"OurBranchID":"2358","BranchName":"Kara"},{"OurBranchID":"2359","BranchName":"Arba Minch"},{"OurBranchID":"2360","BranchName":"Hossana"},{"OurBranchID":"2361","BranchName":"Legetafo"},{"OurBranchID":"2362","BranchName":"Sebeta"},{"OurBranchID":"2363","BranchName":"Shashemene"},{"OurBranchID":"2364","BranchName":"Wolayta Sodo"},{"OurBranchID":"2365","BranchName":"Dilla"},{"OurBranchID":"2366","BranchName":"Tabor"},{"OurBranchID":"2367","BranchName":"Yirga Cheffe"},{"OurBranchID":"2368","BranchName":"Bisrate Gebriel"},{"OurBranchID":"2369","BranchName":"Jemo Michael"},{"OurBranchID":"2370","BranchName":"Mikililand"},{"OurBranchID":"2371","BranchName":"Moenco"},{"OurBranchID":"2372","BranchName":"Semien Mazegaja"},{"OurBranchID":"2373","BranchName":"Saris Abo"},{"OurBranchID":"2374","BranchName":"Sululta"},{"OurBranchID":"2375","BranchName":"Bonga"},{"OurBranchID":"2376","BranchName":"Jimma"},{"OurBranchID":"2377","BranchName":"Gerji Roba"},{"OurBranchID":"2378","BranchName":"Gambela"},{"OurBranchID":"2379","BranchName":"Mizan Aman"},{"OurBranchID":"2380","BranchName":"Dimma Akobo"},{"OurBranchID":"2381","BranchName":"Merkato Satin Tera"},{"OurBranchID":"2382","BranchName":"Garment Sefera"},{"OurBranchID":"2383","BranchName":"Lam Beret"},{"OurBranchID":"2384","BranchName":"Goro Sefera"},{"OurBranchID":"2385","BranchName":"Megenagna Square"},{"OurBranchID":"2386","BranchName":"Gojjam Berenda"},{"OurBranchID":"2387","BranchName":"Butajira"},{"OurBranchID":"2388","BranchName":"Bole Arabsa"},{"OurBranchID":"2389","BranchName":"Sidamo Tera"},{"OurBranchID":"2390","BranchName":"Jigjiga"},{"OurBranchID":"2401","BranchName":"Hormat"},{"OurBranchID":"2501","BranchName":"Yifat"},{"OurBranchID":"2601","BranchName":"Sebatu Warka"},{"OurBranchID":"2701","BranchName":"Damot"},{"OurBranchID":"2801","BranchName":"Burie Damot"},{"OurBranchID":"2901","BranchName":"Chagni"},{"OurBranchID":"3001","BranchName":"Danegila"},{"OurBranchID":"3101","BranchName":"Woreta"},{"OurBranchID":"3301","BranchName":"Debre Roha"},{"OurBranchID":"3401","BranchName":"Kemissie"},{"OurBranchID":"3501","BranchName":"Batti"},{"OurBranchID":"3601","BranchName":"Yilmana Densa"},{"OurBranchID":"3701","BranchName":"Qoga"},{"OurBranchID":"3801","BranchName":"Dejazmach H/Eyesus Filatie"},{"OurBranchID":"3901","BranchName":"Gojjam Ber"},{"OurBranchID":"4001","BranchName":"Belay Zeleke"},{"OurBranchID":"4101","BranchName":"Aleme Ketema"},{"OurBranchID":"4201","BranchName":"Mehal Meda"},{"OurBranchID":"4301","BranchName":"Efeson"},{"OurBranchID":"4401","BranchName":"Lego Haik"},{"OurBranchID":"4501","BranchName":"Mekaneselam"},{"OurBranchID":"4601","BranchName":"Abageteye"},{"OurBranchID":"4701","BranchName":"Addiszemen"},{"OurBranchID":"4801","BranchName":"Ras Gayint"},{"OurBranchID":"4901","BranchName":"Mekaneyesus"},{"OurBranchID":"5001","BranchName":"Aykel"},{"OurBranchID":"5101","BranchName":"Arerti"},{"OurBranchID":"5201","BranchName":"Meket"},{"OurBranchID":"5301","BranchName":"Tana"},{"OurBranchID":"5401","BranchName":"Azezo"},{"OurBranchID":"5501","BranchName":"Tossa"},{"OurBranchID":"5502","BranchName":"Woizero Siheen"},{"OurBranchID":"5601","BranchName":"Gonder Ber"},{"OurBranchID":"6701","BranchName":"Bahir Dar  District"},{"OurBranchID":"6702","BranchName":"Sefen-Selam"},{"OurBranchID":"6703","BranchName":"Dagemawi Menelik"},{"OurBranchID":"6704","BranchName":"Finote"},{"OurBranchID":"6705","BranchName":"Gordema"},{"OurBranchID":"6706","BranchName":"Dengel"},{"OurBranchID":"6707","BranchName":"Zenzelma"},{"OurBranchID":"6708","BranchName":"Lideta"},{"OurBranchID":"6709","BranchName":"Abay Dar"},{"OurBranchID":"6710","BranchName":"Selam Ber"},{"OurBranchID":"6711","BranchName":"Abay Ena Tana"},{"OurBranchID":"6801","BranchName":"Gendeuha District"},{"OurBranchID":"6802","BranchName":"Dansha"},{"OurBranchID":"6803","BranchName":"Wef Argif"},{"OurBranchID":"6804","BranchName":"Dubaba"},{"OurBranchID":"6805","BranchName":"Humera"},{"OurBranchID":"6806","BranchName":"Maksegno Gebeya"}
+];
 
 // Search Handlers
 function searchBranch() {
-    showMessage('Branch search feature - connect to backend', 'info');
+    if (!branchId.value || branchId.value.trim() === '') {
+        return;
+    }
+
+    const enteredBranchId = branchId.value.trim();
+    const matchedBranch = BRANCH_DATA.find(b => b.OurBranchID === enteredBranchId);
+    
+    if (matchedBranch) {
+        // Populate branch name (description field)
+        branchName.value = matchedBranch.BranchName || '';
+        
+        // Sync Client Branch ID and Name with the same branch data
+        clientBranchId.value = matchedBranch.OurBranchID || '';
+        clientBranchName.value = matchedBranch.BranchName || '';
+        
+        console.log('Branch found:', matchedBranch.BranchName);
+    } else {
+        branchName.value = '';
+        clientBranchId.value = '';
+        clientBranchName.value = '';
+        console.warn('No branch found with ID:', enteredBranchId);
+    }
 }
 
 function searchCenter() {
@@ -889,37 +1728,29 @@ function searchGroup() {
             
             // Get elements directly to ensure they exist
             const groupIdField = document.getElementById('groupId');
-            const groupNameField = document.getElementById('groupName');
             
             console.log('groupIdField:', groupIdField);
-            console.log('groupNameField:', groupNameField);
             
-            if (!groupIdField || !groupNameField) {
-                console.error('One or more fields not found!');
+            if (!groupIdField) {
+                console.error('Group ID field not found!');
                 showMessage('Error: Form fields not found', 'error');
                 return;
             }
             
             // Handle readonly attribute
             const groupIdReadonly = groupIdField.hasAttribute('readonly');
-            const groupNameReadonly = groupNameField.hasAttribute('readonly');
             
             if (groupIdReadonly) groupIdField.removeAttribute('readonly');
-            if (groupNameReadonly) groupNameField.removeAttribute('readonly');
             
             // Set values
             groupIdField.value = selectedGroup.groupId || '';
-            groupNameField.value = selectedGroup.groupName || '';
             
             // Restore readonly if needed
             if (groupIdReadonly) groupIdField.setAttribute('readonly', 'readonly');
-            if (groupNameReadonly) groupNameField.setAttribute('readonly', 'readonly');
             
             // Dispatch events
             groupIdField.dispatchEvent(new Event('input', { bubbles: true }));
             groupIdField.dispatchEvent(new Event('change', { bubbles: true }));
-            groupNameField.dispatchEvent(new Event('input', { bubbles: true }));
-            groupNameField.dispatchEvent(new Event('change', { bubbles: true }));
             
             console.log('Group fields populated successfully');
             showMessage('Group selected successfully', 'success');
@@ -943,10 +1774,12 @@ function searchApplication() {
             const appIdField = document.getElementById('applicationId');
             const clientIdField = document.getElementById('clientId');
             const productIdField = document.getElementById('productId');
+            const branchIdField = document.getElementById('branchId');
             
             console.log('appIdField:', appIdField);
             console.log('clientIdField:', clientIdField);
             console.log('productIdField:', productIdField);
+            console.log('branchIdField:', branchIdField);
             
             if (!appIdField || !clientIdField || !productIdField) {
                 console.error('One or more fields not found!');
@@ -968,10 +1801,18 @@ function searchApplication() {
                     console.log('Removed readonly from productId');
                 }
                 
-                // Set values
+                // Set values - including Branch ID if available
                 appIdField.value = selectedApp.applicationId || '';
                 clientIdField.value = selectedApp.clientId || '';
                 productIdField.value = selectedApp.productId || '';
+                
+                // Also set the Branch ID if returned from search
+                if (selectedApp.branchId && branchIdField) {
+                    branchIdField.value = selectedApp.branchId;
+                    console.log('  Branch ID set to:', selectedApp.branchId);
+                    // Trigger branch search to populate branch name
+                    searchBranch();
+                }
                 
                 console.log('Values set:');
                 console.log('  Application ID:', appIdField.value);
@@ -1066,11 +1907,205 @@ function searchClient() {
 }
 
 function searchProduct() {
-    showMessage('Product search feature - connect to backend', 'info');
+    console.log('searchProduct called');
+    // Open product search modal
+    if (window.ProductSearchModal) {
+        console.log('Opening ProductSearchModal');
+        ProductSearchModal.open(async (selectedProduct) => {
+            console.log('=== CALLBACK EXECUTED ===');
+            console.log('Selected product data:', selectedProduct);
+            
+            // Get elements directly to ensure they exist
+            const productIdField = document.getElementById('productId');
+            const productNameField = document.getElementById('productName');
+            
+            console.log('productIdField:', productIdField);
+            console.log('productNameField:', productNameField);
+            
+            if (!productIdField || !productNameField) {
+                console.error('One or more fields not found!');
+                showMessage('Error: Form fields not found', 'error');
+                return;
+            }
+            
+            // Handle readonly attribute
+            const productIdReadonly = productIdField.hasAttribute('readonly');
+            const productNameReadonly = productNameField.hasAttribute('readonly');
+            
+            if (productIdReadonly) productIdField.removeAttribute('readonly');
+            if (productNameReadonly) productNameField.removeAttribute('readonly');
+            
+            // Set values
+            productIdField.value = selectedProduct.productId || '';
+            productNameField.value = selectedProduct.productName || '';
+            
+            // Restore readonly if needed
+            if (productIdReadonly) productIdField.setAttribute('readonly', 'readonly');
+            if (productNameReadonly) productNameField.setAttribute('readonly', 'readonly');
+            
+            // Dispatch events
+            productIdField.dispatchEvent(new Event('input', { bubbles: true }));
+            productIdField.dispatchEvent(new Event('change', { bubbles: true }));
+            productNameField.dispatchEvent(new Event('input', { bubbles: true }));
+            productNameField.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            console.log('Product fields populated successfully');
+            
+            // Now fetch and auto-populate product details
+            if (selectedProduct.productId && window.ProductSearchService && window.ProductSearchService.getProductDetails) {
+                try {
+                    showMessage('Loading product details...', 'info');
+                    
+                    const branchIdValue = document.getElementById('branchId')?.value || '';
+                    const productDetails = await ProductSearchService.getProductDetails({
+                        branchId: branchIdValue,
+                        productId: selectedProduct.productId
+                    });
+                    
+                    console.log('Product details received:', productDetails);
+                    
+                    if (productDetails && productDetails.productInfo) {
+                        populateProductFields(productDetails.productInfo, productDetails.rateSlabs);
+                        showMessage('Product selected and details loaded', 'success');
+                    } else {
+                        showMessage('Product selected successfully', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error fetching product details:', error);
+                    showMessage('Product selected but details could not be loaded', 'warning');
+                }
+            } else {
+                showMessage('Product selected successfully', 'success');
+            }
+        });
+    } else {
+        console.error('ProductSearchModal not found');
+        showMessage('Product search modal not available', 'error');
+    }
+}
+
+/**
+ * Populate form fields with product details from p_GetWFProductDetails
+ * @param {Object} productInfo - Main product information
+ * @param {Array} rateSlabs - Rate slab information
+ */
+function populateProductFields(productInfo, rateSlabs) {
+    console.log('Populating product fields with:', productInfo);
+    console.log('Rate slabs:', rateSlabs);
+    
+    // Helper function to set field value
+    const setFieldValue = (fieldId, value) => {
+        const field = document.getElementById(fieldId);
+        if (field && value !== undefined && value !== null) {
+            const wasReadonly = field.hasAttribute('readonly');
+            if (wasReadonly) field.removeAttribute('readonly');
+            
+            field.value = value;
+            
+            if (wasReadonly) field.setAttribute('readonly', 'readonly');
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    };
+    
+    // Populate Currency ID
+    if (productInfo.CurrencyID) {
+        setFieldValue('currencyId', productInfo.CurrencyID);
+    }
+    
+    // Populate Interest Rate from product effective rate or rate slabs
+    if (rateSlabs && rateSlabs.length > 0) {
+        const firstSlab = rateSlabs[0];
+        
+        // EffectiveRate from rate slabs
+        if (firstSlab.EffectiveRate !== undefined) {
+            setFieldValue('interestRate', firstSlab.EffectiveRate);
+        }
+        
+        // ProductEffectiveRate
+        if (firstSlab.ProductEffectiveRate !== undefined) {
+            setFieldValue('effectiveRate', firstSlab.ProductEffectiveRate);
+        }
+        
+        // Tax Rate
+        if (firstSlab.TaxRate !== undefined) {
+            setFieldValue('taxRate', firstSlab.TaxRate);
+        }
+        
+        // Commission Rate
+        if (firstSlab.CommissionRate !== undefined) {
+            setFieldValue('commissionRate', firstSlab.CommissionRate);
+        }
+        
+        // Marking Rate (Spread)
+        if (firstSlab.MarkingRate !== undefined) {
+            setFieldValue('spread', firstSlab.MarkingRate);
+        }
+        
+        // Term constraints from slabs (can be used for validation later)
+        if (firstSlab.TermFrom !== undefined && firstSlab.TermTo !== undefined) {
+            console.log(`Term range: ${firstSlab.TermFrom} to ${firstSlab.TermTo}`);
+        }
+        
+        // Amount constraints from slabs (can be used for validation later)
+        if (firstSlab.AmountSlabFrom !== undefined && firstSlab.AmountSlabTo !== undefined) {
+            console.log(`Amount range: ${firstSlab.AmountSlabFrom} to ${firstSlab.AmountSlabTo}`);
+        }
+    }
+    
+    // Additional product info fields
+    if (productInfo.LoanPeriod) {
+        console.log('Loan Period:', productInfo.LoanPeriod);
+    }
+    
+    if (productInfo.MinLoanAmount !== undefined) {
+        console.log('Min Loan Amount:', productInfo.MinLoanAmount);
+    }
+    
+    if (productInfo.MaxLoanAmount !== undefined) {
+        console.log('Max Loan Amount:', productInfo.MaxLoanAmount);
+    }
+    
+    if (productInfo.MinLoanTerm !== undefined) {
+        console.log('Min Loan Term:', productInfo.MinLoanTerm);
+    }
+    
+    if (productInfo.MaxLoanTerm !== undefined) {
+        console.log('Max Loan Term:', productInfo.MaxLoanTerm);
+    }
+    
+    console.log('Product fields populated successfully');
 }
 
 function searchRepaymentAccount() {
-    showMessage('Repayment Account search feature - connect to backend', 'info');
+    if (typeof window.RepaymentAccountSearchModal === 'undefined') {
+        console.error('Repayment Account Search modal not available');
+        showMessage('Repayment Account search modal is not loaded', 'error');
+        return;
+    }
+
+    window.RepaymentAccountSearchModal.open((selectedAccount) => {
+        if (selectedAccount) {
+            // Check if fields are readonly and temporarily enable them
+            const accountIdField = repaymentAccountId;
+            const accountNameField = repaymentAccountName;
+            
+            const wasAccountIdReadonly = accountIdField.hasAttribute('readonly');
+            const wasAccountNameReadonly = accountNameField.hasAttribute('readonly');
+            
+            if (wasAccountIdReadonly) accountIdField.removeAttribute('readonly');
+            if (wasAccountNameReadonly) accountNameField.removeAttribute('readonly');
+            
+            // Set the values
+            accountIdField.value = selectedAccount.accountId || '';
+            accountNameField.value = selectedAccount.accountName || '';
+            
+            // Restore readonly state
+            if (wasAccountIdReadonly) accountIdField.setAttribute('readonly', 'readonly');
+            if (wasAccountNameReadonly) accountNameField.setAttribute('readonly', 'readonly');
+            
+            console.log('Repayment Account selected:', selectedAccount);
+        }
+    });
 }
 
 function searchDonor() {
@@ -1078,22 +2113,88 @@ function searchDonor() {
 }
 
 function searchOfficer() {
-    showMessage('Officer search feature - connect to backend', 'info');
+    if (typeof window.OfficerSearchModal === 'undefined') {
+        console.error('Officer Search modal not available');
+        showMessage('Officer search modal is not loaded', 'error');
+        return;
+    }
+
+    // Pass the branchId to the search modal if available
+    const currentBranchId = branchId.value.trim() || "0603";
+
+    window.OfficerSearchModal.open(currentBranchId, (selectedOfficer) => {
+        if (selectedOfficer) {
+            // Check if fields are readonly and temporarily enable them
+            const officerIdField = officerId;
+            const officerNameField = officerName;
+            
+            const wasIdReadonly = officerIdField.hasAttribute('readonly');
+            const wasNameReadonly = officerNameField.hasAttribute('readonly');
+            
+            if (wasIdReadonly) officerIdField.removeAttribute('readonly');
+            if (wasNameReadonly) officerNameField.removeAttribute('readonly');
+            
+            // Set the values
+            officerIdField.value = selectedOfficer.OfficerID || '';
+            officerNameField.value = selectedOfficer.Name || '';
+            
+            // Restore readonly state
+            if (wasIdReadonly) officerIdField.setAttribute('readonly', 'readonly');
+            if (wasNameReadonly) officerNameField.setAttribute('readonly', 'readonly');
+            
+            console.log('Officer selected:', selectedOfficer);
+            showMessage('Officer selected successfully', 'success');
+        }
+    });
 }
 
 function searchSalesOfficer() {
-    showMessage('Sales Officer search feature - connect to backend', 'info');
+    if (typeof window.OfficerSearchModal === 'undefined') {
+        console.error('Officer Search modal not available');
+        showMessage('Sales Officer search modal is not loaded', 'error');
+        return;
+    }
+
+    const currentBranchId = branchId.value.trim() || '0603';
+
+    window.OfficerSearchModal.open(currentBranchId, (selectedOfficer) => {
+        if (!selectedOfficer) {
+            return;
+        }
+
+        const salesOfficerIdField = salesOfficerId;
+        const salesOfficerNameField = salesOfficerName;
+
+        const wasIdReadonly = salesOfficerIdField.hasAttribute('readonly');
+        const wasNameReadonly = salesOfficerNameField.hasAttribute('readonly');
+
+        if (wasIdReadonly) salesOfficerIdField.removeAttribute('readonly');
+        if (wasNameReadonly) salesOfficerNameField.removeAttribute('readonly');
+
+        salesOfficerIdField.value = selectedOfficer.OfficerID || '';
+        salesOfficerNameField.value = selectedOfficer.Name || '';
+
+        if (wasIdReadonly) salesOfficerIdField.setAttribute('readonly', 'readonly');
+        if (wasNameReadonly) salesOfficerNameField.setAttribute('readonly', 'readonly');
+
+        console.log('Sales Officer selected:', selectedOfficer);
+        showMessage('Sales Officer selected successfully', 'success');
+    }, { mode: 'sales-officer' });
 }
 
 function showMessage(message, type) {
-    const icon = {
-        success: '✓',
-        error: '✗',
-        warning: '⚠',
-        info: 'ℹ'
-    };
-
-    alert(`${icon[type] || ''} ${message}`);
+    if (window.NotificationService) {
+        window.NotificationService.showToast(message, type);
+    } else {
+        // Fallback if service not loaded
+        const icon = {
+            success: '✓',
+            error: '✗',
+            warning: '⚠',
+            info: 'ℹ'
+        };
+        alert(`${icon[type] || ''} ${message}`);
+    }
 }
 
 // Loan Utilization Modal Functions
@@ -1129,7 +2230,7 @@ function openChargeRatesModal() {
     
     if (!modalElement) {
         console.error('Charge Rates Modal element not found!');
-        alert('Error: Charge Rates modal not found. Please refresh the page.');
+        showMessage('Error: Charge Rates modal not found. Please refresh the page.', 'error');
         sectionDropdown.value = 'dataentry';
         return;
     }

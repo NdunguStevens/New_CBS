@@ -24,21 +24,24 @@
         <div class="cm-content-scroll">
           <section id="lg-guarantors-main" class="cm-section cm-section--active" data-step="lg-guarantors-main">
             <div class="card-surface p-3">
-              <h3 class="section-title section-title--full mb-3">Guarantor Details</h3>
+              <h3 class="section-title section-title--full mb-3 w-100">Guarantor Details</h3>
 
               <div class="row g-3">
-                <div class="col-12 col-lg-8">
+                <div class="col-12 col-md-4">
                   <div class="cbs-field">
-                    <label class="cbs-label" for="GuarantorType">Guarantor Type</label>
-                    <select class="form-select" id="GuarantorType" name="GuarantorType" data-editable="true">
+                    <label class="cbs-label" for="GuarantorTypeID">Guarantor Type</label>
+                    <select class="form-select" id="GuarantorTypeID" name="GuarantorTypeID" data-editable="true">
                       <option value="">--Select--</option>
-                      <option value="individual">Individual Guarantor</option>
-                      <option value="institution">Institution Guarantor</option>
                     </select>
+                  </div>
+
+                  <div class="cbs-field mt-3">
+                    <label class="cbs-label" for="GuaranteeAmount">Guarantee Amount</label>
+                    <input type="number" class="form-control" id="GuaranteeAmount" name="GuaranteeAmount" data-editable="true" />
                   </div>
                 </div>
 
-                <div class="col-12 col-lg-8">
+                <div class="col-12 col-md-4">
                   <div class="cbs-field">
                     <label class="cbs-label required" for="GuarantorID">Guarantor ID</label>
                     <div class="input-group">
@@ -50,7 +53,7 @@
                   </div>
                 </div>
 
-                <div class="col-12">
+                <div class="col-12 col-md-4">
                   <div class="cbs-field">
                     <label class="cbs-label" for="InstitutionClientID">Institution/Client ID</label>
                     <div class="input-group">
@@ -60,14 +63,7 @@
                   </div>
                 </div>
 
-                <div class="col-12 col-lg-8">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="GuaranteeAmount">Guarantee Amount</label>
-                    <input type="number" class="form-control" id="GuaranteeAmount" name="GuaranteeAmount" data-editable="true" />
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-8">
+                <div class="col-12">
                   <div class="cbs-field">
                     <label class="cbs-label" for="Remarks">Remarks</label>
                     <textarea class="form-control" id="Remarks" name="Remarks" rows="3" data-editable="true"></textarea>
@@ -86,17 +82,23 @@
                       <th>Guarantee Amount</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody id="guarantorsGridBody">
                     <tr>
                       <td colspan="3">No records to display.</td>
                     </tr>
                   </tbody>
                 </table>
+
+                <div class="d-flex justify-content-between align-items-center mt-2" id="guarantorsPager">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="guarantorsPrevBtn">Prev</button>
+                  <div class="small text-muted" id="guarantorsPageInfo">Page 0 of 0</div>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="guarantorsNextBtn">Next</button>
+                </div>
               </div>
             </div>
 
             <div class="card-surface p-3 mt-3">
-              <h3 class="section-title section-title--full mb-3">Behind The Scene</h3>
+              <h3 class="section-title section-title--full mb-3 w-100">Behind The Scene</h3>
 
               <div class="row g-3">
                 <div class="col-12 col-md-3">
@@ -202,6 +204,7 @@
   <script src="../../../assets/js/auth/auth.config.js"></script>
   <script src="../../../assets/js/auth/auth.service.js"></script>
   <script src="../../../assets/js/app.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../js/lg-guarantors.js"></script>
 </body>
 

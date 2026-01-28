@@ -1,7 +1,8 @@
 // Loan Application Service (Workflow)
 (function (global) {
   const CoreApi = global.CoreApi;
-  const BASE_URL = (Environment.baseUrlCommon || "http://localhost:5000").replace(/\/+$/, "");
+  const Environment = global.Environment || {};
+  const BASE_URL = (Environment.baseUrl || Environment.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
 
   const LoanApplicationService = {
     /**
@@ -10,37 +11,40 @@
      * @returns {Promise<Object>} Normalized response with loan application data
      */
     getWFLoanApplications(requestData) {
+      console.log('[LoanApplicationService] getWFLoanApplications called with:', requestData);
+      console.log('[LoanApplicationService] Using BASE_URL:', BASE_URL);
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetWFLoanApplications", requestData);
+      console.log('[LoanApplicationService] Request envelope:', envelope);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
     /**
-     * Create a new loan application
+     * Create a new loan application using the unified Add/Edit SP
      * @param {Object} requestData - Loan application details
      * @returns {Promise<Object>} Normalized response
      */
     createLoanApplication(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_CreateLoanApplication", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditWFLoanApplications", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
     /**
-     * Update an existing loan application
+     * Update an existing loan application using the unified Add/Edit SP
      * @param {Object} requestData - Updated loan application details
      * @returns {Promise<Object>} Normalized response
      */
     updateLoanApplication(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_UpdateLoanApplication", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditWFLoanApplications", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
     /**
-     * Delete a loan application
-     * @param {Object} requestData - { ApplicationID, OurBranchID, OperatorID }
+     * Delete (Reject) a loan application using p_RejectWFLoanApplication
+     * @param {Object} requestData - Full rejection payload
      * @returns {Promise<Object>} Normalized response
      */
     deleteLoanApplication(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteLoanApplication", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_RejectWFLoanApplication", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -51,6 +55,21 @@
      */
     alterLoanApplication(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AlterLoanApplication", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get the latest application ID for a branch
+     * @param {string} ourBranchID - The branch ID
+     * @returns {Promise<Object>} Normalized response with latest ApplicationID
+     */
+    getLatestApplicationID(ourBranchID) {
+      const requestData = {
+        OurBranchID: ourBranchID,
+        ApplicationID: '',
+        OperatorID: sessionStorage.getItem('operatorID') || 'web_portal'
+      };
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetWFLoanApplications", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };

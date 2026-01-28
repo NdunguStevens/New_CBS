@@ -11,7 +11,6 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="assets/css/styles.css" />
-  <link rel="stylesheet" href="modules/LetterOfGuarantee/css/lg-modals.css" />
   <!-- Environment Configuration -->
   <script src="assets/js/environment.js"></script>
   <!-- Auth Scripts -->
@@ -386,7 +385,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/limits-collateral/collateral-types.html"
+          <iframe class="legacy-modal__iframe" src="modules/limits-collateral/collateral-types/collateral-types.html"
             title="Collateral Types Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -442,7 +441,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/cash-transaction.html"
+          <iframe class="legacy-modal__iframe" src="modules/transaction/cash-transaction/cash-transaction.html"
             title="Cash Transactions Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -469,7 +468,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/transfer-transactions.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/transaction/transfer-transactions/transfer-transactions.html"
             title="Transfer Transactions Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -496,7 +496,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/money-transfer.html"
+          <iframe class="legacy-modal__iframe" src="modules/transaction/money-transfer/money-transfer.html"
             title="Money Transfer Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -523,7 +523,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/cash-payment-order.html"
+          <iframe class="legacy-modal__iframe" src="modules/transaction/cash-payment-order/cash-payment-order.html"
             title="Cash Payment Order Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -552,7 +552,7 @@
         </div>
         <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe"
-            src="modules/transaction/cash-payment-order-realization-cancellation.html"
+            src="modules/transaction/cpo-realization-cancellation/cpo-realization-cancellation.html"
             title="Cash Payment Order Realization / Cancellation Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -716,7 +716,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/charge-collection.html"
+          <iframe class="legacy-modal__iframe" src="modules/transaction/charge-collection/charge-collection.html"
             title="Charge Collection Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -824,7 +824,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/charge-exemption.html"
+          <iframe class="legacy-modal__iframe" src="modules/transaction/charge-exemption/charge-exemption.html"
             title="Charge Exemption Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -851,7 +851,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/on-demand-adhoc-charges.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/transaction/on-demand-adhoc-charges/on-demand-adhoc-charges.html"
             title="On Demand (Adhoc) Charges Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -2143,13 +2144,16 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="userMaintenanceModal" data-window-title="System Security"
+  <div class="modal fade legacy-modal" id="userMaintenanceModal" data-window-title="User Maintenance"
     data-window-icon="fas fa-shield" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">User Maintenance</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" onclick="(function(){ const iframe = document.querySelector('#userMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();" aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -2170,13 +2174,16 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="roleMaintenanceModal" data-window-title="System Security"
+  <div class="modal fade legacy-modal" id="roleMaintenanceModal" data-window-title="Role Maintenance"
     data-window-icon="fas fa-user-shield" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Role Maintenance</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" onclick="(function(){ const iframe = document.querySelector('#roleMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();" aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -2321,7 +2328,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/limits-collateral/sanction-client-limit.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/limits-collateral/sanction-client-limit/sanction-client-limit.html"
             title="Sanction Client Limit Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -2349,7 +2357,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/limits-collateral/client-limit.html"
+          <iframe class="legacy-modal__iframe" src="modules/limits-collateral/client-limit/client-limit.html"
             title="Client Limit Workspace" loading="lazy" data-refresh-on-open></iframe>
         </div>
       </div>
@@ -2888,6 +2896,11 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">LC/PO Account Application</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#lcpoAccountApplicationModal iframe'); if(iframe && iframe.contentWindow) { iframe.contentWindow.location.reload(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3481,13 +3494,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="centerLoanSchemeModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerLoanSchemeModal" data-window-title="Center Loan Scheme"
     data-window-icon="fas fa-list" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Center Loan Scheme</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#centerLoanSchemeModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3508,13 +3526,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="centerMaintenanceModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerMaintenanceModal" data-window-title="Center Maintenance"
     data-window-icon="fas fa-screwdriver-wrench" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Center Maintenance</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#centerMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3535,13 +3558,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="centerMemberMaintenanceModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerMemberMaintenanceModal" data-window-title="Center Member Maintenance"
     data-window-icon="fas fa-users" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Center Member Maintenance</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#centerMemberMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3563,13 +3591,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="centerAttendanceModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerAttendanceModal" data-window-title="Center Attendance"
     data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Center Attendance</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#centerAttendanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3583,20 +3616,25 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/center-attendance.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/centerAttendance/center-attendance.html"
             title="Center Attendance Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="changeCenterGroupModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="changeCenterGroupModal" data-window-title="Change Center/Group"
     data-window-icon="fas fa-right-left" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Change Center/Group</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#changeCenterGroupModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3610,20 +3648,25 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/change-center-group.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/changeCenterGroup/change-center-group.html"
             title="Change Center/Group Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="changeInstallmentDateModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="changeInstallmentDateModal" data-window-title="Change Installment Date"
     data-window-icon="fas fa-calendar-days" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Change Installment Date</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#changeInstallmentDateModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -3637,7 +3680,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/change-installment-date.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/changeInstallmentDate/change-installment-date.html"
             title="Change Installment Date Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -3994,7 +4037,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/customer-management/lg-application.html"
+          <iframe class="legacy-modal__iframe" src="modules/LetterOfGuarantee/form/lg-account-application.html"
             title="LG Application Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -4193,13 +4236,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="centerLoanDisbursementReversalModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerLoanDisbursementReversalModal" data-window-title="Center Loan / Disbursement - Reversal"
     data-window-icon="fas fa-rotate-left" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Center Loan / Disbursement - Reversal</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#centerLoanDisbursementReversalModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -4213,20 +4261,25 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/center-loan-disbursement-reversal.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/centerLoanDisbursementReversal/center-loan-disbursement-reversal-new.html"
             title="Center Loan / Disbursement - Reversal Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="centerPenaltyInterestWaiveOffModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerPenaltyInterestWaiveOffModal" data-window-title="Center Penalty Interest Waive Off"
     data-window-icon="fas fa-ban" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Center Penalty Interest Waive Off</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#centerPenaltyInterestWaiveOffModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -4240,7 +4293,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/center-penalty-interest-waive-off.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/centerPenalty/center-penalty-interest-waive-off.html"
             title="Center Penalty Interest Waive Off Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -4409,13 +4462,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="exitTypesModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="exitTypesModal" data-window-title="Exit Types"
     data-window-icon="fas fa-list-check" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Exit Types</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#exitTypesModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -4429,20 +4487,25 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/exit-types.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/exitTypes/exit-types-new.html"
             title="Exit Types Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="exitProcessModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="exitProcessModal" data-window-title="Exit Process"
     data-window-icon="fas fa-diagram-project" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Exit Process</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#exitProcessModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -4456,20 +4519,25 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/exit-process.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/exitProcess/exit-process-new.html"
             title="Exit Process Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="savingsRefundModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="savingsRefundModal" data-window-title="Savings Refund"
     data-window-icon="fas fa-money-bill-wave" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Savings Refund</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#savingsRefundModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -4483,7 +4551,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/savings-refund.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/savingsRefund/savings-refund-new.html"
             title="Savings Refund Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -4510,7 +4578,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 70vh;">
-          <iframe class="legacy-modal__iframe" src="modules/transaction/forex-bureau-de-change.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/transaction/forex-bureau-de-change/forex-bureau-de-change.html"
             style="width: 100%; height: 100%; border: none;" title="Forex - Bureau De Change">
           </iframe>
         </div>
@@ -4521,13 +4590,18 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal" id="forfeitRecoveryModal" data-window-title="MicroFinance"
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="forfeitRecoveryModal" data-window-title="Forfeit Recovery"
     data-window-icon="fas fa-hand-holding-dollar" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h4 class="modal-title mb-0">Forfeit Recovery</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#forfeitRecoveryModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -4541,7 +4615,7 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/forfeit-recovery.html"
+          <iframe class="legacy-modal__iframe" src="modules/microfinance/forfeitRecovery/forfeit-recovery-new.html"
             title="Forfeit Recovery Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -6574,13 +6648,11 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/insurance-code/insurance-code.html" style="width: 100%; height: 100%; border: none;"
+          <iframe src="modules/static-data/insurance-code.html" style="width: 100%; height: 100%; border: none;"
             title="Insurance Code">
           </iframe>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-        </div>
+        <!-- Close button removed from modal-footer -->
       </div>
     </div>
   </div>
@@ -8738,7 +8810,7 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 80vh;">
-          <iframe src="modules/limit-collateral/client-limit-verification/client-limit-verification.html"
+          <iframe src="modules/limits-collateral/client-limit-verification/client-limit-verification.html"
             style="width: 100%; height: 100%; border: none;" title="Client Limit Verification">
           </iframe>
         </div>
@@ -8978,28 +9050,10 @@
     aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bill Inward/Outward Documentary Application</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
         <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe"
             src="modules/BillDiscounting/form/bill-inward-outward-documentary-application.html"
             title="Bill Inward/Outward Documentary Application Workspace" loading="lazy"></iframe>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
@@ -9010,18 +9064,6 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
       style="max-width: 98vw; height: 95vh;">
       <div class="modal-content h-100">
-        <div class="modal-header py-1 px-2 border-bottom shadow-sm handle"
-          style="cursor: move; background: linear-gradient(to right, #eef2f7, #ffffff);">
-          <div class="d-flex align-items-center gap-2">
-            <i class="fas fa-file-invoice text-primary"></i>
-            <h4 class="modal-title fs-6 fw-bold text-dark mb-0 py-1" data-window-title="Bill Contract Maintenance">Bill
-              Contract
-              Maintenance/Liquidation/Cancellation</h4>
-          </div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-        </div>
         <div class="modal-body p-0" style="overflow: hidden;">
           <iframe src="modules/BillDiscounting/form/bill-contract-maintenance.html"
             class="w-100 h-100 border-0"></iframe>
@@ -9170,21 +9212,6 @@
     data-bs-backdrop="static" data-window-icon="fas fa-file-circle-plus" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title mb-0">Bill Account Application</h4>
-          <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
-              <i class="far fa-window-minimize"></i>
-            </button>
-            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
-              <i class="far fa-square"></i>
-            </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close"
-              aria-label="Close window">
-              <i class="far fa-times-circle"></i>
-            </button>
-          </div>
-        </div>
         <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe" src="modules/BillDiscounting/form/bill-account-application.html"
             title="Bill Account Application Workspace" loading="lazy"></iframe>

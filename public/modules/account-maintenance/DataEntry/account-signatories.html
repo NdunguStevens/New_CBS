@@ -4,20 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Signatories</title>
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="account-signatories.css" />
   <link rel="stylesheet" href="dataentry-theme.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
   <div class="asg-window">
     <div class="asg-title-bar" role="banner" aria-label="Window title bar">
       <div class="asg-title-bar__left">
-        <span class="asg-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="asg-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
         <span class="asg-title-bar__text">1010 ::</span>
       </div>
       <div class="asg-title-bar__right" aria-label="Window controls">
-        <button class="asg-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh">🔄</button>
-        <button class="asg-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize">—</button>
-        <button class="asg-title-btn close" type="button" data-action="close" title="Close" aria-label="Close">✕</button>
+        <button class="asg-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="asg-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="asg-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -30,18 +32,18 @@
             <div class="asg-field">
               <label class="asg-label asg-label--blue" for="signatoryId">Signatory ID</label>
               <input id="signatoryId" name="signatoryId" type="text" class="asg-input asg-input--id" />
-              <button class="asg-btn-lookup" type="button" data-lookup="signatoryId" aria-label="Lookup Signatory ID">🔍</button>
+              <button class="asg-btn-lookup" type="button" data-lookup="signatoryId" aria-label="Lookup"><i class="bi bi-search"></i></button>
             </div>
 
             <div class="asg-field">
               <label class="asg-label" for="groupId">Group ID</label>
               <input id="groupId" name="groupId" type="text" class="asg-input asg-input--mid" />
-              <button class="asg-btn-lookup" type="button" data-lookup="groupId" aria-label="Lookup Group ID">🔍</button>
+              <button class="asg-btn-lookup" type="button" data-lookup="groupId" aria-label="Lookup"><i class="bi bi-search"></i></button>
             </div>
 
             <div class="asg-field">
               <label class="asg-label asg-label--blue" for="signatoryType">Signatory Type</label>
-              <select id="signatoryType" name="signatoryType" class="asg-select">
+              <select id="signatoryType" name="signatoryType" class="asg-select bs-select bs-select">
                 <option></option>
               </select>
             </div>
@@ -63,7 +65,7 @@
 
             <div class="asg-field">
               <label class="asg-label" for="mandates">Mandates</label>
-              <select id="mandates" name="mandates" class="asg-select asg-select--mandates">
+              <select id="mandates" name="mandates" class="asg-select asg-select--mandates bs-select bs-select">
                 <option>--Select--</option>
               </select>
             </div>
@@ -75,12 +77,12 @@
           </div>
 
           <div class="asg-toolbar" role="group" aria-label="Grid actions">
-            <button class="asg-toolbar-btn" type="button" data-action="new">New</button>
-            <button class="asg-toolbar-btn" type="button" data-action="alter">Alter</button>
-            <button class="asg-toolbar-btn" type="button" data-action="remove">Remove</button>
-            <button class="asg-toolbar-btn" type="button" data-action="update">Update</button>
-            <button class="asg-toolbar-btn" type="button" data-action="clear">Clear</button>
-            <button class="asg-toolbar-btn" type="button" data-action="close">Close</button>
+            <button class="asg-toolbar-btn" type="button" data-action="new"><i class="bi bi-plus-circle me-1"></i>New</button>
+            <button class="asg-toolbar-btn" type="button" data-action="alter"><i class="bi bi-pencil me-1"></i>Alter</button>
+            <button class="asg-toolbar-btn" type="button" data-action="remove"><i class="bi bi-trash me-1"></i>Remove</button>
+            <button class="asg-toolbar-btn" type="button" data-action="update"><i class="bi bi-arrow-repeat me-1"></i>Update</button>
+            <button class="asg-toolbar-btn" type="button" data-action="clear"><i class="bi bi-eraser me-1"></i>Clear</button>
+            <button class="asg-toolbar-btn" type="button" data-action="close"><i class="bi bi-x-circle me-1"></i>Close</button>
           </div>
 
           <div class="asg-gridbox" role="region" aria-label="Signatories grid">
@@ -146,19 +148,20 @@
         </form>
       </div>
 
-      <aside class="asg-action-panel" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions">
         <div class="asg-action-group" role="group" aria-label="Image options">
-          <button class="asg-btn-action" type="button" data-action="signature">Signature</button>
-          <button class="asg-btn-action" type="button" data-action="photo">Photo</button>
-          <button class="asg-btn-action" type="button" data-action="both">Both</button>
+          <button class="btn-action" type="button" data-action="signature"><i class="bi bi-pen me-1"></i>Signature</button>
+          <button class="btn-action" type="button" data-action="photo"><i class="bi bi-camera me-1"></i>Photo</button>
+          <button class="btn-action" type="button" data-action="both"><i class="bi bi-collection me-1"></i>Both</button>
         </div>
 
-        <div class="asg-action-group asg-action-group--bottom" role="group" aria-label="Form actions">
-          <button class="asg-btn-action" type="button" data-action="add">Add</button>
-          <button class="asg-btn-action" type="button" data-action="edit">Edit</button>
-          <button class="asg-btn-action" type="button" data-action="save">Save</button>
-          <button class="asg-btn-action" type="button" data-action="cancel">Cancel</button>
-          <button class="asg-btn-action asg-btn-action--back" type="button" data-action="back">Back</button>
+        <div class="action-buttons" role="group" aria-label="Form actions">
+          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
+          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
+          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
+          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
+          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
         </div>
       </aside>
     </div>
@@ -174,3 +177,5 @@
   <script src="account-signatories.js"></script>
 </body>
 </html>
+
+

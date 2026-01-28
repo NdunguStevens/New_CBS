@@ -22,9 +22,70 @@
          * @returns {Promise} API response
          */
         async searchApplications(searchCriteria = {}) {
+            // Build filter string based on search criteria
+            let advFilterString = "";
+            const filters = [];
+
+            // Application ID filter
+            if (searchCriteria.applicationId && searchCriteria.applicationId.value) {
+                const val = searchCriteria.applicationId.value;
+                const op = searchCriteria.applicationId.operator || 'like';
+                if (op === 'equals') {
+                    filters.push(`ApplicationID = '${val}'`);
+                } else if (op === 'starts') {
+                    filters.push(`ApplicationID LIKE '${val}%'`);
+                } else {
+                    filters.push(`ApplicationID LIKE '%${val}%'`);
+                }
+            }
+
+            // Client ID filter
+            if (searchCriteria.clientId && searchCriteria.clientId.value) {
+                const val = searchCriteria.clientId.value;
+                const op = searchCriteria.clientId.operator || 'like';
+                if (op === 'equals') {
+                    filters.push(`ClientID = '${val}'`);
+                } else if (op === 'starts') {
+                    filters.push(`ClientID LIKE '${val}%'`);
+                } else {
+                    filters.push(`ClientID LIKE '%${val}%'`);
+                }
+            }
+
+            // Name filter
+            if (searchCriteria.name && searchCriteria.name.value) {
+                const val = searchCriteria.name.value;
+                const op = searchCriteria.name.operator || 'like';
+                if (op === 'equals') {
+                    filters.push(`ClientName = '${val}'`);
+                } else if (op === 'starts') {
+                    filters.push(`ClientName LIKE '${val}%'`);
+                } else {
+                    filters.push(`ClientName LIKE '%${val}%'`);
+                }
+            }
+
+            // ID Number filter
+            if (searchCriteria.idNumber && searchCriteria.idNumber.value) {
+                const val = searchCriteria.idNumber.value;
+                const op = searchCriteria.idNumber.operator || 'like';
+                if (op === 'equals') {
+                    filters.push(`IDNumber = '${val}'`);
+                } else if (op === 'starts') {
+                    filters.push(`IDNumber LIKE '${val}%'`);
+                } else {
+                    filters.push(`IDNumber LIKE '%${val}%'`);
+                }
+            }
+
+            // Combine filters with AND
+            if (filters.length > 0) {
+                advFilterString = filters.join(' AND ');
+            }
+
             const requestData = {
                 TableID: "WFLoanIndvAppID",
-                AdvFilterString: "",
+                AdvFilterString: advFilterString,
                 WhereStmt: "",
                 PrevOrNext: "1",
                 RefID: "",
@@ -33,12 +94,15 @@
                 OurBranchID: sessionStorage.getItem('branchId') || Environment.OurBranchID || "0603"
             };
 
+            console.log('[ApplicationSearchService] Search criteria:', searchCriteria);
+            console.log('[ApplicationSearchService] Filter string:', advFilterString);
+
             // Create envelope using CoreApi helper
             const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
 
             // Add timeout wrapper
             const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error(`Application search timeout (>5000ms)`)), 5000)
+                setTimeout(() => reject(new Error(`Application search timeout (>30000ms)`)), 30000)
             );
 
             try {

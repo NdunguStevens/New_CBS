@@ -4,13 +4,21 @@
  */
 
 const GroupSearchService = (function() {
+    
+    const resolveOldApiEndpoint = () => {
+        try {
+            const Environment = window.Environment || {};
+            if (Environment.useLocalOldApiProxy === true) return '/api/OldAPI';
+            const base = (Environment.baseUrlCommon || "").toString().replace(/\/+$/, "");
+            return base ? `${base}/api/OldAPI` : '/api/OldAPI';
+        } catch {
+            return '/api/OldAPI';
+        }
+    };
+
     /**
      * Search groups using the backend API
      * @param {Object} criteria - Search criteria
-     * @param {string} criteria.groupId - Group ID to search for
-     * @param {string} criteria.groupName - Group name to search for
-     * @param {string} criteria.groupIdOperator - Operator for Group ID (Like, Equals, Starts With)
-     * @param {string} criteria.groupNameOperator - Operator for Group Name (Like, Equals, Starts With)
      * @returns {Promise<Array>} Array of group objects
      */
     async function searchGroups(criteria) {
@@ -21,11 +29,23 @@ const GroupSearchService = (function() {
             const userBranchID = sessionStorage.getItem('userBranchID') || '0603';
             const operatorID = sessionStorage.getItem('operatorID') || 'web_portal';
 
+            // Build WhereStmt
+            let whereConditions = [];
+            if (criteria.groupId) {
+                 whereConditions.push(`SubGroupID LIKE '%${criteria.groupId}%'`);
+            }
+            if (criteria.groupName) {
+                 whereConditions.push(`SubGroupName LIKE '%${criteria.groupName}%'`);
+            }
+            if (criteria.exactGroupId) {
+                 whereConditions.push(`SubGroupID='${criteria.exactGroupId}'`);
+            }
+
             // Build request data matching the exact API structure
             const requestData = {
-                TableID: 'GroupID',
+                TableID: 'SubGroupID',
                 AdvFilterString: '',
-                WhereStmt: '',
+                WhereStmt: whereConditions.join(' AND '),
                 PrevOrNext: '1',
                 RefID: '',
                 OperatorID: operatorID,
@@ -34,10 +54,9 @@ const GroupSearchService = (function() {
             };
 
             // Create request envelope
-            const requestID = 'p_GetSearchResult';
             const requestEnvelope = {
-                RequestID: requestID,
-                FormID: requestID,
+                RequestID: 'p_GetSearchResult',
+                FormID: 'p_GetSearchResult',
                 RequestData: requestData,
                 RequestTime: new Date().toISOString(),
                 AppName: 'CLIENT_DATA',
@@ -46,16 +65,21 @@ const GroupSearchService = (function() {
 
             console.log('Group search request envelope:', requestEnvelope);
 
-            // Call the API using the OldAPI endpoint
+            // Call the API using CoreApi
+            const endpoint = resolveOldApiEndpoint();
+            console.log('Using endpoint:', endpoint);
+            
             const response = await Promise.race([
-                fetch('/api/OldAPI', {
-                    method: 'POST',
-                    headers: {
-                        'accept': '*/*',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(requestEnvelope)
-                }).then(res => res.json()),
+                window.CoreApi ? 
+                    window.CoreApi.post(endpoint, requestEnvelope) :
+                    fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'accept': '*/*',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(requestEnvelope)
+                    }).then(res => res.json()),
                 new Promise((_, reject) => 
                     setTimeout(() => reject(new Error('Request timeout')), 30000)
                 )
@@ -65,7 +89,13 @@ const GroupSearchService = (function() {
 
             // Extract results from response
             if (response && response.Details) {
-                return response.Details;
+                return response.Details.map(item => ({
+                    ...item,
+                    GroupID: item.SubGroupID,
+                    GroupName: item.SubGroupName,
+                    groupId: item.SubGroupID,
+                    groupName: item.SubGroupName
+                }));
             }
 
             return [];

@@ -4,20 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cheque Book</title>
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="account-cheque-book.css" />
   <link rel="stylesheet" href="dataentry-theme.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
   <div class="cb-window" data-cb-window>
     <div class="cb-title-bar" role="banner" aria-label="Window title bar">
       <div class="cb-title-bar__left">
-        <span class="cb-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="cb-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
         <span class="cb-title-bar__text">1010 ::</span>
       </div>
       <div class="cb-title-bar__right" aria-label="Window controls">
-        <button class="cb-title-btn" type="button" data-cb-refresh title="Refresh" aria-label="Refresh">🔄</button>
-        <button class="cb-title-btn" type="button" data-cb-minimize title="Minimize" aria-label="Minimize">—</button>
-        <button class="cb-title-btn close" type="button" data-cb-close title="Close" aria-label="Close">✕</button>
+        <button class="cb-title-btn" type="button" data-cb-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="cb-title-btn" type="button" data-cb-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="cb-title-btn close" type="button" data-cb-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -28,18 +30,18 @@
             <div class="cb-field">
               <label class="cb-label cb-label--blue" for="branchId">Branch ID</label>
               <div class="cb-input-group">
-                <input id="branchId" class="cb-input cb-input--short" type="text" value="1010" />
-                <input class="cb-input" type="text" value="Aela" />
-                <button class="cb-lookup" type="button" data-cb-branch-lookup aria-label="Lookup branch">🔍</button>
+                <input id="branchId" class="cb-input cb-input--short bs-input-text bs-input-text bs-input-text" type="text" value="1010" />
+                <input class="cb-input bs-input-text bs-input-text bs-input-text" type="text" value="Aela" />
+                <button class="cb-lookup" type="button" data-cb-branch-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
               </div>
             </div>
 
             <div class="cb-field">
               <label class="cb-label cb-label--blue" for="accountId">Account ID</label>
               <div class="cb-input-group">
-                <input id="accountId" class="cb-input" type="text" />
-                <input id="accountName" class="cb-input" type="text" readonly />
-                <button class="cb-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup account">🔍</button>
+                <input id="accountId" class="cb-input bs-input-text bs-input-text bs-input-text" type="text" />
+                <input id="accountName" class="cb-input bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
+                <button class="cb-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup"><i class="bi bi-search"></i></button>
               </div>
             </div>
           </div>
@@ -51,32 +53,32 @@
                 <div class="cb-grid__left">
                   <div class="cb-row">
                     <label class="cb-label cb-label--blue" for="issueDate">Issue Date</label>
-                    <input id="issueDate" class="cb-input cb-input--fixed" type="text" />
+                    <input id="issueDate" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label cb-label--blue" for="noOfLeaves">No Of Leaves</label>
-                    <input id="noOfLeaves" class="cb-input cb-input--fixed" type="text" />
+                    <input id="noOfLeaves" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label cb-label--blue" for="chequeStart">Cheque Start</label>
-                    <input id="chequeStart" class="cb-input cb-input--fixed" type="text" />
+                    <input id="chequeStart" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                 </div>
 
                 <div class="cb-grid__right">
                   <div class="cb-row">
                     <label class="cb-label cb-label--blue" for="bookType">Book Type</label>
-                    <select id="bookType" class="cb-select">
+                    <select id="bookType" class="cb-select bs-select bs-select bs-select">
                       <option>25 Leafs - Cheque Book</option>
                     </select>
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="chequePrefix">Cheque Prefix</label>
-                    <input id="chequePrefix" class="cb-input cb-input--fixed" type="text" />
+                    <input id="chequePrefix" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="chequeEnd">Cheque End</label>
-                    <input id="chequeEnd" class="cb-input cb-input--fixed" type="text" />
+                    <input id="chequeEnd" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                 </div>
               </div>
@@ -113,26 +115,26 @@
                   <div class="cb-row">
                     <label class="cb-label" for="clientId">Client ID</label>
                     <div class="cb-input-group">
-                      <input id="clientId" class="cb-input cb-input--fixed" type="text" />
-                      <input id="clientName" class="cb-input cb-input--fixed" type="text" readonly />
-                      <button class="cb-lookup" type="button" data-lookup-type="client" data-lookup-target="clientId" data-lookup-target-name="clientName" aria-label="Lookup client">🔍</button>
+                      <input id="clientId" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
+                      <input id="clientName" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
+                      <button class="cb-lookup" type="button" data-lookup-type="client" data-lookup-target="clientId" data-lookup-target-name="clientName" aria-label="Lookup"><i class="bi bi-search"></i></button>
                     </div>
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="address1">Address 1</label>
-                    <input id="address1" class="cb-input cb-input--fixed" type="text" />
+                    <input id="address1" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="city">City</label>
-                    <input id="city" class="cb-input cb-input--fixed" type="text" />
+                    <input id="city" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="phoneHome">Phone(Home)</label>
-                    <input id="phoneHome" class="cb-input cb-input--fixed" type="text" />
+                    <input id="phoneHome" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="faxNo">Fax No</label>
-                    <input id="faxNo" class="cb-input cb-input--fixed" type="text" />
+                    <input id="faxNo" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                 </div>
 
@@ -140,26 +142,26 @@
                   <div class="cb-row">
                     <label class="cb-label" for="productId">Product ID</label>
                     <div class="cb-input-group">
-                      <input id="productId" class="cb-input cb-input--fixed" type="text" />
-                      <input id="productName" class="cb-input cb-input--fixed" type="text" readonly />
-                      <button class="cb-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup product">🔍</button>
+                      <input id="productId" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
+                      <input id="productName" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
+                      <button class="cb-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup"><i class="bi bi-search"></i></button>
                     </div>
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="address2">Address 2</label>
-                    <input id="address2" class="cb-input cb-input--fixed" type="text" />
+                    <input id="address2" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="country">Country</label>
-                    <input id="country" class="cb-input cb-input--fixed" type="text" />
+                    <input id="country" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="phoneWork">Phone(Work)</label>
-                    <input id="phoneWork" class="cb-input cb-input--fixed" type="text" />
+                    <input id="phoneWork" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                   <div class="cb-row">
                     <label class="cb-label" for="mobile">Mobile</label>
-                    <input id="mobile" class="cb-input cb-input--fixed" type="text" />
+                    <input id="mobile" class="cb-input cb-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
                   </div>
                 </div>
               </div>
@@ -172,31 +174,31 @@
               <div class="cb-bts-grid">
                 <div class="cb-row">
                   <label class="cb-label" for="currencyId">Currency ID</label>
-                  <input id="currencyId" class="cb-input cb-input--small" type="text" />
+                  <input id="currencyId" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text" type="text" />
                 </div>
                 <div class="cb-row">
                   <label class="cb-label" for="approvedBy">Approved By</label>
-                  <input id="approvedBy" class="cb-input cb-input--small" type="text" readonly />
+                  <input id="approvedBy" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
                 </div>
                 <div class="cb-row">
                   <label class="cb-label" for="dispatchedBy">Dispatched By</label>
-                  <input id="dispatchedBy" class="cb-input cb-input--small" type="text" readonly />
+                  <input id="dispatchedBy" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
                 </div>
                 <div class="cb-row">
                   <label class="cb-label" for="createdBy">Created By</label>
-                  <input id="createdBy" class="cb-input cb-input--small" type="text" readonly />
+                  <input id="createdBy" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
                 </div>
                 <div class="cb-row">
                   <label class="cb-label" for="approvedOn">Approved On</label>
-                  <input id="approvedOn" class="cb-input cb-input--small" type="text" readonly />
+                  <input id="approvedOn" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
                 </div>
                 <div class="cb-row">
                   <label class="cb-label" for="dispatchedOn">Dispatched On</label>
-                  <input id="dispatchedOn" class="cb-input cb-input--small" type="text" readonly />
+                  <input id="dispatchedOn" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
                 </div>
                 <div class="cb-row">
                   <label class="cb-label" for="createdOn">Created On</label>
-                  <input id="createdOn" class="cb-input cb-input--small" type="text" readonly />
+                  <input id="createdOn" class="cb-input cb-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
                 </div>
               </div>
             </div>
@@ -204,21 +206,21 @@
         </div>
       </div>
 
-      <aside class="cb-actions" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions">
         <div class="cb-actions-top" role="group" aria-label="Approval actions">
-          <button class="cb-btn" type="button" data-cb-approve disabled><span class="cb-underline">Approve</span></button>
-          <button class="cb-btn" type="button" data-cb-dispatch disabled><span class="cb-underline">Dispatch</span></button>
+          <button class="btn-action" type="button" data-cb-approve disabled><i class="bi bi-check-circle me-1"></i>Approve</button>
+          <button class="btn-action" type="button" data-cb-dispatch disabled><i class="bi bi-truck me-1"></i>Dispatch</button>
         </div>
 
         <div class="cb-actions-spacer" aria-hidden="true"></div>
 
-        <div class="cb-actions-bottom" role="group" aria-label="Form actions">
-          <button class="cb-btn cb-btn--blue" type="button" data-cb-view><span class="cb-underline">View</span></button>
-          <button class="cb-btn" type="button" data-cb-add disabled><span class="cb-underline">Add</span></button>
-          <button class="cb-btn" type="button" data-cb-edit disabled><span class="cb-underline">Edit</span></button>
-          <button class="cb-btn" type="button" data-cb-delete disabled><span class="cb-underline">Delete</span></button>
-          <button class="cb-btn" type="button" data-cb-save disabled><span class="cb-underline">Save</span></button>
-          <button class="cb-btn" type="button" data-cb-cancel disabled><span class="cb-underline">Cancel</span></button>
+        <div class="action-buttons" role="group" aria-label="Form actions">
+          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
+          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
+          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
+          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
+          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
         </div>
       </aside>
     </div>
@@ -230,3 +232,6 @@
   <script src="account-cheque-book.js"></script>
 </body>
 </html>
+
+
+

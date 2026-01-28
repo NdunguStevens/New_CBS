@@ -33,6 +33,8 @@
 
     body {
       margin: 0;
+      font-family: "Segoe UI", "Poppins", system-ui, -apple-system, sans-serif;
+      color: #0f2e4f;
     }
 
     .lc-popout-root {
@@ -102,8 +104,8 @@
     }
 
     .lc-label {
-      font-weight: 600;
-      color: #0a3a66;
+      font-weight: 700;
+      color: #4169E1;
       font-size: 0.9rem;
       text-align: right;
       padding-right: 6px;
@@ -112,14 +114,29 @@
 
     .lc-input,
     .lc-select {
-      height: 26px;
-      border: 1px solid #96bfe2;
-      border-radius: 2px;
-      padding: 2px 6px;
-      font-size: 0.9rem;
+      height: 34px;
+      border: 1px solid #b9cff1;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
       background: #fff;
       width: 100%;
       min-width: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Bold only the main form fields, not the Behind The Scene section */
+    .lc-fields .lc-input,
+    .lc-fields .lc-select {
+      font-weight: 700;
+    }
+
+    .lc-input:focus,
+    .lc-select:focus {
+      outline: none;
+      border-color: #2f67ff;
+      box-shadow: 0 0 0 3px rgba(47, 103, 255, 0.18);
     }
 
     .lc-input[disabled],
@@ -136,19 +153,50 @@
       max-width: 220px;
     }
 
+    .lc-input--span2 {
+      grid-column: 3 / span 2;
+    }
+
     .lc-input--wide {
       grid-column: 2 / span 3;
     }
 
     .lc-lookup {
-      width: 28px;
-      height: 26px;
-      border: 1px solid #96bfe2;
-      border-radius: 2px;
-      background: #fff;
-      display: grid;
-      place-items: center;
+      width: 38px;
+      height: 34px;
+      border: none;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #2f7bff, #2a63ff);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(33, 82, 200, 0.35);
       justify-self: start;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .lc-lookup i {
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .lc-lookup:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(33, 82, 200, 0.4);
+    }
+
+    .lc-lookup:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(33, 82, 200, 0.35);
+    }
+
+    .lc-lookup:disabled {
+      opacity: 0.6;
+      filter: grayscale(0.1);
+      box-shadow: none;
     }
 
     .lc-lookup:disabled {
@@ -244,6 +292,63 @@
     .lc-toast.is-visible {
       display: block;
     }
+
+    /* Modern Unified Input Group */
+    .lc-unified-group {
+      grid-column: 2 / -1;
+      display: flex;
+      align-items: stretch;
+      border: 1px solid #b9cff1;
+      border-radius: 4px;
+      background: #fff;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      height: 34px;
+    }
+
+    .lc-unified-group:focus-within {
+      border-color: #2f67ff;
+      box-shadow: 0 0 0 3px rgba(47, 103, 255, 0.18);
+    }
+
+    .lc-unified-group .lc-input {
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      height: 100%;
+      padding: 6px 10px;
+    }
+
+    .lc-unified-group .lc-input:focus {
+      background: #f8faff;
+      z-index: 1;
+    }
+
+    .lc-unified-group .lc-input--id {
+      flex: 0 0 140px;
+      border-right: 1px solid #e0e0e0;
+    }
+
+    .lc-unified-group .lc-input-desc {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lc-unified-group .lc-lookup {
+      width: 42px;
+      border-radius: 0;
+      margin: 0;
+      box-shadow: none;
+      height: auto;
+      border-left: 1px solid #2a63ff;
+      transform: none !important;
+    }
+
+    .lc-unified-group .lc-lookup:hover {
+      background: linear-gradient(135deg, #1a5cff, #1550ff);
+      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 
@@ -251,49 +356,55 @@
   <div class="lc-popout-root">
     <div class="lc-popout" role="application" aria-label="LC Banks popout window">
       <section class="lc-main" aria-label="LC Banks">
-        <div class="lc-titlebar">LC Banks</div>
-
         <form id="lcBanksForm" class="lc-body" autocomplete="off" novalidate>
           <section class="lc-section" aria-label="LC Banks details">
             <div class="lc-fields">
               <label class="lc-label" for="BranchID">Branch ID</label>
-              <input class="lc-input lc-input--id" id="BranchID" name="BranchID" type="text" value="0104" required data-editable="true" />
-              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="IBO" readonly aria-label="Branch name" />
-              <button class="lc-lookup" type="button" data-lookup="branch" aria-label="Search branch">
-                <i class="bi bi-search"></i>
-              </button>
+              <input class="lc-input lc-input--id" id="BranchID" name="BranchID" type="text" value="" required
+                data-editable="true" />
+              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="" readonly
+                aria-label="Branch name" />
+              <div></div>
 
               <label class="lc-label" for="ApplicationID">Application ID</label>
-              <input class="lc-input lc-input--id" id="ApplicationID" name="ApplicationID" type="text" value="" required data-editable="true" />
-              <input class="lc-input" id="ApplicationCode" name="ApplicationCode" type="text" value="" readonly aria-label="Application code" />
-              <button class="lc-lookup" type="button" data-lookup="application" aria-label="Search application">
-                <i class="bi bi-search"></i>
-              </button>
+              <input class="lc-input lc-input--id" id="ApplicationID" name="ApplicationID" type="text" value="" required
+                data-editable="true" />
+              <div></div>
+              <div></div>
 
               <label class="lc-label" for="BankType">Bank Type</label>
               <select class="lc-select lc-input--short" id="BankType" name="BankType" required data-editable="true">
                 <option value="" selected>--Select--</option>
-                <option value="issuing">Issuing Bank</option>
-                <option value="advising">Advising Bank</option>
+                <option value="negotiating">Negotiating Bank</option>
                 <option value="confirming">Confirming Bank</option>
-                <option value="nominated">Nominated Bank</option>
+                <option value="paying">Paying Bank</option>
+                <option value="advising">Advising Bank</option>
+                <option value="reimbursing">Reimbursing Bank</option>
               </select>
               <div></div>
               <div></div>
 
               <label class="lc-label" for="BankID">Bank</label>
-              <input class="lc-input lc-input--id" id="BankID" name="BankID" type="text" required data-editable="true" />
-              <input class="lc-input" id="BankName" name="BankName" type="text" readonly aria-label="Bank name" />
-              <button class="lc-lookup" type="button" data-lookup="bank" aria-label="Search bank">
-                <i class="bi bi-search"></i>
-              </button>
+              <div class="lc-unified-group">
+                <input class="lc-input lc-input--id" id="BankID" name="BankID" type="text" required
+                  data-editable="true" />
+                <input class="lc-input lc-input-desc" id="BankName" name="BankName" type="text" readonly
+                  aria-label="Bank name" />
+                <button class="lc-lookup btn btn-primary" type="button" data-lookup="bank" aria-label="Search bank">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
 
               <label class="lc-label" for="Branch">Branch</label>
-              <input class="lc-input lc-input--id" id="Branch" name="Branch" type="text" data-editable="true" />
-              <input class="lc-input" id="BranchDesc" name="BranchDesc" type="text" readonly aria-label="Branch description" />
-              <button class="lc-lookup" type="button" data-lookup="bankBranch" aria-label="Search bank branch">
-                <i class="bi bi-search"></i>
-              </button>
+              <div class="lc-unified-group">
+                <input class="lc-input lc-input--id" id="Branch" name="Branch" type="text" data-editable="true" />
+                <input class="lc-input lc-input-desc" id="BranchDesc" name="BranchDesc" type="text" readonly
+                  aria-label="Branch description" />
+                <button class="lc-lookup btn btn-primary" type="button" data-lookup="bankBranch"
+                  aria-label="Search bank branch">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
 
               <label class="lc-label" for="Address1">Address 1</label>
               <input class="lc-input lc-input--wide" id="Address1" name="Address1" type="text" data-editable="true" />
@@ -302,16 +413,20 @@
               <input class="lc-input lc-input--wide" id="Address2" name="Address2" type="text" data-editable="true" />
 
               <label class="lc-label" for="Phone">Phone</label>
-              <input class="lc-input lc-input--id" id="Phone" name="Phone" type="tel" inputmode="tel" data-editable="true" />
+              <input class="lc-input lc-input--id" id="Phone" name="Phone" type="tel" inputmode="tel"
+                data-editable="true" />
               <label class="lc-label" for="Fax" style="text-align:right;">Fax</label>
-              <input class="lc-input lc-input--id" id="Fax" name="Fax" type="tel" inputmode="tel" data-editable="true" />
+              <input class="lc-input lc-input--id" id="Fax" name="Fax" type="tel" inputmode="tel"
+                data-editable="true" />
             </div>
 
             <div class="lc-legacy-actions-row" aria-label="Legacy row actions">
               <button type="button" class="btn btn-sm btn-outline-secondary" data-action="new" disabled>New</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" data-action="alter" disabled>Alter</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="remove" disabled>Remove</button>
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="update" disabled>Update</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="remove"
+                disabled>Remove</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="update"
+                disabled>Update</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" data-action="clear" disabled>Clear</button>
             </div>
           </section>
@@ -392,6 +507,73 @@
           <span>Back</span>
         </button>
       </aside>
+    </div>
+  </div>
+
+  <!-- Search Results Modal -->
+  <div class="modal fade" id="searchResultsModal" tabindex="-1" aria-labelledby="searchResultsTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content" style="border-radius: 0; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+        <div class="modal-header"
+          style="background: linear-gradient(to right, #f8f9fa, #e9ecef); border-bottom: 2px solid #dee2e6; padding: 1rem 1.5rem;">
+          <h5 class="modal-title" id="searchResultsTitle" style="color: #2c3e50; font-weight: 600; font-size: 1.1rem;">
+            Search Results</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="padding: 1.5rem; background: #f8f9fa;">
+          <!-- Search Filters Section -->
+          <div class="card mb-3" style="border: 1px solid #dee2e6; border-radius: 0;">
+            <div class="card-header"
+              style="background: linear-gradient(to right, #f8f9fa, #e9ecef); padding: 0.75rem 1rem; border-bottom: 1px solid #dee2e6;">
+              <strong style="color: #495057; font-size: 0.9rem;">Search Filters</strong>
+            </div>
+            <div class="card-body" style="padding: 1rem;">
+              <div id="searchFiltersContainer"></div>
+              <div class="text-end mt-3">
+                <button type="button" class="btn btn-sm btn-primary" id="searchButton"
+                  style="padding: 0.375rem 1.5rem; border-radius: 0;">
+                  Search
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search Results Section -->
+          <div class="card" style="border: 1px solid #dee2e6; border-radius: 0;">
+            <div class="card-header"
+              style="background: linear-gradient(to right, #e3f2fd, #bbdefb); padding: 0.5rem 1rem; border-bottom: 1px solid #90caf9;">
+              <strong id="searchResultsCountLabel" style="color: #1976d2; font-size: 0.9rem;">Search Results</strong>
+            </div>
+            <div class="card-body p-0">
+              <div id="searchResultsContainer" class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover table-sm mb-0" style="font-size: 0.875rem;">
+                  <thead id="searchResultsHeader"
+                    style="position: sticky; top: 0; background: #f8f9fa; z-index: 1; border-bottom: 2px solid #dee2e6;">
+                  </thead>
+                  <tbody id="searchResultsBody"></tbody>
+                </table>
+              </div>
+              <div id="searchResultsEmpty" class="text-center text-muted py-5" style="display: none;">
+                <i class="bi bi-search" style="font-size: 2rem; opacity: 0.3;"></i>
+                <p class="mt-2 mb-0">No results found</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer"
+          style="background: #f8f9fa; border-top: 2px solid #dee2e6; padding: 0.75rem 1rem; justify-content: center;">
+          <button type="button" class="btn btn-sm" id="prevPageBtn"
+            style="padding: 0.375rem 0.75rem; border-radius: 0; background: #6c757d; color: white; min-width: 80px;">
+            <i class="bi bi-arrow-left"></i> Previous
+          </button>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"
+            style="padding: 0.375rem 1.5rem; border-radius: 0; min-width: 100px;">OK</button>
+          <button type="button" class="btn btn-sm" id="nextPageBtn"
+            style="padding: 0.375rem 0.75rem; border-radius: 0; background: #6c757d; color: white; min-width: 80px;">
+            Next <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 

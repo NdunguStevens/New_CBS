@@ -4,20 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Statement View</title>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
   <link rel="stylesheet" href="statement-view.css" />
    <link rel="stylesheet" href="view-theme.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body>
+  <body>
   <div class="sv-window" data-sv-window>
     <div class="sv-title-bar" role="banner" aria-label="Window title bar">
       <div class="sv-title-bar__left">
-        <span class="sv-title-bar__icon" aria-hidden="true">☰</span>
+        <span class="sv-title-bar__icon" aria-hidden="true">ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã¢â‚¬Â¹Ãƒâ€¦Ã¢â‚¬Å“ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°</span>
         <span class="sv-title-bar__text">1010 ::</span>
       </div>
       <div class="sv-title-bar__right" aria-label="Window controls">
-        <button class="sv-title-btn" type="button" data-sv-refresh title="Refresh" aria-label="Refresh">🔄</button>
-        <button class="sv-title-btn" type="button" data-sv-minimize title="Minimize" aria-label="Minimize">—</button>
-        <button class="sv-title-btn close" type="button" data-sv-close title="Close" aria-label="Close">✕</button>
+        <button class="sv-title-btn" type="button" data-sv-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="sv-title-btn" type="button" data-sv-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="sv-title-btn close" type="button" data-sv-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -27,7 +29,7 @@
           <div class="sv-filters" role="group" aria-label="Filters">
             <div class="sv-filter-row">
               <label class="sv-label sv-label--blue" for="statementFor">Statement For</label>
-              <select id="statementFor" class="sv-select">
+              <select id="statementFor" class="sv-select bs-select">
                 <option>Current Month</option>
               </select>
             </div>
@@ -35,14 +37,14 @@
             <div class="sv-filter-row">
               <label class="sv-label sv-label--blue" for="fromDate">From Date</label>
               <div class="sv-input-group">
-                <input id="fromDate" class="sv-input sv-input--date" type="text" value="13/Jan/2026" />
-                <button class="sv-drop" type="button" aria-label="Pick from date" data-sv-from-picker>▾</button>
+                <input id="fromDate" class="sv-input sv-input--date bs-input-date" type="text" value="13/Jan/2026" />
+                <button class="sv-drop" type="button" aria-label="Pick from date" data-sv-from-picker>ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¾</button>
               </div>
 
               <label class="sv-label sv-label--blue sv-label--to" for="toDate">To Date</label>
               <div class="sv-input-group">
-                <input id="toDate" class="sv-input sv-input--date" type="text" value="29/Aug/2025" />
-                <button class="sv-drop" type="button" aria-label="Pick to date" data-sv-to-picker>▾</button>
+                <input id="toDate" class="sv-input sv-input--date bs-input-date" type="text" value="29/Aug/2025" />
+                <button class="sv-drop" type="button" aria-label="Pick to date" data-sv-to-picker>ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¾</button>
               </div>
             </div>
           </div>
@@ -64,18 +66,15 @@
         </div>
       </div>
 
-      <aside class="sv-actions" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions">
         <div class="sv-actions-spacer" aria-hidden="true"></div>
 
-        <div class="sv-actions-top" role="group" aria-label="View and print">
-          <button class="sv-btn sv-btn--blue" type="button" data-sv-view><span class="sv-underline">View</span></button>
-          <button class="sv-btn" type="button" data-sv-print disabled><span class="sv-underline">Print</span></button>
-        </div>
-
-        <div class="sv-actions-bottom" role="group" aria-label="More actions">
-          <button class="sv-btn" type="button" data-sv-reverse disabled><span class="sv-underline">Reverse</span></button>
-          <button class="sv-btn" type="button" data-sv-cancel disabled><span class="sv-underline">Cancel</span></button>
-          <button class="sv-btn sv-btn--blue" type="button" data-sv-back><span class="sv-underline">Back</span></button>
+        <div class="action-buttons" role="group" aria-label="Form actions">
+          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
+          <button class="btn-action" type="button" data-action="print"><i class="bi bi-printer me-1"></i>Print</button>
+          <button class="btn-action" type="button" data-action="reverse"><i class="bi bi-arrow-counterclockwise me-1"></i>Reverse</button>
+          <button class="btn-action" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+          <button class="btn-action" type="button" data-action="close"><i class="bi bi-x-circle me-1"></i>Close</button>
         </div>
       </aside>
     </div>

@@ -2,7 +2,8 @@ param(
 	[string]$Image = 'jipheens/kairo_frontend:latest',
 	[string]$ComposeFile = 'docker-compose.yml',
 	[string]$Service = 'frontend',
-	[switch]$ForceLogin
+	[switch]$ForceLogin,
+	[switch]$NoCache
 )
 
 $ErrorActionPreference = 'Stop'
@@ -60,9 +61,17 @@ Push-Location $RepoRoot
 try {
 	$composePath = Resolve-ComposeFilePath $ComposeFile
 
-	Write-Host "Building $Image via $composePath ($Service) ..."
+	$buildArgs = @('-f', $composePath, 'build')
+	if ($NoCache) {
+		$buildArgs += '--no-cache'
+		Write-Host "Building $Image via $composePath ($Service) with --no-cache ..."
+	} else {
+		Write-Host "Building $Image via $composePath ($Service) ..."
+	}
+	$buildArgs += $Service
+	
 	$env:KAIRO_FRONTEND_IMAGE = $Image
-	docker compose -f $composePath build $Service
+	& docker compose @buildArgs
 	if ($LASTEXITCODE -ne 0) { throw "docker compose build failed (exit $LASTEXITCODE)" }
 
 if ($ForceLogin -or -not (Test-DockerHubCredentialsPresent)) {

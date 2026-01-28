@@ -3,205 +3,179 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Base Rates - Kairo Banking Application</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="base-rates.css">
+    <title>Base Rates</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <link rel="stylesheet" href="base-rates.css?v=20260127">
 </head>
 <body>
-    <div class="kairo-container">
-        <!-- Header -->
-        <header class="kairo-header">
-            <div class="header-title">
-                <i class="bi bi-percent"></i>
-                <h1>Base Rates</h1>
-            </div>
-            <div class="header-actions">
-                <button class="header-btn" title="Minimize">
-                    <i class="bi bi-dash-lg"></i>
-                </button>
-                <button class="header-btn" title="Maximize">
-                    <i class="bi bi-square"></i>
-                </button>
-                <button class="header-btn" title="Close">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Main Layout -->
-        <div class="kairo-layout">
-            <!-- Main Content -->
-            <main class="kairo-content">
-                <!-- Status Message -->
-                <div id="statusMessage" class="status-message"></div>
-
-                <!-- Base Rate Detail Form -->
-                <section class="form-section">
-                    <form id="baseRateForm" class="kairo-form">
-                        <div class="form-grid">
-                            <div class="form-field">
-                                <label class="form-label">Base Rate ID</label>
-                                <input type="text" id="baseRateId" class="form-input" placeholder="01" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Currency ID</label>
-                                <input type="text" id="currencyId" class="form-input" placeholder="ETB" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Base Rate Type</label>
-                                <select id="baseRateType" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="Deposit Type">Deposit Type</option>
-                                    <option value="Advance Type">Advance Type</option>
-                                    <option value="Fixed Type">Fixed Type</option>
-                                    <option value="Variable Type">Variable Type</option>
-                                    <option value="Floating Type">Floating Type</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Effective Date</label>
-                                <input type="date" id="effectiveDate" class="form-input" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Base Rate</label>
-                                <input type="number" id="baseRate" class="form-input" placeholder="5.0000" step="0.0001" disabled>
+    <div class="loan-container">
+        <!-- Main Content -->
+        <div class="loan-content">
+            <div class="content-scroll">
+                <!-- Base Rate Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-percent"></i> Base Rate</h3>
+                    </div>
+                    <div class="form-grid">
+                        <!-- Row: Base Rate ID -->
+                        <div class="form-group full-width">
+                            <label for="BaseRateID" class="label-blue">Base Rate ID</label>
+                            <div class="input-display-group">
+                                <input type="text" id="BaseRateID" class="form-input-segment-id" placeholder="">
+                                <input type="text" id="BaseRateName" class="form-input-segment-name" placeholder="" readonly>
+                                <button class="search-icon-btn-inline" id="btnLookupBaseRate" title="Search Base Rate">
+                                    <i class="bi bi-search"></i>
+                                </button>
                             </div>
                         </div>
 
-                        <!-- Action Buttons Above Datagrid -->
-                        <div class="form-actions">
-                            <button type="button" class="btn-action" onclick="handleNew()">New</button>
-                            <button type="button" class="btn-action" onclick="handleAlter()">Alter</button>
-                            <button type="button" class="btn-action" onclick="handleRemove()">Remove</button>
-                            <button type="button" class="btn-action" onclick="handleUpdate()">Update</button>
-                            <button type="button" class="btn-action" onclick="handleClear()">Clear</button>
+                        <!-- Row: Currency ID -->
+                        <div class="form-group full-width">
+                            <label for="CurrencyID" class="label-blue">Currency ID</label>
+                            <div class="input-display-group">
+                                <input type="text" id="CurrencyID" class="form-input-segment-id" placeholder="">
+                                <input type="text" id="CurrencyName" class="form-input-segment-name" placeholder="" readonly>
+                                <button class="search-icon-btn-inline" id="btnLookupCurrency" title="Search Currency">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
                         </div>
-                    </form>
-                </section>
 
-                <!-- Data Table -->
-                <section class="table-section">
+                        <!-- Row: Base Rate Type -->
+                        <div class="form-group full-width">
+                            <label for="BaseRateType" class="label-blue">Base Rate Type</label>
+                            <select id="BaseRateType" class="form-input">
+                                <option value="">--Select--</option>
+                                <option value="ADVANCE">Advance Type</option>
+                                <option value="FIXED">Fixed</option>
+                                <option value="FLOATING">Floating</option>
+                                <option value="VARIABLE">Variable</option>
+                            </select>
+                        </div>
+
+                        <!-- Row: Effective Date -->
+                        <div class="form-group full-width">
+                            <label for="EffectiveDate" class="label-blue">Effective Date</label>
+                            <select id="EffectiveDate" class="form-input">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+
+                        <!-- Row: Base Rate Value -->
+                        <div class="form-group full-width">
+                            <label for="BaseRateValue" class="label-blue">Base Rate</label>
+                            <input type="text" id="BaseRateValue" class="form-input" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <!-- Command Bar -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-form btn-new" id="cmdNew">
+                            <i class="bi bi-file-earmark-plus"></i> New
+                        </button>
+                        <button type="button" class="btn-form btn-alter" id="cmdAlter" disabled>
+                            <i class="bi bi-pencil-square"></i> Alter
+                        </button>
+                        <button type="button" class="btn-form btn-danger-outline" id="cmdRemove" disabled>
+                            <i class="bi bi-trash"></i> Remove
+                        </button>
+                        <button type="button" class="btn-form btn-update" id="cmdUpdate" disabled>
+                            <i class="bi bi-arrow-repeat"></i> Update
+                        </button>
+                        <button type="button" class="btn-form btn-clear" id="cmdClear">
+                            <i class="bi bi-eraser"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Data Grid Section -->
+                <div class="form-card">
                     <div class="table-container">
                         <table class="data-table">
                             <thead>
                                 <tr>
-                                    <th>Effective Date</th>
-                                    <th>Base Rate</th>
+                                    <th style="width: 50%">Effective Date</th>
+                                    <th style="width: 50%">Base Rate</th>
                                 </tr>
                             </thead>
-                            <tbody id="baseRateTableBody">
+                            <tbody id="ratesGridBody">
                                 <tr>
-                                    <td>13/Jul/2015</td>
-                                    <td>5</td>
+                                    <td colspan="2" class="text-center text-muted">No records to display.</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
-                </section>
+                </div>
 
-                <!-- Behind The Scene -->
-                <section class="audit-section">
-                    <div class="audit-header">
-                        <h3>Behind The Scene</h3>
+                <!-- Behind The Scene Section -->
+                <div class="form-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-eye-slash"></i> Behind The Scene</h3>
                     </div>
-                    <div class="audit-grid">
-                        <div class="audit-field">
-                            <label>Created By</label>
-                            <span id="createdBy">SEBLEWONGIEL</span>
+                    <div class="form-grid">
+                        <!-- Row 1: Created By, Modified By, Supervised By -->
+                        <div class="form-row-3col">
+                            <div class="form-group">
+                                <label for="CreatedBy">Created By</label>
+                                <input type="text" id="CreatedBy" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="ModifiedBy">Modified By</label>
+                                <input type="text" id="ModifiedBy" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="SupervisedBy">Supervised By</label>
+                                <input type="text" id="SupervisedBy" class="form-input" readonly>
+                            </div>
                         </div>
-                        <div class="audit-field">
-                            <label>Modified By</label>
-                            <span id="modifiedBy"></span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Supervised By</label>
-                            <span id="supervisedBy"></span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Created On</label>
-                            <span id="createdOn">05/Aug/2015</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Modified On</label>
-                            <span id="modifiedOn"></span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Supervised On</label>
-                            <span id="supervisedOn">01/Jan/1900</span>
+
+                        <!-- Row 2: Created On, Modified On, Supervised On -->
+                        <div class="form-row-3col">
+                            <div class="form-group">
+                                <label for="CreatedOn">Created On</label>
+                                <input type="text" id="CreatedOn" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="ModifiedOn">Modified On</label>
+                                <input type="text" id="ModifiedOn" class="form-input" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="SupervisedOn">Supervised On</label>
+                                <input type="text" id="SupervisedOn" class="form-input" readonly>
+                            </div>
                         </div>
                     </div>
-                </section>
-            </main>
+                </div>
+            </div>
+        </div>
 
-            <!-- Right Actions -->
-            <aside class="kairo-actions">
-                <button class="action-btn btn-view" onclick="handleView()" title="View">
-                    <i class="bi bi-eye"></i>
-                    <span>View</span>
-                </button>
-                <button class="action-btn btn-add" onclick="handleAdd()" title="Add New">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>Add</span>
-                </button>
-                <button class="action-btn btn-edit" onclick="handleEdit()" title="Edit">
-                    <i class="bi bi-pencil"></i>
-                    <span>Edit</span>
-                </button>
-                <button class="action-btn btn-delete" onclick="handleDelete()" title="Delete">
-                    <i class="bi bi-trash"></i>
-                    <span>Delete</span>
-                </button>
-                <button class="action-btn btn-save" onclick="handleSave()" title="Save" disabled>
-                    <i class="bi bi-check-circle"></i>
-                    <span>Save</span>
-                </button>
-                <button class="action-btn btn-cancel" onclick="handleCancel()" title="Cancel" disabled>
-                    <i class="bi bi-x-circle"></i>
-                    <span>Cancel</span>
-                </button>
-                <button class="action-btn btn-back" onclick="handleBack()" title="Back">
-                    <i class="bi bi-arrow-left-circle"></i>
-                    <span>Back</span>
-                </button>
-            </aside>
+        <!-- Right Action Sidebar -->
+        <div class="action-sidebar">
+            <button class="btn-sidebar btn-primary" id="btnView">
+                <i class="bi bi-eye"></i> View
+            </button>
+            <button class="btn-sidebar btn-success" id="btnAdd">
+                <i class="bi bi-plus-circle"></i> Add
+            </button>
+            <button class="btn-sidebar btn-warning" id="btnEdit" disabled>
+                <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button class="btn-sidebar btn-danger" id="btnDelete" disabled>
+                <i class="bi bi-trash"></i> Delete
+            </button>
+            <button class="btn-sidebar btn-success" id="btnSave" disabled>
+                <i class="bi bi-check-circle"></i> Save
+            </button>
+            <button class="btn-sidebar" id="btnCancel" disabled>
+                <i class="bi bi-x-circle"></i> Cancel
+            </button>
         </div>
     </div>
 
-    <!-- Modal Overlays -->
-    <!-- Rate History Modal -->
-    <div id="rateHistoryModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Rate History</h2>
-                <button class="modal-close" onclick="closeModal('rateHistoryModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <iframe src="rate-history.html" frameborder="0"></iframe>
-            </div>
-        </div>
-    </div>
-
-    <!-- Currency Rates Modal -->
-    <div id="currencyRatesModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Currency Rates</h2>
-                <button class="modal-close" onclick="closeModal('currencyRatesModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <iframe src="currency-rates.html" frameborder="0"></iframe>
-            </div>
-        </div>
-    </div>
-
-    <script src="base-rates.js"></script>
+    <script src="base-rates.js?v=20260127"></script>
 </body>
 </html>
