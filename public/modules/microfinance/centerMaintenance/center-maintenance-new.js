@@ -1083,6 +1083,34 @@ function closeChildForm() {
             if (isAddMode) {
                 setEditMode(true);
             }
+        } else if (event?.data?.type === 'kairo-open-search') {
+            // Handle search dialog open request from child forms (like GRT Details)
+            const { url, title } = event.data;
+            if (url && title) {
+                openSearchDialog(url, title);
+            }
+        } else if (event?.data?.type === 'kairo-search-close') {
+            // Close just the search modal, not the child form
+            const modal = document.getElementById('centerMaintenanceDataEntryModal');
+            if (modal) {
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) bsModal.hide();
+            }
+        } else if (event?.data?.type === 'GROUP_LOAN_SCHEME_SELECTED') {
+            // Forward scheme selection to the child form (GRT Details)
+            console.log('[Center Maintenance] Forwarding GROUP_LOAN_SCHEME_SELECTED to child form:', event.data);
+            const childFrame = document.getElementById('dataEntryFrame');
+            console.log('[Center Maintenance] dataEntryFrame:', childFrame);
+            if (childFrame && childFrame.contentWindow) {
+                childFrame.contentWindow.postMessage(event.data, '*');
+                console.log('[Center Maintenance] Message forwarded to dataEntryFrame');
+            }
+            // Also close the search modal
+            const modal = document.getElementById('centerMaintenanceDataEntryModal');
+            if (modal) {
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) bsModal.hide();
+            }
         }
     });
 })();

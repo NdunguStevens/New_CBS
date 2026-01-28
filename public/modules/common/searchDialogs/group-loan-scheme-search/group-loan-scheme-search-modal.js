@@ -131,9 +131,15 @@
             console.log('Group Loan Scheme Search Result:', result);
 
             if (result.success) {
-                // Extract schemes from response
-                const schemes = Array.isArray(result.data) ? result.data : (result.Details || []);
+                // Extract schemes from response - data is in result.data.Details or result.Details
+                const schemes = result.data?.Details || result.Details || [];
                 renderResults(schemes);
+                
+                // Send search results to parent for caching (for blur lookup)
+                window.parent.postMessage({
+                    type: 'GROUP_LOAN_SCHEME_SEARCH_RESULTS',
+                    schemes: schemes
+                }, '*');
             } else {
                 renderError(result.message || "Search failed.");
             }
@@ -181,8 +187,8 @@
             data: selectedData
         }, '*');
 
-        // Close the dialog
-        window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+        // Close the search dialog (not the child form)
+        window.parent?.postMessage?.({ type: 'kairo-search-close' }, '*');
     }
 
 })(window);

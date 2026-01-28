@@ -25,10 +25,6 @@
                 <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="confirmationModalLabel">Confirm Action</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
                             <div class="modal-body" id="confirmationModalBody">
                                 Are you sure you want to proceed?
                             </div>
@@ -50,7 +46,6 @@
 
             const okBtn = this.modal.querySelector('#confirmationOkBtn');
             const cancelBtn = this.modal.querySelector('#confirmationCancelBtn');
-            const closeBtn = this.modal.querySelector('.btn-close');
 
             const handleConfirm = () => {
                 this.hide();
@@ -72,7 +67,6 @@
 
             okBtn?.addEventListener('click', handleConfirm);
             cancelBtn?.addEventListener('click', handleCancel);
-            closeBtn?.addEventListener('click', handleCancel);
 
             // Also handle modal hide event
             this.modal.addEventListener('hidden.bs.modal', () => {
@@ -100,6 +94,7 @@
                 const okBtn = this.modal.querySelector('#confirmationOkBtn');
 
                 if (titleElement) titleElement.textContent = title;
+
                 if (bodyElement) bodyElement.textContent = message;
 
                 // Update button style based on type

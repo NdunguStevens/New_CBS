@@ -77,7 +77,7 @@
 
   <script>
     (function () {
-      const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+      const close = () => window.parent?.postMessage?.({ type: 'kairo-search-close' }, '*');
 
       document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
         btn.addEventListener('click', () => close());

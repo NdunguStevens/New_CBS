@@ -8,7 +8,71 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../../common/toast-messages/toast-messages.css" />
   <link rel="stylesheet" href="grt-details.css" />
+  <style>
+    .snackbar {
+      visibility: hidden;
+      min-width: 250px;
+      margin-left: -125px;
+      background-color: #333;
+      color: #fff;
+      text-align: center;
+      border-radius: 4px;
+      padding: 16px;
+      position: fixed;
+      z-index: 9999;
+      left: 50%;
+      bottom: 30px;
+      font-size: 14px;
+    }
+    .snackbar.show {
+      visibility: visible;
+      animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    }
+    @keyframes fadein {
+      from { bottom: 0; opacity: 0; }
+      to { bottom: 30px; opacity: 1; }
+    }
+    @keyframes fadeout {
+      from { bottom: 30px; opacity: 1; }
+      to { bottom: 0; opacity: 0; }
+    }
+    
+    /* Confirmation Dialog Styles */
+    .confirmation-modal .modal-dialog {
+      max-width: 400px;
+      width: 400px;
+    }
+    .confirmation-modal .modal-header {
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #dee2e6;
+      padding: 1rem;
+    }
+    .confirmation-modal .modal-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+    }
+    .confirmation-modal .modal-body {
+      padding: 1.5rem;
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.5;
+    }
+    .confirmation-modal .modal-footer {
+      padding: 1rem;
+      border-top: 1px solid #dee2e6;
+      background-color: #f8f9fa;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+    .confirmation-modal .btn {
+      min-width: 80px;
+      font-size: 0.9rem;
+    }
+  </style>
 </head>
 
 <body class="center-maintenance copilot-theme" data-page="center-maintenance">
@@ -29,105 +93,87 @@
       <div class="cu-content-shell">
         <div class="cu-scroll">
           <div class="cu-top-box">
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="SchemeId">Scheme ID</label>
-              <div class="cu-input-group">
-                <input class="cu-input" id="SchemeId" name="SchemeId" autocomplete="off" />
-                <button class="cu-lookup-btn" type="button" data-mcn-lookup="schemeId" aria-label="Lookup Scheme ID">
-                  <i class="bi bi-search" aria-hidden="true"></i>
-                </button>
+            <div class="cu-top-grid">
+              <div class="cu-row--wide">
+                <label class="cu-label cu-label--blue" for="SchemeId">Scheme ID</label>
+                <div class="cu-input-group">
+                  <input class="cu-input cu-input--short" id="SchemeId" name="SchemeId" autocomplete="off" />
+                  <input class="cu-input" id="SchemeName" name="SchemeName" readonly />
+                  <button class="cu-lookup-btn" type="button" data-mcn-lookup="schemeId" aria-label="Lookup Scheme ID">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div class="cu-row">
-              <label class="cu-label" for="SchemeName">Scheme Name</label>
-              <input class="cu-input" id="SchemeName" name="SchemeName" readonly />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="LoanCycleNo">Loan Cycle No.</label>
+                <input class="cu-input cu-input--short" id="LoanCycleNo" name="LoanCycleNo" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="LoanCycleNo">Loan Cycle No.</label>
-              <input class="cu-input cu-input--short" id="LoanCycleNo" name="LoanCycleNo" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="ReferenceNo">Reference No.</label>
+                <input class="cu-input cu-input--short" id="ReferenceNo" name="ReferenceNo" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="ReferenceNo">Reference No.</label>
-              <input class="cu-input cu-input--short" id="ReferenceNo" name="ReferenceNo" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="GroupDisbursementDate">Grp Disbursement Date</label>
+                <input type="date" class="cu-input cu-input--short" id="GroupDisbursementDate" name="GroupDisbursementDate" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="GroupDisbursementDate">Group Disbursement Date</label>
-              <select class="cu-select cu-input--short" id="GroupDisbursementDate" name="GroupDisbursementDate">
-                <option selected>--Select--</option>
-                <option>2026-01-01</option>
-                <option>2026-02-01</option>
-              </select>
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="ValueDate">Value Date</label>
+                <input type="date" class="cu-input cu-input--short" id="ValueDate" name="ValueDate" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="ValueDate">Value Date</label>
-              <select class="cu-select cu-input--short" id="ValueDate" name="ValueDate">
-                <option selected>--Select--</option>
-                <option>2026-01-01</option>
-                <option>2026-02-01</option>
-              </select>
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="InstallmentStartDate">Installment Start Date</label>
+                <input type="date" class="cu-input cu-input--short" id="InstallmentStartDate" name="InstallmentStartDate" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="InstallmentStartDate">Installment Start Date</label>
-              <select class="cu-select cu-input--short" id="InstallmentStartDate" name="InstallmentStartDate">
-                <option selected>--Select--</option>
-                <option>2026-01-01</option>
-                <option>2026-02-01</option>
-              </select>
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="GroupDisbursementTime">Grp Disbursement Time</label>
+                <input class="cu-input cu-input--short" id="GroupDisbursementTime" name="GroupDisbursementTime" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="GroupDisbursementTime">Group Disbursement Time</label>
-              <input class="cu-input cu-input--short" id="GroupDisbursementTime" name="GroupDisbursementTime" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label cu-label--blue" for="GrtExpiryDate">GRT Expiry Date</label>
+                <input type="date" class="cu-input cu-input--short" id="GrtExpiryDate" name="GrtExpiryDate" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="GrtExpiryDate">GRT Expiry Date</label>
-              <select class="cu-select cu-input--short" id="GrtExpiryDate" name="GrtExpiryDate">
-                <option selected>--Select--</option>
-                <option>2026-06-01</option>
-                <option>2026-12-01</option>
-              </select>
-            </div>
+              <div class="cu-row">
+                <label class="cu-label" for="GrtDate">GRT Date</label>
+                <input type="date" class="cu-input cu-input--short" id="GrtDate" name="GrtDate" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="GrtDate">GRT Date</label>
-              <input class="cu-input cu-input--short" id="GrtDate" name="GrtDate" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label" for="MinLoanAmount">Min. Loan Amount</label>
+                <input class="cu-input cu-input--short" id="MinLoanAmount" name="MinLoanAmount" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="MinLoanAmount">Min. Loan Amount</label>
-              <input class="cu-input cu-input--short" id="MinLoanAmount" name="MinLoanAmount" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label" for="MaxLoanAmount">Max. Loan Amount</label>
+                <input class="cu-input cu-input--short" id="MaxLoanAmount" name="MaxLoanAmount" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="MaxLoanAmount">Max. Loan Amount</label>
-              <input class="cu-input cu-input--short" id="MaxLoanAmount" name="MaxLoanAmount" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label" for="LoanAmount">Loan Amount</label>
+                <input class="cu-input cu-input--short" id="LoanAmount" name="LoanAmount" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="LoanAmount">Loan Amount</label>
-              <input class="cu-input cu-input--short" id="LoanAmount" name="LoanAmount" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label" for="LoanTerm">Loan Term</label>
+                <input class="cu-input cu-input--short" id="LoanTerm" name="LoanTerm" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="LoanTerm">Loan Term</label>
-              <input class="cu-input cu-input--short" id="LoanTerm" name="LoanTerm" />
-            </div>
+              <div class="cu-row">
+                <label class="cu-label" for="InstallmentGracePeriod">Installment Grace Period</label>
+                <input class="cu-input cu-input--short" id="InstallmentGracePeriod" name="InstallmentGracePeriod" />
+              </div>
 
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="InstallmentGracePeriod">Installment Grace Period</label>
-              <input class="cu-input cu-input--short" id="InstallmentGracePeriod" name="InstallmentGracePeriod" />
-            </div>
-
-            <div class="cu-row">
-              <label class="cu-label cu-label--blue" for="Remarks">Remarks</label>
-              <textarea class="cu-input" id="Remarks" name="Remarks" rows="2"></textarea>
+              <div class="cu-row--wide">
+                <label class="cu-label" for="Remarks">Remarks</label>
+                <textarea class="cu-input" id="Remarks" name="Remarks" rows="2"></textarea>
+              </div>
             </div>
           </div>
 
@@ -232,12 +278,12 @@
             <i class="bi bi-check-circle" aria-hidden="true"></i>
             Save
           </button>
-          <button type="button" class="cu-action-btn" data-cu-cancel data-dataentry-close>
+          <button type="button" class="cu-action-btn" data-cu-cancel>
             <i class="bi bi-x-circle" aria-hidden="true"></i>
             Cancel
           </button>
 
-          <button type="button" class="cu-action-btn" data-cu-back data-dataentry-close>
+          <button type="button" class="cu-action-btn" data-cu-back>
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
             Back
           </button>
@@ -250,9 +296,60 @@
     </div>
   </div>
 
+  <!-- Snackbar for messages -->
+  <div id="snackbar" class="snackbar"></div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal fade confirmation-modal" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="confirmationModalLabel">Confirm Action</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="confirmationModalBody">
+          Are you sure you want to proceed?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="confirmationCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="confirmationOkBtn">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Dialog Modal -->
+  <div class="modal fade" id="grtSearchModal" tabindex="-1" aria-hidden="true"
+    data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="grtSearchModalTitle">Search</h5>
+          <div class="window-controls">
+            <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize">
+              <i class="bi bi-dash-lg"></i>
+            </button>
+            <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize">
+              <i class="bi bi-app"></i>
+            </button>
+            <button type="button" class="window-control window-control-close" data-bs-dismiss="modal" aria-label="Close">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <iframe id="grtSearchFrame" title="Search Dialog" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../../../assets/js/environment.js"></script>
-  <script src="../../../../assets/js/pages/microfinance/centerMaintenance/dataEntry/grt-details.embedded.js"></script>
+  <script src="../../../common/toast-messages/toast-messages.js"></script>
+  <script src="../../../common/confirmationDialog/confirmation-dialog.js"></script>
+  <script src="grt-details.js"></script>
 </body>
 
 </html>

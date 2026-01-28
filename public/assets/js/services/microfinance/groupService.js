@@ -39,6 +39,26 @@
     getSubGroupDetails(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSubGroupDetails", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getGRTDetails(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGRTDetails", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    addEditGRTDetails(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGRTDetails", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    deleteGRTDetails(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGRTDetails", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getUserFieldsData(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetUserFieldsData", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getGroupBankAccounts(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupBankAccounts", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   
