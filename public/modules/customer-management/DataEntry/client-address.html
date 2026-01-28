@@ -422,42 +422,6 @@
             background: #ffffff;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
         }
-
-        /* Toast Styles */
-        .toast-notification {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            padding: 10px 20px;
-            border-radius: 4px;
-            background: #333;
-            color: #fff;
-            font-size: 12px;
-            font-weight: 600;
-            z-index: 9999;
-            transition: transform 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .toast-notification--visible {
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .toast--success {
-            background-color: var(--success);
-        }
-
-        .toast--error {
-            background-color: var(--danger);
-        }
-
-        .toast--info {
-            background-color: var(--danger);
-        }
     </style>
 </head>
 
@@ -638,11 +602,6 @@
                 </div>
             </div>
 
-            <!-- Toast Notification -->
-            <div id="toast" class="toast-notification">
-                <i class="bi bi-info-circle"></i>
-                <span id="toastMessage"></span>
-            </div>
 
             <!-- Right Action Panel -->
             <aside class="action-panel">
@@ -685,4 +644,5 @@
 
     <script src="../../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../shared/toast-notification.js"></script>
     <script src="../../../assets/js/pages/customer-management/client-address.js"></script>

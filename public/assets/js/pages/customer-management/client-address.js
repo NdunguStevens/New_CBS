@@ -455,22 +455,12 @@
         }
 
         function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            if (!toast || !toastMessage) return;
-
-            // set Icon based on type
-            const icon = toast.querySelector('i');
-            if (icon) {
-                icon.className = type === 'success' ? 'bi bi-check-circle' : 'bi bi-exclamation-triangle-fill';
+            if (window.Toast && window.Toast.show) {
+                window.Toast.show(message, type);
+            } else {
+                console.warn('Toast service not loaded, falling back to alert');
+                alert(message);
             }
-
-            toastMessage.textContent = message;
-            toast.className = `toast-notification toast-notification--visible toast--${type}`;
-
-            setTimeout(() => {
-                toast.classList.remove('toast-notification--visible');
-            }, 3000);
         }
 
         function formatDateForRequest(date) {
