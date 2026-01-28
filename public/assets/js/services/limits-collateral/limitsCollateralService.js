@@ -188,6 +188,18 @@
     getLimitClientDetails(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetLimitClientDetails", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get next available Limit ID (auto-generate)
+     * @param {Object} requestData - Request parameters
+     * @param {string} requestData.OurBranchID - Branch ID
+     * @param {string} requestData.OperatorID - Operator ID
+     * @returns {Promise} API response - Returns the next available Limit ID
+     */
+    getNextLimitId(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetNextLimitID", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 

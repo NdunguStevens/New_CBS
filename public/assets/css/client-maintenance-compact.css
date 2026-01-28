@@ -4,59 +4,109 @@
    ============================================ */
 
 /* ============================================
-   ALL INPUTS - 18px HEIGHT (CRITICAL!)
+   ALL INPUTS - STYLED LIKE LOAN MAINTENANCE
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] input,
 .client-maintenance[data-page="client-maintenance"] select,
+.client-maintenance[data-page="client-maintenance"] textarea,
 .client-maintenance[data-page="client-maintenance"] .form-control,
 .client-maintenance[data-page="client-maintenance"] .form-select,
 .client-maintenance[data-page="client-maintenance"] [class*="bs-input"],
-.client-maintenance[data-page="client-maintenance"] [class*="bs-select"] {
-  height: 18px !important;
-  min-height: 18px !important;
-  max-height: 18px !important;
-  padding: 0 4px !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
-  line-height: 16px !important;
-  border-radius: 3px !important;
+.client-maintenance[data-page="client-maintenance"] [class*="bs-select"],
+.client-maintenance[data-page="client-maintenance"] .bs-textarea {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0.2rem 0.5rem !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  border-radius: 4px !important;
   box-sizing: border-box !important;
+  border: 1px solid #90b9df !important;
+  background: #ffffff !important;
+  color: #1f2937 !important;
+  display: block !important;
+  width: 100% !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
 }
 
-.client-maintenance[data-page="client-maintenance"] textarea {
-  min-height: 30px !important;
-  max-height: 60px !important;
-  padding: 2px 4px !important;
-  font-size: 10px !important;
-  font-weight: 700 !important;
+.client-maintenance[data-page="client-maintenance"] input:focus,
+.client-maintenance[data-page="client-maintenance"] select:focus,
+.client-maintenance[data-page="client-maintenance"] textarea:focus,
+.client-maintenance[data-page="client-maintenance"] .form-control:focus,
+.client-maintenance[data-page="client-maintenance"] .form-select:focus {
+  border-color: #4A90E2 !important;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2) !important;
+  outline: none !important;
+}
+
+/* Textarea specific */
+.client-maintenance[data-page="client-maintenance"] textarea,
+.client-maintenance[data-page="client-maintenance"] .bs-textarea {
+  height: auto !important;
+  min-height: 60px !important;
+  max-height: 120px !important;
+}
+
+/* Right-align number inputs */
+.client-maintenance[data-page="client-maintenance"] input[type="number"],
+.client-maintenance[data-page="client-maintenance"] .bs-input-number {
+  text-align: right !important;
 }
 
 /* Buttons in input groups */
 .client-maintenance[data-page="client-maintenance"] .input-group > .btn,
 .client-maintenance[data-page="client-maintenance"] .btn-outline-primary,
 .client-maintenance[data-page="client-maintenance"] .btn-outline-secondary {
-  height: 18px !important;
-  min-height: 18px !important;
-  max-height: 18px !important;
-  padding: 0 5px !important;
-  font-size: 10px !important;
-  line-height: 16px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  line-height: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .input-group {
   flex-wrap: nowrap !important;
+  display: flex !important;
+  width: 100% !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .input-group > input,
+.client-maintenance[data-page="client-maintenance"] .input-group > select {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .input-group .bi {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 /* ============================================
-   MANDATORY LABELS - Blue with red asterisk
+   MANDATORY LABELS - Blue with red asterisk (LABELS ON TOP)
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .bs-label-mand {
   color: #4A90E2 !important;
-  font-weight: 700 !important;
-  font-size: 10px !important;
-  text-align: right !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
   white-space: nowrap !important;
-  padding-right: 2px !important;
+  padding: 0 !important;
+  margin-bottom: 2px !important;
+  display: block !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .bs-label-mand::after {
@@ -69,12 +119,16 @@
 .client-maintenance[data-page="client-maintenance"] .bs-label,
 .client-maintenance[data-page="client-maintenance"] .cbs-label,
 .client-maintenance[data-page="client-maintenance"] label {
-  font-size: 10px !important;
-  font-weight: 400 !important;
-  text-align: right !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
   white-space: nowrap !important;
-  padding-right: 2px !important;
+  padding: 0 !important;
+  margin-bottom: 2px !important;
   color: #5A6C7D !important;
+  display: block !important;
 }
 
 /* ============================================
@@ -330,39 +384,42 @@
 }
 
 /* ============================================
-   TOP IDENTIFIERS - COMPACT WITH VISIBLE LABELS
+   TOP IDENTIFIERS - LABELS ON TOP
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers {
-  padding: 4px 8px !important;
-  margin-bottom: 4px !important;
+  padding: 8px 12px !important;
+  margin-bottom: 8px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid {
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
-  gap: 4px 16px !important;
-  align-items: center !important;
+  gap: 12px 20px !important;
+  align-items: start !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field {
-  display: grid !important;
-  grid-template-columns: 90px 1fr !important;
-  align-items: center !important;
-  gap: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 2px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > label,
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > .bs-label,
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > .bs-label-mand {
   display: block !important;
-  font-size: 10px !important;
-  text-align: right !important;
+  font-size: 11px !important;
+  text-align: left !important;
   white-space: nowrap !important;
   color: #4A90E2 !important;
   font-weight: 600 !important;
   overflow: visible !important;
   visibility: visible !important;
   opacity: 1 !important;
+  margin-bottom: 2px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.3px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field > input,
@@ -379,7 +436,7 @@
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__full .cbs-field {
-  grid-template-columns: 90px 1fr !important;
+  flex-direction: column !important;
 }
 
 /* ============================================
@@ -415,6 +472,19 @@
   flex-shrink: 0 !important;
 }
 
+/* Explicit stepper tab ordering for Individual scope */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="personal"] { order: 1 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="corporate"] { order: 1 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="address"] { order: 2 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="relations"] { order: 3 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="employment"] { order: 4 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="offers"] { order: 5 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="groupDetail"] { order: 6 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="kyc"] { order: 7 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="products"] { order: 8 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="documents"] { order: 9 !important; }
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger[data-step-id="submit"] { order: 10 !important; }
+
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__trigger.is-active {
   background: #fff !important;
   font-weight: 600 !important;
@@ -434,63 +504,105 @@
    STEPPER PANELS - COMPACT
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels {
-  padding: 2px !important;
+  padding: 12px !important;
   margin: 0 !important;
   background: #fff !important;
+  overflow-x: hidden !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-panel-card {
-  padding: 2px 4px !important;
+  padding: 8px !important;
   margin: 0 !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
 }
 
 /* ============================================
-   FORM ROWS - 2-COLUMN, ULTRA COMPACT
+   FORM GRID - 4-COLUMN LAYOUT, LABELS ON TOP
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] .cm-form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+  margin: 0 !important;
+  padding: 8px !important;
+}
+
+/* ============================================
+   FORM ROWS - 4-COLUMN GRID, LABELS ON TOP (legacy support)
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cm-form-row {
   display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 1px 16px !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 8px !important;
+}
+
+/* For 2-column rows (maintains backward compat for specific layouts) */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row--two {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+/* Full width row */
+.client-maintenance[data-page="client-maintenance"] .cm-form-row--full {
+  grid-template-columns: 1fr !important;
 }
 
 /* ============================================
-   FIELDS - LABEL + INPUT INLINE (WIDE LABELS)
+   FIELDS - LABEL ON TOP OF INPUT (VERTICAL STACK)
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cbs-field,
 .client-maintenance[data-page="client-maintenance"] .cm-compact-field {
-  display: grid !important;
-  grid-template-columns: 180px 1fr !important;
-  gap: 6px !important;
-  align-items: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
   margin: 0 !important;
-  padding: 2px 0 !important;
-  min-height: 22px !important;
+  margin-bottom: 8px !important;
+  padding: 0 !important;
+  min-height: auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-/* Labels - right aligned, fully visible */
+/* Labels - left aligned, on top */
 .client-maintenance[data-page="client-maintenance"] .cbs-field > label,
 .client-maintenance[data-page="client-maintenance"] .cbs-field > .bs-label,
 .client-maintenance[data-page="client-maintenance"] .cbs-field > .bs-label-mand {
-  text-align: right !important;
-  padding-right: 4px !important;
+  text-align: left !important;
+  padding: 0 !important;
   white-space: nowrap !important;
   overflow: visible !important;
-  min-width: 180px !important;
-  font-size: 10px !important;
+  min-width: auto !important;
+  font-size: 13px !important;
+  margin-bottom: 2px !important;
+  display: block !important;
 }
 
-/* Inputs - fill remaining space */
+/* Inputs - full width below label */
 .client-maintenance[data-page="client-maintenance"] .cbs-field > input,
 .client-maintenance[data-page="client-maintenance"] .cbs-field > select,
+.client-maintenance[data-page="client-maintenance"] .cbs-field > textarea,
 .client-maintenance[data-page="client-maintenance"] .cbs-field > .input-group {
   width: 100% !important;
   min-width: 0 !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cbs-field > .input-group {
+  display: flex !important;
 }
 
 /* Checkbox fields need different layout */
 .client-maintenance[data-page="client-maintenance"] .cbs-field--checkbox {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
   max-height: none !important;
 }
 
@@ -501,8 +613,8 @@
 }
 
 .client-maintenance[data-page="client-maintenance"] .form-check-input {
-  width: 12px !important;
-  height: 12px !important;
+  width: 16px !important;
+  height: 16px !important;
   margin: 0 !important;
 }
 
@@ -527,41 +639,43 @@
 }
 
 .client-maintenance[data-page="client-maintenance"] .audit-row {
-  display: flex !important;
-  gap: 8px !important;
-  margin-bottom: 1px !important;
-  flex-wrap: wrap !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px !important;
+  margin-bottom: 2px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .audit-item {
   display: flex !important;
   align-items: center !important;
-  gap: 2px !important;
+  gap: 6px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .audit-item label {
-  font-size: 8px !important;
-  min-width: 55px !important;
+  font-size: 9px !important;
+  min-width: 70px !important;
+  flex-shrink: 0 !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .audit-item input {
-  width: 80px !important;
+  flex: 1 !important;
+  min-width: 0 !important;
 }
 
 /* ============================================
-   STEPPER ACTIONS (Back/Next)
+   STEPPER ACTIONS (Back/Next) - BIGGER
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__actions {
-  padding: 2px 0 !important;
-  margin-top: 2px !important;
+  padding: 8px 0 !important;
+  margin-top: 8px !important;
   border-top: 1px solid #eee !important;
-  gap: 2px !important;
+  gap: 8px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__actions .btn {
-  padding: 2px 8px !important;
-  font-size: 9px !important;
-  height: 18px !important;
+  padding: 6px 16px !important;
+  font-size: 12px !important;
+  height: 32px !important;
 }
 
 /* ============================================
@@ -573,38 +687,52 @@
 }
 
 /* ============================================
-   PERSONAL GRID - 2-COLUMN
+   PERSONAL GRID - 4-COLUMN, LABELS ON TOP
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cm-personal-grid {
   display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 1px 16px !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+  padding: 8px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-personal-grid .cbs-field {
-  display: grid !important;
-  grid-template-columns: 180px 1fr !important;
-  gap: 6px !important;
-  align-items: center !important;
-  min-height: 22px !important;
-  padding: 2px 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  align-items: stretch !important;
+  min-height: auto !important;
+  padding: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
 /* ============================================
-   CBS-GRID--FOUR (Address, etc.)
+   CBS-GRID--FOUR (Address, etc.) - LABELS ON TOP
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cbs-grid--four {
   display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 1px 16px !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+  padding: 8px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cbs-grid--four .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* CBS-GRID--TWO for 2-column layouts */
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--two {
   display: grid !important;
-  grid-template-columns: 180px 1fr !important;
-  gap: 6px !important;
-  align-items: center !important;
-  padding: 2px 0 !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 12px 16px !important;
+  padding: 8px !important;
 }
 
 /* ============================================
@@ -617,44 +745,28 @@
 }
 
 /* ============================================
-   RESPONSIVE
+   RESPONSIVE - 4 COLUMN LABELS ON TOP
    ============================================ */
-@media (max-width: 1200px) {
-  .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
-    width: 180px !important;
-    min-width: 180px !important;
-  }
-  
-  .client-maintenance[data-page="client-maintenance"] .cm-legacy-actions {
-    width: 90px !important;
-    min-width: 90px !important;
-  }
-  
-  .client-maintenance[data-page="client-maintenance"] .cbs-field,
-  .client-maintenance[data-page="client-maintenance"] .cm-compact-field,
-  .client-maintenance[data-page="client-maintenance"] .cm-personal-grid .cbs-field,
-  .client-maintenance[data-page="client-maintenance"] .cbs-grid--four .cbs-field {
-    grid-template-columns: 160px 1fr !important;
-  }
-}
 
-@media (max-width: 900px) {
-  .client-maintenance[data-page="client-maintenance"] .cm-form-row,
-  .client-maintenance[data-page="client-maintenance"] .cm-personal-grid,
-  .client-maintenance[data-page="client-maintenance"] .cbs-grid--four {
-    grid-template-columns: 1fr !important;
-  }
+/* FORCE 4 COLUMNS FOR ALL GRIDS ON ALL STEPPERS */
+.client-maintenance[data-page="client-maintenance"] .cm-form-grid,
+.client-maintenance[data-page="client-maintenance"] .cm-form-row,
+.client-maintenance[data-page="client-maintenance"] .cm-personal-grid,
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--four {
+  grid-template-columns: repeat(4, 1fr) !important;
 }
 
 /* ============================================
-   FIX ALL STEPPERS - Apply grid to ALL panels
+   FIX ALL STEPPERS - LABELS ON TOP, UNIFORM SPACING
    ============================================ */
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  gap: 8px !important;
-  align-items: center !important;
-  flex-direction: row !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-bottom: 8px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > label,
@@ -662,39 +774,15 @@
 .client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label-mand {
   white-space: nowrap !important;
   overflow: visible !important;
-  min-width: 200px !important;
-  width: 200px !important;
-  text-align: right !important;
-  padding-right: 8px !important;
-  font-size: 11px !important;
-}
-
-/* cbs-grid--four layout */
-.client-maintenance[data-page="client-maintenance"] .cbs-grid--four {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
-}
-
-.client-maintenance[data-page="client-maintenance"] .cbs-grid--four > .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  gap: 8px !important;
-  align-items: center !important;
-}
-
-/* cm-personal-grid layout */
-.client-maintenance[data-page="client-maintenance"] .cm-personal-grid {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
-}
-
-.client-maintenance[data-page="client-maintenance"] .cm-personal-grid > .cbs-field {
-  display: grid !important;
-  grid-template-columns: 200px 1fr !important;
-  gap: 8px !important;
-  align-items: center !important;
+  min-width: auto !important;
+  width: auto !important;
+  text-align: left !important;
+  padding: 0 !important;
+  font-size: 13px !important;
+  margin-bottom: 2px !important;
+  display: block !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
 }
 
 /* ============================================
@@ -1067,7 +1155,7 @@
 .client-maintenance[data-page="client-maintenance"] .cbs-grid--two {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 4px 20px !important;
+  gap: 12px 20px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] [data-step-panel="offers"] .form-check {
@@ -1097,7 +1185,7 @@
 .client-maintenance[data-page="client-maintenance"] .cm-other-details__grid {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 4px 24px !important;
+  gap: 12px 24px !important;
 }
 
 .client-maintenance[data-page="client-maintenance"] .cm-other-details__grid .col-lg-6 {
@@ -1146,7 +1234,7 @@
 
 .client-maintenance[data-page="client-maintenance"] .cm-other-details__field label {
   text-align: right !important;
-  font-size: 10px !important;
+  font-size: 13px !important;
   padding-right: 4px !important;
   margin-bottom: 0 !important;
   white-space: nowrap !important;
@@ -1376,4 +1464,378 @@
 .client-maintenance[data-page="client-maintenance"] .form-switch .form-check-input {
   width: 28px !important;
   height: 14px !important;
+}
+/* ============================================
+   GLOBAL GRID FIXES - PREVENT OVERFLOW
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .cm-form-grid,
+.client-maintenance[data-page="client-maintenance"] .cm-form-row,
+.client-maintenance[data-page="client-maintenance"] .cm-personal-grid,
+.client-maintenance[data-page="client-maintenance"] .cbs-grid,
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] .cbs-grid--two {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* All grids in ALL steppers use 4 columns by default */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="personal"] .cm-form-grid,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="corporate"] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="address"] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-form-row,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="employment"] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="offers"] .cbs-grid,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__grid,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="groupDetail"] .cm-form-row,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="products"] .cm-form-row,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="documents"] .cm-form-row {
+  display: grid !important;
+  gap: 8px 16px !important;
+  padding: 8px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure 4-column layout for all except specific 2-column sections */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cbs-grid:not(.cbs-grid--two),
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cm-form-grid,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cm-form-row:not(.cm-form-row--two):not(.cm-form-row--full) {
+  grid-template-columns: repeat(4, 1fr) !important;
+}
+
+/* Input groups should not overflow */
+.client-maintenance[data-page="client-maintenance"] .input-group {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Prevent any field from overflowing its container */
+.client-maintenance[data-page="client-maintenance"] .cbs-field,
+.client-maintenance[data-page="client-maintenance"] .cm-compact-field {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Ensure inputs don't exceed their container */
+.client-maintenance[data-page="client-maintenance"] input,
+.client-maintenance[data-page="client-maintenance"] select,
+.client-maintenance[data-page="client-maintenance"] textarea {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* CORPORATE TAB - tighten layout */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="corporate"] .cbs-grid--tight {
+  gap: 12px 16px !important;
+}
+
+/* Apply to ALL cbs-grid instances across all steppers */
+.client-maintenance[data-page="client-maintenance"] .cbs-grid {
+  gap: 12px 16px !important;
+}
+
+/* EMPLOYMENT TAB - ensure proper 4-column */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="employment"] .cbs-grid--tight {
+  gap: 12px 16px !important;
+}
+
+/* OFFERS TAB - 2-column override for checkboxes */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="offers"] .cbs-grid--two {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+/* RELATIONS TAB - ensure proper grid */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-form-row--full {
+  grid-template-columns: 1fr !important;
+}
+
+/* RELATIONS TAB - 2 column layout for paired fields */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-form-row:not(.cm-form-row--full) {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+/* ADDRESS TAB - Ensure inputs are visible in address collections */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="address"] input,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="address"] select,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="address"] textarea {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Ensure all buttons are visible */
+.client-maintenance[data-page="client-maintenance"] .btn {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Icons within buttons must be visible */
+.client-maintenance[data-page="client-maintenance"] .btn i,
+.client-maintenance[data-page="client-maintenance"] .btn .bi {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* ============================================
+   GLOBAL: ALL STEPPERS - Uniform spacing
+   Apply to every stepper panel grid
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cm-form-grid,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cm-form-row,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cbs-grid,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cbs-grid--two,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cm-personal-grid {
+  gap: 12px 16px !important;
+}
+
+/* Ensure fields have minimal vertical padding */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cbs-field,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel] .cm-compact-field {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+/* ============================================
+   MASTER OVERRIDE: ALL STEPPERS - LABELS ON TOP
+   This overrides any conflicting styles from styles.css
+   ============================================ */
+
+/* All grids in ALL steppers must be 4-column */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-grid,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-form-grid,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-personal-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+/* cm-form-row uses 2 columns for relations tab */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-form-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+/* 2-column grids */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-grid--two {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+/* ALL cbs-field elements in ALL steppers - FLEX COLUMN (label on top) */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-compact-field,
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+  grid-template-columns: none !important;
+}
+
+/* ALL labels in ALL steppers - on top, left aligned, camel case */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-field > .bs-label-mand,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-compact-field > label,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-compact-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cm-compact-field > .bs-label-mand,
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-field > label,
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-field > .bs-label,
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-field > .bs-label-mand {
+  display: block !important;
+  text-align: left !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+  min-width: auto !important;
+  width: auto !important;
+  padding: 0 !important;
+  padding-right: 0 !important;
+  margin-bottom: 2px !important;
+}
+
+/* cbs-full spans all columns */
+.client-maintenance[data-page="client-maintenance"] .cm-stepper__panel .cbs-full,
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-full {
+  grid-column: 1 / -1 !important;
+}
+
+/* ============================================
+   OTHER DETAILS (KYC) TAB - Convert to 4-column grid with labels on top
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__grid > .col-lg-6 {
+  grid-column: span 2 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__card {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__row,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__field,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__toggle {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__label,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__toggle-label,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__cond-label {
+  display: block !important;
+  text-align: left !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  color: #5A6C7D !important;
+  min-width: auto !important;
+  width: auto !important;
+  padding: 0 !important;
+  margin-bottom: 2px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__inline {
+  grid-column: 1 / -1 !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="kyc"] .cm-other-details__cond-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+/* ============================================
+   GROUP DETAIL TAB - 4-column grid with labels on top
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="groupDetail"] .cm-panel-card {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+  padding: 12px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="groupDetail"] .cm-form-row {
+  display: contents !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="groupDetail"] .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+}
+
+/* Hide empty cbs-field placeholders */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="groupDetail"] .cbs-field:empty {
+  display: none !important;
+}
+
+/* Stepper actions span full width */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="groupDetail"] .cm-stepper__actions {
+  grid-column: 1 / -1 !important;
+}
+
+/* ============================================
+   CLIENT RELATIONS TAB - 4-column grid
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-panel-card {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-form-row {
+  display: contents !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-form-row--full {
+  grid-column: 1 / -1 !important;
+  display: block !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="relations"] .cm-inline-actions {
+  grid-column: 1 / -1 !important;
+}
+
+/* ============================================
+   EMPLOYMENT TAB - 4-column grid with labels on top
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="employment"] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="employment"] .cbs-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="employment"] .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+}
+
+/* ============================================
+   CORPORATE TAB - 4-column grid with labels on top
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="corporate"] .cbs-grid--four,
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="corporate"] .cbs-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] [data-step-panel="corporate"] .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
+}
+
+/* ============================================
+   ADDRESS TAB - Address cards with 4-column grid
+   ============================================ */
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-grid--four {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 12px 16px !important;
+}
+
+.client-maintenance[data-page="client-maintenance"] .address-card .cbs-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  align-items: stretch !important;
 }

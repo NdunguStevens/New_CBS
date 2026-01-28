@@ -1,6 +1,6 @@
 const routeMap = {
-  login: "login.html",
-  dashboard: "dashboard.html",
+  login: "/login.html",
+  dashboard: "/dashboard.html",
   productMaintenance: "modules/product-management/product-maintenance.html",
   clientMaintenance: "modules/customer-management/client-maintenance.html",
   accountMaintenance: "modules/account-maintenance/modern-account-maintenance.html",
@@ -539,6 +539,26 @@ async function handleLogin(event) {
 function requireAuth() {
   if (typeof AuthService === 'undefined') return; // Safety check if script not loaded yet
 
+  const page = document.body?.dataset?.page || '';
+  
+  // Skip auth for submodule view pages (they're loaded in iframes from authenticated parent)
+  // These pages have data-page ending in '-view' or are known iframe-only pages
+  const isSubmoduleView = page.endsWith('-view') || page.includes('submodule');
+  
+  // Also check if we're inside an iframe
+  let isInIframe = false;
+  try {
+    isInIframe = window.self !== window.top;
+  } catch (e) {
+    // Cross-origin iframe - assume we're in iframe
+    isInIframe = true;
+  }
+  
+  if (isInIframe || isSubmoduleView) {
+    console.log('[Auth] Skipping auth check - submodule view or iframe context');
+    return; // Parent already authenticated
+  }
+  
   if (!AuthService.isAuthenticated()) {
     window.location.replace(routeMap.login);
   }
@@ -1487,6 +1507,105 @@ function ensureFlatpickrLoaded() {
 function initDatePickers() {
   const isDateFieldName = (value) => /date/i.test(String(value || ''));
 
+  const isAuditDateFieldName = (value) => {
+    const v = String(value || '').trim().toLowerCase();
+    if (!v) return false;
+    return (
+      v === 'createdon' ||
+      v === 'modifiedon' ||
+      v === 'supervisedon' ||
+      v === 'approvedon' ||
+      v === 'authorizedon' ||
+      v === 'authorisedon' ||
+      v === 'createddate' ||
+      v === 'modifieddate'
+    );
+  };
+
+  const formatDdMmmYyyy = (dt) => {
+    const d = dt.getDate();
+    const day = String(d).padStart(2, '0');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mon = months[dt.getMonth()] || 'Jan';
+    const year = dt.getFullYear();
+    return `${day} ${mon} ${year}`;
+  };
+
+  const parseAnyDate = (value) => {
+    const s = String(value || '').trim();
+    if (!s) return null;
+
+    // ISO date or datetime
+    const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+    if (isoDate.test(s)) {
+      const [y, m, d] = s.split('-').map((v) => parseInt(v, 10));
+      const dt = new Date(y, m - 1, d);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+
+    // Handle ISO datetime and other Date-parsable strings.
+    let dt = new Date(s);
+    if (!Number.isNaN(dt.getTime())) return dt;
+
+    // DD/MM/YYYY or DD/M/YYYY
+    const slashed = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/;
+    const m1 = s.match(slashed);
+    if (m1) {
+      const d = parseInt(m1[1], 10);
+      const m = parseInt(m1[2], 10);
+      let y = parseInt(m1[3], 10);
+      if (y < 100) y += 2000;
+      dt = new Date(y, m - 1, d);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+
+    // DD/MMM/YYYY
+    const ddMmm = /^(\d{1,2})\/[A-Za-z]{3}\/(\d{2}|\d{4})$/;
+    if (ddMmm.test(s)) {
+      const normalized = s.replace(/\//g, ' ');
+      dt = new Date(normalized);
+      return Number.isNaN(dt.getTime()) ? null : dt;
+    }
+
+    return null;
+  };
+
+  const decorateAuditDateFields = () => {
+    const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const originalGet = valueDescriptor?.get;
+    const originalSet = valueDescriptor?.set;
+    if (!originalGet || !originalSet) return;
+
+    const inputs = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+    for (const el of inputs) {
+      const id = el.getAttribute('id') || '';
+      const name = el.getAttribute('name') || '';
+      if (!isAuditDateFieldName(id) && !isAuditDateFieldName(name)) continue;
+      if (el.dataset.kairoAuditDate === 'true') continue;
+
+      el.dataset.kairoAuditDate = 'true';
+      const initialRaw = String(originalGet.call(el) || '');
+
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        enumerable: true,
+        get() {
+          return String(this.dataset.kairoRawValue ?? '');
+        },
+        set(v) {
+          const raw = v == null ? '' : String(v);
+          this.dataset.kairoRawValue = raw;
+          const dt = parseAnyDate(raw);
+          const display = dt ? formatDdMmmYyyy(dt) : raw;
+          originalSet.call(this, display);
+        }
+      });
+
+      // Initialize: store raw and show formatted display.
+      el.value = initialRaw;
+    }
+  };
+
   const isPlaceholderText = (text) => {
     const t = String(text || '').trim().toLowerCase();
     if (!t) return true;
@@ -1543,7 +1662,7 @@ function initDatePickers() {
         }
 
         input.setAttribute('data-date-picker', '');
-        input.setAttribute('placeholder', 'dd/mmm/yyyy');
+        input.setAttribute('placeholder', 'dd mmm yyyy');
 
         // Best-effort initial value if a date-like option is present.
         const dateLike = optionTexts.find((t) => isDateLikeText(t));
@@ -1556,17 +1675,31 @@ function initDatePickers() {
     }
   };
 
+  const upgradeNativeDateInputs = () => {
+    const dateInputs = Array.from(document.querySelectorAll('input[type="date"]'));
+    for (const input of dateInputs) {
+      if (input.hasAttribute('data-date-picker')) continue;
+      input.type = 'text';
+      input.setAttribute('data-date-picker', '');
+      if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', 'dd mmm yyyy');
+    }
+  };
+
   // Upgrade old date dropdowns and auto-mark date text fields.
   upgradeLegacyDateSelects();
+  upgradeNativeDateInputs();
+
+  // Format audit fields like CreatedOn/ModifiedOn/SupervisedOn without breaking scripts
+  // that read/write their raw values.
+  decorateAuditDateFields();
 
   for (const el of Array.from(document.querySelectorAll('input[type="text"], input:not([type])'))) {
     const id = el.getAttribute('id') || '';
     const name = el.getAttribute('name') || '';
     if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
-    if (el.hasAttribute('readonly') || el.disabled) continue;
     if (!el.hasAttribute('data-date-picker')) {
       el.setAttribute('data-date-picker', '');
-      if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'dd/mmm/yyyy');
+      if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'dd mmm yyyy');
     }
   }
 
@@ -1585,11 +1718,62 @@ function initDatePickers() {
 
       for (const el of inputs) {
         if (el._flatpickr) continue;
+
+        const parseDate = (dateString) => {
+          const s = String(dateString || '').trim();
+          if (!s) return null;
+
+          // ISO: YYYY-MM-DD
+          const iso = /^\d{4}-\d{2}-\d{2}$/;
+          if (iso.test(s)) {
+            const [y, m, d] = s.split('-').map((v) => parseInt(v, 10));
+            const dt = new Date(y, m - 1, d);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+          }
+
+          // DD/MM/YYYY or DD/M/YYYY
+          const slashed = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/;
+          const m1 = s.match(slashed);
+          if (m1) {
+            const d = parseInt(m1[1], 10);
+            const m = parseInt(m1[2], 10);
+            let y = parseInt(m1[3], 10);
+            if (y < 100) y += 2000;
+            const dt = new Date(y, m - 1, d);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+          }
+
+          // DD/MMM/YYYY (legacy)
+          const slashedMmm = /^(\d{1,2})\/[A-Za-z]{3}\/(\d{2}|\d{4})$/;
+          if (slashedMmm.test(s)) {
+            const normalized = s.replace(/\//g, ' ');
+            const dt = new Date(normalized);
+            return Number.isNaN(dt.getTime()) ? null : dt;
+          }
+
+          // DD MMM YYYY (target UI) and other Date-parsable strings.
+          const dt = new Date(s);
+          return Number.isNaN(dt.getTime()) ? null : dt;
+        };
+
         window.flatpickr(el, {
-          allowInput: true,
-          dateFormat: 'd/M/Y',
+          allowInput: !(el.hasAttribute('readonly') || el.disabled),
+          dateFormat: 'Y-m-d',
+          altInput: true,
+          altFormat: 'd M Y',
+          altInputClass: el.className || 'form-control',
+          parseDate,
           disableMobile: true,
-          monthSelectorType: 'dropdown'
+          monthSelectorType: 'dropdown',
+          clickOpens: !(el.hasAttribute('readonly') || el.disabled),
+          onReady: (_selectedDates, _dateStr, instance) => {
+            if (instance?.altInput) {
+              instance.altInput.readOnly = el.hasAttribute('readonly');
+              instance.altInput.disabled = el.disabled;
+              if (el.getAttribute('aria-label')) instance.altInput.setAttribute('aria-label', el.getAttribute('aria-label'));
+              if (el.getAttribute('aria-describedby')) instance.altInput.setAttribute('aria-describedby', el.getAttribute('aria-describedby'));
+            }
+          }
         });
       }
     })
@@ -1613,6 +1797,65 @@ function initApp() {
 
   // Enable calendar pickers wherever inputs are marked.
   initDatePickers();
+
+  // Ensure embedded iframe modules also get the unified date picker formatting.
+  (function wireIframeDatePickers() {
+    const injectInto = (iframe) => {
+      try {
+        const doc = iframe?.contentDocument;
+        const win = iframe?.contentWindow;
+        if (!doc || !win) return;
+
+        if (!doc.querySelector('script[data-kairo-date-pickers="true"]')) {
+          const script = doc.createElement('script');
+          script.src = '/assets/js/ui/date-pickers.js';
+          script.defer = true;
+          script.setAttribute('data-kairo-date-pickers', 'true');
+          script.onload = () => {
+            try {
+              win.KairoDatePickers?.init?.();
+            } catch (_e) {
+              // ignore
+            }
+          };
+          (doc.head || doc.documentElement).appendChild(script);
+        } else {
+          win.KairoDatePickers?.init?.();
+        }
+      } catch (_e) {
+        // Cross-origin or inaccessible iframe
+      }
+    };
+
+    const wire = (iframe) => {
+      if (!iframe || iframe.dataset.kairoDatePickersWired === 'true') return;
+      iframe.dataset.kairoDatePickersWired = 'true';
+      iframe.addEventListener('load', () => injectInto(iframe));
+
+      // If already loaded, try immediately.
+      try {
+        if (iframe.contentDocument?.readyState === 'complete') injectInto(iframe);
+      } catch (_e) {
+        // ignore
+      }
+    };
+
+    document.querySelectorAll('iframe').forEach(wire);
+
+    // If iframes are created dynamically, observe and wire them too.
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        for (const node of Array.from(m.addedNodes || [])) {
+          if (node && node.tagName === 'IFRAME') {
+            wire(node);
+          } else if (node && node.querySelectorAll) {
+            node.querySelectorAll('iframe').forEach(wire);
+          }
+        }
+      }
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  })();
 
   if (page === "client") {
     const startClientFlows = () => {

@@ -26,16 +26,14 @@ function formatDateDDMMYYYY(dateStr) {
   const toDateEl = $("#LIWToDate");
   if (statementForSelect) {
     statementForSelect.value = 'CM';
-    // Set From and To Date for 'Current Month' on load in DD-MM-YYYY format
+    // Set From and To Date for 'Current Month' on load in YYYY-MM-DD format
     if (fromDateEl && toDateEl) {
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const firstDay = `01-${mm}-${yyyy}`;
-      const lastDay = new Date(yyyy, today.getMonth() + 1, 0);
-      const lastDayStr = `${String(lastDay.getDate()).padStart(2, '0')}-${mm}-${yyyy}`;
-      fromDateEl.value = firstDay;
-      toDateEl.value = lastDayStr;
+      const dd = String(today.getDate()).padStart(2, '0');
+      fromDateEl.value = `${yyyy}-${mm}-01`;
+      toDateEl.value = `${yyyy}-${mm}-${dd}`;
       fromDateEl.setAttribute('readonly', 'readonly');
       toDateEl.setAttribute('readonly', 'readonly');
     }
@@ -61,27 +59,45 @@ function formatDateDDMMYYYY(dateStr) {
   }
 
   function renderGrid(rows) {
-    const tbody = document.querySelector(".lm-liw-grid tbody");
-    const statusEl = null; // No dedicated status element in this view
+    const tbody = document.querySelector(".lmstmt-table tbody");
+    const statusEl = document.querySelector('.lmstmt-status');
     if (!tbody) return;
     tbody.innerHTML = '';
     if (!rows || !rows.length) {
-      // Show both grid message and status if needed
-      tbody.innerHTML = '<tr><td colspan="8" class="lm-stmt-empty">No records to display.</td></tr>';
-      // Optionally show a status message somewhere: 'No Details Found  [No:1011]'
+      tbody.innerHTML = '<tr><td colspan="7" class="lm-stmt-empty">No records to display.</td></tr>';
+      if (statusEl) {
+        statusEl.textContent = 'No records to display.';
+        statusEl.style.display = '';
+      }
       return;
+    }
+    if (statusEl) {
+      statusEl.textContent = '';
+      statusEl.style.display = 'none';
+    }
+    function formatMoney(val) {
+      if (val === null || val === undefined || val === '') return '';
+      let num = Number(val);
+      if (isNaN(num)) return '';
+      let abs = Math.abs(num).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      if (num < 0) {
+        return `<span style=\"color:#b91c1c;font-weight:bold\">(${abs})</span>`;
+      }
+      return abs;
     }
     for (const row of rows) {
       const tr = document.createElement('tr');
+      tr.style.fontWeight = 'bold';
+      // Support both Cumulative and Cummulative property names
+      const cumulative = row.Cumulative !== undefined ? row.Cumulative : row.Cummulative;
       tr.innerHTML = `
-        <td>${row.MainRepaymentAccountID ?? ''}</td>
-        <td>${formatDateDDMMYYYY(row.DisbursedDate) ?? ''}</td>
-        <td>${row.Balance ?? ''}</td>
-        <td>${row.PrincipalBalance ?? ''}</td>
-        <td>${row.Interest ?? ''}</td>
-        <td>${row.LoanAmountDue ?? ''}</td>
-        <td>${row.PenaltyAccrued ?? ''}</td>
-        <td>${row.Cumulative ?? ''}</td>
+        <td>${formatDateDDMMYYYY(row.Date) ?? ''}</td>
+        <td>${formatMoney(row.Balance)}</td>
+        <td>${formatMoney(row.PrincipalBalance)}</td>
+        <td>${formatMoney(row.Interest)}</td>
+        <td>${formatMoney(row.LoanAmountDue)}</td>
+        <td>${formatMoney(row.PenaltyAccrued)}</td>
+        <td>${formatMoney(cumulative)}</td>
       `;
       tbody.appendChild(tr);
     }
@@ -166,27 +182,19 @@ function formatDateDDMMYYYY(dateStr) {
       renderGrid([]);
       return;
     }
-    // Convert DD-MM-YYYY to YYYY-MM-DD for validation and API
-    function toISODate(str) {
-      if (!str) return '';
-      const parts = str.split('-');
-      if (parts.length === 3) return `${parts[2]}-${parts[1]}-${parts[0]}`;
-      return str;
-    }
-    const fromDateISO = toISODate(fromDateValue);
-    const toDateISO = toISODate(toDateValue);
-    if (!isValidDate(fromDateISO)) {
+    // Use input value directly (YYYY-MM-DD from <input type="date">)
+    if (!isValidDate(fromDateValue)) {
       alert('Invalid From Date format. Please select a valid date.');
       renderGrid([]);
       return;
     }
-    if (!isValidDate(toDateISO)) {
+    if (!isValidDate(toDateValue)) {
       alert('Invalid To Date format. Please select a valid date.');
       renderGrid([]);
       return;
     }
-    const FromDate = dateToSmallDateTime(fromDateISO, false);
-    const ToDate = dateToSmallDateTime(toDateISO, true);
+    const FromDate = dateToSmallDateTime(fromDateValue, false);
+    const ToDate = dateToSmallDateTime(toDateValue, true);
     if (!window.LoanInterestWorksheetService) {
       alert('Error: Service not loaded. Please refresh the page.');
       renderGrid([]);

@@ -314,6 +314,14 @@
       return getSystemCodeOptions("TrxModeID");
     }
 
+    async getTransactionTypes() {
+      return getSystemCodeOptions("TransactionTypeID");
+    }
+
+    async getTransactionCategories() {
+      return getSystemCodeOptions("TrxCategoryID");
+    }
+
     // Treasury: FX Transfer Mode dropdown (data-lookup="FXTransferMode" => LookupService.getFXTransferMode)
     async getFXTransferMode() {
       // Prefer an FX-specific CodeID, but fall back to generic Trx Modes.

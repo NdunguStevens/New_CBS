@@ -8,6 +8,15 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../assets/css/trade-finance.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+  <style>
+    /* Match action button width to other forms */
+    .cm-legacy-actions__group .elc-legacy-action {
+      width: 120px;
+      min-width: 120px;
+      max-width: 120px;
+    }
+  </style>
 </head>
 
 <body class="sales-contract-registration copilot-theme" data-page="sales-contract-registration">
@@ -21,38 +30,50 @@
     <form id="scr-form" class="cm-shell-form" autocomplete="off" novalidate>
       <section class="cm-legacy-content" aria-label="Sales Contract Registration">
         <section class="card-surface elc-surface">
-          <div class="elc-header-block" role="region" aria-label="Header identifiers">
-            <div class="elc-header-grid">
-              <div class="elc-header-row">
+          <header class="elc-header">
+            <h1 class="elc-title">Sales Contract Registration</h1>
+          </header>
+
+          <div class="elc-panel" role="region" aria-label="Contract identifiers">
+            <div class="elc-fields">
+              <div class="elc-row">
                 <label class="elc-label" for="BranchID">Branch ID</label>
-                <div class="elc-control elc-control--span-all">
+                <div class="elc-control">
                   <div class="input-group elc-input-group" aria-label="Branch lookup">
-                    <input id="BranchID" name="BranchID" type="text" class="form-control elc-id" value="" required data-editable="true" />
-                    <input id="BranchName" name="BranchName" type="text" class="form-control elc-desc" value="" readonly aria-label="Branch name" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="branch" aria-label="Search branch">
+                    <input id="BranchID" name="BranchID" type="text" class="form-control elc-id" value="" required
+                      data-editable="true" />
+                    <input id="BranchName" name="BranchName" type="text" class="form-control elc-desc" value=""
+                      readonly aria-label="Branch name" />
+                    <button class="btn btn-outline-secondary" type="button" data-lookup="branch"
+                      aria-label="Search branch">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
               </div>
 
-              <div class="elc-header-row">
+              <div class="elc-row">
                 <label class="elc-label" for="ContractNumber">Contract Number</label>
                 <div class="elc-control">
-                  <div class="input-group elc-input-group elc-input-group--single" aria-label="Contract number lookup">
-                    <input id="ContractNumber" name="ContractNumber" type="text" class="form-control" data-editable="true" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="contract" aria-label="Search contract">
+                  <div class="input-group elc-input-group" aria-label="Contract lookup">
+                    <input id="ContractNumber" name="ContractNumber" type="text" class="form-control" value=""
+                      data-editable="true" />
+                    <button class="btn btn-outline-secondary" type="button" data-lookup="contract"
+                      aria-label="Search contract">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
+              </div>
 
-                <label class="elc-label" for="ClientID">Client ID</label>
+              <div class="elc-row">
+                <label class="elc-label" for="ClientID"><i class="bi bi-person-badge" aria-hidden="true"></i> Client ID</label>
                 <div class="elc-control">
                   <div class="input-group elc-input-group" aria-label="Client lookup">
-                    <input id="ClientID" name="ClientID" type="text" class="form-control elc-code" data-editable="true" />
-                    <input id="ClientName" name="ClientName" type="text" class="form-control elc-desc" readonly aria-label="Client name" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="client" aria-label="Search client">
+                    <input id="ClientID" name="ClientID" type="text" class="form-control elc-code" value=""
+                      data-editable="true" />
+                    <button class="btn btn-outline-secondary" type="button" data-lookup="client"
+                      aria-label="Search client">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
