@@ -200,6 +200,10 @@
       return getSystemCodeOptions(resolveCodeId("groupTypes", "GroupTypeID"));
     }
 
+    async getGuarantorTypes() {
+      return getSystemCodeOptions("GuarantorClientTypeID");
+    }
+
     async getMeetingDays() {
       return getSystemCodeOptions(resolveCodeId("meetingDays", "MeetingDayID"));
     }
