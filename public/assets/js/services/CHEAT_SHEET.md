@@ -111,8 +111,7 @@ if (resp.success) {
 const SearchService = window.SearchService;
 const result = await SearchService.search({
   TableID: "yourTable",
-  WhereStmt: "id like '%term%'",
-  OrderBy: "order by id asc",
+  WhereStmt: "id like '%term%'", 
   PrevOrNext: "1",
   RefID: "",
   OperatorID: "web_portal",
