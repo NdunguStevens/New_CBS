@@ -1,4 +1,4 @@
-;(function (global) {
+   (function (global) {
   const CoreApi = global.CoreApi;
   const Environment = global.Environment || {};
 
@@ -117,12 +117,121 @@
      * @param {object} requestData - Built from the LG Application form
      * @returns {Promise} Normalized response with { success, code, message, data }
      */
+
     addEditLGAccountApplication(requestData) {
       // Stored procedure name is inferred; adjust if backend differs
       const formId = "dbo.p_AddEditLGAccountApplication";
       const envelope = makeOldApiEnvelope(formId, requestData);
       return CoreApi.post(LG_ENDPOINT, envelope);
     }
+
+    /**
+     * Validate LG ProductID using dbo.p_GetIDDescription.
+     * Returns { valid, description, currencyId }.
+     */
+    ,async validateLGProductID({ branchId, productId, bankId }) {
+      const formId = "dbo.p_GetIDDescription";
+      const effectiveBankId = bankId || "00";
+      const requestData = {
+        OurBranchID: branchId,
+        ControlTypeID: "ProductID",
+        ID: productId,
+        BankID: effectiveBankId,
+        TypeID: productId,
+        AdvanceFilter: `BankID='${effectiveBankId}' AND ProductTypeID='LG'`,
+        LanguageID: "en"
+      };
+
+      const envelope = makeOldApiEnvelope(formId, requestData);
+
+      try {
+        const resp = await CoreApi.post(LG_ENDPOINT, envelope);
+        const details = resp?.data?.Details || resp?.Details || [];
+        if (!Array.isArray(details) || details.length === 0) {
+          return { valid: false };
+        }
+
+        const first = details[0];
+        if (first?.ProductTypeID !== "LG") {
+          return { valid: false };
+        }
+
+        return {
+          valid: true,
+          description: first?.Description || "",
+          currencyId: first?.CurrencyID || ""
+        };
+      } catch (error) {
+        console.error("[LetterOfGuaranteeService] validateLGProductID error:", error);
+        return { valid: false, error };
+      }
+    }
+
+    /**
+     * Validate BranchID using dbo.p_GetIDDescription.
+     * Returns { valid, branchName }.
+     */
+    ,async validateBranchID({ branchId, bankId, typeId }) {
+      const formId = "dbo.p_GetIDDescription";
+      const effectiveBankId = bankId || "00";
+      const typedBranchId = typeId || branchId;
+      const requestData = {
+        OurBranchID: branchId,
+        ControlTypeID: "BranchID",
+        ID: typedBranchId,
+        BankID: effectiveBankId,
+        TypeID: typedBranchId,
+        AdvanceFilter: "",
+        LanguageID: "en"
+      };
+
+      const envelope = makeOldApiEnvelope(formId, requestData);
+
+      try {
+        const resp = await CoreApi.post(LG_ENDPOINT, envelope);
+        const details = resp?.data?.Details || resp?.Details || [];
+        if (!Array.isArray(details) || details.length === 0) {
+          return { valid: false };
+        }
+        const first = details[0];
+        return {
+          valid: true,
+          branchName: first?.BranchName || ""
+        };
+      } catch (error) {
+        console.error("[LetterOfGuaranteeService] validateBranchID error:", error);
+        return { valid: false, error };
+      }
+    }
+
+    /**
+     * Get MeanRate for a given CurrencyID and ValueDate (REV rate type)
+     * @param {string} branchId
+     * @param {string} valueDate - in MM/DD/YYYY or YYYY-MM-DD
+     * @param {string} currencyId
+     * @returns {Promise<number|null>} MeanRate or null if not found
+     */
+    ,async getProductMeanRateREV(branchId, valueDate, currencyId) {
+      const formId = "dbo.pc_CurrencyRates";
+      const requestData = {
+        OurBranchID: branchId,
+        ValueDate: valueDate,
+      };
+      const envelope = makeOldApiEnvelope(formId, requestData);
+      const resp = await CoreApi.post(LG_ENDPOINT, envelope);
+
+      // Normalize response
+      const details = resp?.data?.Details || resp?.Details || [];
+      if (!Array.isArray(details)) return null;
+
+      const match = details.find(
+        (row) => row.CurrencyID === currencyId && row.RateTypeID === "REV"
+      );
+      return match ? match.MeanRate : null;
+    }
+ 
+
+    
   };
 
   global.LetterOfGuaranteeService = LetterOfGuaranteeService;

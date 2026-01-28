@@ -78,13 +78,15 @@
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     },
 
-    getMandates(requestData) {
-      const formId = "dbo.p_getMandates";
+
+    addEditChequeBookRequests(requestData) {
+      const formId = "dbo.p_AddEditChequeBookRequests";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
   global.AccountService = AccountService;
-})(window);
+})
+(window);
 

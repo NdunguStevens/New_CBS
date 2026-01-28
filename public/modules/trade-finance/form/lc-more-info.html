@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../assets/css/trade-finance.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
   <style>
     *,
     *::before,
@@ -104,7 +105,7 @@
     }
 
     .lc-label {
-      font-weight: 700;
+      font-weight: 800;
       color: #4169E1;
       font-size: 0.9rem;
       text-align: right;
@@ -125,6 +126,7 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
       font-weight: 700;
+      text-transform: none;
     }
 
     .lc-input:focus,
@@ -202,8 +204,9 @@
       display: grid;
       grid-auto-rows: min-content;
       gap: 8px;
-      align-content: start;
+      align-content: end;
       padding: 54px 8px 8px;
+      height: 100%;
     }
 
     .lc-actions .btn {
@@ -243,6 +246,13 @@
     .lc-toast.is-visible {
       display: block;
     }
+
+    /* Overdraft-like 2-column field grid (override legacy grid) */
+    .lc-grid.form-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      align-items: start;
+    }
   </style>
 </head>
 
@@ -250,25 +260,27 @@
   <div class="lc-popout-root">
     <div class="lc-popout" role="application" aria-label="LC More Info popout window">
       <section class="lc-main" aria-label="LC More Info">
-        <div class="lc-titlebar">LC More Info</div>
-
         <form id="lcMoreInfoForm" autocomplete="off" novalidate>
           <section class="lc-section" aria-label="Identifiers">
-            <div class="lc-grid">
-              <label class="lc-label" for="BranchID">Branch ID</label>
-              <input class="lc-input" id="BranchID" name="BranchID" type="text" value="" required data-editable="true" />
-              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="" readonly aria-label="Branch name" style="grid-column: span 2;" />
-              <div></div>
+            <div class="lc-grid form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label" for="BranchID"><i class="bi bi-hash" aria-hidden="true"></i><span>Branch ID</span></label>
+                <div class="input-segmented" aria-label="Branch lookup">
+                  <input class="form-control segment-id" id="BranchID" name="BranchID" type="text" value="" required data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input class="form-control segment-desc" id="BranchName" name="BranchName" type="text" value="" readonly aria-label="Branch name" />
+                </div>
+              </div>
 
-              <label class="lc-label" for="ApplicationID">Application ID</label>
-              <input class="lc-input" id="ApplicationID" name="ApplicationID" type="text" value="" required data-editable="true" />
-              <div></div>
-              <div></div>
-              <div></div>
+              <div class="form-control-group">
+                <label class="form-label" for="ApplicationID"><i class="bi bi-card-heading" aria-hidden="true"></i><span>Application ID</span></label>
+                <input class="form-control" id="ApplicationID" name="ApplicationID" type="text" value="" required data-editable="true" />
+              </div>
 
-              <label class="lc-label" for="DescriptionOfGoods">Description Of Goods</label>
-              <input class="lc-input lc-input--span" id="DescriptionOfGoods" name="DescriptionOfGoods" type="text" data-editable="true" />
-              <div></div>
+              <div class="form-control-group full-row">
+                <label class="form-label" for="DescriptionOfGoods"><i class="bi bi-box-seam" aria-hidden="true"></i><span>Description Of Goods</span></label>
+                <input class="form-control" id="DescriptionOfGoods" name="DescriptionOfGoods" type="text" data-editable="true" />
+              </div>
             </div>
           </section>
 
@@ -308,36 +320,47 @@
           </section>
 
           <section class="lc-section" aria-label="Shipment details">
-            <div class="lc-grid">
-              <label class="lc-label" for="CountryOfOrigin">Country Of Origin</label>
-              <select class="lc-select" id="CountryOfOrigin" name="CountryOfOrigin" data-editable="true">
-                <option value="" selected>--Select--</option>
-                <option value="KE">Kenya</option>
-                <option value="UG">Uganda</option>
-                <option value="TZ">Tanzania</option>
-                <option value="RW">Rwanda</option>
-              </select>
-              <label class="lc-label" for="ShipmentBy">Shipment By</label>
-              <input class="lc-input" id="ShipmentBy" name="ShipmentBy" type="text" data-editable="true" />
-              <div></div>
+            <div class="lc-grid form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label" for="CountryOfOrigin"><i class="bi bi-globe" aria-hidden="true"></i><span>Country Of Origin</span></label>
+                <select class="form-select" id="CountryOfOrigin" name="CountryOfOrigin" data-editable="true">
+                  <option value="" selected>--Select--</option>
+                  <option value="KE">Kenya</option>
+                  <option value="UG">Uganda</option>
+                  <option value="TZ">Tanzania</option>
+                  <option value="RW">Rwanda</option>
+                </select>
+              </div>
 
-              <label class="lc-label" for="ShipmentFrom">Shipment From</label>
-              <input class="lc-input lc-input--span" id="ShipmentFrom" name="ShipmentFrom" type="text" data-editable="true" />
-              <div></div>
+              <div class="form-control-group">
+                <label class="form-label" for="ShipmentBy"><i class="bi bi-truck" aria-hidden="true"></i><span>Shipment By</span></label>
+                <input class="form-control" id="ShipmentBy" name="ShipmentBy" type="text" data-editable="true" />
+              </div>
 
-              <label class="lc-label" for="ShipmentTo">Shipment To</label>
-              <input class="lc-input lc-input--span" id="ShipmentTo" name="ShipmentTo" type="text" data-editable="true" />
-              <div></div>
+              <div class="form-control-group full-row">
+                <label class="form-label" for="ShipmentFrom"><i class="bi bi-arrow-up-circle" aria-hidden="true"></i><span>Shipment From</span></label>
+                <input class="form-control" id="ShipmentFrom" name="ShipmentFrom" type="text" data-editable="true" />
+              </div>
 
-              <label class="lc-label" for="ShipmentMarks">Shipment Marks</label>
-              <input class="lc-input lc-input--span" id="ShipmentMarks" name="ShipmentMarks" type="text" data-editable="true" />
-              <div></div>
+              <div class="form-control-group full-row">
+                <label class="form-label" for="ShipmentTo"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i><span>Shipment To</span></label>
+                <input class="form-control" id="ShipmentTo" name="ShipmentTo" type="text" data-editable="true" />
+              </div>
 
-              <label class="lc-label" for="ShipmentDate">Shipment Date</label>
-              <input class="lc-input" id="ShipmentDate" name="ShipmentDate" type="date" data-editable="true" />
-              <label class="lc-label" for="LastShipmentDateAllowed">Last Shipment Date Allowed</label>
-              <input class="lc-input" id="LastShipmentDateAllowed" name="LastShipmentDateAllowed" type="date" data-editable="true" />
-              <div></div>
+              <div class="form-control-group full-row">
+                <label class="form-label" for="ShipmentMarks"><i class="bi bi-tag" aria-hidden="true"></i><span>Shipment Marks</span></label>
+                <input class="form-control" id="ShipmentMarks" name="ShipmentMarks" type="text" data-editable="true" />
+              </div>
+
+              <div class="form-control-group">
+                <label class="form-label" for="ShipmentDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Shipment Date</span></label>
+                <input class="form-control" id="ShipmentDate" name="ShipmentDate" type="date" data-editable="true" />
+              </div>
+
+              <div class="form-control-group">
+                <label class="form-label" for="LastShipmentDateAllowed"><i class="bi bi-calendar-x" aria-hidden="true"></i><span>Last Shipment Date Allowed</span></label>
+                <input class="form-control" id="LastShipmentDateAllowed" name="LastShipmentDateAllowed" type="date" data-editable="true" />
+              </div>
             </div>
           </section>
 
@@ -345,20 +368,31 @@
 
           <section class="lc-section" aria-label="Behind the scene">
             <div class="lc-section__header">Behind The Scene</div>
-            <div class="lc-bts-grid">
-              <label class="lc-label" for="CreatedBy">Created By</label>
-              <input class="lc-input" id="CreatedBy" name="CreatedBy" type="text" readonly />
-              <label class="lc-label" for="ModifiedBy">Modified By</label>
-              <input class="lc-input" id="ModifiedBy" name="ModifiedBy" type="text" readonly />
-              <label class="lc-label" for="SupervisedBy">Supervised By</label>
-              <input class="lc-input" id="SupervisedBy" name="SupervisedBy" type="text" readonly />
-
-              <label class="lc-label" for="CreatedOn">Created On</label>
-              <input class="lc-input" id="CreatedOn" name="CreatedOn" type="text" readonly />
-              <label class="lc-label" for="ModifiedOn">Modified On</label>
-              <input class="lc-input" id="ModifiedOn" name="ModifiedOn" type="text" readonly />
-              <label class="lc-label" for="SupervisedOn">Supervised On</label>
-              <input class="lc-input" id="SupervisedOn" name="SupervisedOn" type="text" readonly />
+            <div class="lc-bts-grid form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label" for="CreatedBy"><span>Created By</span></label>
+                <input class="form-control" id="CreatedBy" name="CreatedBy" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="ModifiedBy"><span>Modified By</span></label>
+                <input class="form-control" id="ModifiedBy" name="ModifiedBy" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="SupervisedBy"><span>Supervised By</span></label>
+                <input class="form-control" id="SupervisedBy" name="SupervisedBy" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="CreatedOn"><span>Created On</span></label>
+                <input class="form-control" id="CreatedOn" name="CreatedOn" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="ModifiedOn"><span>Modified On</span></label>
+                <input class="form-control" id="ModifiedOn" name="ModifiedOn" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="SupervisedOn"><span>Supervised On</span></label>
+                <input class="form-control" id="SupervisedOn" name="SupervisedOn" type="text" readonly />
+              </div>
             </div>
           </section>
 

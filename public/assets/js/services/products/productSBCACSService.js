@@ -19,7 +19,7 @@
      * @returns {Promise} Normalized response
      */
     createProductSB(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_CreateProductSB", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditProductSB", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -29,7 +29,7 @@
      * @returns {Promise} Normalized response
      */
     updateProductSB(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_UpdateProductSB", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditProductSB", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
