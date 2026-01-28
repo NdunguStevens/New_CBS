@@ -23,28 +23,20 @@
       <section class="cm-legacy-content">
         <div class="cm-scroll-region">
           <section class="card-surface nam-top">
-            <div class="row g-2">
-              <div class="col-lg-6">
-                <div class="row align-items-center">
-                  <label class="col-sm-3 col-form-label" for="branchId">Branch ID</label>
-                  <div class="col-sm-9">
-                    <div class="input-group">
-                      <input id="branchId" type="text" class="form-control" value="0101" />
-                      <input id="branchName" type="text" class="form-control" value="Head Office" readonly />
-                      <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch" id="branchIdSearchBtn"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="branchId">Branch ID</label>
+                <div class="input-group">
+                  <input id="branchId" type="text" class="form-control bs-input-text" value="0101" />
+                  <input id="branchName" type="text" class="form-control bs-input-text" value="Head Office" readonly />
+                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Branch" id="branchIdSearchBtn"><i class="bi bi-search"></i></button>
                 </div>
               </div>
-              <div class="col-lg-6">
-                <div class="row align-items-center">
-                  <label class="col-sm-3 col-form-label" for="accountId">Account ID</label>
-                  <div class="col-sm-9">
-                    <div class="input-group">
-                      <input id="accountId" type="text" class="form-control" />
-                      <button class="btn btn-outline-primary" type="button" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
+              <div class="col">
+                <label class="bs-label" for="accountId">Account ID</label>
+                <div class="input-group">
+                  <input id="accountId" type="text" class="form-control bs-input-text" />
+                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
@@ -52,116 +44,78 @@
 
           <section class="card-surface nam-section">
             <h4 class="nam-section-title">Nostro Account Details</h4>
-            <div class="row g-2">
-              <div class="col-12">
-                <div class="row align-items-center mb-2">
-                  <label class="col-auto col-form-label text-end" for="bankId" style="min-width: 120px;">Bank ID</label>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="bankId">Bank ID</label>
+                <div class="input-group">
+                  <input id="bankId" type="text" class="form-control bs-input-text" />
+                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Bank"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="col">
+                <label class="bs-label" for="swiftBranchId">SwiftCode BranchID</label>
+                <div class="input-group">
+                  <input id="swiftBranchId" type="text" class="form-control bs-input-text" />
+                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Swift Branch" id="swiftBranchIdSearchBtn"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="swiftCode">SWIFT Code</label>
+                <input id="swiftCode" type="text" class="form-control bs-input-text" />
+              </div>
+              <div class="col">
+                <div class="row g-2 align-items-center">
                   <div class="col">
-                    <div class="row g-2">
-                      <div class="col-lg-6">
-                        <div class="input-group">
-                          <input id="bankId" type="text" class="form-control" />
-                          <button class="btn btn-outline-primary" type="button" aria-label="Lookup Bank"><i class="bi bi-search"></i></button>
-                        </div>
-                      </div>
-                      <div class="col-lg-6">
-                        <div class="row align-items-center">
-                          <label class="col-auto col-form-label text-end" for="swiftBranchId" style="min-width: 140px;">SwiftCode BranchID</label>
-                          <div class="col">
-                            <div class="input-group">
-                              <input id="swiftBranchId" type="text" class="form-control" />
-                              <button class="btn btn-outline-primary" type="button" aria-label="Lookup Swift Branch" id="swiftBranchIdSearchBtn"><i class="bi bi-search"></i></button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <label class="bs-label" for="cityId">City ID</label>
+                    <select id="cityId" class="form-select bs-select">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label class="bs-label" for="countryId">Country ID</label>
+                    <select id="countryId" class="form-select bs-select">
+                      <option value="">--Select--</option>
+                    </select>
                   </div>
                 </div>
               </div>
-
-              <div class="col-12">
-                <div class="row align-items-center mb-2">
-                  <label class="col-auto col-form-label text-end" for="swiftCode" style="min-width: 120px;">SWIFT Code</label>
-                  <div class="col">
-                    <div class="row g-2">
-                      <div class="col-lg-6">
-                        <input id="swiftCode" type="text" class="form-control" />
-                      </div>
-                      <div class="col-lg-6">
-                        <div class="row align-items-center">
-                          <label class="col-auto col-form-label text-end" for="cityId" style="min-width: 70px;">City ID</label>
-                          <div class="col-auto" style="width: 180px;">
-                            <select id="cityId" class="form-select">
-                              <option value="">--Select--</option>
-                            </select>
-                          </div>
-                          <label class="col-auto col-form-label text-end" for="countryId" style="min-width: 90px;">Country ID</label>
-                          <div class="col-auto" style="width: 180px;">
-                            <select id="countryId" class="form-select">
-                              <option value="">--Select--</option>
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-12">
-                <div class="row align-items-center mb-2">
-                  <label class="col-auto col-form-label text-end" for="description" style="min-width: 120px;">Description</label>
-                  <div class="col">
-                    <input id="description" type="text" class="form-control" />
-                  </div>
-                </div>
+            </div>
+            <div class="form-row">
+              <div class="col">
+                <label class="bs-label" for="description">Description</label>
+                <input id="description" type="text" class="form-control bs-input-text" />
               </div>
             </div>
           </section>
 
           <section class="card-surface nam-section">
             <h4 class="nam-section-title">Behind The Scene</h4>
-            <div class="row g-2">
-              <div class="col-lg-6">
-                <div class="row align-items-center mb-2">
-                  <label class="col-sm-3 col-form-label" for="currencyId">Currency ID</label>
-                  <div class="col-sm-9">
-                    <input id="currencyId" type="text" class="form-control" />
-                  </div>
-                </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="currencyId">Currency ID</label>
+                <input id="currencyId" type="text" class="form-control bs-input-text" />
               </div>
-              <div class="col-lg-6">
-                <div class="row align-items-center mb-2">
-                  <label class="col-sm-3 col-form-label" for="createdBy">Created By</label>
-                  <div class="col-sm-9">
-                    <input id="createdBy" type="text" class="form-control" />
-                  </div>
-                </div>
+              <div class="col">
+                <label class="bs-label" for="createdBy">Created By</label>
+                <input id="createdBy" type="text" class="form-control bs-input-text" />
               </div>
-              <div class="col-lg-6">
-                <div class="row align-items-center mb-2">
-                  <label class="col-sm-3 col-form-label" for="createdOn">Created On</label>
-                  <div class="col-sm-9">
-                    <input id="createdOn" type="text" class="form-control" />
-                  </div>
-                </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="createdOn">Created On</label>
+                <input id="createdOn" type="text" class="form-control bs-input-text" />
               </div>
-              <div class="col-lg-6">
-                <div class="row align-items-center mb-2">
-                  <label class="col-sm-3 col-form-label" for="supervisedBy">Supervised By</label>
-                  <div class="col-sm-9">
-                    <input id="supervisedBy" type="text" class="form-control" />
-                  </div>
-                </div>
+              <div class="col">
+                <label class="bs-label" for="supervisedBy">Supervised By</label>
+                <input id="supervisedBy" type="text" class="form-control bs-input-text" />
               </div>
-              <div class="col-lg-6">
-                <div class="row align-items-center mb-2">
-                  <label class="col-sm-3 col-form-label" for="supervisedOn">Supervised On</label>
-                  <div class="col-sm-9">
-                    <input id="supervisedOn" type="text" class="form-control" />
-                  </div>
-                </div>
+            </div>
+            <div class="form-row">
+              <div class="col">
+                <label class="bs-label" for="supervisedOn">Supervised On</label>
+                <input id="supervisedOn" type="text" class="form-control bs-input-text" />
               </div>
             </div>
           </section>
@@ -172,31 +126,20 @@
         </div>
       </section>
 
-      <!-- Right sidebar action buttons -->
-      <aside class="nostro-actions-sidebar position-absolute top-0 end-0 d-flex flex-column align-items-end p-2" style="z-index: 1050; min-width: 70px;">
-        <div class="btn-group-vertical gap-2" role="group" aria-label="Nostro Actions">
-          <button type="button" class="btn btn-outline-secondary" id="viewBtn" title="View"><i class="bi bi-eye"></i> <span class="d-none d-xl-inline">View</span></button>
-          <button type="button" class="btn btn-outline-primary" id="addBtn" title="Add"><i class="bi bi-plus-circle"></i> <span class="d-none d-xl-inline">Add</span></button>
-          <button type="button" class="btn btn-outline-warning" id="editBtn" title="Edit"><i class="bi bi-pencil-square"></i> <span class="d-none d-xl-inline">Edit</span></button>
-          <button type="button" class="btn btn-outline-danger" id="deleteBtn" title="Delete"><i class="bi bi-trash"></i> <span class="d-none d-xl-inline">Delete</span></button>
-          <button type="button" class="btn btn-outline-success" id="saveBtn" title="Save"><i class="bi bi-save"></i> <span class="d-none d-xl-inline">Save</span></button>
-          <button type="button" class="btn btn-outline-secondary" id="cancelBtn" title="Cancel"><i class="bi bi-x-circle"></i> <span class="d-none d-xl-inline">Cancel</span></button>
-        </div>
-      </aside>
-      <style>
-        .nostro-actions-sidebar {
-          right: 0;
-          top: 0;
-          height: auto;
-          background: rgba(255,255,255,0.95);
-          border-radius: 0 0 0 12px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-        }
-        @media (max-width: 991.98px) {
-          .nostro-actions-sidebar span { display: none !important; }
-        }
-      </style>
+      <!-- Bottom right action buttons -->
     </form>
+    <!-- Right sidebar vertical action bar for buttons -->
+    <div class="nostro-sidebar-action-bar position-absolute d-flex flex-column align-items-center" style="top: 0; right: 0; height: 100%; width: 90px; background: #f4f6fa; border-left: 1px solid #d4d4d4; z-index: 110; justify-content: flex-end; padding-bottom: 24px;">
+      <div class="btn-group-vertical w-100 gap-2" role="group" aria-label="Nostro Actions">
+        <button type="button" class="btn btn-outline-secondary" id="viewBtn" title="View" style="width: 80px;">View</button>
+        <button type="button" class="btn btn-outline-primary" id="addBtn" title="Add" style="width: 80px;">Add</button>
+        <button type="button" class="btn btn-outline-warning" id="editBtn" title="Edit" style="width: 80px;">Edit</button>
+        <button type="button" class="btn btn-outline-danger" id="deleteBtn" title="Delete" style="width: 80px;">Delete</button>
+        <button type="button" class="btn btn-outline-success" id="saveBtn" title="Save" style="width: 80px;">Save</button>
+        <button type="button" class="btn btn-outline-secondary" id="cancelBtn" title="Cancel" style="width: 80px;">Cancel</button>
+      </div>
+    </div>
+    <!-- End form and bottom bar -->
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

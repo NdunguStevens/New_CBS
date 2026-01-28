@@ -14,10 +14,268 @@
   await ServiceLoader.loadSearchService();  // For search functionality
   await ServiceLoader.loadApplicationSearchService(); // For application search modal
   await ServiceLoader.loadClientSearchService(); // For client search modal
+  await ServiceLoader.loadLookupService(); // For dropdown lookups
   
   // Get service
   const LoanApplicationService = window.LoanApplicationService;
   const SearchService = window.SearchService;
+  const LookupService = window.LookupService;
+
+  /**
+   * Load Line of Business dropdown from database
+   */
+  async function loadLineOfBusinessDropdown() {
+    try {
+      console.log('[LoanApplication] Loading Line of Business from database...');
+      console.log('[LoanApplication] LookupService available:', !!LookupService);
+      
+      // Call LookupService.getBusinessLines() which uses p_v1_GetSystemCodes with CodeID='BusinessLineID'
+      const options = await LookupService.getBusinessLines();
+      console.log('[LoanApplication] Received options:', options);
+      console.log('[LoanApplication] Options length:', options?.length);
+      
+      const select = document.getElementById('lineOfBusiness');
+      
+      if (!select) {
+        console.error('[LoanApplication] Line of Business dropdown not found');
+        return;
+      }
+      
+      if (!options || options.length === 0) {
+        console.warn('[LoanApplication] No business lines returned from database');
+        return;
+      }
+      
+      // Clear existing options except the first one (--Select--)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      
+      // Populate with database options
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;  // SubCodeID from t_SystemCodeDetail
+        optionElement.textContent = option.label;  // CodeDescription from t_SystemCodeDetail
+        select.appendChild(optionElement);
+        console.log('[LoanApplication] Added option:', option.value, '-', option.label);
+      });
+      
+      console.log(`[LoanApplication] ✓ Loaded ${options.length} business lines from database`);
+    } catch (error) {
+      console.error('[LoanApplication] Error loading Line of Business:', error);
+    }
+  }
+
+  /**
+   * Load Loan Purpose dropdown from database
+   */
+  async function loadLoanPurposeDropdown() {
+    try {
+      console.log('[LoanApplication] Loading Loan Purpose from database...');
+      
+      const options = await LookupService.getLoanPurposes();
+      const select = document.getElementById('loanPurpose');
+      
+      if (!select) {
+        console.error('[LoanApplication] Loan Purpose dropdown not found');
+        return;
+      }
+      
+      if (!options || options.length === 0) {
+        console.warn('[LoanApplication] No loan purposes returned from database');
+        return;
+      }
+      
+      // Clear existing options except the first one (--Select--)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      
+      // Populate with database options
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+        select.appendChild(optionElement);
+      });
+      
+      console.log(`[LoanApplication] ✓ Loaded ${options.length} loan purposes from database`);
+    } catch (error) {
+      console.error('[LoanApplication] Error loading Loan Purpose:', error);
+    }
+  }
+
+  /**
+   * Load Business Status dropdown from database
+   */
+  async function loadBusinessStatusDropdown() {
+    try {
+      console.log('[LoanApplication] Loading Business Status from database...');
+      
+      const options = await LookupService.getBusinessStatuses();
+      const select = document.getElementById('businessStatus');
+      
+      if (!select) {
+        console.error('[LoanApplication] Business Status dropdown not found');
+        return;
+      }
+      
+      if (!options || options.length === 0) {
+        console.warn('[LoanApplication] No business statuses returned from database');
+        return;
+      }
+      
+      // Clear existing options except the first one (--Select--)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      
+      // Populate with database options
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+        select.appendChild(optionElement);
+      });
+      
+      console.log(`[LoanApplication] ✓ Loaded ${options.length} business statuses from database`);
+    } catch (error) {
+      console.error('[LoanApplication] Error loading Business Status:', error);
+    }
+  }
+
+  /**
+   * Load Collateral Type dropdown from database
+   */
+  async function loadCollateralTypeDropdown() {
+    try {
+      console.log('[LoanApplication] Loading Collateral Type from database...');
+      
+      const options = await LookupService.getCollateralTypes();
+      const select = document.getElementById('collateralType');
+      
+      if (!select) {
+        console.error('[LoanApplication] Collateral Type dropdown not found');
+        return;
+      }
+      
+      if (!options || options.length === 0) {
+        console.warn('[LoanApplication] No collateral types returned from database');
+        return;
+      }
+      
+      // Clear existing options except the first one (--Select--)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      
+      // Populate with database options
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+        select.appendChild(optionElement);
+      });
+      
+      console.log(`[LoanApplication] ✓ Loaded ${options.length} collateral types from database`);
+    } catch (error) {
+      console.error('[LoanApplication] Error loading Collateral Type:', error);
+    }
+  }
+
+  /**
+   * Load StartUp Capital Type dropdown from database
+   */
+  async function loadStartupTypeDropdown() {
+    try {
+      console.log('[LoanApplication] Loading StartUp Capital Type from database...');
+      
+      const options = await LookupService.getStartupTypes();
+      const select = document.getElementById('startupCapital');
+      
+      if (!select) {
+        console.error('[LoanApplication] StartUp Capital dropdown not found');
+        return;
+      }
+      
+      if (!options || options.length === 0) {
+        console.warn('[LoanApplication] No startup types returned from database');
+        return;
+      }
+      
+      // Clear existing options except the first one (--Select--)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      
+      // Populate with database options
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+        select.appendChild(optionElement);
+      });
+      
+      console.log(`[LoanApplication] ✓ Loaded ${options.length} startup types from database`);
+    } catch (error) {
+      console.error('[LoanApplication] Error loading StartUp Capital Type:', error);
+    }
+  }
+
+  /**
+   * Load Loan Limit Type dropdown from database
+   */
+  async function loadLimitTypeDropdown() {
+    try {
+      console.log('[LoanApplication] Loading Loan Limit Type from database...');
+      
+      const options = await LookupService.getLimitTypes();
+      const select = document.getElementById('loanLimitType');
+      
+      if (!select) {
+        console.error('[LoanApplication] Loan Limit Type dropdown not found');
+        return;
+      }
+      
+      if (!options || options.length === 0) {
+        console.warn('[LoanApplication] No limit types returned from database');
+        return;
+      }
+      
+      // Clear existing options except the first one (--Select--)
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+      
+      // Populate with database options
+      options.forEach(option => {
+        const optionElement = document.createElement('option');
+        optionElement.value = option.value;
+        optionElement.textContent = option.label;
+        select.appendChild(optionElement);
+      });
+      
+      console.log(`[LoanApplication] ✓ Loaded ${options.length} limit types from database`);
+    } catch (error) {
+      console.error('[LoanApplication] Error loading Loan Limit Type:', error);
+    }
+  }
+
+  // Load dropdowns in PARALLEL for faster page load
+  console.log('[LoanApplication] Services loaded, now loading dropdowns in parallel...');
+  const dropdownStartTime = performance.now();
+  
+  await Promise.all([
+    loadLineOfBusinessDropdown(),
+    loadLoanPurposeDropdown(),
+    loadBusinessStatusDropdown(),
+    loadCollateralTypeDropdown(),
+    loadStartupTypeDropdown(),
+    loadLimitTypeDropdown()
+  ]);
+  
+  const dropdownEndTime = performance.now();
+  console.log(`[LoanApplication] ✓ All dropdowns loaded in ${(dropdownEndTime - dropdownStartTime).toFixed(0)}ms`);
 
   /**
    * Show a styled confirmation modal (replaces browser confirm())
@@ -113,10 +371,25 @@
   }
 
   /**
+   * Format currency for display
+   */
+  function formatCurrency(value) {
+      if (!value) return '-';
+      const num = typeof value === 'string' ? parseFloat(value.replace(/[^\d.-]/g, '')) : value;
+      if (isNaN(num)) return '-';
+      return new Intl.NumberFormat('en-US', { 
+          style: 'decimal', 
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2 
+      }).format(num);
+  }
+
+  /**
    * Show specialized Submit Loan Application modal with Application ID display
    * @param {Object} options - Configuration options
    * @param {string} options.applicationId - Current Application ID (empty for new)
    * @param {boolean} options.isEdit - Whether editing existing application
+   * @param {Object} options.loanDetails - Loan details to display in summary
    * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled
    */
   function showSubmitLoanModal(options = {}) {
@@ -132,6 +405,7 @@
 
           const isEdit = options.isEdit || false;
           const appId = options.applicationId || '';
+          const loanDetails = options.loanDetails || {};
 
           // Update Application ID display
           const appIdDisplay = document.getElementById('submitAppIdDisplay');
@@ -142,6 +416,21 @@
           if (appLabel) {
               appLabel.textContent = isEdit ? 'Application ID' : 'Creating New';
           }
+
+          // Populate loan details summary
+          const submitBranchName = document.getElementById('submitBranchName');
+          const submitClientName = document.getElementById('submitClientName');
+          const submitProductName = document.getElementById('submitProductName');
+          const submitLoanAmount = document.getElementById('submitLoanAmount');
+          const submitTerm = document.getElementById('submitTerm');
+          const submitInterestRate = document.getElementById('submitInterestRate');
+          
+          if (submitBranchName) submitBranchName.textContent = loanDetails.branchName || '-';
+          if (submitClientName) submitClientName.textContent = loanDetails.clientName || '-';
+          if (submitProductName) submitProductName.textContent = loanDetails.productName || '-';
+          if (submitLoanAmount) submitLoanAmount.textContent = loanDetails.loanAmount ? formatCurrency(loanDetails.loanAmount) : '-';
+          if (submitTerm) submitTerm.textContent = loanDetails.term ? `${loanDetails.term} Months` : '-';
+          if (submitInterestRate) submitInterestRate.textContent = loanDetails.interestRate ? `${loanDetails.interestRate}%` : '-';
 
           // Update heading and message
           const heading = document.getElementById('submitHeading');
@@ -195,6 +484,111 @@
           modalEl.addEventListener('hidden.bs.modal', function onHidden() {
               modalEl.removeEventListener('hidden.bs.modal', onHidden);
               resolve(false);
+          }, { once: true });
+      });
+  }
+
+  /**
+   * Show success modal with new Application ID
+   * @param {Object} options - Configuration options
+   * @param {string} options.applicationId - The new Application ID
+   * @param {Object} options.loanDetails - Loan details to display
+   * @returns {Promise<void>} Resolves when modal is closed
+   */
+  function showSuccessLoanModal(options = {}) {
+      console.log('[SuccessModal] showSuccessLoanModal called with:', options);
+      
+      return new Promise((resolve) => {
+          const modalEl = document.getElementById('successLoanModal');
+          console.log('[SuccessModal] Modal element found:', !!modalEl);
+          
+          if (!modalEl) {
+              console.error('[SuccessModal] ERROR: Modal element #successLoanModal not found in DOM!');
+              // Fallback to alert
+              const appId = options.applicationId || 'N/A';
+              alert(`✅ Loan Application Submitted Successfully!\n\nThe Applied New Loan ID is: ${appId}\n\nPlease note this Application ID for your records.`);
+              clearFormKeepBranch();
+              resolve();
+              return;
+          }
+
+          const appId = options.applicationId || 'N/A';
+          const loanDetails = options.loanDetails || {};
+          
+          console.log('[SuccessModal] Application ID to display:', appId);
+
+          // Display the new Application ID prominently
+          const newAppIdDisplay = document.getElementById('newApplicationIdDisplay');
+          if (newAppIdDisplay) {
+              newAppIdDisplay.textContent = appId;
+              console.log('[SuccessModal] Set newApplicationIdDisplay to:', appId);
+          } else {
+              console.warn('[SuccessModal] newApplicationIdDisplay element not found');
+          }
+
+          // Populate success details summary
+          const successBranchName = document.getElementById('successBranchName');
+          const successClientName = document.getElementById('successClientName');
+          const successProductName = document.getElementById('successProductName');
+          const successLoanAmount = document.getElementById('successLoanAmount');
+          
+          if (successBranchName) successBranchName.textContent = loanDetails.branchName || '-';
+          if (successClientName) successClientName.textContent = loanDetails.clientName || '-';
+          if (successProductName) successProductName.textContent = loanDetails.productName || '-';
+          if (successLoanAmount) successLoanAmount.textContent = loanDetails.loanAmount ? formatCurrency(loanDetails.loanAmount) : '-';
+
+          // Show modal using Bootstrap
+          try {
+              console.log('[SuccessModal] Creating Bootstrap Modal instance...');
+              const modal = new bootstrap.Modal(modalEl, {
+                  backdrop: 'static',
+                  keyboard: false
+              });
+              console.log('[SuccessModal] Showing modal...');
+              modal.show();
+              console.log('[SuccessModal] Modal.show() called successfully');
+          } catch (err) {
+              console.error('[SuccessModal] Error showing Bootstrap modal:', err);
+              // Fallback to alert
+              alert(`✅ Loan Application Submitted Successfully!\n\nThe Applied New Loan ID is: ${appId}\n\nPlease note this Application ID for your records.`);
+              clearFormKeepBranch();
+              resolve();
+              return;
+          }
+
+          // Handle OK button - clear form and close
+          const okBtn = document.getElementById('successOkBtn');
+          if (okBtn) {
+              const newOkBtn = okBtn.cloneNode(true);
+              okBtn.parentNode.replaceChild(newOkBtn, okBtn);
+              
+              newOkBtn.addEventListener('click', function() {
+                  console.log('[SuccessModal] OK button clicked, clearing form...');
+                  // Get modal instance and hide
+                  const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                  if (modalInstance) {
+                      modalInstance.hide();
+                  }
+                  // Clear form but keep branch ID
+                  clearFormKeepBranch();
+                  resolve();
+              });
+          }
+
+          // Handle modal close via X button
+          const closeBtn = modalEl.querySelector('.kairo-close-btn');
+          if (closeBtn) {
+              closeBtn.addEventListener('click', function() {
+                  console.log('[SuccessModal] Close button clicked');
+                  clearFormKeepBranch();
+              });
+          }
+
+          // Handle modal hidden event
+          modalEl.addEventListener('hidden.bs.modal', function onHidden() {
+              console.log('[SuccessModal] Modal hidden');
+              modalEl.removeEventListener('hidden.bs.modal', onHidden);
+              resolve();
           }, { once: true });
       });
   }
@@ -570,8 +964,11 @@ commissionRate.addEventListener('input', calculateEffectiveRate);
 taxRate.addEventListener('input', calculateEffectiveRate);
 
 // Initialize
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
     disableEdit();
+    
+    // Load dropdowns from database
+    await loadLineOfBusinessDropdown();
 });
 
 // Functions
@@ -884,10 +1281,21 @@ async function saveApplication() {
         return;
     }
 
-    // Use the specialized Submit Loan modal with Application ID display
+    // Collect loan details for modal display
+    const loanDetails = {
+        branchName: branchName.value || branchId.value,
+        clientName: clientName.value || clientId.value,
+        productName: productName.value || productId.value,
+        loanAmount: loanAmount.value,
+        term: term.value,
+        interestRate: interestRate.value
+    };
+
+    // Use the specialized Submit Loan modal with Application ID display and loan details
     const confirmed = await showSubmitLoanModal({
         applicationId: currentApplication ? applicationId.value : '',
-        isEdit: !!currentApplication
+        isEdit: !!currentApplication,
+        loanDetails: loanDetails
     });
     
     if (!confirmed) {
@@ -971,31 +1379,162 @@ async function saveApplication() {
     
     async function saveApp() {
         try {
-            console.log('Saving Application:', applicationData);
+            console.log('[SaveApplication] Saving Application:', applicationData);
+            console.log('[SaveApplication] Is new application:', !currentApplication);
+            
+            // Track if this is a new application BEFORE the API call
+            const isNewApplication = !currentApplication;
             
             // Use the unified create/update method which calls p_AddEditWFLoanApplications
-            const result = currentApplication 
-                ? await LoanApplicationService.updateLoanApplication(applicationData)
-                : await LoanApplicationService.createLoanApplication(applicationData);
+            const result = isNewApplication 
+                ? await LoanApplicationService.createLoanApplication(applicationData)
+                : await LoanApplicationService.updateLoanApplication(applicationData);
+
+            console.log('[SaveApplication] API Result:', result);
+            console.log('[SaveApplication] Result data:', result.data);
+            console.log('[SaveApplication] Result Details:', result.Details);
 
             if (result.success) {
                 disableEdit();
                 
-                // Extract Returned ApplicationID
-                // The SP with IsOutPutRequired=1 should return the ID in the data
-                const responseData = result.data.Details02 ? result.data.Details02[0] : (result.data || {});
-                const newAppId = responseData.ApplicationID || responseData.Value || result.data.ApplicationID;
+                // Extract Returned ApplicationID - check multiple possible locations
+                console.log('[SaveApplication] Extracting ApplicationID from response...');
+                console.log('[SaveApplication] result.data:', result.data);
+                console.log('[SaveApplication] result.Details:', result.Details);
+                console.log('[SaveApplication] result.data.Details02:', result.data?.Details02);
+                
+                let newAppId = null;
+                
+                // Try different response structures
+                // Check result.Details first (direct on result object)
+                if (result.Details && result.Details.length > 0) {
+                    let rawAppId = result.Details[0].ApplicationID || result.Details[0].Value;
+                    // Handle format like "0603165028:20APPR:1:_:0:Appraisal:_" - extract just the ID
+                    if (rawAppId && rawAppId.includes(':')) {
+                        newAppId = rawAppId.split(':')[0];
+                        console.log('[SaveApplication] Extracted AppId from Details (parsed):', newAppId);
+                    } else {
+                        newAppId = rawAppId;
+                        console.log('[SaveApplication] Found AppId in Details:', newAppId);
+                    }
+                }
+                // Check if result.data is an array
+                else if (Array.isArray(result.data) && result.data.length > 0) {
+                    let rawAppId = result.data[0].ApplicationID || result.data[0].Value;
+                    if (rawAppId && rawAppId.includes(':')) {
+                        newAppId = rawAppId.split(':')[0];
+                        console.log('[SaveApplication] Extracted AppId from data array (parsed):', newAppId);
+                    } else {
+                        newAppId = rawAppId;
+                        console.log('[SaveApplication] Found AppId in data array:', newAppId);
+                    }
+                }
+                // Check result.data.Details02
+                else if (result.data?.Details02 && result.data.Details02.length > 0) {
+                    let rawAppId = result.data.Details02[0].ApplicationID || result.data.Details02[0].Value;
+                    if (rawAppId && rawAppId.includes(':')) {
+                        newAppId = rawAppId.split(':')[0];
+                    } else {
+                        newAppId = rawAppId;
+                    }
+                    console.log('[SaveApplication] Found AppId in Details02:', newAppId);
+                }
+                // Check result.data.Details
+                else if (result.data?.Details && result.data.Details.length > 0) {
+                    let rawAppId = result.data.Details[0].ApplicationID || result.data.Details[0].Value;
+                    if (rawAppId && rawAppId.includes(':')) {
+                        newAppId = rawAppId.split(':')[0];
+                    } else {
+                        newAppId = rawAppId;
+                    }
+                    console.log('[SaveApplication] Found AppId in data.Details:', newAppId);
+                }
+                // Check result.data.ApplicationID directly
+                else if (result.data?.ApplicationID) {
+                    let rawAppId = result.data.ApplicationID;
+                    if (rawAppId && rawAppId.includes(':')) {
+                        newAppId = rawAppId.split(':')[0];
+                    } else {
+                        newAppId = rawAppId;
+                    }
+                    console.log('[SaveApplication] Found AppId in data.ApplicationID:', newAppId);
+                }
+                // Check result.ApplicationID directly
+                else if (result.ApplicationID) {
+                    let rawAppId = result.ApplicationID;
+                    if (rawAppId && rawAppId.includes(':')) {
+                        newAppId = rawAppId.split(':')[0];
+                    } else {
+                        newAppId = rawAppId;
+                    }
+                    console.log('[SaveApplication] Found AppId in result.ApplicationID:', newAppId);
+                }
+                
+                console.log('[SaveApplication] Final extracted ApplicationID:', newAppId);
 
-                if (!currentApplication && newAppId) {
-                    applicationId.value = newAppId;
-                    showMessage(`Loan applied successfully! Application ID: ${newAppId}`, 'success');
-                    
-                    // Update current application state
-                    applicationData.ApplicationID = newAppId;
-                    currentApplication = applicationData;
+                if (isNewApplication) {
+                    // NEW APPLICATION - need to get the ApplicationID
+                    if (newAppId) {
+                        applicationId.value = newAppId;
+                        applicationData.ApplicationID = newAppId;
+                        currentApplication = applicationData;
+                        
+                        // Show success modal with the new Application ID
+                        await showSuccessLoanModal({
+                            applicationId: newAppId,
+                            loanDetails: loanDetails
+                        });
+                    } else {
+                        // API didn't return ApplicationID - try to fetch the latest
+                        console.log('[SaveApplication] No ApplicationID in response, fetching latest...');
+                        showMessage('Processing... Retrieving new Application ID...', 'info');
+                        
+                        try {
+                            // Wait for database to commit
+                            await new Promise(resolve => setTimeout(resolve, 1500));
+                            
+                            // Fetch the latest applications for this branch
+                            const latestResult = await LoanApplicationService.getLatestApplicationID(branchId.value.trim());
+                            console.log('[SaveApplication] Latest applications result:', latestResult);
+                            
+                            if (latestResult.success && latestResult.Details && latestResult.Details.length > 0) {
+                                // Sort by ApplicationID descending (newest first)
+                                const apps = latestResult.Details.sort((a, b) => {
+                                    return (b.ApplicationID || '').localeCompare(a.ApplicationID || '');
+                                });
+                                
+                                const latestAppId = apps[0]?.ApplicationID;
+                                console.log('[SaveApplication] Retrieved latest ApplicationID:', latestAppId);
+                                
+                                if (latestAppId) {
+                                    applicationId.value = latestAppId;
+                                    applicationData.ApplicationID = latestAppId;
+                                    currentApplication = applicationData;
+                                    
+                                    // Show success modal with the retrieved Application ID
+                                    await showSuccessLoanModal({
+                                        applicationId: latestAppId,
+                                        loanDetails: loanDetails
+                                    });
+                                } else {
+                                    showMessage('Loan application submitted successfully. Please check application list for your new ID.', 'success');
+                                    clearFormKeepBranch();
+                                }
+                            } else {
+                                showMessage('Loan application submitted successfully. Please check application list for your new ID.', 'success');
+                                clearFormKeepBranch();
+                            }
+                        } catch (fetchError) {
+                            console.error('[SaveApplication] Error fetching latest ApplicationID:', fetchError);
+                            showMessage('Loan application submitted successfully. Please check application list for your new ID.', 'success');
+                            clearFormKeepBranch();
+                        }
+                    }
                 } else {
+                    // UPDATE - show message and clear form
                     currentApplication = applicationData;
                     showMessage('Application saved successfully', 'success');
+                    clearFormKeepBranch();
                 }
                 
             } else {
@@ -1033,7 +1572,11 @@ async function saveApplication() {
                                 currentApplication = applicationData;
                                 disableEdit();
                                 
-                                showMessage(`Loan applied successfully! Application ID: ${latestAppId}`, 'success');
+                                // Show success modal with the retrieved Application ID
+                                await showSuccessLoanModal({
+                                    applicationId: latestAppId,
+                                    loanDetails: loanDetails
+                                });
                                 console.log('Retrieved latest Application ID:', latestAppId);
                                 return;
                             }
@@ -1043,6 +1586,7 @@ async function saveApplication() {
                         disableEdit();
                         currentApplication = applicationData;
                         showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                        clearFormKeepBranch();
                         
                     } catch (fetchError) {
                         console.error('Error fetching latest application ID:', fetchError);
@@ -1050,6 +1594,7 @@ async function saveApplication() {
                         disableEdit();
                         currentApplication = applicationData;
                         showMessage('Loan application submitted. Please check the application list for your new application ID.', 'success');
+                        clearFormKeepBranch();
                     }
                 } else {
                     showMessage(result.message || 'Failed to save application', 'error');
@@ -1518,11 +2063,15 @@ function loadApplicationData(data) {
     loanAmount.value = data.LoanAmount || data.Amount || '';
     currencyId.value = data.CurrencyID || 'ETB';
     term.value = data.LoanTerm || data.Term || '';
-    interestRate.value = data.InterestRate || data.EffectiveRate || '';
-    commissionRate.value = data.CommissionRate || '';
-    taxRate.value = data.TaxRate || '';
-    effectiveRate.value = data.EffectiveRate || '';
-    spread.value = data.Spread || '';
+    
+    // Use helper for numeric fields that can be 0 (should display 0, not empty)
+    const getNumericValue = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
+    
+    interestRate.value = getNumericValue(data.InterestRate) || getNumericValue(data.EffectiveRate) || '';
+    commissionRate.value = getNumericValue(data.CommissionRate);
+    taxRate.value = getNumericValue(data.TaxRate);
+    effectiveRate.value = getNumericValue(data.EffectiveRate);
+    spread.value = getNumericValue(data.Spread);
     fileNumber.value = data.FileNumber || '';
     applicationStatus.value = data.WFAppStatus || data.ApplicationStatus || data.Status || '';
     salesOfficerId.value = data.SalesOfficerID || '';
@@ -1542,10 +2091,13 @@ function loadApplicationData(data) {
             const businessDetails = typeof data.BusinessDetails === 'object' 
                 ? data.BusinessDetails 
                 : JSON.parse(data.BusinessDetails);
-                
-            monthlyProfit.value = businessDetails.MonthlyProfit || '';
-            monthlyTurnOver.value = businessDetails.MonthlyTurnOver || '';
-            totalAssets.value = businessDetails.TotalAssets || '';
+            
+            // Use helper for numeric fields that can be 0
+            const getNum = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
+            
+            monthlyProfit.value = getNum(businessDetails.MonthlyProfit);
+            monthlyTurnOver.value = getNum(businessDetails.MonthlyTurnOver);
+            totalAssets.value = getNum(businessDetails.TotalAssets);
             businessLocation.value = businessDetails.BusinessLocation || '';
             businessStatus.value = businessDetails.BusinessStatus || '';
             startupCapital.value = businessDetails.StartUpCapitalCollatelar || businessDetails.StartupCapital || '';
@@ -1556,9 +2108,12 @@ function loadApplicationData(data) {
         }
     } else {
         // Try to get business fields directly from data if BusinessDetails is not available
-        monthlyProfit.value = data.MonthlyProfit || '';
-        monthlyTurnOver.value = data.MonthlyTurnOver || '';
-        totalAssets.value = data.TotalAssets || '';
+        // Use helper for numeric fields that can be 0
+        const getNum = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
+        
+        monthlyProfit.value = getNum(data.MonthlyProfit);
+        monthlyTurnOver.value = getNum(data.MonthlyTurnOver);
+        totalAssets.value = getNum(data.TotalAssets);
         businessLocation.value = data.BusinessLocation || '';
         businessStatus.value = data.BusinessStatus || '';
         startupCapital.value = data.StartupCapital || '';
