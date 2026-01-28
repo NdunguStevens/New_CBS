@@ -1,224 +1,169 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Interest Rates</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-interest-rates.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="account-interest-rates.css?v=20250128" />
 </head>
 <body>
-  <div class="ir-window" data-ir-window>
-    <div class="ir-title-bar" role="banner" aria-label="Window title bar">
-      <div class="ir-title-bar__left">
-        <span class="ir-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="ir-title-bar__text">1010 ::</span>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left">
+        <i class="bi bi-percent de-title-bar__icon"></i>
+        <span class="de-title-bar__text">Interest Rates</span>
       </div>
-      <div class="ir-title-bar__right" aria-label="Window controls">
-        <button class="ir-title-btn" type="button" data-ir-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="ir-title-btn" type="button" data-ir-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="ir-title-btn close" type="button" data-ir-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right">
+        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <div class="ir-main">
-      <div class="ir-content" role="region" aria-label="Interest Rates">
-        <div class="ir-scroll">
-          <div class="ir-top" role="group" aria-label="Rate settings">
-            <div class="ir-top-grid">
-              <div class="ir-top-left" aria-label="Rate type and expiry">
-                <label class="ir-label ir-label--blue" for="rateType">Rate Type</label>
-                <select id="rateType" class="ir-select bs-select bs-select">
-                  <option></option>
-                </select>
-
-                <label class="ir-label ir-label--blue" for="advanceType">Advance Type</label>
-                <select id="advanceType" class="ir-select bs-select bs-select">
-                  <option></option>
-                </select>
-
-                <label class="ir-label" for="baseRate">Base Rate</label>
-                <input id="baseRate" class="ir-input ir-input--small ir-input--bold bs-input-text bs-input-text" type="text" value="0.0000" />
-
-                <div></div>
-                <div></div>
-
-                <label class="ir-label ir-label--blue" for="expiryDate">Expiry Date</label>
-                <select id="expiryDate" class="ir-select bs-select bs-select">
-                  <option>--Select--</option>
-                </select>
-
-                <div></div>
-                <div></div>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Rate Settings</span></header>
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid de-form-grid--3col">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="rateType">Rate Type</label>
+                <select id="rateType" name="rateType" class="de-select bs-select"><option></option></select>
               </div>
-
-              <div class="ir-top-right" aria-label="Effective date and reference">
-                <label class="ir-label ir-label--blue" for="effectiveDate">Effective Date</label>
-                <div class="ir-effective">
-                  <select id="effectiveDate" class="ir-select ir-select--wide bs-select bs-select">
-                    <option>--Select--</option>
-                  </select>
-                  <button class="ir-btn-lookup" type="button" data-ir-effective-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="effectiveDate">Effective Date</label>
+                <div class="de-input-group">
+                  <select id="effectiveDate" name="effectiveDate" class="de-select bs-select"><option>--Select--</option></select>
+                  <button class="de-btn-lookup" type="button" data-lookup="effectiveDate"><i class="bi bi-search"></i></button>
                 </div>
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="advanceType">Advance Type</label>
+                <select id="advanceType" name="advanceType" class="de-select bs-select"><option></option></select>
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="refId">Reference ID</label>
+                <input id="refId" name="refId" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="baseRate">Base Rate</label>
+                <input id="baseRate" name="baseRate" type="text" class="de-input bs-input-text de-input--bold" value="0.0000" />
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="expiryDate">Expiry Date</label>
+                <select id="expiryDate" name="expiryDate" class="de-select bs-select"><option>--Select--</option></select>
+              </div>
+            </div>
+          </form>
+        </section>
 
-                <label class="ir-label ir-label--blue" for="refId">Ref ID</label>
-                <input id="refId" class="ir-input ir-input--ref bs-input-text bs-input-text" type="text" />
+        <section class="de-card">
+          <header class="de-card__header">
+            <span class="de-card__title">Amount Slab Wise Rate Of Interest</span>
+            <div class="de-card__actions">
+              <button class="de-btn-icon" type="button" data-nav="prev" title="Previous"><i class="bi bi-chevron-left"></i></button>
+              <button class="de-btn-icon" type="button" data-nav="next" title="Next"><i class="bi bi-chevron-right"></i></button>
+            </div>
+          </header>
+          <div class="de-card__body">
+            <div class="de-slab-grid">
+              <div class="de-slab-header">
+                <div></div><div>From</div><div>To</div><div></div><div>Mark Up/Down</div><div>Effective Rate</div>
+              </div>
+              <div class="de-slab-row">
+                <label>Amount</label>
+                <input id="amountFrom1" type="text" class="de-input bs-input-text" />
+                <input id="amountTo1" type="text" class="de-input bs-input-text" />
+                <select class="de-select bs-select"><option>--Select--</option></select>
+                <input type="text" class="de-input bs-input-text" />
+                <input type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-slab-row">
+                <label>2.</label>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+                <select class="de-select bs-select"><option>--Select--</option></select>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-slab-row">
+                <label>3.</label>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+                <select class="de-select bs-select"><option>--Select--</option></select>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-slab-row">
+                <label>4.</label>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+                <select class="de-select bs-select"><option>--Select--</option></select>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-slab-row">
+                <label>5.</label>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+                <select class="de-select bs-select"><option>--Select--</option></select>
+                <input type="text" class="de-input bs-input-text" /><input type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-slab-row">
+                <label></label><div></div><div></div><label>Penalty Rate</label>
+                <input id="penaltyRate" type="text" class="de-input bs-input-text" /><div></div>
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="ir-section" role="group" aria-label="Amount slab wise rate of interest">
-            <div class="ir-section-header">
-              <span>Amount Slab Wise Rate Of Interest</span>
-              <div class="ir-arrows" aria-label="Navigate">
-                <button class="ir-arrow" type="button" data-ir-prev aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
-                <button class="ir-arrow" type="button" data-ir-next aria-label="Next"><i class="bi bi-chevron-right"></i></button>
-              </div>
-            </div>
-
-            <div class="ir-slab">
-              <div class="ir-slab-head">
-                <div></div>
-                <div class="ir-head-center">From</div>
-                <div class="ir-head-center">To</div>
-                <div></div>
-                <div class="ir-head-center">Mark Up / Down</div>
-                <div class="ir-head-center">Effective Rate</div>
-              </div>
-
-              <div class="ir-slab-rows">
-                <div class="ir-slab-row">
-                  <label class="ir-slab-label" for="amountFrom1">Amount</label>
-                  <input id="amountFrom1" class="ir-input bs-input-text bs-input-text" type="text" />
-                  <input id="amountTo1" class="ir-input bs-input-text bs-input-text" type="text" />
-                  <select class="ir-select ir-select--slim bs-select bs-select"><option>--Select--</option></select>
-                  <input class="ir-input ir-input--mu bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input ir-input--rate bs-input-text bs-input-text" type="text" />
-                </div>
-
-                <div class="ir-slab-row">
-                  <div class="ir-slab-num">2.</div>
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <select class="ir-select ir-select--slim bs-select bs-select"><option>--Select--</option></select>
-                  <input class="ir-input ir-input--mu bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input ir-input--rate bs-input-text bs-input-text" type="text" />
-                </div>
-
-                <div class="ir-slab-row">
-                  <div class="ir-slab-num">3.</div>
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <select class="ir-select ir-select--slim bs-select bs-select"><option>--Select--</option></select>
-                  <input class="ir-input ir-input--mu bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input ir-input--rate bs-input-text bs-input-text" type="text" />
-                </div>
-
-                <div class="ir-slab-row">
-                  <div class="ir-slab-num">4.</div>
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <select class="ir-select ir-select--slim bs-select bs-select"><option>--Select--</option></select>
-                  <input class="ir-input ir-input--mu bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input ir-input--rate bs-input-text bs-input-text" type="text" />
-                </div>
-
-                <div class="ir-slab-row">
-                  <div class="ir-slab-num">5.</div>
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input bs-input-text bs-input-text" type="text" />
-                  <select class="ir-select ir-select--slim bs-select bs-select"><option>--Select--</option></select>
-                  <input class="ir-input ir-input--mu bs-input-text bs-input-text" type="text" />
-                  <input class="ir-input ir-input--rate bs-input-text bs-input-text" type="text" />
-                </div>
-
-                <div class="ir-slab-row ir-slab-row--penalty">
-                  <div></div>
-                  <div></div>
-                  <div></div>
-                  <label class="ir-slab-label" for="penaltyRate">Penalty Rate</label>
-                  <input id="penaltyRate" class="ir-input bs-input-text bs-input-text" type="text" />
-                  <div></div>
-                </div>
-              </div>
+        <section class="de-card de-card--grid">
+          <header class="de-card__header"><span class="de-card__title">Interest Rates List</span><span class="de-record-count" id="recordCount">0 records</span></header>
+          <div class="de-card__body de-card__body--grid">
+            <div class="de-table-wrap">
+              <table class="de-table" id="interestRatesGrid">
+                <thead><tr><th>Ref No</th><th>Rate Type</th><th>Advance</th><th>Effective</th><th>Base Rate</th></tr></thead>
+                <tbody><tr class="de-table__empty"><td colspan="5">No records to display.</td></tr></tbody>
+              </table>
             </div>
           </div>
+        </section>
 
-          <div class="ir-grid" role="region" aria-label="Interest rates list">
-            <div class="ir-grid-head">
-              <div>Reference No.</div>
-              <div>Amount 1</div>
-              <div>Rate 1</div>
-              <div>Amount 2</div>
-              <div>Rate 2</div>
-              <div>Amount 3</div>
-              <div>Rate 3</div>
-              <div>Amount 4</div>
-              <div>Rate 4</div>
-              <div>Amount 5</div>
-              <div>Rate 5</div>
-            </div>
-            <div class="ir-grid-body">
-              <div class="ir-empty">No records to display.</div>
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+          </header>
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-audit-grid">
+              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
             </div>
           </div>
-
-          <div class="ir-section-header ir-section-header--bts">Behind The Scene</div>
-          <div class="ir-bts" role="group" aria-label="Behind the scene">
-            <div class="ir-bts-grid">
-              <div class="ir-bts-cell">
-                <label class="ir-label" for="createdBy">Created By</label>
-                <input id="createdBy" type="text" class="ir-input" readonly />
-              </div>
-              <div class="ir-bts-cell">
-                <label class="ir-label" for="modifiedBy">Modified By</label>
-                <input id="modifiedBy" type="text" class="ir-input" readonly />
-              </div>
-              <div class="ir-bts-cell">
-                <label class="ir-label" for="supervisedBy">Supervised By</label>
-                <input id="supervisedBy" type="text" class="ir-input" readonly />
-              </div>
-
-              <div class="ir-bts-cell">
-                <label class="ir-label" for="createdOn">Created On</label>
-                <input id="createdOn" type="text" class="ir-input" readonly />
-              </div>
-              <div class="ir-bts-cell">
-                <label class="ir-label" for="modifiedOn">Modified On</label>
-                <input id="modifiedOn" type="text" class="ir-input" readonly />
-              </div>
-              <div class="ir-bts-cell">
-                <label class="ir-label" for="supervisedOn">Supervised On</label>
-                <input id="supervisedOn" type="text" class="ir-input" readonly />
-              </div>
-            </div>
-          </div>
-
-          <div class="ir-message" role="status"><span></span></div>
-        </div>
-
-        <div class="ir-status-bar" aria-hidden="true"></div>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="ir-preview" aria-label="Preview area"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
         </div>
       </aside>
-    </div>
-  </div>
+    </main>
 
+    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+  </div>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-interest-rates.js"></script>
+  <script src="account-interest-rates.js?v=20250128"></script>
 </body>
 </html>
-
-
