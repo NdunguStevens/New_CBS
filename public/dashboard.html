@@ -3066,6 +3066,11 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">Sales Contract Registration</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#salesContractRegistrationModal iframe'); if(iframe && iframe.contentWindow) { iframe.contentWindow.location.reload(); } })();"
+              aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
