@@ -298,6 +298,17 @@
       return getSystemCodeOptions("BuySellID");
     }
 
+      async getSignatoryTypes() {
+      return getSystemCodeOptions("SignatoryTypeID");
+    }
+
+          async getClientPortfolioTypes() {
+      return getSystemCodeOptions("ClientPortfolioType");
+    }
+
+         async getMandates() {
+      return getSystemCodeOptions("AgentMandateID");
+    }
     // Treasury: Buy/Sell dropdown (data-lookup="BuySell" => LookupService.getBuySell)
     async getBuySell() {
       // Prefer an env-specific CodeID, but fall back to generic BuySellID.
