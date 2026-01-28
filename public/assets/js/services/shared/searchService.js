@@ -8,8 +8,12 @@
     return;
   }
 
-  const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
-  const SEARCH_ENDPOINT = `${SYSTEM_CODES_BASE_URL}/api/OldAPI`;
+  // All search requests must go through baseUrlCommon/api/OldAPI (no extra env keys)
+  const BASE_URL = (Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
+  const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
+
+  // Configurable search timeout (default: 30 seconds)
+  const SEARCH_TIMEOUT_MS = CONFIG.searchTimeoutMs || 30000;
 
   function pad2(n) {
     return String(n).padStart(2, "0");
@@ -45,9 +49,9 @@
       // Match sample RequestTime formatting (avoid touching CoreApi globally)
       envelope.RequestTime = formatRequestTime(new Date());
 
-      // Add a timeout wrapper to prevent hanging
+      // Add a timeout wrapper to prevent hanging (configurable, default 30s)
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error(`Search request timeout (>${5000}ms)`)), 5000)
+        setTimeout(() => reject(new Error(`Search request timeout (>${SEARCH_TIMEOUT_MS}ms)`)), SEARCH_TIMEOUT_MS)
       );
 
       try {

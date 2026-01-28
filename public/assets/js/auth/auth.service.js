@@ -15,6 +15,11 @@ class AuthService {
             branchID: branchId
         };
 
+        console.log('🔐 Auth Login Attempt:');
+        console.log('  URL:', url);
+        console.log('  Operator ID:', operatorId);
+        console.log('  Branch:', branchId);
+
         try {
             const response = await fetch(url, {
                 method: 'POST',
@@ -25,6 +30,8 @@ class AuthService {
                 body: JSON.stringify(payload)
             });
 
+            console.log('✓ Auth Response Status:', response.status, response.statusText);
+
             // The API might return 200 with an error code inside, or 4xx/5xx
             // But let's check HTTP status first
             if (!response.ok) {
@@ -34,16 +41,21 @@ class AuthService {
             }
 
             const data = await response.json();
+            console.log('✓ Auth Response Data:', data);
 
             // Expected logic: statusCode 200 means success
             if (data.statusCode === 200 && data.entity) {
                 this.setSession(data.entity);
+                console.log('✓ Login successful, session saved');
                 return { success: true, data: data.entity };
             } else {
+                console.warn('⚠ Auth returned statusCode:', data.statusCode);
                 return { success: false, message: data.message || 'Login failed' };
             }
         } catch (error) {
-            console.error('Login error:', error);
+            console.error('❌ Login error:', error);
+            console.error('❌ Error message:', error.message);
+            console.error('❌ Auth server URL was:', url);
             return { success: false, message: error.message || 'Network connection failed' };
         }
     }
@@ -78,7 +90,18 @@ class AuthService {
     static logout() {
         const storageKey = 'nimble_auth_session';
         localStorage.removeItem(storageKey);
-        window.location.replace("login.html");
+        // Use absolute path to prevent relative path resolution issues in nested modules
+        const loginPath = '/login.html';
+        // If inside an iframe, redirect the top window
+        if (window.self !== window.top) {
+            try {
+                window.top.location.replace(loginPath);
+            } catch (e) {
+                window.location.replace(loginPath);
+            }
+        } else {
+            window.location.replace(loginPath);
+        }
     }
 
     /**

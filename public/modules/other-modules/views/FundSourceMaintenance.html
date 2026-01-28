@@ -20,132 +20,121 @@
       <form id="fund-source-form" class="cm-shell-form" autocomplete="off" novalidate>
         <div class="content-scroll">
           <!-- Funder Identification Section -->
-          <div class="form-card">
-            <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-              <div class="cbs-field">
-                <label class="cbs-label" for="funderId">Funder ID</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="funderId" name="FunderID">
-                  <button type="button" class="btn btn-outline-primary" id="openFunderSearch" title="Search Funder">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
+          <div class="form-row">
+            <div class="col">
+              <label class="bs-label" for="funderId">Funder ID</label>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <input type="text" class="bs-input-text" id="funderId" name="FunderID">
+                <button type="button" class="bs-btn" id="openFunderSearch" title="Search Funder" style="padding:0.25rem 0.5rem;">
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="funderName">Funder Name</label>
-                <input type="text" class="form-control" id="funderName">
-              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="funderName">Funder Name</label>
+              <input type="text" class="bs-input-text" id="funderName">
             </div>
           </div>
 
           <!-- Fund Source Details Section -->
-          <div class="form-card">
-            <div class="card-header">
-              <h3><i class="bi bi-card-list"></i> Fund Source Details</h3>
+          <div class="section-header"><i class="bi bi-card-list"></i> Fund Source Details</div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label label-blue" for="address1">Address 1</label>
+              <input type="text" class="bs-input-text" id="address1" required aria-required="true">
             </div>
-            <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-              <div class="cbs-field">
-                <label class="cbs-label" for="address1">Address 1</label>
-                <input type="text" class="form-control" id="address1">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="address2">Address 2</label>
-                <input type="text" class="form-control" id="address2">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="city">City</label>
-                <select class="form-select" id="city">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="country">Country</label>
-                <select class="form-select" id="country">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="zipCode">Zip Code</label>
-                <input type="text" class="form-control" id="zipCode">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="emailId">Email ID</label>
-                <input type="email" class="form-control" id="emailId">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="phone1">Phone 1</label>
-                <input type="text" class="form-control" id="phone1">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="phone2">Phone 2</label>
-                <input type="text" class="form-control" id="phone2">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="mobile">Mobile</label>
-                <input type="text" class="form-control" id="mobile">
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="faxNo">Fax No</label>
-                <input type="text" class="form-control" id="faxNo">
-              </div>
-
-              <div class="cbs-field full-width">
-                <label class="cbs-label" for="contactPerson">Contact Person</label>
-                <input type="text" class="form-control" id="contactPerson">
-              </div>
-
-              <div class="cbs-field full-width">
-                <label class="cbs-label" for="remarks">Remarks</label>
-                <textarea class="form-control" id="remarks" rows="3"></textarea>
-              </div>
+            <div class="col">
+              <label class="bs-label" for="address2">Address 2</label>
+              <input type="text" class="bs-input-text" id="address2">
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label label-blue" for="city">City</label>
+              <select class="bs-select" id="city" required aria-required="true">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="bs-label label-blue" for="country">Country</label>
+              <select class="bs-select" id="country" required aria-required="true">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="zipCode">Zip Code</label>
+              <input type="text" class="bs-input-text" id="zipCode">
+            </div>
+            <div class="col">
+              <label class="bs-label" for="emailId">Email ID</label>
+              <input type="email" class="bs-input-text" id="emailId">
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="phone1">Phone 1</label>
+              <input type="text" class="bs-input-text" id="phone1">
+            </div>
+            <div class="col">
+              <label class="bs-label" for="phone2">Phone 2</label>
+              <input type="text" class="bs-input-text" id="phone2">
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="mobile">Mobile</label>
+              <input type="text" class="bs-input-text" id="mobile">
+            </div>
+            <div class="col">
+              <label class="bs-label" for="faxNo">Fax No</label>
+              <input type="text" class="bs-input-text" id="faxNo">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col">
+              <label class="bs-label" for="contactPerson">Contact Person</label>
+              <input type="text" class="bs-input-text" id="contactPerson">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="col">
+              <label class="bs-label" for="remarks">Remarks</label>
+              <textarea class="bs-textarea" id="remarks" rows="3"></textarea>
             </div>
           </div>
 
           <!-- Behind The Scene Section -->
-          <div class="scene-card">
-            <div class="scene-header">
-              <h3><i class="bi bi-info-circle"></i> Behind The Scene</h3>
+          <div class="section-header"><i class="bi bi-info-circle"></i> Behind The Scene</div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="createdBy">Created By</label>
+              <input type="text" class="bs-input-text" id="createdBy" readonly>
             </div>
-            <div class="cbs-grid cbs-grid--bts">
-              <div class="cbs-field">
-                <label class="cbs-label" for="createdBy">Created By</label>
-                <input type="text" class="form-control" id="createdBy" readonly>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="modifiedBy">Modified By</label>
-                <input type="text" class="form-control" id="modifiedBy" readonly>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="supervisedBy">Supervised By</label>
-                <input type="text" class="form-control" id="supervisedBy" readonly>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="createdOn">Created On</label>
-                <input type="text" class="form-control" id="createdOn" readonly>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="modifiedOn">Modified On</label>
-                <input type="text" class="form-control" id="modifiedOn" readonly>
-              </div>
-
-              <div class="cbs-field">
-                <label class="cbs-label" for="supervisedOn">Supervised On</label>
-                <input type="text" class="form-control" id="supervisedOn" readonly>
-              </div>
+            <div class="col">
+              <label class="bs-label" for="modifiedBy">Modified By</label>
+              <input type="text" class="bs-input-text" id="modifiedBy" readonly>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="supervisedBy">Supervised By</label>
+              <input type="text" class="bs-input-text" id="supervisedBy" readonly>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="createdOn">Created On</label>
+              <input type="text" class="bs-input-text" id="createdOn" readonly>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="modifiedOn">Modified On</label>
+              <input type="text" class="bs-input-text" id="modifiedOn" readonly>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="supervisedOn">Supervised On</label>
+              <input type="text" class="bs-input-text" id="supervisedOn" readonly>
             </div>
           </div>
 
@@ -155,26 +144,25 @@
     </div>
 
     <!-- Action Buttons Sidebar -->
-    <aside class="action-sidebar cm-legacy-actions" aria-label="Actions">
-      <div class="action-spacer"></div>
-      <div class="action-buttons-group cm-legacy-actions__group">
-        <button type="button" class="btn-sidebar btn-view cm-shell__action">
-          <i class="bi bi-eye-fill"></i> View
+    <aside class="action-panel" aria-label="Actions" style="width:140px;min-width:120px;">
+      <div class="action-buttons cm-legacy-actions__group" style="display:flex;flex-direction:column;gap:0.7rem;">
+        <button type="button" class="bs-btn btn-view cm-shell__action" style="border:2px solid #2196f3;color:#2196f3;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:0.4em;font-weight:500;">
+          <i class="bi bi-eye-fill"></i> <span>View</span>
         </button>
-        <button type="button" class="btn-sidebar cm-shell__action">
-          <i class="bi bi-plus-circle"></i> Add
+        <button type="button" class="bs-btn btn-add cm-shell__action" style="border:2px solid #43a047;color:#43a047;background:#f6fffa;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:0.4em;font-weight:500;">
+          <i class="bi bi-plus-circle"></i> <span>Add</span>
         </button>
-        <button type="button" class="btn-sidebar cm-shell__action">
-          <i class="bi bi-pencil-fill"></i> Edit
+        <button type="button" class="bs-btn btn-edit cm-shell__action" style="border:2px solid #ffa726;color:#ffa726;background:#fffbe6;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:0.4em;font-weight:500;">
+          <i class="bi bi-pencil-fill"></i> <span>Edit</span>
         </button>
-        <button type="button" class="btn-sidebar cm-shell__action">
-          <i class="bi bi-trash-fill"></i> Delete
+        <button type="button" class="bs-btn btn-delete cm-shell__action" style="border:2px solid #e74c3c;color:#e74c3c;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:0.4em;font-weight:500;">
+          <i class="bi bi-trash-fill"></i> <span>Delete</span>
         </button>
-        <button type="button" class="btn-sidebar btn-save cm-shell__action">
-          <i class="bi bi-save-fill"></i> Save
+        <button type="button" class="bs-btn btn-save cm-shell__action" style="border:2px solid #1565c0;color:#1565c0;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:0.4em;font-weight:500;">
+          <i class="bi bi-save-fill"></i> <span>Save</span>
         </button>
-        <button type="button" class="btn-sidebar btn-cancel cm-shell__action" data-always-enabled>
-          <i class="bi bi-x-circle"></i> Cancel
+        <button type="button" class="bs-btn btn-cancel cm-shell__action" style="border:2px solid #c0392b;color:#c0392b;background:#fff;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:0.4em;font-weight:500;" data-always-enabled>
+          <i class="bi bi-x-circle"></i> <span>Cancel</span>
         </button>
       </div>
     </aside>
@@ -233,6 +221,7 @@
       });
     });
   </script>
+  <script src="../../../assets/js/services/otherModuleService/otherModuleService.js"></script>
   <script src="../../../assets/js/pages/other-modules/views/FundSourceMaintenance.js"></script>
 </body>
 

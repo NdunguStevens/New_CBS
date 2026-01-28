@@ -5,61 +5,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cheque Book</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="account-cheque-book.css" />
   <link rel="stylesheet" href="dataentry-theme.css" />
-  <style>
-    /* Toast Styles */
-    .toast-notification {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      padding: 10px 20px;
-      border-radius: 4px;
-      background: #333;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 9999;
-      transition: transform 0.3s ease;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .toast-notification--visible {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .toast--success {
-      background-color: var(--success, #28a745);
-    }
-
-    .toast--error {
-      background-color: var(--danger, #dc3545);
-    }
-
-    .toast--info {
-      background-color: var(--danger, #dc3545);
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 
 <body>
   <div class="cb-window" data-cb-window>
     <!-- ... (rest of the window content) ... -->
     <div class="cb-title-bar" role="banner" aria-label="Window title bar">
-      <!-- ... -->
-    </div>
-
-    <!-- ... -->
-    <!-- Place toast inside main container or body -->
-    <div id="toast" class="toast-notification">
-      <i class="bi bi-info-circle"></i>
-      <span id="toastMessage"></span>
+      <div class="cb-title-bar__left">
+        <span class="cb-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
+        <span class="cb-title-bar__text">1010 ::</span>
+      </div>
+      <div class="cb-title-bar__right" aria-label="Window controls">
+        <button class="cb-title-btn" type="button" data-cb-refresh title="Refresh" aria-label="Refresh"><i
+            class="bi bi-arrow-clockwise"></i></button>
+        <button class="cb-title-btn" type="button" data-cb-minimize title="Minimize" aria-label="Minimize"><i
+            class="bi bi-dash-lg"></i></button>
+        <button class="cb-title-btn close" type="button" data-cb-close title="Close" aria-label="Close"><i
+            class="bi bi-x-lg"></i></button>
+      </div>
     </div>
 
     <div class="cb-main">

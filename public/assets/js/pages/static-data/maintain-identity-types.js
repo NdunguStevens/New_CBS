@@ -16,6 +16,9 @@
     lastLoadedRow: null,
     identityTypeId: "",
     updateCount: 0,
+    lastSearchTableId: "",
+    identityTypeSearchFirstRefId: "",
+    identityTypeSearchLastRefId: "",
   };
 
   function qs(sel, root = document) {
@@ -27,12 +30,52 @@
   }
 
   function setToast(message, variant = "success") {
+    // Prefer SweetAlert2 (matches other modernized static-data pages)
+    if (window.Swal) {
+      const icon =
+        variant === "success"
+          ? "success"
+          : variant === "danger"
+            ? "error"
+            : variant === "warning"
+              ? "warning"
+              : "info";
+
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
+    // Fallback: Bootstrap toast markup
     const toast = qs("#formToast");
     if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2500);
+
+    toast.classList.remove("d-none", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info");
+    const bg =
+      variant === "success"
+        ? "text-bg-success"
+        : variant === "danger"
+          ? "text-bg-danger"
+          : variant === "warning"
+            ? "text-bg-warning"
+            : "text-bg-info";
+    toast.classList.add(bg);
+
+    const body = qs("#formToastBody", toast) || toast.querySelector(".toast-body") || toast;
+    body.textContent = message;
+
+    toast.classList.add("show");
+    window.setTimeout(() => {
+      toast.classList.remove("show");
+      toast.classList.add("d-none");
+    }, 2500);
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -198,8 +241,9 @@
       Format: format,
       CreatedBy: isNew ? operatorId : (state.lastLoadedRow?.CreatedBy || operatorId),
       CreatedOn: isNew ? now : (state.lastLoadedRow?.CreatedOn || state.lastLoadedRow?.CreatedDate || now),
-      ModifiedBy: isNew ? "" : operatorId,
-      ModifiedOn: isNew ? "" : now,
+      // Many modules store Modified* even for new records; keep it consistent and predictable.
+      ModifiedBy: operatorId,
+      ModifiedOn: now,
       SupervisedBy: "",
       UpdateCount: isNew ? 0 : (state.updateCount || 0),
       NewRecord: isNew ? 1 : 0,
@@ -235,10 +279,20 @@
         return;
       }
 
-      // Reload into View.
-      setMode(MODES.VIEW);
-      await handleViewOrSearch();
+      // Show audit info briefly after save (visual confirmation), then clear.
+      if (qs("#CreatedBy")) qs("#CreatedBy").value = String(payload.CreatedBy ?? "");
+      if (qs("#CreatedOn")) qs("#CreatedOn").value = String(payload.CreatedOn ?? "");
+      if (qs("#ModifiedBy")) qs("#ModifiedBy").value = String(payload.ModifiedBy ?? "");
+      if (qs("#ModifiedOn")) qs("#ModifiedOn").value = String(payload.ModifiedOn ?? "");
+
       setToast("Saved.", "success");
+
+      // Clear right after so user can continue with the next record.
+      window.setTimeout(() => {
+        clearFormData({ keepId: false });
+        setMode(MODES.VIEW);
+        updateActionButtons();
+      }, 400);
     } catch (e) {
       console.error(e);
       setToast(e?.message || "Save failed.", "danger");
@@ -427,6 +481,325 @@
     } catch {
       return "web_portal";
     }
+  }
+
+  function getBranchId() {
+    try {
+      const session = window.AuthService?.getSession?.();
+      return session?.branchId || session?.branchID || session?.OurBranchID || "";
+    } catch {
+      return "";
+    }
+  }
+
+  function getSearchBaseUrl() {
+    const env = window.Environment || {};
+    return (env.baseUrlSystemCodes || env.baseUrlCommon || "http://localhost:5059").replace(/\/+$/g, "");
+  }
+
+  async function postSearchOldApi(requestData) {
+    if (!window.CoreApi) throw new Error("CoreApi missing");
+    const envelope = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+    return window.CoreApi.post(`${getSearchBaseUrl()}/api/OldAPI`, envelope);
+  }
+
+  function openIdentityTypeSearchPanel() {
+    const modalElement = qs("#identityTypeLookupModal");
+    if (!modalElement) {
+      setToast("Search dialog not found.", "danger");
+      return;
+    }
+
+    const ModalCtor = window.bootstrap?.Modal;
+    if (!ModalCtor) {
+      setToast("Bootstrap Modal not available.", "danger");
+      return;
+    }
+
+    const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+    modalInstance.show();
+
+    resetIdentityTypeSearchPanel();
+    const idInput = qs("#identityTypeSearchId");
+    if (idInput) setTimeout(() => idInput.focus(), 250);
+
+    // Default behavior: list all records on open.
+    void performIdentityTypeSearch();
+  }
+
+  function closeIdentityTypeSearchPanel() {
+    const modalElement = qs("#identityTypeLookupModal");
+    if (!modalElement) return;
+    const ModalCtor = window.bootstrap?.Modal;
+    if (!ModalCtor) return;
+    const modalInstance = ModalCtor.getInstance(modalElement);
+    if (modalInstance) modalInstance.hide();
+  }
+
+  function resetIdentityTypeSearchPanel() {
+    const form = qs("#identityTypeLookupForm");
+    const results = qs("#identityTypeSearchResults");
+    const empty = qs("#identityTypeSearchEmpty");
+    const loading = qs("#identityTypeSearchLoading");
+    if (form) form.reset();
+    if (results) results.innerHTML = "";
+    if (empty) {
+      empty.style.display = "block";
+      empty.textContent = "No identity types found.";
+    }
+    if (loading) loading.classList.add("d-none");
+
+    state.identityTypeSearchFirstRefId = "";
+    state.identityTypeSearchLastRefId = "";
+    updateIdentityTypeSearchPagerButtons();
+  }
+
+  function updateIdentityTypeSearchPagerButtons() {
+    const prevBtn = qs("#identityTypeSearchPrev");
+    const nextBtn = qs("#identityTypeSearchNext");
+    if (prevBtn) prevBtn.disabled = !state.identityTypeSearchFirstRefId;
+    if (nextBtn) nextBtn.disabled = !state.identityTypeSearchLastRefId;
+  }
+
+  function pickRefId(row) {
+    if (!row || typeof row !== "object") return "";
+    const direct = row.RefID ?? row.RefId ?? row.refId ?? row.refID;
+    if (direct != null && String(direct).trim()) return String(direct).trim();
+
+    // Case-insensitive scan
+    const keys = Object.keys(row);
+    const match = keys.find((k) => k.toLowerCase() === "refid" || k.toLowerCase() === "ref_id");
+    if (match && row[match] != null && String(row[match]).trim()) return String(row[match]).trim();
+    return "";
+  }
+
+  async function performIdentityTypeSearch(eventOrOptions) {
+    let direction = "first";
+    if (eventOrOptions && typeof eventOrOptions === "object") {
+      if (typeof eventOrOptions.preventDefault === "function") {
+        eventOrOptions.preventDefault();
+      } else {
+        direction = eventOrOptions.direction || "first";
+      }
+    }
+
+    const idValue = (qs("#identityTypeSearchId")?.value || "").trim();
+    const descValue = (qs("#identityTypeSearchDesc")?.value || "").trim();
+    const fmtValue = (qs("#identityTypeSearchFormat")?.value || "").trim();
+
+    const idMode = qs("#identityTypeSearchModeId")?.value || "Like";
+    const descMode = qs("#identityTypeSearchModeDesc")?.value || "Like";
+    const fmtMode = qs("#identityTypeSearchModeFormat")?.value || "Like";
+
+    const results = qs("#identityTypeSearchResults");
+    const empty = qs("#identityTypeSearchEmpty");
+    const loading = qs("#identityTypeSearchLoading");
+
+    if (results) results.innerHTML = "";
+    if (empty) empty.style.display = "none";
+    if (loading) loading.classList.remove("d-none");
+
+    const clauses = [];
+    const buildClause = (col, mode, val) => {
+      if (!val) return null;
+      const safe = val.replace(/'/g, "''");
+      return mode === "Exact" ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+    };
+
+    // Column names vary slightly across environments; keep common variants.
+    const idClause = buildClause("IdentityType", idMode, idValue) || buildClause("IdentificationType", idMode, idValue);
+    const descClause = buildClause("Description", descMode, descValue) || buildClause("IdentityTypeDescription", descMode, descValue) || buildClause("IdentificationTypeDescription", descMode, descValue);
+    const fmtClause = buildClause("Format", fmtMode, fmtValue);
+    [idClause, descClause, fmtClause].forEach((c) => c && clauses.push(c));
+
+    // If no filters, list all records (requested behavior).
+    const whereStmt = clauses.length ? clauses.join(" AND ") : "1=1";
+
+    const candidateTableIds = [
+      state.lastSearchTableId,
+      "IdentityType",
+      "IdentityTypeID",
+      "IdentificationType",
+      "IdentificationTypeID",
+    ].filter(Boolean);
+
+    const basePayload = {
+      WhereStmt: whereStmt,
+      AdvFilterString: "",
+      PrevOrNext: "1",
+      RefID: "",
+      OperatorID: getOperatorId(),
+      ModuleID: 1000,
+      OurBranchID: getBranchId(),
+    };
+
+    const pagingCandidates =
+      direction === "next"
+        ? ["2", "3"]
+        : direction === "prev"
+          ? ["0", "-1"]
+          : ["1"];
+
+    if (direction === "next" && !state.identityTypeSearchLastRefId) {
+      setToast("Next page is not available.", "warning");
+      return;
+    }
+    if (direction === "prev" && !state.identityTypeSearchFirstRefId) {
+      setToast("Previous page is not available.", "warning");
+      return;
+    }
+
+    if (direction === "next") {
+      basePayload.RefID = state.identityTypeSearchLastRefId;
+    }
+    if (direction === "prev") {
+      basePayload.RefID = state.identityTypeSearchFirstRefId;
+    }
+
+    try {
+      let response = null;
+      let usedTableId = null;
+      let usedPrevOrNext = null;
+
+      for (const tableId of candidateTableIds) {
+        for (const prevOrNext of pagingCandidates) {
+          try {
+            const payload = { ...basePayload, TableID: tableId, PrevOrNext: prevOrNext };
+            response = await postSearchOldApi(payload);
+            usedTableId = tableId;
+            usedPrevOrNext = prevOrNext;
+
+            // If backend returns a structured error, treat it as a failed attempt.
+            if (response && typeof response.success === "boolean" && !response.success) {
+              const msg = String(response.message || "").toLowerCase();
+              // Common failure: wrong table id.
+              if (msg.includes("table") || msg.includes("invalid") || msg.includes("not found")) {
+                continue;
+              }
+            }
+
+            break;
+          } catch {
+            continue;
+          }
+        }
+        if (response) break;
+      }
+
+      let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || response?.data || [];
+      if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+
+      if (!rows.length) {
+        if (empty) {
+          empty.textContent = clauses.length ? "No identity types matched the filters." : "No identity types found.";
+          empty.style.display = "block";
+        }
+
+        // If a paging click returned no rows, disable that direction so it doesn't loop forever.
+        if (direction === "next") state.identityTypeSearchLastRefId = "";
+        if (direction === "prev") state.identityTypeSearchFirstRefId = "";
+        updateIdentityTypeSearchPagerButtons();
+        return;
+      }
+
+      if (usedTableId) state.lastSearchTableId = usedTableId;
+
+      // Update paging reference IDs from results.
+      const firstRef = pickRefId(rows[0]);
+      const lastRef = pickRefId(rows[rows.length - 1]);
+      const details = response?.Details || {};
+      const prevRefFromResponse = details.PrevRefID ?? details.PrevRefId ?? details.prevRefId ?? response?.PrevRefID ?? response?.PrevRefId;
+      const nextRefFromResponse = details.NextRefID ?? details.NextRefId ?? details.nextRefId ?? response?.NextRefID ?? response?.NextRefId;
+      const refFromResponse = details.RefID ?? details.RefId ?? details.refId ?? response?.RefID ?? response?.RefId;
+
+      state.identityTypeSearchFirstRefId = (firstRef || prevRefFromResponse || "").toString().trim();
+      state.identityTypeSearchLastRefId = (lastRef || nextRefFromResponse || refFromResponse || "").toString().trim();
+      updateIdentityTypeSearchPagerButtons();
+
+      if (results) {
+        results.innerHTML = rows
+          .map((r, idx) => {
+            const id = r.IdentityType || r.IdentificationType || r.IdentityTypeID || r.IdentificationTypeID || "";
+            const desc = r.Description || r.IdentityTypeDescription || r.IdentificationTypeDescription || "";
+            const fmt = r.Format || r.format || "";
+            return `<tr data-result-index="${idx}" style="cursor: pointer;">
+              <td>${id}</td>
+              <td>${desc}</td>
+              <td>${fmt}</td>
+              <td class="text-end"><button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button></td>
+            </tr>`;
+          })
+          .join("");
+
+        results.querySelectorAll("button[data-result-index]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const idx = Number(btn.getAttribute("data-result-index"));
+            const row = rows[idx];
+            const selectedId = row?.IdentityType || row?.IdentificationType || row?.IdentityTypeID || row?.IdentificationTypeID || "";
+            if (qs("#IdentificationType")) qs("#IdentificationType").value = String(selectedId);
+            closeIdentityTypeSearchPanel();
+            await handleViewOrSearch();
+          });
+        });
+
+        results.querySelectorAll("tr[data-result-index]").forEach((tr) => {
+          tr.addEventListener("dblclick", async () => {
+            const idx = Number(tr.getAttribute("data-result-index"));
+            const row = rows[idx];
+            const selectedId = row?.IdentityType || row?.IdentificationType || row?.IdentityTypeID || row?.IdentificationTypeID || "";
+            if (qs("#IdentificationType")) qs("#IdentificationType").value = String(selectedId);
+            closeIdentityTypeSearchPanel();
+            await handleViewOrSearch();
+          });
+        });
+      }
+    } catch (err) {
+      console.error("[MaintainIdentityTypes] Search failed:", err);
+      if (empty) {
+        empty.textContent = err?.message || "Search failed.";
+        empty.style.display = "block";
+      }
+    } finally {
+      if (loading) loading.classList.add("d-none");
+    }
+  }
+
+  function wireIdentityTypeSearchPanel() {
+    const form = qs("#identityTypeLookupForm");
+    const submitBtn = qs("#identityTypeSearchSubmit");
+    const resetBtn = qs("#identityTypeSearchReset");
+    const refreshBtn = qs("#identityTypeSearchRefresh");
+    const prevBtn = qs("#identityTypeSearchPrev");
+    const nextBtn = qs("#identityTypeSearchNext");
+
+    form?.addEventListener("submit", performIdentityTypeSearch);
+    submitBtn?.addEventListener("click", performIdentityTypeSearch);
+    resetBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      resetIdentityTypeSearchPanel();
+      void performIdentityTypeSearch();
+    });
+    refreshBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      resetIdentityTypeSearchPanel();
+      void performIdentityTypeSearch();
+    });
+
+    prevBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      void performIdentityTypeSearch({ direction: "prev" });
+    });
+    nextBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      void performIdentityTypeSearch({ direction: "next" });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const modalElement = qs("#identityTypeLookupModal");
+      if (!modalElement) return;
+      const isVisible = modalElement.classList.contains("show");
+      if (e.key === "Escape" && isVisible) closeIdentityTypeSearchPanel();
+    });
   }
 
   async function ensureServicesLoaded() {
@@ -627,7 +1000,11 @@
 
     cancelBtn?.addEventListener("click", () => void handleCancel());
 
-    searchBtn?.addEventListener("click", () => void handleViewOrSearch());
+    // Search icon opens the search modal (View button / Enter still loads a record by ID)
+    searchBtn?.addEventListener("click", (e) => {
+      e.preventDefault();
+      openIdentityTypeSearchPanel();
+    });
 
     qs("#IdentificationType")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -644,6 +1021,7 @@
   window.addEventListener("load", () => {
     bindModeButtons();
     bindActions();
+    wireIdentityTypeSearchPanel();
     setMode(MODES.VIEW);
     updateActionButtons();
   });

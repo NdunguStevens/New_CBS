@@ -1,54 +1,32 @@
 document.addEventListener('DOMContentLoaded', function () {
-      // Helper to open inline "modal"
-      function openInlineModal(url) {
-        const mainContent = document.getElementById('main-product-content');
-        const container = document.getElementById('data-entry-container');
-        const iframe = document.getElementById('data-entry-iframe');
+  const dataEntryContainer = document.getElementById('data-entry-container');
+  const dataEntryIframe = document.getElementById('data-entry-iframe');
 
-        if (mainContent && container && iframe) {
-          mainContent.classList.add('d-none');
-          container.classList.remove('d-none');
-          // Append ?inline=true to URL
-          const separator = url.includes('?') ? '&' : '?';
-          iframe.src = url + separator + 'inline=true';
-        }
+  // Open data entry module
+  function openDataEntry(url) {
+    if (dataEntryContainer && dataEntryIframe) {
+      dataEntryContainer.style.display = 'block';
+      const separator = url.includes('?') ? '&' : '?';
+      dataEntryIframe.src = url + separator + 'inline=true';
+    }
+  }
+
+  // Close data entry module
+  window.closeModalWindow = function () {
+    if (dataEntryContainer && dataEntryIframe) {
+      dataEntryContainer.style.display = 'none';
+      dataEntryIframe.src = '';
+    }
+  };
+
+  // Handle sidebar item clicks
+  const sidebarItems = document.querySelectorAll('.pm-sidebar-item');
+  sidebarItems.forEach(item => {
+    item.addEventListener('click', function () {
+      const module = this.getAttribute('data-module');
+      if (module) {
+        openDataEntry(module);
       }
-
-      // Exposed global for child pages to call
-      window.closeModalWindow = function () {
-        const mainContent = document.getElementById('main-product-content');
-        const container = document.getElementById('data-entry-container');
-        const iframe = document.getElementById('data-entry-iframe');
-
-        if (mainContent && container && iframe) {
-          container.classList.add('d-none');
-          mainContent.classList.remove('d-none');
-          iframe.src = ''; // Clear source to stop processing
-        }
-      };
-
-      // Get all Data Entry nav items
-      const navItems = document.querySelectorAll('.cm-legacy-nav__item');
-
-      const subModules = [
-        { name: 'Product GL Interface', url: 'product-gl-interface.html', modalId: 'productGLInterfaceModal' },
-        { name: 'Product Documents', url: 'product-documents.html', modalId: 'productDocumentsModal' },
-        { name: 'Dormant Account', url: 'dormant-account.html', modalId: 'dormantAccountModal' },
-        { name: 'Settings', url: 'settings.html', modalId: 'settingsModal' },
-        { name: 'User Defined Fields', url: 'user-defined-fields.html', modalId: 'userDefinedFieldsModal' },
-        { name: 'Product Charges', url: 'product-charges.html', modalId: 'productChargesModal' },
-        { name: 'Product Notification', url: 'product-notification.html', modalId: 'productNotificationModal' }
-      ];
-
-      navItems.forEach(btn => {
-        const foundModule = subModules.find(m => btn.textContent.includes(m.name));
-        if (foundModule) {
-          btn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('Opening inline:', foundModule.name);
-            openInlineModal(foundModule.url);
-          });
-        }
-      });
     });
+  });
+});

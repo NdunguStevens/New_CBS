@@ -59,12 +59,24 @@
         const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
 
         if (val === 'CurrentMonth') {
-            dtFromDate.valueAsDate = firstDay;
-            dtToDate.valueAsDate = now;
+            const toYMD = (d) => {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            };
+            dtFromDate.value = toYMD(firstDay);
+            dtToDate.value = toYMD(now);
         } else if (val === 'CurrentPrevMonth') {
             const prevMonthFirstDay = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-            dtFromDate.valueAsDate = prevMonthFirstDay;
-            dtToDate.valueAsDate = now;
+            const toYMD = (d) => {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            };
+            dtFromDate.value = toYMD(prevMonthFirstDay);
+            dtToDate.value = toYMD(now);
         }
         // DateRange logic is manual
     }

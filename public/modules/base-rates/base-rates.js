@@ -1,523 +1,793 @@
-// Kairo Banking Application - Base Rates JavaScript
+// Base Rates (Charges & Rates) - UI-only implementation
+(function () {
+    /** @typedef {{ effectiveDate: string, baseRate: string }} RateRow */
 
-// ========================================
-// STATE MANAGEMENT
-// ========================================
-let currentMode = 'view'; // view, add, edit
-let selectedBaseRateId = null;
-let baseRateData = [];
+    const $ = (id) => document.getElementById(id);
 
-// ========================================
-// INITIALIZATION
-// ========================================
-document.addEventListener('DOMContentLoaded', function() {
-    // Check if loaded in iframe/modal and hide header
-    if (window.self !== window.top || window.opener) {
-        document.body.classList.add('in-modal');
-    }
-    
-    initializeForm();
-    loadBaseRateData();
-    initializeTableRows();
-});
+    const els = {
+        // Header fields
+        baseRateId: $('BaseRateID'),
+        baseRateName: $('BaseRateName'),
+        currencyId: $('CurrencyID'),
+        currencyName: $('CurrencyName'),
+        baseRateType: $('BaseRateType'),
 
-function initializeForm() {
-    disableFormFields();
-    console.log('Base Rates form initialized');
-}
+        // Detail fields
+        effectiveDate: $('EffectiveDate'),
+        effectiveDateNative: $('EffectiveDateNative'),
+        btnEffectiveDatePicker: $('btnEffectiveDatePicker'),
+        baseRateValue: $('BaseRateValue'),
 
-function initializeTableRows() {
-    // Make existing table rows selectable
-    const tableRows = document.querySelectorAll('#baseRateTableBody tr');
-    tableRows.forEach(row => {
-        row.addEventListener('click', function() {
-            // Remove selection from other rows
-            document.querySelectorAll('#baseRateTableBody tr').forEach(r => {
-                r.classList.remove('selected');
-            });
-            // Add selection to clicked row
-            this.classList.add('selected');
-        });
-    });
-}
+        // Command buttons
+        cmdNew: $('cmdNew'),
+        cmdAlter: $('cmdAlter'),
+        cmdRemove: $('cmdRemove'),
+        cmdUpdate: $('cmdUpdate'),
+        cmdClear: $('cmdClear'),
 
-// ========================================
-// SIDEBAR TOGGLE
-// ========================================
-function toggleSubmenu(button) {
-    button.classList.toggle('collapsed');
-}
+        // Action buttons
+        btnView: $('btnView'),
+        btnAdd: $('btnAdd'),
+        btnEdit: $('btnEdit'),
+        btnDelete: $('btnDelete'),
+        btnSave: $('btnSave'),
+        btnCancel: $('btnCancel'),
 
-// ========================================
-// MODAL FUNCTIONS
-// ========================================
-function openModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) {
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
-}
+        // Title bar
+        btnRefresh: $('btnRefresh'),
 
-function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-    }
-}
+        // Lookups
+        btnLookupBaseRate: $('btnLookupBaseRate'),
+        btnLookupCurrency: $('btnLookupCurrency'),
 
-// Close modal when clicking outside
-document.addEventListener('click', function(event) {
-    if (event.target.classList.contains('kairo-modal')) {
-        closeModal(event.target.id);
-    }
-});
+        // Lookup popup
+        lookupOverlay: $('lookupOverlay'),
+        lookupTitle: $('lookupTitle'),
+        lookupId: $('lookupId'),
+        lookupDesc: $('lookupDesc'),
+        lookupGridBody: $('lookupGridBody'),
+        btnLookupSearch: $('btnLookupSearch'),
+        btnLookupClear: $('btnLookupClear'),
+        btnLookupSelect: $('btnLookupSelect'),
+        btnLookupCancel: $('btnLookupCancel'),
+        btnLookupClose: $('btnLookupClose'),
 
-// Close modal on Escape key
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        const activeModal = document.querySelector('.kairo-modal.active');
-        if (activeModal) {
-            closeModal(activeModal.id);
-        }
-    }
-});
-
-// Expose closeModal globally for iframe communication
-window.closeModal = closeModal;
-
-// ========================================
-// CRUD OPERATIONS
-// ========================================
-
-// New button - Prepare form for new entry
-function handleNew() {
-    currentMode = 'new';
-    enableFormFields();
-    document.getElementById('baseRateId').disabled = true;
-    document.getElementById('currencyId').disabled = true;
-    document.getElementById('baseRateType').disabled = true;
-    
-    // Enable only Effective Date and Base Rate
-    document.getElementById('effectiveDate').disabled = false;
-    document.getElementById('baseRate').disabled = false;
-    
-    showStatusMessage('Enter effective date and base rate', 'info');
-}
-
-// Alter button - Enable editing of selected row
-function handleAlter() {
-    const selectedRow = document.querySelector('#baseRateTableBody tr.selected');
-    if (!selectedRow) {
-        showStatusMessage('Please select a row from the table to alter', 'warning');
-        return;
-    }
-    
-    currentMode = 'alter';
-    document.getElementById('effectiveDate').disabled = false;
-    document.getElementById('baseRate').disabled = false;
-    
-    showStatusMessage('You can now edit the selected record', 'info');
-}
-
-// Update button - Save changes and add to datagrid
-function handleUpdate() {
-    const effectiveDate = document.getElementById('effectiveDate').value;
-    const baseRate = document.getElementById('baseRate').value;
-    
-    if (!effectiveDate || !baseRate) {
-        showStatusMessage('Please enter effective date and base rate', 'error');
-        return;
-    }
-    
-    // Add new row to datagrid
-    addRowToDatagrid(effectiveDate, baseRate);
-    
-    // Clear the input fields
-    document.getElementById('effectiveDate').value = '';
-    document.getElementById('baseRate').value = '';
-    
-    showStatusMessage('Record added to datagrid successfully', 'success');
-}
-
-// Remove button - Delete selected row from datagrid
-function handleRemove() {
-    const selectedRow = document.querySelector('#baseRateTableBody tr.selected');
-    if (!selectedRow) {
-        showStatusMessage('Please select a row from the table to remove', 'warning');
-        return;
-    }
-    
-    if (confirm('Are you sure you want to remove this record?')) {
-        selectedRow.remove();
-        showStatusMessage('Record removed from datagrid', 'success');
-    }
-}
-
-// Clear button - Reset form fields
-function handleClear() {
-    document.getElementById('effectiveDate').value = '';
-    document.getElementById('baseRate').value = '';
-    document.getElementById('baseRateId').value = '';
-    document.getElementById('currencyId').value = '';
-    document.getElementById('baseRateType').selectedIndex = 0;
-    
-    const selectedRow = document.querySelector('#baseRateTableBody tr.selected');
-    if (selectedRow) {
-        selectedRow.classList.remove('selected');
-    }
-    
-    disableFormFields();
-    showStatusMessage('Form cleared', 'info');
-}
-
-// Add row to datagrid
-function addRowToDatagrid(effectiveDate, baseRate) {
-    const tableBody = document.getElementById('baseRateTableBody');
-    const newRow = document.createElement('tr');
-    
-    // Format date
-    const date = new Date(effectiveDate);
-    const formattedDate = date.toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-    }).replace(/ /g, '/');
-    
-    newRow.innerHTML = `
-        <td>${formattedDate}</td>
-        <td>${baseRate}</td>
-    `;
-    
-    // Make row selectable
-    newRow.addEventListener('click', function() {
-        // Remove selection from other rows
-        document.querySelectorAll('#baseRateTableBody tr').forEach(row => {
-            row.classList.remove('selected');
-        });
-        // Add selection to clicked row
-        this.classList.add('selected');
-    });
-    
-    tableBody.appendChild(newRow);
-}
-
-function handleView() {
-    if (!selectedBaseRateId) {
-        showStatusMessage('Please select a base rate record to view', 'info');
-        return;
-    }
-    
-    currentMode = 'view';
-    disableFormFields();
-    loadBaseRateDetails(selectedBaseRateId);
-    showStatusMessage('Viewing base rate details', 'info');
-}
-
-function handleAdd() {
-    currentMode = 'add';
-    clearForm();
-    enableFormFields();
-    document.getElementById('baseRateId').disabled = true;
-    
-    // Enable Save and Cancel buttons
-    document.querySelector('.btn-save').disabled = false;
-    document.querySelector('.btn-cancel').disabled = false;
-    
-    showStatusMessage('Enter new base rate details', 'info');
-}
-
-function handleEdit() {
-    if (!selectedBaseRateId) {
-        showStatusMessage('Please select a base rate record to edit', 'info');
-        return;
-    }
-    
-    currentMode = 'edit';
-    enableFormFields();
-    document.getElementById('baseRateId').disabled = true;
-    
-    // Enable Save and Cancel buttons
-    document.querySelector('.btn-save').disabled = false;
-    document.querySelector('.btn-cancel').disabled = false;
-    
-    showStatusMessage('Edit mode enabled', 'info');
-}
-
-function handleSave() {
-    if (!validateForm()) {
-        showStatusMessage('Please fill in all required fields', 'error');
-        return;
-    }
-    
-    const formData = {
-        baseRateId: document.getElementById('baseRateId').value,
-        currencyId: document.getElementById('currencyId').value,
-        baseRateType: document.getElementById('baseRateType').value,
-        effectiveDate: document.getElementById('effectiveDate').value,
-        baseRate: document.getElementById('baseRate').value,
-        expiryDate: document.getElementById('expiryDate').value,
-        minRate: document.getElementById('minRate').value,
-        maxRate: document.getElementById('maxRate').value,
-        rateSource: document.getElementById('rateSource').value,
-        status: document.getElementById('status').value,
-        description: document.getElementById('description').value,
-        remarks: document.getElementById('remarks').value
+        // Grid
+        gridBody: $('ratesGridBody')
     };
-    
-    if (currentMode === 'add') {
-        // Simulate API call for adding
-        console.log('Adding new base rate:', formData);
-        showStatusMessage('Base rate record added successfully', 'success');
-        baseRateData.push(formData);
-    } else if (currentMode === 'edit') {
-        // Simulate API call for updating
-        console.log('Updating base rate:', formData);
-        showStatusMessage('Base rate record updated successfully', 'success');
-    }
-    
-    disableEdit();
-    loadBaseRateData();
-    updateAuditTrail();
-}
 
-function handleDelete() {
-    if (!selectedBaseRateId) {
-        showStatusMessage('Please select a base rate record to delete', 'info');
-        return;
-    }
-    
-    if (confirm('Are you sure you want to delete this base rate record?')) {
-        // Simulate API call for deletion
-        console.log('Deleting base rate ID:', selectedBaseRateId);
-        showStatusMessage('Base rate record deleted successfully', 'success');
-        baseRateData = baseRateData.filter(rate => rate.baseRateId !== selectedBaseRateId);
-        clearForm();
-        loadBaseRateData();
-        selectedBaseRateId = null;
-    }
-}
+    const MODE = {
+        VIEW: 'VIEW',
+        ADD: 'ADD',
+        EDIT: 'EDIT'
+    };
 
-function handleCancel() {
-    if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
-        disableEdit();
-        if (selectedBaseRateId) {
-            loadBaseRateDetails(selectedBaseRateId);
-        } else {
-            clearForm();
+    /** @type {keyof typeof MODE} */
+    let mode = MODE.VIEW;
+
+    /** @type {RateRow[]} */
+    let rows = [];
+
+    let selectedIndex = -1;
+    let isDetailEditing = false;
+
+    // Lookup popup state
+    let lookupMode = null; // 'base-rate' | 'currency'
+    let lookupSelectedIndex = -1;
+    let lookupRows = [];
+
+    // Demo lookup data (replace with API later)
+    const LOOKUP_DATA = {
+        'base-rate': [
+            { id: 'BR001', name: 'Base Rate - Standard' },
+            { id: 'BR002', name: 'Base Rate - Premium' },
+            { id: 'BR003', name: 'Base Rate - Corporate' }
+        ],
+        currency: [
+            { id: 'USD', name: 'US Dollar' },
+            { id: 'EUR', name: 'Euro' },
+            { id: 'GBP', name: 'British Pound' },
+            { id: 'KES', name: 'Kenyan Shilling' },
+            { id: 'UGX', name: 'Ugandan Shilling' }
+        ]
+    };
+
+    // In-memory store for demo (keyed by BaseRateID)
+    /** @type {Map<string, { header: any, rows: RateRow[], audit: any }>} */
+    const store = new Map();
+
+    function setAuditFields({ createdBy, createdOn, modifiedBy, modifiedOn, supervisedBy, supervisedOn }) {
+        $('CreatedBy').value = createdBy || '';
+        $('CreatedOn').value = createdOn || '';
+        $('ModifiedBy').value = modifiedBy || '';
+        $('ModifiedOn').value = modifiedOn || '';
+        $('SupervisedBy').value = supervisedBy || '';
+        $('SupervisedOn').value = supervisedOn || '';
+    }
+
+    function nowStamp() {
+        const d = new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        return `${pad2(d.getDate())} ${d.toLocaleString('en-US', { month: 'short' })} ${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function normalizeId(id) {
+        return String(id || '').trim();
+    }
+
+    function pad2(n) {
+        return String(n).padStart(2, '0');
+    }
+
+    function formatIsoToDisplay(iso) {
+        const v = String(iso || '').trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+        const [y, m, d] = v.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    function parseDisplayToIso(display) {
+        const raw = String(display || '').trim();
+        if (!raw) return '';
+
+        // Accept dd/mm/yyyy or dd-mm-yyyy or dd mm yyyy
+        const m = raw.match(/^(\d{1,2})\s*[\/\-\s]\s*(\d{1,2})\s*[\/\-\s]\s*(\d{4})$/);
+        if (!m) return '';
+
+        const dd = Number(m[1]);
+        const mm = Number(m[2]);
+        const yyyy = Number(m[3]);
+        if (!Number.isFinite(dd) || !Number.isFinite(mm) || !Number.isFinite(yyyy)) return '';
+        if (yyyy < 1900 || yyyy > 2500) return '';
+
+        // Validate using a Date roundtrip
+        const dt = new Date(Date.UTC(yyyy, mm - 1, dd));
+        if (dt.getUTCFullYear() !== yyyy || (dt.getUTCMonth() + 1) !== mm || dt.getUTCDate() !== dd) return '';
+
+        return `${yyyy}-${pad2(mm)}-${pad2(dd)}`;
+    }
+
+    function getEffectiveDateIso() {
+        const nativeVal = String(els.effectiveDateNative?.value || '').trim();
+        if (nativeVal) return nativeVal;
+
+        const displayVal = String(els.effectiveDate?.value || '').trim();
+        const parsed = parseDisplayToIso(displayVal);
+        return parsed;
+    }
+
+    function setEffectiveDateIso(iso) {
+        const v = String(iso || '').trim();
+        if (els.effectiveDateNative) els.effectiveDateNative.value = v;
+        if (els.effectiveDate) els.effectiveDate.value = formatIsoToDisplay(v);
+    }
+
+    function resetDetailInputs() {
+        if (els.effectiveDate) els.effectiveDate.value = '';
+        if (els.effectiveDateNative) els.effectiveDateNative.value = '';
+        els.baseRateValue.value = '';
+        selectedIndex = -1;
+        isDetailEditing = false;
+    }
+
+    function resetForm() {
+        els.baseRateId.value = '';
+        els.baseRateName.value = '';
+        els.currencyId.value = '';
+        els.currencyName.value = '';
+        els.baseRateType.value = 'ADVANCE';
+        rows = [];
+        resetDetailInputs();
+        setAuditFields({});
+        renderGrid();
+    }
+
+    function setHeaderReadonly(isReadonly) {
+        els.baseRateId.readOnly = isReadonly;
+        els.currencyId.readOnly = isReadonly;
+        els.baseRateType.disabled = isReadonly;
+
+        els.btnLookupBaseRate.disabled = isReadonly;
+        els.btnLookupCurrency.disabled = isReadonly;
+    }
+
+    function setDetailReadonly(isReadonly) {
+        els.effectiveDate.disabled = isReadonly;
+        els.baseRateValue.readOnly = isReadonly;
+        els.cmdNew.disabled = isReadonly;
+        els.cmdClear.disabled = isReadonly;
+
+        // these are enabled contextually
+        if (isReadonly) {
+            els.cmdAlter.disabled = true;
+            els.cmdRemove.disabled = true;
+            els.cmdUpdate.disabled = true;
         }
-        showStatusMessage('Changes cancelled', 'info');
     }
-}
 
-function handleBack() {
-    if (currentMode !== 'view') {
-        if (confirm('You have unsaved changes. Are you sure you want to go back?')) {
-            window.location.href = '../../dashboard.html';
+    function applyMode(newMode) {
+        mode = newMode;
+
+        const isView = mode === MODE.VIEW;
+        const isAdd = mode === MODE.ADD;
+        const isEdit = mode === MODE.EDIT;
+
+        setHeaderReadonly(isView);
+        setDetailReadonly(isView);
+
+        // Action buttons
+        els.btnEdit.disabled = isView ? true : true; // only enabled after view loads a record
+        els.btnDelete.disabled = isView ? true : true;
+
+        els.btnSave.disabled = !(isAdd || isEdit);
+        els.btnCancel.disabled = !(isAdd || isEdit);
+
+        // View/Add always available
+        els.btnView.disabled = false;
+        els.btnAdd.disabled = false;
+
+        // Nav always available (no backend)
+        els.btnPrev.disabled = false;
+        els.btnNext.disabled = false;
+
+        // Detail commands context
+        updateDetailCommandButtons();
+    }
+
+    function enableEditButtonsForLoadedRecord() {
+        if (mode === MODE.VIEW) {
+            els.btnEdit.disabled = false;
+            els.btnDelete.disabled = false;
         }
-    } else {
-        window.location.href = '../../dashboard.html';
     }
-}
 
-// ========================================
-// FORM MANAGEMENT
-// ========================================
-function enableFormFields() {
-    const inputs = document.querySelectorAll('.form-input:not(#baseRateId), .form-select, .form-textarea');
-    const searchButtons = document.querySelectorAll('.btn-search');
-    
-    inputs.forEach(input => {
-        input.disabled = false;
-    });
-    
-    searchButtons.forEach(button => {
-        button.disabled = false;
-    });
-}
+    function updateDetailCommandButtons() {
+        const isView = mode === MODE.VIEW;
+        const hasSelection = selectedIndex >= 0;
 
-function disableFormFields() {
-    const inputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
-    const searchButtons = document.querySelectorAll('.btn-search');
-    
-    inputs.forEach(input => {
-        input.disabled = true;
-    });
-    
-    searchButtons.forEach(button => {
-        button.disabled = true;
-    });
-}
+        if (isView) {
+            els.cmdAlter.disabled = true;
+            els.cmdRemove.disabled = true;
+            els.cmdUpdate.disabled = true;
+            return;
+        }
 
-function disableEdit() {
-    currentMode = 'view';
-    disableFormFields();
-    document.querySelector('.btn-save').disabled = true;
-    document.querySelector('.btn-cancel').disabled = true;
-}
+        els.cmdAlter.disabled = !hasSelection;
+        els.cmdRemove.disabled = !hasSelection;
 
-function clearForm() {
-    document.getElementById('baseRateId').value = '';
-    document.getElementById('currencyId').value = '';
-    document.getElementById('baseRateType').value = '';
-    document.getElementById('effectiveDate').value = '';
-    document.getElementById('baseRate').value = '';
-    document.getElementById('expiryDate').value = '';
-    document.getElementById('minRate').value = '';
-    document.getElementById('maxRate').value = '';
-    document.getElementById('rateSource').value = '';
-    document.getElementById('status').value = '';
-    document.getElementById('description').value = '';
-    document.getElementById('remarks').value = '';
-    
-    // Clear audit trail
-    document.getElementById('createdBy').textContent = '-';
-    document.getElementById('createdDate').textContent = '-';
-    document.getElementById('createdTime').textContent = '-';
-    document.getElementById('modifiedBy').textContent = '-';
-    document.getElementById('modifiedDate').textContent = '-';
-    document.getElementById('modifiedTime').textContent = '-';
-}
-
-function validateForm() {
-    const currencyId = document.getElementById('currencyId').value;
-    const baseRateType = document.getElementById('baseRateType').value;
-    const effectiveDate = document.getElementById('effectiveDate').value;
-    const baseRate = document.getElementById('baseRate').value;
-    
-    return currencyId && baseRateType && effectiveDate && baseRate;
-}
-
-// ========================================
-// DATA LOADING
-// ========================================
-function loadBaseRateData() {
-    // Simulate loading data from API
-    // In production, this would be an actual API call
-    const tbody = document.getElementById('baseRateTableBody');
-    tbody.innerHTML = `
-        <tr onclick="selectRow(this, 'BR001')">
-            <td><input type="checkbox"></td>
-            <td>BR001</td>
-            <td>USD</td>
-            <td>Advance Type</td>
-            <td>5.50</td>
-            <td>2024-01-01</td>
-            <td><span class="badge badge-active">Active</span></td>
-        </tr>
-        <tr onclick="selectRow(this, 'BR002')">
-            <td><input type="checkbox"></td>
-            <td>BR002</td>
-            <td>EUR</td>
-            <td>Fixed Type</td>
-            <td>4.75</td>
-            <td>2024-01-01</td>
-            <td><span class="badge badge-active">Active</span></td>
-        </tr>
-    `;
-}
-
-function loadBaseRateDetails(baseRateId) {
-    // Simulate loading specific base rate details
-    // In production, this would be an actual API call
-    if (baseRateId === 'BR001') {
-        document.getElementById('baseRateId').value = 'BR001';
-        document.getElementById('currencyId').value = 'USD';
-        document.getElementById('baseRateType').value = 'Advance Type';
-        document.getElementById('effectiveDate').value = '2024-01-01';
-        document.getElementById('baseRate').value = '5.50';
-        document.getElementById('expiryDate').value = '2024-12-31';
-        document.getElementById('minRate').value = '3.00';
-        document.getElementById('maxRate').value = '8.00';
-        document.getElementById('rateSource').value = 'Central Bank';
-        document.getElementById('status').value = 'Active';
-        document.getElementById('description').value = 'US Dollar base rate for advance type loans';
-        document.getElementById('remarks').value = 'Annual review scheduled';
-        
-        updateAuditTrail();
+        // Update only when editing an existing row
+        els.cmdUpdate.disabled = !(hasSelection && isDetailEditing);
     }
-}
 
-function updateAuditTrail() {
-    const now = new Date();
-    const currentUser = 'ADMIN';
-    
-    if (currentMode === 'add') {
-        document.getElementById('createdBy').textContent = currentUser;
-        document.getElementById('createdDate').textContent = now.toLocaleDateString();
-        document.getElementById('createdTime').textContent = now.toLocaleTimeString();
-        document.getElementById('modifiedBy').textContent = '-';
-        document.getElementById('modifiedDate').textContent = '-';
-        document.getElementById('modifiedTime').textContent = '-';
-    } else {
-        document.getElementById('createdBy').textContent = 'SYSTEM';
-        document.getElementById('createdDate').textContent = '2024-01-15';
-        document.getElementById('createdTime').textContent = '10:30:00';
-        document.getElementById('modifiedBy').textContent = currentUser;
-        document.getElementById('modifiedDate').textContent = now.toLocaleDateString();
-        document.getElementById('modifiedTime').textContent = now.toLocaleTimeString();
+    function formatRate(value) {
+        const raw = String(value || '').trim();
+        if (!raw) return '';
+        const num = Number(raw.replace(/,/g, ''));
+        if (Number.isFinite(num)) {
+            return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        return raw;
     }
-}
 
-// ========================================
-// TABLE INTERACTIONS
-// ========================================
-function selectRow(row, baseRateId) {
-    // Remove previous selection
-    const previouslySelected = document.querySelector('.data-table tbody tr.selected');
-    if (previouslySelected) {
-        previouslySelected.classList.remove('selected');
+    function validateDetailInputs() {
+        const iso = getEffectiveDateIso();
+        if (!iso) {
+            alert('Please select Effective Date.');
+            els.effectiveDate.focus();
+            return false;
+        }
+        const rateRaw = String(els.baseRateValue.value || '').trim();
+        if (!rateRaw) {
+            alert('Please enter Base Rate.');
+            els.baseRateValue.focus();
+            return false;
+        }
+        return true;
     }
-    
-    // Add selection to clicked row
-    row.classList.add('selected');
-    selectedBaseRateId = baseRateId;
-    
-    // Load base rate details
-    loadBaseRateDetails(baseRateId);
-}
 
-function toggleSelectAll(checkbox) {
-    const checkboxes = document.querySelectorAll('.data-table tbody input[type="checkbox"]');
-    checkboxes.forEach(cb => {
-        cb.checked = checkbox.checked;
+    function renderGrid() {
+        if (!els.gridBody) return;
+
+        els.gridBody.innerHTML = '';
+
+        if (!rows.length) {
+            const tr = document.createElement('tr');
+            tr.className = 'grid-empty-row';
+            const td = document.createElement('td');
+            td.colSpan = 2;
+            td.textContent = 'No records to display.';
+            tr.appendChild(td);
+            els.gridBody.appendChild(tr);
+            return;
+        }
+
+        rows.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            if (idx === selectedIndex) tr.classList.add('is-selected');
+            tr.tabIndex = 0;
+            tr.setAttribute('data-index', String(idx));
+
+            const tdDate = document.createElement('td');
+            tdDate.textContent = formatIsoToDisplay(r.effectiveDate) || r.effectiveDate;
+
+            const tdRate = document.createElement('td');
+            tdRate.textContent = r.baseRate;
+
+            tr.appendChild(tdDate);
+            tr.appendChild(tdRate);
+
+            tr.addEventListener('click', () => selectRow(idx));
+            tr.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectRow(idx);
+                }
+            });
+
+            els.gridBody.appendChild(tr);
+        });
+    }
+
+    function selectRow(idx) {
+        selectedIndex = idx;
+        isDetailEditing = false;
+        renderGrid();
+        updateDetailCommandButtons();
+    }
+
+    function populateDetailFromSelection() {
+        if (selectedIndex < 0 || selectedIndex >= rows.length) return;
+        const r = rows[selectedIndex];
+        setEffectiveDateIso(r.effectiveDate);
+        els.baseRateValue.value = r.baseRate;
+        isDetailEditing = true;
+        updateDetailCommandButtons();
+    }
+
+    function addDetailRow() {
+        if (!validateDetailInputs()) return;
+
+        const effectiveDate = getEffectiveDateIso();
+        const baseRate = formatRate(els.baseRateValue.value);
+
+        rows.push({ effectiveDate, baseRate });
+        rows.sort((a, b) => (a.effectiveDate > b.effectiveDate ? -1 : a.effectiveDate < b.effectiveDate ? 1 : 0));
+
+        resetDetailInputs();
+        renderGrid();
+        updateDetailCommandButtons();
+    }
+
+    function updateDetailRow() {
+        if (selectedIndex < 0) return;
+        if (!validateDetailInputs()) return;
+
+        rows[selectedIndex] = {
+            effectiveDate: getEffectiveDateIso(),
+            baseRate: formatRate(els.baseRateValue.value)
+        };
+
+        rows.sort((a, b) => (a.effectiveDate > b.effectiveDate ? -1 : a.effectiveDate < b.effectiveDate ? 1 : 0));
+
+        selectedIndex = -1;
+        isDetailEditing = false;
+        resetDetailInputs();
+        renderGrid();
+        updateDetailCommandButtons();
+    }
+
+    function removeDetailRow() {
+        if (selectedIndex < 0) return;
+        if (!confirm('Remove selected row?')) return;
+
+        rows.splice(selectedIndex, 1);
+        selectedIndex = -1;
+        isDetailEditing = false;
+        resetDetailInputs();
+        renderGrid();
+        updateDetailCommandButtons();
+    }
+
+    function clearDetailInputsOnly() {
+        resetDetailInputs();
+        renderGrid();
+        updateDetailCommandButtons();
+    }
+
+    function handleView() {
+        const id = normalizeId(els.baseRateId.value);
+        if (!id) {
+            alert('Please enter Base Rate ID.');
+            els.baseRateId.focus();
+            return;
+        }
+
+        const rec = store.get(id);
+        if (!rec) {
+            alert('No record found (demo store). Use Add to create one.');
+            applyMode(MODE.VIEW);
+            setHeaderReadonly(false);
+            setDetailReadonly(true);
+            return;
+        }
+
+        // load record
+        els.baseRateId.value = rec.header.baseRateId;
+        els.baseRateName.value = rec.header.baseRateName || '';
+        els.currencyId.value = rec.header.currencyId;
+        els.currencyName.value = rec.header.currencyName || '';
+        els.baseRateType.value = rec.header.baseRateType || 'ADVANCE';
+
+        rows = Array.isArray(rec.rows) ? rec.rows.slice() : [];
+        selectedIndex = -1;
+        isDetailEditing = false;
+
+        setAuditFields(rec.audit || {});
+
+        applyMode(MODE.VIEW);
+        renderGrid();
+        enableEditButtonsForLoadedRecord();
+    }
+
+    function handleAdd() {
+        resetForm();
+        applyMode(MODE.ADD);
+        setHeaderReadonly(false);
+        setDetailReadonly(false);
+
+        // In add/edit, enable New/Clear always
+        els.cmdNew.disabled = false;
+        els.cmdClear.disabled = false;
+
+        els.baseRateId.focus();
+    }
+
+    function handleEdit() {
+        const id = normalizeId(els.baseRateId.value);
+        if (!id || !store.get(id)) {
+            alert('Please View a record first.');
+            return;
+        }
+
+        applyMode(MODE.EDIT);
+        setHeaderReadonly(true); // keep key fields stable on edit
+        setDetailReadonly(false);
+
+        els.cmdNew.disabled = false;
+        els.cmdClear.disabled = false;
+    }
+
+    function handleDelete() {
+        const id = normalizeId(els.baseRateId.value);
+        if (!id || !store.get(id)) {
+            alert('Please View a record first.');
+            return;
+        }
+
+        if (!confirm('Delete this Base Rate record?')) return;
+        store.delete(id);
+        resetForm();
+        applyMode(MODE.VIEW);
+        setHeaderReadonly(false);
+        setDetailReadonly(true);
+    }
+
+    function handleSave() {
+        if (!(mode === MODE.ADD || mode === MODE.EDIT)) return;
+
+        const baseRateId = normalizeId(els.baseRateId.value);
+        const currencyId = normalizeId(els.currencyId.value);
+
+        if (!baseRateId) {
+            alert('Base Rate ID is required.');
+            els.baseRateId.focus();
+            return;
+        }
+        if (!currencyId) {
+            alert('Currency ID is required.');
+            els.currencyId.focus();
+            return;
+        }
+
+        const operator = (window?.__USER__?.UserCode) || (document.querySelector('[data-user-name]')?.textContent) || 'CSADM';
+
+        const existing = store.get(baseRateId);
+        const isNew = !existing;
+
+        const audit = isNew
+            ? {
+                createdBy: operator,
+                createdOn: nowStamp(),
+                modifiedBy: '',
+                modifiedOn: '',
+                supervisedBy: '',
+                supervisedOn: ''
+            }
+            : {
+                ...existing.audit,
+                modifiedBy: operator,
+                modifiedOn: nowStamp()
+            };
+
+        store.set(baseRateId, {
+            header: {
+                baseRateId,
+                baseRateName: els.baseRateName.value,
+                currencyId,
+                currencyName: els.currencyName.value,
+                baseRateType: els.baseRateType.value
+            },
+            rows: rows.slice(),
+            audit
+        });
+
+        setAuditFields(audit);
+
+        applyMode(MODE.VIEW);
+        setHeaderReadonly(false);
+        setDetailReadonly(true);
+        enableEditButtonsForLoadedRecord();
+
+        alert('Saved (demo store).');
+    }
+
+    function handleCancel() {
+        if (!(mode === MODE.ADD || mode === MODE.EDIT)) {
+            resetForm();
+            applyMode(MODE.VIEW);
+            setHeaderReadonly(false);
+            setDetailReadonly(true);
+            return;
+        }
+
+        if (!confirm('Cancel changes?')) return;
+
+        // if editing, reload from store; if adding, clear
+        const id = normalizeId(els.baseRateId.value);
+        if (mode === MODE.EDIT && id && store.get(id)) {
+            handleView();
+            return;
+        }
+
+        resetForm();
+        applyMode(MODE.VIEW);
+        setHeaderReadonly(false);
+        setDetailReadonly(true);
+    }
+
+    function setLookupOpen(isOpen) {
+        if (!els.lookupOverlay) return;
+        els.lookupOverlay.hidden = !isOpen;
+
+        if (isOpen) {
+            // Focus first field
+            setTimeout(() => els.lookupId?.focus(), 0);
+        }
+    }
+
+    function renderLookupGrid() {
+        if (!els.lookupGridBody) return;
+        els.lookupGridBody.innerHTML = '';
+
+        if (!lookupRows.length) {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 2;
+            td.textContent = 'No records to display.';
+            tr.appendChild(td);
+            els.lookupGridBody.appendChild(tr);
+            return;
+        }
+
+        lookupRows.forEach((r, idx) => {
+            const tr = document.createElement('tr');
+            if (idx === lookupSelectedIndex) tr.classList.add('is-selected');
+            tr.tabIndex = 0;
+
+            const td1 = document.createElement('td');
+            td1.textContent = r.id;
+            const td2 = document.createElement('td');
+            td2.textContent = r.name;
+
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+
+            tr.addEventListener('click', () => {
+                lookupSelectedIndex = idx;
+                renderLookupGrid();
+            });
+            tr.addEventListener('dblclick', () => {
+                lookupSelectedIndex = idx;
+                confirmLookupSelection();
+            });
+            tr.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    lookupSelectedIndex = idx;
+                    confirmLookupSelection();
+                }
+            });
+
+            els.lookupGridBody.appendChild(tr);
+        });
+    }
+
+    function openLookup(modeKey) {
+        lookupMode = modeKey;
+        lookupSelectedIndex = -1;
+
+        if (els.lookupTitle) {
+            els.lookupTitle.textContent = modeKey === 'currency' ? 'Currency Lookup' : 'Base Rate Lookup';
+        }
+
+        if (els.lookupId) els.lookupId.value = '';
+        if (els.lookupDesc) els.lookupDesc.value = '';
+
+        lookupRows = (LOOKUP_DATA[modeKey] || []).slice();
+        renderLookupGrid();
+        setLookupOpen(true);
+    }
+
+    function closeLookup() {
+        setLookupOpen(false);
+        lookupMode = null;
+        lookupSelectedIndex = -1;
+        lookupRows = [];
+    }
+
+    function performLookupSearch() {
+        if (!lookupMode) return;
+
+        const all = LOOKUP_DATA[lookupMode] || [];
+        const idQ = String(els.lookupId?.value || '').trim().toLowerCase();
+        const nameQ = String(els.lookupDesc?.value || '').trim().toLowerCase();
+
+        lookupRows = all.filter((r) => {
+            const idOk = !idQ || String(r.id).toLowerCase().includes(idQ);
+            const nameOk = !nameQ || String(r.name).toLowerCase().includes(nameQ);
+            return idOk && nameOk;
+        });
+        lookupSelectedIndex = -1;
+        renderLookupGrid();
+    }
+
+    function clearLookupSearch() {
+        if (els.lookupId) els.lookupId.value = '';
+        if (els.lookupDesc) els.lookupDesc.value = '';
+        performLookupSearch();
+        els.lookupId?.focus();
+    }
+
+    function confirmLookupSelection() {
+        if (lookupSelectedIndex < 0 || lookupSelectedIndex >= lookupRows.length) {
+            alert('Please select a record.');
+            return;
+        }
+
+        const row = lookupRows[lookupSelectedIndex];
+        if (!row) return;
+
+        if (lookupMode === 'currency') {
+            els.currencyId.value = row.id;
+            els.currencyName.value = row.name;
+        } else if (lookupMode === 'base-rate') {
+            els.baseRateId.value = row.id;
+            els.baseRateName.value = row.name;
+        }
+
+        closeLookup();
+    }
+
+    function wireEvents() {
+        els.btnRefresh?.addEventListener('click', () => {
+            resetForm();
+            applyMode(MODE.VIEW);
+        });
+
+        els.btnLookupBaseRate?.addEventListener('click', () => openLookup('base-rate'));
+        els.btnLookupCurrency?.addEventListener('click', () => openLookup('currency'));
+
+        // Actions
+        els.btnView?.addEventListener('click', handleView);
+        els.btnAdd?.addEventListener('click', handleAdd);
+        els.btnEdit?.addEventListener('click', handleEdit);
+        els.btnDelete?.addEventListener('click', handleDelete);
+        els.btnSave?.addEventListener('click', handleSave);
+        els.btnCancel?.addEventListener('click', handleCancel);
+
+        // Commands (detail grid)
+        els.cmdNew?.addEventListener('click', addDetailRow);
+        els.cmdClear?.addEventListener('click', clearDetailInputsOnly);
+        els.cmdAlter?.addEventListener('click', () => {
+            if (mode === MODE.VIEW) return;
+            populateDetailFromSelection();
+        });
+        els.cmdUpdate?.addEventListener('click', updateDetailRow);
+        els.cmdRemove?.addEventListener('click', removeDetailRow);
+
+        // Enable/disable Update when user changes detail fields while editing
+        els.effectiveDate?.addEventListener('input', updateDetailCommandButtons);
+        els.baseRateValue?.addEventListener('input', updateDetailCommandButtons);
+
+        // Effective Date picker wiring
+        els.btnEffectiveDatePicker?.addEventListener('click', () => {
+            const native = els.effectiveDateNative;
+            if (!native) return;
+            // Try the modern picker API if supported
+            try {
+                if (typeof native.showPicker === 'function') {
+                    native.showPicker();
+                    return;
+                }
+            } catch {
+                // ignore
+            }
+            // Fallback: focus/click
+            native.focus();
+            native.click();
+        });
+
+        els.effectiveDateNative?.addEventListener('change', () => {
+            const iso = String(els.effectiveDateNative.value || '').trim();
+            els.effectiveDate.value = formatIsoToDisplay(iso);
+            updateDetailCommandButtons();
+        });
+
+        els.effectiveDate?.addEventListener('blur', () => {
+            const parsed = parseDisplayToIso(els.effectiveDate.value);
+            if (!parsed) {
+                // Keep what user typed, but clear native value so validation catches it.
+                if (els.effectiveDateNative) els.effectiveDateNative.value = '';
+                return;
+            }
+            setEffectiveDateIso(parsed);
+        });
+
+        // Lookup popup wiring
+        els.btnLookupSearch?.addEventListener('click', performLookupSearch);
+        els.btnLookupClear?.addEventListener('click', clearLookupSearch);
+        els.btnLookupSelect?.addEventListener('click', confirmLookupSelection);
+        els.btnLookupCancel?.addEventListener('click', closeLookup);
+        els.btnLookupClose?.addEventListener('click', closeLookup);
+
+        els.lookupOverlay?.addEventListener('click', (e) => {
+            if (e.target === els.lookupOverlay) closeLookup();
+        });
+
+        [els.lookupId, els.lookupDesc].forEach((input) => {
+            if (!input) return;
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    performLookupSearch();
+                }
+            });
+        });
+
+        // Keyboard: delete selected row in edit/add
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && els.lookupOverlay && !els.lookupOverlay.hidden) {
+                e.preventDefault();
+                closeLookup();
+                return;
+            }
+            if (e.key === 'Delete' && selectedIndex >= 0 && mode !== MODE.VIEW) {
+                e.preventDefault();
+                removeDetailRow();
+            }
+        });
+
+        // Basic right-align formatting for BaseRateValue
+        els.baseRateValue?.addEventListener('blur', () => {
+            els.baseRateValue.value = formatRate(els.baseRateValue.value);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        applyMode(MODE.VIEW);
+        setHeaderReadonly(false);
+        setDetailReadonly(true);
+        renderGrid();
+        wireEvents();
     });
-}
-
-function refreshTable() {
-    loadBaseRateData();
-    showStatusMessage('Table refreshed', 'info');
-}
-
-function exportTable() {
-    showStatusMessage('Exporting table data...', 'info');
-    console.log('Export functionality would be implemented here');
-}
-
-// ========================================
-// SEARCH FUNCTIONALITY
-// ========================================
-function searchBaseRate() {
-    const baseRateId = document.getElementById('baseRateId').value;
-    if (baseRateId) {
-        loadBaseRateDetails(baseRateId);
-        showStatusMessage('Base rate record found', 'success');
-    } else {
-        showStatusMessage('Please enter a Base Rate ID to search', 'info');
-    }
-}
-
-// ========================================
-// STATUS MESSAGE
-// ========================================
-function showStatusMessage(message, type) {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.textContent = message;
-    statusDiv.className = `status-message ${type}`;
-    
-    // Auto-hide after 5 seconds
-    setTimeout(() => {
-        statusDiv.style.display = 'none';
-    }, 5000);
-}
+})();
