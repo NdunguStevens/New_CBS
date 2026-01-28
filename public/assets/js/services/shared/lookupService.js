@@ -31,7 +31,7 @@
   const mapSystemCodeDetails = (details = []) =>
     details.map((row) => ({
       value: row.SubCodeID,
-      label: row.CodeDescription,
+      label: row.CodeDescription || row.Description,  // Handle both field names
       order: row.DisplayOrder ?? 0
     }))
       .sort((a, b) => a.order - b.order);
@@ -50,16 +50,24 @@
     const requestData = { CodeID: codeId };
     const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
 
+    console.log(`[LookupService] Fetching ${codeId} from:`, endpoints.getSystemCode);
+
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
+      
+      console.log(`[LookupService] Response for ${codeId}:`, response);
 
       if (!response.success) {
         console.error("SystemCode lookup failed for", codeId, response.message);
         return [];
       }
 
-      const rows = response.data || [];
+      const rows = response.data || response.Details || [];
+      console.log(`[LookupService] Raw rows for ${codeId}:`, rows);
+      
       const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
+      console.log(`[LookupService] Mapped options for ${codeId}:`, options);
+      
       cache.set(cacheKey, options);
       return options;
     } catch (error) {
@@ -208,6 +216,26 @@
       return getSystemCodeOptions("BusinessLineID");
     }
 
+    async getLoanPurposes() {
+      return getSystemCodeOptions("PurposeCodeID");
+    }
+
+    async getBusinessStatuses() {
+      return getSystemCodeOptions("BusinessStatus");
+    }
+
+    async getCollateralTypes() {
+      return getSystemCodeOptions("CollateralType");
+    }
+
+    async getStartupTypes() {
+      return getSystemCodeOptions("StartupType");
+    }
+
+    async getLimitTypes() {
+      return getSystemCodeOptions("LimitTypeID");
+    }
+
     async getAddressTypes() {
       return getSystemCodeOptions("AddressTypeID");
     }
@@ -312,6 +340,14 @@
 
     async getTransactionModes() {
       return getSystemCodeOptions("TrxModeID");
+    }
+
+    async getTransactionTypes() {
+      return getSystemCodeOptions("TransactionTypeID");
+    }
+
+    async getTransactionCategories() {
+      return getSystemCodeOptions("TrxCategoryID");
     }
 
     // Treasury: FX Transfer Mode dropdown (data-lookup="FXTransferMode" => LookupService.getFXTransferMode)

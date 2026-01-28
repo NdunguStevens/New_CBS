@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../assets/css/trade-finance.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
   <style>
     *,
     *::before,
@@ -104,7 +105,7 @@
     }
 
     .lc-label {
-      font-weight: 700;
+      font-weight: 800;
       color: #4169E1;
       font-size: 0.9rem;
       text-align: right;
@@ -124,6 +125,7 @@
       min-width: 0;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      text-transform: none;
     }
 
     /* Bold only the main form fields, not the Behind The Scene section */
@@ -270,8 +272,9 @@
       display: grid;
       grid-auto-rows: min-content;
       gap: 8px;
-      align-content: start;
+      align-content: end;
       padding: 54px 8px 8px;
+      height: 100%;
     }
 
     .lc-actions .btn {
@@ -349,6 +352,13 @@
       background: linear-gradient(135deg, #1a5cff, #1550ff);
       box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
     }
+
+    /* Overdraft-like 2-column field grid (override legacy grid) */
+    .lc-fields.form-grid.two-col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 16px;
+      align-items: start;
+    }
   </style>
 </head>
 
@@ -358,66 +368,76 @@
       <section class="lc-main" aria-label="LC Banks">
         <form id="lcBanksForm" class="lc-body" autocomplete="off" novalidate>
           <section class="lc-section" aria-label="LC Banks details">
-            <div class="lc-fields">
-              <label class="lc-label" for="BranchID">Branch ID</label>
-              <input class="lc-input lc-input--id" id="BranchID" name="BranchID" type="text" value="" required
-                data-editable="true" />
-              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="" readonly
-                aria-label="Branch name" />
-              <div></div>
-
-              <label class="lc-label" for="ApplicationID">Application ID</label>
-              <input class="lc-input lc-input--id" id="ApplicationID" name="ApplicationID" type="text" value="" required
-                data-editable="true" />
-              <div></div>
-              <div></div>
-
-              <label class="lc-label" for="BankType">Bank Type</label>
-              <select class="lc-select lc-input--short" id="BankType" name="BankType" required data-editable="true">
-                <option value="" selected>--Select--</option>
-                <option value="negotiating">Negotiating Bank</option>
-                <option value="confirming">Confirming Bank</option>
-                <option value="paying">Paying Bank</option>
-                <option value="advising">Advising Bank</option>
-                <option value="reimbursing">Reimbursing Bank</option>
-              </select>
-              <div></div>
-              <div></div>
-
-              <label class="lc-label" for="BankID">Bank</label>
-              <div class="lc-unified-group">
-                <input class="lc-input lc-input--id" id="BankID" name="BankID" type="text" required
-                  data-editable="true" />
-                <input class="lc-input lc-input-desc" id="BankName" name="BankName" type="text" readonly
-                  aria-label="Bank name" />
-                <button class="lc-lookup btn btn-primary" type="button" data-lookup="bank" aria-label="Search bank">
-                  <i class="bi bi-search"></i>
-                </button>
+            <div class="lc-fields form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label" for="BranchID"><i class="bi bi-hash" aria-hidden="true"></i><span>Branch ID</span></label>
+                <div class="input-segmented" aria-label="Branch lookup">
+                  <input class="form-control segment-id" id="BranchID" name="BranchID" type="text" value="" required data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input class="form-control segment-desc" id="BranchName" name="BranchName" type="text" value="" readonly aria-label="Branch name" />
+                </div>
               </div>
 
-              <label class="lc-label" for="Branch">Branch</label>
-              <div class="lc-unified-group">
-                <input class="lc-input lc-input--id" id="Branch" name="Branch" type="text" data-editable="true" />
-                <input class="lc-input lc-input-desc" id="BranchDesc" name="BranchDesc" type="text" readonly
-                  aria-label="Branch description" />
-                <button class="lc-lookup btn btn-primary" type="button" data-lookup="bankBranch"
-                  aria-label="Search bank branch">
-                  <i class="bi bi-search"></i>
-                </button>
+              <div class="form-control-group">
+                <label class="form-label" for="ApplicationID"><i class="bi bi-card-heading" aria-hidden="true"></i><span>Application ID</span></label>
+                <input class="form-control" id="ApplicationID" name="ApplicationID" type="text" value="" required data-editable="true" />
               </div>
 
-              <label class="lc-label" for="Address1">Address 1</label>
-              <input class="lc-input lc-input--wide" id="Address1" name="Address1" type="text" data-editable="true" />
+              <div class="form-control-group">
+                <label class="form-label" for="BankType"><i class="bi bi-building" aria-hidden="true"></i><span>Bank Type</span></label>
+                <select class="form-select" id="BankType" name="BankType" required data-editable="true">
+                  <option value="" selected>--Select--</option>
+                  <option value="negotiating">Negotiating Bank</option>
+                  <option value="confirming">Confirming Bank</option>
+                  <option value="paying">Paying Bank</option>
+                  <option value="advising">Advising Bank</option>
+                  <option value="reimbursing">Reimbursing Bank</option>
+                </select>
+              </div>
 
-              <label class="lc-label" for="Address2">Address 2</label>
-              <input class="lc-input lc-input--wide" id="Address2" name="Address2" type="text" data-editable="true" />
+              <div class="form-control-group">
+                <label class="form-label" for="BankID"><i class="bi bi-bank" aria-hidden="true"></i><span>Bank</span></label>
+                <div class="input-segmented" aria-label="Bank lookup">
+                  <input class="form-control segment-id" id="BankID" name="BankID" type="text" required data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input class="form-control segment-desc" id="BankName" name="BankName" type="text" readonly aria-label="Bank name" />
+                  <button class="btn-inline-search" type="button" data-lookup="bank" aria-label="Search bank">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
 
-              <label class="lc-label" for="Phone">Phone</label>
-              <input class="lc-input lc-input--id" id="Phone" name="Phone" type="tel" inputmode="tel"
-                data-editable="true" />
-              <label class="lc-label" for="Fax" style="text-align:right;">Fax</label>
-              <input class="lc-input lc-input--id" id="Fax" name="Fax" type="tel" inputmode="tel"
-                data-editable="true" />
+              <div class="form-control-group">
+                <label class="form-label" for="Branch"><i class="bi bi-geo-alt" aria-hidden="true"></i><span>Branch</span></label>
+                <div class="input-segmented" aria-label="Bank branch lookup">
+                  <input class="form-control segment-id" id="Branch" name="Branch" type="text" data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input class="form-control segment-desc" id="BranchDesc" name="BranchDesc" type="text" readonly aria-label="Branch description" />
+                  <button class="btn-inline-search" type="button" data-lookup="bankBranch" aria-label="Search bank branch">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-control-group full-row">
+                <label class="form-label" for="Address1"><i class="bi bi-house" aria-hidden="true"></i><span>Address 1</span></label>
+                <input class="form-control" id="Address1" name="Address1" type="text" data-editable="true" />
+              </div>
+
+              <div class="form-control-group full-row">
+                <label class="form-label" for="Address2"><i class="bi bi-house-door" aria-hidden="true"></i><span>Address 2</span></label>
+                <input class="form-control" id="Address2" name="Address2" type="text" data-editable="true" />
+              </div>
+
+              <div class="form-control-group">
+                <label class="form-label" for="Phone"><i class="bi bi-telephone" aria-hidden="true"></i><span>Phone</span></label>
+                <input class="form-control" id="Phone" name="Phone" type="tel" inputmode="tel" data-editable="true" />
+              </div>
+
+              <div class="form-control-group">
+                <label class="form-label" for="Fax"><i class="bi bi-printer" aria-hidden="true"></i><span>Fax</span></label>
+                <input class="form-control" id="Fax" name="Fax" type="tel" inputmode="tel" data-editable="true" />
+              </div>
             </div>
 
             <div class="lc-legacy-actions-row" aria-label="Legacy row actions">
@@ -459,20 +479,31 @@
 
           <section class="lc-section" aria-label="Behind the scene">
             <div class="lc-section__header">Behind The Scene</div>
-            <div class="lc-bts-grid">
-              <label class="lc-label" for="CreatedBy">Created By</label>
-              <input class="lc-input" id="CreatedBy" name="CreatedBy" type="text" readonly />
-              <label class="lc-label" for="ModifiedBy">Modified By</label>
-              <input class="lc-input" id="ModifiedBy" name="ModifiedBy" type="text" readonly />
-              <label class="lc-label" for="SupervisedBy">Supervised By</label>
-              <input class="lc-input" id="SupervisedBy" name="SupervisedBy" type="text" readonly />
-
-              <label class="lc-label" for="CreatedOn">Created On</label>
-              <input class="lc-input" id="CreatedOn" name="CreatedOn" type="text" readonly />
-              <label class="lc-label" for="ModifiedOn">Modified On</label>
-              <input class="lc-input" id="ModifiedOn" name="ModifiedOn" type="text" readonly />
-              <label class="lc-label" for="SupervisedOn">Supervised On</label>
-              <input class="lc-input" id="SupervisedOn" name="SupervisedOn" type="text" readonly />
+            <div class="lc-bts-grid form-grid two-col">
+              <div class="form-control-group">
+                <label class="form-label" for="CreatedBy"><span>Created By</span></label>
+                <input class="form-control" id="CreatedBy" name="CreatedBy" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="ModifiedBy"><span>Modified By</span></label>
+                <input class="form-control" id="ModifiedBy" name="ModifiedBy" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="SupervisedBy"><span>Supervised By</span></label>
+                <input class="form-control" id="SupervisedBy" name="SupervisedBy" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="CreatedOn"><span>Created On</span></label>
+                <input class="form-control" id="CreatedOn" name="CreatedOn" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="ModifiedOn"><span>Modified On</span></label>
+                <input class="form-control" id="ModifiedOn" name="ModifiedOn" type="text" readonly />
+              </div>
+              <div class="form-control-group">
+                <label class="form-label" for="SupervisedOn"><span>Supervised On</span></label>
+                <input class="form-control" id="SupervisedOn" name="SupervisedOn" type="text" readonly />
+              </div>
             </div>
           </section>
 

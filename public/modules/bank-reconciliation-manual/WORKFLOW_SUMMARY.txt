@@ -1,0 +1,74 @@
+BANK RECONCILIATION MANUAL - BUTTON WORKFLOW
+=============================================
+
+INITIAL STATE:
+- All checkboxes: DISABLED
+- View button: ENABLED
+- Edit button: DISABLED
+- Reconcile button: DISABLED
+- Save button: DISABLED
+
+WORKFLOW STEPS:
+
+1. VIEW BUTTON
+   - User enters Branch ID (required)
+   - User clicks "View"
+   - Action: Fetches data from API (p_GetBankReconlManual)
+   - Populates GL Transaction table (Details)
+   - Populates Bank Account Transaction table (Details01)
+   - Calculates summary totals
+   - Alert: "Data loaded successfully. Click Edit to activate checkboxes."
+   - State Change:
+     * Edit button: ENABLED
+     * Checkboxes remain: DISABLED
+
+2. EDIT BUTTON
+   - User clicks "Edit"
+   - Action: Activates checkboxes for selection
+   - Alert: "Checkboxes activated. You can now select transactions to reconcile."
+   - State Change:
+     * All checkboxes: ENABLED
+     * Reconcile button: ENABLED
+     * Edit button: DISABLED (prevent re-click)
+
+3. USER SELECTION
+   - User checks desired transactions in GL table
+   - User checks desired transactions in Bank table
+   - No alert shown during selection
+
+4. RECONCILE BUTTON
+   - User clicks "Reconcile"
+   - Action: Captures selected transactions
+   - Stores reconciled items in state
+   - Alert: "X transaction(s) reconciled successfully. Click Save to continue."
+   - State Change:
+     * All checkboxes: DISABLED (locked after reconciliation)
+     * Reconcile button: DISABLED
+     * Save button: ENABLED
+
+5. SAVE BUTTON
+   - User clicks "Save"
+   - Action: Sends data to API (p_AddBankReconlManual)
+   - Parameters sent:
+     * BankID
+     * OurBranchID
+     * AccountID
+     * BatchNo
+     * BankStmtDetail (JSON)
+     * AccountTrxDetail (JSON)
+   - Alert: "Reconciliation saved successfully!"
+   - State Change:
+     * Save button: DISABLED
+     * Edit button: ENABLED (ready for new reconciliation)
+     * All checkboxes: DISABLED
+
+6. CANCEL BUTTON (Optional)
+   - Clears form and resets state
+   - Returns to initial state
+
+IMPORTANT NOTES:
+- Each action shows ONE alert message only
+- Checkboxes are ONLY active during Edit mode (between Edit and Reconcile)
+- Once reconciled, user must Save before making new selections
+- API call p_AddBankReconlManual does NOT include OperatorID parameter
+- Checkboxes have data-table="gl|bank" and data-index="N" attributes for tracking
