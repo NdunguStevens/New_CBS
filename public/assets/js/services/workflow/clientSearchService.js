@@ -12,7 +12,7 @@
         return;
     }
 
-    const BASE_URL = (Environment.baseUrl || "http://172.16.2.31:3306").replace(/\/+$/, "");
+    const BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
     const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
 
     const ClientSearchService = {
@@ -24,13 +24,13 @@
         async searchClients(searchCriteria = {}) {
             // Build WhereStmt based on criteria
             let whereConditions = [];
-            
+
             if (searchCriteria.clientId) {
                 const operator = searchCriteria.clientIdOperator || 'like';
                 if (operator === 'like') whereConditions.push(`ClientID LIKE '%${searchCriteria.clientId}%'`);
                 else if (operator === 'equals') whereConditions.push(`ClientID='${searchCriteria.clientId}'`);
             }
-            
+
             if (searchCriteria.clientName) {
                 const operator = searchCriteria.clientNameOperator || 'like';
                 if (operator === 'like') whereConditions.push(`Name LIKE '%${searchCriteria.clientName}%'`);
@@ -58,7 +58,7 @@
 
             try {
                 console.log('[ClientSearchService] Calling API with:', envelope);
-                
+
                 const result = await Promise.race([
                     CoreApi.post(SEARCH_ENDPOINT, envelope),
                     timeoutPromise
