@@ -803,17 +803,17 @@
       !['UpdateCount', 'EventID', 'NewData', 'CreatedOn', 'ModifiedOn', 'SupervisedOn'].includes(k)
     );
 
-    const tableHeaders = displayKeys.slice(0, 5).map(key => `<th>${key}</th>`).join('');
+    const tableHeaders = displayKeys.slice(0, 5).map(key => `<th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">${key}</th>`).join('');
 
     const modalHTML = `
       <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-xl">
           <div class="modal-content">
-            <div class="modal-header d-flex align-items-center justify-content-between">
+            <div class="modal-header d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); color: white;">
               <div class="d-flex align-items-center gap-3">
                 <div>
-                  <h5 class="modal-title mb-0">${label} Search Results</h5>
-                  <div class="text-muted small">${countLabel}</div>
+                  <h5 class="modal-title mb-0" style="color: white;">${label} Search Results</h5>
+                  <div class="text-muted small" style="color: #e0e0e0;">${countLabel}</div>
                 </div>
                 <div class="input-group input-group-sm" style="width: 300px;">
                   <input type="text" class="form-control" id="inline-search-${modalId}" 
@@ -823,15 +823,15 @@
                   </button>
                 </div>
               </div>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style="color: white; filter: brightness(0) invert(1);"></button>
             </div>
             <div class="modal-body">
               <div class="table-responsive">
                 <table class="table table-hover table-sm">
-                  <thead class="table-dark">
+                  <thead style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">
                     <tr>
                       ${tableHeaders}
-                      <th>Action</th>
+                      <th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1522,6 +1522,10 @@
     if (preserveBranch) {
       setFieldValue('BranchID', preservedBranchId);
       setFieldValue('BranchName', preservedBranchName);
+    } else {
+      // Reset the cached values so they can be looked up again
+      lastResolvedBranchId = null;
+      lastResolvedProductId = null;
     }
 
     hideToast();
@@ -1982,6 +1986,83 @@
   function init() {
     console.log("[BillAccountApplication] Initializing...");
 
+    // Title bar button handlers - with debugging
+    const titleBtns = document.querySelectorAll(".tf-title-btn");
+    console.log("[BillAccountApplication] Found title buttons:", titleBtns.length);
+    
+    titleBtns.forEach((btn, index) => {
+      const action = btn.dataset.action;
+      console.log(`[BillAccountApplication] Attaching handler for button ${index}: action=${action}`);
+      
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log(`[BillAccountApplication] Button clicked: action=${action}`);
+        
+        if (action === "refresh") {
+          console.log("[BillAccountApplication] Refresh clicked");
+          const iframe = window.parent?.document?.querySelector(".legacy-modal__iframe");
+          if (iframe) {
+            console.log("[BillAccountApplication] Reloading iframe");
+            iframe.src = iframe.src;
+          } else {
+            console.warn("[BillAccountApplication] Could not find iframe to refresh");
+          }
+        } else if (action === "minimize") {
+          console.log("[BillAccountApplication] Minimize clicked");
+          try {
+            window.parent?.postMessage({ type: "window-action", action: "minimize" }, "*");
+          } catch (err) {
+            console.warn("[BillAccountApplication] Could not minimize:", err);
+          }
+        } else if (action === "maximize") {
+          console.log("[BillAccountApplication] Maximize clicked");
+          try {
+            window.parent?.postMessage({ type: "window-action", action: "maximize" }, "*");
+          } catch (err) {
+            console.warn("[BillAccountApplication] Could not maximize:", err);
+          }
+        } else if (action === "close") {
+          console.log("[BillAccountApplication] Close clicked");
+          try {
+            if (window.parent && window.parent.document) {
+              const modal = window.parent.document.querySelector("#billAccountApplicationModal");
+              if (modal) {
+                console.log("[BillAccountApplication] Found modal, attempting to close");
+                if (window.parent.bootstrap && window.parent.bootstrap.Modal) {
+                  const bootstrapModal = window.parent.bootstrap.Modal.getInstance(modal);
+                  if (bootstrapModal) {
+                    bootstrapModal.hide();
+                    console.log("[BillAccountApplication] Closed via Bootstrap");
+                    return;
+                  }
+                }
+                modal.style.display = 'none';
+                modal.classList.remove('show');
+                modal.classList.remove('fade');
+                modal.setAttribute('aria-hidden', 'true');
+                const backdrop = window.parent.document.querySelector('.modal-backdrop');
+                if (backdrop) backdrop.remove();
+                console.log("[BillAccountApplication] Closed via manual method");
+                return;
+              }
+            }
+            if (window.parent && window.parent.document) {
+              const dismissBtn = window.parent.document.querySelector("#billAccountApplicationModal .btn-close");
+              if (dismissBtn) {
+                dismissBtn.click();
+                console.log("[BillAccountApplication] Closed via btn-close");
+                return;
+              }
+            }
+            console.warn("[BillAccountApplication] Could not find modal to close");
+          } catch (err) {
+            console.warn("[BillAccountApplication] Error closing modal:", err);
+          }
+        }
+      });
+    });
+
     // Attach search handlers
     attachSearchHandler("[data-branch-search]", () => form?.querySelector("[name=BranchID]")?.value, "searchBranches", "Branch", "BranchID", "BranchName");
     attachSearchHandler("[data-client-search]", () => form?.querySelector("[name=ClientID]")?.value, "searchClients", "Client", "ClientID", "ClientName");
@@ -2057,16 +2138,31 @@
     }
 
     // Manual BranchID entry should populate BranchName (same behavior as magnifier selection)
+    // Using event delegation to survive form clears/refreshes
     const branchIdInput = form?.querySelector('[name="BranchID"]');
     if (branchIdInput) {
-      branchIdInput.addEventListener('change', () => updateBranchNameFromBranchId());
-      branchIdInput.addEventListener('blur', () => updateBranchNameFromBranchId());
-      branchIdInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+      // Attach listeners to form instead of individual input
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'BranchID') {
+          console.log('[BillAccountApplication] BranchID change detected via delegation');
+          updateBranchNameFromBranchId();
+        }
+      }, true);
+      
+      form.addEventListener('blur', (e) => {
+        if (e.target.name === 'BranchID') {
+          console.log('[BillAccountApplication] BranchID blur detected via delegation');
+          updateBranchNameFromBranchId();
+        }
+      }, true);
+      
+      form.addEventListener('keydown', (e) => {
+        if (e.target.name === 'BranchID' && e.key === 'Enter') {
+          console.log('[BillAccountApplication] BranchID Enter detected via delegation');
           e.preventDefault();
           updateBranchNameFromBranchId();
         }
-      });
+      }, true);
     }
 
     const productIdInput = form?.querySelector('[name="ProductID"]');

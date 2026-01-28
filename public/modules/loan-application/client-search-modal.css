@@ -1,38 +1,43 @@
-/* Client Search Modal Styling - Modern Theme Matching Loan Application */
+/* =====================================================
+   CLIENT SEARCH MODAL - MATCHING LOAN APPLICATION THEME
+   Field sizes, fonts, and appearance match the main form
+   ===================================================== */
 
 :root {
-    --primary-blue: #4A90E2;
-    --primary-dark: #357ABD;
-    --success: #27AE60;
-    --secondary-gray: #F5F7FA;
-    --border-color: #DDE6ED;
-    --text-dark: #2C3E50;
-    --text-gray: #5A6C7D;
-    --white: #FFFFFF;
+    --primary-blue: #2563eb;
+    --primary-dark: #1e40af;
+    --primary-light: #60a5fa;
+    --secondary-gray: #f8fafc;
+    --border-color: #cbd5e1;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --white: #ffffff;
+    --success: #10b981;
+    --success-dark: #059669;
 }
 
-/* Modal Dialog */
+/* Modal Container */
 #clientSearchModal .modal-dialog {
-    max-width: 750px;
+    max-width: 700px;
 }
 
 #clientSearchModal .modal-content {
-    border-radius: 6px;
     border: 1px solid var(--border-color);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
 }
 
-/* Modal Header */
+/* Modal Header - Matches loan application cards */
 #clientSearchModal .modal-header {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
-    border-bottom: none;
-    padding: 10px 15px;
-    border-radius: 6px 6px 0 0;
+    padding: 8px 12px;
+    border: none;
 }
 
 #clientSearchModal .modal-title {
-    font-size: 12px;
+    color: white;
+    font-size: 11px;
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -40,13 +45,14 @@
 }
 
 #clientSearchModal .modal-title i {
-    font-size: 13px;
+    font-size: 12px;
 }
 
 #clientSearchModal .btn-close {
     filter: brightness(0) invert(1);
     opacity: 0.8;
-    font-size: 10px;
+    font-size: 8px;
+    padding: 6px;
 }
 
 #clientSearchModal .btn-close:hover {
@@ -55,341 +61,367 @@
 
 /* Modal Body */
 #clientSearchModal .modal-body {
-    padding: 12px;
-    background-color: var(--secondary-gray);
+    padding: 10px;
+    background: var(--secondary-gray);
 }
 
-/* Search Section */
-.search-section {
-    background: white;
-    padding: 12px;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    border: 1px solid var(--border-color);
+/* Search Section - Matches form-card styling */
+#clientSearchModal .search-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
 }
 
-.search-row {
+#clientSearchModal .search-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 10px;
 }
 
-.search-field {
+#clientSearchModal .search-field {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
     gap: 4px;
 }
 
-.search-label {
-    font-size: 11px;
+/* Labels - Matching loan application labels */
+#clientSearchModal .search-label {
+    min-width: 80px;
+    font-size: 10px;
     font-weight: 600;
-    color: var(--text-dark);
+    color: var(--primary-blue);
+    text-align: right;
+    padding-right: 4px;
 }
 
-.search-input-group {
+/* Input Group - Matching input-display-group */
+#clientSearchModal .search-input-group {
     display: flex;
+    align-items: stretch;
     border: 1px solid var(--border-color);
     border-radius: 4px;
+    background: var(--white);
     overflow: hidden;
-    background: white;
+    height: 18px;
+    flex: 1;
+    transition: all 0.2s ease;
 }
 
-.search-select {
-    flex: 0 0 90px;
-    padding: 6px 8px;
-    font-size: 11px;
+#clientSearchModal .search-input-group:focus-within {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+/* Select dropdown - Matching form styling */
+#clientSearchModal .search-select {
+    flex: 0 0 70px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 800;
     border: none;
     border-right: 1px solid var(--border-color);
-    background-color: var(--secondary-gray);
+    background: var(--secondary-gray);
     color: var(--text-dark);
     cursor: pointer;
     outline: none;
+    height: 100%;
 }
 
-.search-select:focus {
-    background-color: #e8f0fe;
+#clientSearchModal .search-select:focus {
+    background: rgba(37, 99, 235, 0.05);
 }
 
-.search-input {
+/* Text Input - Matching form-input styling */
+#clientSearchModal .search-input {
     flex: 1;
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 800;
     border: none;
     outline: none;
     color: var(--text-dark);
+    background: var(--white);
+    height: 100%;
 }
 
-.search-input:focus {
-    background-color: #f8fbff;
+#clientSearchModal .search-input:focus {
+    background: rgba(37, 99, 235, 0.05);
 }
 
-.search-input::placeholder {
-    color: var(--text-gray);
-    opacity: 0.6;
+#clientSearchModal .search-input::placeholder {
+    color: var(--text-muted);
+    font-weight: 500;
+    opacity: 0.7;
 }
 
-/* Search Action Buttons */
-.search-actions {
+/* Search Action Buttons - Matching btn-sidebar style */
+#clientSearchModal .search-actions {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
 }
 
-.search-btn {
-    padding: 7px 20px;
-    font-size: 11px;
-    font-weight: 500;
-    border: 1px solid;
+#clientSearchModal .search-btn {
+    padding: 4px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    outline: none;
+    gap: 4px;
+    background: var(--white);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
-.search-btn i {
-    font-size: 12px;
+#clientSearchModal .search-btn i {
+    font-size: 10px;
 }
 
-.search-btn-primary {
-    border-color: var(--primary-blue);
+#clientSearchModal .search-btn-primary {
     color: var(--primary-blue);
-    background: white;
+    border-color: var(--primary-blue);
 }
 
-.search-btn-primary:hover:not(:disabled) {
+#clientSearchModal .search-btn-primary:hover:not(:disabled) {
     background: var(--primary-blue);
     color: white;
-    box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
 }
 
-.search-btn-secondary {
-    border-color: #95A5A6;
-    color: #95A5A6;
-    background: white;
+#clientSearchModal .search-btn-secondary {
+    color: var(--text-muted);
 }
 
-.search-btn-secondary:hover:not(:disabled) {
-    background: #95A5A6;
-    color: white;
-    box-shadow: 0 2px 4px rgba(149, 165, 166, 0.3);
+#clientSearchModal .search-btn-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+    transform: translateY(-1px);
 }
 
-.search-btn:disabled {
+#clientSearchModal .search-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Results Header */
-.results-header {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
-    padding: 6px 12px;
-    font-size: 11px;
-    font-weight: 600;
-    border-radius: 4px 4px 0 0;
+/* Results Header - Matching card-header */
+#clientSearchModal .results-header {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
     display: flex;
     align-items: center;
     gap: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-.results-header i {
-    font-size: 12px;
+#clientSearchModal .results-header i {
+    font-size: 11px;
+    color: var(--primary-blue);
 }
 
-/* Results Table */
-.results-table-wrapper {
-    background: white;
-    border: 1px solid var(--border-color);
+/* Results Table Wrapper */
+#clientSearchModal .results-table-wrapper {
+    background: var(--white);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     border-top: none;
-    border-radius: 0 0 4px 4px;
-    max-height: 350px;
+    border-radius: 0 0 6px 6px;
+    max-height: 200px;
     overflow-y: auto;
 }
 
-.results-table {
+/* Table - Matching data-table styling */
+#clientSearchModal .results-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 10px;
 }
 
-.results-table thead {
+#clientSearchModal .results-table thead {
     position: sticky;
     top: 0;
     z-index: 10;
 }
 
-.results-table thead th {
-    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
-    color: white;
+#clientSearchModal .results-table thead th {
+    background: #f1f5f9;
+    color: var(--text-muted);
     font-weight: 600;
-    font-size: 11px;
-    padding: 8px 10px;
+    font-size: 10px;
+    padding: 6px 8px;
     text-align: left;
-    border: none;
+    border-bottom: 1px solid var(--border-color);
 }
 
-.results-table tbody td {
-    padding: 7px 10px;
-    border-bottom: 1px solid #F0F3F5;
+#clientSearchModal .results-table tbody td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #f1f5f9;
     color: var(--text-dark);
+    font-size: 10px;
+    font-weight: 500;
 }
 
-.results-table tbody tr {
+#clientSearchModal .results-table tbody tr {
     transition: background-color 0.15s;
     cursor: pointer;
 }
 
-.results-table tbody tr:hover {
-    background-color: #F8FAFB;
+#clientSearchModal .results-table tbody tr:hover {
+    background: var(--secondary-gray);
 }
 
-.results-table tbody tr.table-active {
-    background-color: #E3F2FD;
-    font-weight: 500;
+#clientSearchModal .results-table tbody tr.table-active {
+    background: #dbeafe;
 }
 
-.results-table tbody tr.table-active td {
+#clientSearchModal .results-table tbody tr.table-active td {
     color: var(--primary-blue);
+    font-weight: 600;
 }
 
-.results-table tbody .no-results {
+#clientSearchModal .results-table tbody .no-results {
     text-align: center;
-    color: var(--text-gray);
+    color: var(--text-muted);
     font-style: italic;
-    padding: 30px;
+    padding: 25px;
 }
 
-.results-table tbody .no-results i {
-    font-size: 16px;
+#clientSearchModal .results-table tbody .no-results i {
+    font-size: 18px;
     display: block;
-    margin-bottom: 8px;
-    opacity: 0.5;
+    margin-bottom: 6px;
+    opacity: 0.4;
 }
 
-/* Pagination Bar */
-.pagination-bar {
+/* Pagination - Matching button styles */
+#clientSearchModal .pagination-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 0 0;
+    padding: 8px 0 0;
 }
 
-.pagination-buttons {
+#clientSearchModal .pagination-buttons {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
-.pagination-btn {
-    padding: 6px 12px;
-    font-size: 11px;
-    font-weight: 500;
+#clientSearchModal .pagination-btn {
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 600;
     border: 1px solid var(--primary-blue);
     border-radius: 4px;
-    background: white;
+    background: var(--white);
     color: var(--primary-blue);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
 
-.pagination-btn:hover:not(:disabled) {
+#clientSearchModal .pagination-btn:hover:not(:disabled) {
     background: var(--primary-blue);
     color: white;
 }
 
-.pagination-btn:disabled {
+#clientSearchModal .pagination-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
     border-color: #ccc;
     color: #999;
 }
 
-.pagination-info {
-    font-size: 11px;
-    color: var(--text-gray);
+#clientSearchModal .pagination-info {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
 }
 
 /* Modal Footer */
 #clientSearchModal .modal-footer {
-    background-color: var(--secondary-gray);
+    background: var(--secondary-gray);
     border-top: 1px solid var(--border-color);
-    padding: 10px 15px;
-    border-radius: 0 0 6px 6px;
+    padding: 8px 12px;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
 }
 
-.modal-btn {
-    padding: 7px 18px;
-    font-size: 11px;
-    font-weight: 500;
-    border: 1px solid;
+#clientSearchModal .modal-btn {
+    padding: 5px 16px;
+    font-size: 10px;
+    font-weight: 600;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    min-width: 85px;
-    justify-content: center;
+    background: var(--white);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
-.modal-btn i {
-    font-size: 12px;
+#clientSearchModal .modal-btn i {
+    font-size: 10px;
 }
 
-.modal-btn-secondary {
-    border-color: #95A5A6;
-    color: #95A5A6;
-    background: white;
+#clientSearchModal .modal-btn-secondary {
+    color: var(--text-muted);
 }
 
-.modal-btn-secondary:hover:not(:disabled) {
-    background: #95A5A6;
-    color: white;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+#clientSearchModal .modal-btn-secondary:hover:not(:disabled) {
+    background: #f1f5f9;
+    transform: translateY(-1px);
 }
 
-.modal-btn-success {
-    border-color: var(--success);
+#clientSearchModal .modal-btn-success {
     color: var(--success);
-    background: white;
+    border-color: var(--success);
 }
 
-.modal-btn-success:hover:not(:disabled) {
+#clientSearchModal .modal-btn-success:hover:not(:disabled) {
     background: var(--success);
     color: white;
-    box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
 }
 
-.modal-btn:disabled {
+#clientSearchModal .modal-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
 
-/* Scrollbar Styling */
-.results-table-wrapper::-webkit-scrollbar {
+/* Scrollbar - Matching loan application */
+#clientSearchModal .results-table-wrapper::-webkit-scrollbar {
     width: 6px;
 }
 
-.results-table-wrapper::-webkit-scrollbar-track {
+#clientSearchModal .results-table-wrapper::-webkit-scrollbar-track {
     background: var(--secondary-gray);
 }
 
-.results-table-wrapper::-webkit-scrollbar-thumb {
+#clientSearchModal .results-table-wrapper::-webkit-scrollbar-thumb {
     background: var(--border-color);
     border-radius: 3px;
 }
 
-.results-table-wrapper::-webkit-scrollbar-thumb:hover {
-    background: var(--text-gray);
+#clientSearchModal .results-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
 }
 
 /* Responsive */
@@ -399,16 +431,18 @@
         margin: 10px auto;
     }
 
-    .search-row {
+    #clientSearchModal .search-row {
         grid-template-columns: 1fr;
     }
 
-    .results-table {
-        font-size: 10px;
+    #clientSearchModal .search-field {
+        flex-direction: column;
+        align-items: stretch;
     }
 
-    .results-table thead th,
-    .results-table tbody td {
-        padding: 6px 8px;
+    #clientSearchModal .search-label {
+        text-align: left;
+        min-width: auto;
+        margin-bottom: 2px;
     }
 }

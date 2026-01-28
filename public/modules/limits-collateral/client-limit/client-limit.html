@@ -65,10 +65,7 @@
         <div class="form-row two-col">
           <div class="col">
             <label class="label-blue">Limit Level</label>
-            <select id="LimitLevel" class="input-full">
-              <option value="Client" selected>Client</option>
-              <option value="Account">Account</option>
-            </select>
+            <input type="text" id="LimitLevel" class="input-full">
           </div>
           <div class="col">
             <label class="label-blue">Limit Type</label>
@@ -86,7 +83,8 @@
             <label class="label-blue">Effective Date</label>
             <div class="lookup-group">
               <input type="date" id="EffectiveDate" class="input-full" />
-              <button type="button" class="btn-lookup btn-date" data-open-date="EffectiveDate" aria-label="Open calendar">
+              <button type="button" class="btn-lookup btn-date" data-open-date="EffectiveDate"
+                aria-label="Open calendar">
                 <i class="bi bi-calendar3"></i>
               </button>
             </div>
@@ -108,7 +106,8 @@
             <label class="label-blue">Sanctioned Date</label>
             <div class="lookup-group">
               <input type="date" id="SanctionedDate" class="input-full" />
-              <button type="button" class="btn-lookup btn-date" data-open-date="SanctionedDate" aria-label="Open calendar">
+              <button type="button" class="btn-lookup btn-date" data-open-date="SanctionedDate"
+                aria-label="Open calendar">
                 <i class="bi bi-calendar3"></i>
               </button>
             </div>
@@ -125,8 +124,6 @@
             <label class="label-blue">DP Definition</label>
             <select id="DpDefinition" class="input-full">
               <option value="">--Select--</option>
-              <option value="Derived from Linked Collaterals">Derived from Linked Collaterals</option>
-              <option value="Sanctioned Limit">Sanctioned Limit</option>
             </select>
           </div>
           <div class="col">
@@ -143,22 +140,23 @@
         </div>
 
         <!-- LIMIT DETAILS TABULAR CARD (Legacy Style) -->
-        <div style="margin-top:18px;">
-          <div style="background:#1976d2;color:#fff;font-weight:bold;padding:6px 12px;border-top-left-radius:4px;border-top-right-radius:4px;">
+        <div id="LimitDetailsContainer" style="margin-top:18px;">
+          <div
+            style="background:#1976d2;color:#fff;font-weight:bold;padding:6px 12px;border-top-left-radius:4px;border-top-right-radius:4px;">
             Limit Details
           </div>
-          <div style="border:1px solid #1976d2;border-top:none;border-bottom-left-radius:4px;border-bottom-right-radius:4px;background:#fff;overflow-x:auto;">
-            <table id="LimitDetailsTable" style="width:100%;border-collapse:collapse;" border="1">
-              <thead style="background:#e3e3e3;">
-                <tr style="text-align:center;">
-                  <th style="padding:4px 8px;">LimitID</th>
-                  <th style="padding:4px 8px;">ProductID</th>
-                  <th style="padding:4px 8px;">LimitAmount</th>
-                  <th style="padding:4px 8px;">UtilizedAmount</th>
-                  <th style="padding:4px 8px;">LimitTypeID</th>
-                  <th style="padding:4px 8px;">LimitStatusID</th>
-                  <th style="padding:4px 8px;">WithdrawnBy</th>
-                  <th style="padding:4px 8px;">WithdrawnReason</th>
+          <div class="legacy-table-container">
+            <table id="LimitDetailsTable" class="legacy-table">
+              <thead>
+                <tr>
+                  <th>LimitID</th>
+                  <th>ProductID</th>
+                  <th class="text-right">LimitAmount</th>
+                  <th class="text-right">UtilizedAmount</th>
+                  <th class="text-center">LimitTypeID</th>
+                  <th class="text-center">LimitStatusID</th>
+                  <th>WithdrawnBy</th>
+                  <th>WithdrawnReason</th>
                 </tr>
               </thead>
               <tbody id="LimitDetailsTableBody"></tbody>
@@ -166,6 +164,30 @@
           </div>
         </div>
         <!-- END LIMIT DETAILS TABULAR CARD -->
+
+        <!-- COLLATERAL DETAILS TABULAR CARD (Legacy Style) -->
+        <div id="CollateralDetailsContainer" style="margin-top:18px; display: none;">
+          <div
+            style="background:#1976d2;color:#fff;font-weight:bold;padding:6px 12px;border-top-left-radius:4px;border-top-right-radius:4px;">
+            Collateral Details
+          </div>
+          <div class="legacy-table-container">
+            <table id="CollateralDetailsTable" class="legacy-table">
+              <thead>
+                <tr>
+                  <th>Collateral ID</th>
+                  <th>Reference No</th>
+                  <th class="text-right">Apportioned Ratio (%)</th>
+                  <th class="text-right">Apportioned Value</th>
+                  <th class="text-right">Margin (%)</th>
+                  <th class="text-right">Net Collateral Value</th>
+                </tr>
+              </thead>
+              <tbody id="CollateralDetailsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- END COLLATERAL DETAILS TABULAR CARD -->
 
         <!-- Behind The Scene Section -->
         <div class="section-title">Behind The Scene</div>
@@ -249,6 +271,7 @@
   <div id="formToast" class="alert-message"></div>
 
   <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
   <script src="client-limit.js"></script>
 </body>
 
