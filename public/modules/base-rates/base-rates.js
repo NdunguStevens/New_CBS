@@ -1,14 +1,5 @@
 // Base Rates (Charges & Rates) - UI-only implementation
 (function () {
-    // If we are running inside the dashboard modal iframe, hide our internal title bar.
-    try {
-        if (window.parent && window.parent !== window) {
-            document.documentElement.classList.add('is-embedded');
-        }
-    } catch {
-        // ignore cross-origin/frame access issues
-    }
-
     /** @typedef {{ effectiveDate: string, baseRate: string }} RateRow */
 
     const $ = (id) => document.getElementById(id);
@@ -42,13 +33,8 @@
         btnSave: $('btnSave'),
         btnCancel: $('btnCancel'),
 
-        // Nav
-        btnPrev: $('btnPrev'),
-        btnNext: $('btnNext'),
-
         // Title bar
         btnRefresh: $('btnRefresh'),
-        btnClose: $('btnClose'),
 
         // Lookups
         btnLookupBaseRate: $('btnLookupBaseRate'),
@@ -692,28 +678,11 @@
         closeLookup();
     }
 
-    function handleClose() {
-        // Support iframe inside Bootstrap modal (dashboard)
-        try {
-            if (window.parent && window.parent !== window && window.parent.bootstrap) {
-                const frame = window.frameElement;
-                const modalEl = frame ? frame.closest('.modal') : null;
-                if (modalEl) {
-                    const modal = window.parent.bootstrap.Modal.getInstance(modalEl) || window.parent.bootstrap.Modal.getOrCreateInstance(modalEl);
-                    modal.hide();
-                    return;
-                }
-            }
-        } catch {
-            // ignore
-        }
-
-        window.close();
-    }
-
     function wireEvents() {
-        els.btnRefresh?.addEventListener('click', () => window.location.reload());
-        els.btnClose?.addEventListener('click', handleClose);
+        els.btnRefresh?.addEventListener('click', () => {
+            resetForm();
+            applyMode(MODE.VIEW);
+        });
 
         els.btnLookupBaseRate?.addEventListener('click', () => openLookup('base-rate'));
         els.btnLookupCurrency?.addEventListener('click', () => openLookup('currency'));
@@ -725,10 +694,6 @@
         els.btnDelete?.addEventListener('click', handleDelete);
         els.btnSave?.addEventListener('click', handleSave);
         els.btnCancel?.addEventListener('click', handleCancel);
-
-        // Nav (no backend)
-        els.btnPrev?.addEventListener('click', () => alert('Previous (not wired).'));
-        els.btnNext?.addEventListener('click', () => alert('Next (not wired).'));
 
         // Commands (detail grid)
         els.cmdNew?.addEventListener('click', addDetailRow);

@@ -112,6 +112,93 @@
       });
   }
 
+  /**
+   * Show specialized Submit Loan Application modal with Application ID display
+   * @param {Object} options - Configuration options
+   * @param {string} options.applicationId - Current Application ID (empty for new)
+   * @param {boolean} options.isEdit - Whether editing existing application
+   * @returns {Promise<boolean>} Resolves true if confirmed, false if cancelled
+   */
+  function showSubmitLoanModal(options = {}) {
+      return new Promise((resolve) => {
+          const modalEl = document.getElementById('submitLoanModal');
+          if (!modalEl) {
+              // Fallback to confirm if modal doesn't exist
+              resolve(confirm(options.isEdit 
+                  ? 'Are you sure you want to save changes?' 
+                  : 'Are you sure you want to apply for this loan?'));
+              return;
+          }
+
+          const isEdit = options.isEdit || false;
+          const appId = options.applicationId || '';
+
+          // Update Application ID display
+          const appIdDisplay = document.getElementById('submitAppIdDisplay');
+          const appLabel = document.getElementById('submitAppLabel');
+          if (appIdDisplay) {
+              appIdDisplay.textContent = appId || 'New Application';
+          }
+          if (appLabel) {
+              appLabel.textContent = isEdit ? 'Application ID' : 'Creating New';
+          }
+
+          // Update heading and message
+          const heading = document.getElementById('submitHeading');
+          const message = document.getElementById('submitMessage');
+          if (heading) {
+              heading.textContent = isEdit ? 'Save Changes' : 'Submit Application';
+          }
+          if (message) {
+              message.textContent = isEdit 
+                  ? 'Are you sure you want to save changes to this loan application?' 
+                  : 'Are you sure you want to apply for this new loan?';
+          }
+
+          // Update button text and style
+          const submitBtn = document.getElementById('confirmSubmitBtn');
+          const btnText = document.getElementById('submitBtnText');
+          if (btnText) {
+              btnText.textContent = isEdit ? 'Save Changes' : 'Apply for Loan';
+          }
+          if (submitBtn) {
+              // Update button style for edit vs new
+              if (isEdit) {
+                  submitBtn.classList.add('update');
+                  submitBtn.querySelector('i').className = 'bi bi-save-fill';
+              } else {
+                  submitBtn.classList.remove('update');
+                  submitBtn.querySelector('i').className = 'bi bi-send-fill';
+              }
+          }
+
+          // Show modal
+          const modal = new bootstrap.Modal(modalEl);
+          modal.show();
+
+          // Handle confirm button
+          const newBtn = submitBtn.cloneNode(true);
+          submitBtn.parentNode.replaceChild(newBtn, submitBtn);
+          
+          // Restore button content after clone
+          const newBtnText = newBtn.querySelector('#submitBtnText');
+          if (newBtnText) {
+              newBtnText.textContent = isEdit ? 'Save Changes' : 'Apply for Loan';
+          }
+
+          newBtn.addEventListener('click', function() {
+              modal.hide();
+              resolve(true);
+          });
+
+          // Handle cancel/close
+          modalEl.addEventListener('hidden.bs.modal', function onHidden() {
+              modalEl.removeEventListener('hidden.bs.modal', onHidden);
+              resolve(false);
+          }, { once: true });
+      });
+  }
+
   // DOM Elements
   const sectionDropdown = document.getElementById('sectionDropdown');
 
@@ -188,9 +275,13 @@ const applicationStatus = document.getElementById('applicationStatus');
 const salesOfficerId = document.getElementById('salesOfficerId');
 const salesOfficerName = document.getElementById('salesOfficerName');
 
+// Product Info Button
+const productInfoBtn = document.getElementById('productInfoBtn');
+
 // State
 let isEditMode = false;
 let currentApplication = null;
+let currentProductRateSlabs = []; // Store product rate slabs
 let activeSection = 'dataentry';
 
 // Event Listeners
@@ -201,6 +292,12 @@ editBtn.addEventListener('click', enableEdit);
 deleteBtn.addEventListener('click', deleteApplication);
 saveBtn.addEventListener('click', saveApplication);
 cancelBtn.addEventListener('click', cancelOperation);
+
+// Clear Form button
+const clearFormBtn = document.getElementById('clearFormBtn');
+if (clearFormBtn) {
+    clearFormBtn.addEventListener('click', clearFormKeepBranch);
+}
 alterBtn.addEventListener('click', alterApplication);
 updateBtn.addEventListener('click', updateApplication);
 
@@ -215,6 +312,7 @@ searchRepaymentAccountBtn.addEventListener('click', searchRepaymentAccount);
 searchDonorBtn.addEventListener('click', searchDonor);
 searchOfficerBtn.addEventListener('click', searchOfficer);
 searchSalesOfficerBtn.addEventListener('click', searchSalesOfficer);
+productInfoBtn.addEventListener('click', showProductRateDetails);
 
 // Auto-search when branch ID is entered or changed
 branchId.addEventListener('blur', function() {
@@ -223,9 +321,11 @@ branchId.addEventListener('blur', function() {
     }
 });
 
-branchId.addEventListener('keypress', function(e) {
-    if (e.key === 'Enter' && this.value.trim() !== '') {
-        e.preventDefault();
+branchId.addEventListener('keydown', function(e) {
+    if ((e.key === 'Enter' || e.key === 'Tab') && this.value.trim() !== '') {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+        }
         searchBranch();
     }
 });
@@ -784,15 +884,10 @@ async function saveApplication() {
         return;
     }
 
-    const confirmed = await showConfirmModal({
-        title: 'Loan Application',
-        heading: 'Submit Application',
-        message: currentApplication 
-            ? 'Are you sure you want to save changes to this loan application?' 
-            : 'Are you sure you want to apply for this new loan?',
-        confirmText: currentApplication ? 'Save Changes' : 'Apply for Loan',
-        type: 'success',
-        icon: 'bi-check-circle-fill'
+    // Use the specialized Submit Loan modal with Application ID display
+    const confirmed = await showSubmitLoanModal({
+        applicationId: currentApplication ? applicationId.value : '',
+        isEdit: !!currentApplication
     });
     
     if (!confirmed) {
@@ -1328,6 +1423,73 @@ function clearForm() {
     currentApplication = null;
 }
 
+/**
+ * Clear form but keep Branch ID and Client Branch ID
+ * Used by the Clear Form button
+ */
+function clearFormKeepBranch() {
+    // Store current branch values
+    const currentBranchId = branchId.value;
+    const currentBranchName = branchName.value;
+    const currentClientBranchId = clientBranchId.value;
+    const currentClientBranchName = clientBranchName.value;
+    
+    // Reset Application ID field state first
+    applicationId.disabled = false;
+    applicationId.placeholder = 'ID';
+    
+    // Clear all fields except branch
+    centerId.value = '';
+    centerName.value = '';
+    groupId.value = '';
+    applicationId.value = '';
+    applicationName.value = '';
+    applicationDate.value = new Date().toISOString().split('T')[0];
+    clientId.value = '';
+    clientName.value = '';
+    productId.value = '';
+    productName.value = '';
+    repaymentAccountId.value = '';
+    repaymentAccountName.value = '';
+    donorId.value = '';
+    donorName.value = '';
+    lineOfBusiness.value = '';
+    loanPurpose.value = '';
+    officerId.value = '';
+    officerName.value = '';
+    loanAmount.value = '';
+    currencyId.value = '';
+    term.value = '';
+    interestRate.value = '';
+    commissionRate.value = '';
+    taxRate.value = '';
+    effectiveRate.value = '';
+    disbursementDate.value = '';
+    monthlyProfit.value = '';
+    monthlyTurnOver.value = '';
+    totalAssets.value = '';
+    businessLocation.value = '';
+    businessStatus.value = '';
+    startupCapital.value = '';
+    collateralType.value = '';
+    spread.value = '';
+    loanLimitType.value = '';
+    fileNumber.value = '';
+    applicationStatus.value = '';
+    salesOfficerId.value = '';
+    salesOfficerName.value = '';
+    
+    // Restore branch values
+    branchId.value = currentBranchId;
+    branchName.value = currentBranchName;
+    clientBranchId.value = currentClientBranchId;
+    clientBranchName.value = currentClientBranchName;
+    
+    currentApplication = null;
+    
+    showMessage('Form cleared. Branch ID retained.', 'info');
+}
+
 function loadApplicationData(data) {
     console.log('[loadApplicationData] Raw data from API:', data);
     
@@ -1838,7 +2000,7 @@ function searchProduct() {
     // Open product search modal
     if (window.ProductSearchModal) {
         console.log('Opening ProductSearchModal');
-        ProductSearchModal.open((selectedProduct) => {
+        ProductSearchModal.open(async (selectedProduct) => {
             console.log('=== CALLBACK EXECUTED ===');
             console.log('Selected product data:', selectedProduct);
             
@@ -1877,12 +2039,231 @@ function searchProduct() {
             productNameField.dispatchEvent(new Event('change', { bubbles: true }));
             
             console.log('Product fields populated successfully');
-            showMessage('Product selected successfully', 'success');
+            
+            // Now fetch and auto-populate product details
+            if (selectedProduct.productId && window.ProductSearchService && window.ProductSearchService.getProductDetails) {
+                try {
+                    showMessage('Loading product details...', 'info');
+                    
+                    const branchIdValue = document.getElementById('branchId')?.value || '';
+                    const productDetails = await ProductSearchService.getProductDetails({
+                        branchId: branchIdValue,
+                        productId: selectedProduct.productId
+                    });
+                    
+                    console.log('Product details received:', productDetails);
+                    
+                    if (productDetails && productDetails.productInfo) {
+                        populateProductFields(productDetails.productInfo, productDetails.rateSlabs);
+                        showMessage('Product selected and details loaded', 'success');
+                    } else {
+                        showMessage('Product selected successfully', 'success');
+                    }
+                } catch (error) {
+                    console.error('Error fetching product details:', error);
+                    showMessage('Product selected but details could not be loaded', 'warning');
+                }
+            } else {
+                showMessage('Product selected successfully', 'success');
+            }
         });
     } else {
         console.error('ProductSearchModal not found');
         showMessage('Product search modal not available', 'error');
     }
+}
+
+/**
+ * Populate form fields with product details from p_GetWFProductDetails
+ * @param {Object} productInfo - Main product information
+ * @param {Array} rateSlabs - Rate slab information
+ */
+function populateProductFields(productInfo, rateSlabs) {
+    console.log('Populating product fields with:', productInfo);
+    console.log('Rate slabs:', rateSlabs);
+    
+    // Helper function to set field value and make it readonly
+    const setFieldValue = (fieldId, value, makeReadonly = true) => {
+        const field = document.getElementById(fieldId);
+        if (field && value !== undefined && value !== null) {
+            // Remove readonly temporarily to set value
+            field.removeAttribute('readonly');
+            field.disabled = false;
+            
+            field.value = value;
+            
+            // Make field readonly after setting value (product-controlled fields)
+            if (makeReadonly) {
+                field.setAttribute('readonly', 'readonly');
+                field.style.backgroundColor = '#f1f5f9'; // Visual indicator it's locked
+                field.style.cursor = 'not-allowed';
+            }
+            
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    };
+    
+    // Populate Currency ID (readonly)
+    if (productInfo.CurrencyID) {
+        setFieldValue('currencyId', productInfo.CurrencyID, true);
+    }
+    
+    // Populate rates from rate slabs - ALL SHOULD BE READONLY
+    if (rateSlabs && rateSlabs.length > 0) {
+        const firstSlab = rateSlabs[0];
+        
+        // **Interest Rate** - populated with EffectiveRate (READONLY)
+        if (firstSlab.EffectiveRate !== undefined && firstSlab.EffectiveRate !== null) {
+            setFieldValue('interestRate', firstSlab.EffectiveRate, true);
+            console.log('✅ Interest Rate populated with Effective Rate:', firstSlab.EffectiveRate);
+        }
+        
+        // **ProductEffectiveRate** goes to effectiveRate field (READONLY)
+        if (firstSlab.ProductEffectiveRate !== undefined && firstSlab.ProductEffectiveRate !== null) {
+            setFieldValue('effectiveRate', firstSlab.ProductEffectiveRate, true);
+            console.log('✅ Effective Rate field populated:', firstSlab.ProductEffectiveRate);
+        }
+        
+        // **Commission Rate** - Auto-populate and lock (READONLY)
+        if (firstSlab.CommissionRate !== undefined && firstSlab.CommissionRate !== null) {
+            setFieldValue('commissionRate', firstSlab.CommissionRate, true);
+            console.log('✅ Commission Rate populated:', firstSlab.CommissionRate);
+        }
+        
+        // **Tax Rate** - Auto-populate and lock (READONLY)
+        if (firstSlab.TaxRate !== undefined && firstSlab.TaxRate !== null) {
+            setFieldValue('taxRate', firstSlab.TaxRate, true);
+            console.log('✅ Tax Rate populated:', firstSlab.TaxRate);
+        }
+        
+        // **Marking Rate (Spread)** - Auto-populate and lock (READONLY)
+        if (firstSlab.MarkingRate !== undefined && firstSlab.MarkingRate !== null) {
+            setFieldValue('spread', firstSlab.MarkingRate, true);
+            console.log('✅ Spread populated:', firstSlab.MarkingRate);
+        }
+        
+        // Term constraints from slabs (can be used for validation later)
+        if (firstSlab.TermFrom !== undefined && firstSlab.TermTo !== undefined) {
+            console.log(`ℹ️ Term range: ${firstSlab.TermFrom} to ${firstSlab.TermTo}`);
+        }
+        
+        // Amount constraints from slabs (can be used for validation later)
+        if (firstSlab.AmountSlabFrom !== undefined && firstSlab.AmountSlabTo !== undefined) {
+            console.log(`ℹ️ Amount range: ${firstSlab.AmountSlabFrom} to ${firstSlab.AmountSlabTo}`);
+        }
+        
+        // Store rate slabs globally for product info modal
+        currentProductRateSlabs = rateSlabs;
+        
+        // Enable product info button when product is selected
+        if (productInfoBtn) {
+            productInfoBtn.disabled = false;
+            productInfoBtn.style.opacity = '1';
+        }
+    } else {
+        console.warn('⚠️ No rate slabs found in product details. Check if Details01 is populated.');
+        currentProductRateSlabs = [];
+        
+        // Still enable product info button - it will fetch _v2 data
+        if (productInfoBtn) {
+            productInfoBtn.disabled = false;
+            productInfoBtn.style.opacity = '1';
+        }
+    }
+    
+    // Additional product info fields
+    if (productInfo.LoanPeriod) {
+        console.log('Loan Period:', productInfo.LoanPeriod);
+    }
+    
+    if (productInfo.MinLoanAmount !== undefined) {
+        console.log('Min Loan Amount:', productInfo.MinLoanAmount);
+    }
+    
+    if (productInfo.MaxLoanAmount !== undefined) {
+        console.log('Max Loan Amount:', productInfo.MaxLoanAmount);
+    }
+    
+    if (productInfo.MinLoanTerm !== undefined) {
+        console.log('Min Loan Term:', productInfo.MinLoanTerm);
+    }
+    
+    if (productInfo.MaxLoanTerm !== undefined) {
+        console.log('Max Loan Term:', productInfo.MaxLoanTerm);
+    }
+    
+    console.log('Product fields populated successfully');
+}
+
+/**
+ * Show Product Rate Details Modal
+ */
+async function showProductRateDetails() {
+    // Check if product is selected
+    if (!productId.value) {
+        showMessage('Please select a product first', 'warning');
+        return;
+    }
+
+    try {
+        showMessage('Loading product rate details...', 'info');
+
+        // Call p_GetWFProductDetails_v2 to get rate variance details
+        const branchIdValue = document.getElementById('branchId')?.value || '';
+        const rateVarianceData = await ProductSearchService.getProductRateVariance({
+            branchId: branchIdValue,
+            productId: productId.value
+        });
+
+        console.log('📊 Rate Variance Data:', rateVarianceData);
+
+        if (!rateVarianceData || !rateVarianceData.rateVariance || rateVarianceData.rateVariance.length === 0) {
+            showMessage('No rate details available for this product', 'warning');
+            return;
+        }
+
+        // Populate product ID and name
+        document.getElementById('rateDetailProductId').value = productId.value || '';
+        document.getElementById('rateDetailProductName').value = productName.value || '';
+
+        // Populate rate details table
+        const tbody = document.getElementById('rateDetailsTableBody');
+        tbody.innerHTML = ''; // Clear existing rows
+
+        rateVarianceData.rateVariance.forEach((slab, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${formatNumber(slab.AmountSlabFrom)}</td>
+                <td>${formatNumber(slab.AmountSlabTo)}</td>
+                <td>${slab.TermFrom}</td>
+                <td>${slab.TermTo}</td>
+                <td>${formatNumber(slab.MinVariance)}</td>
+                <td>${formatNumber(slab.MaxVariance)}</td>
+                <td>${formatNumber(slab.EffectiveRateFrom)}%</td>
+                <td>${formatNumber(slab.EffectiveRate)}%</td>
+                <td>${formatNumber(slab.EffectiveRateTo)}%</td>
+                <td>${formatNumber(slab.Penalty)}</td>
+            `;
+            tbody.appendChild(row);
+        });
+
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('productRateDetailsModal'));
+        modal.show();
+        
+        showMessage('Rate details loaded successfully', 'success');
+    } catch (error) {
+        console.error('Error loading rate details:', error);
+        showMessage('Error loading rate details: ' + error.message, 'error');
+    }
+}
+
+/**
+ * Helper function to format numbers with commas
+ */
+function formatNumber(num) {
+    if (num === undefined || num === null || num === '') return '';
+    return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 
 function searchRepaymentAccount() {

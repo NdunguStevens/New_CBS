@@ -34,6 +34,12 @@
       const formId = "dbo.p_AddEditAccountDocuments";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    addEditChequeBookRequests(requestData) {
+      const formId = "dbo.p_AddEditChequeBookRequests";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
