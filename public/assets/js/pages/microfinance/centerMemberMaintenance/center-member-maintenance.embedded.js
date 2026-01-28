@@ -79,7 +79,11 @@
             return;
           }
 
-          if (type === 'view' || type === 'add' || type === 'reinstate') {
+          if (type === 'view') {
+            return; // handled by main page script
+          }
+
+          if (type === 'add' || type === 'reinstate') {
             window.alert(type.charAt(0).toUpperCase() + type.slice(1) + ' is a UI stub in this prototype.');
             return;
           }

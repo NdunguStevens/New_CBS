@@ -48,6 +48,19 @@ body[data-page="lg-application"] .cm-shell-form {
   backdrop-filter: blur(16px);
 }
 
+/* Ensure cm-legacy-actions sidebar is visible with proper dimensions */
+body[data-page="lg-application"] .cm-legacy-actions {
+  flex-shrink: 0;
+  width: 180px !important;
+  min-width: 180px !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
 body[data-page="lg-application"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
@@ -123,4 +136,73 @@ body[data-page="lg-application"] .input-group .btn.btn-outline-primary {
   font-size: 0.75rem;
   line-height: 1;
   min-height: 1.65rem;
+}
+
+/* Action button styling for Navigation and Reinstate */
+body[data-page="lg-application"] .btn-action {
+  background: none;
+  border: none;
+  color: var(--cm-primary-700);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  min-width: fit-content;  line-height: 1.2;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: auto;}
+
+body[data-page="lg-application"] .btn-action:hover:not(:disabled) {
+  color: var(--cm-primary-800);
+  background-color: rgba(91, 159, 217, 0.12);
+  border-radius: 0.4rem;
+  transform: translateY(-1px);
+}
+
+body[data-page="lg-application"] .btn-action:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+body[data-page="lg-application"] .btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+body[data-page="lg-application"] .btn-action.underline {
+  text-decoration: underline;
+  text-decoration-color: var(--cm-primary-700);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4rem;
+}
+
+body[data-page="lg-application"] .btn-action.underline:hover:not(:disabled) {
+  text-decoration-color: var(--cm-primary-800);
+}
+
+body[data-page="lg-application"] .btn-action i {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Ensure navigation button containers are visible */
+body[data-page="lg-application"] .cm-legacy-actions > div > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  flex-shrink: 0;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+body[data-page="lg-application"] .cm-legacy-actions button {
+  visibility: visible !important;
+  opacity: 1 !important;
 }

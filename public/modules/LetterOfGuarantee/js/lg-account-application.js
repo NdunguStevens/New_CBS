@@ -921,7 +921,33 @@
           hasLoadedRecord = false;
           return false;
         }
-        // Delete action can be implemented later
+        if (action === 'delete') {
+          // Delete action can be implemented later
+          console.log('[LGAccountApplication] Delete button clicked - not yet implemented');
+          return false;
+        }
+        if (action === 'reinstate') {
+          // Reinstate action can be implemented later
+          console.log('[LGAccountApplication] Reinstate button clicked - not yet implemented');
+          return false;
+        }
+      }
+      
+      // Handle navigation buttons
+      const navBtn = target.closest('[aria-label*="Application"]');
+      if (navBtn && navBtn.classList.contains('btn')) {
+        const ariaLabel = navBtn.getAttribute('aria-label');
+        console.log('[LGAccountApplication] Navigation button clicked:', ariaLabel);
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        if (ariaLabel === 'Previous Application') {
+          console.log('[LGAccountApplication] Navigate to previous application - not yet implemented');
+        } else if (ariaLabel === 'Next Application') {
+          console.log('[LGAccountApplication] Navigate to next application - not yet implemented');
+        }
+        return false;
       }
     }, true); // Capture phase - runs BEFORE any other click handlers
     

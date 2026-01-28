@@ -45,122 +45,111 @@
         <div class="card">
           <div class="card-header"><i class="bi bi-card-heading"></i> Center Member Maintenance</div>
           <div class="card-body">
-          <div class="row g-3 align-items-start">
-            <div class="col-12 col-xl-10">
-              <div class="row g-2 align-items-end">
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ReferenceNo">Reference No.</label>
-                    <input class="form-control" id="ReferenceNo" name="ReferenceNo" />
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="Series">Series</label>
-                    <input class="form-control" id="Series" name="Series" />
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ClientId">Client ID</label>
-                    <div class="input-segmented">
-                      <input id="ClientId" name="ClientId" class="segment-id" />
-                      <div class="segment-divider"></div>
-                      <input id="ClientName" name="ClientName" class="segment-desc" readonly />
-                      <button type="button" class="btn-inline-search" aria-label="Lookup Client" data-cmm-lookup="client">
-                        <i class="bi bi-search"></i>
-                      </button>
+            <div id="formToast" class="alert d-none mt-3" role="alert"></div>
+            <div class="row g-3 align-items-start">
+              <div class="col-12">
+                <div class="row g-3 align-items-end">
+                  <!-- Row 1: Reference No, Series, Client ID (2 cols) -->
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="ReferenceNo">Reference No.</label>
+                      <input class="form-control" id="ReferenceNo" name="ReferenceNo" />
                     </div>
                   </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="CenterId">Center ID</label>
-                    <div class="input-segmented">
-                      <input id="CenterId" name="CenterId" class="segment-id" />
-                      <div class="segment-divider"></div>
-                      <input id="CenterName" name="CenterName" class="segment-desc" readonly />
-                      <button type="button" class="btn-inline-search" aria-label="Lookup Center" data-cmm-lookup="center">
-                        <i class="bi bi-search"></i>
-                      </button>
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="Series">Series</label>
+                      <input class="form-control" id="Series" name="Series" />
                     </div>
                   </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="GroupId">Group ID</label>
-                    <div class="input-segmented">
-                      <input id="GroupId" name="GroupId" class="segment-id" />
-                      <div class="segment-divider"></div>
-                      <input id="GroupName" name="GroupName" class="segment-desc" readonly />
-                      <button type="button" class="btn-inline-search" aria-label="Lookup Group" data-cmm-lookup="group">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label text-primary" for="JoinOn">Join On</label>
-                    <select class="form-select" id="JoinOn" name="JoinOn">
-                      <option selected>--Select--</option>
-                      <option>10-Jan-2026</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-6">
-                      <div class="cbs-field">
-                        <label class="cbs-label text-primary" for="MaxGroupLoans">Maximum Group Loans</label>
-                        <input type="number" class="form-control" id="MaxGroupLoans" name="MaxGroupLoans" min="0" step="1" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-6">
-                      <div class="cbs-field">
-                        <label class="cbs-label text-primary" for="MaxGroupLoanLimit">Maximum Group Loan Limit</label>
-                        <input type="number" class="form-control" id="MaxGroupLoanLimit" name="MaxGroupLoanLimit" min="0" step="0.01" />
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="ClientId">Client ID</label>
+                      <div class="input-segmented">
+                        <input id="ClientId" name="ClientId" class="segment-id" />
+                        <div class="segment-divider"></div>
+                        <input id="ClientName" name="ClientName" class="segment-desc" readonly />
+                        <button type="button" class="btn-inline-search" aria-label="Lookup Client" data-cmm-lookup="client">
+                          <i class="bi bi-search"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-12">
-                  <div class="row g-2 align-items-end">
-                    <div class="col-12 col-lg-6">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="MaxOtherLoans">Maximum Other Loans</label>
-                        <input type="number" class="form-control" id="MaxOtherLoans" name="MaxOtherLoans" min="0" step="1" />
-                      </div>
-                    </div>
-                    <div class="col-12 col-lg-6">
-                      <div class="cbs-field">
-                        <label class="cbs-label" for="MaxOtherLoanLimit">Maximum Other Loan Limit</label>
-                        <input type="number" class="form-control" id="MaxOtherLoanLimit" name="MaxOtherLoanLimit" min="0" step="0.01" />
+                  <!-- Row 2: Center ID (2 cols), Group ID (2 cols) -->
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="CenterId">Center ID</label>
+                      <div class="input-segmented">
+                        <input id="CenterId" name="CenterId" class="segment-id" />
+                        <div class="segment-divider"></div>
+                        <input id="CenterName" name="CenterName" class="segment-desc" readonly />
+                        <button type="button" class="btn-inline-search" aria-label="Lookup Center" data-cmm-lookup="center">
+                          <i class="bi bi-search"></i>
+                        </button>
                       </div>
                     </div>
                   </div>
-                </div>
+                  <div class="col-12 col-lg-6">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="GroupId">Group ID</label>
+                      <div class="input-segmented">
+                        <input id="GroupId" name="GroupId" class="segment-id" />
+                        <div class="segment-divider"></div>
+                        <input id="GroupName" name="GroupName" class="segment-desc" readonly />
+                        <button type="button" class="btn-inline-search" aria-label="Lookup Group" data-cmm-lookup="group">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
 
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="CenterLeader">Center Leader</label>
-                    <select class="form-select" id="CenterLeader" name="CenterLeader">
-                      <option selected></option>
-                      <option>Yes</option>
-                      <option>No</option>
-                    </select>
+                  <!-- Row 3: Join On, Max Group Loans, Max Group Loan Limit, Max Other Loans -->
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="JoinOn">Join On</label>
+                      <input type="date" class="form-control" id="JoinOn" name="JoinOn" />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="MaxGroupLoans">Maximum Group Loans</label>
+                      <input type="number" class="form-control" id="MaxGroupLoans" name="MaxGroupLoans" min="0" step="1" />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label text-primary" for="MaxGroupLoanLimit">Maximum Group Loan Limit</label>
+                      <input type="number" class="form-control" id="MaxGroupLoanLimit" name="MaxGroupLoanLimit" min="0" step="0.01" />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MaxOtherLoans">Maximum Other Loans</label>
+                      <input type="number" class="form-control" id="MaxOtherLoans" name="MaxOtherLoans" min="0" step="1" />
+                    </div>
+                  </div>
+
+                  <!-- Row 4: Max Other Loan Limit, Center Leader -->
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="MaxOtherLoanLimit">Maximum Other Loan Limit</label>
+                      <input type="number" class="form-control" id="MaxOtherLoanLimit" name="MaxOtherLoanLimit" min="0" step="0.01" />
+                    </div>
+                  </div>
+                  <div class="col-12 col-lg-3">
+                    <div class="cbs-field">
+                      <label class="cbs-label" for="CenterLeader">Center Leader</label>
+                      <select class="form-select" id="CenterLeader" name="CenterLeader">
+                        <option selected></option>
+                        <option>Yes</option>
+                        <option>No</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
           </div>
         </div>
 
@@ -170,54 +159,54 @@
             <div class="card-body">
             <div class="row g-3 px-2 pb-1">
               <div class="col-12">
-                <div class="row g-2">
-                  <div class="col-12 col-lg-6">
+                <div class="row g-3">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="ClientType">Client Type</label>
                       <input class="form-control" id="ClientType" name="ClientType" disabled />
                     </div>
                   </div>
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="SavingsAccountId">Savings A/C ID</label>
                       <input class="form-control" id="SavingsAccountId" name="SavingsAccountId" disabled />
                     </div>
                   </div>
 
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="ClientStatus">Client Status</label>
                       <input class="form-control" id="ClientStatus" name="ClientStatus" disabled />
                     </div>
                   </div>
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="SavingsAmount">Savings Amount</label>
                       <input class="form-control" id="SavingsAmount" name="SavingsAmount" disabled />
                     </div>
                   </div>
 
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="RegistrationDate">Registration Date</label>
                       <input class="form-control" id="RegistrationDate" name="RegistrationDate" disabled />
                     </div>
                   </div>
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="ClosedDate">Closed Date</label>
                       <input class="form-control" id="ClosedDate" name="ClosedDate" disabled />
                     </div>
                   </div>
 
-                  <div class="col-12 col-lg-6">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="ExitDate">Exit Date</label>
                       <input class="form-control" id="ExitDate" name="ExitDate" disabled />
                     </div>
                   </div>
 
-                  <div class="col-12">
+                  <div class="col-12 col-lg-3">
                     <div class="cbs-field">
                       <label class="cbs-label" for="ExitReason">Exit Reason</label>
                       <input class="form-control" id="ExitReason" name="ExitReason" disabled />
@@ -230,38 +219,38 @@
                 <hr class="my-2" />
               </div>
 
-              <div class="col-12 col-lg-6">
+              <div class="col-12 col-lg-3">
                 <div class="cbs-field">
                   <label class="cbs-label" for="CreatedBy">Created By</label>
                   <input class="form-control" id="CreatedBy" name="CreatedBy" disabled />
                 </div>
               </div>
-              <div class="col-12 col-lg-6">
+              <div class="col-12 col-lg-3">
                 <div class="cbs-field">
                   <label class="cbs-label" for="ModifiedBy">Modified By</label>
                   <input class="form-control" id="ModifiedBy" name="ModifiedBy" disabled />
                 </div>
               </div>
-              <div class="col-12 col-lg-6">
+              <div class="col-12 col-lg-3">
                 <div class="cbs-field">
                   <label class="cbs-label" for="SupervisedBy">Supervised By</label>
                   <input class="form-control" id="SupervisedBy" name="SupervisedBy" disabled />
                 </div>
               </div>
 
-              <div class="col-12 col-lg-6">
+              <div class="col-12 col-lg-3">
                 <div class="cbs-field">
                   <label class="cbs-label" for="CreatedOn">Created On</label>
                   <input class="form-control" id="CreatedOn" name="CreatedOn" disabled />
                 </div>
               </div>
-              <div class="col-12 col-lg-6">
+              <div class="col-12 col-lg-3">
                 <div class="cbs-field">
                   <label class="cbs-label" for="ModifiedOn">Modified On</label>
                   <input class="form-control" id="ModifiedOn" name="ModifiedOn" disabled />
                 </div>
               </div>
-              <div class="col-12 col-lg-6">
+              <div class="col-12 col-lg-3">
                 <div class="cbs-field">
                   <label class="cbs-label" for="SupervisedOn">Supervised On</label>
                   <input class="form-control" id="SupervisedOn" name="SupervisedOn" disabled />
@@ -300,11 +289,13 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/auth/auth.config.js"></script>
   <script src="../../../assets/js/auth/auth.service.js"></script>
   <script src="../../../assets/js/app.js"></script>
   <script src="../../../assets/js/pages/microfinance/centerMemberMaintenance/center-member-maintenance.embedded.js"></script>
+  <script src="../../../assets/js/pages/microfinance/centerMemberMaintenance/center-member-maintenance.js"></script>
   <script>
     (function () {
       // Menu toggle
