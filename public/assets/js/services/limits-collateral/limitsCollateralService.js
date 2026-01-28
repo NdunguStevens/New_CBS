@@ -3,7 +3,7 @@
 
 (function (global) {
   const CoreApi = global.CoreApi;
-  const BASE_URL = (Environment.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
+  const BASE_URL = (Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
 
   const LimitsCollateralService = {
     /**
@@ -73,7 +73,17 @@
      * @returns {Promise} API response
      */
     createLimitClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_CreateLimitClient", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClients", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Add a new client limit
+     * @param {Object} requestData - Client limit data
+     * @returns {Promise} API response
+     */
+    addClientLimit(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClients", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -83,7 +93,7 @@
      * @returns {Promise} API response
      */
     updateLimitClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_UpdateLimitClient", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClients", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -93,7 +103,7 @@
      * @returns {Promise} API response
      */
     deleteLimitClient(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteLimitClient", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteLimits2", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -144,6 +154,29 @@
     },
 
     /**
+     * Get system branch settings
+     * @param {Object} requestData - Request parameters (e.g., { BankID })
+     * @returns {Promise} API response
+     */
+    getSystemBranchSettings(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.pc_SystemBranchSettings", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get both system branch settings and client limit in one call
+     * @param {Object} params - { branchSettings: { BankID }, clientLimit: { OurBranchID, LimitID, RefNo, ClientID, OperatorID, Direction } }
+     * @returns {Promise<{ branchSettings: any, clientLimit: any }>}
+     */
+    async getBranchSettingsAndClientLimit(params) {
+      const [branchSettings, clientLimit] = await Promise.all([
+        this.getSystemBranchSettings(params.branchSettings),
+        this.getLimitClients(params.clientLimit)
+      ]);
+      return { branchSettings, clientLimit };
+    },
+
+    /**
      * Get limit client details (product-wise limits)
      * @param {Object} requestData - Request parameters
      * @param {string} requestData.OurBranchID - Branch ID
@@ -154,6 +187,18 @@
      */
     getLimitClientDetails(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetLimitClientDetails", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get next available Limit ID (auto-generate)
+     * @param {Object} requestData - Request parameters
+     * @param {string} requestData.OurBranchID - Branch ID
+     * @param {string} requestData.OperatorID - Operator ID
+     * @returns {Promise} API response - Returns the next available Limit ID
+     */
+    getNextLimitId(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetNextLimitID", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };

@@ -24,9 +24,9 @@
           <button type="button" class="cm-nav-toggle"
             onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
             <span class="cm-nav-toggle__label">DataEntry</span>
-            <i class="bi bi-chevron-down"></i>
+            <i class="bi bi-chevron-right"></i>
           </button>
-          <div class="cm-nav-items">
+          <div class="cm-nav-items is-collapsed">
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-collaterals"><span>Loan Collaterals</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="writeoff-recovery"><span>Writeoff Recovery</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="insurance"><span>Insurance</span></button>
@@ -46,12 +46,12 @@
           <button type="button" class="cm-nav-toggle"
             onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
             <span class="cm-nav-toggle__label">View</span>
-            <i class="bi bi-chevron-down"></i>
+            <i class="bi bi-chevron-right"></i>
           </button>
           <div class="cm-nav-items is-collapsed">
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="installment-schedule"><span>Installment Schedule</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-statement"><span>Loan Statement</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-lm-nav="penalty-interest-waive-off-history"><span>Penalty Interest Waive Off History</span></button>
+
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-history"><span>Loan History</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="guarantors"><span>Guarantors</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-interest-worksheet"><span>Loan Interest Worksheet</span></button>
@@ -62,7 +62,7 @@
           <button type="button" class="cm-nav-toggle"
             onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
             <span class="cm-nav-toggle__label">Recent Activities</span>
-            <i class="bi bi-chevron-down"></i>
+            <i class="bi bi-chevron-right"></i>
           </button>
           <div class="cm-nav-items is-collapsed"></div>
         </div>
@@ -234,25 +234,25 @@
                   <div class="row g-2">
                     <div class="col-lg-6">
                       <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-                        <div class="cbs-field"><label class="cbs-label" for="LoanBalance">Loan Balance</label><input class="form-control" type="text" id="LoanBalance" title="Loan Balance" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="LoanAmount">Loan Amount</label><input class="form-control" type="text" id="LoanAmount" title="Loan Amount" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="DisbursedAmount">Disbursed Amount</label><input class="form-control" type="text" id="DisbursedAmount" title="Disbursed Amount" /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="LoanBalance">Loan Balance</label><input class="form-control" type="text" id="LoanBalance" title="Loan Balance" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="LoanAmount">Loan Amount</label><input class="form-control" type="text" id="LoanAmount" title="Loan Amount" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="DisbursedAmount">Disbursed Amount</label><input class="form-control" type="text" id="DisbursedAmount" title="Disbursed Amount" data-money-format /></div>
                         <div class="cbs-field"><label class="cbs-label" for="FirstDisbursementDate">Disbursed Date(1st)</label><input class="form-control" type="text" id="FirstDisbursementDate" title="Disbursed Date(1st)" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="UnearnedInterest">Unearned Interest</label><input class="form-control" type="text" id="UnearnedInterest" title="Unearned Interest" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="OutstandingPrincipal">Outstanding Principal</label><input class="form-control" type="text" id="OutstandingPrincipal" title="Outstanding Principal" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="InterestReceivable">Interest Receivable</label><input class="form-control" type="text" id="InterestReceivable" title="Interest Receivable" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="OutstandingInterest">Outstanding Interest</label><input class="form-control" type="text" id="OutstandingInterest" title="Outstanding Interest" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="ODueInterestReceivable">Int. Overdue Receivable</label><input class="form-control" type="text" id="ODueInterestReceivable" title="Int. Overdue Receivable" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="PenaltyReceivable">Penalty Receivable</label><input class="form-control" type="text" id="PenaltyReceivable" title="Penalty Receivable" /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="UnearnedInterest">Unearned Interest</label><input class="form-control" type="text" id="UnearnedInterest" title="Unearned Interest" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="OutstandingPrincipal">Outstanding Principal</label><input class="form-control" type="text" id="OutstandingPrincipal" title="Outstanding Principal" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="InterestReceivable">Interest Receivable</label><input class="form-control" type="text" id="InterestReceivable" title="Interest Receivable" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="OutstandingInterest">Outstanding Interest</label><input class="form-control" type="text" id="OutstandingInterest" title="Outstanding Interest" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="ODueInterestReceivable">Int. Overdue Receivable</label><input class="form-control" type="text" id="ODueInterestReceivable" title="Int. Overdue Receivable" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="PenaltyReceivable">Penalty Receivable</label><input class="form-control" type="text" id="PenaltyReceivable" title="Penalty Receivable" data-money-format /></div>
                       </div>
                     </div>
 
                     <div class="col-lg-6">
                       <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-                        <div class="cbs-field"><label class="cbs-label" for="LossProvisionAmount">Loss Provision Amount</label><input class="form-control" type="text" id="LossProvisionAmount" title="Loss Provision Amount" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="InterestSuspended">Interest Suspended</label><input class="form-control" type="text" id="InterestSuspended" title="Interest Suspended" /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="LossProvisionAmount">Loss Provision Amount</label><input class="form-control" type="text" id="LossProvisionAmount" title="Loss Provision Amount" data-money-format /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="InterestSuspended">Interest Suspended</label><input class="form-control" type="text" id="InterestSuspended" title="Interest Suspended" data-money-format /></div>
                         <div class="cbs-field"><label class="cbs-label" for="LoanStatus">Loan Status</label><input class="form-control" type="text" id="LoanStatus" title="Loan Status" /></div>
-                        <div class="cbs-field"><label class="cbs-label" for="ArrearAmount">Arrears Amount</label><input class="form-control" type="text" id="ArrearAmount" title="Arrears Amount" /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="ArrearAmount">Arrears Amount</label><input class="form-control" type="text" id="ArrearAmount" title="Arrears Amount" data-money-format /></div>
                         <div class="cbs-field"><label class="cbs-label" for="ArrearDays">Arrear Days</label><input class="form-control" type="text" id="ArrearDays" title="Arrear Days" /></div>
                         <div class="cbs-field lm-span-all"><label class="cbs-label" for="LastRescheduleDate">Last Rescheduled On</label><div class="input-group"><input class="form-control" type="text" id="LastRescheduleDate" title="Last Rescheduled On" /><input class="form-control" type="text" id="NoOfReschedule" title="No Of Reschedule" /></div></div>
                       </div>
@@ -276,9 +276,9 @@
                   <div class="cbs-grid cbs-grid--four cbs-grid--tight">
                     <div class="cbs-field"><label class="cbs-label" for="ProductID">Product ID</label><input class="form-control" type="text" id="ProductID" title="Product ID" /></div>
                     <div class="cbs-field"><label class="cbs-label" for="CurrencyID">Currency ID</label><input class="form-control" type="text" id="CurrencyID" title="Currency ID" /></div>
-                    <div class="cbs-field"><label class="cbs-label" for="SanctionAmount">Sanction Amount</label><input class="form-control" type="text" id="SanctionAmount" title="Sanction Amount" /></div>
+                    <div class="cbs-field"><label class="cbs-label" for="SanctionAmount">Sanction Amount</label><input class="form-control" type="text" id="SanctionAmount" title="Sanction Amount" data-money-format /></div>
                     <div class="cbs-field"><label class="cbs-label" for="SanctionDate">Sanction Date</label><input class="form-control" type="text" id="SanctionDate" title="Sanction Date" /></div>
-                    <div class="cbs-field"><label class="cbs-label" for="BookedAmount">Booked Amount</label><input class="form-control" type="text" id="BookedAmount" title="Booked Amount" /></div>
+                    <div class="cbs-field"><label class="cbs-label" for="BookedAmount">Booked Amount</label><input class="form-control" type="text" id="BookedAmount" title="Booked Amount" data-money-format /></div>
                     <div class="cbs-field"><label class="cbs-label" for="Term">Term</label><input class="form-control" type="text" id="Term" title="Term" /></div>
                     <div class="cbs-field"><label class="cbs-label" for="RepaymentTerm">Repayment Term</label><input class="form-control" type="text" id="RepaymentTerm" title="Repayment Term" /></div>
                     <div class="cbs-field"><label class="cbs-label" for="RepaymentFrequency">Repayment Frequency</label><input class="form-control" type="text" id="RepaymentFrequency" title="Repayment Frequency" /></div>
@@ -313,17 +313,7 @@
             </div>
 
             <aside class="lm-subwindow__actions" aria-label="Data Entry Actions">
-              <div class="lm-action-top">
-                <button type="button" class="cm-shell__action cm-shell__action--ghost lm-subwindow__navbtn" aria-label="Previous" title="Previous"><i class="bi bi-arrow-left"></i></button>
-                <button type="button" class="cm-shell__action cm-shell__action--ghost lm-subwindow__navbtn" aria-label="Next" title="Next"><i class="bi bi-arrow-right"></i></button>
-              </div>
               <div class="lm-bottom-actions">
-                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Withdraw">Withdraw</button>
-                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Add">Add</button>
-                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Edit" disabled>Edit</button>
-                <button type="button" class="cm-shell__action lm-subwindow__actionbtn" title="Delete" disabled>Delete</button>
-                <button type="button" class="cm-shell__action cm-shell__action--success lm-subwindow__actionbtn" title="Save" disabled>Save</button>
-                <button type="button" class="cm-shell__action cm-shell__action--danger lm-subwindow__actionbtn" title="Cancel" id="lmSubwindowCancel">Cancel</button>
                 <button type="button" class="cm-shell__action cm-shell__action--ghost lm-subwindow__actionbtn" title="Back" id="lmSubwindowBack">Back</button>
               </div>
             </aside>

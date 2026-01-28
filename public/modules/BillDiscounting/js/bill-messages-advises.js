@@ -34,7 +34,7 @@
         }
     })();
 
-    function showSearchResults(label, results, idField) {
+    function showSearchResults(label, results, idField, nameField) {
         if (!results || results.length === 0) {
             alert(`No ${label} results found.`);
             return;
@@ -92,6 +92,11 @@
                 if (result[idField]) {
                     const idInput = form?.querySelector(`[name="${idField}"]`);
                     if (idInput) idInput.value = result[idField];
+
+                    if (nameField && result[nameField]) {
+                        const nameInput = form?.querySelector(`[name="${nameField}"]`);
+                        if (nameInput) nameInput.value = result[nameField];
+                    }
                 }
 
                 setTimeout(() => modalEl.remove(), 500);
@@ -101,7 +106,7 @@
         modal.show();
     }
 
-    async function performLookupSearch({ term, label, searchFnName, idField }) {
+    async function performLookupSearch({ term, label, searchFnName, idField, nameField }) {
         const searchTerm = (term || "").trim() || "%";
         const LookupService = window.LookupService;
 
@@ -126,24 +131,65 @@
                 }
             }
 
-            showSearchResults(label, results, idField);
+            showSearchResults(label, results, idField, nameField);
         } catch (error) {
             alert(error?.message || "Search failed");
         }
     }
 
-    function attachSearchHandler(selector, getTerm, searchFnName, label, idField) {
+    function attachSearchHandler(selector, getTerm, searchFnName, label, idField, nameField) {
         const button = document.querySelector(selector);
         button?.addEventListener("click", async (event) => {
             event.preventDefault();
-            await performLookupSearch({ term: getTerm?.() || "", label, searchFnName, idField });
+            await performLookupSearch({ term: getTerm?.() || "", label, searchFnName, idField, nameField });
         });
+    }
+
+    function setFieldValue(fieldName, value) {
+        const el = form?.querySelector(`[name="${fieldName}"]`);
+        if (!el) return;
+        el.value = value ?? "";
+    }
+
+    async function resolveMessageName(messageId) {
+        const id = (messageId || "").toString().trim();
+        if (!id) return null;
+        const LookupService = window.LookupService;
+        try {
+            const resp = await LookupService.searchMessages(id);
+            const rows = resp?.data?.Details01 || (Array.isArray(resp?.data) ? resp.data : []);
+            const match = rows.find(r => String(r?.MessageID ?? '').trim() === id) || rows[0];
+            return match?.MessageName || match?.Description || null;
+        } catch { return null; }
+    }
+
+    async function updateName(idFieldName, nameFieldName, resolveFn) {
+        const input = form?.querySelector(`[name="${idFieldName}"]`);
+        const id = (input?.value || '').trim();
+        if (!id) {
+            setFieldValue(nameFieldName, '');
+            return;
+        }
+        setFieldValue(nameFieldName, 'Resolving...');
+        const name = await resolveFn(id);
+        setFieldValue(nameFieldName, name || '');
     }
 
     function init() {
         console.log("[BillMessagesAdvises] Initializing search handlers...");
 
-        attachSearchHandler("[data-message-search]", () => form?.querySelector("[name=MessageID]")?.value, "searchMessages", "Message", "MessageID");
+        attachSearchHandler("[data-message-search]", () => form?.querySelector("[name=MessageID]")?.value, "searchMessages", "Message", "MessageID", "MessageName");
+
+        // Blur Handlers
+        form?.querySelector("[name=MessageID]")?.addEventListener("blur", () => updateName("MessageID", "MessageName", resolveMessageName));
+
+        // Auto-load name resolution for all ID fields on blur (tab out)
+        // The blur handlers above automatically populate name fields when user tabs out after entering an ID
+        if (global.BillDiscountingAutoLoadUtil && dependenciesReady) {
+            // All blur handlers are already wired above
+            // This provides universal auto-load capability across all Trade Finance forms
+            console.log("[BillMessagesAdvises] Auto-load utilities available");
+        }
 
         console.log("[BillMessagesAdvises] Search handlers initialized");
     }

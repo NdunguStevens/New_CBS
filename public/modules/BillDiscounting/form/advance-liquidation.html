@@ -8,9 +8,29 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="bill-discounting.css">
+    <link rel="stylesheet" href="trade-finance-modern.css">
 </head>
 
-<body data-page="bill-advance-liquidation">
+<body data-page="bill-advance-liquidation" class="tf-modern">
+    <div class="tf-title-bar" role="banner">
+        <div class="tf-title-bar-left">
+            <span class="tf-title-text">Advance Liquidation</span>
+        </div>
+        <div class="tf-title-bar-right" aria-label="Window controls">
+            <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh" aria-label="Refresh">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize" aria-label="Minimize">
+                <i class="bi bi-dash-lg" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize" aria-label="Maximize">
+                <i class="bi bi-square" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="tf-title-btn close" data-action="close" title="Close" aria-label="Close">
+                <i class="bi bi-x-circle" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
     <div class="cm-react-orbs" aria-hidden="true">
         <span class="cm-react-orb cm-react-orb--primary"></span>
         <span class="cm-react-orb cm-react-orb--secondary"></span>
@@ -64,16 +84,14 @@
                     <!-- Header Identifiers Card -->
                     <section class="card">
                         <div class="card-header">
-                            <i class="bi bi-file-earmark-text"></i>
                             <span>Reference Details</span>
                         </div>
                         <div class="card-body form-grid two-col">
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-bank"></i><span>Branch ID</span></label>
+                                <label class="form-label"><span>Branch ID</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="BranchID" value="0101"
                                         readonly>
-                                    <div class="segment-divider"></div>
                                     <input type="text" class="form-control segment-desc" name="BranchName"
                                         value="Head Office" readonly>
                                     <button type="button" class="btn-inline-search" data-branch-search><i
@@ -81,20 +99,20 @@
                                 </div>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-hash"></i><span>Application ID</span></label>
+                                <label class="form-label"><span>Application ID</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="ApplicationID">
                                     <button type="button" class="btn-inline-search" data-application-search><i
                                             class="bi bi-search"></i></button>
+                                    <input type="text" class="form-control segment-desc" name="ApplicationName"
+                                        placeholder="Application Name" readonly>
                                 </div>
                             </div>
                             <div class="form-control-group full-row">
-                                <label class="form-label"><i class="bi bi-person-badge"></i><span>Debit Account
-                                        ID</span></label>
+                                <label class="form-label"><span>Debit Account ID</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="DebitAccountID"
                                         placeholder="Account ID">
-                                    <div class="segment-divider"></div>
                                     <input type="text" class="form-control segment-desc" name="DebitAccountName"
                                         placeholder="Account Name" readonly>
                                     <button type="button" class="btn-inline-search" data-debit-account-search><i
@@ -107,15 +125,13 @@
                     <!-- Loan Details Card -->
                     <section class="card">
                         <div class="card-header">
-                            <i class="bi bi-info-circle"></i>
                             <span>Loan & Settlement Details</span>
                         </div>
                         <div class="card-body form-grid two-col">
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-box"></i><span>Loan Product</span></label>
+                                <label class="form-label"><span>Loan Product</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="LoanProductID">
-                                    <div class="segment-divider"></div>
                                     <input type="text" class="form-control segment-desc" name="LoanProductName"
                                         readonly>
                                     <button type="button" class="btn-inline-search" data-product-search><i
@@ -123,11 +139,9 @@
                                 </div>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-credit-card"></i><span>Loan
-                                        Account</span></label>
+                                <label class="form-label"><span>Loan Account</span></label>
                                 <div class="input-segmented">
                                     <input type="text" class="form-control segment-id" name="LoanAccountID">
-                                    <div class="segment-divider"></div>
                                     <input type="text" class="form-control segment-desc" name="LoanAccountName"
                                         readonly>
                                     <button type="button" class="btn-inline-search" data-loan-account-search><i
@@ -135,43 +149,37 @@
                                 </div>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-cash"></i><span>Loan Amount</span></label>
+                                <label class="form-label"><span>Loan Amount</span></label>
                                 <input type="text" class="form-control text-end" name="LoanAmount" placeholder="0.00">
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-percent"></i><span>Interest Rate
-                                        (%)</span></label>
+                                <label class="form-label"><span>Interest Rate (%)</span></label>
                                 <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.00">
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-calculator"></i><span>Accrued
-                                        Interest</span></label>
+                                <label class="form-label"><span>Accrued Interest</span></label>
                                 <input type="text" class="form-control text-end" name="AccruedInterest"
                                     placeholder="0.00">
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-exclamation-octagon"></i><span>Penalty
-                                        Amount</span></label>
+                                <label class="form-label"><span>Penalty Amount</span></label>
                                 <input type="text" class="form-control text-end" name="PenaltyAmount"
                                     placeholder="0.00">
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-calendar-x"></i><span>Expiry
-                                        Date</span></label>
+                                <label class="form-label"><span>Expiry Date</span></label>
                                 <select class="form-control professional-select" name="ExpiryDate">
                                     <option>01/Jan/0001</option>
                                 </select>
                             </div>
                             <div class="form-control-group">
-                                <label class="form-label"><i class="bi bi-calendar-check"></i><span>Settlement
-                                        Date</span></label>
+                                <label class="form-label"><span>Settlement Date</span></label>
                                 <select class="form-control professional-select" name="SettlementDate">
                                     <option>01/Jan/0001</option>
                                 </select>
                             </div>
                             <div class="form-control-group full-row">
-                                <label class="form-label"><i class="bi bi-cash-stack"></i><span>Settlement
-                                        Amount</span></label>
+                                <label class="form-label"><span>Settlement Amount</span></label>
                                 <input type="text" class="form-control text-end" name="SettlementAmount"
                                     placeholder="0.00"
                                     style="font-weight: bold; font-size: 14px; color: var(--primary);">
@@ -182,7 +190,6 @@
                     <!-- Components Card -->
                     <section class="card">
                         <div class="card-header">
-                            <i class="bi bi-layers-half"></i>
                             <span>Transaction Components</span>
                         </div>
                         <div class="card-body p-0">
@@ -211,9 +218,8 @@
 
                     <!-- Behind The Scene Card -->
                     <section class="card shadow-sm mb-1">
-                        <div class="card-header bg-secondary bg-opacity-10 border-bottom">
-                            <i class="bi bi-gear-fill text-dark"></i>
-                            <span class="text-dark">Audit & Behind The Scene</span>
+                        <div class="card-header">
+                            <span>Audit & Behind The Scene</span>
                         </div>
                         <div class="card-body form-grid three-col p-2">
                             <div class="form-control-group">
@@ -291,13 +297,11 @@
                         <i class="bi bi-pencil-square"></i>
                         <span>Edit</span>
                     </button>
-                    <button type="button" class="action-btn save" data-advance-liquidation-action="save"
-                        style="background: var(--success); color: white; border: none; font-weight: bold;">
+                    <button type="button" class="action-btn save" data-advance-liquidation-action="save">
                         <i class="bi bi-check-circle-fill"></i>
                         <span>Save</span>
                     </button>
-                    <button type="button" class="action-btn cancel" data-advance-liquidation-action="cancel"
-                        style="background: var(--danger); color: white; border: none; font-weight: bold;">
+                    <button type="button" class="action-btn cancel" data-advance-liquidation-action="cancel">
                         <i class="bi bi-x-circle-fill"></i>
                         <span>Cancel</span>
                     </button>
@@ -315,6 +319,8 @@
     <script src="../../../assets/js/environment.js"></script>
     <script src="../../../assets/js/config.js"></script>
     <script src="../../../assets/js/app.js"></script>
+    <script src="trade-finance-titlebar.js"></script>
+    <script src="../js/bill-discounting-auto-load.js"></script>
     <script src="../js/bill-advance-liquidation.js"></script>
 
     <script src="../../../assets/js/pages/BillDiscounting/form/advance-liquidation.embedded.js"></script>

@@ -13,7 +13,10 @@
   const OtherModulesService = window.OtherModulesService;
   const LookupService = window.LookupService;
 
-  const form = document.getElementById('bank-account-maintenance-form');
+  // Wait for DOM to be fully ready
+  setTimeout(() => {
+    console.log('Initializing DOM elements and event listeners');
+
   const buttons = {
     synchronize: document.getElementById('synchronizeBtn'),
     view: document.getElementById('viewBtn'),
@@ -21,8 +24,20 @@
     edit: document.getElementById('editBtn'),
     delete: document.getElementById('deleteBtn'),
     save: document.getElementById('saveBtn'),
-    cancel: document.getElementById('cancelBtn')
+    cancel: document.getElementById('cancelBtn'),
+    refresh: document.getElementById('refreshBtn')
   };
+  
+  // Debug: Check if buttons are found
+  console.log('Button elements found:', {
+    add: !!buttons.add,
+    cancel: !!buttons.cancel,
+    view: !!buttons.view,
+    edit: !!buttons.edit,
+    save: !!buttons.save,
+    delete: !!buttons.delete,
+    synchronize: !!buttons.synchronize
+  });
   
   // Track form mode
   let formMode = 'view'; // 'view', 'add', 'edit'
@@ -136,31 +151,70 @@
    * Clear form fields
    */
   function clearForm() {
-    form.reset();
+    console.log('Clearing form fields');
+    // Clear all input fields manually since there's no form element
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+      if (input.type === 'checkbox') {
+        input.checked = false;
+      } else {
+        input.value = '';
+      }
+    });
+    
+    // Clear any stored data
+    const bankAccountNoField = document.getElementById('bankAccountNo');
+    if (bankAccountNoField) {
+      bankAccountNoField.dataset.updateCount = '';
+    }
+    console.log('Form cleared successfully');
   }
 
   /**
-   * Show status message as toast notification
+   * Show status message as snack notification
    */
   function showMessage(message, type = 'info') {
     console.log(`[${type.toUpperCase()}] ${message}`);
     
-    // Create toast element
-    const toast = document.createElement('div');
-    toast.className = `bam-toast bam-toast--${type}`;
-    toast.textContent = message;
-    
-    // Add to body
-    document.body.appendChild(toast);
-    
-    // Trigger animation
-    setTimeout(() => toast.classList.add('bam-toast--show'), 10);
-    
-    // Remove after 4 seconds
+    const notification = document.createElement('div');
+    notification.className = `bam-snackbar bam-snackbar-${type}`;
+    notification.textContent = message;
+
+    const styles = `
+        position: fixed;
+        left: 50%;
+        bottom: 32px;
+        transform: translateX(-50%);
+        min-width: 220px;
+        max-width: 400px;
+        padding: 14px 28px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+        z-index: 10001;
+        animation: snackbarIn 0.25s cubic-bezier(.4,0,.2,1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.98;
+    `;
+
+    const typeStyles = {
+        'success': 'background-color: #10b981; color: #fff;',
+        'warning': 'background-color: #f59e0b; color: #fff;',
+        'error': 'background-color: #ef4444; color: #fff;',
+        'info': 'background-color: #3b82f6; color: #fff;'
+    };
+
+    notification.style.cssText = styles + (typeStyles[type] || typeStyles['info']);
+    document.body.appendChild(notification);
+
+    // Remove after 3s with fade out
     setTimeout(() => {
-      toast.classList.remove('bam-toast--show');
-      setTimeout(() => toast.remove(), 300);
-    }, 4000);
+      notification.style.animation = 'snackbarOut 0.3s cubic-bezier(.4,0,.2,1)';
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
   }
 
   // Initialize event listeners
@@ -191,7 +245,7 @@
           
           if (hasData) {
             formMode = 'view';
-            showMessage('Bank account data retrieved successfully!', 'success');
+            showMessage('Bank account loaded successfully', 'success');
           } else {
             showMessage('No data found for the specified GL Account ID and Base Branch', 'warning');
             clearForm();
@@ -227,7 +281,7 @@
 
         const result = await OtherModulesService.synchronizeBankAccount(requestData);
         if (result.success) {
-          showMessage('Bank account synchronized successfully!', 'success');
+          showMessage('Bank account synchronized successfully', 'success');
           // Refresh data
           buttons.view.click();
         } else {
@@ -245,18 +299,23 @@
 
   if (buttons.add) {
     buttons.add.addEventListener('click', function() {
-      console.log('Add clicked');
+      console.log('Add button clicked - starting add operation');
       formMode = 'add';
       clearForm();
-      showMessage('Fill in the form and click Save to create a new bank account', 'info');
+      console.log('Form cleared, mode set to add');
+      showMessage('Ready to create new bank account', 'info');
+      console.log('Add operation completed');
     });
+    console.log('Add button event listener attached successfully');
+  } else {
+    console.error('Add button not found in DOM');
   }
 
   if (buttons.edit) {
     buttons.edit.addEventListener('click', function() {
       console.log('Edit clicked');
       formMode = 'edit';
-      showMessage('Edit mode enabled. Modify fields and click Save', 'info');
+      showMessage('Edit mode enabled', 'info');
     });
   }
 
@@ -298,7 +357,7 @@
         const result = await OtherModulesService.deleteBankAccount(requestData);
 
         if (result.success) {
-          showMessage('Bank account deleted successfully!', 'success');
+          showMessage('Bank account deleted successfully', 'success');
           clearForm();
           formMode = 'view';
         } else {
@@ -382,7 +441,7 @@
         console.log('Save result:', result);
 
         if (result.success) {
-          showMessage(`Bank account ${isUpdate ? 'updated' : 'created'} successfully!`, 'success');
+          showMessage(`Bank account ${isUpdate ? 'updated' : 'created'} successfully`, 'success');
           formMode = 'view';
           
           // Refresh the form with latest data
@@ -390,7 +449,19 @@
             populateForm(result.data);
           }
         } else {
-          showMessage(result.message || 'Save failed', 'error');
+          // Handle specific error messages
+          let errorMessage = result.message || 'Save failed';
+          let errorType = 'error';
+          
+          // Check for concurrency conflict
+          if (errorMessage.toLowerCase().includes('already done by another user') || 
+              errorMessage.toLowerCase().includes('concurrency') ||
+              errorMessage.toLowerCase().includes('updatecount')) {
+            errorMessage = 'This record was modified by another user. Please refresh and try again.';
+            errorType = 'warning';
+          }
+          
+          showMessage(errorMessage, errorType);
         }
       } catch (error) {
         console.error('Error saving:', error);
@@ -411,6 +482,18 @@
         formMode = 'view';
         showMessage('Changes cancelled', 'info');
       }
+    });
+  }
+
+  if (buttons.refresh) {
+    buttons.refresh.addEventListener('click', function () {
+      const hasUnsavedContext = formMode === 'add' || formMode === 'edit';
+      if (hasUnsavedContext) {
+        const ok = confirm('Refresh will discard any unsaved changes. Continue?');
+        if (!ok) return;
+      }
+
+      window.location.reload();
     });
   }
 
@@ -507,5 +590,7 @@
       }
     });
   }
+
+  }, 100); // End of setTimeout for DOM initialization
 
 })();

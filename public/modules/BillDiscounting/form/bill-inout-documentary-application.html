@@ -246,9 +246,9 @@
                                                         class="bi bi-currency-exchange"></i><span>Currency
                                                         ID</span></label>
                                                 <div class="input-segmented">
-                                                    <input type="text" id="CurrencyID" class="form-control segment-id">
+                                                    <input type="text" id="CurrencyID" name="CurrencyID" class="form-control segment-id">
                                                     <div class="segment-divider"></div>
-                                                    <input type="text" id="CurrencyName"
+                                                    <input type="text" id="CurrencyName" name="CurrencyName"
                                                         class="form-control segment-desc" readonly>
                                                     <button type="button" class="btn-inline-search"
                                                         data-currency-search><i class="bi bi-search"></i></button>
@@ -400,10 +400,10 @@
                                                             class="bi bi-currency-exchange"></i><span>Margin
                                                             Currency</span></label>
                                                     <div class="input-segmented">
-                                                        <input type="text" id="MarginCurrencyID"
+                                                        <input type="text" id="MarginCurrencyID" name="MarginCurrencyID"
                                                             class="form-control segment-id">
                                                         <div class="segment-divider"></div>
-                                                        <input type="text" id="MarginCurrencyName"
+                                                        <input type="text" id="MarginCurrencyName" name="MarginCurrencyName"
                                                             class="form-control segment-desc" readonly>
                                                         <button type="button" class="btn-inline-search"
                                                             data-currency-search><i class="bi bi-search"></i></button>
@@ -458,10 +458,10 @@
                                                             class="bi bi-currency-exchange"></i><span>Document
                                                             CurrencyID</span></label>
                                                     <div class="input-segmented">
-                                                        <input type="text" id="DocCurrencyID"
+                                                        <input type="text" id="DocCurrencyID" name="DocCurrencyID"
                                                             class="form-control segment-id">
                                                         <div class="segment-divider"></div>
-                                                        <input type="text" id="DocCurrencyName"
+                                                        <input type="text" id="DocCurrencyName" name="DocCurrencyName"
                                                             class="form-control segment-desc" readonly>
                                                         <button type="button" class="btn-inline-search"
                                                             data-currency-search><i class="bi bi-search"></i></button>
@@ -1338,16 +1338,19 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Sidebar Toggles
             document.querySelectorAll('.nav-toggle').forEach(btn => {
+                const section = btn.closest('.nav-section');
+                const items = section?.querySelector('.nav-items');
+
+                // Keep initial state consistent for CSS selectors
+                if (items) {
+                    btn.classList.toggle('collapsed', items.classList.contains('collapsed'));
+                }
+
                 btn.addEventListener('click', () => {
-                    const section = btn.closest('.nav-section');
-                    const items = section.querySelector('.nav-items');
-                    const icon = btn.querySelector('.nav-chevron');
-                    if (items) {
-                        items.classList.toggle('collapsed');
-                    }
-                    if (icon) {
-                        icon.style.transform = (items && items.classList.contains('collapsed')) ? 'rotate(-90deg)' : 'rotate(0deg)';
-                    }
+                    if (!items) return;
+
+                    const isCollapsed = items.classList.toggle('collapsed');
+                    btn.classList.toggle('collapsed', isCollapsed);
                 });
             });
 

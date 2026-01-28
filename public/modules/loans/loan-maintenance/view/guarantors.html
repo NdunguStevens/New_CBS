@@ -18,40 +18,35 @@
           <section class="lmis-panel" aria-label="Filters and Grid">
             <div class="lmis-bar" aria-hidden="true"></div>
 
-            <div class="lmis-filters" aria-label="Filters">
-              <select class="form-select form-select-sm" id="Filter1" name="Filter1" aria-label="Filter 1">
-                <option value="">--Select--</option>
-              </select>
-              <select class="form-select form-select-sm" id="Filter2" name="Filter2" aria-label="Filter 2">
-                <option value="">--Select--</option>
-              </select>
-            </div>
 
-            <div class="lmis-grid" aria-label="Guarantors Grid">
-              <div class="table-responsive">
-                <table class="table table-sm table-bordered align-middle mb-0 lmis-table">
-                  <thead>
-                    <tr>
-                      <th class="lmgua-col-id">Guarantor ID</th>
-                      <th class="lmgua-col-name">Guarantor Name</th>
-                      <th class="lmgua-col-amt">Guarantee Amount</th>
-                      <th class="lmgua-col-type">Guarantor Type</th>
-                      <th class="lmgua-col-signed">Guarantee Signed By</th>
-                      <th class="lmgua-col-money">Net Worth</th>
-                      <th class="lmgua-col-money">Liability</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td colspan="7" class="text-start">No records to display.</td>
-                    </tr>
-                  </tbody>
-                </table>
+
+            <div class="lmis-grid" aria-label="Guarantors Grid" style="height: 350px; display: flex; flex-direction: column;">
+              <div style="flex: 1 1 auto; min-height: 0; width: 100%; overflow-x: auto; overflow-y: auto;">
+                <div style="min-width: 900px;">
+                  <table class="table table-sm table-bordered align-middle mb-0 lmis-table">
+                    <thead>
+                      <tr>
+                        <th class="lmgua-col-id">Guarantor ID</th>
+                        <th class="lmgua-col-name">Guarantor Name</th>
+                        <th class="lmgua-col-amt">Guarantee Amount</th>
+                        <th class="lmgua-col-type">Guarantor Type</th>
+                        <th class="lmgua-col-signed">Guarantee Signed By</th>
+                        <th class="lmgua-col-money">Net Worth</th>
+                        <th class="lmgua-col-money">Liability</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="7" class="text-start">No records to display.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </section>
 
-          <div class="lmis-status" aria-label="Status">Input String Was Not In A Correct Format.</div>
+          <div class="lmis-status" aria-label="Status"></div>
           <div class="lmis-footer" aria-label="Footer">BR.Net Web Banking</div>
         </section>
 
@@ -74,7 +69,20 @@
     </section>
   </main>
 
-  <script src="../../../../../assets/js/pages/Loans/Loan-Maintenance/View/Guarantors/guarantors.js"></script>
+  <!-- Core Dependencies -->
+  <script src="../../../../../assets/js/environment.js"></script>
+  <script src="../../../../../assets/js/config.js"></script>
+  <script src="../../../../../assets/js/services/shared/coreApi.js"></script>
+
+  <!-- Services -->
+  <script src="../../../../../assets/js/services/loans/guarantorService.js"></script>
+
+  <!-- Auth -->
+  <script src="../../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../../assets/js/app.js"></script>
+
+  <!-- Page Scripts -->
+  <script src="../../../../../assets/js/pages/loans/loan-maintenance/view/guarantors.js"></script>
 </body>
 
 </html>

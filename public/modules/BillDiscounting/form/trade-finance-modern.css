@@ -1,0 +1,779 @@
+/* Trade Finance modern theme (scoped)
+   Inspired by public/modules/account-maintenance/modern-account-maintenance.css
+   Apply by adding class="tf-modern" on <body> and including this stylesheet AFTER bill-discounting.css.
+*/
+
+body.tf-modern {
+    --primary: var(--copilot-primary, #4A90E2);
+    --primary-dark: var(--copilot-primary-hover, #357ABD);
+    --secondary: var(--kairo-form-actions-bg, #F5F7FA);
+    --border: var(--kairo-border-color, #DDE6ED);
+    --text-dark: var(--copilot-text-main, #2C3E50);
+    --text-gray: var(--copilot-text-muted, #5A6C7D);
+    --text-light: #8B98A5;
+    --white: #FFFFFF;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --info: #3498DB;
+    --radius: 3px;
+    --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+    --transition: all 0.2s ease;
+    --title-bar-height: 22px;
+
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 11px;
+    background: #F5F6F8;
+    color: var(--text-dark);
+}
+
+/* Hide decorative background used by older Trade Finance pages */
+body.tf-modern .cm-react-orbs {
+    display: none !important;
+}
+
+/* Title bar (Account Maintenance window style) */
+body.tf-modern .tf-title-bar {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: var(--title-bar-height);
+}
+
+body.tf-modern .tf-title-text {
+    font-weight: 700;
+    font-size: 12px;
+}
+
+body.tf-modern .tf-title-bar-right {
+    display: flex;
+    gap: 2px;
+}
+
+body.tf-modern .tf-title-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: var(--white);
+    width: 20px;
+    height: 18px;
+    border-radius: 2px;
+    font-size: 10px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    padding: 0;
+    pointer-events: auto;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+body.tf-modern .tf-title-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+body.tf-modern .tf-title-btn:active {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+body.tf-modern .tf-title-btn:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.55);
+    outline-offset: 1px;
+}
+
+body.tf-modern .module-layout {
+    background: transparent;
+    grid-template-columns: 200px 1fr 110px;
+    min-height: calc(100vh - var(--title-bar-height));
+}
+
+/* Sidebar (match modern-account-maintenance visual) */
+body.tf-modern .sidebar {
+    background: var(--secondary);
+    height: calc(100vh - var(--title-bar-height));
+    top: var(--title-bar-height);
+}
+
+body.tf-modern .sidebar-title {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--text-dark);
+}
+
+body.tf-modern .nav-toggle {
+    padding: 0;
+    min-height: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: 1px solid var(--primary-dark);
+    border-radius: 6px;
+    box-shadow: 0 8px 18px rgba(53, 122, 189, 0.15);
+    gap: 0;
+}
+
+body.tf-modern .nav-toggle:not(.collapsed) {
+    border-color: rgba(10, 107, 165, 0.65);
+    box-shadow: 0 0 0 2px rgba(10, 107, 165, 0.10);
+}
+
+body.tf-modern .nav-toggle > i:first-child {
+    margin-left: 10px;
+    margin-right: 8px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.80);
+}
+
+body.tf-modern .nav-toggle:hover {
+    filter: brightness(1.02);
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-color: var(--primary-dark);
+}
+
+body.tf-modern .nav-toggle-label {
+    padding: 7px 10px;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+body.tf-modern .nav-chevron {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.85);
+    transition: transform 0.2s ease;
+}
+
+body.tf-modern .nav-section .nav-items {
+    margin-top: 6px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0;
+    box-shadow: 0 8px 18px rgba(44, 62, 80, 0.06);
+}
+
+body.tf-modern .nav-section .nav-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(10, 107, 165, 0.10);
+    border-radius: 0;
+    background: transparent;
+    font-size: 11px;
+    color: var(--text-gray);
+}
+
+body.tf-modern .nav-section .nav-items .nav-item:last-child {
+    border-bottom: none;
+}
+
+body.tf-modern .nav-section .nav-item.active {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+}
+
+body.tf-modern .nav-section .nav-item i {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+body.tf-modern .nav-section .nav-item.active i {
+    color: rgba(255, 255, 255, 0.90);
+}
+
+/* Main content spacing */
+body.tf-modern .content {
+    padding: 10px 10px;
+    height: calc(100vh - var(--title-bar-height));
+}
+
+/* Card headers (section-header look) */
+body.tf-modern .card-header {
+    background: #2f79bf;
+    color: var(--white);
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 12px;
+    border: 1px solid #2a6fb0;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+body.tf-modern .card {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+body.tf-modern .card-body {
+    background: transparent;
+    padding: 10px 12px;
+}
+
+/* Account Maintenance uses text-only section headers/labels (no inline icons) */
+body.tf-modern .card-header>i,
+body.tf-modern .form-label>i {
+    display: none;
+}
+
+/* --- Form layout: left label / right input (Account Maintenance style) --- */
+
+/* Keep the existing grid, but make each field render as a row */
+body.tf-modern .form-grid {
+    gap: 6px 12px;
+}
+
+/* Two-column layout for modern forms (like LG Application) */
+body.tf-modern .form-grid.two-col {
+    grid-template-columns: 1fr 1fr;
+    display: grid;
+}
+
+/* Three-column layout for audit fields */
+body.tf-modern .form-grid.three-col {
+    grid-template-columns: 1fr 1fr 1fr;
+    display: grid;
+}
+
+/* Full-width field */
+body.tf-modern .form-control-group.full-row {
+    grid-column: 1 / -1;
+}
+
+/* Header sections in Account Maintenance are stacked (one column) - REMOVED to allow 2-col layout */
+/* body.tf-modern .tf-header-grid {
+    grid-template-columns: 1fr !important;
+} */
+
+body.tf-modern .form-control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* Labels (blue + bold like modern-account-maintenance) */
+body.tf-modern .form-label {
+    flex: none;
+    text-align: left;
+    padding-right: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+}
+
+body.tf-modern .form-label i {
+    color: var(--primary);
+}
+
+/* Audit section labels (three-col grid) should be black, not blue */
+body.tf-modern .card-body.form-grid.three-col .form-label {
+    color: #000000 !important;
+}
+
+body.tf-modern .card-body.form-grid.three-col .form-label i {
+    color: #000000 !important;
+}
+
+/* Ensure controls fill remaining space on the row */
+body.tf-modern .form-control-group>.form-control,
+body.tf-modern .form-control-group>select.form-control,
+body.tf-modern .form-control-group>textarea.form-control,
+body.tf-modern .form-control-group>.input-segmented {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Inputs (compact, bold) */
+body.tf-modern .form-control {
+    height: 22px;
+    padding: 2px 6px;
+    border: 1px solid #999999 !important;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-dark);
+    background: #fdfefe;
+    border-radius: 4px;
+}
+
+/* Align placeholder color to match the control border tint */
+body.tf-modern .form-control::placeholder,
+body.tf-modern .segment-id::placeholder,
+body.tf-modern .segment-desc::placeholder,
+body.tf-modern textarea.form-control::placeholder {
+    color: #999999;
+    opacity: 1;
+}
+
+body.tf-modern textarea.form-control {
+    height: auto;
+    border: 1px solid #999999 !important;
+}
+
+body.tf-modern .form-control[readonly],
+body.tf-modern .form-control:disabled {
+    background: var(--secondary);
+    color: var(--text-gray);
+    border: 1px solid #999999 !important;
+}
+
+/* Segmented lookup controls */
+body.tf-modern .input-segmented {
+    display: flex !important;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+    width: 100%;
+}
+
+/* Pin all segmented parts to the same row (prevents accidental wrapping/second-row placement) */
+body.tf-modern .input-segmented > .segment-id,
+body.tf-modern .input-segmented > .segment-desc,
+body.tf-modern .input-segmented > .btn-inline-search {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+body.tf-modern .input-segmented .segment-id {
+    height: 22px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #fdfefe;
+    color: var(--text-dark);
+    border-radius: 3px 0 0 3px;
+    border: 1px solid #999999 !important;
+    border-right: none;
+    margin: 0;
+    flex: 0 0 auto;
+    width: 100px;
+}
+
+body.tf-modern .input-segmented .btn-inline-search {
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    border-radius: 50%;
+    margin: 0;
+    border: none;
+    background: var(--primary);
+    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+body.tf-modern .input-segmented .segment-desc {
+    height: 22px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    background: #fdfefe;
+    color: var(--text-dark);
+    border-radius: 0 3px 3px 0;
+    border: 1px solid #999999 !important;
+    border-left: none;
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+body.tf-modern .btn-inline-search:hover {
+    background: var(--primary-dark);
+    color: var(--white);
+}
+
+body.tf-modern .btn-inline-search:active {
+    background: var(--primary-dark);
+}
+
+body.tf-modern .segment-divider {
+    display: none !important;
+}
+
+/* When a lookup has only ID + button (no name field), let ID span the first two columns.
+   This matches the "ID + Name + lookup" spacing feel without leaving a dead gap. */
+@supports selector(.x:has(.y)) {
+    body.tf-modern .input-segmented:not(:has(.segment-desc)) .segment-id {
+        grid-column: 1 / 3;
+        border-right: 1px solid #b4c8de;
+        border-radius: 3px;
+    }
+}
+
+/* Action panel styling closer to modern-account-maintenance */
+body.tf-modern .action-bar {
+    width: 110px;
+    background: var(--secondary);
+    padding: 8px 6px;
+    height: calc(100vh - var(--title-bar-height));
+    top: var(--title-bar-height);
+}
+
+body.tf-modern .action-btn,
+body.tf-modern .btn-action {
+    font-size: 11px;
+    height: 30px;
+}
+
+body.tf-modern .action-btn.save {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--white);
+    font-weight: 700;
+}
+
+body.tf-modern .action-btn.cancel {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--white);
+    font-weight: 700;
+}
+/* 3D Tab Styling */
+body.tf-modern .nav-tabs {
+    border-bottom: none;
+    display: flex;
+    gap: 4px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, #f8f9fa 0%, #eef1f5 100%);
+    border-radius: 0;
+}
+
+body.tf-modern .nav-tabs .nav-item {
+    margin-bottom: 0;
+}
+
+body.tf-modern .nav-tabs .nav-link {
+    background: linear-gradient(180deg, #ffffff 0%, #f0f3f7 100%);
+    border: 1px solid #cbd5e0;
+    border-bottom: 2px solid #cbd5e0;
+    color: var(--text-dark);
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 12px;
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s ease;
+    box-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    position: relative;
+    white-space: nowrap;
+}
+
+body.tf-modern .nav-tabs .nav-link:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #e8ecf2 100%);
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 
+        0 4px 8px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body.tf-modern .nav-tabs .nav-link.active {
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-color: var(--primary-dark);
+    border-bottom-color: var(--primary-dark);
+    color: var(--white);
+    box-shadow: 
+        0 4px 12px rgba(74, 144, 226, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+body.tf-modern .nav-tabs .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--primary-dark);
+}
+
+/* 3D Tab Buttons (btn-group based tabs) */
+body.tf-modern .tab-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 60%, #edf1f8 100%);
+    border: 1px solid #d6deeb;
+    border-left: none;
+    color: #1b64d6;
+    font-weight: 700;
+    letter-spacing: 0.06px;
+    font-size: 12px;
+    padding: 8px 13px;
+    border-radius: 0;
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(19, 84, 199, 0.08);
+    transition: all 0.18s ease, transform 0.18s ease;
+}
+
+body.tf-modern .tab-btn i {
+    margin-right: 6px;
+    font-size: 14px;
+}
+
+body.tf-modern .tab-btn:first-child {
+    border-left: 1px solid #cbd5e0;
+    border-radius: 6px 0 0 6px;
+}
+
+body.tf-modern .tab-btn:last-child {
+    border-radius: 0 6px 6px 0;
+}
+
+body.tf-modern .tab-btn:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #e8edf8 60%, #d9e2f3 100%);
+    box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(27, 100, 214, 0.12);
+    transform: translateY(-2px);
+    color: #0f4fb3;
+    border-color: #9bb3df;
+}
+
+body.tf-modern .tab-btn:focus-visible {
+    outline: 2px solid rgba(74, 144, 226, 0.6);
+    outline-offset: 1px;
+}
+
+body.tf-modern .tab-btn.active,
+body.tf-modern .tab-btn[aria-selected="true"],
+body.tf-modern .tab-btn:active {
+    background: linear-gradient(180deg, #2b73df 0%, #1f5cbd 45%, #184c9b 100%);
+    color: var(--white);
+    border-color: #174792;
+    box-shadow:
+        0 10px 20px rgba(47, 123, 240, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+}
+
+/* Per-tab soft accent tints (non-active) */
+body.tf-modern .btn-group .tab-btn:nth-child(1) { background: linear-gradient(180deg, #f6fbff 0%, #edf6ff 100%); border-color: #cfe2ff; color: #1b64d6; }
+body.tf-modern .btn-group .tab-btn:nth-child(2) { background: linear-gradient(180deg, #fdf9ff 0%, #f6f0ff 100%); border-color: #decdfa; color: #6a45c2; }
+body.tf-modern .btn-group .tab-btn:nth-child(3) { background: linear-gradient(180deg, #f8fff9 0%, #eefcf1 100%); border-color: #c7e8d1; color: #2f8a52; }
+body.tf-modern .btn-group .tab-btn:nth-child(4) { background: linear-gradient(180deg, #fffaf6 0%, #fff2e8 100%); border-color: #f2d4b8; color: #c06a1a; }
+body.tf-modern .btn-group .tab-btn:nth-child(5) { background: linear-gradient(180deg, #f7fbff 0%, #eef5ff 100%); border-color: #c9dbff; color: #1d6fd1; }
+body.tf-modern .btn-group .tab-btn:nth-child(6) { background: linear-gradient(180deg, #f6fffe 0%, #e9fbf7 100%); border-color: #c4eee2; color: #1c8a7a; }
+body.tf-modern .btn-group .tab-btn:nth-child(7) { background: linear-gradient(180deg, #fff8f8 0%, #ffecec 100%); border-color: #f4c9c9; color: #c13737; }
+
+/* Per-tab hover accents */
+body.tf-modern .btn-group .tab-btn:nth-child(1):hover { border-color: #a9ccff; color: #0f4fb3; }
+body.tf-modern .btn-group .tab-btn:nth-child(2):hover { border-color: #c2a4f6; color: #5830b5; }
+body.tf-modern .btn-group .tab-btn:nth-child(3):hover { border-color: #a3d9b5; color: #247645; }
+body.tf-modern .btn-group .tab-btn:nth-child(4):hover { border-color: #e9bd95; color: #a95511; }
+body.tf-modern .btn-group .tab-btn:nth-child(5):hover { border-color: #a7c8ff; color: #0f55ad; }
+body.tf-modern .btn-group .tab-btn:nth-child(6):hover { border-color: #9ee0ce; color: #157362; }
+body.tf-modern .btn-group .tab-btn:nth-child(7):hover { border-color: #e8a8a8; color: #a52a2a; }
+
+/* Per-tab active states with distinct colors */
+body.tf-modern .btn-group .tab-btn:nth-child(1).active,
+body.tf-modern .btn-group .tab-btn:nth-child(1)[aria-selected="true"] {
+    background: linear-gradient(180deg, #2b73df 0%, #1f5cbd 45%, #184c9b 100%);
+    color: var(--white);
+    border-color: #174792;
+}
+
+body.tf-modern .btn-group .tab-btn:nth-child(2).active,
+body.tf-modern .btn-group .tab-btn:nth-child(2)[aria-selected="true"] {
+    background: linear-gradient(180deg, #7c4dbd 0%, #6a45c2 45%, #5830b5 100%);
+    color: var(--white);
+    border-color: #4a2587;
+}
+
+body.tf-modern .btn-group .tab-btn:nth-child(3).active,
+body.tf-modern .btn-group .tab-btn:nth-child(3)[aria-selected="true"] {
+    background: linear-gradient(180deg, #3db55e 0%, #2f8a52 45%, #247645 100%);
+    color: var(--white);
+    border-color: #1a5c33;
+}
+
+body.tf-modern .btn-group .tab-btn:nth-child(4).active,
+body.tf-modern .btn-group .tab-btn:nth-child(4)[aria-selected="true"] {
+    background: linear-gradient(180deg, #e88d3f 0%, #c06a1a 45%, #a95511 100%);
+    color: var(--white);
+    border-color: #8b4409;
+}
+
+body.tf-modern .btn-group .tab-btn:nth-child(5).active,
+body.tf-modern .btn-group .tab-btn:nth-child(5)[aria-selected="true"] {
+    background: linear-gradient(180deg, #2673d6 0%, #1d6fd1 45%, #1455ad 100%);
+    color: var(--white);
+    border-color: #0f4392;
+}
+
+body.tf-modern .btn-group .tab-btn:nth-child(6).active,
+body.tf-modern .btn-group .tab-btn:nth-child(6)[aria-selected="true"] {
+    background: linear-gradient(180deg, #26a89c 0%, #1c8a7a 45%, #157362 100%);
+    color: var(--white);
+    border-color: #0f5a4d;
+}
+
+body.tf-modern .btn-group .tab-btn:nth-child(7).active,
+body.tf-modern .btn-group .tab-btn:nth-child(7)[aria-selected="true"] {
+    background: linear-gradient(180deg, #e74c3c 0%, #c13737 45%, #a52a2a 100%);
+    color: var(--white);
+    border-color: #8b1f1f;
+}
+
+/* Compact toolbar buttons under tabs */
+body.tf-modern .tab-content .btn.btn-outline-secondary {
+    color: #274062;
+    border-color: #b7c6d8;
+    background: linear-gradient(180deg, #ffffff 0%, #f1f4f9 100%);
+    padding: 7px 12px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.05px;
+    border-radius: 9px;
+    box-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: all 0.16s ease;
+}
+
+body.tf-modern .tab-content .btn.btn-outline-secondary:hover {
+    color: #174f9c;
+    border-color: #4a90e2;
+    background: linear-gradient(180deg, #f6f9ff 0%, #e6efff 100%);
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transform: translateY(-1px) scale(0.995);
+}
+
+body.tf-modern .tab-content .btn.btn-outline-secondary:active,
+body.tf-modern .tab-content .btn.btn-outline-secondary:focus-visible {
+    color: var(--white);
+    border-color: #1f5cb5;
+    background: linear-gradient(180deg, #2f7bf0 0%, #1f5cb5 100%);
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    outline: 2px solid rgba(74, 144, 226, 0.45);
+    outline-offset: 2px;
+}
+
+/* Distinct colors per toolbar button */
+/* New button - Green */
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(1) {
+    color: #2a7a3f;
+    border-color: #a8d5b5;
+    background: linear-gradient(180deg, #f8fdf9 0%, #edf9f0 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(1):hover {
+    color: #1d5c2e;
+    border-color: #5cb875;
+    background: linear-gradient(180deg, #f1fcf4 0%, #e2f8e7 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(1):active,
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(1):focus-visible {
+    color: var(--white);
+    border-color: #1d5c2e;
+    background: linear-gradient(180deg, #3db55e 0%, #2a8b46 100%);
+}
+
+/* Alter button - Blue */
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(2) {
+    color: #1a5fb5;
+    border-color: #a4c8ed;
+    background: linear-gradient(180deg, #f7fbff 0%, #eef6ff 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(2):hover {
+    color: #134a8f;
+    border-color: #4a90e2;
+    background: linear-gradient(180deg, #f0f8ff 0%, #e1f0ff 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(2):active,
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(2):focus-visible {
+    color: var(--white);
+    border-color: #134a8f;
+    background: linear-gradient(180deg, #2f7bf0 0%, #1f5cb5 100%);
+}
+
+/* Remove button - Red/Orange */
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(3) {
+    color: #b5332a;
+    border-color: #edb4ae;
+    background: linear-gradient(180deg, #fffbfb 0%, #fff2f0 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(3):hover {
+    color: #8f2620;
+    border-color: #e96a5f;
+    background: linear-gradient(180deg, #fff5f4 0%, #ffe8e5 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(3):active,
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(3):focus-visible {
+    color: var(--white);
+    border-color: #8f2620;
+    background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+}
+
+/* Update button - Purple */
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(4) {
+    color: #6b3bb0;
+    border-color: #cdb3e8;
+    background: linear-gradient(180deg, #fcfbff 0%, #f6f2ff 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(4):hover {
+    color: #532d8f;
+    border-color: #9b6fd4;
+    background: linear-gradient(180deg, #f8f4ff 0%, #f0e9ff 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(4):active,
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(4):focus-visible {
+    color: var(--white);
+    border-color: #532d8f;
+    background: linear-gradient(180deg, #8e44ad 0%, #6c3483 100%);
+}
+
+/* Clear button - Gray */
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(5) {
+    color: #4a5568;
+    border-color: #cbd5e0;
+    background: linear-gradient(180deg, #fafbfc 0%, #f4f6f8 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(5):hover {
+    color: #2d3748;
+    border-color: #a0aec0;
+    background: linear-gradient(180deg, #f7f9fb 0%, #edf2f7 100%);
+}
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(5):active,
+body.tf-modern .tab-content .d-flex .btn.btn-outline-secondary:nth-child(5):focus-visible {
+    color: var(--white);
+    border-color: #2d3748;
+    background: linear-gradient(180deg, #718096 0%, #4a5568 100%);
+}

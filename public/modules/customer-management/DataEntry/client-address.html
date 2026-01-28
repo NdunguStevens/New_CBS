@@ -101,8 +101,8 @@
         }
 
         .label-blue {
-            color: #1F6DB1 !important;
-            font-weight: bolder;
+            color: #4A90E2 !important;
+            font-weight: 800 !important;
             font-family: "Segoe UI", Tahoma, Arial, sans-serif;
             letter-spacing: 0.01em;
         }
@@ -140,6 +140,9 @@
             color: var(--text-dark);
             background: #fdfefe;
             transition: border 0.2s ease, box-shadow 0.2s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
         }
 
         input[type="text"]:focus,
@@ -155,8 +158,8 @@
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
             background-position: right 0.5rem center;
             background-repeat: no-repeat;
-            background-size: 1.5em 1.5em;
-            padding-right: 2.5rem;
+            background-size: 1.2em 1.2em;
+            padding-right: 2rem;
         }
 
         .input-full {
@@ -168,7 +171,7 @@
         .btn-lookup {
             width: 28px;
             height: 24px;
-            border: 1px solid var(--primary);
+            border: 1px solid var(--primary) !important;
             background: var(--white);
             color: var(--primary);
             border-radius: var(--radius);
@@ -184,6 +187,12 @@
         .btn-lookup:hover {
             background: var(--primary);
             color: var(--white);
+        }
+
+        .btn-lookup:disabled {
+            cursor: default !important;
+            opacity: 0.2;
+            pointer-events: none;
         }
 
         /* Input group for lookup fields */
@@ -258,19 +267,38 @@
         .btn-action {
             padding: 7px 10px;
             border-radius: var(--radius);
-            border: 1px solid var(--primary);
+            border: 1.5px solid var(--primary);
             background: var(--white);
             color: var(--primary);
             font-weight: 600;
             font-size: 11px;
             cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: all 0.2s ease;
             text-align: center;
         }
 
-        .btn-action:hover {
+        .btn-action:hover:not(:disabled) {
             background: var(--primary);
             color: var(--white);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.25);
+            transform: translateY(-2px);
+            font-weight: 700;
+        }
+
+        .btn-action:disabled {
+            opacity: 0.15;
+            cursor: default !important;
+            pointer-events: none;
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+            color: #ccc;
+        }
+
+        input:disabled,
+        select:disabled {
+            cursor: default !important;
+            background-color: #f8f9fa !important;
+            color: #6c757d !important;
         }
 
         .btn-action.action-view {
@@ -385,6 +413,15 @@
             color: var(--text-muted);
             font-weight: 600;
         }
+
+        .section-body-bordered {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
     </style>
 </head>
 
@@ -396,137 +433,138 @@
                 <!-- Client Addresses Section Header -->
                 <div class="section-header">Client Addresses</div>
 
-                <!-- Address Type Row -->
-                <div class="form-row">
-                    <label class="label-blue" for="addressType">Address Type</label>
-                    <select id="addressType" class="input-full">
-                        <option value="Residential">Residential Address</option>
-                        <option value="Business">Business Address</option>
-                        <option value="Correspondence">Correspondence Address</option>
-                        <option value="Mailing">Mailing Address</option>
-                    </select>
-                </div>
-
-                <!-- Address #1 Row -->
-                <div class="form-row">
-                    <label class="label-blue" for="address1">Address #1</label>
-                    <input type="text" id="address1" class="input-full">
-                </div>
-
-                <!-- Address #2 Row -->
-                <div class="form-row">
-                    <label for="address2">Address #2</label>
-                    <input type="text" id="address2" class="input-full">
-                </div>
-
-                <!-- Land Mark Row -->
-                <div class="form-row">
-                    <label for="landMark">Land Mark</label>
-                    <input type="text" id="landMark" class="input-full">
-                </div>
-
-                <!-- Country and City Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label class="label-blue" for="country">Country</label>
-                        <div class="input-group">
-                            <input type="text" id="country">
-                            <button class="btn-lookup" type="button" aria-label="Lookup Country">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col">
-                        <label class="label-blue" for="city">City</label>
-                        <div class="input-group">
-                            <input type="text" id="city">
-                            <button class="btn-lookup" type="button" aria-label="Lookup City">
-                                <i class="bi bi-search"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Phone Numbers Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label for="phoneHome">Phone(Home)</label>
-                        <input type="text" id="phoneHome">
-                    </div>
-                    <div class="col">
-                        <label for="phoneWork">Phone(Work)</label>
-                        <input type="text" id="phoneWork">
-                    </div>
-                </div>
-
-                <!-- Mobile and Fax Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label class="label-blue" for="mobile">Mobile</label>
-                        <input type="text" id="mobile">
-                    </div>
-                    <div class="col">
-                        <label for="faxNo">Fax No</label>
-                        <input type="text" id="faxNo">
-                    </div>
-                </div>
-
-                <!-- Email and Zip Code Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label class="label-blue" for="emailId">Email ID</label>
-                        <input type="email" id="emailId">
-                    </div>
-                    <div class="col">
-                        <label for="zipCode">Zip Code</label>
-                        <input type="text" id="zipCode">
-                    </div>
-                </div>
-
-                <!-- Sub-City/Zone and Region Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label for="subCityZone">Sub-City/Zone</label>
-                        <select id="subCityZone">
-                            <option value="">--Select--</option>
+                <div class="section-body-bordered">
+                    <!-- Address Type Row -->
+                    <div class="form-row">
+                        <label class="label-blue" for="addressType">Address Type</label>
+                        <select id="addressType" class="input-full">
+                            <option value="R">Residential Address</option>
+                            <option value="B">Business Address</option>
+                            <option value="O">Office Address</option>
                         </select>
                     </div>
-                    <div class="col">
-                        <label for="region">Region</label>
-                        <select id="region">
-                            <option value="">--Select--</option>
-                        </select>
-                    </div>
-                </div>
 
-                <!-- Wereda and Kebele Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label for="wereda">Wereda</label>
-                        <input type="text" id="wereda">
+                    <!-- Address #1 Row -->
+                    <div class="form-row">
+                        <label class="label-blue" for="address1">Address #1</label>
+                        <input type="text" id="address1" class="input-full">
                     </div>
-                    <div class="col">
-                        <label for="kebele">Kebele</label>
-                        <input type="text" id="kebele">
-                    </div>
-                </div>
 
-                <!-- House Number and TIN Number Row -->
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label for="houseNumber">House Number</label>
-                        <input type="text" id="houseNumber">
+                    <!-- Address #2 Row -->
+                    <div class="form-row">
+                        <label for="address2">Address #2</label>
+                        <input type="text" id="address2" class="input-full">
                     </div>
-                    <div class="col">
-                        <label for="tinNumber">TIN Number</label>
-                        <input type="text" id="tinNumber">
-                    </div>
-                </div>
 
-                <!-- Communication Address Row -->
-                <div class="form-row">
-                    <label for="communicationAddress">Communication Address</label>
-                    <input type="text" id="communicationAddress" class="input-full">
+                    <!-- Land Mark Row -->
+                    <div class="form-row">
+                        <label for="landMark">Land Mark</label>
+                        <input type="text" id="landMark" class="input-full">
+                    </div>
+
+                    <!-- Country and City Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label class="label-blue" for="country">Country</label>
+                            <div class="input-group">
+                                <input type="text" id="country">
+                                <button class="btn-lookup" type="button" aria-label="Lookup Country">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <label class="label-blue" for="city">City</label>
+                            <div class="input-group">
+                                <input type="text" id="city">
+                                <button class="btn-lookup" type="button" aria-label="Lookup City">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Numbers Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label for="phoneHome">Phone(Home)</label>
+                            <input type="text" id="phoneHome">
+                        </div>
+                        <div class="col">
+                            <label for="phoneWork">Phone(Work)</label>
+                            <input type="text" id="phoneWork">
+                        </div>
+                    </div>
+
+                    <!-- Mobile and Fax Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label class="label-blue" for="mobile">Mobile</label>
+                            <input type="text" id="mobile">
+                        </div>
+                        <div class="col">
+                            <label for="faxNo">Fax No</label>
+                            <input type="text" id="faxNo">
+                        </div>
+                    </div>
+
+                    <!-- Email and Zip Code Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label class="label-blue" for="emailId">Email ID</label>
+                            <input type="email" id="emailId">
+                        </div>
+                        <div class="col">
+                            <label for="zipCode">Zip Code</label>
+                            <input type="text" id="zipCode">
+                        </div>
+                    </div>
+
+                    <!-- Sub-City/Zone and Region Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label for="subCityZone">Sub-City/Zone</label>
+                            <select id="subCityZone">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <label for="region">Region</label>
+                            <select id="region">
+                                <option value="">--Select--</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Wereda and Kebele Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label for="wereda">Wereda</label>
+                            <input type="text" id="wereda">
+                        </div>
+                        <div class="col">
+                            <label for="kebele">Kebele</label>
+                            <input type="text" id="kebele">
+                        </div>
+                    </div>
+
+                    <!-- House Number and TIN Number Row -->
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label for="houseNumber">House Number</label>
+                            <input type="text" id="houseNumber">
+                        </div>
+                        <div class="col">
+                            <label for="tinNumber">TIN Number</label>
+                            <input type="text" id="tinNumber">
+                        </div>
+                    </div>
+
+                    <!-- Communication Address Row -->
+                    <div class="form-row">
+                        <label for="communicationAddress">Communication Address</label>
+                        <input type="text" id="communicationAddress" class="input-full">
+                    </div>
                 </div>
 
                 <!-- Behind The Scene Section -->
@@ -563,6 +601,7 @@
                     </div>
                 </div>
             </div>
+
 
             <!-- Right Action Panel -->
             <aside class="action-panel">
@@ -605,7 +644,5 @@
 
     <script src="../../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../shared/toast-notification.js"></script>
     <script src="../../../assets/js/pages/customer-management/client-address.js"></script>
-</body>
-
-</html>

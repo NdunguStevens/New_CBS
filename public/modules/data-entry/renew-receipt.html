@@ -7,7 +7,21 @@
   <title>Renew Receipt · Deposit</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/treasury.css" />
+  <style>
+    /* When rendered inside Deposit Maintenance's iframe modal, keep it feeling like one popup window. */
+    body.is-embedded .cm-react-orbs {
+      display: none !important;
+    }
+
+    body.is-embedded .p-2 {
+      padding: 0.75rem !important;
+    }
+
+    body.is-embedded .cm-workspace {
+      min-height: 0;
+    }
+  </style>
 </head>
 
 <body class="deposit-maintenance copilot-theme" data-page="client-maintenance">
@@ -46,14 +60,12 @@
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="FromDate">From Date</label>
-                  <input type="text" class="form-control" id="FromDate" name="FromDate" />
+                  <input type="text" class="form-control" id="FromDate" name="FromDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
 
                 <div class="cbs-field">
                   <label class="cbs-label" for="ToDate">To Date</label>
-                  <select class="form-select" id="ToDate" name="ToDate">
-                    <option value="">--Select--</option>
-                  </select>
+                  <input type="text" class="form-control" id="ToDate" name="ToDate" data-date-picker placeholder="dd/mmm/yyyy" />
                 </div>
               </div>
 
@@ -155,7 +167,7 @@
           </section>
         </div>
 
-        <aside class="cm-legacy-actions card-surface" aria-label="Renew receipt actions" style="width: clamp(110px, 9vw, 150px);">
+        <aside class="cm-legacy-actions card-surface" aria-label="Renew receipt actions" style="width: clamp(170px, 14vw, 240px);">
           <div class="cm-legacy-actions__group">
             <button type="button" class="cm-shell__action">View</button>
             <button type="button" class="cm-shell__action">Add</button>
@@ -173,6 +185,17 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      try {
+        if (window.self !== window.top) {
+          document.body.classList.add("is-embedded");
+        }
+      } catch (e) {
+        // Ignore cross-origin edge cases.
+      }
+    })();
+  </script>
 </body>
 
 </html>

@@ -17,4 +17,10 @@ coverage/
 .vs/
 *.user
 *.suo
+
+# Implementation guides (internal documentation)
+MODULE_IMPLEMENTATION_GUIDE.md
 BUTTON_GUIDE.MD
+CRUD_Button_Functionality_Guide.md
+public/modules/MD_GUIDES
+FORM_STYLING_GUIDE.md
