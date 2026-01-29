@@ -4,43 +4,57 @@
 let isEditMode = false;
 let currentRecord = null;
 
+// Branch cache for efficient lookups
+const branchMap = new Map();
+
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
   initializeForm();
   setupEventListeners();
-  disableFields();
 });
 
 function initializeForm() {
-  // Set default values
-  document.getElementById('branchId').value = '0101';
-  
-  // Populate date selects
-  populateDateSelects();
-}
-
-function populateDateSelects() {
-  const effectiveDate = document.getElementById('effectiveDate');
-  const expiryDate = document.getElementById('expiryDate');
-  
-  // Clear existing options
-  effectiveDate.innerHTML = '<option value="">--Select--</option>';
-  expiryDate.innerHTML = '<option value="">--Select--</option>';
-  
-  // Add sample date options
-  const dates = ['01/01/2026', '01/02/2026', '01/03/2026', '01/04/2026'];
-  dates.forEach(date => {
-    const option1 = new Option(date, date);
-    const option2 = new Option(date, date);
-    effectiveDate.add(option1);
-    expiryDate.add(option2);
-  });
+  // Auto-populate branch from session/user context
+  const sessionBranchId = '0101'; // Replace with actual session data
+  const sessionBranchName = 'Head Office'; // Replace with actual session data
+  document.getElementById('branchId').value = sessionBranchId;
+  document.getElementById('branchName').value = sessionBranchName;
+  branchMap.set(sessionBranchId, sessionBranchName);
 }
 
 function setupEventListeners() {
   // Form submit prevention
   document.getElementById('clientLimitForm').addEventListener('submit', function(e) {
     e.preventDefault();
+  });
+
+  // Branch ID auto-populate
+  const branchIdInput = document.getElementById('branchId');
+  branchIdInput.addEventListener('blur', fetchBranchName);
+  branchIdInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Tab') {
+      fetchBranchName();
+    }
+  });
+
+  // Lookup button handler
+  document.querySelectorAll('.btn-inline-search').forEach(button => {
+    button.addEventListener('click', function() {
+      const lookupType = this.getAttribute('data-lookup');
+      handleLookup(lookupType);
+    });
+  });
+
+  // Modal keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('branchSearchModal');
+    if (modal && modal.style.display !== 'none') {
+      if (e.key === 'Escape') {
+        closeBranchSearch();
+      } else if (e.key === 'Enter' && (e.target.id === 'searchBranchId' || e.target.id === 'searchBranchName')) {
+        searchBranches();
+      }
+    }
   });
 }
 
@@ -188,7 +202,7 @@ function disableFields() {
   const form = document.getElementById('clientLimitForm');
   const inputs = form.querySelectorAll('input:not([readonly]), select, textarea');
   inputs.forEach(input => {
-    input.disabled = true;
+    input.disabled = false; // Enable all fields
   });
 }
 
@@ -273,6 +287,173 @@ document.addEventListener('keydown', function(e) {
     handleEdit();
   }
 });
+
+// ========== BRANCH SEARCH FUNCTIONS ==========
+/**
+ * Handle lookup button clicks
+ */
+function handleLookup(type) {
+  if (type === 'branch') {
+    openBranchSearch();
+  }
+}
+
+/**
+ * Fetch branch name when user tabs out of Branch ID field
+ */
+async function fetchBranchName() {
+  const branchIdInput = document.getElementById('branchId');
+  const branchNameInput = document.getElementById('branchName');
+  const branchId = branchIdInput.value.trim();
+  
+  if (!branchId) {
+    branchNameInput.value = '';
+    return;
+  }
+  
+  // Check cache first
+  if (branchMap.has(branchId)) {
+    branchNameInput.value = branchMap.get(branchId);
+    return;
+  }
+  
+  try {
+    // Use tradeFinanceService or LookupService to fetch branch
+    let branches = [];
+    
+    if (typeof tradeFinanceService !== 'undefined') {
+      const response = await tradeFinanceService.searchBranches(branchId, '');
+      branches = response?.data || response?.Details || response || [];
+    } else if (typeof LookupService !== 'undefined') {
+      const response = await LookupService.getBranches();
+      branches = response?.data || response || [];
+      branches = branches.filter(b => b.BranchID === branchId || b.BRANCH_ID === branchId);
+    }
+    
+    if (branches.length > 0) {
+      const branch = branches[0];
+      const branchName = branch.BranchName || branch.BRANCH_NAME || '';
+      branchNameInput.value = branchName;
+      branchMap.set(branchId, branchName);
+    } else {
+      branchNameInput.value = '';
+      showStatus('Branch not found', 'error');
+    }
+  } catch (error) {
+    console.error('Error fetching branch:', error);
+    branchNameInput.value = '';
+    showStatus('Error fetching branch details', 'error');
+  }
+}
+
+/**
+ * Open branch search modal
+ */
+function openBranchSearch() {
+  const modal = document.getElementById('branchSearchModal');
+  modal.style.display = 'flex';
+  document.getElementById('searchBranchId').focus();
+}
+
+/**
+ * Close branch search modal
+ */
+function closeBranchSearch() {
+  const modal = document.getElementById('branchSearchModal');
+  modal.style.display = 'none';
+  document.getElementById('searchBranchId').value = '';
+  document.getElementById('searchBranchName').value = '';
+  document.getElementById('branchResultsBody').innerHTML = '<tr><td colspan="3" class="no-results">Click Search to load branches</td></tr>';
+}
+
+/**
+ * Search for branches based on filters
+ */
+async function searchBranches() {
+  const branchId = document.getElementById('searchBranchId').value.trim();
+  const branchName = document.getElementById('searchBranchName').value.trim();
+  const resultsBody = document.getElementById('branchResultsBody');
+  
+  resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">Searching...</td></tr>';
+  
+  try {
+    let branches = [];
+    
+    // Use tradeFinanceService or fallback to LookupService
+    if (typeof tradeFinanceService !== 'undefined') {
+      const response = await tradeFinanceService.searchBranches(branchId, branchName);
+      branches = response?.data || response?.Details || response || [];
+    } else if (typeof LookupService !== 'undefined') {
+      const response = await LookupService.getBranches();
+      branches = response?.data || response || [];
+      
+      // Filter by search criteria
+      if (branchId) {
+        branches = branches.filter(b => 
+          (b.BranchID || b.BRANCH_ID || '').toString().toLowerCase().includes(branchId.toLowerCase())
+        );
+      }
+      if (branchName) {
+        branches = branches.filter(b => 
+          (b.BranchName || b.BRANCH_NAME || '').toLowerCase().includes(branchName.toLowerCase())
+        );
+      }
+    }
+    
+    if (branches.length === 0) {
+      resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">No branches found</td></tr>';
+      return;
+    }
+    
+    // Populate results table
+    resultsBody.innerHTML = branches.map(branch => {
+      const id = escapeHtml(branch.BranchID || branch.BRANCH_ID || '');
+      const name = escapeHtml(branch.BranchName || branch.BRANCH_NAME || '');
+      const regionId = escapeHtml(branch.RegionID || branch.REGION_ID || '');
+      
+      return `
+        <tr onclick="selectBranch('${id}', '${name}')">
+          <td>${id}</td>
+          <td>${name}</td>
+          <td>${regionId}</td>
+        </tr>
+      `;
+    }).join('');
+    
+    // Cache results
+    branches.forEach(branch => {
+      const id = branch.BranchID || branch.BRANCH_ID || '';
+      const name = branch.BranchName || branch.BRANCH_NAME || '';
+      if (id && name) {
+        branchMap.set(id, name);
+      }
+    });
+    
+  } catch (error) {
+    console.error('Error searching branches:', error);
+    resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">Error loading branches</td></tr>';
+    showStatus('Error searching branches', 'error');
+  }
+}
+
+/**
+ * Select a branch from search results
+ */
+function selectBranch(branchId, branchName) {
+  document.getElementById('branchId').value = branchId;
+  document.getElementById('branchName').value = branchName;
+  branchMap.set(branchId, branchName);
+  closeBranchSearch();
+}
+
+/**
+ * Escape HTML to prevent XSS
+ */
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
 
 // ========== MODAL FUNCTIONS ==========
 /**
