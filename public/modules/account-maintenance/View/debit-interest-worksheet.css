@@ -1,7 +1,204 @@
 ﻿/* ============================================================================
-   DEBIT INTEREST WORKSHEET - Module-specific CSS
-   Uses dataentry-base.css as the foundation
-   Version: 1.0.0 - January 2026
+   DEBIT INTEREST WORKSHEET - Professional Enterprise Grid
+   Uses view-base.css as the foundation
+   Version: 2.0.0 - January 2026
    ============================================================================ */
 
-/* Module-specific styles if needed */
+/* ============================================================================
+   GRID CONTAINER
+   ============================================================================ */
+.diw-grid-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--de-bg-card);
+  border: 1px solid var(--de-border-light);
+  border-top: none;
+  border-radius: 0 0 var(--de-radius-md) var(--de-radius-md);
+}
+
+.diw-grid-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* ============================================================================
+   PROFESSIONAL TABLE STYLING
+   ============================================================================ */
+.diw-grid {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  table-layout: fixed;
+}
+
+/* Sticky Header */
+.diw-grid thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.diw-grid thead tr {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.diw-grid th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--de-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--de-primary);
+  white-space: nowrap;
+  background: inherit;
+}
+
+.diw-grid th:first-child {
+  width: 40px;
+  text-align: center;
+}
+
+/* Table Body */
+.diw-grid tbody tr {
+  transition: background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.diw-grid tbody tr:nth-child(even) {
+  background: rgba(74, 124, 149, 0.02);
+}
+
+.diw-grid tbody tr:hover {
+  background: rgba(74, 124, 149, 0.06);
+}
+
+.diw-grid tbody tr.selected,
+.diw-grid tbody tr.diw-row--selected {
+  background: rgba(74, 124, 149, 0.1);
+  box-shadow: inset 3px 0 0 var(--de-primary);
+}
+
+.diw-grid td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--de-border-light);
+  color: var(--de-text-primary);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.diw-grid td:first-child {
+  text-align: center;
+}
+
+/* Date column - monospace */
+.diw-grid td:nth-child(2) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  color: var(--de-text-secondary);
+  white-space: nowrap;
+}
+
+/* Numeric columns */
+.diw-grid td:nth-child(n+3) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Balance */
+.diw-balance {
+  color: var(--de-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+/* Rate */
+.diw-rate {
+  color: #6366f1 !important;
+  font-weight: 500 !important;
+}
+
+/* Days */
+.diw-days {
+  color: var(--de-text-secondary) !important;
+  font-weight: 500 !important;
+}
+
+/* Interest - amber/warning */
+.diw-interest {
+  color: #d97706 !important;
+  font-weight: 600 !important;
+}
+
+/* Excess Amount - green */
+.diw-excess {
+  color: #059669 !important;
+  font-weight: 500 !important;
+}
+
+/* Cumulative - purple */
+.diw-cumulative {
+  color: #7c3aed !important;
+  font-weight: 600 !important;
+}
+
+/* Empty Row */
+.diw-empty-row td {
+  text-align: center;
+  padding: 40px;
+  color: var(--de-text-muted);
+  font-style: italic;
+}
+
+/* ============================================================================
+   CHECKBOX STYLING
+   ============================================================================ */
+.diw-grid input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--de-primary);
+}
+
+/* ============================================================================
+   SCROLLBAR STYLING
+   ============================================================================ */
+.diw-grid-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.diw-grid-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.diw-grid-scroll::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+.diw-grid-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.diw-grid-scroll::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .diw-grid {
+    min-width: 800px;
+  }
+}
