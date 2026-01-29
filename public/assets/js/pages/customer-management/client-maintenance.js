@@ -2707,6 +2707,16 @@
       const activePanel = this.stepper?.activePanel || this.form.querySelector(".cm-stepper__panel.is-active");
       if (!activePanel) return true;
 
+      // Check if this is the documents step - if documents are staged, skip form validation
+      const stepName = activePanel.dataset?.stepPanel;
+      if (stepName === "documents") {
+        // If documents are already staged in the table, form fields don't need to be validated
+        const hasDocuments = this.collections?.documents?.length > 0;
+        if (hasDocuments) {
+          return true; // Skip validation - documents are staged and ready
+        }
+      }
+
       // Only validate visible/enabled fields.
       const fields = Array.from(activePanel.querySelectorAll("input, select, textarea"))
         .filter((field) => !field.disabled)
@@ -4236,7 +4246,8 @@
         };
 
         this.showToast("Finalizing client...", "info");
-        const response = await window.CoreApi.post("/api/OldAPI", envelope);
+        const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
+        const response = await window.CoreApi.post(clientApiUrl, envelope);
         const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
         this.showToast(
           response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),
