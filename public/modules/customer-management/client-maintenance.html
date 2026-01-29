@@ -482,54 +482,79 @@
     }
     
     /* ============================================================================
-       COMPACT FORM FIELDS - Match modern-account-maintenance spacing
+       COMPACT FORM FIELDS - Apply to ALL form areas (steppers, sections, etc.)
        ============================================================================ */
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels input,
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels select,
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .bs-input-text,
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .bs-select {
-      height: 28px !important;
-      min-height: 28px !important;
-      padding: 4px 8px !important;
-      font-size: 12px !important;
+    /* Target all inputs/selects across the entire page */
+    .client-maintenance[data-page="client-maintenance"] input:not([type="checkbox"]):not([type="radio"]),
+    .client-maintenance[data-page="client-maintenance"] select,
+    .client-maintenance[data-page="client-maintenance"] .bs-input-text,
+    .client-maintenance[data-page="client-maintenance"] .bs-select,
+    .client-maintenance[data-page="client-maintenance"] .form-control,
+    .client-maintenance[data-page="client-maintenance"] .form-select {
+      height: 24px !important;
+      min-height: 24px !important;
+      padding: 1px 5px !important;
+      font-size: 11px !important;
     }
     
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .input-group {
-      height: 28px !important;
+    .client-maintenance[data-page="client-maintenance"] .input-group {
+      height: 24px !important;
     }
     
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .input-group input,
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .input-group select {
+    .client-maintenance[data-page="client-maintenance"] .input-group input,
+    .client-maintenance[data-page="client-maintenance"] .input-group select {
       height: 100% !important;
     }
     
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .input-group .btn {
-      height: 28px !important;
-      padding: 0 8px !important;
-    }
-    
-    /* Compact labels */
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels label,
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .bs-label,
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .bs-label-mand {
+    .client-maintenance[data-page="client-maintenance"] .input-group .btn {
+      height: 24px !important;
+      padding: 0 5px !important;
       font-size: 11px !important;
+    }
+    
+    /* Compact labels across all areas */
+    .client-maintenance[data-page="client-maintenance"] label,
+    .client-maintenance[data-page="client-maintenance"] .bs-label,
+    .client-maintenance[data-page="client-maintenance"] .bs-label-mand {
+      font-size: 10px !important;
+      margin-bottom: 0px !important;
+      line-height: 1 !important;
+    }
+    
+    /* Compact field rows across all areas */
+    .client-maintenance[data-page="client-maintenance"] .cbs-row {
       margin-bottom: 2px !important;
-      line-height: 1.2 !important;
+      gap: 4px !important;
     }
     
-    /* Compact field rows */
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .cbs-row {
-      margin-bottom: 6px !important;
-      gap: 8px !important;
+    .client-maintenance[data-page="client-maintenance"] .cbs-field {
+      margin-bottom: 2px !important;
     }
     
-    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .cbs-field {
-      margin-bottom: 6px !important;
+    /* Reduce col padding for tighter layout across all areas */
+    .client-maintenance[data-page="client-maintenance"] .section-content [class*="col-"],
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels [class*="col-"] {
+      padding-left: 3px !important;
+      padding-right: 3px !important;
+      margin-bottom: 1px !important;
+    }
+    
+    /* Tighter row spacing across all areas */
+    .client-maintenance[data-page="client-maintenance"] .section-content .row,
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .row {
+      margin-bottom: 1px !important;
+      --bs-gutter-y: 0.15rem !important;
+      --bs-gutter-x: 0.5rem !important;
     }
     
     /* Compact section padding */
     .client-maintenance[data-page="client-maintenance"] .cm-stepper__panel {
-      padding: 8px 12px !important;
+      padding: 6px 10px !important;
+    }
+
+    /* Compact section content padding */
+    .client-maintenance[data-page="client-maintenance"] .section-content {
+      padding: 6px 10px !important;
     }
     
     /* ============================================================================
