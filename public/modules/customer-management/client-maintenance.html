@@ -9,6 +9,90 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css?v=20260127a" />
   <link rel="stylesheet" href="../../assets/css/client-maintenance-compact.css?v=20260127j" />
+  <style>
+    /* Checkbox styling - ensure checkboxes are visible and clickable */
+    .client-maintenance input[type="checkbox"],
+    .client-maintenance .form-check-input {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
+      border: 2px solid #4a7c95 !important;
+      border-radius: 4px !important;
+      background-color: #fff !important;
+      cursor: pointer !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      position: relative !important;
+      flex-shrink: 0 !important;
+    }
+    
+    .client-maintenance input[type="checkbox"]:checked,
+    .client-maintenance .form-check-input:checked {
+      background-color: #4a7c95 !important;
+      border-color: #4a7c95 !important;
+    }
+    
+    .client-maintenance input[type="checkbox"]:checked::before,
+    .client-maintenance .form-check-input:checked::before {
+      content: '✓' !important;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      color: white !important;
+      font-size: 12px !important;
+      font-weight: bold !important;
+    }
+    
+    /* Hide react orbs */
+    .cm-react-orbs {
+      display: none !important;
+    }
+  </style>
+  <script>
+    // Global date 'T' key handler - works with native date inputs AND flatpickr
+    (function() {
+      function getTodayFormatted() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+      }
+      
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 't' && e.key !== 'T') return;
+        
+        const target = e.target;
+        if (!target || target.tagName !== 'INPUT') return;
+        
+        // Check if it's a date input (native or flatpickr)
+        const isDateInput = target.type === 'date' || 
+                           target.classList.contains('bs-input-date') ||
+                           target.classList.contains('flatpickr-input') ||
+                           target.hasAttribute('data-date-picker') ||
+                           target._flatpickr;
+        
+        if (!isDateInput) return;
+        
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        const todayStr = getTodayFormatted();
+        
+        // If flatpickr is attached, use its API
+        if (target._flatpickr) {
+          target._flatpickr.setDate(new Date(), true);
+        } else {
+          target.value = todayStr;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }, true);
+    })();
+  </script>
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
