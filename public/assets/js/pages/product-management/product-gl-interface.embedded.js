@@ -63,8 +63,27 @@ document.addEventListener('DOMContentLoaded', function () {
           background: #0a6ba5; color: white; flex-shrink: 0;
         `;
         header.innerHTML = `
-          <span style="font-weight:600; font-size: 16px;">Account Search</span>
-          <button class="close-btn" style="border:none; background:none; font-size:24px; cursor:pointer; color:white; padding:0; width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:4px;">&times;</button>
+          <div>
+            <div style="font-size: 11px; opacity: 0.9;">Account Maintenance</div>
+            <div style="font-weight:600; font-size: 16px;">Find an Existing Account</div>
+          </div>
+          <button class="close-btn" style="
+            border: 2px solid white; 
+            background: transparent; 
+            font-size: 32px; 
+            cursor: pointer; 
+            color: white; 
+            padding: 0; 
+            width: 40px; 
+            height: 40px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 50%; 
+            line-height: 1; 
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+          ">&times;</button>
         `;
         
         const closeBtn = header.querySelector('.close-btn');
@@ -72,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
           this.style.background = 'rgba(255,255,255,0.2)';
         });
         closeBtn.addEventListener('mouseleave', function() {
-          this.style.background = 'none';
+          this.style.background = 'transparent';
         });
 
         closeBtn.addEventListener('click', () => {
