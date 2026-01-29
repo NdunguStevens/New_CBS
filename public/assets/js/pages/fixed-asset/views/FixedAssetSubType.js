@@ -1,11 +1,34 @@
+
 (function () {
-    const FixedAssetsService = window.FixedAssetsService;
+    async function ensureFixedAssetsService() {
+        if (window.FixedAssetsService) return window.FixedAssetsService;
+        if (window.ServiceLoader?.loadFixedAssetsService) {
+            await window.ServiceLoader.loadFixedAssetsService();
+            return window.FixedAssetsService;
+        }
+        return null;
+    }
+
     const CoreApi = window.CoreApi;
 
-    if (!FixedAssetsService) {
-        console.error('FixedAssetsService is not loaded.');
-        return;
-    }
+    // Wait for FixedAssetsService before continuing
+    (async function initMain() {
+        const FixedAssetsService = await ensureFixedAssetsService();
+        if (!FixedAssetsService) {
+            console.error('FixedAssetsService is not loaded.');
+            return;
+        }
+
+        // ...existing code below, wrapped in this async IIFE...
+        // (Move all code below this point into this function, adjusting references as needed)
+
+        const byId = (id) => document.getElementById(id);
+        // ...existing code...
+        // (Move all code from after the original FixedAssetsService check to here)
+        // ...
+        // At the end, call init();
+        init();
+    })();
 
     const byId = (id) => document.getElementById(id);
 

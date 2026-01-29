@@ -7,8 +7,8 @@
   <title>Client Maintenance · Customer Management</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260124final" />
-  <link rel="stylesheet" href="../../assets/css/client-maintenance-compact.css?v=20260126a" />
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260127a" />
+  <link rel="stylesheet" href="../../assets/css/client-maintenance-compact.css?v=20260127j" />
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
@@ -220,8 +220,7 @@
               <article class="cm-stepper__panel is-active" data-step-panel="personal" data-step-scope="individual"
                 data-client-scope="individual">
                 <div class="cm-panel-card">
-                  <!-- Title | First Name -->
-                  <div class="cm-form-row">
+                  <div class="cm-form-grid">
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="title">Title</label>
                       <select id="title" name="TitleID" class="bs-select" data-lookup="titles"
@@ -231,10 +230,6 @@
                       <label class="bs-label-mand" for="firstName">First Name</label>
                       <input type="text" id="firstName" name="FirstName" class="bs-input-text" required />
                     </div>
-                  </div>
-
-                  <!-- Middle Name | Last Name -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="middleName">Middle Name</label>
                       <input type="text" id="middleName" name="MiddleName" class="bs-input-text" />
@@ -243,10 +238,6 @@
                       <label class="bs-label-mand" for="lastName">Last Name</label>
                       <input type="text" id="lastName" name="LastName" class="bs-input-text" required />
                     </div>
-                  </div>
-
-                  <!-- Gender | Date of Birth -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="gender">Gender</label>
                       <select id="gender" name="GenderID" class="bs-select" data-lookup="genders"
@@ -256,10 +247,6 @@
                       <label class="bs-label-mand" for="dob">Date Of Birth</label>
                       <input type="date" id="dob" name="DateOfBirth" class="bs-input-date" required />
                     </div>
-                  </div>
-
-                  <!-- Age | Age As On -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="age">Age</label>
                       <input type="text" id="age" name="Age" class="bs-input-text" placeholder="Auto" readonly />
@@ -268,10 +255,6 @@
                       <label class="bs-label" for="ageAsOn">Age As On</label>
                       <input type="text" id="ageAsOn" name="AgeAsOn" class="bs-input-text" placeholder="Derived" readonly />
                     </div>
-                  </div>
-
-                  <!-- Nationality | Resident -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="nationality">Nationality</label>
                       <select id="nationality" name="NationalityID" class="bs-select" data-lookup="countries" aria-label="Nationality" title="Nationality">
@@ -283,10 +266,6 @@
                       <select id="residentStatus" name="ResidentID" class="bs-select" data-lookup="residentStatuses"
                         required aria-label="Resident Status" title="Resident Status"></select>
                     </div>
-                  </div>
-
-                  <!-- Identification Type | Identification No -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="idType">Identification Type</label>
                       <select id="idType" name="IdentificationTypeID" class="bs-select"
@@ -301,10 +280,6 @@
                         </button>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- Identification Issue Date | Issued By -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="issueDate">Identification Issue Date</label>
                       <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-date" />
@@ -313,10 +288,6 @@
                       <label class="bs-label" for="issuedBy">Issued By</label>
                       <input type="text" id="issuedBy" name="IssuedBy" class="bs-input-text" />
                     </div>
-                  </div>
-
-                  <!-- Identification Expiry Date | Literacy Level -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="expiryDate">Identification Expiry Date</label>
                       <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-date" />
@@ -326,10 +297,6 @@
                       <select id="literacyLevel" name="LiteracyLevel" class="bs-select" data-lookup="literacyLevels"
                         data-placeholder="--Select--"></select>
                     </div>
-                  </div>
-
-                  <!-- Marital Status | Number Of House Members -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="maritalStatus">Marital Status</label>
                       <select id="maritalStatus" name="MaritalStatus" class="bs-select" data-lookup="maritalStatuses"
@@ -339,10 +306,6 @@
                       <label class="bs-label-mand" for="houseMembers">Number Of House Members</label>
                       <input type="number" id="houseMembers" name="NumberOfHouseMembers" class="bs-input-number" required />
                     </div>
-                  </div>
-
-                  <!-- Number Of Children | Number Of Dependents -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="children">Number Of Children</label>
                       <input type="number" id="children" name="NumberOfChildren" class="bs-input-number" />
@@ -351,19 +314,10 @@
                       <label class="bs-label" for="dependents">Number Of Dependents</label>
                       <input type="number" id="dependents" name="NumberOfDependents" class="bs-input-number" />
                     </div>
-                  </div>
-
-                  <!-- Mother Name | (empty) -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="motherName">Mother Name</label>
                       <input type="text" id="motherName" name="MotherName" class="bs-input-text" />
                     </div>
-                    <div class="cbs-field"></div>
-                  </div>
-
-                  <!-- Blood Group | Can Donate Blood -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label" for="bloodGroup">Blood Group</label>
                       <select id="bloodGroup" name="BloodGroup" class="bs-select" data-lookup="bloodGroups"
@@ -375,10 +329,6 @@
                         <input class="form-check-input" type="checkbox" id="canDonateBlood" name="CanDonateBlood" />
                       </div>
                     </div>
-                  </div>
-
-                  <!-- Opened By - Full width -->
-                  <div class="cm-form-row cm-form-row--full">
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="openedBy">Opened By</label>
                       <div class="input-group">
@@ -386,10 +336,6 @@
                         <button class="btn btn-outline-secondary" type="button"><i class="bi bi-search"></i></button>
                       </div>
                     </div>
-                  </div>
-
-                  <!-- Relationship Manager | Opened On -->
-                  <div class="cm-form-row">
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="relationshipManager">Relationship Manager</label>
                       <select id="relationshipManager" name="RelationshipManager" class="bs-select"
@@ -1085,31 +1031,93 @@
               </article>
 
               <article class="cm-stepper__panel" data-step-panel="documents" data-client-scope="all">
-                <div class="cm-panel-card">
+                <div class="cm-panel-card" data-documents-form>
                   <div class="d-flex justify-content-between align-items-center mb-3">
                     <h4 class="mb-0">Document Details</h4>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-document-action="add">
-                      <i class="bi bi-plus-lg"></i>
-                      Add Document
-                    </button>
+                    <div class="btn-group btn-group-sm" data-document-file-actions style="display: none;">
+                      <button type="button" class="btn btn-outline-secondary" data-document-action="preview" title="Preview Document">
+                        <i class="bi bi-eye"></i> Preview
+                      </button>
+                      <button type="button" class="btn btn-outline-success" data-document-action="download" title="Download Document">
+                        <i class="bi bi-download"></i> Download
+                      </button>
+                    </div>
                   </div>
-                  <div class="table-responsive">
-                    <table class="table table-sm cm-table" data-table="documents">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>Document ID</th>
-                          <th>Document Type</th>
-                          <th>Location</th>
-                          <th>Remarks</th>
-                          <th>Image</th>
-                          <th></th>
-                        </tr>
-                      </thead>
-                      <tbody></tbody>
-                    </table>
+
+                  <div class="cm-form-grid">
+                    <!-- Row 1: Document ID dropdown -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="documentDocumentId">Document ID</label>
+                      <select id="documentDocumentId" class="bs-select" data-document-field="DocumentID" 
+                        data-lookup="documents" data-placeholder="--Select--" required></select>
+                    </div>
+
+                    <!-- Document Type -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="documentDocumentType">Document Type</label>
+                      <select id="documentDocumentType" class="bs-select" data-document-field="DocumentTypeID" 
+                        data-lookup="documentTypes" data-placeholder="--Select--" required></select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="documentLocation">Location</label>
+                      <select id="documentLocation" class="bs-select" data-document-field="LocationID" 
+                        data-lookup="documentLocations" data-placeholder="--Select--" required></select>
+                    </div>
+
+                    <!-- Document Image with Browse -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="documentImage">Document Image</label>
+                      <input type="file" id="documentImage" class="bs-input-text" data-document-field="Image" accept="image/*,.pdf,.doc,.docx" required />
+                    </div>
+
+                    <!-- Remarks - spans 2 columns -->
+                    <div class="cbs-field cbs-field--span-2">
+                      <label class="bs-label" for="documentRemarks">Remarks</label>
+                      <input type="text" id="documentRemarks" class="bs-input-text" data-document-field="Remarks" />
+                    </div>
+
+                    <!-- Received By -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="documentReceivedBy">Received By</label>
+                      <input type="text" id="documentReceivedBy" class="bs-input-text" data-document-field="ReceivedBy" required />
+                    </div>
+
+                    <!-- Received Date -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="documentReceivedDate">Received Date</label>
+                      <input type="date" id="documentReceivedDate" class="bs-input-date" data-document-field="ReceivedDate" required />
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="cm-inline-actions cm-documents__actions mt-3">
+                    <button type="button" class="btn btn-outline-secondary" data-document-action="new">New</button>
+                    <button type="button" class="btn btn-outline-secondary" data-document-action="alter">Alter</button>
+                    <button type="button" class="btn btn-outline-danger" data-document-action="remove">Remove</button>
+                    <button type="button" class="btn btn-primary" data-document-action="update">Update</button>
+                    <button type="button" class="btn btn-outline-secondary" data-document-action="clear">Clear</button>
                   </div>
                 </div>
+
+                <div class="table-responsive mt-3">
+                  <table class="table table-sm cm-table" data-table="documents">
+                    <thead>
+                      <tr>
+                        <th>Document ID</th>
+                        <th>Document Type</th>
+                        <th>Location</th>
+                        <th>Remarks</th>
+                        <th>Received By</th>
+                        <th>Received Date</th>
+                        <th class="text-end">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+
                 <div class="cm-stepper__actions">
                   <button type="button" class="btn btn-outline-secondary" data-stepper-action="prev">Back</button>
                   <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
@@ -1339,41 +1347,6 @@
     </article>
   </template>
 
-  <template id="document-row-template">
-    <tr data-document-row>
-      <td data-document-index></td>
-      <td>
-        <select class="bs-select" name="DocumentID" data-lookup="documents" data-placeholder="--Select--"
-          required></select>
-      </td>
-      <td>
-        <select class="bs-select" name="DocumentTypeID" data-lookup="documentTypes" data-placeholder="--Select--"
-          required></select>
-      </td>
-      <td>
-        <input type="text" class="bs-input-text" name="Description" placeholder="Auto" readonly />
-      </td>
-      <td>
-        <input type="text" class="bs-input-text" name="Remarks" />
-      </td>
-      <td class="text-nowrap">
-        <input type="file" class="bs-input-text" data-document-file />
-      </td>
-      <td class="text-end">
-        <div class="btn-group btn-group-sm">
-          <button type="button" class="btn btn-outline-secondary" data-document-preview title="Preview">
-            <i class="bi bi-eye"></i>
-          </button>
-          <button type="button" class="btn btn-outline-success" data-document-download title="Download">
-            <i class="bi bi-download"></i>
-          </button>
-          <button type="button" class="btn btn-outline-danger" data-document-remove title="Remove">
-            <i class="bi bi-trash"></i>
-          </button>
-        </div>
-      </td>
-    </tr>
-  </template>
   <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel"
     aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -1483,6 +1456,64 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260126"></script>
+  
+  <script>
+    // Date formatting and hotkeys for client maintenance form
+    document.addEventListener('DOMContentLoaded', function() {
+      // Function to format date as "DD MONTH YYYY"
+      function formatDateDisplay(dateInput) {
+        if (!dateInput.value) return;
+        
+        const date = new Date(dateInput.value);
+        if (isNaN(date.getTime())) return;
+        
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+        
+        return `${day} ${month} ${year}`;
+      }
+      
+      // Function to get today's date in YYYY-MM-DD format
+      function getTodayDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+      
+      // Add hotkey functionality to all date inputs
+      const dateInputs = document.querySelectorAll('input[type="date"]');
+      
+      dateInputs.forEach(input => {
+        // Handle 'T' key press for today's date
+        input.addEventListener('keydown', function(e) {
+          if (e.key.toLowerCase() === 't') {
+            e.preventDefault();
+            this.value = getTodayDate();
+            this.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+        
+        // Optional: Show formatted date on blur or change
+        input.addEventListener('change', function() {
+          const formatted = formatDateDisplay(this);
+          if (formatted && this.getAttribute('data-show-format')) {
+            console.log(`Date formatted: ${formatted}`);
+          }
+        });
+      });
+      
+      // Add title/tooltip to date fields
+      dateInputs.forEach(input => {
+        input.setAttribute('title', 'Press T for today\'s date');
+        input.setAttribute('placeholder', 'Press T for today');
+      });
+    });
+  </script>
 </body>
 
 </html>

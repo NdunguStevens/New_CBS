@@ -13,22 +13,22 @@
   --dashboard-secondary: #4f46e5;
   --dashboard-card: #ffffff;
   
-  /* Overdraft-style variables for LC forms */
-  --od-primary: #4A90E2;
-  --od-primary-dark: #357ABD;
-  --od-text-dark: #2C3E50;
-  --od-text-gray: #5A6C7D;
-  --od-text-light: #8B98A5;
-  --od-border: #DDE6ED;
-  --od-white: #FFFFFF;
-  --od-secondary: #F5F7FA;
-  --od-radius: 3px;
-  --od-shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
-  --od-transition: all 0.2s ease;
-  --od-success: #27AE60;
-  --od-warning: #F39C12;
-  --od-danger: #E74C3C;
-  --od-info: #3498DB;
+  /* Overdraft-style variables for LC forms (mapped to global styles.css vars when present) */
+  --od-primary: var(--primary, #4A90E2);
+  --od-primary-dark: var(--primary-dark, #357ABD);
+  --od-text-dark: var(--text-dark, #2C3E50);
+  --od-text-gray: var(--text-gray, #5A6C7D);
+  --od-text-light: var(--text-light, #8B98A5);
+  --od-border: var(--border, #DDE6ED);
+  --od-white: var(--white, #FFFFFF);
+  --od-secondary: var(--secondary, #F5F7FA);
+  --od-radius: var(--radius, 3px);
+  --od-shadow-sm: var(--shadow-sm, 0 6px 16px rgba(44, 62, 80, 0.06));
+  --od-transition: var(--transition, all 0.2s ease);
+  --od-success: var(--success, #27AE60);
+  --od-warning: var(--warning, #F39C12);
+  --od-danger: var(--danger, #E74C3C);
+  --od-info: var(--info, #3498DB);
 }
 
 body {
@@ -7098,6 +7098,42 @@ body[data-page="lcpo-account-application"] .lcpo-panel {
   padding: 0.75rem 0.9rem;
 }
 
+body[data-page="lcpo-account-application"] .lcpo-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0f2e4f;
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-label i {
+  font-size: 0.875rem;
+  color: var(--od-primary);
+}
+
+body[data-page="lcpo-account-application"] .lcpo-label--muted {
+  color: #6b7280;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-control {
+  min-width: 0;
+}
+
 /* ===================================================================
    OVERDRAFT-STYLE FORM CONTROLS FOR LC FORMS
    Mimicking the overdraft application form styling
@@ -7106,14 +7142,17 @@ body[data-page="lcpo-account-application"] .lcpo-panel {
 /* Apply to main LC application form */
 body[data-page="lcpo-account-application"] .form-control,
 body[data-page="lcpo-account-application"] .form-select {
-  padding: 4px 8px;
-  font-size: 11px;
-  border: 1px solid var(--od-border);
-  border-radius: var(--od-radius);
+  padding: var(--bs-input-padding, 4px 8px);
+  font-size: var(--bs-input-font-size, 11px);
+  font-weight: var(--bs-input-font-weight, 600);
+  border: 1px solid var(--bs-input-border, var(--od-border));
+  border-radius: var(--bs-input-radius, var(--od-radius));
   color: var(--od-text-dark);
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.4;
   transition: var(--od-transition);
+  min-height: var(--bs-input-height, 0);
+  text-transform: none;
 }
 
 body[data-page="lcpo-account-application"] .form-control:focus,
@@ -7121,6 +7160,11 @@ body[data-page="lcpo-account-application"] .form-select:focus {
   border-color: var(--od-primary);
   box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
   outline: none;
+}
+
+body[data-page="lcpo-account-application"] .form-control[readonly] {
+  background: var(--od-secondary);
+  color: var(--od-text-gray);
 }
 
 body[data-page="lcpo-account-application"] .form-control:disabled,
@@ -7133,15 +7177,39 @@ body[data-page="lcpo-account-application"] .form-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 800;
   color: var(--od-primary);
   margin-bottom: 3px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body[data-page="lcpo-account-application"] .form-label i {
-  font-size: 10px;
+  font-size: 12px;
+}
+
+body[data-page="lcpo-account-application"] .form-label[for="accountId"],
+body[data-page="lcpo-account-application"] .form-label[for="referenceNo"],
+body[data-page="lcpo-account-application"] .form-label[for="remarks"] {
+  color: #000;
+}
+
+/* Apply label styles to iframe forms (LC Banks, LC More Info) */
+body[data-page="lc-banks"] .form-label,
+body[data-page="lc-more-info"] .form-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--od-primary);
+  margin-bottom: 3px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lc-banks"] .form-label i,
+body[data-page="lc-more-info"] .form-label i {
+  font-size: 12px;
 }
 
 /* Apply to iframe forms (LC Banks, LC More Info) */
@@ -7149,14 +7217,17 @@ body[data-page="lc-banks"] .form-control,
 body[data-page="lc-banks"] .form-select,
 body[data-page="lc-more-info"] .form-control,
 body[data-page="lc-more-info"] .form-select {
-  padding: 4px 8px;
-  font-size: 11px;
-  border: 1px solid var(--od-border);
-  border-radius: var(--od-radius);
+  padding: var(--bs-input-padding, 4px 8px);
+  font-size: var(--bs-input-font-size, 11px);
+  font-weight: var(--bs-input-font-weight, 600);
+  border: 1px solid var(--bs-input-border, var(--od-border));
+  border-radius: var(--bs-input-radius, var(--od-radius));
   color: var(--od-text-dark);
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.4;
   transition: var(--od-transition);
+  min-height: var(--bs-input-height, 0);
+  text-transform: none;
 }
 
 body[data-page="lc-banks"] .form-control:focus,
@@ -7176,13 +7247,64 @@ body[data-page="lc-more-info"] .form-select:disabled {
   color: var(--od-text-light);
 }
 
+body[data-page="lc-banks"] .form-control[readonly],
+body[data-page="lc-more-info"] .form-control[readonly] {
+  background: var(--od-secondary);
+  color: var(--od-text-gray);
+}
+
+/* Ensure LCPO grid overrides legacy flex rules */
+body[data-page="lcpo-account-application"] .lcpo-fields.form-grid.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group > .form-label {
+  margin: 0 0 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group > .form-label i,
+body[data-page="lcpo-account-application"] .lcpo-label i,
+body[data-page="lcpo-account-application"] .form-label i {
+  width: 12px;
+  text-align: center;
+}
+
+/* LCPO: keep some legacy rules from centering/shrinking controls.
+   Only affects the control elements (textboxes/selects/segmented inputs). */
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group > .form-control,
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group > .form-select,
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group > .input-segmented {
+  width: 100%;
+  align-self: stretch;
+  min-width: 0;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-row.form-control-group > .form-select.lcpo-select {
+  max-width: none;
+}
+
 body[data-page="lc-banks"] .form-label,
 body[data-page="lc-more-info"] .form-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 800;
   color: var(--od-primary);
   margin-bottom: 3px;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
@@ -7190,7 +7312,7 @@ body[data-page="lc-more-info"] .form-label {
 
 body[data-page="lc-banks"] .form-label i,
 body[data-page="lc-more-info"] .form-label i {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* Card headers for LC forms */
@@ -7205,6 +7327,401 @@ body[data-page="lc-more-info"] .card-header {
   border-radius: var(--od-radius) var(--od-radius) 0 0;
   border: none;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Sales Contract Registration - hide in-form header (dashboard modal already provides window header) */
+body[data-page="sales-contract-registration"] .elc-header {
+  display: none !important;
+}
+
+body[data-page="sales-contract-registration"] .elc-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+body[data-page="sales-contract-registration"] .elc-panel {
+  background: #eaf6ff;
+  border: 1px solid rgba(29, 78, 216, 0.35);
+  border-radius: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+body[data-page="sales-contract-registration"] .elc-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+body[data-page="sales-contract-registration"] .elc-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: stretch;
+}
+
+body[data-page="sales-contract-registration"] .elc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+body[data-page="sales-contract-registration"] .elc-field--span-all {
+  grid-column: 1 / -1;
+}
+
+body[data-page="sales-contract-registration"] .elc-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #0f2e4f;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+body[data-page="sales-contract-registration"] .elc-control {
+  min-width: 0;
+}
+
+body[data-page="sales-contract-registration"] .elc-input-group {
+  display: flex;
+  width: 100%;
+}
+
+body[data-page="sales-contract-registration"] .elc-id {
+  max-width: 100px;
+  flex: 0 0 100px;
+}
+
+body[data-page="sales-contract-registration"] .elc-code {
+  max-width: 120px;
+  flex: 0 0 120px;
+}
+
+body[data-page="sales-contract-registration"] .elc-desc {
+  flex: 1;
+  min-width: 0;
+}
+
+body[data-page="sales-contract-registration"] .documents-panel #RequestedBy.elc-id {
+  max-width: 100px;
+  flex: 0 0 100px;
+}
+
+body[data-page="sales-contract-registration"] .documents-panel #RequestedByName.elc-desc {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Behind The Scene field width consistency */
+body[data-page="sales-contract-registration"] .elc-bts #CreatedBy,
+body[data-page="sales-contract-registration"] .elc-bts #ModifiedBy,
+body[data-page="sales-contract-registration"] .elc-bts #ApprovedBy,
+body[data-page="sales-contract-registration"] .elc-bts #RejectedBy {
+  width: 100%;
+  max-width: 320px;
+}
+
+body[data-page="sales-contract-registration"] .elc-bts #CreatedOn,
+body[data-page="sales-contract-registration"] .elc-bts #ModifiedOn,
+body[data-page="sales-contract-registration"] .elc-bts #ApprovedOn,
+body[data-page="sales-contract-registration"] .elc-bts #RejectedOn {
+  width: 100%;
+  max-width: 220px;
+}
+
+/* Sales Contract Registration - match LCPO overdraft-style form controls */
+body[data-page="sales-contract-registration"] .form-control,
+body[data-page="sales-contract-registration"] .form-select {
+  padding: var(--bs-input-padding, 4px 8px);
+  font-size: var(--bs-input-font-size, 11px);
+  font-weight: var(--bs-input-font-weight, 600);
+  border: 1px solid var(--bs-input-border, var(--od-border));
+  border-radius: var(--bs-input-radius, var(--od-radius));
+  color: var(--od-text-dark);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.4;
+  transition: var(--od-transition);
+  min-height: var(--bs-input-height, 0);
+  text-transform: none;
+}
+
+body[data-page="sales-contract-registration"] .form-control:focus,
+body[data-page="sales-contract-registration"] .form-select:focus {
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+  outline: none;
+}
+
+body[data-page="sales-contract-registration"] .form-control[readonly] {
+  background: var(--od-secondary);
+  color: var(--od-text-gray);
+}
+
+body[data-page="sales-contract-registration"] .form-control:disabled,
+body[data-page="sales-contract-registration"] .form-select:disabled {
+  background-color: var(--od-secondary);
+  color: var(--od-text-light);
+}
+
+body[data-page="sales-contract-registration"] .elc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--od-primary);
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="sales-contract-registration"] .form-label.elc-label {
+  margin-bottom: 0;
+}
+
+body[data-page="sales-contract-registration"] .elc-label i {
+  font-size: 12px;
+  width: 12px;
+  text-align: center;
+}
+
+body[data-page="sales-contract-registration"] .elc-input-group .btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: var(--od-radius);
+  line-height: 1.4;
+}
+
+/* Sales Contract Registration uses no left nav: switch to a 2-column shell (content/actions) */
+body[data-page="sales-contract-registration"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(160px, 13vw, 200px);
+}
+
+body[data-page="sales-contract-registration"] .cm-legacy-content {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body[data-page="sales-contract-registration"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: stretch;
+}
+
+/* Keep Workflow (Approve/Reject) in place; move the main action group to bottom-right */
+body[data-page="sales-contract-registration"] .cm-legacy-actions__group:nth-of-type(2) {
+  margin-top: auto;
+  align-items: flex-end;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action {
+  width: 100%;
+  padding: 7px 10.4px;
+  border-radius: var(--od-radius);
+  font-size: 12px;
+  font-weight: bold;
+  border: 1px solid var(--od-border);
+  background: var(--od-white);
+  color: var(--od-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: var(--od-transition);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+/* Match LC/PO action button color coding */
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="view"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="show-image"] {
+  color: #3498DB;
+  border-color: #3498DB;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="view"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="show-image"]:hover:not(:disabled) {
+  background: #3498DB;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="add"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="save"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="approve"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="add"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="save"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="approve"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="edit"] {
+  color: #F39C12;
+  border-color: #F39C12;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="edit"]:hover:not(:disabled) {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="delete"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="cancel"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="reject"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="delete"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="cancel"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="reject"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action .bi {
+  width: 12px;
+  text-align: center;
+  color: currentColor;
+}
+
+/* Modern Label Styling with Icons for LC Forms */
+body[data-page="lcpo-account-application"] .lcpo-label,
+body[data-page="lc-banks"] .lc-label,
+body[data-page="lc-more-info"] .lc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--od-primary);
+  margin: 0 0 3px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-label i,
+body[data-page="lc-banks"] .lc-label i,
+body[data-page="lc-more-info"] .lc-label i {
+  font-size: 12px;
+  color: var(--od-primary);
+}
+
+/* Overdraft-like layout primitives for LC forms */
+body[data-page="lcpo-account-application"] .form-grid.two-col,
+body[data-page="lc-banks"] .form-grid.two-col,
+body[data-page="lc-more-info"] .form-grid.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+body[data-page="lcpo-account-application"] .form-control-group,
+body[data-page="lc-banks"] .form-control-group,
+body[data-page="lc-more-info"] .form-control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+body[data-page="lcpo-account-application"] .form-control-group.full-row,
+body[data-page="lc-banks"] .form-control-group.full-row,
+body[data-page="lc-more-info"] .form-control-group.full-row {
+  grid-column: 1 / -1;
+}
+
+body[data-page="lcpo-account-application"] .input-segmented,
+body[data-page="lc-banks"] .input-segmented,
+body[data-page="lc-more-info"] .input-segmented {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--od-border);
+  border-radius: var(--od-radius);
+  overflow: hidden;
+  background: var(--od-white);
+}
+
+body[data-page="lcpo-account-application"] .input-segmented .segment-id,
+body[data-page="lc-banks"] .input-segmented .segment-id,
+body[data-page="lc-more-info"] .input-segmented .segment-id {
+  flex: 0 0 120px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+body[data-page="lcpo-account-application"] .input-segmented .segment-desc,
+body[data-page="lc-banks"] .input-segmented .segment-desc,
+body[data-page="lc-more-info"] .input-segmented .segment-desc {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--od-text-light);
+}
+
+body[data-page="lcpo-account-application"] .input-segmented .segment-divider,
+body[data-page="lc-banks"] .input-segmented .segment-divider,
+body[data-page="lc-more-info"] .input-segmented .segment-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--od-border);
+  flex: none;
+}
+
+body[data-page="lcpo-account-application"] .btn-inline-search,
+body[data-page="lc-banks"] .btn-inline-search,
+body[data-page="lc-more-info"] .btn-inline-search {
+  background: var(--od-primary);
+  color: var(--od-white);
+  border: 1px solid var(--od-primary);
+  border-radius: var(--od-radius);
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--od-transition);
+}
+
+body[data-page="lcpo-account-application"] .btn-inline-search:hover,
+body[data-page="lc-banks"] .btn-inline-search:hover,
+body[data-page="lc-more-info"] .btn-inline-search:hover {
+  background: var(--od-primary-dark);
+  transform: scale(1.02);
+}
+
+body[data-page="lcpo-account-application"] .input-segmented .btn-inline-search,
+body[data-page="lc-banks"] .input-segmented .btn-inline-search,
+body[data-page="lc-more-info"] .input-segmented .btn-inline-search {
+  border-radius: 0;
+  border: none;
+  border-left: 1px solid var(--od-border);
+}
+
+body[data-page="lcpo-account-application"] .input-segmented:focus-within,
+body[data-page="lc-banks"] .input-segmented:focus-within,
+body[data-page="lc-more-info"] .input-segmented:focus-within {
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
 }
 
 /* Buttons for LC forms */
@@ -7225,6 +7742,7 @@ body[data-page="lc-more-info"] .btn-primary {
   background-color: var(--od-primary);
   border-color: var(--od-primary);
 }
+
 
 body[data-page="lcpo-account-application"] .btn-primary:hover,
 body[data-page="lc-banks"] .btn-primary:hover,
@@ -7308,7 +7826,7 @@ body[data-page="lcpo-account-application"] .lcpo-legacy-action {
   width: 100%;
   padding: 7px 10.4px;
   border-radius: var(--od-radius);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: bold;
   border: 1px solid var(--od-border);
   background: var(--od-white);
@@ -7893,6 +8411,16 @@ body[data-page="advance-payment-maintenance"] .elc-form-grid--two,
 body[data-page="sales-contract-registration"] .elc-form-grid--two,
 body[data-page="purchase-order-application"] .elc-form-grid--two {
   grid-template-columns: 155px minmax(0, 1fr) 155px minmax(0, 1fr);
+}
+
+/* SCR: stacked labels (override the shared 4-col label/control grid) */
+body[data-page="sales-contract-registration"] .elc-form-grid {
+  align-items: start;
+}
+
+body[data-page="sales-contract-registration"] .elc-form-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
 }
 
 body[data-page="export-letter-of-credit"] .elc-form-grid--one,
@@ -8575,6 +9103,7 @@ body[data-page="lcpo-account-application"] .lcpo-nav-btn {
   background: linear-gradient(180deg, #f7fff5 0%, #d8f5d2 100%);
   color: #1e7a1e;
   border-radius: 0.25rem;
+  font-size: 12px;
 }
 
 body[data-page="lcpo-account-application"] .lcpo-nav-btn:hover {

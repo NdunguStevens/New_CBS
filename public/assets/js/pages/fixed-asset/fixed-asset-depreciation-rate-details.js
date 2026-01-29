@@ -256,7 +256,10 @@
     `).join('');
   }
 
-  window.addEventListener("load", () => {
+  window.addEventListener("load", async () => {
+    if (!window.FixedAssetsService && window.ServiceLoader?.loadFixedAssetsService) {
+      await window.ServiceLoader.loadFixedAssetsService();
+    }
     bindLeftNav();
     bindActions();
     bindModeButtons();

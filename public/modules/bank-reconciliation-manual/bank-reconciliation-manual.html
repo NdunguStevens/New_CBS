@@ -1,128 +1,170 @@
-<div class="bank-reconciliation-manual">
-  <div style="display: grid; grid-template-columns: 1fr 160px; gap: 8px; height: calc(100vh - 120px); padding: 8px;">
-    <!-- Main Content Area -->
-    <div style="display: flex; flex-direction: column; overflow: hidden; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(91, 159, 217, 0.18); border-radius: 1.5rem; padding: 12px;">
-      <div style="overflow-y: auto; flex: 1;">
-        <!-- Query Form Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
-            <div>
-              <label style="font-weight: 600; color: #5b9fd9; font-size: 0.75rem; display: block; margin-bottom: 4px;">Branch ID</label>
-              <div class="input-group">
-                <input type="text" class="form-control" placeholder="0101" data-field="branchId" style="background-color: #ffffff;" />
-                <input type="text" class="form-control" placeholder="Head Office" style="border-left: none;" />
-                <button class="btn" type="button" data-action="searchBranch" style="border-left: none;">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #5b9fd9; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Account ID</label>
-              <div class="input-group">
-                <input type="text" class="form-control" data-field="glAccountId" />
-                <button class="btn" type="button" data-action="searchGLAccount">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-            <div>
-              <label style="font-weight: 600; color: #5b9fd9; font-size: 0.75rem; display: block; margin-bottom: 4px;">Batch No.</label>
-              <div class="input-group">
-                <input type="text" class="form-control" data-field="batchNo" />
-                <button class="btn" type="button" data-action="searchBatch">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+<!doctype html>
+<html lang="en">
 
-        <!-- Tables Section -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; border-bottom: 1px solid #e5e7eb; flex: 1; overflow-y: auto;">
-          <!-- GL Transaction Table -->
-          <div>
-            <div style="background: #5b9fd9; color: white; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;">GL Transaction</div>
-            <table class="table table-sm" style="margin-bottom: 0; border: 1px solid #d1d5db;">
-              <thead>
-                <tr style="background-color: #e8f1ff; border-bottom: 2px solid #c4d9f7;">
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none; white-space: nowrap;"><input type="checkbox" /></th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Cheque ID</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Date</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Clear Date</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Transaction Type</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Local Amount</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Reference No.</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">De<script src="../../assets/js/environment.js"></script>
-<script src="../../assets/js/services/shared/coreApi.js"></script>
-<script src="../../assets/js/services/otherModuleService/otherModuleService.js"></script>
-<script src="bank-reconciliation-manual.js"></script>ion</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td colspan="8" style="text-align: center; padding: 8px; border: none; color: #64748b; font-size: 0.8rem;">No records to display.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bank Reconciliation - Manual · Other Modules</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="bank-reconciliation-manual.css?v=1737907600" />
+</head>
 
-          <!-- Bank Account Transaction Table -->
-          <div>
-            <div style="background: #5b9fd9; color: white; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;">Bank Account Transaction</div>
-            <table class="table table-sm" style="margin-bottom: 0; border: 1px solid #d1d5db;">
-              <thead>
-                <tr style="background-color: #e8f1ff; border-bottom: 2px solid #c4d9f7;">
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none; white-space: nowrap;"><input type="checkbox" /></th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Cheque ID</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Transaction</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Transaction Type</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Transaction Amount</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Reference No.</th>
-                  <th style="color: #0f172a; font-weight: 600; font-size: 0.75rem; padding: 8px; border: none;">Narration</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td colspan="7" style="text-align: center; padding: 8px; border: none; color: #64748b; font-size: 0.8rem;">No records to display.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Summary Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
-          <div>
-            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">GL Ac. Trx Amount</label>
-            <input type="text" class="form-control" data-field="glTrxAmount" />
-          </div>
-          <div>
-            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Bank Ac. Trx Amount</label>
-            <input type="text" class="form-control" data-field="bankTrxAmount" />
-          </div>
-          <div>
-            <label style="font-weight: 600; color: #1f2937; font-size: 0.75rem; display: block; margin-bottom: 4px;">Difference</label>
-            <input type="text" class="form-control" data-field="difference" />
-          </div>
-        </div>
-
-        <!-- BR.Net Web Banking Section -->
-        <div style="padding: 12px; background: linear-gradient(to bottom, #ffffff 0%, #fafbfc 100%);">
-          <div style="background: #5b9fd9; color: white; padding: 8px 12px; font-size: 0.9rem; font-weight: 600; margin: -12px -12px 8px -12px;">BR.Net Web Banking</div>
-          <div style="color: #64748b; font-size: 0.9rem;">
-            <!-- Web Banking content goes here -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right Panel Action Buttons -->
-    <div style="background: #ffffff; border: 1px solid #e5e7eb; padding: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; gap: 4px; border-radius: 0.375rem;">
-      <button class="cm-shell__action" data-action="view" style="border-radius: 0.375rem; border: 1px solid #5b9fd9; background: #5b9fd9; color: #ffffff; font-weight: 600; padding: 0.6rem 1rem; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; width: 100%; text-align: center;">View</button>
-      <button class="cm-shell__action" data-action="edit" style="border-radius: 0.375rem; border: 1px solid #5b9fd9; background: #5b9fd9; color: #ffffff; font-weight: 600; padding: 0.6rem 1rem; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; width: 100%; text-align: center;">Edit</button>
-      <button class="cm-shell__action" data-action="save" style="border-radius: 0.375rem; border: 1px solid #5b9fd9; background: #5b9fd9; color: #ffffff; font-weight: 600; padding: 0.6rem 1rem; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; width: 100%; text-align: center;">Save</button>
-      <button class="cm-shell__action" data-action="reconcile" style="border-radius: 0.375rem; border: 1px solid #5b9fd9; background: #5b9fd9; color: #ffffff; font-weight: 600; padding: 0.6rem 1rem; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; width: 100%; text-align: center;">Reconcile</button>
-      <button class="cm-shell__action" data-action="cancel" style="border-radius: 0.375rem; border: 1px solid #5b9fd9; background: #5b9fd9; color: #ffffff; font-weight: 600; padding: 0.6rem 1rem; font-size: 0.8rem; cursor: pointer; transition: all 0.2s ease; width: 100%; text-align: center;">Cancel</button>
-    </div>
+<body class="bank-reconciliation-manual copilot-theme" data-page="bank-reconciliation-manual">
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
   </div>
-</div>
+
+  <div class="cm-workspace">
+    <form id="bank-reconciliation-manual-form" class="cm-shell-form" autocomplete="off" novalidate>
+      <section class="cm-legacy-content">
+        <div class="cm-scroll-region">
+          <!-- Query Form Section -->
+          <section class="card-surface brm-query-form">
+            <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+              <!-- Branch ID -->
+              <div class="cbs-field">
+                <label class="cbs-label" for="branchId">Branch ID</label>
+                <div class="input-group">
+                  <input id="branchId" data-field="branchId" type="text" class="form-control" placeholder="0101" />
+                  <input id="branchName" data-field="branchName" type="text" class="form-control" placeholder="Head Office" readonly />
+                  <button class="btn btn-outline-primary" type="button" data-action="searchBranch" aria-label="Lookup Branch">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- GL Account ID -->
+              <div class="cbs-field">
+                <label class="cbs-label" for="glAccountId">GL Account ID</label>
+                <div class="input-group">
+                  <input id="glAccountId" data-field="glAccountId" type="text" class="form-control" />
+                  <button class="btn btn-outline-primary" type="button" data-action="searchGLAccount" aria-label="Lookup GL Account">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Batch No -->
+              <div class="cbs-field">
+                <label class="cbs-label" for="batchNo">Batch No.</label>
+                <div class="input-group">
+                  <input id="batchNo" data-field="batchNo" type="text" class="form-control" />
+                  <button class="btn btn-outline-primary" type="button" data-action="searchBatch" aria-label="Lookup Batch">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Transaction Details Section -->
+          <section class="card-surface brm-tables-section">
+            <h3 class="brm-section-title">Transaction Details</h3>
+
+            <div class="brm-tables-grid">
+              <!-- GL Transaction Table -->
+              <div class="brm-table-container">
+                <div class="brm-table-header">GL Transaction</div>
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th style="width: 40px;"><input type="checkbox" /></th>
+                        <th>Cheque ID</th>
+                        <th>Date</th>
+                        <th>Clear Date</th>
+                        <th>Trx Type</th>
+                        <th>Amount</th>
+                        <th>Ref No.</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="8" class="text-muted text-center py-4">No records to display.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Bank Account Transaction Table -->
+              <div class="brm-table-container">
+                <div class="brm-table-header">Bank Account Transaction</div>
+                <div class="table-responsive">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th style="width: 40px;"><input type="checkbox" /></th>
+                        <th>Cheque ID</th>
+                        <th>Transaction</th>
+                        <th>Trx Type</th>
+                        <th>Amount</th>
+                        <th>Ref No.</th>
+                        <th>Narration</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="7" class="text-muted text-center py-4">No records to display.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Summary Section -->
+          <section class="card-surface brm-summary-section">
+            <h3 class="brm-section-title">Summary</h3>
+            <div class="cbs-grid cbs-grid--three cbs-grid--tight">
+              <div class="cbs-field">
+                <label class="cbs-label" for="glTrxAmount">GL Ac. Trx Amount</label>
+                <input type="text" class="form-control" data-field="glTrxAmount" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="bankTrxAmount">Bank Ac. Trx Amount</label>
+                <input type="text" class="form-control" data-field="bankTrxAmount" readonly />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label" for="difference">Difference</label>
+                <input type="text" class="form-control" data-field="difference" readonly />
+              </div>
+            </div>
+          </section>
+
+          <!-- BR.Net Web Banking Section -->
+          <section class="card-surface brm-web-banking-section">
+            <h3 class="brm-section-title">BR.Net Web Banking</h3>
+            <div style="min-height: 40px;"></div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="cm-legacy-actions card-surface">
+        <div class="cm-legacy-actions__group">
+          <button type="button" class="cm-shell__action" data-action="view"><i class="bi bi-eye"></i> View</button>
+          <button type="button" class="cm-shell__action" data-action="edit"><i class="bi bi-pencil-square"></i> Edit</button>
+          <button type="button" class="cm-shell__action cm-shell__action--success" data-action="save"><i class="bi bi-save2"></i> Save</button>
+          <button type="button" class="cm-shell__action" data-action="reconcile"><i class="bi bi-check-circle"></i> Reconcile</button>
+          <button type="button" class="cm-shell__action" data-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
+        </div>
+      </aside>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js?v=1737907800"></script>
+  <script src="../../assets/js/services/shared/coreApi.js?v=1737907800"></script>
+  <script src="../../assets/js/services/glAccountSearchService.js?v=1737907800"></script>
+  <script src="../../assets/js/services/batchSearchService.js?v=1737907800"></script>
+  <script src="../../assets/js/services/otherModuleService/otherModuleService.js?v=1737907800"></script>
+  <script src="bank-reconciliation-manual.js?v=1737907800"></script>
+</body>
+
+</html>

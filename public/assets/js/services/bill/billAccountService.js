@@ -136,7 +136,9 @@
                 'productid': 'ProductID',
                 'accountid': 'AccountID',
                 'applicationid': 'ApplicationID',
-                'application': 'ApplicationID'
+                'application': 'ApplicationID',
+                // Ensure BDApplicationID table searches on ApplicationID column
+                'bdapplicationid': 'ApplicationID'
             };
 
             const normalizedKey = (tableId || '').toString();
@@ -152,9 +154,9 @@
                 whereStmt = ""; // As per user snippet @WhereStmt=N''
             }
 
-            // AdvFilterString: The user provided an example with empty string, which implies no additional filtering.
-            // Previous hardcoded `OurBranchID='${branchId}'` might be filtering out valid results.
-            const advFilterString = "";
+            // AdvFilterString: For BDApplicationID, scope by OurBranchID per legacy usage
+            const isBDApplicationTable = (tableId || '').toString().toLowerCase() === 'bdapplicationid';
+            const advFilterString = isBDApplicationTable ? `OurBranchID='${branchId}'` : "";
 
             const requestData = {
                 TableID: tableId,
@@ -164,7 +166,7 @@
                 RefID: null,
                 SearchKey: null,
                 OperatorID: operatorId,
-                ModuleID: 8437,
+                ModuleID: isBDApplicationTable ? 9917 : 8437,
                 OurBranchID: branchId,
                 LanguageID: "en"
             };
@@ -202,6 +204,13 @@
 
         getBranchId() {
             try {
+                // Prefer current form's BranchID/ HeaderBranchID if present
+                const formBranch = document?.querySelector?.('[name="HeaderBranchID"]')?.value
+                    || document?.querySelector?.('[name="BranchID"]')?.value;
+                if (formBranch && formBranch.trim() !== "") {
+                    return formBranch.trim();
+                }
+
                 const session = global.AuthService?.getSession?.();
                 return session?.branchId || session?.branchID || "0101";
             } catch {
@@ -322,7 +331,8 @@
 
         async searchApplications(searchTerm, prevOrNext = 0) {
             console.log("[BillAccountService] searchApplications called with:", searchTerm, "prevOrNext:", prevOrNext);
-            const envelope = this.buildSearchEnvelope("ApplicationID", searchTerm, "BILL_APPLICATION", prevOrNext);
+            // Use TableID BDApplicationID (as per legacy), but search on ApplicationID column
+            const envelope = this.buildSearchEnvelope("BDApplicationID", searchTerm, "BDApplicationID", prevOrNext);
             console.log("[BillAccountService] searchApplications envelope:", JSON.stringify(envelope, null, 2));
             try {
                 let response = await CoreApi.post(OLD_API_ENDPOINT, envelope);
