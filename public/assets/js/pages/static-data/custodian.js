@@ -472,8 +472,9 @@
     const form = qs("#custodian-form");
     if (!form) return;
     const keepId = opts.keepId !== false;
+    const clearAlwaysEnabled = opts.clearAlwaysEnabled === true;
     qsa("input, select, textarea", form).forEach((el) => {
-      if (el.hasAttribute("data-always-enabled")) {
+      if (el.hasAttribute("data-always-enabled") && !clearAlwaysEnabled) {
         if (!keepId && (el.id === "CustodianID" || el.name === "CustodianID")) {
           el.value = "";
         }
@@ -966,24 +967,8 @@
     });
 
     cancel?.addEventListener("click", () => {
-      if (state.mode === MODES.ADD) {
-        clearFormForAdd();
-        setMode(MODES.VIEW);
-        setToast("Cancelled.", "info");
-        return;
-      }
-
-      if (state.mode === MODES.UPDATE) {
-        if (state.lastLoadedRow) {
-          applyDataToForm(state.lastLoadedRow);
-          state.hasLoaded = true;
-        }
-        setMode(MODES.VIEW);
-        setToast("Cancelled.", "info");
-        return;
-      }
-
-      clearFormData({ keepId: false });
+      // Always clear all fields when Cancel is clicked
+      clearFormData({ keepId: false, clearAlwaysEnabled: true });
       state.currentUpdateCount = 0;
       setMode(MODES.VIEW);
       setToast("Cleared.", "info");

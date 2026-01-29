@@ -248,12 +248,89 @@
     return document.getElementById(id);
   }
 
+
   function setFieldValue(id, value) {
     const el = getEl(id);
     if (!el) return;
     el.value = value ?? '';
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // Helper to get field value by ID
+  function getFieldValue(id) {
+    const el = getEl(id);
+    return el ? el.value : '';
+  }
+  window.getFieldValue = getFieldValue;
+
+  // Helper to get today's date in MM/DD/YYYY format
+  function getTodayMMDDYYYY() {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${mm}/${dd}/${yyyy}`;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PRODUCT ID VALIDATION (auto-populate ProductName and Exchange Rate)
+  // ═══════════════════════════════════════════════════════════════════════════
+  
+  async function handleProductIdInput() {
+    const branchId = getFieldValue('BranchID');
+    const productId = getFieldValue('ProductID');
+    const bankId = getFieldValue('BankID') || '00';
+    
+    if (!productId) return;
+    if (!LGService?.validateLGProductID) {
+      console.warn('[LGAccountApplication] LGService.validateLGProductID not available');
+      return;
+    }
+
+    console.log('[LGAccountApplication] Validating ProductID:', productId);
+
+    try {
+      const result = await LGService.validateLGProductID({ branchId, productId, bankId });
+      
+      if (!result.valid) {
+        showToast('Invalid LG Product', 'danger');
+        setFieldValue('ProductID', '');
+        setFieldValue('ProductName', '');
+        setFieldValue('ExchangeRate', '');
+        return;
+      }
+      
+      console.log('[LGAccountApplication] ProductID valid, setting ProductName:', result.description);
+      setFieldValue('ProductName', result.description || '');
+      
+      // Fetch and set MeanRate for the product's currency
+      const valueDate = getFieldValue('ValueDate') || getTodayMMDDYYYY();
+      if (result.currencyId && LGService.getProductMeanRateREV) {
+        console.log('[LGAccountApplication] Fetching exchange rate for currency:', result.currencyId);
+        const meanRate = await LGService.getProductMeanRateREV(branchId, valueDate, result.currencyId);
+        console.log('[LGAccountApplication] Exchange rate fetched:', meanRate);
+        setFieldValue('ExchangeRate', meanRate ?? '');
+      }
+    } catch (err) {
+      showToast('Product validation failed', 'warning');
+      setFieldValue('ProductID', '');
+      setFieldValue('ProductName', '');
+      setFieldValue('ExchangeRate', '');
+      console.error('[LGAccountApplication] ProductID validation error:', err);
+    }
+  }
+
+  function wireProductIdValidation() {
+    const productIdEl = document.getElementById('ProductID');
+    if (!productIdEl) {
+      console.warn('[LGAccountApplication] ProductID input not found');
+      return;
+    }
+    
+    console.log('[LGAccountApplication] Wiring ProductID validation events');
+    productIdEl.addEventListener('blur', handleProductIdInput);
+    productIdEl.addEventListener('change', handleProductIdInput);
   }
 
   function escapeSqlLikeTerm(term) {
@@ -644,23 +721,26 @@
       document.getElementById("viewBtn").disabled=false;
       return;
     }
-    
+
     console.log('[LGAccountApplication] Initializing page...');
-    
+
     // Force enable fields again
     forceEnableFields();
     lockCriticalFieldsEnabled();
-    
+
     // Set form to view mode initially
     const form = document.getElementById('lg-application-form');
     if (form) {
       setMode(form, 'view');
     }
-    
+
     setupEventListeners();
     wireLocalAmountAutoCalc();
     loadPurposeDropdown();
     wireLookupModalEvents();
+
+    // Now wire ProductID validation (LGService is guaranteed loaded)
+    wireProductIdValidation();
 
     // Optional: allow end-to-end testing via URL params
     // Example: ?ApplicationID=2024000008&OurBranchID=0104
@@ -689,10 +769,10 @@
     } catch (e) {
       console.warn('[LGAccountApplication] URL param init skipped:', e);
     }
-    
+
     // Keep fields/buttons enabled (interval is started on DOM ready)
     startUiKeepAlive();
-    
+
     console.log('[LGAccountApplication] Page initialized');
   }
 
@@ -837,11 +917,50 @@
             if (addBtn) addBtn.disabled = false;
           }
           
+          // Disable navigation and reinstate buttons on cancel
+          const previousBtn = form.querySelector('[data-lg-nav="previous"]');
+          const nextBtn = form.querySelector('[data-lg-nav="next"]');
+          const reinstateBtn = form.querySelector('[data-lg-action="reinstate"]');
+          if (previousBtn) previousBtn.disabled = true;
+          if (nextBtn) nextBtn.disabled = true;
+          if (reinstateBtn) reinstateBtn.disabled = true;
+          
           applyModeButtonState();
           hasLoadedRecord = false;
           return false;
         }
-        // Delete action can be implemented later
+        if (action === 'delete') {
+          // Delete action can be implemented later
+          console.log('[LGAccountApplication] Delete button clicked - not yet implemented');
+          return false;
+        }
+        if (action === 'reinstate') {
+          // Reinstate action can be implemented later
+          console.log('[LGAccountApplication] Reinstate button clicked - not yet implemented');
+          return false;
+        }
+      }
+      
+      // Handle navigation buttons
+      const navBtn = target.closest('[data-lg-nav]');
+      if (navBtn) {
+        const navDirection = navBtn.getAttribute('data-lg-nav');
+        console.log('[LGAccountApplication] Navigation button clicked:', navDirection);
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        // Determine direction: previous = -1, next = 1
+        let direction = 0;
+        if (navDirection === 'previous') {
+          direction = -1;
+        } else if (navDirection === 'next') {
+          direction = 1;
+        }
+        
+        // Call handleViewApplication with the determined direction
+        handleViewApplication(direction);
+        return false;
       }
     }, true); // Capture phase - runs BEFORE any other click handlers
     
@@ -1051,7 +1170,17 @@
     });
   }
 
-  function openLookup(kind) {
+  async function openLookup(kind) {
+    // Ensure dependencies are loaded before creating lookup config
+    if (!dependenciesReady) {
+      try {
+        await ensureDependenciesLoaded();
+      } catch (e) {
+        showToast('Services still loading, please try again', 'warning');
+        return;
+      }
+    }
+
     const modal = ensureLookupModal();
     if (!modal) {
       showToast('Lookup modal not available on page', 'warning');
@@ -1064,6 +1193,7 @@
     const advancedContainer = getLookupEl(LOOKUP_ADVANCED_CONTAINER_ID);
     const advancedForm = getLookupEl(LOOKUP_ADVANCED_FORM_ID);
 
+    // Create lookup config only after dependencies are loaded
     const kindToConfig = {
       branch: {
         title: 'Branch Lookup',
@@ -1114,14 +1244,27 @@
         whereColumn: 'ProductID',
         prefillFromFieldId: 'ProductID',
         useAdvancedSearch: true,
-        autoLoadOnOpen: true,
         lookupScope: 'product',
-        onSelect: (row) => {
+        onSelect: async (row) => {
           setFieldValue('ProductID', row?.ProductID);
           setFieldValue(
             'ProductName',
             row?.ProductName || row?.ProductDescription || row?.Description || ''
           );
+
+          // Auto-fetch and set ExchangeRate (MeanRate for REV) after ProductID selection
+          const branchId = getFieldValue('BranchID');
+          const valueDate = getFieldValue('ValueDate') || getTodayMMDDYYYY();
+          const currencyId = row?.CurrencyID;
+          if (branchId && valueDate && currencyId && LGService?.getProductMeanRateREV) {
+            try {
+              const meanRate = await LGService.getProductMeanRateREV(branchId, valueDate, currencyId);
+              if (meanRate != null) setFieldValue('ExchangeRate', meanRate);
+            } catch (err) {
+              showToast('Failed to fetch exchange rate', 'warning');
+              console.error('[LGAccountApplication] Error fetching MeanRate:', err);
+            }
+          }
         }
       },
       account: {
@@ -1358,8 +1501,8 @@
     }
   }
 
-  async function handleViewApplication() {
-    console.log('[LGAccountApplication] View application requested');
+  async function handleViewApplication(direction = 0) {
+    console.log('[LGAccountApplication] View application requested with direction:', direction);
     const applicationID = document.getElementById('ApplicationID')?.value?.trim?.();
     const branchID = document.getElementById('BranchID')?.value?.trim?.();
 
@@ -1378,7 +1521,7 @@
         ApplicationID: applicationID,
         OurBranchID: branchID,
         OperatorID: getOperatorId(),
-        Direction: '0',
+        Direction: direction,  // Use the direction parameter (0 for view, 1 for next, -1 for previous)
         BankID: getBankId()
       };
 
@@ -1391,6 +1534,20 @@
           const form = document.getElementById('lg-application-form');
           if (form) setMode(form, 'view');
           else updateViewAddButtonState(form);
+
+          // Enable navigation buttons when record is loaded
+          const previousBtn = form?.querySelector('[data-lg-nav="previous"]');
+          const nextBtn = form?.querySelector('[data-lg-nav="next"]');
+          if (previousBtn) previousBtn.disabled = false;
+          if (nextBtn) nextBtn.disabled = false;
+          
+          // Enable reinstate button only if ExitDate (or similar status field) is not null/undefined
+          const reinstateBtn = form?.querySelector('[data-lg-action="reinstate"]');
+          if (reinstateBtn) {
+            // Check if the record has an exit-like status (you can adjust the field name as needed)
+            const exitDate = document.getElementById('ExitDate')?.value;
+            reinstateBtn.disabled = !exitDate;
+          }
 
           // Share context for child LG forms opened from this application.
           // sessionStorage is shared across same-origin iframes within the tab.
@@ -1421,14 +1578,26 @@
           const form = document.getElementById('lg-application-form');
           if (form) setMode(form, 'view');
           updateViewAddButtonState(form);
-          showToast('No record found for the provided Branch ID and Application ID', 'warning');
+          
+          // If navigation returned no records, keep the current record displayed
+          if (direction !== 0) {
+            showToast('No more records available in this direction', 'info');
+          } else {
+            showToast('No record found for the provided Branch ID and Application ID', 'warning');
+          }
         }
       } else {
         hasLoadedRecord = false;
         const form = document.getElementById('lg-application-form');
         if (form) setMode(form, 'view');
         updateViewAddButtonState(form);
-        showToast(result.message || 'Failed to load application', 'danger');
+        
+        // If navigation returned no records, keep the current record displayed
+        if (direction !== 0) {
+          showToast('No more records available in this direction', 'info');
+        } else {
+          showToast(result.message || 'Failed to load application', 'danger');
+        }
       }
     } catch (error) {
       console.error('[LGAccountApplication] Error loading application:', error);

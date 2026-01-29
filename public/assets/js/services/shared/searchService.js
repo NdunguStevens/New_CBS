@@ -12,6 +12,9 @@
   const BASE_URL = (Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
   const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
 
+  // Configurable search timeout (default: 30 seconds)
+  const SEARCH_TIMEOUT_MS = CONFIG.searchTimeoutMs || 30000;
+
   function pad2(n) {
     return String(n).padStart(2, "0");
   }
@@ -47,9 +50,9 @@
       // Match sample RequestTime formatting (avoid touching CoreApi globally)
       envelope.RequestTime = formatRequestTime(new Date());
 
-      // Add a timeout wrapper to prevent hanging
+      // Add a timeout wrapper to prevent hanging (configurable, default 30s)
       const timeoutPromise = new Promise((_, reject) =>
-        setTimeout(() => reject(new Error(`Search request timeout (>${5000}ms)`)), 5000)
+        setTimeout(() => reject(new Error(`Search request timeout (>${SEARCH_TIMEOUT_MS}ms)`)), SEARCH_TIMEOUT_MS)
       );
 
       try {
@@ -75,6 +78,20 @@
      */
     async searchDeals(requestData = {}) {
       return this.searchClients(requestData); // Reuse the same method
+    },
+
+    /**
+     * Perform a search for roles
+     * @param {object} requestData - Search parameters (TableID should be 'Role')
+     * @returns {Promise} Normalized response
+     */
+    async searchRoles(requestData = {}) {
+      // Ensure TableID is set to Role
+      const payload = {
+        TableID: 'Role',
+        ...requestData
+      };
+      return this.searchClients(payload);
     }
   };
 

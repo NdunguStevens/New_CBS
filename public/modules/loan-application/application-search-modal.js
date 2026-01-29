@@ -298,14 +298,45 @@
                 // Extract applications from Details array
                 const applications = response.data.Details || [];
                 
+                console.log('[ApplicationSearchModal] Raw API response:', applications);
+                console.log('[ApplicationSearchModal] Sample record fields:', applications[0]);
+                
                 // Map API response to our format
                 allResults = applications.map(app => ({
                     applicationId: app.ApplicationID,
                     clientId: app.ClientID,
                     productId: app.ProductID,
                     clientName: app.ClientName,
-                    idNumber: app.IDNumber
+                    idNumber: app.IDNumber,
+                    branchId: app.BranchID || app.OurBranchID || '',
+                    createdOn: app.CreatedOn || app.ApplicationDate || app.DateCreated || ''
                 }));
+
+                // Sort by CreatedOn date in descending order (newest first)
+                allResults.sort((a, b) => {
+                    // If both have CreatedOn dates, compare them
+                    if (a.createdOn && b.createdOn) {
+                        const dateA = new Date(a.createdOn);
+                        const dateB = new Date(b.createdOn);
+                        return dateB - dateA; // Newest first
+                    }
+                    
+                    // If only one has a date, prioritize the one with date
+                    if (a.createdOn) return -1;
+                    if (b.createdOn) return 1;
+                    
+                    // Fallback to ApplicationID sorting (descending)
+                    const numA = parseInt((a.applicationId || '').replace(/\D/g, ''), 10) || 0;
+                    const numB = parseInt((b.applicationId || '').replace(/\D/g, ''), 10) || 0;
+                    return numB - numA;
+                });
+                
+                console.log('[ApplicationSearchModal] Sorted results (latest first):', allResults.slice(0, 5).map(r => ({
+                    id: r.applicationId,
+                    createdOn: r.createdOn
+                })));
+
+                console.log('[ApplicationSearchModal] Sorted results (latest first):', allResults.slice(0, 5));
 
                 totalResults = allResults.length;
                 currentPage = 1;
@@ -379,7 +410,7 @@
         const pageResults = allResults.slice(startIndex, endIndex);
 
         applicationResultsBody.innerHTML = pageResults.map((app, index) => `
-            <tr data-application-id="${app.applicationId}" data-client-id="${app.clientId}" data-product-id="${app.productId}" style="cursor: pointer;">
+            <tr data-application-id="${app.applicationId}" data-client-id="${app.clientId}" data-product-id="${app.productId}" data-branch-id="${app.branchId}" style="cursor: pointer;">
                 <td>${startIndex + index + 1}</td>
                 <td>${app.applicationId}</td>
                 <td>${app.clientId}</td>
@@ -405,11 +436,12 @@
         // Add selection to clicked row
         row.classList.add('table-active');
 
-        // Store selected application
+        // Store selected application - include branchId for viewing
         selectedApplication = {
             applicationId: row.dataset.applicationId,
             clientId: row.dataset.clientId,
-            productId: row.dataset.productId
+            productId: row.dataset.productId,
+            branchId: row.dataset.branchId || ''
         };
 
         console.log('Selected application:', selectedApplication);

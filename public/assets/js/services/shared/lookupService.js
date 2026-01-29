@@ -29,11 +29,23 @@
   const cache = new Map();
 
   const mapSystemCodeDetails = (details = []) =>
-    details.map((row) => ({
-      value: row.SubCodeID,
-      label: row.CodeDescription,
-      order: row.DisplayOrder ?? 0
-    }))
+    details.map((row) => {
+      // Case-insensitive field lookup helper
+      const getField = (obj, ...keys) => {
+        for (const key of keys) {
+          const lowerKey = key.toLowerCase();
+          const actualKey = Object.keys(obj).find(k => k.toLowerCase() === lowerKey);
+          if (actualKey && obj[actualKey] != null) return obj[actualKey];
+        }
+        return null;
+      };
+      
+      return {
+        value: getField(row, 'SubCodeID', 'subcodeid', 'SubCode', 'Value', 'ID', 'CodeID') || '',
+        label: getField(row, 'CodeDescription', 'codedescription', 'Description', 'Label', 'Name') || '',
+        order: getField(row, 'DisplayOrder', 'displayorder', 'Order', 'SortOrder') ?? 0
+      };
+    })
       .sort((a, b) => a.order - b.order);
 
   /**
@@ -44,6 +56,7 @@
   async function getSystemCodeOptions(codeId) {
     const cacheKey = `code:${codeId}`;
     if (cache.has(cacheKey)) {
+      console.log(`[LookupService] Cache hit for ${codeId}`);
       return cache.get(cacheKey);
     }
 
@@ -52,14 +65,34 @@
 
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
+      
+      console.log(`[LookupService] Response for ${codeId}:`, response);
+
+      console.log(`[LookupService] Raw response for ${codeId}:`, response);
 
       if (!response.success) {
         console.error("SystemCode lookup failed for", codeId, response.message);
         return [];
       }
 
-      const rows = response.data || [];
+      // Handle various response structures
+      let rows = response.data || response.Details || [];
+      
+      // If data is nested (e.g., response.data.Details)
+      if (rows && rows.Details) {
+        rows = rows.Details;
+      }
+      
+      console.log(`[LookupService] Rows for ${codeId}:`, rows);
+      
+      // Log first row structure for debugging
+      if (Array.isArray(rows) && rows.length > 0) {
+        console.log(`[LookupService] First row keys for ${codeId}:`, Object.keys(rows[0]));
+      }
+
       const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
+      console.log(`[LookupService] Mapped options for ${codeId}:`, options);
+      
       cache.set(cacheKey, options);
       return options;
     } catch (error) {
@@ -216,6 +249,26 @@
       return getSystemCodeOptions("BusinessLineID");
     }
 
+    async getLoanPurposes() {
+      return getSystemCodeOptions("PurposeCodeID");
+    }
+
+    async getBusinessStatuses() {
+      return getSystemCodeOptions("BusinessStatus");
+    }
+
+    async getCollateralTypes() {
+      return getSystemCodeOptions("CollateralType");
+    }
+
+    async getStartupTypes() {
+      return getSystemCodeOptions("StartupType");
+    }
+
+    async getLimitTypes() {
+      return getSystemCodeOptions("LimitTypeID");
+    }
+
     async getAddressTypes() {
       return getSystemCodeOptions("AddressTypeID");
     }
@@ -235,6 +288,10 @@
 
     async getDocumentTypes() {
       return getSystemCodeOptions("DocumentTypeID");
+    }
+
+    async getDocumentLocations() {
+      return getSystemCodeOptions("DocumentLocationID");
     }
 
     async getDepreciationMethods() {
@@ -320,6 +377,14 @@
 
     async getTransactionModes() {
       return getSystemCodeOptions("TrxModeID");
+    }
+
+    async getTransactionTypes() {
+      return getSystemCodeOptions("TransactionTypeID");
+    }
+
+    async getTransactionCategories() {
+      return getSystemCodeOptions("TrxCategoryID");
     }
 
     // Treasury: FX Transfer Mode dropdown (data-lookup="FXTransferMode" => LookupService.getFXTransferMode)
@@ -422,6 +487,16 @@
       envelope.RequestID = formId;
       envelope.FormId = formId;
 
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    /**
+     * Generic search result method
+     * @param {object} requestData - Search criteria { TableID, WhereStmt, AdvFilterString, etc. }
+     * @returns {Promise} Search results
+     */
+    async getSearchResult(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 
