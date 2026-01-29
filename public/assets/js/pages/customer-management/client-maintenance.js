@@ -3780,6 +3780,89 @@
         this.nameField.value = details.Name || this.nameField.value || "";
       }
       this.populateClientSummary(details, details.ClientID);
+      
+      // Populate Behind The Scene audit fields
+      this.populateAuditFields(details);
+    }
+    
+    /**
+     * Populate Behind The Scene audit fields from ClientBasicDetails response
+     * @param {Object} details - ClientBasicDetails response object
+     */
+    populateAuditFields(details) {
+      if (!details) return;
+      
+      // Helper to format date for display
+      const formatAuditDate = (dateStr) => {
+        if (!dateStr) return '';
+        try {
+          const date = new Date(dateStr);
+          if (isNaN(date.getTime())) return dateStr;
+          return date.toLocaleDateString('en-GB', { 
+            day: '2-digit', 
+            month: 'short', 
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return dateStr;
+        }
+      };
+      
+      // Status
+      const statusField = document.getElementById('auditStatus');
+      if (statusField) {
+        statusField.value = details.ClientStatusDescription || details.ClientStatusID || '';
+      }
+      
+      // Open Date
+      const openDateField = document.getElementById('auditOpenDate');
+      if (openDateField) {
+        openDateField.value = formatAuditDate(details.OpenedDate);
+      }
+      
+      // Closed Date
+      const closedDateField = document.getElementById('auditClosedDate');
+      if (closedDateField) {
+        closedDateField.value = formatAuditDate(details.CloseDate);
+      }
+      
+      // Created By
+      const createdByField = document.getElementById('auditCreatedBy');
+      if (createdByField) {
+        createdByField.value = details.CreatedBy || '';
+      }
+      
+      // Modified By
+      const modifiedByField = document.getElementById('auditModifiedBy');
+      if (modifiedByField) {
+        modifiedByField.value = details.ModifiedBy || '';
+      }
+      
+      // Supervised By
+      const supervisedByField = document.getElementById('auditSupervisedBy');
+      if (supervisedByField) {
+        supervisedByField.value = details.SupervisedBy || '';
+      }
+      
+      // Created On
+      const createdOnField = document.getElementById('auditCreatedOn');
+      if (createdOnField) {
+        createdOnField.value = formatAuditDate(details.CreatedOn);
+      }
+      
+      // Modified On
+      const modifiedOnField = document.getElementById('auditModifiedOn');
+      if (modifiedOnField) {
+        modifiedOnField.value = formatAuditDate(details.ModifiedOn);
+      }
+      
+      // Supervised On
+      const supervisedOnField = document.getElementById('auditSupervisedOn');
+      if (supervisedOnField) {
+        supervisedOnField.value = formatAuditDate(details.SupervisedOn);
+      }
     }
 
     applyIndividualStepper(row) {
