@@ -1485,33 +1485,41 @@
         return `${year}-${month}-${day}`;
       }
       
-      // Add hotkey functionality to all date inputs
-      const dateInputs = document.querySelectorAll('input[type="date"]');
-      
-      dateInputs.forEach(input => {
-        // Handle 'T' key press for today's date
-        input.addEventListener('keydown', function(e) {
-          if (e.key.toLowerCase() === 't') {
-            e.preventDefault();
-            this.value = getTodayDate();
-            this.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-        });
-        
-        // Optional: Show formatted date on blur or change
-        input.addEventListener('change', function() {
-          const formatted = formatDateDisplay(this);
-          if (formatted && this.getAttribute('data-show-format')) {
-            console.log(`Date formatted: ${formatted}`);
-          }
-        });
+      // Use event delegation for date input hotkeys - works for all date inputs including hidden ones
+      document.addEventListener('keydown', function(e) {
+        const target = e.target;
+        if (target.type === 'date' && e.key.toLowerCase() === 't') {
+          e.preventDefault();
+          target.value = getTodayDate();
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
       });
       
-      // Add title/tooltip to date fields
+      // Add title/tooltip to existing date fields
+      const dateInputs = document.querySelectorAll('input[type="date"]');
       dateInputs.forEach(input => {
         input.setAttribute('title', 'Press T for today\'s date');
-        input.setAttribute('placeholder', 'Press T for today');
       });
+      
+      // Also observe for new date inputs added dynamically
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          mutation.addedNodes.forEach(function(node) {
+            if (node.nodeType === 1) { // Element node
+              if (node.type === 'date') {
+                node.setAttribute('title', 'Press T for today\'s date');
+              }
+              // Also check children
+              const childDateInputs = node.querySelectorAll?.('input[type="date"]');
+              childDateInputs?.forEach(input => {
+                input.setAttribute('title', 'Press T for today\'s date');
+              });
+            }
+          });
+        });
+      });
+      
+      observer.observe(document.body, { childList: true, subtree: true });
     });
   </script>
 </body>
