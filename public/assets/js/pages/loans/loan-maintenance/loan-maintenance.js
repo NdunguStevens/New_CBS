@@ -11,6 +11,10 @@
 
     let currentEventType = "None";
     let currentMode = "entry";
+    let Direction = 0;
+    let DirectionType = "A"; // 'A' = Account, 'S' = Series, 'R' = RefNo
+    let lastGetLoanKey = "";
+    let EventID = "NONE";
   
     // DOM Elements
     const form = document.getElementById("loan-form");
@@ -22,7 +26,7 @@
         'HealthCode',
         'RepaymentMethod', 
         'LineOfBusiness',
-        //'LegalStatus'
+        'LegalStatus'
     ];
 
     function resetLoanMaintenanceForm() {
@@ -152,322 +156,247 @@
      */
     function initializeLookupButtons() {
       const getValue = (id) => document.getElementById(id)?.value?.trim?.() || "";
-      // Use shared SearchModal for all lookups
-      const SearchModal = global.SearchModal;
       const moduleID = '4300';
       const getOperatorId = () => (typeof window.getOperatorId === 'function' ? window.getOperatorId() : 'web_portal');
       const getOurBranchId = () => getValue('BranchID');
 
-      // Create modal instances once and reuse them
-      const branchModal = new SearchModal({
-        prefix: 'lm-branch-search',
-        moduleID,
-        getOperatorId,
-        getOurBranchId
+      // Wait for SearchModal to be available
+      function waitForSearchModal(callback, maxWaitMs = 5000, intervalMs = 100) {
+        const start = Date.now();
+        (function poll() {
+          if (window.SearchModal) {
+            callback();
+          } else if (Date.now() - start < maxWaitMs) {
+            setTimeout(poll, intervalMs);
+          } else {
+            console.warn('[LoanMaintenance] SearchModal not available after timeout');
+          }
+        })();
+      }
+
+      waitForSearchModal(() => {
+        // Create modal instances once and reuse them
+        const branchModal = new window.SearchModal({
+          prefix: 'lm-branch-search',
+          moduleID,
+          getOperatorId,
+          getOurBranchId
+        });
+
+        // BranchID search
+        const branchSearchBtn = document.querySelector('button[aria-label="Lookup branch"]');
+        if (branchSearchBtn) {
+          branchSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            branchModal.open({
+              tableID: 'BranchID',
+              searchFields: [
+                { name: 'BranchID', label: 'Branch ID', column: 'OurBranchID' },
+                { name: 'BranchName', label: 'Branch Name', column: 'BranchName' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('BranchID').value = record.OurBranchID || '';
+                document.getElementById('BranchName').value = record.BranchName || '';
+              }
+            });
+          });
+        }
+
+
+        // Create client modal instance
+        const clientModal = new window.SearchModal({
+          prefix: 'lm-client-search',
+          moduleID,
+          getOperatorId,
+          getOurBranchId
+        });
+
+        // ClientID search
+        const clientSearchBtn = document.querySelector('button[aria-label="Search client"]');
+        if (clientSearchBtn) {
+          clientSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const branchID = getValue('BranchID');
+            if (!branchID) {
+              alert('Please enter Branch ID first');
+              return;
+            }
+            clientModal.open({
+              tableID: 'ClientAccountID',
+              whereStmt: `ProductTypeID='LN' AND OurBranchID = '${branchID}'`,
+              searchFields: [
+                { name: 'ClientID', label: 'Client ID', column: 'ClientID' },
+                { name: 'ClientName', label: 'Client Name', column: 'ClientName' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('ClientID').value = record.ClientID || '';
+                const clientName = record.ClientName || record.Name || '';
+                const clientNameEl = document.getElementById('ClientName');
+                if (clientNameEl) clientNameEl.value = clientName;
+              }
+            });
+          });
+        }
+
+        // Create account modal instance
+        const accountModal = new window.SearchModal({
+          prefix: 'lm-account-search',
+          moduleID,
+          getOperatorId,
+          getOurBranchId
+        });
+
+        // AccountID search
+        const accountSearchBtn = document.querySelector('button[aria-label="Search account"]');
+        if (accountSearchBtn) {
+          accountSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const branchID = getValue('BranchID');
+            const clientID = getValue('ClientID');
+            if (!branchID) {
+              alert('Please enter Branch ID first');
+              return;
+            }
+            let whereStmt = `OurBranchID = '${branchID}'`;
+            if (clientID) {
+              whereStmt += ` AND ClientID = '${clientID}'`;
+            }
+            accountModal.open({
+              tableID: 'LoanID',
+              whereStmt,
+              searchFields: [
+                { name: 'AccountID', label: 'Account ID', column: 'AccountID' },
+                { name: 'LoanID', label: 'Loan ID', column: 'LoanID' },
+                { name: 'LoanSeries', label: 'Loan Series', column: 'LoanSeries' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('AccountID').value = record.AccountID || '';
+                document.getElementById('LoanSeries').value = record.LoanSeries || '';
+                const accountName = record.AccountName || record.Name || '';
+                const accountNameEl = document.getElementById('AccountName');
+                if (accountNameEl) accountNameEl.value = accountName;
+              }
+            });
+          });
+        }
+
+        // Create loan series modal instance
+        const loanSeriesModal = new window.SearchModal({
+          prefix: 'lm-loanseries-search',
+          moduleID,
+          getOperatorId,
+          getOurBranchId
+        });
+
+        // LoanSeries search
+        const loanSeriesSearchBtn = document.querySelector('button[aria-label="Search loan series"]');
+        if (loanSeriesSearchBtn) {
+          loanSeriesSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const branchID = getValue('BranchID');
+            const accountID = getValue('AccountID');
+            if (!branchID || !accountID) {
+              alert('Please enter Branch ID and Account ID first');
+              return;
+            }
+            loanSeriesModal.open({
+              tableID: 'LoanSeriesID',
+              whereStmt: `OurBranchID = '${branchID}' AND AccountID = '${accountID}'`,
+              searchFields: [
+                { name: 'LoanSeries', label: 'Loan Series', column: 'LoanSeries' },
+                { name: 'LoanRefNo', label: 'Loan Ref No', column: 'LoanRefNo' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('LoanSeries').value = record.LoanSeries || '';
+                document.getElementById('LoanRefNo').value = record.LoanRefNo || '';
+              }
+            });
+          });
+        }
+
+        // Create repayment modal instance
+        const repaymentModal = new window.SearchModal({
+          prefix: 'lm-repayment-search',
+          moduleID,
+          getOperatorId,
+          getOurBranchId
+        });
+
+        // MainRepaymentAccountID search
+        const repaymentSearchBtn = document.querySelector('button[aria-label="Search repayment account"]');
+        if (repaymentSearchBtn) {
+          repaymentSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const clientID = getValue('ClientID');
+            if (!clientID) {
+              alert('Please enter Client ID first');
+              return;
+            }
+            repaymentModal.open({
+              tableID: 'RepaymentAccountID',
+              whereStmt: `ClientID = '${clientID}'`,
+              searchFields: [
+                { name: 'RepaymentAccountID', label: 'Repayment Account ID', column: 'RepaymentAccountID' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('RepaymentAccountID').value = record.RepaymentAccountID || '';
+              }
+            });
+          });
+        }
+
+        // FundID search
+        const fundSearchBtn = document.querySelector('button[aria-label="Search fund"]');
+        if (fundSearchBtn) {
+          fundSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const fundModal = new window.SearchModal({
+              moduleID,
+              getOperatorId,
+              getOurBranchId
+            });
+            fundModal.open({
+              tableID: 'FundID',
+              searchFields: [
+                { name: 'FundID', label: 'Fund ID', column: 'FundID' },
+                { name: 'FundName', label: 'Fund Name', column: 'FundName' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('FundID').value = record.FundID || '';
+              }
+            });
+          });
+        }
+
+        // LegalOfficer search
+        const legalOfficerSearchBtn = document.querySelector('button[aria-label="Search legal officer"]');
+        if (legalOfficerSearchBtn) {
+          legalOfficerSearchBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const branchID = getValue('BranchID');
+            if (!branchID) {
+              alert('Please enter Branch ID first');
+              return;
+            }
+            const legalOfficerModal = new window.SearchModal({
+              moduleID,
+              getOperatorId,
+              getOurBranchId
+            });
+            legalOfficerModal.open({
+              tableID: 'LegalOfficer',
+              whereStmt: `OurBranchID = '${branchID}'`,
+              searchFields: [
+                { name: 'LegalOfficer', label: 'Legal Officer', column: 'LegalOfficer' },
+                { name: 'OfficerName', label: 'Officer Name', column: 'OfficerName' }
+              ],
+              onSelect: (record) => {
+                document.getElementById('LegalOfficer').value = record.LegalOfficer || '';
+              }
+            });
+          });
+        }
       });
-
-      // BranchID search
-      const branchSearchBtn = document.querySelector('button[aria-label="Lookup branch"]');
-      if (branchSearchBtn) {
-        branchSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          branchModal.open({
-            tableID: 'BranchID',
-            searchFields: [
-              { name: 'BranchID', label: 'Branch ID', column: 'OurBranchID' },
-              { name: 'BranchName', label: 'Branch Name', column: 'BranchName' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('BranchID').value = record.OurBranchID || '';
-              document.getElementById('BranchName').value = record.BranchName || '';
-            }
-          });
-        });
-      }
-
-      // BranchID auto-lookup on blur
-      const branchIdField = document.getElementById('BranchID');
-      if (branchIdField && branchIdField.dataset.lmAutoLookup !== "1") {
-        branchIdField.dataset.lmAutoLookup = "1";
-        branchIdField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('BranchID', value);
-          }
-        });
-      }
-
-      // Create client modal instance
-      const clientModal = new SearchModal({
-        prefix: 'lm-client-search',
-        moduleID,
-        getOperatorId,
-        getOurBranchId
-      });
-
-      // ClientID search
-      const clientSearchBtn = document.querySelector('button[aria-label="Search client"]');
-      if (clientSearchBtn) {
-        clientSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const branchID = getValue('BranchID');
-          if (!branchID) {
-            alert('Please enter Branch ID first');
-            return;
-          }
-          clientModal.open({
-            tableID: 'ClientAccountID',
-            whereStmt: `ProductTypeID='LN' AND OurBranchID = '${branchID}'`,
-            searchFields: [
-              { name: 'ClientID', label: 'Client ID', column: 'ClientID' },
-              { name: 'ClientName', label: 'Client Name', column: 'ClientName' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('ClientID').value = record.ClientID || '';
-            }
-          });
-        });
-      }
-
-      // ClientID auto-lookup on blur
-      const clientIdField = document.getElementById('ClientID');
-      if (clientIdField && clientIdField.dataset.lmAutoLookup !== "1") {
-        clientIdField.dataset.lmAutoLookup = "1";
-        clientIdField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('ClientID', value);
-          }
-        });
-      }
-
-      // Create account modal instance
-      const accountModal = new SearchModal({
-        prefix: 'lm-account-search',
-        moduleID,
-        getOperatorId,
-        getOurBranchId
-      });
-
-      // AccountID search
-      const accountSearchBtn = document.querySelector('button[aria-label="Search account"]');
-      if (accountSearchBtn) {
-        accountSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const branchID = getValue('BranchID');
-          const clientID = getValue('ClientID');
-          if (!branchID) {
-            alert('Please enter Branch ID first');
-            return;
-          }
-          let whereStmt = `OurBranchID = '${branchID}'`;
-          if (clientID) {
-            whereStmt += ` AND ClientID = '${clientID}'`;
-          }
-          accountModal.open({
-            tableID: 'LoanID',
-            whereStmt,
-            searchFields: [
-              { name: 'AccountID', label: 'Account ID', column: 'AccountID' },
-              { name: 'LoanID', label: 'Loan ID', column: 'LoanID' },
-              { name: 'LoanSeries', label: 'Loan Series', column: 'LoanSeries' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('AccountID').value = record.AccountID || '';
-              document.getElementById('LoanSeries').value = record.LoanSeries || '';
-            }
-          });
-        });
-      }
-
-      // AccountID auto-lookup on blur
-      const accountIdField = document.getElementById('AccountID');
-      if (accountIdField && accountIdField.dataset.lmAutoLookup !== "1") {
-        accountIdField.dataset.lmAutoLookup = "1";
-        accountIdField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('AccountID', value);
-          }
-        });
-      }
-
-      // Create loan series modal instance
-      const loanSeriesModal = new SearchModal({
-        prefix: 'lm-loanseries-search',
-        moduleID,
-        getOperatorId,
-        getOurBranchId
-      });
-
-      // LoanSeries search
-      const loanSeriesSearchBtn = document.querySelector('button[aria-label="Search loan series"]');
-      if (loanSeriesSearchBtn) {
-        loanSeriesSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const branchID = getValue('BranchID');
-          const accountID = getValue('AccountID');
-          if (!branchID || !accountID) {
-            alert('Please enter Branch ID and Account ID first');
-            return;
-          }
-          loanSeriesModal.open({
-            tableID: 'LoanSeriesID',
-            whereStmt: `OurBranchID = '${branchID}' AND AccountID = '${accountID}'`,
-            searchFields: [
-              { name: 'LoanSeries', label: 'Loan Series', column: 'LoanSeries' },
-              { name: 'LoanRefNo', label: 'Loan Ref No', column: 'LoanRefNo' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('LoanSeries').value = record.LoanSeries || '';
-              document.getElementById('LoanRefNo').value = record.LoanRefNo || '';
-            }
-          });
-        });
-      }
-
-      // LoanSeries auto-lookup on blur
-      const loanSeriesField = document.getElementById('LoanSeries');
-      if (loanSeriesField && loanSeriesField.dataset.lmAutoLookup !== "1") {
-        loanSeriesField.dataset.lmAutoLookup = "1";
-        loanSeriesField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('LoanSeries', value);
-          }
-        });
-      }
-
-      // Create repayment modal instance
-      const repaymentModal = new SearchModal({
-        prefix: 'lm-repayment-search',
-        moduleID,
-        getOperatorId,
-        getOurBranchId
-      });
-
-      // MainRepaymentAccountID search
-      const repaymentSearchBtn = document.querySelector('button[aria-label="Search repayment account"]');
-      if (repaymentSearchBtn) {
-        repaymentSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const clientID = getValue('ClientID');
-          if (!clientID) {
-            alert('Please enter Client ID first');
-            return;
-          }
-          repaymentModal.open({
-            tableID: 'RepaymentAccountID',
-            whereStmt: `ClientID = '${clientID}'`,
-            searchFields: [
-              { name: 'RepaymentAccountID', label: 'Repayment Account ID', column: 'RepaymentAccountID' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('RepaymentAccountID').value = record.RepaymentAccountID || '';
-            }
-          });
-        });
-      }
-
-      // RepaymentAccountID auto-lookup on blur
-      const repaymentAccountIdField = document.getElementById('RepaymentAccountID');
-      if (repaymentAccountIdField && repaymentAccountIdField.dataset.lmAutoLookup !== "1") {
-        repaymentAccountIdField.dataset.lmAutoLookup = "1";
-        repaymentAccountIdField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('RepaymentAccountID', value);
-          }
-        });
-      }
-
-      // FundID search
-      const fundSearchBtn = document.querySelector('button[aria-label="Search fund"]');
-      if (fundSearchBtn) {
-        fundSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
-            tableID: 'FundID',
-            searchFields: [
-              { name: 'FundID', label: 'Fund ID', column: 'FundID' },
-              { name: 'FundName', label: 'Fund Name', column: 'FundName' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('FundID').value = record.FundID || '';
-            }
-          });
-        });
-      }
-
-      // FundID auto-lookup on blur
-      const fundIdField = document.getElementById('FundID');
-      if (fundIdField && fundIdField.dataset.lmAutoLookup !== "1") {
-        fundIdField.dataset.lmAutoLookup = "1";
-        fundIdField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('FundID', value);
-          }
-        });
-      }
-
-      // LegalOfficer search
-      const legalOfficerSearchBtn = document.querySelector('button[aria-label="Search legal officer"]');
-      if (legalOfficerSearchBtn) {
-        legalOfficerSearchBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          const branchID = getValue('BranchID');
-          if (!branchID) {
-            alert('Please enter Branch ID first');
-            return;
-          }
-          const modal = new SearchModal({
-            moduleID,
-            getOperatorId,
-            getOurBranchId
-          });
-          modal.open({
-            tableID: 'LegalOfficer',
-            whereStmt: `OurBranchID = '${branchID}'`,
-            searchFields: [
-              { name: 'LegalOfficer', label: 'Legal Officer', column: 'LegalOfficer' },
-              { name: 'OfficerName', label: 'Officer Name', column: 'OfficerName' }
-            ],
-            onSelect: (record) => {
-              document.getElementById('LegalOfficer').value = record.LegalOfficer || '';
-            }
-          });
-        });
-      }
-
-      // LegalOfficer auto-lookup on blur
-      const legalOfficerField = document.getElementById('LegalOfficer');
-      if (legalOfficerField && legalOfficerField.dataset.lmAutoLookup !== "1") {
-        legalOfficerField.dataset.lmAutoLookup = "1";
-        legalOfficerField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('LegalOfficer', value);
-          }
-        });
-      }
-
-      // CreditOfficer auto-lookup on blur
-      const creditOfficerField = document.getElementById('CreditOfficer');
-      if (creditOfficerField && creditOfficerField.dataset.lmAutoLookup !== "1") {
-        creditOfficerField.dataset.lmAutoLookup = "1";
-        creditOfficerField.addEventListener('blur', async (e) => {
-          const value = e.target.value?.trim();
-          if (value) {
-            await LoanMaintenanceService.autoLookupField('CreditOfficer', value);
-          }
-        });
-      }
     }
 
     function initShellActions() {
@@ -622,21 +551,54 @@
       return payload;
     }
 
+    function fnIsValid() {
+      // Legacy validation function - checks all required fields are populated
+      const errors = [];
+      
+      // Identity fields - required for View/Edit
+      const branchID = toNull(document.getElementById("BranchID")?.value);
+      const accountID = toNull(document.getElementById("AccountID")?.value);
+      const loanSeries = toNull(document.getElementById("LoanSeries")?.value);
+      
+      if (!branchID) errors.push("BranchID is required.");
+      if (!accountID) errors.push("AccountID is required.");
+      if (loanSeries == null || loanSeries === '') errors.push("LoanSeries is required.");
+      
+      // Loan details - required for edit
+      if (currentMode === "edit") {
+        const purpose = toNull(document.getElementById("LoanPurpose")?.value);
+        const healthCode = toNull(document.getElementById("HealthCode")?.value);
+        const repaymentMethod = toNull(document.getElementById("RepaymentMethod")?.value);
+        const lineOfBusiness = toNull(document.getElementById("LineOfBusiness")?.value);
+        
+        if (!purpose) errors.push("LoanPurpose is required.");
+        if (!healthCode) errors.push("HealthCode is required.");
+        if (!repaymentMethod) errors.push("RepaymentMethod is required.");
+        if (!lineOfBusiness) errors.push("LineOfBusiness is required.");
+      }
+      
+      if (errors.length > 0) {
+        console.warn('[LoanMaintenance] Validation failed:', errors);
+        alert(errors.join("\n"));
+        return false;
+      }
+      
+      return true;
+    }
+
     function validateEditPayload(payload) {
+      // Post-payload validation - additional checks after buildEditLoanRequestData()
       const missing = [];
       if (!payload.OurBranchID) missing.push("BranchID");
       if (!payload.AccountID) missing.push("AccountID");
       if (payload.LoanSeries == null) missing.push("LoanSeries");
-      // LoanRefNo is NOT required for View anymore
       if (!payload.PurposeCodeID) missing.push("LoanPurpose");
       if (!payload.RepaymentMethodID) missing.push("RepaymentMethod");
       if (!payload.HealthCodeID) missing.push("HealthCode");
       if (!payload.BusinessLineID) missing.push("LineOfBusiness");
-      // FundID is optional - don't require it
-      // if (!payload.FundID) missing.push("FundID");
 
       if (missing.length > 0) {
-        // Remove popup: just return false if required fields are missing
+        console.warn('[LoanMaintenance] Payload validation failed, missing:', missing);
         return false;
       }
       return true;
@@ -1181,7 +1143,11 @@
         setInputValue("BranchID", header.OurBranchID || header.BranchID);
         setInputValue("BranchName", header.BranchName);
         setInputValue("ClientID", header.ClientID);
+        // Populate Client Name from payload (with robust fallbacks)
+        setInputValue("ClientName", header.ClientName || header.ClientFullName || header.Name || "");
         setInputValue("AccountID", header.AccountID);
+        // Populate Account Name from payload (with robust fallbacks)
+        setInputValue("AccountName", header.AccountName || header.AccountTitle || header.Name || "");
         setInputValue("LoanSeries", header.LoanSeries);
         setInputValue("LoanRefNo", header.LoanRefNo);
         setInputValue("FileNumber", header.FileNumber);
@@ -1244,12 +1210,21 @@
         setDateValue("MaturityDate", status.MaturityDate);
         
         console.log('[LoanMaintenance] Status fields set');
+
+        // Fallback: if header did not include names, try to bind from status
+        const clientNameField = document.getElementById("ClientName");
+        if (clientNameField && !clientNameField.value) {
+          setInputValue("ClientName", status.ClientName || status.Name || "");
+        }
+        const accountNameField = document.getElementById("AccountName");
+        if (accountNameField && !accountNameField.value) {
+          setInputValue("AccountName", status.AccountName || status.AccountTitle || status.Name || "");
+        }
       }
       
       console.log('%c========== LOAN DATA BINDING COMPLETE ==========', 'background: green; color: white; font-size: 14px; font-weight: bold;');
     }
 
-    let lastGetLoanKey = "";
     // Accepts optional direction and type for navigation
     async function tryGetLoan(direction, directionType) {
       console.log('%c========================================', 'background: #ff0000; color: white; font-size: 14px; font-weight: bold;');

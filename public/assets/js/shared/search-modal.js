@@ -147,7 +147,9 @@
         RefID: '',
         OperatorID: this.getOperatorId(),
         ModuleID: this.moduleID,
-        OurBranchID: this.getOurBranchId()
+        OurBranchID: this.getOurBranchId(),
+        AdvFilterString: this.currentConfig.advFilterString || '',
+        SearchKey: this.currentConfig.searchKey || ''
       };
 
       try {
