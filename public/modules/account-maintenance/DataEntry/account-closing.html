@@ -1,255 +1,189 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Closing</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-closing.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="account-closing.css?v=20250128" />
 </head>
 <body>
-  <div class="acl-window">
-    <div class="acl-title-bar" role="banner" aria-label="Window title bar">
-      <div class="acl-title-bar__left">
-        <span class="acl-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="acl-title-bar__text">1010 ::</span>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left">
+        <i class="bi bi-door-closed de-title-bar__icon"></i>
+        <span class="de-title-bar__text">Account Closing</span>
       </div>
-      <div class="acl-title-bar__right" aria-label="Window controls">
-        <button class="acl-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="acl-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="acl-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right">
+        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <div class="acl-main">
-      <div class="acl-form-shell" role="region" aria-label="Closing form">
-        <div class="acl-tabs" role="tablist" aria-label="Closing tabs">
-          <button class="acl-tab is-active" type="button" role="tab" aria-selected="true" data-tab="close">Close Details</button>
-          <button class="acl-tab" type="button" role="tab" aria-selected="false" data-tab="txn">Transaction Details</button>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <div class="de-tabs" role="tablist">
+          <button class="de-tab is-active" type="button" role="tab" data-tab="close">Close Details</button>
+          <button class="de-tab" type="button" role="tab" data-tab="txn">Transaction Details</button>
         </div>
 
-        <div class="acl-panel" data-panel="close">
-          <div class="acl-section">
-            <div class="acl-section-header">Cheque Details</div>
-
-            <div class="acl-section-body">
-              <div class="acl-row">
-                <label class="acl-label acl-label--blue" for="reason">Reason</label>
-                <select id="reason" name="reason" class="acl-select bs-select bs-select">
-                  <option></option>
-                </select>
-              </div>
-
-              <div class="acl-row">
-                <label class="acl-label acl-label--blue" for="remarks">Remarks</label>
-                <input id="remarks" name="remarks" type="text" class="acl-input acl-input--wide" />
-              </div>
-            </div>
-
-            <div class="acl-sep" aria-hidden="true"></div>
-
-            <div class="acl-amounts">
-              <div class="acl-amounts-left">
-                <div class="acl-row">
-                  <label class="acl-label" for="balance">Balance</label>
-                  <input id="balance" name="balance" type="text" class="acl-input acl-input--amt" />
+        <div class="de-tab-panel" data-panel="close">
+          <section class="de-card">
+            <header class="de-card__header"><span class="de-card__title">Cheque Details</span></header>
+            <div class="de-card__body">
+              <div class="de-form-grid de-form-grid--2col">
+                <div class="de-field">
+                  <label class="de-label de-label--blue" for="reason">Reason</label>
+                  <select id="reason" name="reason" class="de-select bs-select"><option></option></select>
                 </div>
-                <div class="acl-row">
-                  <label class="acl-label" for="creditInterestPayable">Credit Interest Payable</label>
-                  <input id="creditInterestPayable" name="creditInterestPayable" type="text" class="acl-input acl-input--amt" />
-                </div>
-                <div class="acl-row">
-                  <label class="acl-label" for="taxAmount">Tax Amount</label>
-                  <input id="taxAmount" name="taxAmount" type="text" class="acl-input acl-input--amt" />
-                </div>
-                <div class="acl-row">
-                  <label class="acl-label" for="debitInterestReceivable">Debit Interest Receivable</label>
-                  <input id="debitInterestReceivable" name="debitInterestReceivable" type="text" class="acl-input acl-input--amt" />
-                </div>
-                <div class="acl-row">
-                  <label class="acl-label" for="closingCharges">Closing Charges</label>
-                  <input id="closingCharges" name="closingCharges" type="text" class="acl-input acl-input--amt" />
-                </div>
-              </div>
-
-              <div class="acl-amounts-right">
-                <div class="acl-row">
-                  <label class="acl-label" for="penalInterestReceivable">Penal Interest Receivable</label>
-                  <input id="penalInterestReceivable" name="penalInterestReceivable" type="text" class="acl-input acl-input--amt" />
+                <div class="de-field">
+                  <label class="de-label de-label--blue" for="remarks">Remarks</label>
+                  <input id="remarks" name="remarks" type="text" class="de-input bs-input-text" />
                 </div>
               </div>
             </div>
+          </section>
 
-            <div class="acl-sep" aria-hidden="true"></div>
-
-            <div class="acl-row acl-row--net">
-              <label class="acl-label" for="netPayable">Net Payable</label>
-              <input id="netPayable" name="netPayable" type="text" class="acl-input acl-input--amt" />
+          <section class="de-card">
+            <header class="de-card__header"><span class="de-card__title">Amount Details</span></header>
+            <div class="de-card__body">
+              <div class="de-form-grid de-form-grid--2col">
+                <div class="de-field"><label class="de-label" for="balance">Balance</label><input id="balance" name="balance" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="penalInterestReceivable">Penal Interest Receivable</label><input id="penalInterestReceivable" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="creditInterestPayable">Credit Interest Payable</label><input id="creditInterestPayable" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="taxAmount">Tax Amount</label><input id="taxAmount" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="debitInterestReceivable">Debit Interest Receivable</label><input id="debitInterestReceivable" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="closingCharges">Closing Charges</label><input id="closingCharges" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field de-field--full de-field--highlight">
+                  <label class="de-label" for="netPayable">Net Payable</label>
+                  <input id="netPayable" name="netPayable" type="text" class="de-input bs-input-text de-input--highlight" readonly />
+                </div>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <div class="acl-panel" data-panel="txn" hidden>
-          <div class="acl-section">
-            <div class="acl-section-header">Transaction Information</div>
-
-            <div class="acl-section-body">
-              <div class="acl-txn-grid" role="group" aria-label="Transaction information">
-                <div class="acl-txn-left">
-                  <div class="acl-row">
-                    <label class="acl-label acl-label--blue" for="transactionType">Transaction Type</label>
-                    <select id="transactionType" name="transactionType" class="acl-select bs-select bs-select">
-                      <option></option>
-                    </select>
-                  </div>
-                  <div class="acl-row">
-                    <label class="acl-label" for="till">Till</label>
-                    <select id="till" name="till" class="acl-select bs-select bs-select">
-                      <option></option>
-                    </select>
-                  </div>
-                  <div class="acl-row">
-                    <label class="acl-label" for="typeOfService">Type Of Service</label>
-                    <select id="typeOfService" name="typeOfService" class="acl-select bs-select bs-select">
-                      <option></option>
-                    </select>
-                  </div>
-                  <div class="acl-row">
-                    <label class="acl-label" for="accountType">Account Type</label>
-                    <select id="accountType" name="accountType" class="acl-select bs-select bs-select">
-                      <option></option>
-                    </select>
-                  </div>
-
-                  <div class="acl-row acl-row--lookup">
-                    <label class="acl-label" for="accountId">Account ID</label>
-                    <input id="accountId" name="accountId" type="text" class="acl-input" style="width: 40%;" />
-                    <input id="accountName" name="accountName" type="text" class="acl-input" style="width: 40%;" readonly />
-                    <button class="acl-btn-lookup" type="button" data-lookup-type="account" data-lookup-target="accountId" data-lookup-target-name="accountName" aria-label="Lookup"><i class="bi bi-search"></i></button>
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label" for="chequeId">Cheque ID</label>
-                    <input id="chequeId" name="chequeId" type="text" class="acl-input" />
-                  </div>
-
-                  <div class="acl-row acl-row--lookup">
-                    <label class="acl-label" for="payableAt">Payable At</label>
-                    <input id="payableAt" name="payableAt" type="text" class="acl-input" />
-                    <button class="acl-btn-lookup" type="button" data-lookup="payableAt" aria-label="Lookup"><i class="bi bi-search"></i></button>
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label" for="beneficiaryName">Beneficiary Name</label>
-                    <input id="beneficiaryName" name="beneficiaryName" type="text" class="acl-input" />
-                  </div>
-
-                  <div class="acl-row acl-row--lookup">
-                    <label class="acl-label acl-label--blue" for="transactionId">Transaction ID</label>
-                    <input id="transactionId" name="transactionId" type="text" class="acl-input" />
-                    <button class="acl-btn-lookup" type="button" data-lookup="transactionId" aria-label="Lookup"><i class="bi bi-search"></i></button>
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label acl-label--blue" for="narration">Narration</label>
-                    <input id="narration" name="narration" type="text" class="acl-input" />
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label acl-label--blue" for="transactionAmount">Transaction Amount</label>
-                    <input id="transactionAmount" name="transactionAmount" type="text" class="acl-input" />
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label" for="localAmount">Local Amount</label>
-                    <input id="localAmount" name="localAmount" type="text" class="acl-input" />
+        <div class="de-tab-panel" data-panel="txn" hidden>
+          <section class="de-card">
+            <header class="de-card__header"><span class="de-card__title">Transaction Information</span></header>
+            <div class="de-card__body">
+              <div class="de-form-grid de-form-grid--2col">
+                <div class="de-field">
+                  <label class="de-label de-label--blue" for="transactionType">Transaction Type</label>
+                  <select id="transactionType" name="transactionType" class="de-select bs-select"><option></option></select>
+                </div>
+                <div class="de-field"><label class="de-label" for="unpostedAmount">Unposted Amount</label><input id="unpostedAmount" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="till">Till</label><select id="till" name="till" class="de-select bs-select"><option></option></select></div>
+                <div class="de-field"><label class="de-label" for="balanceAmount">Balance Amount</label><input id="balanceAmount" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="typeOfService">Type Of Service</label><select id="typeOfService" name="typeOfService" class="de-select bs-select"><option></option></select></div>
+                <div class="de-field"><label class="de-label" for="referenceNo">Reference No</label><input id="referenceNo" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="accountType">Account Type</label><select id="accountType" name="accountType" class="de-select bs-select"><option></option></select></div>
+                <div class="de-field"><label class="de-label" for="currencyId">Currency ID</label><input id="currencyId" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field">
+                  <label class="de-label" for="txnAccountId">Account ID</label>
+                  <div class="de-input-group">
+                    <input id="txnAccountId" type="text" class="de-input bs-input-text" />
+                    <input id="txnAccountName" type="text" class="de-input bs-input-text" readonly />
+                    <button class="de-btn-lookup" type="button" data-lookup="txnAccountId"><i class="bi bi-search"></i></button>
                   </div>
                 </div>
-
-                <div class="acl-txn-right">
-                  <div class="acl-row">
-                    <label class="acl-label" for="unpostedAmount">Unposted Amount</label>
-                    <input id="unpostedAmount" name="unpostedAmount" type="text" class="acl-input" />
-                  </div>
-                  <div class="acl-row">
-                    <label class="acl-label" for="balanceAmount">Balance Amount</label>
-                    <input id="balanceAmount" name="balanceAmount" type="text" class="acl-input" />
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label" for="referenceNo">Reference No</label>
-                    <input id="referenceNo" name="referenceNo" type="text" class="acl-input" />
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label" for="currencyId">Currency ID</label>
-                    <input id="currencyId" name="currencyId" type="text" class="acl-input" />
-                  </div>
-                  <div class="acl-row">
-                    <label class="acl-label" for="productId">Product ID</label>
-                    <div class="acl-row acl-row--lookup" style="display: flex; gap: 4px; align-items: center;">
-                      <input id="productId" name="productId" type="text" class="acl-input" style="width: 40%;" />
-                      <input id="productName" name="productName" type="text" class="acl-input" style="width: 40%;" readonly />
-                      <button class="acl-btn-lookup" type="button" data-lookup-type="product" data-lookup-target="productId" data-lookup-target-name="productName" aria-label="Lookup"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-
-                  <div class="acl-row">
-                    <label class="acl-label acl-label--blue" for="exchangeRate">Exchange Rate</label>
-                    <input id="exchangeRate" name="exchangeRate" type="text" class="acl-input" />
-                  </div>
-                  <div class="acl-row">
-                    <label class="acl-label" for="forexGainLoss">Forex Gain/Loss</label>
-                    <input id="forexGainLoss" name="forexGainLoss" type="text" class="acl-input" />
+                <div class="de-field">
+                  <label class="de-label" for="productId">Product ID</label>
+                  <div class="de-input-group">
+                    <input id="productId" type="text" class="de-input bs-input-text" />
+                    <input id="productName" type="text" class="de-input bs-input-text" readonly />
                   </div>
                 </div>
+                <div class="de-field"><label class="de-label" for="chequeId">Cheque ID</label><input id="chequeId" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label de-label--blue" for="exchangeRate">Exchange Rate</label><input id="exchangeRate" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field">
+                  <label class="de-label" for="payableAt">Payable At</label>
+                  <div class="de-input-group">
+                    <input id="payableAt" type="text" class="de-input bs-input-text" />
+                    <button class="de-btn-lookup" type="button" data-lookup="payableAt"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="de-field"><label class="de-label" for="forexGainLoss">Forex Gain/Loss</label><input id="forexGainLoss" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="beneficiaryName">Beneficiary Name</label><input id="beneficiaryName" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field">
+                  <label class="de-label de-label--blue" for="transactionId">Transaction ID</label>
+                  <div class="de-input-group">
+                    <input id="transactionId" type="text" class="de-input bs-input-text" />
+                    <button class="de-btn-lookup" type="button" data-lookup="transactionId"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="de-field"><label class="de-label de-label--blue" for="narration">Narration</label><input id="narration" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label de-label--blue" for="transactionAmount">Transaction Amount</label><input id="transactionAmount" type="text" class="de-input bs-input-text" /></div>
+                <div class="de-field"><label class="de-label" for="localAmount">Local Amount</label><input id="localAmount" type="text" class="de-input bs-input-text" /></div>
               </div>
-
-              <div class="acl-toolbar" role="group" aria-label="Transaction actions">
-                <button class="acl-toolbar-btn" type="button" data-action="txnNew"><i class="bi bi-plus-circle me-1"></i>New</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnAlter"><i class="bi bi-pencil me-1"></i>Alter</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnRemove"><i class="bi bi-trash me-1"></i>Remove</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnUpdate"><i class="bi bi-arrow-repeat me-1"></i>Update</button>
-                <button class="acl-toolbar-btn" type="button" data-action="txnClear"><i class="bi bi-eraser me-1"></i>Clear</button>
+              <div class="de-toolbar">
+                <button class="de-toolbar-btn" type="button" data-action="txnNew"><i class="bi bi-plus-circle"></i>New</button>
+                <button class="de-toolbar-btn" type="button" data-action="txnAlter"><i class="bi bi-pencil"></i>Alter</button>
+                <button class="de-toolbar-btn" type="button" data-action="txnRemove"><i class="bi bi-trash"></i>Remove</button>
+                <button class="de-toolbar-btn" type="button" data-action="txnUpdate"><i class="bi bi-arrow-repeat"></i>Update</button>
+                <button class="de-toolbar-btn" type="button" data-action="txnClear"><i class="bi bi-eraser"></i>Clear</button>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div class="acl-subsection">
-            <div class="acl-subsection-header">Transaction Details</div>
-            <div class="acl-subsection-body"></div>
-          </div>
-
-          <div class="acl-message-bar" role="status" aria-live="polite">
-            <span class="acl-message"></span>
-          </div>
+          <section class="de-card de-card--grid">
+            <header class="de-card__header"><span class="de-card__title">Transaction Details</span></header>
+            <div class="de-card__body de-card__body--grid">
+              <div class="de-table-wrap">
+                <table class="de-table" id="transactionGrid">
+                  <thead><tr><th>Type</th><th>Account</th><th>Amount</th><th>Narration</th></tr></thead>
+                  <tbody><tr class="de-table__empty"><td colspan="4">No records to display.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div class="acl-status-bar" role="status"><span></span></div>
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+          </header>
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-audit-grid">
+              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="acl-preview" aria-label="Preview area"></div>
-
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
         </div>
       </aside>
-    </div>
-  </div>
+    </main>
 
-  <script src="../../../coreApi.js"></script>
-  <script src="../../../clientService.js"></script>
+    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+  </div>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-closing.js"></script>
+  <script src="account-closing.js?v=20250128"></script>
 </body>
 </html>
-
-

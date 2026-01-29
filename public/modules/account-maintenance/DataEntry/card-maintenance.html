@@ -1,239 +1,113 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Card Maintenance</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="card-maintenance.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="card-maintenance.css?v=20250128" />
 </head>
 <body>
-  <div class="cm-window" data-cm-window>
-    <div class="cm-title-bar" role="banner" aria-label="Window title bar">
-      <div class="cm-title-bar__left">
-        <span class="cm-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="cm-title-bar__text">1010 ::</span>
-      </div>
-      <div class="cm-title-bar__right" aria-label="Window controls">
-        <button class="cm-title-btn" type="button" data-cm-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="cm-title-btn" type="button" data-cm-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="cm-title-btn close" type="button" data-cm-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left"><i class="bi bi-credit-card de-title-bar__icon"></i><span class="de-title-bar__text">Card Maintenance</span></div>
+      <div class="de-title-bar__right">
+        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
-
-    <div class="cm-main">
-      <div class="cm-content" role="region" aria-label="Card Maintenance">
-        <div class="cm-scroll">
-          <div class="cm-top-row" role="group" aria-label="Card header">
-            <div class="cm-top-grid">
-              <div class="cm-field">
-                <label class="cm-label cm-label--blue" for="cmTrackingId">TrackingID</label>
-                <input id="cmTrackingId" class="cm-input bs-input-text bs-input-text" type="text" />
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Card Information</span></header>
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="cardNumber">Card Number</label>
+                <input id="cardNumber" name="cardNumber" type="text" class="de-input bs-input-text" />
               </div>
-
-              <div class="cm-field">
-                <label class="cm-label cm-label--blue" for="cmCardProvider">Card Provider</label>
-                <select id="cmCardProvider" class="cm-select bs-select bs-select">
-                  <option>--Select--</option>
-                </select>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="cardType">Card Type</label>
+                <select id="cardType" name="cardType" class="de-select bs-select"><option>--Select--</option></select>
               </div>
-
-              <div class="cm-field cm-field--inline">
-                <label class="cm-label cm-label--blue" for="cmCardType">CardType</label>
-                <select id="cmCardType" class="cm-select cm-select--small bs-select bs-select">
-                  <option>--Select--</option>
-                </select>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="cardStatus">Card Status</label>
+                <select id="cardStatus" name="cardStatus" class="de-select bs-select"><option>--Select--</option></select>
               </div>
-
-              <div class="cm-field">
-                <label class="cm-label cm-label--blue" for="cmCardName">CardName</label>
-                <input id="cmCardName" class="cm-input bs-input-text bs-input-text" type="text" />
+              <div class="de-field">
+                <label class="de-label" for="issueDate">Issue Date</label>
+                <select id="issueDate" name="issueDate" class="de-select bs-select"><option>--Select--</option></select>
               </div>
-            </div>
-          </div>
-
-          <div class="cm-section">
-            <div class="cm-section__title">CardDetails</div>
-            <div class="cm-section__body">
-              <div class="cm-two-col">
-                <div class="cm-col">
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmCardId">Card ID</label>
-                    <input id="cmCardId" class="cm-input cm-input--med bs-input-text bs-input-text" type="text" />
-                  </div>
-
-                  <div class="cm-row cm-row--check">
-                    <label class="cm-label" for="cmIsApproved">Is Approved</label>
-                    <input id="cmIsApproved" class="cm-check" type="checkbox" />
-                  </div>
-
-                  <div class="cm-row cm-row--check">
-                    <label class="cm-label" for="cmIsExported">Is Exported</label>
-                    <input id="cmIsExported" class="cm-check" type="checkbox" />
-                  </div>
-
-                  <div class="cm-row cm-row--check">
-                    <label class="cm-label" for="cmIsActive">Is Active</label>
-                    <input id="cmIsActive" class="cm-check" type="checkbox" />
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmStartDate">Start Date</label>
-                    <select id="cmStartDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row cm-row--check">
-                    <label class="cm-label" for="cmCollected">Collected</label>
-                    <input id="cmCollected" class="cm-check" type="checkbox" />
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmDeactivationDate">Deactivation Date</label>
-                    <select id="cmDeactivationDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmReactivationDate">Reactivation Date</label>
-                    <select id="cmReactivationDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmStatus">Status</label>
-                    <input id="cmStatus" class="cm-input cm-input--med bs-input-text bs-input-text" type="text" />
-                  </div>
-                </div>
-
-                <div class="cm-col">
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmCardRemarks">Card Remarks</label>
-                    <input id="cmCardRemarks" class="cm-input cm-input--med bs-input-text bs-input-text" type="text" />
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmApprovedDate">Approved Date</label>
-                    <select id="cmApprovedDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmExportedDate">Exported Date</label>
-                    <select id="cmExportedDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmActivatedDate">Activated Date</label>
-                    <select id="cmActivatedDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmExpiryDate">Expiry Date</label>
-                    <select id="cmExpiryDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmCollectionDate">Collection Date</label>
-                    <select id="cmCollectionDate" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmReason">Reason</label>
-                    <select id="cmReason" class="cm-select cm-select--med bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmReactivationRemarks">Reactivation Remarks</label>
-                    <input id="cmReactivationRemarks" class="cm-input cm-input--med bs-input-text bs-input-text" type="text" />
-                  </div>
-
-                  <div class="cm-row">
-                    <label class="cm-label" for="cmInitialTransaction">Initial Transaction</label>
-                    <input id="cmInitialTransaction" class="cm-input cm-input--med bs-input-text bs-input-text" type="text" />
-                  </div>
-                </div>
+              <div class="de-field">
+                <label class="de-label" for="expiryDate">Expiry Date</label>
+                <select id="expiryDate" name="expiryDate" class="de-select bs-select"><option>--Select--</option></select>
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="cardHolderName">Card Holder Name</label>
+                <input id="cardHolderName" name="cardHolderName" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="dailyLimit">Daily Limit</label>
+                <input id="dailyLimit" name="dailyLimit" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="monthlyLimit">Monthly Limit</label>
+                <input id="monthlyLimit" name="monthlyLimit" type="text" class="de-input bs-input-text" />
               </div>
             </div>
-          </div>
-
-          <div class="cm-section">
-            <div class="cm-section__title">CardList</div>
-            <div class="cm-grid" role="group" aria-label="Card list grid">
-              <div class="cm-grid__header">
-                <div class="cm-grid__cell">TrackingID</div>
-                <div class="cm-grid__cell">Card ID</div>
-                <div class="cm-grid__cell">Account ID</div>
-                <div class="cm-grid__cell">Card Provider</div>
-                <div class="cm-grid__cell">Remarks</div>
-              </div>
-              <div class="cm-grid__body">
-                <div class="cm-no-records">No records to display.</div>
-              </div>
+          </form>
+        </section>
+        <section class="de-card de-card--grid">
+          <header class="de-card__header"><span class="de-card__title">Cards List</span><span class="de-record-count" id="recordCount">0 records</span></header>
+          <div class="de-card__body de-card__body--grid">
+            <div class="de-table-wrap">
+              <table class="de-table" id="cardsGrid">
+                <thead><tr><th>Card Number</th><th>Type</th><th>Status</th><th>Holder</th><th>Expiry</th></tr></thead>
+                <tbody><tr class="de-table__empty"><td colspan="5">No records to display.</td></tr></tbody>
+              </table>
             </div>
           </div>
-
-          <div class="cm-section cm-section--behind">
-            <div class="cm-section__title">Behind The Scene</div>
-            <div class="cm-behind">
-              <div class="cm-behind__row">
-                <div class="cm-behind__pair">
-                  <label class="cm-label" for="cmCreatedBy">Created By</label>
-                  <input id="cmCreatedBy" class="cm-input cm-input--small bs-input-text bs-input-text" type="text" />
-                </div>
-                <div class="cm-behind__pair">
-                  <label class="cm-label" for="cmModifiedBy">Modified By</label>
-                  <input id="cmModifiedBy" class="cm-input cm-input--small bs-input-text bs-input-text" type="text" />
-                </div>
-              </div>
-              <div class="cm-behind__row">
-                <div class="cm-behind__pair">
-                  <label class="cm-label" for="cmCreatedOn">Created On</label>
-                  <input id="cmCreatedOn" class="cm-input cm-input--small bs-input-text bs-input-text" type="text" />
-                </div>
-                <div class="cm-behind__pair">
-                  <label class="cm-label" for="cmModifiedOn">Modified On</label>
-                  <input id="cmModifiedOn" class="cm-input cm-input--small bs-input-text bs-input-text" type="text" />
-                </div>
-              </div>
+        </section>
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+          </header>
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-audit-grid">
+              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
             </div>
           </div>
-        </div>
+        </section>
       </div>
-
-      <aside class="action-panel" aria-label="Actions">
-        <div class="cm-actions-spacer" aria-hidden="true"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
         </div>
       </aside>
-    </div>
+    </main>
+    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
-
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="card-maintenance.js"></script>
+  <script src="card-maintenance.js?v=20250128"></script>
 </body>
 </html>
-
-
