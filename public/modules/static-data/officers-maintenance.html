@@ -6,359 +6,693 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Officers Maintenance · Static Data</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <link rel="stylesheet" href="./static-data.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.min.css" />
+  <style>
+    .om-amount-field {
+      text-align: right !important;
+    }
+    .om-ba-grid table td:last-child {
+      text-align: right;
+    }
+  </style>
 </head>
 
-<body class="client-maintenance officers-maintenance copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body class="officers-maintenance copilot-theme" data-page="static-data-officers-maintenance">
+  <div class="window">
+    <!-- <div class="title-bar">
+      <div class="title-bar-left">
+        <span class="title-text">Officers Maintenance</span>
+      </div>
+      <div class="title-bar-right" aria-label="Window actions">
+        <span class="title-text" data-page-function-pill>Mode · View</span>
+        <button class="title-btn refresh" type="button" aria-label="Refresh" title="Refresh">⟳</button>
+        <button class="title-btn" type="button" aria-label="Minimize" title="Minimize">—</button>
+        <button class="title-btn" type="button" aria-label="Maximize" title="Maximize">▢</button>
+        <button class="title-btn close" type="button" aria-label="Close" title="Close">✕</button>
+      </div>
+    </div> -->
 
-  <div class="cm-workspace">
-    <form id="officers-maintenance-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
-      <section class="cm-legacy-content">
-        <div class="om-layout">
-          <aside class="om-left cm-legacy-nav card-surface" aria-label="Left menu">
-            <div class="cm-nav-section">
-              <button type="button" class="cm-nav-toggle">
-                <span class="cm-nav-toggle__label">DataEntry</span>
-                <i class="bi bi-chevron-down"></i>
-              </button>
-              <div class="cm-nav-items">
-                <button type="button" class="cm-legacy-nav__item" data-om-view-trigger="branch-assigned">
-                  <span>Branch - Assigned</span>
-                </button>
-              </div>
+    <form id="officers-maintenance-form" autocomplete="off" novalidate>
+      <div class="main-container">
+        <aside class="sidebar" aria-label="Options menu">
+
+          <div class="nav-section is-open">
+            <div class="nav-header" role="button" tabindex="0"
+              onclick="this.closest('.nav-section').classList.toggle('is-open'); this.closest('.nav-section').querySelector('.nav-items').toggleAttribute('hidden'); this.closest('.nav-section').querySelector('.nav-arrow').setAttribute('aria-expanded', this.closest('.nav-section').classList.contains('is-open'));">
+              <div class="nav-label">DataEntry</div>
+              <button type="button" class="nav-arrow" aria-expanded="true" aria-label="Toggle DataEntry">▾</button>
             </div>
-          </aside>
-
-          <div class="om-main">
-            <div class="om-view" data-om-view="officer">
-              <section class="card-surface p-3">
-                <header class="d-flex align-items-center justify-content-between mb-2">
-                  <h3 class="section-title mb-0">Officers Maintenance</h3>
-                  <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
-                </header>
-
-                <div class="om-panel" aria-label="Officer Details">
-            <div class="om-row">
-              <label class="om-label" for="OfficerId">Officer ID</label>
-              <div class="om-id-row">
-                <input type="text" class="form-control" id="OfficerId" name="OfficerId" data-always-enabled />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search officer" data-always-enabled>
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="ClientId">Client ID</label>
-              <div class="om-id-row">
-                <input type="text" class="form-control" id="ClientId" name="ClientId" data-always-enabled />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search client" data-always-enabled>
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="OfficerName">Officer Name</label>
-              <input type="text" class="form-control" id="OfficerName" name="OfficerName" />
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="JoinedOn">Joined On</label>
-              <select class="form-select om-select" id="JoinedOn" name="JoinedOn">
-                <option value="" selected>--Select--</option>
-              </select>
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="Designation">Designation</label>
-              <select class="form-select om-select" id="Designation" name="Designation">
-                <option value="" selected>--Select--</option>
-              </select>
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="BaseBranch">Base Branch</label>
-              <div class="om-lookup-row">
-                <input type="text" class="form-control om-code" id="BaseBranch" name="BaseBranch" />
-                <input type="text" class="form-control om-name" id="BaseBranchName" name="BaseBranchName" readonly />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search base branch" data-always-enabled>
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="ReportingTo">Reporting To</label>
-              <div class="om-lookup-row">
-                <input type="text" class="form-control om-code" id="ReportingTo" name="ReportingTo" />
-                <input type="text" class="form-control om-name" id="ReportingToName" name="ReportingToName" readonly />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search reporting officer" data-always-enabled>
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="om-row">
-              <label class="om-label" for="AccountId">Account ID</label>
-              <div class="om-lookup-row">
-                <input type="text" class="form-control om-code" id="AccountId" name="AccountId" />
-                <input type="text" class="form-control om-name" id="AccountName" name="AccountName" readonly />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search account" data-always-enabled>
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="om-row om-row--check">
-              <label class="om-label" for="SanctioningAuthority">Sanctioning Authority</label>
-              <div class="form-check om-check">
-                <input class="form-check-input" type="checkbox" id="SanctioningAuthority" name="SanctioningAuthority" />
-                <label class="form-check-label" for="SanctioningAuthority">&nbsp;</label>
-              </div>
+            <div class="nav-items">
+              <button type="button" class="sidebar-item active" data-om-view-trigger="branch-assigned" aria-current="page">Branch - Assigned</button>
             </div>
           </div>
-              </section>
 
-              <div class="cm-scroll-region">
-                <section class="card-surface p-3 mt-2">
-                  <header class="d-flex align-items-center justify-content-between mb-2">
-                    <h3 class="section-title mb-0">Disbursement Restriction</h3>
-                  </header>
+        </aside>
 
-                  <div class="om-disb" aria-label="Disbursement Restriction">
-                    <div class="om-row om-row--compact">
-                      <label class="om-label" for="Period">Period</label>
-                      <select class="form-select om-select om-short" id="Period" name="Period">
-                        <option value="" selected>--Select--</option>
-                      </select>
-                    </div>
+        <section class="form-content" aria-label="Officer Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
+          <div data-om-view="officer">
+            <div class="section-header">Officer Identifiers</div>
 
-                    <div class="om-row om-row--compact">
-                      <label class="om-label" for="NoOfLoans">No Of Loans</label>
-                      <input type="text" class="form-control om-short" id="NoOfLoans" name="NoOfLoans" />
-                    </div>
-
-                    <div class="om-row om-row--compact">
-                      <label class="om-label" for="FixedAmount">Fixed Amount</label>
-                      <input type="text" class="form-control om-short" id="FixedAmount" name="FixedAmount" />
-                    </div>
-                  </div>
-                </section>
-
-                <section class="card-surface p-3 mt-2">
-                  <header class="d-flex align-items-center justify-content-between mb-2">
-                    <h3 class="section-title mb-0">Behind The Scene</h3>
-                  </header>
-
-                  <div class="om-bts" aria-label="Behind the scene">
-                    <div class="om-bts-top">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="Status">Status</label>
-                        <input type="text" class="form-control" id="Status" name="Status" />
-                      </div>
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="ResignedOn">Resigned On</label>
-                        <input type="text" class="form-control" id="ResignedOn" name="ResignedOn" />
-                      </div>
-                    </div>
-
-                    <hr class="om-sep" />
-
-                    <div class="om-audit-grid">
-                      <div class="om-audit-col" aria-label="Created">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="CreatedBy">Created By</label>
-                          <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
-                        </div>
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="CreatedOn">Created On</label>
-                          <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
-                        </div>
-                      </div>
-
-                      <div class="om-audit-col" aria-label="Modified">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                          <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
-                        </div>
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                          <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
-                        </div>
-                      </div>
-
-                      <div class="om-audit-col" aria-label="Supervised">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                          <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
-                        </div>
-                        <div class="cbs-field cm-compact-field">
-                          <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                          <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
+            <div class="form-row">
+              <label class="bs-label-mand" for="OfficerId">Officer ID</label>
+              <div class="kairo-user-control" aria-label="Officer lookup">
+                <input type="text" class="bs-input-text kairo-user-control__id" id="OfficerId" name="OfficerId" data-always-enabled />
+                <input type="text" class="bs-input-text kairo-user-control__name" id="OfficerName" name="OfficerName" readonly aria-label="Officer Name" />
+                <button type="button" id="btnOfficerLookup" class="btn-lookup" aria-label="Search officer" data-always-enabled>🔎</button>
               </div>
             </div>
 
-            <div class="om-view" data-om-view="branch-assigned" hidden>
-              <section class="card-surface p-0 om-ba-shell" aria-label="Branch - Assigned">
-                <div class="om-ba-titlebar">Branch - Assigned</div>
+            <div class="form-row">
+              <label class="bs-label" for="ClientId">Client ID</label>
+              <div class="kairo-client-control" aria-label="Client lookup">
+                <input type="text" class="bs-input-text kairo-client-control__id" id="ClientId" name="ClientId" />
+                <input type="text" class="bs-input-text kairo-client-control__name" id="ClientName" name="ClientName" readonly aria-label="Client Name" />
+                <button type="button" id="btnClientLookup" class="btn-lookup" aria-label="Search client">🔎</button>
+              </div>
+            </div>
 
-                <div class="p-3 om-ba-body">
-                  <div class="om-ba-fields">
-                    <div class="om-row">
-                      <label class="om-label" for="BaReportingBranch">Reporting Branch</label>
-                      <div class="om-ba-report">
-                        <input type="text" class="form-control" id="BaReportingBranch" name="BaReportingBranch" />
-                        <button class="btn btn-outline-primary" type="button" aria-label="Search reporting branch" data-always-enabled>
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
-                    </div>
+            <div class="section-header">Officer Details</div>
 
-                    <div class="om-row om-row--compact">
-                      <label class="om-label" for="BaPeriod">Period</label>
-                      <select class="form-select om-select om-short" id="BaPeriod" name="BaPeriod">
-                        <option value="" selected>--Select--</option>
-                      </select>
-                    </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="JoinedOn">Joined On</label>
+                <input type="text" class="bs-input-text" id="JoinedOn" name="JoinedOn" placeholder="YYYY-MM-DD" data-date-picker />
+              </div>
+              <div class="col">
+                <label class="bs-label" for="Designation">Designation</label>
+                <select class="bs-select" id="Designation" name="Designation">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+            </div>
 
-                    <div class="om-row om-row--compact">
-                      <label class="om-label" for="BaNoOfLoans">No Of Loans</label>
-                      <input type="text" class="form-control om-short" id="BaNoOfLoans" name="BaNoOfLoans" />
-                    </div>
+            <div class="form-row">
+              <label class="bs-label" for="BaseBranch">Base Branch</label>
+              <div class="kairo-branch-control" aria-label="Base branch lookup">
+                <input type="text" class="bs-input-text kairo-branch-control__id" id="BaseBranch" name="BaseBranch" />
+                <input type="text" class="bs-input-text kairo-branch-control__name" id="BaseBranchName" name="BaseBranchName" readonly aria-label="Base branch name" />
+                <button type="button" class="btn-lookup" aria-label="Search base branch">🔎</button>
+              </div>
+            </div>
 
-                    <div class="om-row om-row--compact">
-                      <label class="om-label" for="BaFixedAmount">Fixed Amount</label>
-                      <input type="text" class="form-control om-short" id="BaFixedAmount" name="BaFixedAmount" />
-                    </div>
-                  </div>
+            <div class="form-row">
+              <label class="bs-label" for="ReportingTo">Reporting To</label>
+              <div class="kairo-user-control" aria-label="Reporting officer lookup">
+                <input type="text" class="bs-input-text kairo-user-control__id" id="ReportingTo" name="ReportingTo" />
+                <input type="text" class="bs-input-text kairo-user-control__name" id="ReportingToName" name="ReportingToName" readonly aria-label="Reporting officer name" />
+                <button type="button" class="btn-lookup" aria-label="Search reporting officer">🔎</button>
+              </div>
+            </div>
 
-                  <div class="om-ba-grid-actions" aria-label="Grid Actions">
-                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="new" disabled>New</button>
-                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="alter" disabled>Alter</button>
-                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="remove" disabled>Remove</button>
-                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="update" disabled>Update</button>
-                    <button type="button" class="btn btn-outline-secondary om-ba-grid-btn" data-om-ba-grid="clear" disabled>Clear</button>
-                  </div>
+            <div class="form-row">
+              <label class="bs-label" for="AccountId">Account ID</label>
+              <div class="kairo-account-control" aria-label="Account lookup">
+                <input type="text" class="bs-input-text kairo-account-control__id" id="AccountId" name="AccountId" />
+                <input type="text" class="bs-input-text kairo-account-control__name" id="AccountName" name="AccountName" readonly aria-label="Account name" />
+                <button type="button" class="btn-lookup" aria-label="Search account">🔎</button>
+              </div>
+            </div>
 
-                  <div class="cm-grid-surface mt-2" aria-label="Assigned Branches">
-                    <table class="table cm-grid-table mb-0">
-                      <thead>
-                        <tr>
-                          <th scope="col">Assigned BranchID</th>
-                          <th scope="col">Branch Name</th>
-                          <th scope="col">Restricted Period</th>
-                          <th scope="col">No of Loans</th>
-                          <th scope="col">Restricted Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td colspan="5" class="cm-grid-empty">No records to display.</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+            <div class="form-row">
+              <label class="bs-label" for="SanctioningAuthority">Sanctioning Authority</label>
+              <input class="bs-checkbox" type="checkbox" id="SanctioningAuthority" name="SanctioningAuthority" />
+            </div>
+
+            <div class="section-header">Disbursement Restriction</div>
+
+            <div class="form-row three-col">
+              <div class="col">
+                <label class="bs-label" for="Period">Period</label>
+                <select class="bs-select" id="Period" name="Period" readonly disabled>
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="bs-label" for="NoOfLoans">No Of Loans</label>
+                <input type="text" class="bs-input-text om-amount-field" id="NoOfLoans" name="NoOfLoans" readonly disabled />
+              </div>
+              <div class="col">
+                <label class="bs-label" for="FixedAmount">Fixed Amount</label>
+                <input type="text" class="bs-input-text om-amount-field" id="FixedAmount" name="FixedAmount" readonly disabled />
+              </div>
+            </div>
+
+            <div class="section-header">Behind The Scene</div>
+            <div class="audit-section">
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="bs-label" for="Status">Status</label>
+                  <input type="text" class="bs-input-text" id="Status" name="Status" data-om-audit readonly disabled />
                 </div>
-              </section>
-
-              <section class="card-surface p-0 mt-2 om-ba-shell" aria-label="Behind The Scene">
-                <div class="om-ba-titlebar">Behind The Scene</div>
-
-                <div class="p-3">
-                  <div class="om-audit-grid" aria-label="Audit">
-                    <div class="om-audit-col" aria-label="Created">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="BaCreatedBy">Created By</label>
-                        <input type="text" class="form-control" id="BaCreatedBy" name="BaCreatedBy" />
-                      </div>
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="BaCreatedOn">Created On</label>
-                        <input type="text" class="form-control" id="BaCreatedOn" name="BaCreatedOn" />
-                      </div>
-                    </div>
-
-                    <div class="om-audit-col" aria-label="Modified">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="BaModifiedBy">Modified By</label>
-                        <input type="text" class="form-control" id="BaModifiedBy" name="BaModifiedBy" />
-                      </div>
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="BaModifiedOn">Modified On</label>
-                        <input type="text" class="form-control" id="BaModifiedOn" name="BaModifiedOn" />
-                      </div>
-                    </div>
-
-                    <div class="om-audit-col" aria-label="Supervised">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="BaSupervisedBy">Supervised By</label>
-                        <input type="text" class="form-control" id="BaSupervisedBy" name="BaSupervisedBy" />
-                      </div>
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="BaSupervisedOn">Supervised On</label>
-                        <input type="text" class="form-control" id="BaSupervisedOn" name="BaSupervisedOn" />
-                      </div>
-                    </div>
-                  </div>
+                <div class="col">
+                  <label class="bs-label" for="ResignedOn">Resigned On</label>
+                <input type="text" class="bs-input-text" id="ResignedOn" name="ResignedOn" placeholder="YYYY-MM-DD" readonly />
                 </div>
-              </section>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="col">
+                  <label class="bs-label" for="CreatedBy">Created By</label>
+                  <input type="text" id="CreatedBy" name="CreatedBy" data-om-audit readonly disabled />
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="CreatedOn">Created On</label>
+                  <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="ModifiedBy">Modified By</label>
+                  <input type="text" id="ModifiedBy" name="ModifiedBy" data-om-audit readonly disabled />
+                </div>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="col">
+                  <label class="bs-label" for="ModifiedOn">Modified On</label>
+                  <input type="text" class="bs-input-text" id="ModifiedOn" name="ModifiedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="SupervisedBy">Supervised By</label>
+                  <input type="text" id="SupervisedBy" name="SupervisedBy" data-om-audit readonly disabled />
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="SupervisedOn">Supervised On</label>
+                  <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <div class="om-actions" data-om-actions-view="officer">
-            <div class="om-nav-actions" aria-label="Navigate">
-              <button type="button" class="cm-shell__action om-nav-action" data-om-nav="prev" aria-label="Previous">
-                <i class="bi bi-arrow-left"></i>
-              </button>
-              <button type="button" class="cm-shell__action om-nav-action" data-om-nav="next" aria-label="Next">
-                <i class="bi bi-arrow-right"></i>
-              </button>
+          <div data-om-view="branch-assigned" class="om-ba-screen" hidden>
+            <div class="om-ba-panel" aria-label="Branch - Assigned">
+              <div class="om-ba-bar">Branch - Assigned</div>
+
+              <div class="om-ba-row">
+                <div class="om-ba-label">Reporting Branch</div>
+                <div class="kairo-branch-control" style="display: contents;">
+                  <input type="text" class="om-ba-input" id="BaReportingBranch" name="BaReportingBranch" />
+                  <input type="text" class="om-ba-input" id="BaReportingBranchName" name="BaReportingBranchName" />
+                  <button type="button" class="om-ba-lookup" aria-label="Search reporting branch">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="om-ba-row--pair">
+                <div class="om-ba-label">Period</div>
+                <select class="om-ba-select" id="BaPeriod" name="BaPeriod">
+                  <option value="">--Select--</option>
+                </select>
+              </div>
+
+              <div class="om-ba-row--pair">
+                <div class="om-ba-label">No Of Loans</div>
+                <input type="text" class="om-ba-input om-amount-field" id="BaNoOfLoans" name="BaNoOfLoans" value="0" />
+              </div>
+
+              <div class="om-ba-row--pair" style="margin-bottom: 0;">
+                <div class="om-ba-label">Fixed Amount</div>
+                <input type="text" class="om-ba-input om-amount-field" id="BaFixedAmount" name="BaFixedAmount" value="0.00" />
+              </div>
             </div>
 
-            <p class="cm-legacy-actions__title">Actions</p>
-            <button type="button" class="cm-shell__action" data-om-action="resign" disabled>Resign</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-om-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-om-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-om-action="cancel">Cancel</button>
+            <div class="om-ba-grid-actions" aria-label="Grid Actions">
+              <button type="button" data-om-ba-grid="new" disabled>New</button>
+              <button type="button" data-om-ba-grid="alter" disabled>Alter</button>
+              <button type="button" data-om-ba-grid="remove" disabled>Remove</button>
+              <button type="button" data-om-ba-grid="update" disabled>Update</button>
+              <button type="button" data-om-ba-grid="clear" disabled>Clear</button>
+            </div>
+
+            <div class="om-ba-panel" aria-label="Assigned Branches">
+              <div class="om-ba-grid">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Assigned BranchID</th>
+                      <th>Branch Name</th>
+                      <th>Restricted Period</th>
+                      <th>No of Loans</th>
+                      <th>Restricted Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="5" style="color:#666; padding: 10px;">No records to display.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="om-ba-panel" aria-label="Behind The Scene">
+              <div class="om-ba-bar">Behind The Scene</div>
+              <div class="om-ba-bts-grid-2x3">
+                <div class="om-ba-field">
+                  <label class="om-ba-label" for="BaCreatedBy">Created By</label>
+                  <input type="text" class="om-ba-input" id="BaCreatedBy" name="BaCreatedBy" data-om-audit readonly disabled />
+                </div>
+                <div class="om-ba-field">
+                  <label class="om-ba-label" for="BaModifiedBy">Modified By</label>
+                  <input type="text" class="om-ba-input" id="BaModifiedBy" name="BaModifiedBy" data-om-audit readonly disabled />
+                </div>
+                <div class="om-ba-field">
+                  <label class="om-ba-label" for="BaSupervisedBy">Supervised By</label>
+                  <input type="text" class="om-ba-input" id="BaSupervisedBy" name="BaSupervisedBy" data-om-audit readonly disabled />
+                </div>
+                <div class="om-ba-field">
+                  <label class="om-ba-label" for="BaCreatedOn">Created On</label>
+                  <input type="text" class="om-ba-input" id="BaCreatedOn" name="BaCreatedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                </div>
+                <div class="om-ba-field">
+                  <label class="om-ba-label" for="BaModifiedOn">Modified On</label>
+                  <input type="text" class="om-ba-input" id="BaModifiedOn" name="BaModifiedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                </div>
+                <div class="om-ba-field">
+                  <label class="om-ba-label" for="BaSupervisedOn">Supervised On</label>
+                  <input type="text" class="om-ba-input" id="BaSupervisedOn" name="BaSupervisedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="action-panel" aria-label="Actions" style="background-color: #f5f5f5;">
+          <div class="action-buttons" data-om-actions-view="officer">
+            <button type="button" class="btn-action" data-om-action="resign" disabled><i class="bi bi-door-open" style="font-size: 1.1rem; margin-right: 6px;"></i>Resign</button>
+            <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye" style="font-size: 1.1rem; margin-right: 6px;"></i>View</button>
+            <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus" style="font-size: 1.1rem; margin-right: 6px;"></i>Add</button>
+            <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil" style="font-size: 1.1rem; margin-right: 6px;"></i>Edit</button>
+            <button type="button" class="btn-action" data-om-action="delete" disabled><i class="bi bi-trash" style="font-size: 1.1rem; margin-right: 6px;"></i>Delete</button>
+            <button type="button" class="btn-action" data-om-action="save" disabled><i class="bi bi-check" style="font-size: 1.1rem; margin-right: 6px;"></i>Save</button>
+            <button type="button" class="btn-action" data-om-action="cancel"><i class="bi bi-x" style="font-size: 1.1rem; margin-right: 6px;"></i>Cancel</button>
           </div>
 
-          <div class="om-actions" data-om-actions-view="branch-assigned" hidden>
-            <p class="cm-legacy-actions__title">Actions</p>
-            <button type="button" class="cm-shell__action" data-om-ba-action="edit">Edit</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-om-ba-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-om-ba-action="cancel">Cancel</button>
-            <button type="button" class="cm-shell__action" data-om-ba-action="back">Back</button>
+          <div class="action-buttons" data-om-actions-view="branch-assigned" hidden>
+            <div class="om-ba-actions" aria-label="Branch Assigned Actions">
+              <button type="button" class="btn-action" data-om-ba-action="edit">Edit</button>
+              <button type="button" class="btn-action" data-om-ba-action="save" disabled>Save</button>
+              <button type="button" class="btn-action" data-om-ba-action="cancel">Cancel</button>
+              <button type="button" class="btn-action" data-om-ba-action="back">Back</button>
+            </div>
           </div>
-        </div>
-      </aside>
+        </aside>
+      </div>
     </form>
   </div>
 
+  <!-- Officer Lookup Modal -->
+  <!-- Client Lookup Modal (same as Maintain Guarantors) -->
+  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-search"></i>
+            <h5 class="modal-title" id="clientLookupModalLabel">Find Client</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <form id="clientLookupForm" class="container-fluid p-0">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-lg-8">
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="clientSearchId">Client ID</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="clientSearchModeId">
+                      <option value="like" selected>Like</option>
+                      <option value="equals">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="clientSearchId" />
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-center mt-2">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="clientSearchName">Client Name</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="clientSearchModeName">
+                      <option value="like" selected>Like</option>
+                      <option value="equals">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="clientSearchName" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-2">
+                <button type="submit" class="btn btn-primary" id="clientSearchSubmit">
+                  <i class="bi bi-search me-1"></i>Search
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="clientSearchRefresh">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-3">
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="position-relative" style="min-height: 240px;">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Client ID</th>
+                      <th scope="col">Client Name</th>
+                      <th scope="col" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="clientSearchResults"></tbody>
+                </table>
+              </div>
+              <div id="clientSearchEmpty" class="text-center py-5 text-muted">No records found.</div>
+              <div id="clientSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                <div class="spinner-border text-primary" role="status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="clientSearchPrevious" disabled>
+              <i class="bi bi-chevron-left"></i> Previous
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="clientSearchNext" disabled>
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="officerLookupModal" tabindex="-1" aria-labelledby="officerLookupLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-search"></i>
+            <h5 class="modal-title" id="officerLookupLabel">Find Officer</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <form id="officerLookupForm" class="container-fluid p-0">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-lg-8">
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="officerSearchId">Officer ID</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="officerSearchModeId">
+                      <option value="like" selected>Like</option>
+                      <option value="equals">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="officerSearchId" />
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-center mt-1">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="officerSearchName">Officer Name</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="officerSearchModeName">
+                      <option value="like" selected>Like</option>
+                      <option value="equals">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="officerSearchName" />
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-center mt-1">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="officerSearchReportingBranch">Reporting Branch ID</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="officerSearchModeReportingBranch">
+                      <option value="like" selected>Like</option>
+                      <option value="equals">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="officerSearchReportingBranch" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-2">
+                <button type="submit" class="btn btn-primary" id="officerSearchSubmit">
+                  <i class="bi bi-search me-1"></i>Search
+                </button>
+                <button type="button" class="btn btn-outline-secondary" id="officerSearchRefresh">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-3">
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="position-relative" style="min-height: 220px;">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Officer ID</th>
+                      <th scope="col">Officer Name</th>
+                      <th scope="col" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="officerSearchResults"></tbody>
+                </table>
+              </div>
+              <div id="officerSearchEmpty" class="text-center py-5 text-muted">No records found.</div>
+              <div id="officerSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                <div class="spinner-border text-primary" role="status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="officerSearchPrevious" disabled>
+              <i class="bi bi-chevron-left"></i> Previous
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="officerSearchNext" disabled>
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Branch Lookup Modal -->
+  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-search"></i>
+            <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <form id="branchLookupForm" class="container-fluid p-0">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-lg-8">
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="branchSearchId">Branch ID</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="branchSearchModeId">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="branchSearchId" />
+                  </div>
+                </div>
+                <div class="row g-2 align-items-center mt-2">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="branchSearchName">Branch Name</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="branchSearchModeName">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="branchSearchName" />
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-2">
+                <button type="submit" class="btn btn-primary" id="branchSearchSubmit">
+                  <i class="bi bi-search me-1"></i>Search
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="branchSearchRefresh" title="Refresh list">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-3">
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="position-relative" style="min-height: 300px;">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">BranchID</th>
+                      <th scope="col">BranchName</th>
+                      <th scope="col" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="branchSearchResults"></tbody>
+                </table>
+              </div>
+              <div id="branchSearchEmpty" class="text-center py-5 text-muted">No branches found.</div>
+              <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                <div class="spinner-border text-primary" role="status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Lookup Modal -->
+  <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-search"></i>
+            <h5 class="modal-title" id="accountLookupModalLabel">Find Account</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <form id="accountLookupForm" class="container-fluid p-0">
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-lg-8">
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="accountSearchId">Account ID</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="accountSearchModeId">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="accountSearchId" />
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-center mt-2">
+                  <div class="col-12 col-md-2 text-md-end">
+                    <label class="form-label mb-0" for="accountSearchDesc">Description</label>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <select class="form-select" id="accountSearchModeDesc">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-7">
+                    <input type="text" class="form-control" id="accountSearchDesc" />
+                  </div>
+                </div>
+              </div>
+              <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-2">
+                <button type="submit" class="btn btn-primary" id="accountSearchSubmit">
+                  <i class="bi bi-search me-1"></i>Search
+                </button>
+                <button type="button" class="btn btn-outline-primary" id="accountSearchRefresh" title="Refresh list">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mt-3">
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="position-relative" style="min-height: 300px;">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Account ID</th>
+                      <th scope="col">Description</th>
+                      <th scope="col" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="accountSearchResults"></tbody>
+                </table>
+              </div>
+              <div id="accountSearchEmpty" class="text-center py-5 text-muted">No accounts found.</div>
+              <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                <div class="spinner-border text-primary" role="status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/services/static-data/staticDataService.js"></script>
   <script src="../../assets/js/pages/static-data/officers-maintenance.js"></script>
 </body>
 

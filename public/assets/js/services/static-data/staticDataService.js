@@ -260,4 +260,27 @@
   svc.deleteGuarantors = function deleteGuarantors(payload) {
     return postOldApi("dbo.p_DeleteGuarantors", payload || {}, APP_NAME);
   };
+
+  // ============================
+  // Account Officers (Officers Maintenance)
+  // ============================
+  svc.getAccountOfficers = function getAccountOfficers(payload) {
+    return postOldApi("dbo.p_GetAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.addEditAccountOfficers = function addEditAccountOfficers(payload) {
+    return postOldApi("dbo.p_AddEditAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.addEditAccountOfficerDetail = function addEditAccountOfficerDetail(payload) {
+    return postOldApi("dbo.p_AddEditAccountOfficerDetail", payload || {}, APP_NAME);
+  };
+
+  svc.deleteAccountOfficers = function deleteAccountOfficers(payload) {
+    return postOldApi("dbo.p_DeleteAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.resignAccountOfficers = function resignAccountOfficers(payload) {
+    return postOldApi("dbo.p_ResignAccountOfficers", payload || {}, APP_NAME);
+  };
 })(window);

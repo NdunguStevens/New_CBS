@@ -606,3 +606,414 @@ body.maintain-guarantors .cm-shell-form.cm-shell-form--two-column {
   background-color: var(--primary-dark);
   border-color: var(--primary-dark);
 }
+
+/* ================================================================
+   Officers Maintenance (Static Data)
+   Branch - Assigned screen styling (scoped)
+   NOTE: Kept scoped to body.officers-maintenance to avoid impacting
+   other Static Data modules that also include this stylesheet.
+================================================================ */
+
+body.officers-maintenance [data-om-view][hidden],
+body.officers-maintenance .action-panel .action-buttons[hidden] {
+  display: none !important;
+}
+
+/* Labels above fields (top-left) */
+body.officers-maintenance .form-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+body.officers-maintenance .form-row > label {
+  align-self: flex-start;
+  min-width: 0;
+  text-align: left;
+  padding-right: 0;
+}
+
+body.officers-maintenance .form-row.two-col,
+body.officers-maintenance .form-row.three-col {
+  align-items: stretch;
+}
+
+body.officers-maintenance .form-row.two-col .col,
+body.officers-maintenance .form-row.three-col .col {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+body.officers-maintenance .form-row.two-col .col label,
+body.officers-maintenance .form-row.three-col .col label {
+  min-width: 0;
+  text-align: left;
+}
+
+body.officers-maintenance .form-row.two-col .col input,
+body.officers-maintenance .form-row.two-col .col select,
+body.officers-maintenance .form-row.three-col .col input,
+body.officers-maintenance .form-row.three-col .col select {
+  flex: 1 1 auto;
+  max-width: none;
+  width: 100%;
+}
+
+body.officers-maintenance .audit-row {
+  align-items: flex-start;
+}
+
+body.officers-maintenance .audit-item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+body.officers-maintenance .audit-item label {
+  min-width: 0;
+  text-align: left;
+}
+
+body.officers-maintenance .om-ba-screen {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 10px 12px;
+}
+
+body.officers-maintenance .om-ba-panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 10px 12px 12px;
+  margin-bottom: 12px;
+}
+
+body.officers-maintenance .om-ba-bar {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 10.5px;
+  padding: 4px 8px;
+  margin: -10px -12px 10px;
+  border-bottom: 1px solid var(--primary-dark);
+  border-top-left-radius: var(--radius);
+  border-top-right-radius: var(--radius);
+}
+
+body.officers-maintenance .om-ba-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr) minmax(0, 1fr) 34px;
+  grid-template-areas:
+    "label label label label"
+    "in1 in2 in2 lookup";
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+body.officers-maintenance .om-ba-row > :nth-child(1) {
+  grid-area: label;
+}
+
+body.officers-maintenance .om-ba-row > :nth-child(2) {
+  grid-area: in1;
+}
+
+body.officers-maintenance .om-ba-row > :nth-child(3) {
+  grid-area: in2;
+}
+
+body.officers-maintenance .om-ba-row > :nth-child(4) {
+  grid-area: lookup;
+}
+
+body.officers-maintenance .om-ba-row--pair {
+  display: grid;
+  grid-template-columns: 160px 240px;
+  grid-template-areas:
+    "label label"
+    "field field";
+  gap: 6px 10px;
+  align-items: center;
+  margin-bottom: 8px;
+  max-width: 460px;
+}
+
+body.officers-maintenance .om-ba-row--pair > :nth-child(1) {
+  grid-area: label;
+}
+
+body.officers-maintenance .om-ba-row--pair > :nth-child(2) {
+  grid-area: field;
+}
+
+body.officers-maintenance .om-ba-label {
+  color: var(--text-gray);
+  font-weight: 800;
+  font-size: 10px;
+  text-align: left;
+  padding-right: 0;
+  white-space: nowrap;
+}
+
+body.officers-maintenance .om-ba-input,
+body.officers-maintenance .om-ba-select {
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--white);
+  padding: 1px 5px;
+  font-size: 10px;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-weight: 800;
+  color: var(--text-dark);
+  transition: var(--transition);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+body.officers-maintenance .om-ba-input:focus,
+body.officers-maintenance .om-ba-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+body.officers-maintenance .om-ba-lookup {
+  width: 28px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text-gray);
+}
+
+body.officers-maintenance .om-ba-lookup:hover {
+  background: var(--secondary);
+  color: var(--text-dark);
+}
+
+body.officers-maintenance .om-ba-grid-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  padding: 6px 0 10px;
+}
+
+body.officers-maintenance .om-ba-grid-actions button {
+  min-width: 96px;
+  height: 34px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+body.officers-maintenance .om-ba-grid-actions button:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--white);
+}
+
+body.officers-maintenance .om-ba-grid-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+body.officers-maintenance .om-ba-grid {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  overflow: auto;
+}
+
+body.officers-maintenance .om-ba-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+body.officers-maintenance .om-ba-grid th,
+body.officers-maintenance .om-ba-grid td {
+  border-right: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+body.officers-maintenance .om-ba-grid th {
+  background: var(--secondary);
+  color: var(--text-gray);
+  font-weight: 800;
+  border-bottom: 1px solid var(--border);
+}
+
+body.officers-maintenance .om-ba-grid tr:nth-child(even) td {
+  background: rgba(10, 107, 165, 0.04);
+}
+
+body.officers-maintenance .om-ba-bts-grid {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 130px minmax(0, 1fr) 130px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+}
+
+body.officers-maintenance .om-ba-bts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body.officers-maintenance .om-ba-bts-grid-2x3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+  align-items: start;
+}
+
+body.officers-maintenance .om-ba-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+body.officers-maintenance .om-ba-bts-stack .om-ba-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+body.officers-maintenance .om-ba-bts-grid-2x3 .om-ba-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+body.officers-maintenance .om-ba-bts-grid-2x3 .om-ba-input {
+  width: 100%;
+  min-width: 0;
+}
+
+body.officers-maintenance .om-ba-bts-stack .om-ba-input--full {
+  width: 100%;
+  min-width: 0;
+}
+
+body.officers-maintenance .om-ba-bts-grid .om-ba-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.officers-maintenance .om-ba-bts-grid .om-ba-input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Ensure composite lookup controls never overlap on narrow widths */
+body.officers-maintenance .kairo-branch-control,
+body.officers-maintenance .kairo-client-control,
+body.officers-maintenance .kairo-account-control,
+body.officers-maintenance .kairo-user-control {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  grid-template-columns: 150px minmax(0, 1fr) 28px;
+}
+
+/* Officer ID / Reporting To: add breathing room so lookup doesn't sit on top of the field edge */
+body.officers-maintenance .kairo-user-control {
+  gap: 8px;
+}
+
+body.officers-maintenance [data-om-view="officer"] .kairo-user-control {
+  grid-template-columns: 150px minmax(0, 1fr) 32px;
+}
+
+body.officers-maintenance [data-om-view="officer"] .kairo-user-control .btn-lookup {
+  margin-left: 2px;
+}
+
+body.officers-maintenance .kairo-user-control__name {
+  border-radius: 4px;
+}
+
+/* Use the Client ID control length across main screen fields (exclude Behind The Scene) */
+body.officers-maintenance [data-om-view="officer"] .kairo-branch-control,
+body.officers-maintenance [data-om-view="officer"] .kairo-client-control,
+body.officers-maintenance [data-om-view="officer"] .kairo-account-control,
+body.officers-maintenance [data-om-view="officer"] .kairo-user-control {
+  max-width: 620px;
+}
+
+body.officers-maintenance .kairo-branch-control input[type="text"],
+body.officers-maintenance .kairo-client-control input[type="text"],
+body.officers-maintenance .kairo-account-control input[type="text"],
+body.officers-maintenance .kairo-user-control input[type="text"] {
+  min-width: 0;
+  height: 28px;
+}
+
+body.officers-maintenance .kairo-branch-control .btn-lookup,
+body.officers-maintenance .kairo-client-control .btn-lookup,
+body.officers-maintenance .kairo-account-control .btn-lookup,
+body.officers-maintenance .kairo-user-control .btn-lookup {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  align-self: center;
+}
+
+/* Subtle icon nudge for visual centering */
+body.officers-maintenance .btn-lookup {
+  text-indent: 1px;
+}
+
+body.officers-maintenance .btn-lookup i,
+body.officers-maintenance .om-ba-lookup i {
+  transform: translateX(1px);
+}
+
+body.officers-maintenance .om-ba-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+}
+
+/* Keep Officers Maintenance canvas background consistent across views */
+html body.officers-maintenance.copilot-theme {
+  background: #f5f5f5 !important;
+}
+
+body.officers-maintenance .window,
+body.officers-maintenance .main-container {
+  background: #f5f5f5;
+}
+
+body.officers-maintenance .form-content,
+body.officers-maintenance .action-panel {
+  background: #f5f5f5 !important;
+}
+
+/* Officer Lookup Modal (match Maintain Guarantors modal proportions) */
+body.officers-maintenance #officerLookupModal .modal-dialog {
+  max-width: 1050px;
+}
