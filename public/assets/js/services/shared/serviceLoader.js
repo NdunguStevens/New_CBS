@@ -247,6 +247,15 @@
   }
 
   /**
+   * Load exit type service
+   * @returns {Promise} Resolves when exit type service is loaded
+   */
+  async function loadExitTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/microfinance/exitTypeService.js'));
+  }
+
+  /**
    * Load unlock system record locks service
    * @returns {Promise} Resolves when unlock service is loaded
    */
@@ -660,6 +669,7 @@
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
+    loadExitTypeService,
     
     loadCommonServices,
     loadUIComponents,

@@ -8,14 +8,85 @@
   await ServiceLoader.loadCore();
   await ServiceLoader.loadOtherModulesService();
   await ServiceLoader.loadLookupService();
+  await ServiceLoader.loadSearchService();
 
   // Get services
   const OtherModulesService = window.OtherModulesService;
   const LookupService = window.LookupService;
+  const SearchService = window.SearchService;
+
+  // Date formatting functions
+  function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const day = date.getDate();
+    const month = date.toLocaleString('en-US', { month: 'short' });
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  function parseDate(displayDate) {
+    if (!displayDate) return '';
+
+    // Accept ISO date directly (e.g., from native date inputs)
+    if (/^\d{4}-\d{2}-\d{2}$/.test(displayDate)) {
+      return displayDate;
+    }
+
+    const parts = displayDate.split('/');
+    if (parts.length !== 3) return '';
+    const day = parseInt(parts[0], 10);
+    const month = new Date(Date.parse(parts[1] + " 1, 2000")).getMonth();
+    const year = parseInt(parts[2], 10);
+    const date = new Date(year, month, day);
+    return date.toISOString().split('T')[0];
+  }
+
+  function formatDisplayDateFromIso(isoDate) {
+    if (!isoDate) return '';
+    const d = new Date(isoDate);
+    if (Number.isNaN(d.getTime())) return '';
+    const day = d.getDate();
+    const month = d.toLocaleString('en-US', { month: 'short' });
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
 
   // Wait for DOM to be fully ready
   setTimeout(() => {
     console.log('Initializing DOM elements and event listeners');
+
+  // Date pickers (native)
+  function wireDatePicker(textInputId, pickerInputId, buttonId) {
+    const textEl = document.getElementById(textInputId);
+    const pickerEl = document.getElementById(pickerInputId);
+    const btnEl = document.getElementById(buttonId);
+    if (!textEl || !pickerEl || !btnEl) return;
+
+    const syncPickerFromText = () => {
+      const iso = parseDate(textEl.value);
+      if (iso) pickerEl.value = iso;
+    };
+
+    btnEl.addEventListener('click', () => {
+      syncPickerFromText();
+      // Prefer the browser's native picker UI when available
+      if (typeof pickerEl.showPicker === 'function') {
+        pickerEl.showPicker();
+      } else {
+        pickerEl.click();
+      }
+    });
+
+    pickerEl.addEventListener('change', () => {
+      const iso = pickerEl.value;
+      const display = formatDisplayDateFromIso(iso);
+      if (display) textEl.value = display;
+    });
+  }
+
+  wireDatePicker('startDate', 'startDatePicker', 'startDatePickBtn');
+  wireDatePicker('bankOpeningBalanceDate', 'bankOpeningBalanceDatePicker', 'bankOpeningBalanceDatePickBtn');
 
   const buttons = {
     synchronize: document.getElementById('synchronizeBtn'),
@@ -127,17 +198,17 @@
     }
     if (recordData.BankAccountName) document.getElementById('bankAccountName').value = recordData.BankAccountName;
     if (recordData.BankOpeningBalance) document.getElementById('bankOpeningBalance').value = recordData.BankOpeningBalance;
-    if (recordData.GLSyncDate) document.getElementById('glSyncDate').value = recordData.GLSyncDate;
-    if (recordData.ReconciledDate) document.getElementById('reconciliationDate').value = recordData.ReconciledDate;
+    console.log('GLSyncDate:', recordData.GLSyncDate);
+    console.log('ReconciledDate:', recordData.ReconciledDate);
+    if (recordData.GLSyncDate) document.getElementById('glSyncDate').value = formatDate(recordData.GLSyncDate);
+    if (recordData.ReconciledDate) document.getElementById('reconciliationDate').value = formatDate(recordData.ReconciledDate);
     
     // Handle date fields
     if (recordData.StartDate) {
-      const startDate = recordData.StartDate.split('T')[0];
-      document.getElementById('startDate').value = startDate;
+      document.getElementById('startDate').value = formatDate(recordData.StartDate);
     }
     if (recordData.BankOpeningBalanceDate) {
-      const balanceDate = recordData.BankOpeningBalanceDate.split('T')[0];
-      document.getElementById('bankOpeningBalanceDate').value = balanceDate;
+      document.getElementById('bankOpeningBalanceDate').value = formatDate(recordData.BankOpeningBalanceDate);
     }
     
     // Checkboxes
@@ -413,9 +484,9 @@
         BankAccountName: document.getElementById('bankAccountName')?.value || '',
         ChequeIDAndAmountKey: document.getElementById('checkIdAmount')?.checked ? 1 : 0,
         RefIDAndAmountKey: document.getElementById('referenceNoAmount')?.checked ? 1 : 0,
-        StartDate: document.getElementById('startDate')?.value || '',
+        StartDate: parseDate(document.getElementById('startDate')?.value) || '',
         BankOpeningBalance: document.getElementById('bankOpeningBalance')?.value || '0',
-        BankOpeningBalanceDate: document.getElementById('bankOpeningBalanceDate')?.value || '',
+        BankOpeningBalanceDate: parseDate(document.getElementById('bankOpeningBalanceDate')?.value) || '',
         CreatedBy: 'CSADM',
         CreatedOn: new Date().toISOString(),
         ModifiedBy: 'CSADM',
@@ -501,52 +572,405 @@
   console.log('Bank Account Maintenance module initialized');
   console.log('OtherModulesService loaded:', !!OtherModulesService);
 
-  // Wire up search buttons
-  const glAccountSearchBtn = document.querySelector('label[for="glAccountId"]').closest('.cbs-field').querySelector('.btn');
-  const baseBranchSearchBtn = document.querySelector('label[for="baseBranch"]').closest('.cbs-field').querySelector('.btn');
+  // ============================================================================
+  // GL ACCOUNT SEARCH PANEL
+  // ============================================================================
 
-  if (glAccountSearchBtn) {
-    glAccountSearchBtn.addEventListener('click', async function() {
-      const searchValue = document.getElementById('glAccountId')?.value || '';
-      
-      if (!searchValue) {
-        showMessage('Please enter a GL Account ID to search', 'warning');
+  function openGLAccountSearchPanel() {
+    const modalElement = document.getElementById('glAccountLookupModal');
+    if (modalElement && bootstrap && bootstrap.Modal) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+      resetGLAccountSearchPanel();
+      // Automatically load all GL accounts when modal opens
+      setTimeout(() => performGLAccountSearch(null, true), 100);
+    } else {
+      console.error('Bootstrap Modal not available or modal element not found');
+    }
+  }
+
+  function closeGLAccountSearchPanel() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('glAccountLookupModal'));
+    if (modal) modal.hide();
+  }
+
+  function resetGLAccountSearchPanel() {
+    document.getElementById('glAccountSearchId').value = '';
+    document.getElementById('glAccountSearchDesc').value = '';
+    document.getElementById('glAccountSearchModeId').value = 'Like';
+    document.getElementById('glAccountSearchModeDesc').value = 'Like';
+    document.getElementById('glAccountSearchResults').innerHTML = '';
+    document.getElementById('glAccountSearchEmpty').style.display = 'block';
+    document.getElementById('glAccountSearchEmpty').textContent = 'Enter at least one filter above and click Search to query GL accounts.';
+    document.getElementById('glAccountSearchLoading').classList.add('d-none');
+  }
+
+  async function performGLAccountSearch(event, forceLoadAll = false) {
+    if (event) event.preventDefault();
+    const idValue = (document.getElementById('glAccountSearchId')?.value || '').trim();
+    const descValue = (document.getElementById('glAccountSearchDesc')?.value || '').trim();
+    const idMode = document.getElementById('glAccountSearchModeId')?.value || 'Like';
+    const descMode = document.getElementById('glAccountSearchModeDesc')?.value || 'Like';
+    const results = document.getElementById('glAccountSearchResults');
+    const empty = document.getElementById('glAccountSearchEmpty');
+    const loading = document.getElementById('glAccountSearchLoading');
+
+    if (results) results.innerHTML = '';
+    if (empty) empty.style.display = 'none';
+    if (loading) loading.classList.remove('d-none');
+
+    const clauses = [];
+    const buildClause = (col, mode, val) => {
+      if (!val) return null;
+      const safe = val.replace(/'/g, "''");
+      return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+    };
+    const idClause = buildClause('AccountID', idMode, idValue);
+    const descClause = buildClause('Description', descMode, descValue);
+    [idClause, descClause].forEach(c => c && clauses.push(c));
+
+    const whereStmt = clauses.join(' AND ');
+
+    // Modal-open default behavior calls with forceLoadAll=true and no filters.
+    // In that scenario, fetch only type 'A' from the DB.
+    const isDefaultLoadAll = forceLoadAll && !whereStmt;
+
+    // If no filters and not forcing load all, show empty message
+    if (!whereStmt && !forceLoadAll) {
+      if (loading) loading.classList.add('d-none');
+      if (empty) {
+        empty.textContent = 'Enter at least one filter above and click Search to query GL accounts.';
+        empty.style.display = 'block';
+      }
+      return;
+    }
+
+    // For modal-open default load, filter at the DB level (avoid bringing back E/others).
+    // NOTE: Column name is expected to be GLAccountTypeID based on returned row shape.
+    const finalWhereStmt = isDefaultLoadAll ? "GLAccountTypeID = 'A'" : whereStmt;
+
+    const payload = {
+      TableID: 'GLAccountID',
+      WhereStmt: finalWhereStmt,
+      AdvFilterString: '',
+      PrevOrNext: '1',
+      RefID: '',
+      OperatorID: 'web_portal',
+      ModuleID: 1000,
+      OurBranchID: document.getElementById('baseBranch')?.value || ''
+    };
+
+    try {
+      const service = SearchService;
+      if (!service || typeof service.search !== 'function') {
+        throw new Error('Search service not available');
+      }
+      const response = await service.search(payload);
+      let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+      if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+      if (!rows.length) {
+        if (empty) {
+          empty.textContent = 'No GL accounts matched the filters.';
+          empty.style.display = 'block';
+        }
         return;
       }
 
-      try {
-        const requestData = {
-          TableID: 'AccountID',
-          AdvFilterString: '',
-          WhereStmt: `AccountID like '%${searchValue}%'`,
-          PrevOrNext: '1',
-          RefID: '',
-          OperatorID: 'CSADM',
-          ModuleID: 1000,
-          OurBranchID: '002'
-        };
+      const getGlAccountTypeId = (row) => {
+        const raw = (
+          row?.GlAccountTypeId ??
+          row?.GLAccountTypeID ??
+          row?.GLAccountTypeId ??
+          row?.AccountTypeID ??
+          row?.accountTypeId ??
+          ''
+        );
+        return raw.toString().trim().toUpperCase();
+      };
 
-        console.log('Search GL Account Request:', requestData);
-        const result = await OtherModulesService.searchRecords(requestData);
-        console.log('Search GL Account Result:', result);
+      // Sort rows: prioritize GlAccountTypeId = 'A', then AccountID ascending (numerically)
+      rows.sort((a, b) => {
+        const aType = getGlAccountTypeId(a);
+        const bType = getGlAccountTypeId(b);
 
-        if (result.success) {
-          const details = result.data?.Details01 || result.data?.Details || [];
-          if (details.length > 0) {
-            showMessage(`Found ${details.length} result(s)`, 'success');
-            console.log('Search Results:', details);
-          } else {
-            showMessage('No matching GL Account ID found. Try a different search term.', 'warning');
-          }
-        } else {
-          showMessage(result.message || 'Search failed', 'error');
+        const aIsA = aType === 'A';
+        const bIsA = bType === 'A';
+        if (aIsA && !bIsA) return -1;
+        if (!aIsA && bIsA) return 1;
+
+        const aId = (a.AccountID || a.GLAccountID || '').toString();
+        const bId = (b.AccountID || b.GLAccountID || '').toString();
+        
+        // Try to parse as numbers for proper numeric sorting
+        const aNum = parseInt(aId, 10);
+        const bNum = parseInt(bId, 10);
+        
+        if (!isNaN(aNum) && !isNaN(bNum)) {
+          return aNum - bNum;
         }
-      } catch (error) {
-        console.error('Search error:', error);
-        showMessage('An error occurred during search', 'error');
+        
+        // Fallback to string comparison if not numeric
+        return aId.localeCompare(bId, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      if (results) {
+        results.innerHTML = rows.map((r, idx) => {
+          const accountId = r.AccountID || r.GLAccountID || '';
+          const accountName = r.Description || r.AccountName || r.Name || '';
+          const accountType = r.AccountType || r.Type || '';
+          const glAccountTypeId = r.GlAccountTypeId || r.GLAccountTypeID || r.AccountTypeID || '';
+          const currencyId = (r.CurrencyId || r.CurrencyID || r.Currency || r.currencyId || r.currencyID || r.currency || r.CURRENCYID || r.CURRENCY || r.CurrencyCode || r.currencyCode || r.CURRENCY_CODE || r.currency_code || '').trim() || 'ETB';
+          return `<tr data-result-index="${idx}" style="cursor: pointer;">
+            <td>${accountId}</td>
+            <td>${accountName}</td>
+            <td>${glAccountTypeId}</td>
+            <td>${currencyId}</td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+            </td>
+          </tr>`;
+        }).join('');
+        results.querySelectorAll('button[data-result-index]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-result-index'));
+            const selectedRow = rows[idx];
+            if (selectedRow) {
+              selectGLAccount(selectedRow);
+            }
+          });
+        });
+        results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+          tr.addEventListener('click', (e) => {
+            if (e.target.tagName !== 'BUTTON') {
+              const idx = parseInt(tr.getAttribute('data-result-index'));
+              const selectedRow = rows[idx];
+              if (selectedRow) {
+                selectGLAccount(selectedRow);
+              }
+            }
+          });
+        });
       }
-    });
+    } catch (error) {
+      console.error('GL Account search error:', error);
+      if (empty) {
+        empty.textContent = `Search failed: ${error.message}`;
+        empty.style.display = 'block';
+      }
+    } finally {
+      if (loading) loading.classList.add('d-none');
+    }
   }
+
+  function selectGLAccount(glAccount) {
+    const accountId = glAccount.AccountID || glAccount.GLAccountID || '';
+    const accountName = glAccount.Description || glAccount.AccountName || glAccount.Name || '';
+    document.getElementById('glAccountId').value = accountId;
+    document.getElementById('glAccountDescription').value = accountName;
+
+    closeGLAccountSearchPanel();
+    showMessage(`GL Account ID - ${accountId} Description - ${accountName}`, 'success');
+  }
+
+  /**
+   * Lookup modal handler
+   */
+  function handleLookup() {
+    openGLAccountSearchPanel();
+  }
+
+  // ============================================================================
+  // BRANCH SEARCH PANEL
+  // ============================================================================
+
+  function openBranchSearchPanel() {
+    const modalElement = document.getElementById('branchLookupModal');
+    if (modalElement && bootstrap && bootstrap.Modal) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+      resetBranchSearchPanel();
+      // Automatically load all branches when modal opens
+      setTimeout(() => performBranchSearch(null, true), 100);
+    } else {
+      console.error('Bootstrap Modal not available or modal element not found');
+    }
+  }
+
+  function closeBranchSearchPanel() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('branchLookupModal'));
+    if (modal) modal.hide();
+  }
+
+  function resetBranchSearchPanel() {
+    document.getElementById('branchSearchId').value = '';
+    document.getElementById('branchSearchName').value = '';
+    document.getElementById('branchSearchModeId').value = 'Like';
+    document.getElementById('branchSearchModeName').value = 'Like';
+    document.getElementById('branchSearchResults').innerHTML = '';
+    document.getElementById('branchSearchEmpty').style.display = 'block';
+    document.getElementById('branchSearchEmpty').textContent = 'Enter at least one filter above and click Search to query branches.';
+    document.getElementById('branchSearchLoading').classList.add('d-none');
+  }
+
+  async function performBranchSearch(event, forceLoadAll = false) {
+    if (event) event.preventDefault();
+    const idValue = (document.getElementById('branchSearchId')?.value || '').trim();
+    const nameValue = (document.getElementById('branchSearchName')?.value || '').trim();
+    const idMode = document.getElementById('branchSearchModeId')?.value || 'Like';
+    const nameMode = document.getElementById('branchSearchModeName')?.value || 'Like';
+    const results = document.getElementById('branchSearchResults');
+    const empty = document.getElementById('branchSearchEmpty');
+    const loading = document.getElementById('branchSearchLoading');
+
+    if (results) results.innerHTML = '';
+    if (empty) empty.style.display = 'none';
+    if (loading) loading.classList.remove('d-none');
+
+    const clauses = [];
+    const buildClause = (col, mode, val) => {
+      if (!val) return null;
+      const prefix = mode === 'Exact' ? '=' : 'like';
+      const value = mode === 'Exact' ? `'${val}'` : `'%${val}%'`;
+      return `${col} ${prefix} ${value}`;
+    };
+    const idClause = buildClause('OurBranchID', idMode, idValue);
+    const nameClause = buildClause('BranchName', nameMode, nameValue);
+    [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+    const whereStmt = clauses.join(' AND ');
+
+    // If no filters and not forcing load all, show empty message
+    if (!whereStmt && !forceLoadAll) {
+      if (empty) {
+        empty.textContent = 'Enter at least one filter above and click Search to query branches.';
+        empty.style.display = 'block';
+      }
+      if (loading) loading.classList.add('d-none');
+      return;
+    }
+
+    // For loading all branches, use a condition that matches everything
+    const finalWhereStmt = forceLoadAll && !whereStmt ? '1=1' : whereStmt;
+
+    const payload = {
+      TableID: 'BranchID',
+      WhereStmt: finalWhereStmt,
+      AdvFilterString: '',
+      PrevOrNext: '1',
+      RefID: '',
+      OperatorID: 'web_portal',
+      ModuleID: 1000,
+      OurBranchID: document.getElementById('baseBranch')?.value || ''
+    };
+
+    try {
+      const service = SearchService;
+      if (!service || typeof service.search !== 'function') {
+        throw new Error('Search service not available');
+      }
+      const response = await service.search(payload);
+      let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+      if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+      if (!rows.length) {
+        if (empty) {
+          empty.textContent = 'No branches matched the filters.';
+          empty.style.display = 'block';
+        }
+        return;
+      }
+      // Sort rows by BranchID ascending
+      rows.sort((a, b) => {
+        const aId = (a.OurBranchID || a.BranchID || '').toString();
+        const bId = (b.OurBranchID || b.BranchID || '').toString();
+        return aId.localeCompare(bId, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      if (results) {
+        results.innerHTML = rows.map((r, idx) => {
+          const branchId = r.OurBranchID || r.BranchID || '';
+          const branchName = r.BranchName || r.Name || '';
+          return `<tr data-result-index="${idx}" style="cursor: pointer;">
+            <td>${branchId}</td>
+            <td>${branchName}</td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+            </td>
+          </tr>`;
+        }).join('');
+        // Add click handlers for rows and buttons
+        results.querySelectorAll('tr[data-result-index]').forEach(row => {
+          row.addEventListener('click', () => {
+            const idx = parseInt(row.dataset.resultIndex);
+            selectBranch(rows[idx]);
+          });
+        });
+        results.querySelectorAll('button[data-result-index]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const idx = parseInt(btn.dataset.resultIndex);
+            selectBranch(rows[idx]);
+          });
+        });
+      }
+    } catch (error) {
+      console.error('Branch search error:', error);
+      if (empty) {
+        empty.textContent = `Search failed: ${error.message}`;
+        empty.style.display = 'block';
+      }
+    } finally {
+      if (loading) loading.classList.add('d-none');
+    }
+  }
+
+  function selectBranch(branch) {
+    const branchId = branch.OurBranchID || branch.BranchID || '';
+    const branchName = branch.BranchName || branch.Name || '';
+    document.getElementById('baseBranch').value = branchId;
+    document.getElementById('baseBranchDescription').value = branchName;
+
+    closeBranchSearchPanel();
+    showMessage(`Branch ID - ${branchId} Description - ${branchName}`, 'success');
+  }
+
+  /**
+   * Branch lookup modal handler
+   */
+  function handleBranchLookup() {
+    openBranchSearchPanel();
+  }
+
+  // Make functions globally available
+  window.handleBranchLookup = handleBranchLookup;
+  window.openBranchSearchPanel = openBranchSearchPanel;
+  window.closeBranchSearchPanel = closeBranchSearchPanel;
+  window.resetBranchSearchPanel = resetBranchSearchPanel;
+  window.performBranchSearch = performBranchSearch;
+  window.selectBranch = selectBranch;
+
+  // Wire up Branch search modal
+  document.getElementById('branchLookupForm')?.addEventListener('submit', performBranchSearch);
+  document.getElementById('branchSearchReset')?.addEventListener('click', resetBranchSearchPanel);
+  document.getElementById('branchSearchRefresh')?.addEventListener('click', () => {
+    resetBranchSearchPanel();
+    performBranchSearch();
+  });
+  document.getElementById('branchSearchCancel')?.addEventListener('click', closeBranchSearchPanel);
+
+  // Make functions globally available
+  window.handleLookup = handleLookup;
+  window.openGLAccountSearchPanel = openGLAccountSearchPanel;
+  window.closeGLAccountSearchPanel = closeGLAccountSearchPanel;
+  window.resetGLAccountSearchPanel = resetGLAccountSearchPanel;
+  window.performGLAccountSearch = performGLAccountSearch;
+  window.selectGLAccount = selectGLAccount;
+
+  // Wire up GL Account search modal
+  document.getElementById('glAccountLookupForm')?.addEventListener('submit', performGLAccountSearch);
+  document.getElementById('glAccountSearchReset')?.addEventListener('click', resetGLAccountSearchPanel);
+  document.getElementById('glAccountSearchRefresh')?.addEventListener('click', () => {
+    resetGLAccountSearchPanel();
+    performGLAccountSearch();
+  });
+  document.getElementById('glAccountSearchCancel')?.addEventListener('click', closeGLAccountSearchPanel);
 
   if (baseBranchSearchBtn) {
     baseBranchSearchBtn.addEventListener('click', async function() {
@@ -594,3 +1018,22 @@
   }, 100); // End of setTimeout for DOM initialization
 
 })();
+
+// Handle lookup buttons (outside setTimeout to ensure Bootstrap is loaded)
+document.addEventListener('click', function(e) {
+  const target = e.target.closest('.btn-lookup');
+  if (target && target.getAttribute('aria-label') === 'Lookup GL Account') {
+    if (window.handleLookup) {
+      window.handleLookup();
+    } else {
+      console.error('handleLookup function not found on window');
+    }
+  }
+  if (target && target.getAttribute('aria-label') === 'Lookup Base Branch') {
+    if (window.handleBranchLookup) {
+      window.handleBranchLookup();
+    } else {
+      console.error('handleBranchLookup function not found on window');
+    }
+  }
+});

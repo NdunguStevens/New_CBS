@@ -16,6 +16,16 @@
     --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
     --transition: all 0.2s ease;
     --title-bar-height: 22px;
+    /* Client Maintenance theme variables */
+    --cm-primary-900: #0f172a;
+    --cm-primary-800: #1e3a8a;
+    --cm-primary-700: #1d4ed8;
+    --cm-primary-500: #5b9fd9;
+    --cm-secondary-500: #8b5cf6;
+    --cm-accent-500: #10b981;
+    --cm-surface: rgba(255, 255, 255, 0.92);
+    --cm-border: rgba(91, 159, 217, 0.18);
+    --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
 }
 
 * {
@@ -25,9 +35,8 @@
 }
 
 body {
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 11px;
-    background: #F5F6F8;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
     color: var(--text-dark);
 }
 
@@ -147,8 +156,11 @@ body {
 /* Form Content */
 .form-content {
     flex: 1;
-    padding: 10px 10px;
-    background: transparent;
+    padding: 12px 32px 24px;
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    margin: 12px 0 24px;
     overflow-y: auto;
     height: 100vh;
 }
@@ -235,6 +247,138 @@ body {
     flex-shrink: 0;
 }
 
+/* Client Maintenance theme styles for form fields */
+.cbs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+}
+
+.cbs-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: none !important;
+}
+
+.cbs-label.required::after {
+    content: '*';
+    color: var(--danger);
+}
+
+.form-control {
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.72rem;
+    color: var(--text-dark);
+    background: var(--white);
+    min-height: 1.65rem;
+    transition: var(--transition);
+}
+
+.cbs-field .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+.small-input .form-control {
+    width: 200px;
+    max-width: 200px;
+    text-align: left !important;
+}
+
+.input-group .btn {
+    padding: 0 0.35rem !important;
+    background-color: var(--white);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.72rem;
+    min-height: 1.65rem;
+    max-height: 1.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.input-group .btn:hover {
+    background-color: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.25);
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex: 1;
+}
+
+.input-group .form-control {
+    flex: 1;
+    border-radius: 4px 0 0 4px;
+    border-right: none;
+}
+
+.input-group .btn {
+    border-radius: 0 4px 4px 0;
+    border-left: none;
+}
+
+.form-grid {
+    display: grid;
+    row-gap: 12px;
+    column-gap: 18px;
+}
+.form-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.form-grid.three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Split Input */
+.split-input {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    overflow: hidden;
+    flex: 1;
+}
+
+.split-part {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    flex: 1;
+    padding: 0.2rem 0.45rem;
+    font-size: 0.72rem;
+    color: var(--text-dark);
+    min-height: 1.65rem;
+}
+
+.split-part:focus {
+    outline: none;
+    background: rgba(74, 144, 226, 0.05);
+}
+
+.separator {
+    border-left: 1px solid var(--border);
+    height: 60%;
+    margin: 0 2px;
+}
+
 /* Checkbox Group */
 .checkbox-group {
     display: flex;
@@ -305,7 +449,7 @@ body {
     padding: 4px 8px;
     font-weight: 700;
     font-size: 10.5px;
-    margin: 6px 0 6px 0;
+    margin: 0 0 6px 0;
     border: 1px solid var(--primary-dark);
     border-radius: 4px;
     box-shadow: var(--shadow-sm);
