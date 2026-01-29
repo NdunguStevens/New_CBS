@@ -94,12 +94,12 @@
             <div class="card-header">
               <span>Contract Identifiers</span>
             </div>
-            <div class="card-body form-grid two-col tf-header-grid">
+            <div class="card-body form-grid two-col">
               <div class="form-control-group">
                 <label class="form-label"><span>Branch ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="0101" readonly>
-                  <input type="text" class="form-control segment-desc" name="BranchName" value="Head Office" readonly>
+                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="e.g. 0101" readonly>
+                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name" readonly>
                   <span id="contract-branch-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -110,26 +110,20 @@
               <div class="form-control-group">
                 <label class="form-label"><span>Application ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ApplicationID">
+                  <input type="text" class="form-control segment-id" name="ApplicationID" placeholder="Application ID">
                   <button type="button" class="btn-inline-search" data-application-search><i
                       class="bi bi-search"></i></button>
-                  <input type="text" class="form-control segment-desc" name="ApplicationName"
-                    placeholder="Application Name" readonly>
-                  <span id="contract-application-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
-                    <div class="spinner-border spinner-border-sm text-primary" role="status">
-                      <span class="visually-hidden">Loading...</span>
-                    </div>
-                  </span>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Account ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="AccountID">
-                  <button type="button" class="btn-inline-search" data-account-search><i
-                      class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-id" name="AccountID" placeholder="Account ID">
+                  <div class="segment-divider"></div>
                   <input type="text" class="form-control segment-desc" name="AccountName" placeholder="Account Name"
                     readonly>
+                  <button type="button" class="btn-inline-search" data-account-search><i
+                      class="bi bi-search"></i></button>
                   <span id="contract-account-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -139,11 +133,11 @@
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Bill No</span></label>
-                <input type="text" class="form-control" name="BillNo">
+                <input type="text" class="form-control" name="BillNo" placeholder="Bill No">
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Agreement Type</span></label>
-                <input type="text" class="form-control" name="AgreementType">
+                <input type="text" class="form-control" name="AgreementType" placeholder="Agreement Type">
               </div>
             </div>
           </section>
@@ -158,10 +152,11 @@
                 <label class="form-label"><span>Client ID</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="ClientID" placeholder="Client ID">
-                  <button type="button" class="btn-inline-search" data-client-search><i
-                      class="bi bi-search"></i></button>
+                  <div class="segment-divider"></div>
                   <input type="text" class="form-control segment-desc" name="ClientName" placeholder="Client Name"
                     readonly>
+                  <button type="button" class="btn-inline-search" data-client-search><i
+                      class="bi bi-search"></i></button>
                   <span id="contract-client-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -172,11 +167,12 @@
               <div class="form-control-group">
                 <label class="form-label"><span>Product ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ProductID">
-                  <button type="button" class="btn-inline-search" data-product-search><i
-                      class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-id" name="ProductID" placeholder="Product ID">
+                  <div class="segment-divider"></div>
                   <input type="text" class="form-control segment-desc" name="ProductName" placeholder="Product Name"
                     readonly>
+                  <button type="button" class="btn-inline-search" data-product-search><i
+                      class="bi bi-search"></i></button>
                   <span id="contract-product-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -187,56 +183,58 @@
               <div class="form-control-group">
                 <label class="form-label"><span>Currency ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="CurrencyID">
-                  <button type="button" class="btn-inline-search" data-currency-search><i
-                      class="bi bi-search"></i></button>
+                  <input type="text" class="form-control segment-id" name="CurrencyID" placeholder="Currency ID">
+                  <div class="segment-divider"></div>
                   <input type="text" class="form-control segment-desc" name="CurrencyName" placeholder="Currency Name"
                     readonly>
+                  <button type="button" class="btn-inline-search" data-currency-search><i
+                      class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>CAD/LC Reference ID</span></label>
-                <input type="text" class="form-control" name="CADLCRefID">
+                <input type="text" class="form-control" name="CADLCRefID" placeholder="CAD/LC Reference ID">
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Amount</span></label>
-                <input type="text" class="form-control text-end" name="Amount" placeholder="0.00">
+                <input type="text" class="form-control text-end" name="Amount" placeholder="0.00" data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Interest Rate</span></label>
-                <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.0000">
+                <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.0000" data-format-rate>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Exchange Rate</span></label>
-                <input type="text" class="form-control text-end" name="ExchangeRate" value="1.0000">
+                <input type="text" class="form-control text-end" name="ExchangeRate" value="1.0000" data-format-rate>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Debit Account</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="DebitAccount">
+                  <input type="text" class="form-control segment-id" name="DebitAccount" placeholder="Debit Account">
+                  <div class="segment-divider"></div>
                   <button type="button" class="btn-inline-search" data-debit-account-search><i
                       class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Bill Date</span></label>
-                <input type="date" class="form-control" name="BillDate">
+                <input type="text" class="form-control" name="BillDate" data-format-date placeholder="DD/MMM/YYYY">
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Grace Period</span></label>
-                <input type="text" class="form-control" name="GracePeriod">
+                <input type="text" class="form-control" name="GracePeriod" placeholder="Grace Period">
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Due Date</span></label>
-                <input type="date" class="form-control" name="DueDate">
+                <input type="text" class="form-control" name="DueDate" data-format-date placeholder="DD/MMM/YYYY">
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Settlement Ref</span></label>
-                <input type="text" class="form-control" name="SettlementRef">
+                <input type="text" class="form-control" name="SettlementRef" placeholder="Settlement Ref">
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Bill Loan Amount</span></label>
-                <input type="text" class="form-control text-end" name="BillLoanAmount" readonly>
+                <input type="text" class="form-control text-end" name="BillLoanAmount" readonly data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Settlement Option</span></label>
@@ -247,7 +245,7 @@
               <div class="form-control-group full-row">
                 <label class="form-label"><span>Loan Account ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="LoanAccountID">
+                  <input type="text" class="form-control segment-id" name="LoanAccountID" placeholder="Loan Account ID">
                   <button type="button" class="btn-inline-search" data-loan-account-search><i
                       class="bi bi-search"></i></button>
                 </div>
@@ -263,19 +261,19 @@
             <div class="card-body form-grid two-col">
               <div class="form-control-group">
                 <label class="form-label"><span>Client Limit</span></label>
-                <input type="text" class="form-control text-end" name="ClientLimit" readonly placeholder="0.00">
+                <input type="text" class="form-control text-end" name="ClientLimit" readonly placeholder="0.00" data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Account Limit</span></label>
-                <input type="text" class="form-control text-end" name="AccountLimit" readonly placeholder="0.00">
+                <input type="text" class="form-control text-end" name="AccountLimit" readonly placeholder="0.00" data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Drawing Power</span></label>
-                <input type="text" class="form-control text-end" name="DrawingPower" readonly placeholder="0.00">
+                <input type="text" class="form-control text-end" name="DrawingPower" readonly placeholder="0.00" data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Client Limit Expiry</span></label>
-                <input type="date" class="form-control" name="ClientLimitExpiry" readonly>
+                <input type="text" class="form-control" name="ClientLimitExpiry" data-format-date placeholder="DD/MMM/YYYY" readonly>
               </div>
             </div>
           </section>
@@ -300,24 +298,28 @@
                 <div class="form-control-group">
                   <label class="form-label"><span>Margin Account</span></label>
                   <div class="input-segmented">
-                    <input type="text" class="form-control segment-id" name="MarginAccount">
+                    <input type="text" class="form-control segment-id" name="MarginAccount" placeholder="Margin Account ID">
+                    <div class="segment-divider"></div>
+                    <input type="text" class="form-control segment-desc" name="MarginAccountName" placeholder="Account Name" readonly>
                     <button type="button" class="btn-inline-search" data-margin-account-search><i
                         class="bi bi-search"></i></button>
                   </div>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label"><span>Margin Amount/Percentage</span></label>
-                  <input type="text" class="form-control text-end" name="MarginAmount">
+                  <input type="text" class="form-control text-end" name="MarginAmount" placeholder="0.00" data-format-amount>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label"><span>Account Margin Amount</span></label>
                   <input type="text" class="form-control text-end" name="AccountMarginAmount" readonly
-                    placeholder="0.00">
+                    placeholder="0.00" data-format-amount>
                 </div>
                 <div class="form-control-group full-row">
                   <label class="form-label"><span>Margin Currency</span></label>
                   <div class="input-segmented">
-                    <input type="text" class="form-control segment-id" name="MarginCurrency">
+                    <input type="text" class="form-control segment-id" name="MarginCurrency" placeholder="Currency ID">
+                    <div class="segment-divider"></div>
+                    <input type="text" class="form-control segment-desc" name="MarginCurrencyName" placeholder="Currency Name" readonly>
                     <button type="button" class="btn-inline-search" data-margin-currency-search><i
                         class="bi bi-search"></i></button>
                   </div>
@@ -337,24 +339,24 @@
                 <input type="text" name="CreatedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Created On</label>
-                <input type="text" name="CreatedOn" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group">
                 <label class="form-label text-muted small">Modified By</label>
                 <input type="text" name="ModifiedBy" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small">Modified On</label>
-                <input type="text" name="ModifiedOn" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
                 <label class="form-label text-muted small">Supervised By</label>
                 <input type="text" name="SupervisedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
+                <label class="form-label text-muted small">Created On</label>
+                <input type="text" name="CreatedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Modified On</label>
+                <input type="text" name="ModifiedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+              </div>
+              <div class="form-control-group">
                 <label class="form-label text-muted small">Supervised On</label>
-                <input type="text" name="SupervisedOn" class="form-control form-control-sm" readonly>
+                <input type="text" name="SupervisedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
               </div>
             </div>
           </section>
@@ -421,6 +423,9 @@
   <script src="../js/bill-contract-maintenance.js"></script>
 
   <script src="../../../assets/js/pages/BillDiscounting/form/bill-contract-maintenance.embedded.js"></script>
+  <script src="date-formatter.js"></script>
+  <script src="amount-formatter.js"></script>
+  <script src="rate-formatter.js"></script>
 </body>
 
 </html>
