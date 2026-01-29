@@ -42,6 +42,68 @@
       border: none;
       width: 100%;
     }
+
+    /* Action Button Styles */
+    .action-btn {
+      width: 80px;
+      padding: 8px 6px;
+      border: 1px solid #DDE6ED;
+      background: #FFFFFF;
+      color: #2C3E50;
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn i {
+      font-size: 16px;
+    }
+
+    .action-btn:hover {
+      background: #F8F9FA;
+      border-color: #4A90E2;
+      transform: scale(1.05);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-special {
+      background: linear-gradient(135deg, #E74C3C, #C0392B);
+      color: #FFFFFF;
+      border-color: #C0392B;
+    }
+
+    .action-special:hover {
+      background: linear-gradient(135deg, #C0392B, #A93226);
+    }
+
+    .action-save {
+      background: linear-gradient(135deg, #27AE60, #229954);
+      color: #FFFFFF;
+      border-color: #229954;
+    }
+
+    .action-save:hover {
+      background: linear-gradient(135deg, #229954, #1E8449);
+    }
+
+    .action-cancel {
+      background: linear-gradient(135deg, #95A5A6, #7F8C8D);
+      color: #FFFFFF;
+      border-color: #7F8C8D;
+    }
+
+    .action-cancel:hover {
+      background: linear-gradient(135deg, #7F8C8D, #707B7C);
+    }
   </style>
 </head>
 <body>
@@ -58,27 +120,27 @@
             <i class="bi bi-shield-check"></i>
             <span>Collateral Details</span>
           </button>
-          <button type="button" class="sidebar-subitem">
-            <i class="bi bi-file-text"></i>
-            <span>Insurance Info</span>
-          </button>
           <button type="button" class="sidebar-subitem" onclick="openMoreDetailsModal(event)">
             <i class="bi bi-info-circle"></i>
             <span>More Details</span>
           </button>
           <button type="button" class="sidebar-subitem">
+            <i class="bi bi-file-text"></i>
+            <span>Insurance Info</span>
+          </button>
+          <button type="button" class="sidebar-subitem nav-item-hidden">
             <i class="bi bi-clock-history"></i>
             <span>Valuation History</span>
           </button>
-          <button type="button" class="sidebar-subitem">
+          <button type="button" class="sidebar-subitem nav-item-hidden">
             <i class="bi bi-person-badge"></i>
             <span>Ownership Details</span>
           </button>
-          <button type="button" class="sidebar-subitem">
+          <button type="button" class="sidebar-subitem nav-item-hidden">
             <i class="bi bi-shield-fill-check"></i>
             <span>Insurance Policies</span>
           </button>
-          <button type="button" class="sidebar-subitem">
+          <button type="button" class="sidebar-subitem nav-item-hidden">
             <i class="bi bi-file-earmark-check"></i>
             <span>Coverage Details</span>
           </button>
@@ -106,7 +168,7 @@
                 </label>
                 <div class="input-with-search">
                   <input type="text" id="branchId" name="branchId" value="0101" required>
-                  <span class="input-label">Head Office</span>
+                  <input type="text" id="branchName" name="branchName" value="Head Office" readonly>
                 </div>
               </div>
 

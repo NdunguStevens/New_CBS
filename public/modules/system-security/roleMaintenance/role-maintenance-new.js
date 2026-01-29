@@ -81,8 +81,8 @@ function initializeFormState() {
 }
 
 function setupEventListeners() {
-    const roleIdInput = document.getElementById('roleId');
-    const roleNameInput = document.getElementById('roleName');
+    const roleIdInput = document.getElementById('RoleId');
+    const roleNameInput = document.getElementById('RoleName');
     
     // Search on Enter key
     roleIdInput.addEventListener('keypress', (e) => {
@@ -128,6 +128,20 @@ function showRoleSearchModal() {
     }
     if (frame) {
         frame.src = '../../../modules/common/searchDialogs/role-search/role-search.html';
+    }
+}
+
+/**
+ * Hide the role search modal
+ */
+function hideRoleSearchModal() {
+    const modal = document.getElementById('roleMaintenanceRoleSearchModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    const frame = document.getElementById('roleMaintenanceRoleSearchFrame');
+    if (frame) {
+        frame.src = 'about:blank';
     }
 }
 
@@ -178,50 +192,50 @@ function populateForm(role) {
         }
     };
     
-    document.getElementById('roleId').value = role.RoleID || '';
-    document.getElementById('roleName').value = role.RoleName || '';
+    document.getElementById('RoleId').value = role.RoleID || '';
+    document.getElementById('RoleName').value = role.RoleName || '';
     
     // Map numeric AccessLevel to dropdown value
     const accessLevel = role.AccessLevel || 0;
     if (accessLevel >= 200) {
-        document.getElementById('accessLevel').value = 'high';
+        document.getElementById('AccessLevel').value = 'high';
     } else if (accessLevel >= 100) {
-        document.getElementById('accessLevel').value = 'medium';
+        document.getElementById('AccessLevel').value = 'medium';
     } else if (accessLevel > 0) {
-        document.getElementById('accessLevel').value = 'low';
+        document.getElementById('AccessLevel').value = 'low';
     } else {
-        document.getElementById('accessLevel').value = '--Select--';
+        document.getElementById('AccessLevel').value = '--Select--';
     }
     
-    document.getElementById('cashierRole').checked = role.IsCashier || false;
-    document.getElementById('createdBy').value = role.CreatedBy || '';
-    document.getElementById('createdOn').value = formatDateTime(role.CreatedOn);
-    document.getElementById('modifiedBy').value = role.ModifiedBy || '-';
-    document.getElementById('modifiedOn').value = formatDateTime(role.ModifiedOn);
-    document.getElementById('supervisedBy').value = role.SupervisedBy || '-';
-    document.getElementById('supervisedOn').value = formatDateTime(role.SupervisedOn);
+    document.getElementById('CashierRole').checked = role.IsCashier || false;
+    document.getElementById('CreatedBy').value = role.CreatedBy || '';
+    document.getElementById('CreatedOn').value = formatDateTime(role.CreatedOn);
+    document.getElementById('ModifiedBy').value = role.ModifiedBy || '-';
+    document.getElementById('ModifiedOn').value = formatDateTime(role.ModifiedOn);
+    document.getElementById('SupervisedBy').value = role.SupervisedBy || '-';
+    document.getElementById('SupervisedOn').value = formatDateTime(role.SupervisedOn);
 }
 
 function clearFormFields(preserveRoleId = false) {
-    const roleIdValue = preserveRoleId ? document.getElementById('roleId').value : '';
+    const roleIdValue = preserveRoleId ? document.getElementById('RoleId').value : '';
     
-    document.getElementById('roleId').value = roleIdValue;
-    document.getElementById('roleName').value = '';
-    document.getElementById('accessLevel').value = '--Select--';
-    document.getElementById('cashierRole').checked = false;
-    document.getElementById('createdBy').value = '';
-    document.getElementById('createdOn').value = '';
-    document.getElementById('modifiedBy').value = '';
-    document.getElementById('modifiedOn').value = '';
-    document.getElementById('supervisedBy').value = '';
-    document.getElementById('supervisedOn').value = '';
+    document.getElementById('RoleId').value = roleIdValue;
+    document.getElementById('RoleName').value = '';
+    document.getElementById('AccessLevel').value = '--Select--';
+    document.getElementById('CashierRole').checked = false;
+    document.getElementById('CreatedBy').value = '';
+    document.getElementById('CreatedOn').value = '';
+    document.getElementById('ModifiedBy').value = '';
+    document.getElementById('ModifiedOn').value = '';
+    document.getElementById('SupervisedBy').value = '';
+    document.getElementById('SupervisedOn').value = '';
     currentRole = null;
     window.currentRole = null;
     selectedRoleIndex = -1;
 }
 
 async function handleView() {
-    const roleId = document.getElementById('roleId').value.trim();
+    const roleId = document.getElementById('RoleId').value.trim();
     
     if (!roleId) {
         showStatus('Please enter a Role ID to view', 'warning');
@@ -284,15 +298,15 @@ async function handleView() {
 }
 
 function handleAdd() {
-    const roleIdValue = document.getElementById('roleId').value.trim();
+    const roleIdValue = document.getElementById('RoleId').value.trim();
     clearFormFields(!!roleIdValue); // Preserve role ID if it exists
     setEditMode(true);
     
     // Focus on role ID if empty, otherwise focus on role name
     if (roleIdValue) {
-        document.getElementById('roleName').focus();
+        document.getElementById('RoleName').focus();
     } else {
-        document.getElementById('roleId').focus();
+        document.getElementById('RoleId').focus();
     }
     showStatus('Ready to add new role', 'info');
 }
@@ -309,7 +323,7 @@ function handleEdit() {
     }
     
     setEditMode(true);
-    document.getElementById('roleName').focus();
+    document.getElementById('RoleName').focus();
     showStatus(`Editing role '${currentRole.RoleName || currentRole.name}'`, 'info');
 }
 
@@ -453,27 +467,27 @@ async function confirmDeleteRole() {
 }
 
 async function handleSave() {
-    const roleId = document.getElementById('roleId').value.trim();
-    const roleName = document.getElementById('roleName').value.trim();
-    const accessLevel = document.getElementById('accessLevel').value;
-    const isCashier = document.getElementById('cashierRole').checked;
+    const roleId = document.getElementById('RoleId').value.trim();
+    const roleName = document.getElementById('RoleName').value.trim();
+    const accessLevel = document.getElementById('AccessLevel').value;
+    const isCashier = document.getElementById('CashierRole').checked;
     
     // Validation
     if (!roleId) {
         showStatus('Role ID is required', 'error');
-        document.getElementById('roleId').focus();
+        document.getElementById('RoleId').focus();
         return;
     }
     
     if (!roleName) {
         showStatus('Role Name is required', 'error');
-        document.getElementById('roleName').focus();
+        document.getElementById('RoleName').focus();
         return;
     }
     
     if (!accessLevel || accessLevel === '--Select--') {
         showStatus('Access Level is required', 'error');
-        document.getElementById('accessLevel').focus();
+        document.getElementById('AccessLevel').focus();
         return;
     }
     
@@ -576,7 +590,7 @@ function handleCancel() {
 function setEditMode(enabled) {
     isEditMode = enabled;
     const inputs = [
-        'roleId', 'roleName', 'accessLevel', 'cashierRole'
+        'RoleId', 'RoleName', 'AccessLevel', 'CashierRole'
     ];
     
     inputs.forEach(id => {
@@ -588,7 +602,7 @@ function setEditMode(enabled) {
             element.style.cursor = enabled ? 'auto' : 'not-allowed';
             
             // Remove readonly attribute for roleName in edit mode
-            if (id === 'roleName') {
+            if (id === 'RoleName') {
                 if (enabled) {
                     element.removeAttribute('readonly');
                 } else {
@@ -599,7 +613,7 @@ function setEditMode(enabled) {
     });
     
     // Role ID should always be enabled for search/view purposes, but styled appropriately
-    const roleIdElement = document.getElementById('roleId');
+    const roleIdElement = document.getElementById('RoleId');
     if (roleIdElement) {
         roleIdElement.disabled = false;
         roleIdElement.style.backgroundColor = '#fff';
@@ -620,36 +634,99 @@ function updateButtonStates() {
     const cancelBtn = document.querySelector('.btn-action[data-mcs-action="cancel"]');
     
     // Cancel is always active
-    if (cancelBtn) cancelBtn.style.opacity = '1';
+    if (cancelBtn) {
+        cancelBtn.style.opacity = '1';
+        cancelBtn.disabled = false;
+    }
     
     if (isEditMode) {
         // Add/Edit Mode: only Save and Cancel are active
-        if (viewBtn) viewBtn.style.opacity = '0.5';
-        if (addBtn) addBtn.style.opacity = '0.5';
-        if (editBtn) editBtn.style.opacity = '0.5';
-        if (deleteBtn) deleteBtn.style.opacity = '0.5';
-        if (saveBtn) saveBtn.style.opacity = '1';
+        if (viewBtn) {
+            viewBtn.style.opacity = '0.5';
+            viewBtn.disabled = true;
+        }
+        if (addBtn) {
+            addBtn.style.opacity = '0.5';
+            addBtn.disabled = true;
+        }
+        if (editBtn) {
+            editBtn.style.opacity = '0.5';
+            editBtn.disabled = true;
+        }
+        if (deleteBtn) {
+            deleteBtn.style.opacity = '0.5';
+            deleteBtn.disabled = true;
+        }
+        if (saveBtn) {
+            saveBtn.style.opacity = '1';
+            saveBtn.disabled = false;
+        }
     } else if (currentRole) {
         // Role Found State: View, Edit, Delete, and Cancel are active
-        if (viewBtn) viewBtn.style.opacity = '1';
-        if (addBtn) addBtn.style.opacity = '0.5';
-        if (editBtn) editBtn.style.opacity = '1';
-        if (deleteBtn) deleteBtn.style.opacity = '1';
-        if (saveBtn) saveBtn.style.opacity = '0.5';
+        if (viewBtn) {
+            viewBtn.style.opacity = '1';
+            viewBtn.disabled = false;
+        }
+        if (addBtn) {
+            addBtn.style.opacity = '0.5';
+            addBtn.disabled = true;
+        }
+        if (editBtn) {
+            editBtn.style.opacity = '1';
+            editBtn.disabled = false;
+        }
+        if (deleteBtn) {
+            deleteBtn.style.opacity = '1';
+            deleteBtn.disabled = false;
+        }
+        if (saveBtn) {
+            saveBtn.style.opacity = '0.5';
+            saveBtn.disabled = true;
+        }
     } else if (roleNotFound) {
         // Role Not Found State: View, Add, and Cancel are active
-        if (viewBtn) viewBtn.style.opacity = '1';
-        if (addBtn) addBtn.style.opacity = '1';
-        if (editBtn) editBtn.style.opacity = '0.5';
-        if (deleteBtn) deleteBtn.style.opacity = '0.5';
-        if (saveBtn) saveBtn.style.opacity = '0.5';
+        if (viewBtn) {
+            viewBtn.style.opacity = '1';
+            viewBtn.disabled = false;
+        }
+        if (addBtn) {
+            addBtn.style.opacity = '1';
+            addBtn.disabled = false;
+        }
+        if (editBtn) {
+            editBtn.style.opacity = '0.5';
+            editBtn.disabled = true;
+        }
+        if (deleteBtn) {
+            deleteBtn.style.opacity = '0.5';
+            deleteBtn.disabled = true;
+        }
+        if (saveBtn) {
+            saveBtn.style.opacity = '0.5';
+            saveBtn.disabled = true;
+        }
     } else {
         // Default State: only View and Cancel are active
-        if (viewBtn) viewBtn.style.opacity = '1';
-        if (addBtn) addBtn.style.opacity = '0.5';
-        if (editBtn) editBtn.style.opacity = '0.5';
-        if (deleteBtn) deleteBtn.style.opacity = '0.5';
-        if (saveBtn) saveBtn.style.opacity = '0.5';
+        if (viewBtn) {
+            viewBtn.style.opacity = '1';
+            viewBtn.disabled = false;
+        }
+        if (addBtn) {
+            addBtn.style.opacity = '0.5';
+            addBtn.disabled = true;
+        }
+        if (editBtn) {
+            editBtn.style.opacity = '0.5';
+            editBtn.disabled = true;
+        }
+        if (deleteBtn) {
+            deleteBtn.style.opacity = '0.5';
+            deleteBtn.disabled = true;
+        }
+        if (saveBtn) {
+            saveBtn.style.opacity = '0.5';
+            saveBtn.disabled = true;
+        }
     }
 }
 
@@ -1047,6 +1124,81 @@ style.textContent = `
             width: 100%;
             justify-content: center;
         }
+    }
+
+    /* Child Form Overlay Styles */
+    .child-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1050;
+    }
+
+    .child-overlay[aria-hidden="false"] {
+        display: flex;
+    }
+
+    .child-frame {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        width: 95vw;
+        height: 90vh;
+        max-width: 1400px;
+        min-width: 1000px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .child-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid #dee2e6;
+        background: #f8f9fa;
+        flex-shrink: 0;
+    }
+
+    .child-title {
+        font-weight: 600;
+        font-size: 16px;
+        color: #212529;
+    }
+
+    .child-close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        color: #6c757d;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .child-close-btn:hover {
+        background-color: #e9ecef;
+        color: #495057;
+    }
+
+    .child-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        flex: 1;
     }
 `;
 document.head.appendChild(style);
