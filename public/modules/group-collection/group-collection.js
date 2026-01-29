@@ -693,7 +693,7 @@
   /**
    * Select a center from search results
    */
-  function selectCenter(centerId, centerName) {
+  async function selectCenter(centerId, centerName) {
     if (formElements.centerIdField) formElements.centerIdField.value = centerId;
     if (formElements.centerNameField) formElements.centerNameField.value = centerName;
     closeSearchModal();
@@ -701,6 +701,12 @@
       title: 'Success', 
       variant: 'success' 
     });
+    
+    // Auto-load group details if both Branch ID and Center ID are filled
+    const branchId = formElements.branchIdField?.value.trim();
+    if (branchId && centerId) {
+      await loadGroupDetails();
+    }
   }
 
   /**
@@ -1718,7 +1724,10 @@
    */
   function enableCollectionSection() {
     // Enable Collection Details fields
-    if (formElements.valueDateField) formElements.valueDateField.disabled = false;
+    if (formElements.valueDateField) {
+      formElements.valueDateField.disabled = false;
+      formElements.valueDateField.removeAttribute('readonly');
+    }
     if (formElements.transactionTypeSelect) formElements.transactionTypeSelect.disabled = false;
     if (formElements.refField) formElements.refField.disabled = false;
     if (formElements.centerCollectionAcctIdField) formElements.centerCollectionAcctIdField.disabled = false;
@@ -2085,8 +2094,42 @@
     initSearchModal();
     ensureToastContainer();
     loadTransactionTypeDropdown();
+    initializeDatePicker();
     disableCollectionSection(); // Disable collection section on page load
     console.log('Group Collection module initialized');
+  }
+
+  /**
+   * Initialize Flatpickr date picker for Value Date field
+   */
+  function initializeDatePicker() {
+    if (formElements.valueDateField && typeof flatpickr !== 'undefined') {
+      const fpInstance = flatpickr(formElements.valueDateField, {
+        dateFormat: 'd M Y',
+        altInput: true,
+        altFormat: 'd M Y',
+        allowInput: false,
+        disableMobile: true,
+        onReady: function(selectedDates, dateStr, instance) {
+          // Style the calendar icon
+          instance.calendarContainer.style.boxShadow = '0 8px 18px rgba(44, 62, 80, 0.15)';
+        }
+      });
+      
+      // Make calendar icon clickable
+      const calendarIcon = formElements.valueDateField.parentElement.querySelector('.date-picker-icon');
+      if (calendarIcon) {
+        calendarIcon.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!formElements.valueDateField.disabled) {
+            fpInstance.open();
+          }
+        });
+      }
+      
+      console.log('Date picker initialized');
+    }
   }
 
   /**
