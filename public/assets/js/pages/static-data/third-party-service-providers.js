@@ -16,29 +16,6 @@
     lastLoadedRow: null,
   };
 
-  function setToast(message, variant = "info") {
-    const toast = qs("#formToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2400);
-  }
-
-  function setButtonDisabled(buttonEl, disabled) {
-    if (!buttonEl) return;
-    buttonEl.disabled = !!disabled;
-    if (disabled) {
-      buttonEl.setAttribute("disabled", "");
-      buttonEl.setAttribute("aria-disabled", "true");
-      buttonEl.classList.add("is-disabled");
-    } else {
-      buttonEl.removeAttribute("disabled");
-      buttonEl.setAttribute("aria-disabled", "false");
-      buttonEl.classList.remove("is-disabled");
-    }
-  }
-
   function getOperatorId() {
     try {
       const session = window.AuthService?.getSession?.();
@@ -57,6 +34,15 @@
     }
   }
 
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function formatMDYHMS(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+    return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
+
   function normKey(s) {
     return String(s ?? "")
       .trim()
@@ -71,12 +57,121 @@
     return s === "1" || s === "true" || s === "yes" || s === "y";
   }
 
-  function isMetaOnlyObject(obj) {
-    if (!obj || typeof obj !== "object") return false;
-    const keys = Object.keys(obj).map(normKey);
-    const hasMetaKeys = keys.some((k) => k === "eventid" || k === "updatecount" || k === "newdata" || k === "operatorid");
-    const hasBusinessKeys = keys.some((k) => k.includes("provider") || k.includes("service") || k.includes("account") || k.includes("currency") || k.includes("export") || k.includes("posting"));
-    return hasMetaKeys && !hasBusinessKeys;
+  function setToast(message, variant = "success") {
+    // Prefer SweetAlert2
+    if (window.Swal) {
+      const icon =
+        variant === "success"
+          ? "success"
+          : variant === "danger"
+            ? "error"
+            : variant === "warning"
+              ? "warning"
+              : "info";
+
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
+    // Fallback
+    const toast = qs("#formToast");
+    if (!toast) return;
+
+    toast.classList.remove("d-none", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info");
+    const bg =
+      variant === "success"
+        ? "text-bg-success"
+        : variant === "danger"
+          ? "text-bg-danger"
+          : variant === "warning"
+            ? "text-bg-warning"
+            : "text-bg-info";
+    toast.classList.add(bg);
+
+    const body = qs("#formToastBody", toast) || toast.querySelector(".toast-body") || toast;
+    body.textContent = message;
+
+    toast.classList.add("show");
+    window.setTimeout(() => {
+      toast.classList.remove("show");
+      toast.classList.add("d-none");
+    }, 2500);
+  }
+
+  function setButtonDisabled(buttonEl, disabled) {
+    if (!buttonEl) return;
+    buttonEl.disabled = !!disabled;
+    if (disabled) {
+      buttonEl.setAttribute("disabled", "");
+      buttonEl.setAttribute("aria-disabled", "true");
+      buttonEl.classList.add("is-disabled");
+    } else {
+      buttonEl.removeAttribute("disabled");
+      buttonEl.setAttribute("aria-disabled", "false");
+      buttonEl.classList.remove("is-disabled");
+    }
+  }
+
+  function qs(sel, root = document) {
+    return root.querySelector(sel);
+  }
+
+  function qsa(sel, root = document) {
+    return Array.from(root.querySelectorAll(sel));
+  }
+
+  function getActionButtons() {
+    return {
+      view: qs('[data-shell-mode="View"]'),
+      add: qs('[data-shell-mode="Add"]'),
+      edit: qs('[data-shell-mode="Update"]'),
+      del: qs('[data-tpsp-action="delete"]'),
+      save: qs('[data-tpsp-action="save"]'),
+      cancel: qs('[data-tpsp-action="cancel"]'),
+      search: qs('[data-tpsp-action="search"]'),
+    };
+  }
+
+  function clearFormAll() {
+    const form = qs("#third-party-service-providers-form");
+    if (!form) return;
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+      el.value = "";
+    });
+    state.hasLoaded = false;
+    state.canAddFromId = false;
+    state.lastLoadedRow = null;
+  }
+
+  function clearFormForAdd() {
+    const form = qs("#third-party-service-providers-form");
+    if (!form) return;
+    const keepId = qs("#ServiceProvider")?.value || "";
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.hasAttribute("data-always-enabled")) {
+        if (el.id === "ServiceProvider" || el.name === "ServiceProvider") el.value = keepId;
+        return;
+      }
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+      el.value = "";
+    });
+    state.hasLoaded = false;
+    state.canAddFromId = !!keepId;
   }
 
   function pickValue(obj, preferredKeys = [], keyFragments = []) {
@@ -92,91 +187,66 @@
     return undefined;
   }
 
+  function isMetaOnlyObject(obj) {
+    if (!obj || typeof obj !== "object") return false;
+    const keys = Object.keys(obj).map(normKey);
+    const hasMetaKeys = keys.some((k) => k === "eventid" || k === "updatecount" || k === "newdata" || k === "operatorid");
+    const hasBusinessKeys = keys.some((k) => k.includes("provider") || k.includes("service") || k.includes("account") || k.includes("currency"));
+    return hasMetaKeys && !hasBusinessKeys;
+  }
+
   function extractRow(payload) {
     if (!payload) return null;
     if (Array.isArray(payload)) return payload[0] || null;
-
     if (typeof payload === "object" && payload !== null) {
-      const datasets = [];
+      const datasetArrays = [];
       for (const [k, v] of Object.entries(payload)) {
         if (!Array.isArray(v) || !v.length) continue;
-        datasets.push({ key: k, value: v });
+        const nk = normKey(k);
+        const weight = nk === "details" || nk === "detail" ? 10 : nk.startsWith("details") ? 1 : 5;
+        datasetArrays.push({ key: k, value: v, weight });
       }
-
-      function scoreRow(row) {
-        if (!row || typeof row !== "object") return -9999;
-        if (isMetaOnlyObject(row)) return -9999;
-        const id = pickValue(row, ["ServiceProvider", "ID", "SystemSubID"], ["serviceprovider", "systemsubid", "provider", "id"]);
-        const desc = pickValue(row, ["Description"], ["description"]);
-        let score = 0;
-        if (id != null) score += 100;
-        if (desc != null) score += 25;
-        return score;
+      datasetArrays.sort((a, b) => b.weight - a.weight);
+      for (const ds of datasetArrays) {
+        const firstBusiness = ds.value.find((r) => r && typeof r === "object" && !isMetaOnlyObject(r));
+        if (firstBusiness) return firstBusiness;
       }
-
-      let best = null;
-      let bestScore = -9999;
-      for (const ds of datasets) {
-        for (const row of ds.value) {
-          const s = scoreRow(row);
-          if (s > bestScore) {
-            bestScore = s;
-            best = row;
-          }
-        }
-      }
-      if (best) return best;
-
-      const details = payload.Details || payload.details;
-      if (Array.isArray(details)) {
-        return details.find((r) => r && typeof r === "object" && !isMetaOnlyObject(r)) || null;
-      }
-      if (details && typeof details === "object" && !Array.isArray(details)) {
-        return isMetaOnlyObject(details) ? null : details;
-      }
-      return isMetaOnlyObject(payload) ? null : payload;
+      return null;
     }
-
     return null;
   }
 
   function applyDataToForm(row) {
     if (!row || typeof row !== "object") return;
 
-    const serviceProvider = pickValue(row, ["ServiceProvider", "ID", "SystemSubID"], ["serviceprovider", "systemsubid", "provider", "id"]);
+    const id = pickValue(row, ["ServiceProvider", "ID", "SystemSubID"], ["serviceprovider", "systemsubid", "provider", "id"]);
     const description = pickValue(row, ["Description"], ["description"]);
-
-    const accountId = pickValue(row, ["AccountId", "AccountID"], ["accountid"]);
+    const accountId = pickValue(row, ["AccountId", "AccountID", "GLAccountID"], ["accountid", "glaccountid"]);
     const accountName = pickValue(row, ["AccountName"], ["accountname"]);
-    const webService = pickValue(row, ["WebService", "WebServiceURL", "WebServiceUrl"], ["webservice"]);
-    const isLiveValidation = pickValue(row, ["IsLiveValidation"], ["islivevalidation", "livevalidation"]);
+    const webService = pickValue(row, ["WebService", "WebServiceURL"], ["webservice"]);
+    const isLiveValidation = pickValue(row, ["IsLiveValidation"], ["islivevalidation"]);
     const validationMethod = pickValue(row, ["ValidationMethod"], ["validationmethod"]);
     const postingMethod = pickValue(row, ["PostingMethod"], ["postingmethod"]);
-    const isExport = pickValue(row, ["IsExport"], ["isexport", "export"]);
+    const isExport = pickValue(row, ["IsExport"], ["isexport"]);
     const exportFormat = pickValue(row, ["ExportFormat"], ["exportformat"]);
-
     const currencyId = pickValue(row, ["CurrencyId", "CurrencyID"], ["currencyid"]);
     const currencyName = pickValue(row, ["CurrencyName"], ["currencyname"]);
 
     const createdBy = pickValue(row, ["CreatedBy"], ["createdby"]);
-    const createdOn = pickValue(row, ["CreatedOn", "CreatedDate"], ["createdon", "createddate"]);
+    const createdOn = pickValue(row, ["CreatedOn"], ["createdon"]);
     const supervisedBy = pickValue(row, ["SupervisedBy"], ["supervisedby"]);
-    const supervisedOn = pickValue(row, ["SupervisedOn", "SupervisedDate"], ["supervisedon", "superviseddate"]);
+    const supervisedOn = pickValue(row, ["SupervisedOn"], ["supervisedon"]);
 
-    if (serviceProvider != null) qs("#ServiceProvider") && (qs("#ServiceProvider").value = String(serviceProvider));
+    if (id != null) qs("#ServiceProvider") && (qs("#ServiceProvider").value = String(id));
     if (description != null) qs("#Description") && (qs("#Description").value = String(description));
-
     if (accountId != null) qs("#AccountId") && (qs("#AccountId").value = String(accountId));
     if (accountName != null) qs("#AccountName") && (qs("#AccountName").value = String(accountName));
     if (webService != null) qs("#WebService") && (qs("#WebService").value = String(webService));
-
     if (isLiveValidation != null) qs("#IsLiveValidation") && (qs("#IsLiveValidation").checked = coerceBool(isLiveValidation));
     if (validationMethod != null) qs("#ValidationMethod") && (qs("#ValidationMethod").value = String(validationMethod));
     if (postingMethod != null) qs("#PostingMethod") && (qs("#PostingMethod").value = String(postingMethod));
-
     if (isExport != null) qs("#IsExport") && (qs("#IsExport").checked = coerceBool(isExport));
     if (exportFormat != null) qs("#ExportFormat") && (qs("#ExportFormat").value = String(exportFormat));
-
     if (currencyId != null) qs("#CurrencyId") && (qs("#CurrencyId").value = String(currencyId));
     if (currencyName != null) qs("#CurrencyName") && (qs("#CurrencyName").value = String(currencyName));
 
@@ -192,129 +262,12 @@
     if (!window.ServiceLoader) throw new Error("ServiceLoader missing");
     await window.ServiceLoader.loadCore();
     await window.ServiceLoader.loadStaticDataService();
-    if (!window.StaticDataService?.getThirdPartyProvider) {
-      throw new Error("StaticDataService.getThirdPartyProvider is not available");
-    }
+    if (!window.StaticDataService?.getThirdPartyProvider) throw new Error("StaticDataService.getThirdPartyProvider is not available");
+    if (!window.StaticDataService?.addEditThirdPartyProvider) throw new Error("StaticDataService.addEditThirdPartyProvider is not available");
+    if (!window.StaticDataService?.deleteThirdPartyProvider) throw new Error("StaticDataService.deleteThirdPartyProvider is not available");
   }
 
-  function getActionButtons() {
-    return {
-      view: qs('[data-shell-mode="View"]'),
-      add: qs('[data-shell-mode="Add"]'),
-      edit: qs('[data-shell-mode="Update"]'),
-      del: qs('[data-tpsp-action="delete"]'),
-      save: qs('[data-tpsp-action="save"]'),
-      cancel: qs('[data-tpsp-action="cancel"]'),
-      search: qs('[data-tpsp-action="search"]'),
-    };
-  }
-
-  function updateActionButtons() {
-    const { view, add, edit, del, save, cancel } = getActionButtons();
-
-    setButtonDisabled(view, false);
-
-    const isEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
-    const canCancelInView = state.hasLoaded || state.canAddFromId;
-
-    setButtonDisabled(add, !(state.mode === MODES.VIEW && state.canAddFromId));
-    setButtonDisabled(edit, !(state.mode === MODES.VIEW && state.hasLoaded));
-    setButtonDisabled(del, !(state.mode === MODES.VIEW && state.hasLoaded));
-    setButtonDisabled(save, !isEditable);
-    setButtonDisabled(cancel, !(isEditable || (state.mode === MODES.VIEW && canCancelInView)));
-  }
-
-  function clearFormData(opts = {}) {
-    const form = qs("#third-party-service-providers-form");
-    if (!form) return;
-    const keepId = opts.keepId !== false;
-    qsa("input, select, textarea", form).forEach((el) => {
-      if (el.hasAttribute("data-always-enabled")) {
-        if (!keepId && (el.id === "ServiceProvider" || el.name === "ServiceProvider")) {
-          el.value = "";
-        }
-        return;
-      }
-      if (el.type === "checkbox" || el.type === "radio") {
-        el.checked = false;
-        return;
-      }
-      el.value = "";
-    });
-    state.hasLoaded = false;
-    state.canAddFromId = false;
-    state.lastLoadedRow = null;
-  }
-
-  function clearFormForAdd() {
-    const keepId = qs("#ServiceProvider")?.value?.trim() || "";
-    clearFormData({ keepId: true });
-    if (qs("#ServiceProvider")) qs("#ServiceProvider").value = keepId;
-    state.canAddFromId = !!keepId;
-  }
-
-  async function handleViewOrSearch() {
-    if (state.isBusy) return;
-    const id = qs("#ServiceProvider")?.value?.trim() || "";
-    if (!id) {
-      setToast("Enter Service Provider.", "warning");
-      return;
-    }
-
-    state.isBusy = true;
-    setToast("Loading...", "info");
-    try {
-      await ensureServicesLoaded();
-
-      const resp = await window.StaticDataService.getThirdPartyProvider({
-        ID: id,
-        OurBranchID: getBranchId(),
-        OperatorID: getOperatorId(),
-      });
-
-      if (resp && typeof resp.success === "boolean" && !resp.success) {
-        clearFormData({ keepId: true });
-        state.canAddFromId = true;
-        setMode(MODES.VIEW);
-        const msg = resp.message || "Request failed.";
-        const code = resp.code ? ` (${resp.code})` : "";
-        setToast(`${msg}${code}`, "danger");
-        return;
-      }
-
-      const payload = resp?.data ?? resp?.Details ?? resp;
-      const row = extractRow(payload);
-      if (!row) {
-        clearFormData({ keepId: true });
-        state.canAddFromId = true;
-        setMode(MODES.VIEW);
-        setToast("Record not found. Click Add.", "warning");
-        return;
-      }
-
-      applyDataToForm(row);
-      state.hasLoaded = true;
-      state.canAddFromId = false;
-      setMode(MODES.VIEW);
-      setToast("Loaded.", "success");
-    } catch (e) {
-      console.error(e);
-      setToast(e?.message || "Failed to load.", "danger");
-    } finally {
-      state.isBusy = false;
-      updateActionButtons();
-    }
-  }
-
-  function qs(sel, root = document) {
-    return root.querySelector(sel);
-  }
-
-  function qsa(sel, root = document) {
-    return Array.from(root.querySelectorAll(sel));
-  }
-
-  function setMode(nextMode) {
+  function setMode(nextMode, { initial = false } = {}) {
     state.mode = nextMode;
 
     const pill = qs("[data-page-function-pill]");
@@ -323,136 +276,249 @@
     const form = qs("#third-party-service-providers-form");
     if (!form) return;
 
-    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
+    const fields = qsa("input, select, textarea", form);
+    const isFormEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
 
-    qsa("input, select, textarea", form).forEach((el) => {
+    for (const el of fields) {
       if (el.hasAttribute("data-always-enabled")) {
         el.disabled = false;
-        return;
+        continue;
       }
-      el.disabled = !isEditable;
-    });
+      el.disabled = !isFormEditable;
+    }
 
-    // Keep search buttons enabled in all modes.
-    qsa("[data-always-enabled]", form).forEach((el) => {
-      el.disabled = false;
-    });
+    qsa("button[data-always-enabled]", form).forEach((b) => (b.disabled = false));
 
-    const saveBtn = qs('[data-tpsp-action="save"]');
-    if (saveBtn) saveBtn.disabled = !isEditable;
+    const { view, add, edit, del, save, cancel } = getActionButtons();
+    setButtonDisabled(view, true);
+    setButtonDisabled(add, true);
+    setButtonDisabled(edit, true);
+    setButtonDisabled(del, true);
+    setButtonDisabled(save, true);
+    setButtonDisabled(cancel, true);
 
-    updateActionButtons();
+    if (initial) {
+      setButtonDisabled(view, false);
+      return;
+    }
+
+    if (nextMode === MODES.VIEW) {
+      const canCancelInView = state.hasLoaded || state.canAddFromId;
+      setButtonDisabled(cancel, !canCancelInView);
+      setButtonDisabled(add, !state.canAddFromId);
+      setButtonDisabled(edit, !state.hasLoaded);
+      setButtonDisabled(del, !state.hasLoaded);
+      return;
+    }
+
+    if (nextMode === MODES.ADD || nextMode === MODES.UPDATE) {
+      setButtonDisabled(save, false);
+      setButtonDisabled(cancel, false);
+      setButtonDisabled(del, !(state.hasLoaded && nextMode === MODES.UPDATE));
+    }
   }
 
-  function bindModeButtons() {
+  async function handleSearchOrView(options = {}) {
+    const quiet = !!options.quiet;
+    const id = qs("#ServiceProvider")?.value?.trim() || "";
+    if (!id) {
+      if (!quiet) setToast("Enter Service Provider ID.", "warning");
+      return;
+    }
+
+    try {
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.getThirdPartyProvider({
+        ID: id,
+        OurBranchID: getBranchId(),
+        OperatorID: getOperatorId()
+      });
+
+      if (!result?.success) {
+        state.hasLoaded = false;
+        state.canAddFromId = true;
+        clearFormForAdd();
+        setMode(MODES.VIEW);
+        if (!quiet) setToast("Record doesn't exist.", "warning");
+        return;
+      }
+
+      const row = extractRow(result.data);
+      if (!row) {
+        state.hasLoaded = false;
+        state.canAddFromId = true;
+        clearFormForAdd();
+        setMode(MODES.VIEW);
+        if (!quiet) setToast("Record doesn't exist.", "warning");
+        return;
+      }
+
+      applyDataToForm(row);
+      state.hasLoaded = true;
+      state.canAddFromId = false;
+      setMode(MODES.VIEW);
+      if (!quiet) setToast("Loaded.", "success");
+    } catch (e) {
+      console.error(e);
+      if (!quiet) setToast(e?.message || "Failed to load.", "danger");
+    }
+  }
+
+  async function handleSave() {
+    if (state.mode === MODES.VIEW) return;
+
+    const form = qs("#third-party-service-providers-form");
+    if (form && typeof form.reportValidity === "function") {
+      if (!form.reportValidity()) {
+        setToast("Please fill the required fields.", "warning");
+        return;
+      }
+    }
+
+    const id = qs("#ServiceProvider")?.value?.trim() || "";
+    if (!id) {
+      setToast("Enter Service Provider ID.", "warning");
+      return;
+    }
+
+    const now = new Date();
+    const operatorId = getOperatorId();
+    const createdByExisting = qs("#CreatedBy")?.value?.trim() || "";
+    const createdOnExisting = qs("#CreatedOn")?.value?.trim() || "";
+    const supervisedByExisting = qs("#SupervisedBy")?.value?.trim() || "";
+    const supervisedOnExisting = qs("#SupervisedOn")?.value?.trim() || "";
+
+    const requestData = {
+      ID: id,
+      Description: qs("#Description")?.value?.trim() || "",
+      GLAccountID: qs("#AccountId")?.value?.trim() || "",
+      WebService: qs("#WebService")?.value?.trim() || "",
+      IsLiveValidation: qs("#IsLiveValidation")?.checked ? 1 : 0,
+      ValidationMethod: qs("#ValidationMethod")?.value?.trim() || "",
+      PostingMethod: qs("#PostingMethod")?.value?.trim() || "",
+      IsExport: qs("#IsExport")?.checked ? 1 : 0,
+      ExportFormat: qs("#ExportFormat")?.value?.trim() || "",
+      CurrencyID: qs("#CurrencyId")?.value?.trim() || "",
+      CreatedBy: createdByExisting || operatorId,
+      CreatedOn: createdOnExisting || formatMDYHMS(now),
+      ModifiedBy: operatorId,
+      ModifiedOn: formatMDYHMS(now),
+      SupervisedBy: supervisedByExisting || operatorId,
+      SupervisedOn: supervisedOnExisting || formatMDYHMS(now),
+      NewRecord: state.mode === MODES.ADD ? 1 : 0,
+    };
+
+    try {
+      setToast("Saving...", "info");
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.addEditThirdPartyProvider(requestData);
+
+      if (!result?.success) {
+        setToast(result?.message || "Save failed.", "danger");
+        return;
+      }
+
+      setToast("Saved.", "success");
+      clearFormAll();
+      setMode(MODES.VIEW, { initial: true });
+    } catch (e) {
+      console.error(e);
+      setToast(e?.message || "Save failed.", "danger");
+    }
+  }
+
+  async function handleDelete() {
+    if (!state.hasLoaded) {
+      setToast("Load a record before deleting.", "warning");
+      return;
+    }
+
+    const id = qs("#ServiceProvider")?.value?.trim() || "";
+    if (!id) return;
+
+    const confirmed = await (window.Swal ?
+      window.Swal.fire({
+        title: 'Are you sure?',
+        text: `Delete Service Provider '${id}'?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'No, keep it'
+      }).then(res => res.isConfirmed) :
+      window.confirm(`Delete Service Provider '${id}'?`));
+
+    if (!confirmed) return;
+
+    try {
+      setToast("Deleting...", "info");
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.deleteThirdPartyProvider({
+        ID: id,
+        NewRecord: 0
+      });
+
+      if (!result?.success) {
+        setToast(result?.message || "Delete failed.", "danger");
+        return;
+      }
+
+      setToast("Deleted.", "success");
+      clearFormAll();
+      setMode(MODES.VIEW, { initial: true });
+    } catch (e) {
+      console.error(e);
+      setToast(e?.message || "Delete failed.", "danger");
+    }
+  }
+
+  function bindActions() {
+    const { search, view, cancel, save, del } = getActionButtons();
+
+    search?.addEventListener("click", () => void handleSearchOrView());
+    view?.addEventListener("click", () => void handleSearchOrView());
+
+    cancel?.addEventListener("click", () => {
+      clearFormAll();
+      setMode(MODES.VIEW, { initial: true });
+      setToast("Cleared.", "info");
+    });
+
+    save?.addEventListener("click", () => void handleSave());
+    del?.addEventListener("click", () => void handleDelete());
+
     qsa("[data-shell-mode]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
+        if (!next || next === "View") return;
 
         const nextMode = MODES[next.toUpperCase()];
-
-        if (nextMode === MODES.VIEW) {
-          const id = qs("#ServiceProvider")?.value?.trim() || "";
-          if (id) {
-            await handleViewOrSearch();
-            return;
-          }
-          setMode(MODES.VIEW);
-          return;
-        }
-
         if (nextMode === MODES.ADD) {
-          const id = qs("#ServiceProvider")?.value?.trim() || "";
-          if (!id) {
-            setToast("Enter Service Provider first.", "warning");
+          if (!qs("#ServiceProvider")?.value?.trim()) {
+            setToast("Enter Service Provider ID first.", "warning");
             return;
           }
-
-          // Only allow Add if View/Search established it does not exist.
           if (!state.canAddFromId) {
-            setToast("Click View/Search first to confirm it doesn't exist.", "warning");
+            setToast("Establish the record doesn't exist (Search) before adding.", "warning");
             return;
           }
-
           clearFormForAdd();
           setMode(MODES.ADD);
-          setToast("Add mode (save not wired yet).", "info");
-          return;
-        }
-
-        if (nextMode === MODES.UPDATE) {
+          setToast("Add mode.", "info");
+        } else if (nextMode === MODES.UPDATE) {
           if (!state.hasLoaded) {
-            setToast("Load a record first (View/Search) before editing.", "warning");
+            setToast("Search/Load a record first.", "warning");
             return;
           }
           setMode(MODES.UPDATE);
-          setToast("Edit mode (save not wired yet).", "info");
-          return;
+          setToast("Edit mode.", "info");
         }
-
-        setMode(nextMode);
       });
     });
   }
 
-  function bindActions() {
-    const { save, cancel, del, search, view } = getActionButtons();
-
-    search?.addEventListener("click", () => void handleViewOrSearch());
-    view?.addEventListener("click", () => void handleViewOrSearch());
-
-    qs("#ServiceProvider")?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleViewOrSearch();
-      }
-    });
-
-    save?.addEventListener("click", () => {
-      if (state.mode === MODES.VIEW) return;
-      setToast("Save not wired yet for this screen.", "warning");
-    });
-
-    cancel?.addEventListener("click", () => {
-      if (state.mode === MODES.ADD) {
-        clearFormForAdd();
-        setMode(MODES.VIEW);
-        setToast("Cancelled.", "info");
-        return;
-      }
-
-      if (state.mode === MODES.UPDATE) {
-        if (state.lastLoadedRow) {
-          applyDataToForm(state.lastLoadedRow);
-          state.hasLoaded = true;
-        }
-        setMode(MODES.VIEW);
-        setToast("Cancelled.", "info");
-        return;
-      }
-
-      clearFormData({ keepId: false });
-      setMode(MODES.VIEW);
-      setToast("Cleared.", "info");
-    });
-
-    del?.addEventListener("click", () => {
-      setToast("Delete not wired yet for this screen.", "warning");
-    });
-  }
-
-  window.addEventListener("load", () => {
-    bindModeButtons();
+  window.addEventListener("load", async () => {
     bindActions();
-    setMode(MODES.VIEW);
-    updateActionButtons();
-
-    // Best-effort preload.
-    try {
-      void ensureServicesLoaded();
-    } catch {
-      // ignore
-    }
+    setMode(MODES.VIEW, { initial: true });
+    try { await ensureServicesLoaded(); } catch (e) { console.warn(e); }
   });
 })();

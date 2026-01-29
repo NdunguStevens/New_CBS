@@ -20,6 +20,7 @@
       await ServiceLoader.loadCore();
       await ServiceLoader.loadCommonServices();
       await ServiceLoader.loadUIComponents(['lookupField']);
+      await ServiceLoader.loadClientDocumentService();
       
       const basePath = ServiceLoader.getBasePath();
       await ServiceLoader.loadScripts([
@@ -698,8 +699,10 @@
         scope: CLIENT_SCOPE.INDIVIDUAL,
         scopeTokens: deriveScopeTokens(),
         posting: false,
-        editing: { relations: null, employment: null },
+        editing: { relations: null, employment: null, documents: null },
         selectedRelationIndex: null,
+        selectedDocumentIndex: null,
+        currentDocumentData: null,
         pageFunction: "Add",
         requestCode: "",
         prefillClientId: ""
@@ -707,7 +710,8 @@
 
       this.collections = {
         relations: [],
-        employment: []
+        employment: [],
+        documents: []
       };
 
       this.collapsibles = new Map();
@@ -1110,8 +1114,23 @@
       }
 
       if (this.servicesBody) {
-        this.servicesBody.addEventListener("change", (event) => {
-          const checkbox = event.target.closest("[data-service-checkbox]");
+        this.servicesBody.addEventListener("click", (event) => {
+          // Find the checkbox - either clicked directly or find it in the row
+          let checkbox = null;
+          if (event.target.matches('[data-service-checkbox]')) {
+            checkbox = event.target;
+          } else if (event.target.type === 'checkbox' && event.target.hasAttribute('data-service-checkbox')) {
+            checkbox = event.target;
+          } else {
+            const row = event.target.closest('tr');
+            if (row) {
+              checkbox = row.querySelector('[data-service-checkbox]');
+              // If clicking on row (not checkbox), toggle the checkbox
+              if (checkbox && event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+              }
+            }
+          }
           if (!checkbox) return;
           const serviceId = checkbox.dataset.serviceId;
           const isChecked = checkbox.checked;
@@ -1124,8 +1143,23 @@
       }
 
       if (this.productsBody) {
-        this.productsBody.addEventListener("change", (event) => {
-          const checkbox = event.target.closest("[data-product-checkbox]");
+        this.productsBody.addEventListener("click", (event) => {
+          // Find the checkbox - either clicked directly or find it in the row
+          let checkbox = null;
+          if (event.target.matches('[data-product-checkbox]')) {
+            checkbox = event.target;
+          } else if (event.target.type === 'checkbox' && event.target.hasAttribute('data-product-checkbox')) {
+            checkbox = event.target;
+          } else {
+            const row = event.target.closest('tr');
+            if (row) {
+              checkbox = row.querySelector('[data-product-checkbox]');
+              // If clicking on row (not checkbox), toggle the checkbox
+              if (checkbox && event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+              }
+            }
+          }
           if (!checkbox) return;
           const key = checkbox.dataset.productKey || "";
           const target = (this.products || []).find((product) => `${product.productTypeId || ""}::${product.id || ""}` === key);
@@ -1750,12 +1784,19 @@
 
     saveRelationFromForm() {
       const root = this.form.querySelector("[data-relations-form]");
-      if (!root) return;
+      if (!root) {
+        console.warn("[ClientMaintenance] Relations form root not found");
+        return;
+      }
 
       const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
 
-      const relatedClientId = root.querySelector('[data-relation-field="RelatedClientID"]').value.trim();
-      const relationId = root.querySelector('[data-relation-field="RelationID"]').value;
+      const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
+      const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
+      
+      const relatedClientId = relatedClientIdEl?.value?.trim() || "";
+      const relationId = relationIdEl?.value || "";
+      
       if (!relatedClientId || !relationId) {
         this.showToast("Client Relation and Relation are required.", "danger");
         return;
@@ -1777,25 +1818,25 @@
         ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
         ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
         RelatedClientID: relatedClientId,
-        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]').value || "",
+        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
         RelationID: relationId,
-        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]').value || "",
+        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
         IdentificationTypeLabel: idTypeLabel,
-        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]').value.trim(),
+        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
         RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
-        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]').value, 0),
-        Remarks: root.querySelector('[data-relation-field="Remarks"]').value.trim(),
+        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
+        Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
         UpdateCount: previous?.UpdateCount ?? null,
 
-        TitleID: root.querySelector('[data-relation-field="TitleID"]').value || "",
+        TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
         TitleLabel: titleLabel,
-        FirstName: root.querySelector('[data-relation-field="FirstName"]').value.trim(),
-        MiddleName: root.querySelector('[data-relation-field="MiddleName"]').value.trim(),
-        LastName: root.querySelector('[data-relation-field="LastName"]').value.trim(),
-        GenderID: root.querySelector('[data-relation-field="GenderID"]').value || "",
+        FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
+        MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
+        LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
+        GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
         GenderLabel: genderLabel,
-        Email: root.querySelector('[data-relation-field="Email"]').value.trim(),
-        Mobile: root.querySelector('[data-relation-field="Mobile"]').value.trim()
+        Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
+        Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
       };
 
       if (entry.SharePercent < 0 || entry.SharePercent > 100) {
@@ -1903,21 +1944,374 @@
     }
 
     bindDocumentEvents() {
-      const addButton = this.form.querySelector("[data-document-action='add']");
-      addButton?.addEventListener("click", () => this.addDocumentRow());
-      const documentsTable = this.form.querySelector('[data-table="documents"] tbody');
-      documentsTable?.addEventListener("click", (event) => {
-        const row = event.target.closest("[data-document-row]");
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+
+      // Initialize lookups for the document form
+      window.initLookupFields?.(root);
+
+      root.querySelector("[data-document-action='lookup-document']")?.addEventListener("click", (event) => {
+        event.preventDefault();
+        // TODO: Implement document lookup if needed
+        this.showToast("Document lookup not yet implemented.", "info");
+      });
+
+      root.querySelector("[data-document-action='lookup-receiver']")?.addEventListener("click", (event) => {
+        event.preventDefault();
+        // Open client lookup for Received By field
+        const prefill = root.querySelector('[data-document-field="ReceivedBy"]')?.value || "";
+        this.openLookupForDocumentReceiver(prefill);
+      });
+
+      root.querySelector("[data-document-action='new']")?.addEventListener("click", () => this.resetDocumentsForm(true));
+      root.querySelector("[data-document-action='clear']")?.addEventListener("click", () => this.resetDocumentsForm(false));
+      root.querySelector("[data-document-action='alter']")?.addEventListener("click", () => this.alterSelectedDocument());
+      root.querySelector("[data-document-action='remove']")?.addEventListener("click", () => this.removeSelectedDocument());
+      root.querySelector("[data-document-action='update']")?.addEventListener("click", () => this.saveDocumentFromForm());
+
+      // Preview and Download buttons for current document being edited
+      root.querySelector("[data-document-action='preview']")?.addEventListener("click", () => this.previewCurrentDocument());
+      root.querySelector("[data-document-action='download']")?.addEventListener("click", () => this.downloadCurrentDocument());
+
+      // Handle file input change
+      const fileInput = root.querySelector('[data-document-field="Image"]');
+      fileInput?.addEventListener("change", (event) => this.handleDocumentFileUpload(event.target.files));
+
+      const table = this.form.querySelector('[data-table="documents"]');
+      table?.addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-index]");
         if (!row) return;
-        if (event.target.closest("[data-document-remove]")) {
-          row.remove();
-          this.renumberDocuments();
-        } else if (event.target.closest("[data-document-preview]") && row.__docData?.sImage) {
-          this.previewDocument(row.__docData);
-        } else if (event.target.closest("[data-document-download]") && row.__docData?.sImage) {
-          this.downloadDocument(row.__docData);
+        
+        // Handle action button clicks
+        const index = Number(row.dataset.index);
+        if (event.target.closest("[data-action='preview']")) {
+          this.previewDocumentAtIndex(index);
+          return;
+        }
+        if (event.target.closest("[data-action='download']")) {
+          this.downloadDocumentAtIndex(index);
+          return;
+        }
+        if (event.target.closest("[data-action='delete']")) {
+          this.setSelectedDocumentIndex(index);
+          this.removeSelectedDocument();
+          return;
+        }
+        
+        this.setSelectedDocumentIndex(index);
+      });
+
+      table?.addEventListener("dblclick", (event) => {
+        const row = event.target.closest("tr[data-index]");
+        if (!row) return;
+        this.setSelectedDocumentIndex(Number(row.dataset.index));
+        this.alterSelectedDocument();
+      });
+    }
+
+    openLookupForDocumentReceiver(prefill = "") {
+      if (!this.lookupModal?.isReady?.()) {
+        this.showToast("Client lookup is not available.", "danger");
+        return;
+      }
+
+      const previousHandler = this.lookupModal.onSelect;
+      this.lookupModal.onSelect = (record) => {
+        const root = this.form.querySelector("[data-documents-form]");
+        const receiverId = record?.ClientID ? String(record.ClientID).trim() : "";
+        if (root && receiverId) {
+          const receiverField = root.querySelector('[data-document-field="ReceivedBy"]');
+          if (receiverField) receiverField.value = receiverId;
+        }
+        this.lookupModal.onSelect = previousHandler;
+      };
+
+      this.lookupModal.open(prefill);
+    }
+
+    setSelectedDocumentIndex(index) {
+      if (Number.isNaN(index)) return;
+      this.state.selectedDocumentIndex = index;
+      const tbody = this.form.querySelector('[data-table="documents"] tbody');
+      if (!tbody) return;
+      Array.from(tbody.querySelectorAll("tr[data-index]")).forEach((tr) => {
+        tr.classList.toggle("is-selected", tr.dataset.index === String(index));
+      });
+    }
+
+    resetDocumentsForm(resetAll = false) {
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+      root.querySelectorAll("[data-document-field]").forEach((field) => {
+        if (field.type === "file") {
+          field.value = "";
+        } else {
+          field.value = "";
         }
       });
+      this.state.editing.documents = null;
+      this.state.currentDocumentData = null;
+      this.updateDocumentFileActionsVisibility();
+    }
+
+    alterSelectedDocument() {
+      const index = this.state.selectedDocumentIndex;
+      if (index === null || index === undefined || index < 0) {
+        this.showToast("Select a document row to alter.", "warning");
+        return;
+      }
+      const entry = this.collections.documents[index];
+      if (!entry) return;
+
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+
+      root.querySelector('[data-document-field="DocumentID"]').value = entry.DocumentID || "";
+      root.querySelector('[data-document-field="DocumentTypeID"]').value = entry.DocumentTypeID || "";
+      root.querySelector('[data-document-field="LocationID"]').value = entry.LocationID || "";
+      root.querySelector('[data-document-field="Remarks"]').value = entry.Remarks || "";
+      root.querySelector('[data-document-field="ReceivedBy"]').value = entry.ReceivedBy || "";
+      root.querySelector('[data-document-field="ReceivedDate"]').value = toDateInputValue(entry.ReceivedDate) || "";
+
+      this.state.editing.documents = index;
+      this.state.currentDocumentData = { ...entry };
+      this.updateDocumentFileActionsVisibility();
+    }
+
+    removeSelectedDocument() {
+      const index = this.state.selectedDocumentIndex;
+      if (index === null || index === undefined || index < 0) {
+        this.showToast("Select a document row to remove.", "warning");
+        return;
+      }
+      const entry = this.collections.documents[index];
+      if (!entry) return;
+
+      if (this.state.pageFunction === "Update" && (entry.ID ?? entry.DocumentRecordID)) {
+        entry.__deleted = true;
+      } else {
+        this.collections.documents.splice(index, 1);
+      }
+
+      this.state.selectedDocumentIndex = null;
+      this.state.editing.documents = null;
+      this.resetDocumentsForm(false);
+      this.renderDocumentsTable();
+    }
+
+    async handleDocumentFileUpload(files) {
+      const file = files?.[0];
+      if (!file) return;
+      try {
+        const mimeType = resolveMimeType(file);
+        const base64 = await this.readFileAsBase64(file);
+        this.state.currentDocumentData = {
+          ...(this.state.currentDocumentData || {}),
+          sImage: base64,
+          MimeType: mimeType,
+          fileName: file.name,
+          CreatedOn: this.state.currentDocumentData?.CreatedOn || new Date().toISOString(),
+          CreatedBy: this.state.currentDocumentData?.CreatedBy || this.session?.name || "System"
+        };
+        this.updateDocumentFileActionsVisibility();
+      } catch (error) {
+        console.error(error);
+        this.showToast("Unable to read the selected document.", "danger");
+      }
+    }
+
+    saveDocumentFromForm() {
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+
+      const previous = this.state.editing.documents !== null ? this.collections.documents[this.state.editing.documents] : null;
+
+      // Get all field values
+      const docIdSelect = root.querySelector('[data-document-field="DocumentID"]');
+      const docTypeSelect = root.querySelector('[data-document-field="DocumentTypeID"]');
+      const locationSelect = root.querySelector('[data-document-field="LocationID"]');
+      const receivedByInput = root.querySelector('[data-document-field="ReceivedBy"]');
+      const receivedDateInput = root.querySelector('[data-document-field="ReceivedDate"]');
+
+      const documentId = docIdSelect?.value || "";
+      const documentTypeId = docTypeSelect?.value || "";
+      const locationId = locationSelect?.value || "";
+      const receivedBy = receivedByInput?.value?.trim() || "";
+      const receivedDate = receivedDateInput?.value || "";
+
+      // Check if we have file data (either new upload or existing)
+      const hasFileData = !!(this.state.currentDocumentData?.sImage || previous?.sImage);
+
+      // Validate all mandatory fields
+      const errors = [];
+      if (!documentId) errors.push("Document ID");
+      if (!documentTypeId) errors.push("Document Type");
+      if (!locationId) errors.push("Location");
+      if (!hasFileData) errors.push("Document Image");
+      if (!receivedBy) errors.push("Received By");
+      if (!receivedDate) errors.push("Received Date");
+
+      if (errors.length > 0) {
+        this.showToast(`Please fill in required fields: ${errors.join(", ")}`, "danger");
+        return;
+      }
+
+      // Get labels for display
+      const docIdLabel = docIdSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+      const docTypeLabel = docTypeSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+      const locationLabel = locationSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+
+      const entry = {
+        ID: previous?.ID ?? previous?.DocumentRecordID ?? null,
+        DocumentRecordID: previous?.DocumentRecordID ?? previous?.ID ?? null,
+        DocumentID: documentId,
+        DocumentIDLabel: docIdLabel,
+        DocumentTypeID: documentTypeId,
+        DocumentTypeLabel: docTypeLabel,
+        LocationID: locationId,
+        LocationLabel: locationLabel,
+        Remarks: root.querySelector('[data-document-field="Remarks"]').value.trim(),
+        ReceivedBy: receivedBy,
+        ReceivedDate: receivedDate,
+        UpdateCount: previous?.UpdateCount ?? null,
+        // File data
+        sImage: this.state.currentDocumentData?.sImage || previous?.sImage || "",
+        MimeType: this.state.currentDocumentData?.MimeType || previous?.MimeType || "",
+        fileName: this.state.currentDocumentData?.fileName || previous?.fileName || "",
+        CreatedOn: previous?.CreatedOn || new Date().toISOString(),
+        CreatedBy: previous?.CreatedBy || this.session?.name || "System"
+      };
+
+      if (this.state.editing.documents !== null) {
+        this.collections.documents[this.state.editing.documents] = entry;
+      } else {
+        this.collections.documents.push(entry);
+      }
+
+      this.resetDocumentsForm(true);
+      this.renderDocumentsTable();
+    }
+
+    renderDocumentsTable() {
+      const tbody = this.form.querySelector('[data-table="documents"] tbody');
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      const rows = this.collections.documents || [];
+      const visibleRows = rows.filter(r => !r.__deleted);
+      
+      visibleRows.forEach((entry, displayIndex) => {
+        const actualIndex = rows.indexOf(entry);
+        const hasFile = !!(entry.sImage || entry.fileName || entry.filePath);
+        const tr = document.createElement("tr");
+        tr.dataset.index = String(actualIndex);
+        tr.classList.toggle("is-selected", this.state.selectedDocumentIndex === actualIndex);
+        tr.innerHTML = `
+          <td>${entry.DocumentIDLabel || entry.DocumentID || ""}</td>
+          <td>${entry.DocumentTypeLabel || entry.DocumentTypeID || ""}</td>
+          <td>${entry.LocationLabel || entry.LocationID || ""}</td>
+          <td>${entry.Remarks || ""}</td>
+          <td>${entry.ReceivedBy || ""}</td>
+          <td>${entry.ReceivedDate ? toDateInputValue(entry.ReceivedDate) : ""}</td>
+          <td class="text-end text-nowrap">
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary" data-action="preview" title="Preview" ${hasFile ? '' : 'disabled'}>
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="btn btn-outline-success" data-action="download" title="Download" ${hasFile ? '' : 'disabled'}>
+                <i class="bi bi-download"></i>
+              </button>
+              <button type="button" class="btn btn-outline-danger" data-action="delete" title="Delete">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (!visibleRows.length) {
+        const empty = document.createElement("tr");
+        empty.innerHTML = `<td colspan="7" class="text-center text-muted">No records to display.</td>`;
+        tbody.appendChild(empty);
+      }
+    }
+
+    // Preview/Download for current document being edited
+    previewCurrentDocument() {
+      const doc = this.state.currentDocumentData;
+      if (!doc?.sImage && !doc?.filePath) {
+        // Check if we're editing an existing document
+        if (this.state.editing.documents !== null) {
+          const existing = this.collections.documents[this.state.editing.documents];
+          if (existing?.sImage || existing?.filePath) {
+            this.previewDocument(existing);
+            return;
+          }
+        }
+        this.showToast("No document to preview.", "warning");
+        return;
+      }
+      this.previewDocument(doc);
+    }
+
+    downloadCurrentDocument() {
+      const doc = this.state.currentDocumentData;
+      if (!doc?.sImage && !doc?.filePath) {
+        // Check if we're editing an existing document
+        if (this.state.editing.documents !== null) {
+          const existing = this.collections.documents[this.state.editing.documents];
+          if (existing?.sImage || existing?.filePath) {
+            this.downloadDocument(existing);
+            return;
+          }
+        }
+        this.showToast("No document to download.", "warning");
+        return;
+      }
+      this.downloadDocument(doc);
+    }
+
+    // Preview/Download by table row index
+    previewDocumentAtIndex(index) {
+      const doc = this.collections.documents[index];
+      if (!doc?.sImage && !doc?.filePath) {
+        this.showToast("No document file available to preview.", "warning");
+        return;
+      }
+      this.previewDocument(doc);
+    }
+
+    downloadDocumentAtIndex(index) {
+      const doc = this.collections.documents[index];
+      if (!doc?.sImage && !doc?.filePath) {
+        this.showToast("No document file available to download.", "warning");
+        return;
+      }
+      this.downloadDocument(doc);
+    }
+
+    // Update file action buttons visibility
+    updateDocumentFileActionsVisibility() {
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+      const actionsContainer = root.querySelector("[data-document-file-actions]");
+      if (!actionsContainer) return;
+      
+      const hasFile = !!(this.state.currentDocumentData?.sImage || 
+        this.state.currentDocumentData?.filePath ||
+        (this.state.editing.documents !== null && (this.collections.documents[this.state.editing.documents]?.sImage || this.collections.documents[this.state.editing.documents]?.filePath)));
+      
+      actionsContainer.style.display = hasFile ? "flex" : "none";
+    }
+
+    clearDocumentsTable() {
+      const tbody = this.form.querySelector('[data-table="documents"] tbody');
+      if (tbody) tbody.innerHTML = "";
+      this.collections.documents = [];
+      this.state.selectedDocumentIndex = null;
+      this.state.editing.documents = null;
+      this.resetDocumentsForm(true);
     }
 
     bootstrapAddresses(addresses = null) {
@@ -2257,62 +2651,6 @@
       return this.totalDirectorShare(editingIndex) + readNumber(nextShare) > 100;
     }
 
-    addDocumentRow(data = null) {
-      const template = document.getElementById("document-row-template");
-      const tbody = this.form.querySelector('[data-table="documents"] tbody');
-      if (!template || !tbody) return;
-      const row = template.content.firstElementChild.cloneNode(true);
-      row.__docData = data ? { ...data } : {};
-      row.querySelectorAll("select, input").forEach((field) => {
-        field.addEventListener("change", (event) => this.handleDocumentFieldChange(row, event.target));
-      });
-      row.querySelector("[data-document-file]")?.addEventListener("change", (event) => this.handleDocumentFile(row, event.target.files));
-      if (data) {
-        const docId = row.querySelector("[name='DocumentID']");
-        const typeId = row.querySelector("[name='DocumentTypeID']");
-        const description = row.querySelector("[name='Description']");
-        const remarks = row.querySelector("[name='Remarks']");
-        if (docId) docId.value = data.DocumentID || "";
-        if (typeId) typeId.value = data.DocumentTypeID || "";
-        if (description) description.value = data.Description || "";
-        if (remarks) remarks.value = data.Remarks || "";
-        row.__docData.fileName = data.fileName || data.Description || "";
-      }
-      tbody.appendChild(row);
-      this.renumberDocuments();
-    }
-
-    handleDocumentFieldChange(row, field) {
-      if (field.name === "Remarks" || field.name === "DocumentID" || field.name === "DocumentTypeID") {
-        row.__docData[field.name] = field.value;
-      }
-    }
-
-    async handleDocumentFile(row, files) {
-      const file = files?.[0];
-      if (!file) return;
-      try {
-        const mimeType = resolveMimeType(file);
-        const base64 = await this.readFileAsBase64(file);
-        row.__docData = {
-          ...row.__docData,
-          sImage: base64,
-          MimeType: mimeType,
-          Description: file.name,
-          fileName: file.name,
-          CreatedOn: row.__docData?.CreatedOn || new Date().toISOString(),
-          CreatedBy: row.__docData?.CreatedBy || this.session?.name || "System"
-        };
-        const descriptionField = row.querySelector("[name='Description']");
-        if (descriptionField) {
-          descriptionField.value = file.name;
-        }
-      } catch (error) {
-        console.error(error);
-        this.showToast("Unable to read the selected document.", "danger");
-      }
-    }
-
     readFileAsBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2326,17 +2664,21 @@
       });
     }
 
-    renumberDocuments() {
-      const rows = this.form.querySelectorAll('[data-table="documents"] tbody tr');
-      rows.forEach((row, index) => {
-        const target = row.querySelector("[data-document-index]");
-        if (target) {
-          target.textContent = index + 1;
-        }
-      });
-    }
-
     previewDocument(doc) {
+      // If we have a server file path, use it directly
+      if (doc.filePath && !doc.sImage) {
+        const ClientDocSvc = global.ClientDocumentService;
+        if (ClientDocSvc) {
+          const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
+          window.open(fileUrl, "_blank");
+          return;
+        }
+      }
+      // Otherwise, use base64 data
+      if (!doc.sImage) {
+        this.showToast("No document data available to preview.", "warning");
+        return;
+      }
       const win = window.open("", "_blank");
       if (!win) return;
       win.document.title = doc.fileName || doc.Description || "document";
@@ -2344,6 +2686,24 @@
     }
 
     downloadDocument(doc) {
+      // If we have a server file path, use it directly
+      if (doc.filePath && !doc.sImage) {
+        const ClientDocSvc = global.ClientDocumentService;
+        if (ClientDocSvc) {
+          const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
+          const link = document.createElement("a");
+          link.href = fileUrl;
+          link.download = doc.fileName || doc.Description || `document-${Date.now()}`;
+          link.target = "_blank";
+          link.click();
+          return;
+        }
+      }
+      // Otherwise, use base64 data
+      if (!doc.sImage) {
+        this.showToast("No document data available to download.", "warning");
+        return;
+      }
       const link = document.createElement("a");
       link.href = `data:${doc.MimeType};base64,${doc.sImage}`;
       link.download = doc.fileName || doc.Description || `document-${Date.now()}`;
@@ -2383,6 +2743,16 @@
     validateActiveStepPanel() {
       const activePanel = this.stepper?.activePanel || this.form.querySelector(".cm-stepper__panel.is-active");
       if (!activePanel) return true;
+
+      // Check if this is the documents step - if documents are staged, skip form validation
+      const stepName = activePanel.dataset?.stepPanel;
+      if (stepName === "documents") {
+        // If documents are already staged in the table, form fields don't need to be validated
+        const hasDocuments = this.collections?.documents?.length > 0;
+        if (hasDocuments) {
+          return true; // Skip validation - documents are staged and ready
+        }
+      }
 
       // Only validate visible/enabled fields.
       const fields = Array.from(activePanel.querySelectorAll("input, select, textarea"))
@@ -2946,6 +3316,73 @@
       };
 
       const saveDocuments = async () => {
+        // Use the new ClientDocumentService for multipart/form-data uploads
+        const ClientDocSvc = global.ClientDocumentService;
+        if (!ClientDocSvc) {
+          console.warn("[ClientMaintenance] ClientDocumentService not loaded, falling back to old API");
+          return await saveDocumentsLegacy();
+        }
+
+        const docs = this.collections.documents || [];
+        // Filter only new documents (not already saved to server, no imageID from server)
+        const newDocs = docs.filter(d => !d.__deleted && !d.__saved && d.sImage);
+        if (!newDocs.length) return { success: true, code: "00", message: "No new documents to save", data: null };
+
+        let lastResp = null;
+        for (const d of newDocs) {
+          // Convert base64 sImage back to File if we have it
+          let fileToUpload = null;
+          if (d.File instanceof File) {
+            fileToUpload = d.File;
+          } else if (d.sImage && d.MimeType && d.fileName) {
+            try {
+              const base64Data = d.sImage.includes(",") ? d.sImage.split(",")[1] : d.sImage;
+              const byteCharacters = atob(base64Data);
+              const byteNumbers = new Array(byteCharacters.length);
+              for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+              }
+              const byteArray = new Uint8Array(byteNumbers);
+              const blob = new Blob([byteArray], { type: d.MimeType });
+              fileToUpload = new File([blob], d.fileName, { type: d.MimeType });
+            } catch (e) {
+              console.warn("[ClientMaintenance] Failed to convert base64 to file:", e);
+            }
+          }
+
+          const payload = {
+            ClientID: clientId,
+            DocumentID: d.DocumentID || "",
+            DocumentTypeID: d.DocumentTypeID || "",
+            LocationID: d.LocationID || "",
+            ReceivedBy: d.ReceivedBy || userCode,
+            ReceivedDate: d.ReceivedDate || nowIso(),
+            Remarks: d.Remarks || "",
+            CreatedBy: d.CreatedBy || userCode,
+            CreatedOn: d.CreatedOn || nowIso(),
+            RequestID: requestId,
+            File: fileToUpload,
+            // Pass base64 data as fallback
+            sImage: d.sImage || "",
+            MimeType: d.MimeType || "",
+            fileName: d.fileName || ""
+          };
+
+          lastResp = await ClientDocSvc.createDocument(payload);
+          if (!lastResp?.success) {
+            console.error("[ClientMaintenance] Document save failed:", lastResp);
+            return lastResp;
+          }
+          // Mark as saved to prevent re-upload
+          d.__saved = true;
+          d.imageID = lastResp.data?.RowID || lastResp.data?.rowID;
+        }
+
+        return lastResp || { success: true, code: "00", message: "Documents saved", data: null };
+      };
+
+      // Legacy fallback using old OldAPI
+      const saveDocumentsLegacy = async () => {
         const docs = this.getDocumentPayload?.() || [];
         if (!docs.length) return { success: true, code: "00", message: "No documents", data: null };
 
@@ -3271,14 +3708,48 @@
         );
       }
 
-      // 8) Documents
-      if (svc.getClientDocuments) {
+      // 8) Documents - use new ClientDocumentService if available
+      const ClientDocSvc = global.ClientDocumentService;
+      if (ClientDocSvc) {
+        tasks.push(
+          ClientDocSvc.getDocumentsByClientId(clientId).then((resp) => {
+            console.log("[ClientMaintenance] Documents loaded:", resp);
+            if (!resp.success || !Array.isArray(resp.data)) return;
+            // Map server response to our document model
+            this.collections.documents = resp.data.map((doc) => ({
+              ID: doc.rowID || doc.RowID || null,
+              DocumentRecordID: doc.rowID || doc.RowID || null,
+              DocumentID: doc.documentID || doc.DocumentID || "",
+              DocumentTypeID: doc.documentTypeID || doc.DocumentTypeID || "",
+              LocationID: doc.locationID || doc.LocationID || "",
+              ReceivedBy: doc.receivedBy || doc.ReceivedBy || "",
+              ReceivedDate: doc.receivedDate || doc.ReceivedDate || "",
+              Remarks: doc.remarks || doc.Remarks || "",
+              CreatedBy: doc.createdBy || doc.CreatedBy || "",
+              CreatedOn: doc.createdOn || doc.CreatedOn || "",
+              ModifiedBy: doc.modifiedBy || doc.ModifiedBy || "",
+              ModifiedOn: doc.modifiedOn || doc.ModifiedOn || "",
+              UpdateCount: doc.updateCount || doc.UpdateCount || 0,
+              imageID: doc.imageID || doc.ImageID || null,
+              filePath: doc.filePath || doc.FilePath || "",
+              sImage: null, // Will be fetched on demand for preview
+              MimeType: "", // Will be determined from filePath extension
+              fileName: doc.filePath ? doc.filePath.split("/").pop() : "",
+              __saved: true // Mark as already saved
+            }));
+            this.renderDocumentsTable();
+          }).catch((err) => {
+            console.warn("[ClientMaintenance] Failed to load documents:", err);
+          })
+        );
+      } else if (svc.getClientDocuments) {
+        // Fallback to old API
         tasks.push(
           svc.getClientDocuments(baseReq).then((resp) => {
             const rows = extractOldApiInnerDetails(resp);
             if (!Array.isArray(rows)) return;
-            this.clearDocumentsTable();
-            rows.forEach((doc) => this.addDocumentRow(doc));
+            this.collections.documents = rows;
+            this.renderDocumentsTable();
           })
         );
       }
@@ -3309,6 +3780,89 @@
         this.nameField.value = details.Name || this.nameField.value || "";
       }
       this.populateClientSummary(details, details.ClientID);
+      
+      // Populate Behind The Scene audit fields
+      this.populateAuditFields(details);
+    }
+    
+    /**
+     * Populate Behind The Scene audit fields from ClientBasicDetails response
+     * @param {Object} details - ClientBasicDetails response object
+     */
+    populateAuditFields(details) {
+      if (!details) return;
+      
+      // Helper to format date for display
+      const formatAuditDate = (dateStr) => {
+        if (!dateStr) return '';
+        try {
+          const date = new Date(dateStr);
+          if (isNaN(date.getTime())) return dateStr;
+          return date.toLocaleDateString('en-GB', { 
+            day: '2-digit', 
+            month: 'short', 
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return dateStr;
+        }
+      };
+      
+      // Status
+      const statusField = document.getElementById('auditStatus');
+      if (statusField) {
+        statusField.value = details.ClientStatusDescription || details.ClientStatusID || '';
+      }
+      
+      // Open Date
+      const openDateField = document.getElementById('auditOpenDate');
+      if (openDateField) {
+        openDateField.value = formatAuditDate(details.OpenedDate);
+      }
+      
+      // Closed Date
+      const closedDateField = document.getElementById('auditClosedDate');
+      if (closedDateField) {
+        closedDateField.value = formatAuditDate(details.CloseDate);
+      }
+      
+      // Created By
+      const createdByField = document.getElementById('auditCreatedBy');
+      if (createdByField) {
+        createdByField.value = details.CreatedBy || '';
+      }
+      
+      // Modified By
+      const modifiedByField = document.getElementById('auditModifiedBy');
+      if (modifiedByField) {
+        modifiedByField.value = details.ModifiedBy || '';
+      }
+      
+      // Supervised By
+      const supervisedByField = document.getElementById('auditSupervisedBy');
+      if (supervisedByField) {
+        supervisedByField.value = details.SupervisedBy || '';
+      }
+      
+      // Created On
+      const createdOnField = document.getElementById('auditCreatedOn');
+      if (createdOnField) {
+        createdOnField.value = formatAuditDate(details.CreatedOn);
+      }
+      
+      // Modified On
+      const modifiedOnField = document.getElementById('auditModifiedOn');
+      if (modifiedOnField) {
+        modifiedOnField.value = formatAuditDate(details.ModifiedOn);
+      }
+      
+      // Supervised On
+      const supervisedOnField = document.getElementById('auditSupervisedOn');
+      if (supervisedOnField) {
+        supervisedOnField.value = formatAuditDate(details.SupervisedOn);
+      }
     }
 
     applyIndividualStepper(row) {
@@ -3497,10 +4051,10 @@
       this.bootstrapAddresses(payload.Addresses);
       this.collections.relations = payload.ClientRelations || payload.Relations || payload.NextOfKin || [];
       this.collections.employment = payload.EmploymentDetails || [];
+      this.collections.documents = payload.Documents || [];
       this.renderRelationsTable();
       this.renderEmploymentTable();
-      this.clearDocumentsTable();
-      (payload.Documents || []).forEach((doc) => this.addDocumentRow(doc));
+      this.renderDocumentsTable();
 
       // Restore products and services into the Products & Services step
       if (Array.isArray(payload?.Products) || Array.isArray(payload?.Services)) {
@@ -3518,12 +4072,6 @@
       this.populateClientSummary(payload, payload.ClientID);
       this.state.requestCode = payload.ClientID || this.state.requestCode;
       this.updateSummaryMeta();
-    }
-
-    clearDocumentsTable() {
-      const tbody = this.form.querySelector('[data-table="documents"] tbody');
-      if (!tbody) return;
-      tbody.innerHTML = "";
     }
 
     populateClientSummary(payload, fallbackId) {
@@ -3818,7 +4366,8 @@
         };
 
         this.showToast("Finalizing client...", "info");
-        const response = await window.CoreApi.post("/api/OldAPI", envelope);
+        const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
+        const response = await window.CoreApi.post(clientApiUrl, envelope);
         const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
         this.showToast(
           response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),
@@ -4657,7 +5206,7 @@
       this.form.reset();
       this.state.editing = { relations: null, employment: null };
       this.state.selectedRelationIndex = null;
-      this.collections = { relations: [], employment: [] };
+      this.collections = { relations: [], employment: [], documents: [] };
       if (this.state.pageFunction === "Add") {
         this.state.requestCode = "";
       }

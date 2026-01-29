@@ -39,19 +39,56 @@ function initializeBillContractPage() {
       }
       
       /**
+       * Show toast notification
+       */
+      function showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast-notification toast-${type}`;
+        toast.textContent = message;
+        toast.style.cssText = `
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: ${type === 'success' ? '#10b981' : '#ef4444'};
+          color: white;
+          padding: 16px 24px;
+          border-radius: 8px;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+          z-index: 10000;
+          font-size: 14px;
+          font-weight: 500;
+          animation: slideInRight 0.3s ease-out;
+          max-width: 400px;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+          toast.style.animation = 'slideOutRight 0.3s ease-in';
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+      
+      /**
        * Attach event listeners to buttons and controls
        */
       function attachEventListeners() {
-        const actionButtons = document.querySelectorAll('.cm-shell__action');
-        let viewBtn, saveBtn, deleteBtn;
+        console.log('🔧 Attaching event listeners...');
         
-        console.log('🔎 Found', actionButtons.length, 'buttons with cm-shell__action class');
+        // Find all action buttons
+        const actionButtons = document.querySelectorAll('.btn-action');
+        let viewBtn, addBtn, editBtn, deleteBtn, saveBtn, cancelBtn;
+        
+        console.log('🔎 Found', actionButtons.length, 'buttons with btn-action class');
         actionButtons.forEach((btn, idx) => {
           const text = btn.textContent.trim();
           console.log(`  Button ${idx}: "${text}"`);
           if (text === 'View') viewBtn = btn;
-          if (text === 'Save') saveBtn = btn;
+          if (text === 'Add') addBtn = btn;
+          if (text === 'Edit') editBtn = btn;
           if (text === 'Delete') deleteBtn = btn;
+          if (text === 'Save') saveBtn = btn;
+          if (text === 'Cancel') cancelBtn = btn;
         });
         
         if (viewBtn) {
@@ -59,7 +96,16 @@ function initializeBillContractPage() {
           viewBtn.addEventListener("click", handleViewBillProduct);
         } else {
           console.warn('⚠ View button not found');
-          console.warn('Available buttons:', Array.from(actionButtons).map(b => b.textContent.trim()));
+        }
+        
+        if (addBtn) {
+          console.log('✓ Add button found and attached');
+          addBtn.addEventListener("click", handleAddBillContract);
+        }
+        
+        if (editBtn) {
+          console.log('✓ Edit button found');
+          // Edit handler when needed
         }
         
         if (saveBtn) {
@@ -76,12 +122,12 @@ function initializeBillContractPage() {
           console.warn('⚠ Delete button not found');
         }
         
-        const productSearchBtn = document.querySelector('[aria-label="Search product"]');
+        const productSearchBtn = document.getElementById('productSearchBtn');
         if (productSearchBtn) {
           console.log('✓ Product search button found and attached');
           productSearchBtn.addEventListener("click", handleProductSearch);
         } else {
-          console.warn('⚠ Product search button not found');
+          console.warn('⚠ Product search button not found with ID productSearchBtn');
         }
       }
       
@@ -124,7 +170,7 @@ function initializeBillContractPage() {
           return;
         }
         
-        const productID = productIDInput.value;
+        const productID = productIDInput.value?.trim();
         
         if (!productID) {
           alert("Please enter a Product ID");
@@ -132,39 +178,86 @@ function initializeBillContractPage() {
         }
         
         try {
-          console.log('📤 Sending request with ProductID:', productID);
+          console.log('📤 Fetching Bill Product with ProductID:', productID);
+          console.log('🔍 ProductID type:', typeof productID, 'length:', productID.length, 'value:', `"${productID}"`);
           
-          const billData = {
-            BankID: getBankID(),
-            OurBranchID: getBranchID(),
-            ProductID: productID,
-            OperatorID: getOperatorID(),
-            Direction: 1
+          const CoreApi = window.CoreApi;
+          const Environment = window.Environment || {};
+          
+          if (!CoreApi) {
+            console.error('❌ CoreApi not available');
+            alert("CoreApi not loaded. Please refresh the page.");
+            return;
+          }
+          
+          // Build request using correct format
+          const now = new Date();
+          const timestamp = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          
+          const requestData = {
+            RequestID: 'dbo.p_GetBillProduct',
+            FormId: 'dbo.p_GetBillProduct',
+            RequestData: {
+              BankID: getBankID(),
+              OurBranchID: getBranchID(),
+              ProductID: productID,
+              OperatorID: getOperatorID(),
+              Direction: 1
+            },
+            RequestTime: timestamp,
+            AppName: 'PROJECT_KAIRO',
+            Checksum: ''
           };
           
-          console.log('📋 Request data:', billData);
+          console.log('📋 Request payload:', requestData);
+          console.log('🔍 ProductID in RequestData:', requestData.RequestData.ProductID);
           
-          const result = await ProductBillContractService.getBillProduct(billData);
+          const BASE_URL = (Environment.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
+          const apiUrl = `${BASE_URL}/api/OldAPI`;
           
-          console.log('📥 Full Response received:');
-          console.log('  success:', result.success);
-          console.log('  code:', result.code);
-          console.log('  message:', result.message);
-          console.log('  data:', result.data);
-          console.log('  Full result object:', result);
+          console.log('📡 API URL:', apiUrl);
           
-          if (result.success) {
-            console.log('✓ Data retrieved successfully');
-            console.log('Data to display:', result.data);
-            displayBillContractDetails(result.data);
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          
+          const result = await response.json();
+          console.log('📥 API Response:', result);
+          console.log('🔍 Returned ProductID:', result.Details01?.[0]?.ProductID);
+          console.log('🔍 Requested ProductID was:', productID);
+          
+          if (result && result.Details01) {
+            console.log('✓ Bill Product data retrieved successfully');
+            displayBillContractDetails(result);
           } else {
-            alert(`Error: ${result.message || "Failed to retrieve bill product details"}`);
-            console.error('❌ Error response:', result);
+            alert("No data found for this Product ID");
+            console.warn('⚠ No data in response:', result);
           }
         } catch (error) {
           console.error("❌ Error retrieving bill product:", error);
           console.error("Error stack:", error.stack);
-          alert("An error occurred while retrieving bill product details. Check console for details.");
+          alert("An error occurred while retrieving bill product details: " + error.message);
+        }
+      }
+      
+      /**
+       * Handle Add button click - clear form for new entry
+       */
+      function handleAddBillContract() {
+        console.log('➕ Add Bill Contract clicked - clearing form');
+        clearForm();
+        // Focus on ProductID field for user to start entering data
+        const productField = document.getElementById('ProductID');
+        if (productField) {
+          productField.focus();
         }
       }
       
@@ -172,25 +265,122 @@ function initializeBillContractPage() {
        * Handle Save button click - create or update bill contract
        */
       async function handleSaveBillContract() {
+        console.log('💾 Save Bill Contract clicked');
+        
         try {
-          const formData = getFormData();
+          // Validate required fields
+          const productID = document.getElementById("ProductID")?.value?.trim();
+          const productTypeID = document.getElementById("ProductTypes")?.value?.trim();
           
-          if (!formData.ProductID) {
-            alert("Please select a product");
+          if (!productID) {
+            alert("Please enter Product ID");
             return;
           }
           
-          const result = await ProductBillContractService.createBillContract(formData);
+          if (!productTypeID) {
+            alert("Please select Product Type");
+            return;
+          }
           
-          if (result.success) {
-            alert("Bill Contract saved successfully!");
+          const CoreApi = window.CoreApi;
+          const Environment = window.Environment || {};
+          
+          if (!CoreApi) {
+            console.error('❌ CoreApi not available');
+            alert("CoreApi not loaded. Please refresh the page.");
+            return;
+          }
+          
+          // Build request timestamp
+          const now = new Date();
+          const timestamp = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          
+          // Helper function to get field value
+          const getFieldValue = (id) => {
+            const el = document.getElementById(id);
+            return el ? el.value?.trim() : '';
+          };
+          
+          // Helper function to get checkbox value
+          const getCheckboxValue = (id) => {
+            const el = document.getElementById(id);
+            return el ? (el.checked ? 1 : 0) : 0;
+          };
+          
+          // Build request data matching the JSON structure
+          const requestData = {
+            RequestID: 'dbo.p_AddEditBillDiscountingProduct',
+            FormId: 'dbo.p_AddEditBillDiscountingProduct',
+            RequestData: {
+              BankID: getBankID(),
+              ProductID: productID,
+              Description: getFieldValue('ProductCode') || productID,
+              ProductTypeID: productTypeID,
+              ProductCategoryID: getFieldValue('ProductCategory'),
+              ProductClassID: getFieldValue('AccountClassID'),
+              CurrencyID: getFieldValue('Currency'),
+              ValidFrom: getFieldValue('ValidFrom'),
+              ValidTo: getFieldValue('ValidTo'),
+              ProductCode: getFieldValue('ProductCode'),
+              AccountingRuleID: getFieldValue('AccountingRule'),
+              DbIntTypeID: getFieldValue('InterestType'),
+              DbIntRateID: getFieldValue('InterestRateID'),
+              DbIntCalcRuleID: getFieldValue('InterestCalculationRule'),
+              DbRoundingID: getFieldValue('InterestRounding'),
+              DbIntApplFrequencyID: getFieldValue('IntApplFrequency'),
+              DbIntStartMonth: getFieldValue('InterestStartMonth'),
+              IsDbIntTaxable: getCheckboxValue('IsInterestTaxable'),
+              DbIntTaxID: getFieldValue('TaxRule'),
+              IsDbIntAcrl: getCheckboxValue('AccrueInterest'),
+              DbIntAcrlFrequencyID: getFieldValue('IntAccrualFrequency'),
+              CreatedBy: getOperatorID(),
+              CreatedOn: timestamp,
+              ModifiedBy: getOperatorID(),
+              ModifiedOn: timestamp,
+              SupervisedBy: getOperatorID(),
+              UpdateCount: 0,
+              CustomerRestriction: getFieldValue('CustomerRestriction') || ''
+            },
+            RequestTime: timestamp,
+            AppName: 'PROJECT_KAIRO',
+            Checksum: ''
+          };
+          
+          console.log('📋 Save Bill Contract Request:', requestData);
+          
+          const BASE_URL = (Environment.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
+          const apiUrl = `${BASE_URL}/api/OldAPI`;
+          
+          console.log('📡 Calling API:', apiUrl);
+          
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+          });
+          
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          
+          const result = await response.json();
+          console.log('📥 Save Response:', result);
+          
+          if (result && result.Details01) {
+            showToast('Data saved successfully', 'success');
+            console.log('✅ Bill Contract saved successfully');
+            // Refresh the view with saved data
             handleViewBillProduct();
+          } else if (result && result.error) {
+            alert(`Error: ${result.error}`);
           } else {
-            alert(`Error: ${result.message || "Failed to save bill contract"}`);
+            showToast('Data saved successfully', 'success');
           }
         } catch (error) {
-          console.error("Error saving bill contract:", error);
-          alert("An error occurred while saving bill contract");
+          console.error('❌ Error saving bill contract:', error);
+          alert("An error occurred while saving bill contract: " + error.message);
         }
       }
       
@@ -230,27 +420,102 @@ function initializeBillContractPage() {
        * Handle product search
        */
       async function handleProductSearch() {
-        try {
-          const result = await SearchService.search({
-            TableID: "Product",
-            WhereStmt: "1=1",
-            OrderBy: "order by ProductID asc",
-            PrevOrNext: "1",
-            RefID: "",
-            OperatorID: getOperatorID(),
-            ModuleID: 1000,
-            OurBranchID: getBranchID()
-          });
-          
-          if (result.success) {
-            displayProductSearchResults(result.data);
-          } else {
-            alert("No products found");
+        console.log('[Bill Contract] Product search button clicked');
+        
+        // Create modal overlay and iframe like Product (SB,CA,CS,SH)
+        const overlay = document.createElement('div');
+        overlay.className = 'product-search-modal-overlay';
+        overlay.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+          z-index: 9999; display: flex; align-items: center; justify-content: center;
+          padding: 20px;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          width: 900px; height: 600px; background: white;
+          border-radius: 16px; overflow: hidden;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          display: flex; flex-direction: column;
+        `;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = '../common/product-search.html';
+        iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+        const header = document.createElement('div');
+        header.style.cssText = `
+          padding: 10px 20px; border-bottom: 1px solid #eee; 
+          display: flex; justify-content: space-between; align-items: center;
+          background: #f8fafc;
+        `;
+        header.innerHTML = `
+          <span style="font-weight:600">Product Search</span>
+          <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+        `;
+
+        header.querySelector('.close-btn').addEventListener('click', () => {
+          overlay.remove();
+          messageHandler.remove();
+        });
+
+        modal.appendChild(header);
+        modal.appendChild(iframe);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            overlay.remove();
+            messageHandler.remove();
           }
-        } catch (error) {
-          console.error("Error searching products:", error);
-          alert("An error occurred while searching for products");
-        }
+        });
+
+        // Create a one-time message handler
+        const messageHandler = {
+          handler: function(event) {
+            console.log('🔔 Message received in Bill Contract:', event.data);
+            
+            if (event.data && event.data.type === 'PRODUCT_SELECTED') {
+              console.log('✓ Product selected:', event.data);
+              const { productId, productTypeId } = event.data;
+              
+              const productField = document.getElementById('ProductID');
+              if (productField) {
+                const newValue = productId ? String(productId).trim() : '';
+                productField.value = newValue;
+                console.log('✓ ProductID field updated to:', newValue);
+              } else {
+                console.error('❌ ProductID field not found');
+              }
+
+              // Try to set product type if provided
+              if (productTypeId) {
+                const trimmedType = String(productTypeId).trim();
+                const typeSelect = document.getElementById('ProductTypes');
+                if (typeSelect) {
+                  typeSelect.value = trimmedType;
+                  console.log('✓ ProductTypes dropdown updated to:', trimmedType);
+                }
+              }
+              
+              overlay.remove();
+              messageHandler.remove();
+            } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+              overlay.remove();
+              messageHandler.remove();
+            }
+          },
+          remove: function() {
+            window.removeEventListener('message', this.handler);
+            console.log('🗑️ Message listener removed');
+          }
+        };
+        
+        // Add the listener
+        window.addEventListener('message', messageHandler.handler);
+        console.log('👂 Message listener added for product selection');
       }
       
       /**
@@ -275,72 +540,75 @@ function initializeBillContractPage() {
         
         console.log('📋 Processing bill data:', billData);
         
-        const fieldMappings = {
-          CurrencyID: 'CurrencyID',
-          ProductCode: 'ProductCodeID',
-          ProductCodeID: 'ProductCodeID',
-          ValidFrom: 'ValidFromID',
-          ValidTo: 'ValidToID',
-          Description: 'DescriptionID',
-          InterestStartMonth: 'InterestStartMonthID',
-          AccountingRuleID: 'AccountingRuleID',
-          ProductCategoryID: 'ProductCategoryID',
-          IntTypeID: 'InterestTypeID',
-          IntCalcRuleID: 'InterestCalculationRuleID',
-          IntAppInFrequencyID: 'IntAppFrequencyID',
-          IntRateMenuID: 'InterestRateID',
-          IntAccrualFrequencyID: 'IntAccrualFrequencyID',
-          DocumentType: 'DocumentTypeID',
-          IncoTerms: 'IncoTermsID',
-          ContractTypeID: 'TenorTypeID',
-          TaxRuleID: 'TaxRuleID',
-          CreatedBy: 'CreatedByID',
-          CreatedOn: 'CreatedOnID',
-          ModifiedBy: 'ModifiedByID',
-          ModifiedOn: 'ModifiedOnID',
-          SupervisedBy: 'SupervisedByID',
-          SupervisedOn: 'SupervisedOnID'
-        };
-        
-        for (const [backendField, formFieldId] of Object.entries(fieldMappings)) {
-          const fieldElement = document.getElementById(formFieldId);
-          const value = billData[backendField];
-          
-          if (fieldElement && value !== null && value !== undefined) {
-            fieldElement.value = formatDate(value);
-            console.log(`✓ ${formFieldId} = ${value}`);
+        // Helper function to set field value
+        function setFieldValue(fieldId, value) {
+          const field = document.getElementById(fieldId);
+          if (field && value !== null && value !== undefined) {
+            field.value = value;
+            console.log(`✓ ${fieldId} = ${value}`);
           }
         }
         
-        const checkboxMappings = {
-          AllowAdvance: 'allowAdvance',
-          AllowBrokerage: 'allowBrokerage',
-          AllowDiscount: 'allowDiscount',
-          AllowForfeiting: 'allowForfeiting',
-          DiscountToCollect: 'discountToCollect',
-          DiscountToForfeit: 'discountToForfeit',
-          CollectToTransfer: 'collectToTransfer',
-          BranchBlocked: 'branchBlocked',
-          AutoLiquidate: 'autoLiquidate',
-          IsIntAcrl: 'accrueInterest'
-        };
+        // Helper function to format date
+        function formatDateValue(dateString) {
+          if (!dateString) return '';
+          const date = new Date(dateString);
+          if (isNaN(date.getTime())) return dateString;
+          const day = String(date.getDate()).padStart(2, '0');
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const month = months[date.getMonth()];
+          const year = date.getFullYear();
+          return `${day}/${month}/${year}`;
+        }
         
-        for (const [backendField, checkboxId] of Object.entries(checkboxMappings)) {
-          const checkboxElement = document.getElementById(checkboxId);
-          const value = billData[backendField];
-          
-          if (checkboxElement && value !== null && value !== undefined) {
-            checkboxElement.checked = value === true || value === 'true';
-            console.log(`✓ ${checkboxId} = ${checkboxElement.checked}`);
+        // Map text input fields
+        setFieldValue('ProductID', billData.ProductID);
+        setFieldValue('Currency', billData.CurrencyID);
+        setFieldValue('ValidFrom', formatDateValue(billData.ValidFrom));
+        setFieldValue('ValidTo', formatDateValue(billData.ValidTo));
+        setFieldValue('ProductCode', billData.ProductCode);
+        setFieldValue('InterestStartMonth', billData.DbIntStartMonth);
+        
+        // Map dropdown/select fields
+        setFieldValue('ProductTypes', billData.ProductTypeID);
+        setFieldValue('AccountingRule', billData.AccountingRuleID);
+        setFieldValue('ProductCategory', billData.ProductCategoryID);
+        setFieldValue('AccountClassID', billData.ProductClassID);
+        setFieldValue('CustomerRestriction', billData.CustomerRestriction);
+        setFieldValue('ContractTypeID', billData.ContractTypeID);
+        setFieldValue('InterestType', billData.IntTypeID);
+        setFieldValue('InterestRateID', billData.IntRateMenuID);
+        setFieldValue('InterestCalculationRule', billData.IntCalcRuleID);
+        setFieldValue('InterestRounding', billData.RoundingID);
+        setFieldValue('IntApplFrequency', billData.IntApplnFrequencyID);
+        setFieldValue('TaxRule', billData.IntTaxID);
+        setFieldValue('IntAccrualFrequency', billData.IntAcrlFrequencyID);
+        setFieldValue('DocumentType', billData.DocumentType);
+        setFieldValue('TenorType', billData.TenorType);
+        setFieldValue('IncoTerms', billData.IncoTerms);
+        
+        // Map checkbox fields
+        function setCheckboxValue(checkboxId, value) {
+          const checkbox = document.getElementById(checkboxId);
+          if (checkbox) {
+            checkbox.checked = Boolean(value);
+            console.log(`✓ ${checkboxId} = ${value}`);
           }
         }
         
-        console.log('📋 All fields in response:');
-        for (const [key, value] of Object.entries(billData)) {
-          console.log(`  ${key}: ${value}`);
-        }
+        setCheckboxValue('IsInterestTaxable', billData.IsIntTaxable);
+        setCheckboxValue('AccrueInterest', billData.IsIntAcrl);
+        setCheckboxValue('AllowAdvance', billData.AllowAdvance);
+        setCheckboxValue('AllowDiscount', billData.AllowDiscount);
+        setCheckboxValue('DiscountToCollect', billData.DiscountToCollect);
+        setCheckboxValue('AllowForfeiting', billData.AllowForfeiting);
+        setCheckboxValue('DiscountToForfeit', billData.DiscountToForfeit);
+        setCheckboxValue('CollectToTransfer', billData.CollectToTransfer);
+        setCheckboxValue('AutoLiquidate', billData.AutoLiquidate);
+        setCheckboxValue('AllowBrokerage', billData.AllowBrokerage);
+        setCheckboxValue('AllowRollover', billData.AllowRollover);
         
-        console.log('✅ Bill contract details loaded successfully');
+        console.log('✓ All fields populated successfully');
       }
       
       /**
@@ -369,7 +637,36 @@ function initializeBillContractPage() {
        * Clear form fields
        */
       function clearForm() {
-        document.getElementById("product-bill-contract-form").reset();
+        console.log('🧹 Clearing form fields');
+        
+        // Clear all text inputs
+        const textInputs = ['ProductID', 'Currency', 'ValidFrom', 'ValidTo', 'ProductCode', 
+                           'InterestStartMonth'];
+        textInputs.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        
+        // Reset all dropdowns to first option
+        const dropdowns = ['ProductTypes', 'AccountingRule', 'ProductCategory', 'AccountClassID', 
+                          'CustomerRestriction', 'ContractTypeID', 'InterestType', 'InterestRateID',
+                          'InterestCalculationRule', 'InterestRounding', 'IntApplFrequency', 
+                          'TaxRule', 'IntAccrualFrequency', 'DocumentType', 'TenorType', 'IncoTerms'];
+        dropdowns.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.selectedIndex = 0;
+        });
+        
+        // Uncheck all checkboxes
+        const checkboxes = ['IsInterestTaxable', 'AccrueInterest', 'AllowAdvance', 'AllowDiscount',
+                           'DiscountToCollect', 'AllowForfeiting', 'DiscountToForfeit', 
+                           'CollectToTransfer', 'AutoLiquidate', 'AllowBrokerage', 'AllowRollover'];
+        checkboxes.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.checked = false;
+        });
+        
+        console.log('✓ Form cleared');
       }
       
       /**

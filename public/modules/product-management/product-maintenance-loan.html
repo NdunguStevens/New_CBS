@@ -1,317 +1,796 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Product Maintenance - Loan · Product</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Maintenance - Loan</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../modules/shared/search-modal.css">
+  <style>
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOutRight {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+
+    /* Compact spacing */
+    .form-row {
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .section-header {
+      margin-top: 6px;
+      margin-bottom: 4px;
+    }
+
+    .behind-scene-section {
+      margin-top: 6px;
+      padding: 10px 15px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .behind-scene-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .behind-scene-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .behind-scene-item label {
+      min-width: 100px;
+      text-align: right;
+      font-size: 10px;
+      color: var(--primary);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .behind-scene-item input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tab-navigation {
+      display: flex;
+      gap: 2px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 4px;
+      margin-top: 6px;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 5px 10px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-dark);
+      transition: all 0.2s;
+    }
+
+    .tab-button:hover {
+      background: rgba(10, 107, 165, 0.1);
+    }
+
+    .tab-button.active {
+      background: var(--primary);
+      color: var(--white);
+      border-color: var(--primary);
+    }
+
+    .tab-content-area {
+      display: none;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 10px 15px;
+      background: var(--white);
+    }
+
+    .tab-content-area.active {
+      display: block;
+    }
+
+    .form-row.two-col {
+      gap: 10px;
+    }
+
+    .form-row.two-col .col {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .form-row.two-col .col label {
+      min-width: 115px;
+    }
+  </style>
 </head>
 
-<body class="client-maintenance copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-  <div class="cm-workspace">
-    <form id="product-maintenance-loan-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">DataEntry</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item"><span>Product GL Interface</span></button>
-            <button type="button" class="cm-legacy-nav__item"><span>Installment Allocations</span></button>
-            <button type="button" class="cm-legacy-nav__item"><span>Product Parameters</span></button>
-            <button type="button" class="cm-legacy-nav__item"><span>User Defined Fields</span></button>
-            <button type="button" class="cm-legacy-nav__item"><span>Product Charges</span></button>
-            <button type="button" class="cm-legacy-nav__item"><span>Product Notification</span></button>
-            <button type="button" class="cm-legacy-nav__item"><span>Loan Appraisal Limit</span></button>
+<body>
+  <div class="window">
+    <!-- Main Container -->
+    <div class="main-container">
+      <!-- Left Sidebar -->
+      <div class="sidebar">
+        <div class="nav-section" data-nav-section>
+          <div class="nav-header">
+            <span class="nav-label"><i class="bi bi-pencil-square me-2"></i>DataEntry</span>
+            <button type="button" class="nav-arrow" aria-label="Toggle DataEntry" aria-expanded="false"
+              aria-controls="nav-dataentry"><i class="bi bi-chevron-down"></i></button>
+          </div>
+          <div class="nav-items" id="nav-dataentry" hidden>
+            <div class="sidebar-item" data-child-form="product-gl-interface"><i class="bi bi-file-text me-2"></i>Product
+              GL Interface</div>
+            <div class="sidebar-item" data-child-form="installment-allocations"><i
+                class="bi bi-calendar-check me-2"></i>Installment Allocations</div>
+            <div class="sidebar-item" data-child-form="product-parameters"><i class="bi bi-sliders me-2"></i>Product
+              Parameters</div>
+            <div class="sidebar-item" data-child-form="user-defined-fields"><i class="bi bi-list-ul me-2"></i>User
+              Defined Fields</div>
+            <div class="sidebar-item" data-child-form="product-loan-cycle"><i class="bi bi-arrow-repeat me-2"></i>Product Loan Cycle</div>
+            <div class="sidebar-item" data-child-form="product-charges"><i
+                class="bi bi-currency-dollar me-2"></i>Product Charges</div>
+            <div class="sidebar-item" data-child-form="product-notification"><i class="bi bi-bell me-2"></i>Product
+              Notification</div>
+            <div class="sidebar-item" data-child-form="loan-appraisal-limit"><i class="bi bi-bar-chart me-2"></i>Loan
+              Appraisal Limit</div>
           </div>
         </div>
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Recent Activities</span>
-            <i class="bi bi-chevron-right"></i>
-          </button>
-          <div class="cm-nav-items is-collapsed">
+
+        <div class="nav-section" data-nav-section>
+          <div class="nav-header">
+            <span class="nav-label"><i class="bi bi-clock-history me-2"></i>Recent Activities</span>
+            <button type="button" class="nav-arrow" aria-label="Toggle Recent Activities" aria-expanded="false"
+              aria-controls="nav-recent"><i class="bi bi-chevron-down"></i></button>
+          </div>
+          <div class="nav-items" id="nav-recent" hidden>
           </div>
         </div>
-      </aside>
+      </div>
 
-      <section class="cm-legacy-content">
-        <div id="main-product-content" style="height: 100%; display: flex; flex-direction: column;">
+      <!-- Form Content -->
+      <div class="form-content">
+        <!-- Product Section -->
+        <div class="section-header">Product</div>
 
-          <!-- Top Identifiers Section -->
-          <section class="cm-top-identifiers card-surface">
-            <!-- Row 1: Product -->
-            <div class="cbs-grid cbs-grid--two cbs-grid--tight mb-2">
-              <div class="cbs-field cm-top-identifiers__full">
-                <label class="cbs-label required" for="ProductName">Product</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="ProductName" name="ProductName" required />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search product">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
+        <div class="form-row">
+          <label class="label-blue">Product</label>
+          <input type="text" id="Product" name="Product" class="bs-input-text">
+          <button class="btn-lookup" id="productSearchBtn" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Workflow ID</label>
+          <input type="text" id="WorkflowID" name="WorkflowID" class="bs-input-text">
+          <button class="btn-lookup" aria-label="Lookup Workflow"><i class="bi bi-search"></i></button>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Product Code</label>
+          <input type="text" id="ProductCode" name="ProductCode" class="bs-input-text">
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Currency</label>
+          <input type="text" id="Currency" name="Currency" class="bs-input-text">
+          <button class="btn-lookup" aria-label="Lookup Currency"><i class="bi bi-search"></i></button>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Valid From</label>
+            <input type="date" id="ValidFrom" name="ValidFrom" class="bs-input-text">
+          </div>
+          <div class="col">
+            <label class="label-blue">Valid To</label>
+            <input type="date" id="ValidTo" name="ValidTo" class="bs-input-text">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Accounting Rule</label>
+          <select id="AccountingRule" name="AccountingRule" class="bs-select">
+            <option value="">--Select--</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Product Category</label>
+          <select id="ProductCategory" name="ProductCategory" class="bs-select">
+            <option value="">--Select--</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Account Class ID</label>
+          <select id="AccountClassID" name="AccountClassID" class="bs-select">
+            <option value="">--Select--</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Customer Restriction</label>
+          <select id="CustomerRestriction" name="CustomerRestriction" class="bs-select">
+            <option value="">--Select--</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="label-blue">Is Syndicated</label>
+          <input type="checkbox" id="IsSyndicated" name="IsSyndicated" class="bs-checkbox">
+        </div>
+
+        <!-- Debit Interest Setting Section -->
+        <div class="section-header">Debit Interest Setting</div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Interest Type</label>
+            <select id="InterestType" name="InterestType" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Interest Menu ID</label>
+            <select id="InterestMenuID" name="InterestMenuID" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Int. Appl. Frequency</label>
+            <select id="IntApplFrequency" name="IntApplFrequency" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Interest Rounding</label>
+            <select id="InterestRounding" name="InterestRounding" class="bs-select">
+              <option value="">Nearest 0.01</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Period Type</label>
+            <select id="PeriodType" name="PeriodType" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Int. Calculation Rule</label>
+            <select id="IntCalculationRule" name="IntCalculationRule" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Monthly Differential Accrual</label>
+            <input type="text" id="MonthlyDifferentialAccrual" name="MonthlyDifferentialAccrual" class="bs-input-text">
+          </div>
+          <div class="col">
+            <label class="label-blue">Loss Provision</label>
+            <input type="text" id="LossProvision" name="LossProvision" class="bs-input-text">
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Provision Frequency</label>
+            <select id="ProvisionFrequency" name="ProvisionFrequency" class="bs-select">
+              <option value="">Monthly</option>
+            </select>
+          </div>
+          <div class="col">
+            <label class="label-blue">Loan Class</label>
+            <select id="LoanClass" name="LoanClass" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <div class="checkbox-row">
+              <input type="checkbox" id="IsInterestTaxable" name="IsInterestTaxable" class="bs-checkbox">
+              <label class="label-blue" for="IsInterestTaxable">Is Interest Taxable</label>
+            </div>
+          </div>
+          <div class="col">
+            <label class="label-blue">Tax Rule</label>
+            <select id="TaxRule" name="TaxRule" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col">
+            <div class="checkbox-row">
+              <input type="checkbox" id="ChargePenalty" name="ChargePenalty" class="bs-checkbox">
+              <label class="label-blue" for="ChargePenalty">Charge Penalty</label>
+            </div>
+          </div>
+          <div class="col">
+            <label class="label-blue">Penalty Rule</label>
+            <select id="PenaltyRule" name="PenaltyRule" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="col"></div>
+          <div class="col">
+            <label class="label-blue">Penalty Grace Days</label>
+            <input type="text" id="PenaltyGraceDays" name="PenaltyGraceDays" class="bs-input-text">
+          </div>
+        </div>
+
+        <!-- Loan Setting Tabs -->
+        <div class="tab-navigation">
+          <button type="button" class="tab-button active" data-tab="loan-setting-1">Loan Setting - I</button>
+          <button type="button" class="tab-button" data-tab="loan-setting-2">Loan Setting - II</button>
+          <button type="button" class="tab-button" data-tab="loan-setting-3">Loan Setting - III</button>
+          <button type="button" class="tab-button" data-tab="loan-setting-4">Loan Setting - IV</button>
+        </div>
+
+        <!-- Loan Setting - I -->
+        <div class="tab-content-area active" id="loan-setting-1">
+          <div class="section-header">Product Type - Loan Details III</div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Installment Rounding</label>
+              <select id="InstallmentRounding" name="InstallmentRounding" class="bs-select">
+                <option value="">Nearest 0.01</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="label-blue">Collateral % Of Loan Amount</label>
+              <input type="text" id="CollateralPercent" name="CollateralPercent" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="RoundLastInstallment" name="RoundLastInstallment" class="bs-checkbox">
+                <label class="label-blue" for="RoundLastInstallment">Round Last Installment</label>
               </div>
             </div>
+            <div class="col">
+              <label class="label-blue">Max. Loan Amount</label>
+              <input type="text" id="MaxLoanAmount" name="MaxLoanAmount" class="bs-input-text">
+            </div>
+          </div>
 
-            <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-              <!-- Row 2 -->
-              <div class="cbs-field">
-                <label class="cbs-label" for="ProductCode">Product Code</label>
-                <input type="text" class="form-control" id="ProductCode" name="ProductCode" />
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label" for="ProductCategory">Product Category</label>
-                <select class="form-select" id="ProductCategory" name="ProductCategory">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Min. Loan Amount</label>
+              <input type="text" id="MinLoanAmount" name="MinLoanAmount" class="bs-input-text">
+            </div>
+            <div class="col">
+              <label class="label-blue">Max. Term</label>
+              <input type="text" id="MaxTerm" name="MaxTerm" class="bs-input-text">
+            </div>
+          </div>
 
-              <!-- Row 3: Currency -->
-              <div class="cbs-field">
-                <label class="cbs-label required" for="Currency">Currency</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="Currency" name="Currency" required />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search currency">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="cbs-field"></div> <!-- Spacer -->
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Min. Term</label>
+              <input type="text" id="MinTerm" name="MinTerm" class="bs-input-text">
+            </div>
+            <div class="col"></div>
+          </div>
 
-              <!-- Row 4 -->
-              <div class="cbs-field">
-                <label class="cbs-label" for="ValidFrom">Valid From</label>
-                <input type="text" class="form-control" id="ValidFrom" name="ValidFrom" value="01/Jan/0001" />
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label" for="ValidTo">Valid To</label>
-                <input type="text" class="form-control" id="ValidTo" name="ValidTo" value="01/Jan/0001" />
-              </div>
-
-              <!-- Row 5 -->
-              <div class="cbs-field">
-                <label class="cbs-label" for="CustomerRestriction">Customer Restriction</label>
-                <select class="form-select" id="CustomerRestriction" name="CustomerRestriction">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label" for="AccountingRule">Accounting Rule</label>
-                <select class="form-select" id="AccountingRule" name="AccountingRule">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <!-- Row 6 -->
-              <div class="cbs-field">
-                <label class="cbs-label" for="AccountClassID">Account Class ID</label>
-                <select class="form-select" id="AccountClassID" name="AccountClassID">
-                  <option value="">--Select--</option>
-                </select>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Holiday Handling</label>
+              <select id="HolidayHandling" name="HolidayHandling" class="bs-select">
+                <option value="">Same Day</option>
+              </select>
+            </div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CanInstallmentMoveToNextMonth" name="CanInstallmentMoveToNextMonth"
+                  class="bs-checkbox">
+                <label class="label-blue" for="CanInstallmentMoveToNextMonth">Can Installment Move To Next Month</label>
               </div>
             </div>
-          </section>
+          </div>
 
-          <div class="cm-scroll-region">
-            <!-- Interest Rate Setting Section -->
-            <section class="card-surface mb-3">
-              <header class="cm-step__header d-flex align-items-center gap-0">
-                <input class="form-check-input mt-0 me-0" type="checkbox" id="isInterestRateApplicable">
-                <h3 class="section-title mb-0 ms-2">Interest Rate Setting</h3>
-              </header>
-
-              <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-                <!-- Left Column -->
-                <div class="d-flex flex-column gap-2">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="InterestType">Interest Type</label>
-                    <select class="form-select" id="InterestType" name="InterestType">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="InterestCalcRule">Interest Calculation Rule</label>
-                    <select class="form-select" id="InterestCalcRule" name="InterestCalcRule">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="IntApplFrequency">Int. Appl. Frequency</label>
-                    <select class="form-select" id="IntApplFrequency" name="IntApplFrequency">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field cbs-inline">
-                    <label class="cbs-label" for="isInterestTaxable">Is Interest Taxable</label>
-                    <input class="form-check-input" type="checkbox" id="isInterestTaxable">
-                  </div>
-                  <div class="cbs-field cbs-inline">
-                    <label class="cbs-label" for="accrueInterest">Accrue Interest</label>
-                    <input class="form-check-input" type="checkbox" id="accrueInterest">
-                  </div>
-                </div>
-
-                <!-- Right Column -->
-                <div class="d-flex flex-column gap-2">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="InterestRateID">Interest Rate ID</label>
-                    <select class="form-select" id="InterestRateID" name="InterestRateID">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="InterestRounding">Interest Rounding</label>
-                    <select class="form-select" id="InterestRounding" name="InterestRounding">
-                      <option>Nearest 0.01</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="InterestStartMonth">Interest Start Month</label>
-                    <input type="text" class="form-control" id="InterestStartMonth" name="InterestStartMonth" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="TaxRule">Tax Rule</label>
-                    <select class="form-select" id="TaxRule" name="TaxRule">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="IntAccrualFrequency">Int. Accrual Frequency</label>
-                    <select class="form-select" id="IntAccrualFrequency" name="IntAccrualFrequency">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Loan Parameters Section -->
-            <section class="card-surface mb-3">
-              <header class="cm-step__header d-flex align-items-center gap-0">
-                <input class="form-check-input mt-0 me-0" type="checkbox" id="isLoanParametersApplicable">
-                <h3 class="section-title mb-0 ms-2">Loan Parameters</h3>
-              </header>
-
-              <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-                <!-- Left Column -->
-                <div class="d-flex flex-column gap-2">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MinLoanAmount">Min. Loan Amount</label>
-                    <input type="text" class="form-control" id="MinLoanAmount" name="MinLoanAmount" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MinTenure">Min. Tenure</label>
-                    <input type="text" class="form-control" id="MinTenure" name="MinTenure" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="InterestPayoutMode">Interest Payout Mode</label>
-                    <select class="form-select" id="InterestPayoutMode" name="InterestPayoutMode">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Right Column -->
-                <div class="d-flex flex-column gap-2">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MaxLoanAmount">Max. Loan Amount</label>
-                    <input type="text" class="form-control" id="MaxLoanAmount" name="MaxLoanAmount" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="MaxTenure">Max. Tenure</label>
-                    <input type="text" class="form-control" id="MaxTenure" name="MaxTenure" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="EMIRoundingRule">EMI Rounding Rule</label>
-                    <select class="form-select" id="EMIRoundingRule" name="EMIRoundingRule">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- Penalty and Charges Section -->
-            <section class="card-surface mb-3">
-              <header class="cm-step__header d-flex align-items-center gap-0">
-                <input class="form-check-input mt-0 me-0" type="checkbox" id="isPenaltyApplicable">
-                <h3 class="section-title mb-0 ms-2">Penalty and Charges</h3>
-              </header>
-
-              <div class="cbs-grid cbs-grid--two cbs-grid--tight">
-                <!-- Left Column -->
-                <div class="d-flex flex-column gap-2">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="PrePaymentPenalty">Pre-Payment Penalty</label>
-                    <input type="text" class="form-control" id="PrePaymentPenalty" name="PrePaymentPenalty" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="LatePenaltyRule">Late Penalty Rule</label>
-                    <select class="form-select" id="LatePenaltyRule" name="LatePenaltyRule">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Right Column -->
-                <div class="d-flex flex-column gap-2">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ProcessingFee">Processing Fee</label>
-                    <input type="text" class="form-control" id="ProcessingFee" name="ProcessingFee" />
-                  </div>
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="DocumentationCharges">Documentation Charges</label>
-                    <input type="text" class="form-control" id="DocumentationCharges" name="DocumentationCharges" />
-                  </div>
-                </div>
-              </div>
-            </section>
+          <div class="form-row">
+            <label class="label-blue">Collateral Product ID</label>
+            <input type="text" id="CollateralProductID" name="CollateralProductID" class="bs-input-text">
+            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
           </div>
         </div>
 
-        <!-- Inline frame container (hidden by default) -->
-        <div id="data-entry-container" class="d-none"
-          style="height: 100%; border-left: 1px solid #dee2e6; flex: 1; display: flex; flex-direction: column;">
-          <iframe id="data-entry-iframe"
-            style="width: 100%; height: 100%; min-height: 600px; border: none; flex: 1;"></iframe>
-        </div>
-      </section>
+        <!-- Loan Setting - II -->
+        <div class="tab-content-area" id="loan-setting-2">
+          <div class="section-header">Product Type - Loan Details II</div>
 
-      <aside class="cm-legacy-actions card-surface">
-        <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action" id="viewID" data-shell-mode="View">View</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Update" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Delete" disabled>Delete</button>
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="AllowMultipleDisbursement" name="AllowMultipleDisbursement" class="bs-checkbox">
+                <label class="label-blue" for="AllowMultipleDisbursement">Allow Multiple Disbursement</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">Max. Duration For Disbursement</label>
+              <input type="text" id="MaxDurationForDisbursement" name="MaxDurationForDisbursement" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="RescheduleOnDisbursement" name="RescheduleOnDisbursement" class="bs-checkbox">
+                <label class="label-blue" for="RescheduleOnDisbursement">Reschedule On Disbursement</label>
+              </div>
+            </div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="FlexibleGracePeriod" name="FlexibleGracePeriod" class="bs-checkbox">
+                <label class="label-blue" for="FlexibleGracePeriod">Flexible Grace Period</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="TermExcludesGracePeriod" name="TermExcludesGracePeriod" class="bs-checkbox">
+                <label class="label-blue" for="TermExcludesGracePeriod">Term Excludes Grace Period</label>
+              </div>
+            </div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CollectInterestDuringGracePeriod" name="CollectInterestDuringGracePeriod" class="bs-checkbox">
+                <label class="label-blue" for="CollectInterestDuringGracePeriod">Collect Interest During Grace Period</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="MoveProductOnNPA" name="MoveProductOnNPA" class="bs-checkbox">
+                <label class="label-blue" for="MoveProductOnNPA">Move Product On NPA</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">To NPA Days</label>
+              <input type="text" id="ToNPADays" name="ToNPADays" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="MoveProductToBadDebt" name="MoveProductToBadDebt" class="bs-checkbox">
+                <label class="label-blue" for="MoveProductToBadDebt">Move Prod. To BadDebt</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">To Bad Debt Days</label>
+              <input type="text" id="ToBadDebtDays" name="ToBadDebtDays" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="label-blue">NPA Product ID</label>
+            <input type="text" id="NPAProductID" name="NPAProductID" class="bs-input-text">
+            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+          </div>
+
+          <div class="form-row">
+            <label class="label-blue">Bad Debt ProductID</label>
+            <input type="text" id="BadDebtProductID" name="BadDebtProductID" class="bs-input-text">
+            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+          </div>
         </div>
 
-        <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action cm-shell__action--success" data-submit-action="save" disabled>
-            Save
+        <!-- Loan Setting - III -->
+        <div class="tab-content-area" id="loan-setting-3">
+          <div class="section-header">Product Type - Loan Details III</div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="PrepaymentAllowed" name="PrepaymentAllowed" class="bs-checkbox">
+                <label class="label-blue" for="PrepaymentAllowed">Prepayment Allowed</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">Min. Prepayment Days</label>
+              <input type="text" id="MinPrepaymentDays" name="MinPrepaymentDays" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="WithholdPrepayment" name="WithholdPrepayment" class="bs-checkbox">
+                <label class="label-blue" for="WithholdPrepayment">Withhold Prepayment</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">Max. Prepayment Allowed (%) On Loan Amt.</label>
+              <input type="text" id="MaxPrepaymentPercent" name="MaxPrepaymentPercent" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="PreClosureAllowed" name="PreClosureAllowed" class="bs-checkbox">
+                <label class="label-blue" for="PreClosureAllowed">Pre-Closure Allowed</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">Min. Pre-Closure Days</label>
+              <input type="text" id="MinPreClosureDays" name="MinPreClosureDays" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Penalty Type</label>
+              <select id="PenaltyTypeIII" name="PenaltyTypeIII" class="bs-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="label-blue">Penalty Rate</label>
+              <input type="text" id="PenaltyRateIII" name="PenaltyRateIII" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Recovery Type</label>
+              <select id="RecoveryType" name="RecoveryType" class="bs-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="label-blue">No. Of Days</label>
+              <input type="text" id="NoOfDaysIII" name="NoOfDaysIII" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Future Interest Type</label>
+              <select id="FutureInterestType" name="FutureInterestType" class="bs-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="label-blue">No Of Installments</label>
+              <input type="text" id="NoOfInstallments" name="NoOfInstallments" class="bs-input-text">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="ChargePenaltyIII" name="ChargePenaltyIII" class="bs-checkbox">
+                <label class="label-blue" for="ChargePenaltyIII">Charge Penalty</label>
+              </div>
+            </div>
+            <div class="col"></div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="PayRebate" name="PayRebate" class="bs-checkbox">
+                <label class="label-blue" for="PayRebate">Pay Rebate</label>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">Rebate Rule</label>
+              <select id="RebateRule" name="RebateRule" class="bs-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loan Setting - IV -->
+        <div class="tab-content-area" id="loan-setting-4">
+          <div class="section-header">Product Type - Loan Details IV</div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CanRefinance" name="CanRefinance" class="bs-checkbox">
+                <label class="label-blue" for="CanRefinance">Can Refinance</label>
+              </div>
+            </div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CanExtendTermOnReschedule" name="CanExtendTermOnReschedule" class="bs-checkbox">
+                <label class="label-blue" for="CanExtendTermOnReschedule">Can Extend Term On Reschedule</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Refinance Amount Rounding</label>
+              <select id="RefinanceAmountRounding" name="RefinanceAmountRounding" class="bs-select">
+                <option value="">Nearest 0.01</option>
+              </select>
+            </div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CollectInterestDuringBreakPeriod" name="CollectInterestDuringBreakPeriod" class="bs-checkbox">
+                <label class="label-blue" for="CollectInterestDuringBreakPeriod">Collect Interest During Break Period</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Interest Menu ID</label>
+              <select id="InterestMenuIDIV" name="InterestMenuIDIV" class="bs-select">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="AllowForInterestWaiver" name="AllowForInterestWaiver" class="bs-checkbox">
+                <label class="label-blue" for="AllowForInterestWaiver">Allow For Interest Waiver</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="label-blue">Max Extendable Term</label>
+              <div style="display: flex; gap: 3px; align-items: center;">
+                <input type="text" id="MaxExtendableTerm" name="MaxExtendableTerm" class="bs-input-text" style="flex: 1;">
+                <span style="font-size: 10px; color: var(--text-gray); min-width: 20px;">%</span>
+              </div>
+            </div>
+            <div class="col">
+              <label class="label-blue">Max Break Period</label>
+              <div style="display: flex; gap: 3px; align-items: center;">
+                <input type="text" id="MaxBreakPeriod" name="MaxBreakPeriod" class="bs-input-text" style="flex: 1;">
+                <span style="font-size: 10px; color: var(--text-gray); min-width: 20px;">%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col"></div>
+            <div class="col">
+              <div class="checkbox-row">
+                <input type="checkbox" id="AllowToPostponeInstallment" name="AllowToPostponeInstallment" class="bs-checkbox">
+                <label class="label-blue" for="AllowToPostponeInstallment">Allow To Postpone Installment</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Behind The Scene Section -->
+        <div class="section-header">Behind The Scene</div>
+
+        <div class="behind-scene-section">
+          <div class="behind-scene-grid">
+            <div class="behind-scene-item">
+              <label>Created By</label>
+              <input type="text" class="bs-input-text" readonly />
+            </div>
+            <div class="behind-scene-item">
+              <label>Created On</label>
+              <input type="text" class="bs-input-text" readonly />
+            </div>
+            <div class="behind-scene-item">
+              <label>Modified By</label>
+              <input type="text" class="bs-input-text" readonly />
+            </div>
+            <div class="behind-scene-item">
+              <label>Modified On</label>
+              <input type="text" class="bs-input-text" readonly />
+            </div>
+            <div class="behind-scene-item">
+              <label>Supervised By</label>
+              <input type="text" class="bs-input-text" readonly />
+            </div>
+            <div class="behind-scene-item">
+              <label>Supervised On</label>
+              <input type="text" class="bs-input-text" readonly />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="action-panel">
+        <div class="action-buttons">
+          <button type="button" class="btn-action">
+            <i class="bi bi-eye me-1"></i>View
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger" data-submit-action="cancel" disabled>
-            Cancel
+          <button type="button" class="btn-action">
+            <i class="bi bi-plus-circle me-1"></i>Add
+          </button>
+          <button type="button" class="btn-action">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </button>
+          <button type="button" class="btn-action">
+            <i class="bi bi-trash me-1"></i>Delete
+          </button>
+          <button type="button" class="btn-action">
+            <i class="bi bi-floppy me-1"></i>Save
+          </button>
+          <button type="button" class="btn-action">
+            <i class="bi bi-x-circle me-1"></i>Cancel
           </button>
         </div>
-      </aside>
-    </form>
+      </div>
+
+      <!-- DataEntry Child Form Overlay (iframe host) -->
+      <div class="child-overlay" data-child-overlay aria-hidden="true">
+        <div class="child-frame" role="dialog" aria-modal="true" aria-label="DataEntry window">
+          <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/shared/search-modal.js"></script>
   <script src="../../assets/js/pages/modules/product-management/product-maintenance-loan.js"></script>
+  <script src="product-maintenance-loan.js"></script>
   <script src="../../assets/js/pages/product-management/product-maintenance-loan.embedded.js"></script>
 </body>
 

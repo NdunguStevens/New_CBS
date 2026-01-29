@@ -143,6 +143,15 @@
   }
 
   /**
+   * Load client document service (multipart/form-data API)
+   * @returns {Promise} Resolves when client document service is loaded
+   */
+  async function loadClientDocumentService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/clientDocumentService.js'));
+  }
+
+  /**
    * Load lookup service
    * @returns {Promise} Resolves when lookup service is loaded
    */
@@ -172,6 +181,42 @@
   async function loadSearchService() {
     await loadCore();
     await loadScript(assetUrl('services/shared/searchService.js'));
+  }
+
+  /**
+   * Load branch service
+   * @returns {Promise} Resolves when branch service is loaded
+   */
+  async function loadBranchService() {
+    await loadCore();
+    await loadScript(assetUrl('services/branch/branchService.js'));
+  }
+
+  /**
+   * Load center service
+   * @returns {Promise} Resolves when center service is loaded
+   */
+  async function loadCenterService() {
+    await loadCore();
+    await loadScript(assetUrl('services/center/centerService.js'));
+  }
+
+  /**
+   * Load group collection service
+   * @returns {Promise} Resolves when group collection service is loaded
+   */
+  async function loadGroupCollectionService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupCollection/groupCollectionService.js'));
+  }
+
+  /**
+   * Load till service
+   * @returns {Promise} Resolves when till service is loaded
+   */
+  async function loadTillService() {
+    await loadCore();
+    await loadScript(assetUrl('services/till/tillService.js'));
   }
 
   /**
@@ -217,6 +262,15 @@
   async function loadGroupInsuranceTypeService() {
     await loadCore();
     await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
+  }
+
+  /**
+   * Load Group service
+   * @returns {Promise} Resolves when group service is loaded
+   */
+  async function loadGroupService() {
+    await loadCore();
+    await loadScript('/assets/js/services/microfinance/groupService.js');
   }
 
   /**
@@ -625,11 +679,16 @@
     loadCore,
     loadAuthService,
     loadClientService,
+    loadClientDocumentService,
     loadBillAccountService,
     loadLookupService,
     loadCustomCodesLookUPSERCH,
     loadCustomCodesLookupService,
     loadSearchService,
+    loadBranchService,
+    loadCenterService,
+    loadGroupCollectionService,
+    loadTillService,
     loadLoansService,
     loadCustomerBalanceService,
     loadSystemBranchesService,
@@ -664,6 +723,7 @@
     loadSystemUtilitiesService,
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
+    loadGroupService,
     loadGeneralLedgerService,
     loadCollateralService,
     loadLetterOfGuaranteeService,

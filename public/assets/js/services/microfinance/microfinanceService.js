@@ -1,0 +1,64 @@
+/**
+ * Microfinance Service
+ * Handles all microfinance-related API operations including:
+ * - Exit Types
+ * - Other microfinance operations
+ */
+(function (global) {
+  console.log('[MicrofinanceService] Loading...');
+  console.log('[MicrofinanceService] Environment available:', !!global.Environment);
+  console.log('[MicrofinanceService] CoreApi available:', !!global.CoreApi);
+  
+  // Check for dependencies
+  if (!global.Environment) {
+    console.error('❌ MicrofinanceService: Environment not loaded');
+    return;
+  }
+  
+  if (!global.CoreApi) {
+    console.error('❌ MicrofinanceService: CoreApi not loaded');
+    return;
+  }
+  
+  const CoreApi = global.CoreApi;
+  const BASE_URL = (global.Environment.baseUrlCommon || "http://localhost:8080").replace(/\/+$/, "");
+  
+  console.log('[MicrofinanceService] BASE_URL:', BASE_URL);
+
+  const MicrofinanceService = {
+    /**
+     * Get Exit Types - Retrieves exit types data
+     * @param {Object} requestData - { OurBranchID, BankID, ExitTypeID, OperatorID, Direction }
+     * @returns {Promise<Object>} Normalized response with exit types data
+     */
+    getExitTypes(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetExitTypes", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get Savings Refund Detail - Retrieves savings refund details for a client
+     * @param {Object} requestData - { OurBranchID, ClientID, OperatorID }
+     * @returns {Promise<Object>} Normalized response with savings refund detail data
+     */
+    getSavingsRefundDetail(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSavingsRefundDetail", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get Group Attendance - Retrieves group attendance data for a specific meeting
+     * Uses p_GetTrxGroupMinDetail which returns group/center members
+     * @param {Object} requestData - { OurBranchID, GroupID, MeetingDate, OperatorID }
+     * @returns {Promise<Object>} Normalized response with group attendance data
+     */
+    getGroupAttendance(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupAttendance", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    }
+  };
+
+  global.MicrofinanceService = MicrofinanceService;
+
+  console.log('✅ MicrofinanceService loaded');
+})(window);

@@ -43,7 +43,65 @@
     console.log("[ProductFDRDSC] Page initialized");
     initShellActions();
     loadDropdownOptions();
-    loadProducts();
+    disableFormFields(); // Disable all fields on load
+    // Don't load products on init - only when View is clicked
+  }
+
+  function disableFormFields() {
+    console.log("[ProductFDRDSC] Disabling form fields");
+    
+    // Disable all text inputs except ProductID field (needed for View)
+    document.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], textarea').forEach(el => {
+      if (el.id !== 'ProductID') {
+        el.disabled = true;
+      }
+    });
+    
+    // Disable all dropdowns
+    document.querySelectorAll('select').forEach(el => {
+      el.disabled = true;
+    });
+    
+    // Disable all checkboxes
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+      el.disabled = true;
+    });
+
+    // Disable all buttons except View and product search
+    const addBtn = document.querySelector('[data-shell-mode="Add"]');
+    const editBtn = document.querySelector('[data-shell-mode="Edit"]');
+    const deleteBtn = document.querySelector('[data-shell-mode="Delete"]');
+    const saveBtn = document.querySelector('[data-submit-action="save"]');
+    const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
+    
+    if (addBtn) addBtn.disabled = true;
+    if (editBtn) editBtn.disabled = true;
+    if (deleteBtn) deleteBtn.disabled = true;
+    if (saveBtn) saveBtn.disabled = true;
+    if (cancelBtn) cancelBtn.disabled = true;
+  }
+
+  function enableFormFields() {
+    console.log("[ProductFDRDSC] Enabling form fields");
+    
+    // Enable all text inputs
+    document.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], textarea').forEach(el => {
+      el.disabled = false;
+    });
+    
+    // Enable all dropdowns
+    document.querySelectorAll('select').forEach(el => {
+      el.disabled = false;
+    });
+    
+    // Enable all checkboxes
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+      el.disabled = false;
+    });
+    
+    // Enable Cancel button (Save is enabled separately in Add/Edit handlers)
+    const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
+    if (cancelBtn) cancelBtn.disabled = false;
   }
 
   function initShellActions() {
@@ -67,14 +125,29 @@
       addBtn.addEventListener("click", (e) => {
         e.preventDefault();
         clearForm();
+        enableFormFields(); // Enable fields for data entry
+        
+        // Enable Save button when Add is clicked
+        const saveBtn = document.querySelector('[data-submit-action="save"]');
+        if (saveBtn) saveBtn.disabled = false;
+        
+        // Disable View and Edit buttons during Add
+        if (viewBtn) viewBtn.disabled = true;
+        const editBtn = document.querySelector('[data-shell-mode="Edit"]');
+        if (editBtn) editBtn.disabled = true;
       });
     }
-
+    
     const editBtn = document.querySelector('[data-shell-mode="Edit"]');
     if (editBtn) {
       editBtn.addEventListener("click", (e) => {
         e.preventDefault();
         console.log("[ProductFDRDSC] Edit mode activated");
+        enableFormFields(); // Enable fields for editing
+        
+        // Enable Save button when Edit is clicked
+        const saveBtn = document.querySelector('[data-submit-action="save"]');
+        if (saveBtn) saveBtn.disabled = false;
       });
     }
 
@@ -99,8 +172,122 @@
       cancelBtn.addEventListener("click", (e) => {
         e.preventDefault();
         clearForm();
+        disableFormFields(); // Disable fields after cancel
       });
     }
+
+    // Product search button - find the button next to ProductID input
+    const productInput = document.getElementById('ProductID');
+    const productSearchBtn = productInput?.parentElement?.querySelector('button');
+    if (productSearchBtn) {
+      productSearchBtn.addEventListener('click', handleProductSearch);
+      console.log('[ProductFDRDSC] Product search button attached');
+    } else {
+      console.warn('[ProductFDRDSC] Product search button not found');
+    }
+
+    // Add F2 key handler to ProductID field
+    if (productInput) {
+      productInput.addEventListener('keydown', function(e) {
+        if (e.key === 'F2') {
+          e.preventDefault();
+          console.log('[ProductFDRDSC] F2 pressed on ProductID field');
+          handleProductSearch();
+        }
+      });
+      console.log('[ProductFDRDSC] F2 key handler attached to ProductID field');
+    } else {
+      console.warn('[ProductFDRDSC] ProductID field not found for F2 handler');
+    }
+  }
+
+  function handleProductSearch() {
+    console.log('[ProductFDRDSC] Opening product search modal');
+    
+    // Create modal overlay and iframe
+    const overlay = document.createElement('div');
+    overlay.className = 'product-search-modal-overlay';
+    overlay.style.cssText = `
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+      z-index: 9999; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    `;
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+      width: 900px; height: 600px; background: white;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      display: flex; flex-direction: column;
+    `;
+
+    const iframe = document.createElement('iframe');
+    iframe.src = '../common/product-search.html?productType=FD';
+    iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+    const header = document.createElement('div');
+    header.style.cssText = `
+      padding: 10px 20px; border-bottom: 1px solid #eee; 
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f8fafc;
+    `;
+    header.innerHTML = `
+      <span style="font-weight:600">Product Search</span>
+      <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+    `;
+
+    header.querySelector('.close-btn').addEventListener('click', () => {
+      overlay.remove();
+      messageHandler.remove();
+    });
+
+    modal.appendChild(header);
+    modal.appendChild(iframe);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.remove();
+        messageHandler.remove();
+      }
+    });
+
+    // Create a one-time message handler
+    const messageHandler = {
+      handler: function(event) {
+        console.log('[ProductFDRDSC] Message received:', event.data);
+        
+        if (event.data && event.data.type === 'PRODUCT_SELECTED') {
+          console.log('[ProductFDRDSC] Product selected:', event.data);
+          const { productId, productTypeId } = event.data;
+          
+          const productField = document.getElementById('ProductID');
+          if (productField) {
+            const newValue = productId ? String(productId).trim() : '';
+            productField.value = newValue;
+            console.log('[ProductFDRDSC] ProductID field updated to:', newValue);
+          } else {
+            console.error('[ProductFDRDSC] ProductID field not found');
+          }
+          
+          overlay.remove();
+          messageHandler.remove();
+        } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+          overlay.remove();
+          messageHandler.remove();
+        }
+      },
+      remove: function() {
+        window.removeEventListener('message', this.handler);
+        console.log('[ProductFDRDSC] Message listener removed');
+      }
+    };
+    
+    // Add the listener
+    window.addEventListener('message', messageHandler.handler);
+    console.log('[ProductFDRDSC] Message listener added for product selection');
   }
 
   async function loadDropdownOptions() {
@@ -267,62 +454,105 @@
   }
 
   async function loadProducts() {
+    const viewBtn = document.querySelector('[data-shell-mode="View"]');
+    const originalText = viewBtn ? viewBtn.innerHTML : '';
+    
     try {
-      const ProductService = global.ProductService;
-      if (!ProductService) {
-        console.error("[ProductFDRDSC] ProductService not available");
+      // Get ProductID from the form
+      const productField = document.getElementById('ProductID');
+      const productID = productField?.value?.trim();
+
+      if (!productID) {
+        alert('Please enter a Product ID');
+        if (productField) productField.focus();
         return;
       }
 
-      const requestData = buildGetProductFDRequestData();
-      console.log("[ProductFDRDSC] Loading products with data:", requestData);
+      const ProductService = global.ProductService;
+      if (!ProductService) {
+        console.error("[ProductFDRDSC] ProductService not available");
+        alert("ProductService not available. Please refresh the page.");
+        return;
+      }
+
+      console.log("[ProductFDRDSC] Loading product:", productID);
+
+      // Show loading state
+      if (viewBtn) {
+        viewBtn.disabled = true;
+        viewBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Loading...';
+      }
+
+      // Get session values or use defaults
+      const bankID = sessionStorage.getItem("BankID") || localStorage.getItem("BankID") || "00";
+      const branchID = sessionStorage.getItem("OurBranchID") || localStorage.getItem("OurBranchID") || "0101";
+      const operatorID = sessionStorage.getItem("OperatorID") || localStorage.getItem("OperatorID") || "CSADM";
+
+      const requestData = {
+        BankID: bankID,
+        OurBranchID: branchID,
+        ProductID: productID,
+        OperatorID: operatorID,
+        Direction: 0
+      };
+
+      console.log("[ProductFDRDSC] Request data:", requestData);
 
       const result = await ProductService.getProduct(requestData);
 
       console.log("[ProductFDRDSC] Full API Response:", result);
 
       if (result.success || result.isSuccess) {
-        // Extract data from nested Details structure
+        // Extract data from Details01 property
         let productData = null;
         
-        console.log("[ProductFDRDSC] === RESPONSE STRUCTURE ===");
-        console.log("[ProductFDRDSC] Details array length:", result.data?.Details?.length);
-        console.log("[ProductFDRDSC] Details[0]:", result.data?.Details?.[0]);
-        console.log("[ProductFDRDSC] Details01:", result.data?.Details01);
-        console.log("[ProductFDRDSC] Details02:", result.data?.Details02);
-        
-        // Get second dataset from Details01 property (not Details[1])
         if (result.data?.Details01) {
-          const secondDataset = result.data.Details01;
-          console.log("[ProductFDRDSC] Second dataset (Details01):", secondDataset);
+          const details01 = result.data.Details01;
+          console.log("[ProductFDRDSC] Details01 found:", details01);
           
           // If it's an array, get first element
-          if (Array.isArray(secondDataset) && secondDataset.length > 0) {
-            productData = secondDataset[0];
-            console.log("[ProductFDRDSC] ✓ Extracted from Details01[0]:", productData);
-          } else if (typeof secondDataset === 'object') {
+          if (Array.isArray(details01) && details01.length > 0) {
+            productData = details01[0];
+            console.log("[ProductFDRDSC] ✓ Extracted from Details01[0]");
+          } else if (typeof details01 === 'object') {
             // If it's directly an object
-            productData = secondDataset;
-            console.log("[ProductFDRDSC] ✓ Extracted Details01 as object:", productData);
+            productData = details01;
+            console.log("[ProductFDRDSC] ✓ Extracted Details01 as object");
           }
         }
 
         if (productData) {
-          console.log("[ProductFDRDSC] Binding product data to form");
+          console.log("[ProductFDRDSC] Product data to populate:", productData);
           populateProductForm(productData);
+          
+          // Enable Add, Edit, Delete and Cancel buttons after successful view
+          const addBtn = document.querySelector('[data-shell-mode="Add"]');
+          const editBtn = document.querySelector('[data-shell-mode="Edit"]');
+          const deleteBtn = document.querySelector('[data-shell-mode="Delete"]');
+          const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
+          if (addBtn) addBtn.disabled = false;
+          if (editBtn) editBtn.disabled = false;
+          if (deleteBtn) deleteBtn.disabled = false;
+          if (cancelBtn) cancelBtn.disabled = false;
         } else {
-          console.error("[ProductFDRDSC] No product data found in Details01");
-          alert("No product data found. Expected data in Details01 property");
+          console.warn("[ProductFDRDSC] No product data found");
+          alert("No data found for this Product ID");
         }
       } else {
-        const errorMsg = result.message || "Unknown error";
-        console.error("[ProductFDRDSC] Error loading products:", errorMsg);
-        alert(`Error loading products: ${errorMsg}`);
+        const errorMsg = result.message || "Failed to load product";
+        alert(`Error: ${errorMsg}`);
+        console.error("[ProductFDRDSC] Load failed:", errorMsg);
       }
     } catch (error) {
       console.error("[ProductFDRDSC] Exception in loadProducts:", error);
       console.error("[ProductFDRDSC] Error stack:", error.stack);
-      alert("Error loading products. Check console for details.");
+      alert("Error loading product: " + error.message);
+    } finally {
+      // Restore button state
+      if (viewBtn) {
+        viewBtn.disabled = false;
+        viewBtn.innerHTML = originalText;
+      }
     }
   }
 
@@ -443,15 +673,30 @@
   }
 
   function clearForm() {
-    if (!form) return;
+    console.log('[ProductFDRDSC] Clearing form fields');
     
-    const inputs = form.querySelectorAll('input[type="text"], textarea');
+    // Clear all text inputs and textareas (use document instead of form)
+    const inputs = document.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea');
     inputs.forEach(input => {
       // Don't clear BankID and OurBranchID as they have default values
       if (input.id !== 'BankID' && input.id !== 'OurBranchID') {
         input.value = '';
       }
     });
+    
+    // Clear all select dropdowns
+    const selects = document.querySelectorAll('select');
+    selects.forEach(select => {
+      select.value = '';
+    });
+    
+    // Uncheck all checkboxes
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = false;
+    });
+    
+    console.log('[ProductFDRDSC] Form cleared');
   }
 
   async function saveProduct() {
@@ -459,42 +704,90 @@
       const ProductService = global.ProductService;
       if (!ProductService) {
         console.error("[ProductFDRDSC] ProductService not available");
+        alert("Service not available. Please refresh the page.");
         return;
       }
 
-      const productID = readField("ProductID");
-      const productName = readField("ProductName");
+      // Get session values
+      const bankID = sessionStorage.getItem("BankID") || localStorage.getItem("BankID") || "00";
+      const operatorID = sessionStorage.getItem("OperatorID") || localStorage.getItem("OperatorID") || "CSADM";
 
-      if (!productName) {
-        alert("Please enter a product name");
-        return;
-      }
-
-      const formData = {
-        BankID: readField("BankID") || "00",
-        OurBranchID: readField("OurBranchID") || "0101",
-        ProductID: productID,
-        ProductName: productName,
-        ProductDescription: readField("ProductDescription"),
-        ProductTypeID: readField("ProductTypeID"),
-        OperatorID: getOperatorId(),
-        Direction: 1
+      // Build request data matching the provided JSON structure
+      const requestData = {
+        BankID: bankID,
+        ProductID: readField("ProductID") || "",
+        Description: readField("ProductID") || "", // Using ProductID as description for now
+        ProductTypeID: readField("ProductTypes") || "",
+        ProductCategoryID: readField("ProductCategory") || "",
+        ProductClassID: readField("AccountClassID") || "",
+        CurrencyID: readField("Currency") || "",
+        ValidFrom: readField("ValidFrom") || null,
+        ValidTo: readField("ValidTo") || null,
+        ProductCode: readField("ProductCode") || "",
+        AccountingRuleID: readField("AccountingRule") || "",
+        CrIntTypeID: readField("InterestType") || "",
+        IntRateMenuID: readField("InterestMenuID") || "",
+        CrRoundingID: readField("InterestRounding") || "",
+        IsCrIntTaxable: document.getElementById("IsInterestTaxable")?.checked ? 1 : 0,
+        CrIntTaxID: readField("TaxRule") || "",
+        IsCrIntAcrl: document.getElementById("AccrueInterest")?.checked ? 1 : 0,
+        CrIntAcrlFrequencyID: readField("AccrualFrequency") || "",
+        DepositTypeID: readField("DepositType") || "",
+        DepositPeriodTypeID: readField("PeriodType") || "",
+        DayCountBasisID: readField("DayCountBasis") || "",
+        IntCalculationMethodID: readField("CalculationMethod") || "",
+        CompFrequencyID: readField("CompoundingFrequency") || "",
+        MinPeriodForComp: parseInt(readField("MinPeriodForCompounding")) || 0,
+        MinDeposit: parseFloat(readField("MinDepositAmount")) || 0,
+        MaxDeposit: parseFloat(readField("MaxDepositAmount")) || 0,
+        MinTerm: parseInt(readField("MinTerm")) || 0,
+        MaxTerm: parseInt(readField("MaxTerm")) || 0,
+        AllowIntWithdrawal: document.getElementById("AllowInterestWithdrawal")?.checked ? 1 : 0,
+        IntWithdrawalFrequencyID: readField("InterestPayoutMode") || "",
+        MinPeriodForWithdrawal: parseInt(readField("MinWithdrawalFrequency")) || 0,
+        PayIntAfterMaturity: document.getElementById("isPayInterestAfterMaturity")?.checked ? 1 : 0,
+        ROIAfterMaturityID: readField("ROIAfterMaturity") || "",
+        MinDaysIntPayableAfterMaturity: parseInt(readField("MinDaysAfterMaturity")) || 0,
+        ChangeProductOnMaturity: document.getElementById("isChangeProductOnMaturity")?.checked ? 1 : 0,
+        ChangeProductAfterDays: parseInt(readField("AfterNoOfDays")) || 0,
+        NewProductID: readField("ChangeProductID") || "",
+        PreClosureAllowed: document.getElementById("isPrematureClosureApplicable")?.checked ? 1 : 0,
+        PCAfterNoOfDays: parseInt(readField("MinDaysForInterest")) || 0,
+        PCROIApplicableID: readField("PenaltyApplicable") || "",
+        IsAccrueInterestAfterMaturity: document.getElementById("AccrueInterestAfterMaturity")?.checked ? 1 : 0,
+        RenewalRateTypeID: readField("RenewalRateType") || "",
+        MaxRenewableDaysAfterMaturity: parseInt(readField("MaxDaysAllowedForRenewal")) || 0,
+        CreatedBy: operatorID,
+        CreatedOn: new Date().toISOString(),
+        ModifiedBy: operatorID,
+        ModifiedOn: new Date().toISOString(),
+        SupervisedBy: operatorID,
+        UpdateCount: 0,
+        DetailRecord: "",
+        SavingsInterestMenuID: readField("SavingsRateMenu") || ""
       };
 
-      let result;
-      if (productID) {
-        result = await ProductService.updateProduct(formData);
-      } else {
-        result = await ProductService.createProduct(formData);
-      }
+      console.log("[ProductFDRDSC] Saving product with data:", requestData);
 
-      if (result.success) {
-        const action = productID ? "updated" : "created";
-        alert(`Product ${action} successfully!`);
+      // Call the unified add/edit method
+      const result = await ProductService.addEditProductFD(requestData);
+
+      console.log("[ProductFDRDSC] Save result:", result);
+
+      if (result.success || result.isSuccess) {
+        alert("Product saved successfully!");
         clearForm();
-        loadProducts();
+        disableFormFields();
+        
+        // Re-enable only View button
+        const viewBtn = document.querySelector('[data-shell-mode="View"]');
+        if (viewBtn) viewBtn.disabled = false;
+        
+        // Disable Save button
+        const saveBtn = document.querySelector('[data-submit-action="save"]');
+        if (saveBtn) saveBtn.disabled = true;
       } else {
-        alert(`Error: ${result.message}`);
+        alert(`Error saving product: ${result.message || 'Unknown error'}`);
       }
     } catch (error) {
       console.error("[ProductFDRDSC] Exception in saveProduct:", error);

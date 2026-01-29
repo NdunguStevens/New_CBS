@@ -504,7 +504,7 @@
         fp(el, {
           dateFormat: "Y-m-d", // value posted/saved
           altInput: true,
-          altFormat: "d/M/Y", // friendly display
+          altFormat: "d M Y", // friendly display
           allowInput: true
         });
       });

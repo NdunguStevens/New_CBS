@@ -3,22 +3,25 @@ body.insurance-code .form-check-input[type="checkbox"] {
   height: 1.3em;
   border: 2px solid var(--primary);
   background: #fff;
-  box-shadow: 0 1px 4px rgba(74,144,226,0.10);
+  box-shadow: 0 1px 4px rgba(74, 144, 226, 0.10);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
+
 body.insurance-code .form-check-input[type="checkbox"]:checked {
   background-color: var(--primary);
   border-color: var(--primary-dark);
-  box-shadow: 0 0 12px 3px rgba(74,144,226,0.45), 0 0 0 3px rgba(74,144,226,0.18);
+  box-shadow: 0 0 12px 3px rgba(74, 144, 226, 0.45), 0 0 0 3px rgba(74, 144, 226, 0.18);
   outline: 2px solid #fff;
   outline-offset: 1px;
 }
+
 body.insurance-code .form-check-label {
   font-size: 13px;
   font-weight: 600;
   color: var(--primary-dark);
   margin-left: 6px;
 }
+
 /* Make loaded field data text fully black for clarity */
 body.insurance-code input[type="text"],
 body.insurance-code input[type="number"],
@@ -30,6 +33,7 @@ body.insurance-code textarea {
   opacity: 1 !important;
   font-weight: 500;
 }
+
 /* Insurance Code - Overdraft-style theme (copied from modern-account-maintenance.css) */
 :root {
   --primary: var(--copilot-primary, #4A90E2);
@@ -97,7 +101,7 @@ body.insurance-code .cm-shell__action {
   font-size: 18px;
   font-weight: 500;
   border: 2px solid var(--border);
-  background: rgba(255,255,255,0.15);
+  background: rgba(255, 255, 255, 0.15);
   color: var(--primary);
   display: flex;
   align-items: center;
@@ -114,50 +118,60 @@ body.insurance-code .cm-shell__action {
   border-style: solid;
   opacity: 0.98;
 }
+
 body.insurance-code .cm-shell__action[disabled],
 body.insurance-code .cm-shell__action.is-disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
 body.insurance-code .cm-shell__action--view {
   border-color: #b5d6f6;
   color: #12508a;
   background: transparent;
 }
+
 body.insurance-code .cm-shell__action--save {
   border-color: #b6e7c9;
   color: #1e7e34;
   background: transparent;
 }
+
 body.insurance-code .cm-shell__action--cancel {
   border-color: #f7bdbd;
   color: #b71c1c;
   background: transparent;
 }
+
 body.insurance-code .cm-shell__action--edit {
   border: 2px solid #ffd59e;
   color: #b35b00;
   background: #fffaf3;
 }
+
 body.insurance-code .cm-shell__action--review {
   border: 2px solid #b5d6f6;
   color: #12508a;
   background: #fafdff;
 }
+
 body.insurance-code .cm-shell__action--save {
   border-color: #b6e7c9;
   color: #1e7e34;
   background: transparent;
 }
+
 body.insurance-code .cm-shell__action--cancel {
   border-color: #f7bdbd;
   color: #b71c1c;
   background: transparent;
 }
+
 body.insurance-code .cm-shell__action:hover:not([disabled]):not(.is-disabled) {
   filter: brightness(0.97);
-  box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
 }
+
 /* Insurance code action buttons styled as in overdraft screenshot */
 body.insurance-code .cm-shell__action {
   width: 100%;
@@ -177,46 +191,55 @@ body.insurance-code .cm-shell__action {
   margin-bottom: 12px;
   box-shadow: none;
 }
+
 body.insurance-code .cm-shell__action[disabled],
 body.insurance-code .cm-shell__action.is-disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
 body.insurance-code .cm-shell__action .bi {
   font-size: 20px;
   margin-right: 8px;
 }
+
 body.insurance-code .cm-shell__action--view {
   border-color: #b5d6f6;
   color: #1a6ec1;
   background: #fafdff;
 }
+
 body.insurance-code .cm-shell__action--edit {
   border-color: #ffd59e;
   color: #e67e22;
   background: #fffaf3;
 }
+
 body.insurance-code .cm-shell__action--review {
   border-color: #b5d6f6;
   color: #1a6ec1;
   background: #fafdff;
 }
+
 body.insurance-code .cm-shell__action--success,
 body.insurance-code .cm-shell__action--save {
   border-color: #b6e7c9;
   color: #27ae60;
   background: #f6fef9;
 }
+
 body.insurance-code .cm-shell__action--danger,
 body.insurance-code .cm-shell__action--cancel {
   border-color: #f7bdbd;
   color: #e74c3c;
   background: #fff6f6;
 }
+
 body.insurance-code .cm-shell__action:hover:not([disabled]):not(.is-disabled) {
   filter: brightness(0.97);
-  box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+  box-shadow: 0 2px 8px rgba(44, 62, 80, 0.07);
 }
+
 /* Overdraft theme for insurance-code submodule */
 :root {
   --primary: #4A90E2;
@@ -300,23 +323,28 @@ body.insurance-code .cm-shell__action {
   transition: var(--transition);
   margin-bottom: 6px;
 }
+
 body.insurance-code .cm-shell__action[disabled],
 body.insurance-code .cm-shell__action.is-disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
 body.insurance-code .cm-shell__action--success {
   color: var(--success);
   border-color: var(--success);
 }
+
 body.insurance-code .cm-shell__action--success:hover:not([disabled]) {
   background: var(--success);
   color: var(--white);
 }
+
 body.insurance-code .cm-shell__action--danger {
   color: var(--danger);
   border-color: var(--danger);
 }
+
 body.insurance-code .cm-shell__action--danger:hover:not([disabled]) {
   background: var(--danger);
   color: var(--white);
@@ -368,11 +396,13 @@ body.insurance-code .form-control {
   background: var(--white);
   transition: var(--transition);
 }
+
 body.insurance-code .form-control:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
 }
+
 body.insurance-code .form-control[readonly] {
   background: var(--secondary);
   cursor: not-allowed;
@@ -388,6 +418,7 @@ body.insurance-code .input-group .btn {
   border: 1px solid var(--primary);
   transition: var(--transition);
 }
+
 body.insurance-code .input-group .btn:hover {
   background: var(--primary-dark);
   border-color: var(--primary-dark);
@@ -413,6 +444,7 @@ body.insurance-code .alert {
   body.insurance-code .cm-shell-form.cm-shell-form--two-column {
     grid-template-columns: 1fr;
   }
+
   body.insurance-code .cm-legacy-actions {
     width: 100%;
     flex-direction: row;
@@ -421,11 +453,13 @@ body.insurance-code .alert {
     justify-content: center;
     order: 3;
   }
+
   body.insurance-code .cm-shell__action {
     min-width: 70px;
     flex: 1 1 30%;
   }
 }
+
 /*
   Static Data module styles
   This file is intentionally located inside the module folder.
@@ -447,6 +481,40 @@ body.location .cm-shell-form.cm-shell-form--two-column {
 body.custodian .cm-shell-form.cm-shell-form--two-column {
   grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
   column-gap: 0.95rem;
+}
+
+/* Custodian actions – align with Account Maintenance vertical tiles */
+body.custodian .cm-legacy-actions {
+  align-self: stretch;
+}
+
+body.custodian .cp-actions .cm-shell__action {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 60px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.78rem;
+  gap: 0.25rem;
+}
+
+body.custodian .cp-actions .cm-shell__action i {
+  font-size: 1rem;
+}
+
+body.custodian .cp-actions .cm-shell__action--success {
+  background: #d1fae5;
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: none;
+}
+
+body.custodian .cp-actions .cm-shell__action--danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.7);
+  box-shadow: none;
 }
 
 body.insurance-code .cm-shell-form.cm-shell-form--two-column {
@@ -497,4 +565,78 @@ body.ngo-maintenance .cm-shell-form.cm-shell-form--two-column {
 body.maintain-guarantors .cm-shell-form.cm-shell-form--two-column {
   grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
   column-gap: 0.95rem;
+}
+
+/* Legacy-style grey toolbar buttons */
+.bs-btn-grey {
+  background: #f1f1f1;
+  border: 1px solid #c0c0c0;
+  border-radius: 2px;
+  padding: 4px 15px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #333;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  min-width: 80px;
+}
+
+.bs-btn-grey:hover {
+  background: #e8e8e8;
+}
+
+.bs-btn-grey:active {
+  background: #dcdcdc;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.bs-icon-red {
+  color: #ef4444;
+}
+
+/* Modal Styling */
+#trxLookupModal .modal-header {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  border-bottom: 2px solid var(--primary-dark);
+}
+
+#trxLookupModal .modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+#trxLookupModal .form-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+#trxLookupModal .table thead th {
+  background: #f8fafc;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--border);
+  padding: 10px 8px;
+}
+
+#trxLookupModal .table tbody td {
+  font-size: 11px;
+  padding: 8px;
+  vertical-align: middle;
+}
+
+#trxLookupModal .btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#trxLookupModal .btn-primary:hover {
+  background-color: var(--primary-dark);
+  border-color: var(--primary-dark);
 }
