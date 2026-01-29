@@ -4,8 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Collateral Maintenance · Kairo Banking</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
   <link rel="stylesheet" href="collateral-maintenance.css">
+  <link rel="stylesheet" href="collateral-search-modal.css">
   <style>
     /* Modal Overlay Styles */
     .modal-overlay {
@@ -41,68 +44,6 @@
       flex: 1;
       border: none;
       width: 100%;
-    }
-
-    /* Action Button Styles */
-    .action-btn {
-      width: 80px;
-      padding: 8px 6px;
-      border: 1px solid #DDE6ED;
-      background: #FFFFFF;
-      color: #2C3E50;
-      border-radius: 3px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      transition: all 0.2s ease;
-    }
-
-    .action-btn i {
-      font-size: 16px;
-    }
-
-    .action-btn:hover {
-      background: #F8F9FA;
-      border-color: #4A90E2;
-      transform: scale(1.05);
-    }
-
-    .action-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .action-special {
-      background: linear-gradient(135deg, #E74C3C, #C0392B);
-      color: #FFFFFF;
-      border-color: #C0392B;
-    }
-
-    .action-special:hover {
-      background: linear-gradient(135deg, #C0392B, #A93226);
-    }
-
-    .action-save {
-      background: linear-gradient(135deg, #27AE60, #229954);
-      color: #FFFFFF;
-      border-color: #229954;
-    }
-
-    .action-save:hover {
-      background: linear-gradient(135deg, #229954, #1E8449);
-    }
-
-    .action-cancel {
-      background: linear-gradient(135deg, #95A5A6, #7F8C8D);
-      color: #FFFFFF;
-      border-color: #7F8C8D;
-    }
-
-    .action-cancel:hover {
-      background: linear-gradient(135deg, #7F8C8D, #707B7C);
     }
   </style>
 </head>
@@ -162,18 +103,21 @@
           <div class="card-body">
             <div class="form-grid-2col">
               <div class="form-group">
-                <label for="branchId">
+                <label for="branchId" class="label-blue">
                   <i class="bi bi-building"></i>
                   <span>Branch ID</span>
                 </label>
                 <div class="input-with-search">
-                  <input type="text" id="branchId" name="branchId" value="0101" required>
-                  <input type="text" id="branchName" name="branchName" value="Head Office" readonly>
+                  <input type="text" id="branchId" name="branchId" placeholder="Enter Branch ID" required>
+                  <input type="text" id="branchName" name="branchName" placeholder="Branch Name" readonly>
+                  <button type="button" class="btn-search" onclick="searchBranch()">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
               <div class="form-group">
-                <label for="collateralId">
+                <label for="collateralId" class="label-blue">
                   <i class="bi bi-hash"></i>
                   <span>Collateral ID</span>
                 </label>
@@ -186,7 +130,7 @@
               </div>
 
               <div class="form-group full-width">
-                <label for="description">
+                <label for="description" class="label-blue">
                   <i class="bi bi-file-text"></i>
                   <span>Description</span>
                 </label>
@@ -194,23 +138,17 @@
               </div>
 
               <div class="form-group">
-                <label for="collateralType">
+                <label for="collateralType" class="label-blue">
                   <i class="bi bi-tag"></i>
                   <span>Collateral Type</span>
                 </label>
                 <select id="collateralType" name="collateralType">
                   <option value="">--Select--</option>
-                  <option value="property">Property</option>
-                  <option value="vehicle">Vehicle</option>
-                  <option value="equipment">Equipment</option>
-                  <option value="securities">Securities</option>
-                  <option value="cash">Cash</option>
-                  <option value="inventory">Inventory</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="ownerId">
+                <label for="ownerId" class="label-blue">
                   <i class="bi bi-person"></i>
                   <span>Owner ID</span>
                 </label>
@@ -223,7 +161,7 @@
               </div>
 
               <div class="form-group">
-                <label for="lodgedDate">
+                <label for="lodgedDate" class="label-blue">
                   <i class="bi bi-calendar-check"></i>
                   <span>Lodged Date</span>
                 </label>
@@ -254,17 +192,12 @@
               </div>
 
               <div class="form-group">
-                <label for="natureOfCharge">
+                <label for="natureOfCharge" class="label-blue">
                   <i class="bi bi-bookmark"></i>
                   <span>Nature Of Charge</span>
                 </label>
                 <select id="natureOfCharge" name="natureOfCharge">
                   <option value="">--Select--</option>
-                  <option value="fixed">Fixed Charge</option>
-                  <option value="floating">Floating Charge</option>
-                  <option value="pledge">Pledge</option>
-                  <option value="mortgage">Mortgage</option>
-                  <option value="lien">Lien</option>
                 </select>
               </div>
 
@@ -399,34 +332,38 @@
     </main>
 
     <!-- Right Action Panel -->
-    <aside class="kairo-actions">
-      <button type="button" class="action-btn action-special" onclick="handleWithdraw()">
-        <i class="bi bi-arrow-down-circle"></i>
-        <span>Withdraw</span>
+    <aside class="action-sidebar">
+      <!-- Navigation Buttons -->
+      <button type="button" class="btn-sidebar btn-secondary" onclick="handlePrevious()">
+        <i class="bi bi-arrow-left-circle"></i> Previous
       </button>
-      <button type="button" class="action-btn" onclick="handleView()">
-        <i class="bi bi-eye"></i>
-        <span>View</span>
+      <button type="button" class="btn-sidebar btn-secondary" onclick="handleNext()">
+        <i class="bi bi-arrow-right-circle"></i> Next
       </button>
-      <button type="button" class="action-btn" onclick="handleAdd()">
-        <i class="bi bi-plus-circle"></i>
-        <span>Add</span>
+      
+      <!-- Withdraw Button (with spacing) -->
+      <button type="button" class="btn-sidebar btn-danger" onclick="handleWithdraw()" style="margin-top: 20px;">
+        <i class="bi bi-arrow-down-circle"></i> Withdraw
       </button>
-      <button type="button" class="action-btn" onclick="handleEdit()">
-        <i class="bi bi-pencil-square"></i>
-        <span>Edit</span>
+      
+      <!-- Main Action Buttons -->
+      <button type="button" class="btn-sidebar btn-primary" onclick="handleView()">
+        <i class="bi bi-eye"></i> View
       </button>
-      <button type="button" class="action-btn" onclick="handleDelete()">
-        <i class="bi bi-trash"></i>
-        <span>Delete</span>
+      <button type="button" class="btn-sidebar btn-success" onclick="handleAdd()">
+        <i class="bi bi-plus-circle"></i> Add
       </button>
-      <button type="button" class="action-btn action-save" id="saveBtn" onclick="handleSave()" disabled>
-        <i class="bi bi-floppy"></i>
-        <span>Save</span>
+      <button type="button" class="btn-sidebar btn-warning" onclick="handleEdit()">
+        <i class="bi bi-pencil"></i> Edit
       </button>
-      <button type="button" class="action-btn action-cancel" id="cancelBtn" onclick="handleCancel()" disabled>
-        <i class="bi bi-x-circle"></i>
-        <span>Cancel</span>
+      <button type="button" class="btn-sidebar btn-danger" onclick="handleDelete()">
+        <i class="bi bi-trash"></i> Delete
+      </button>
+      <button type="button" class="btn-sidebar btn-success" id="saveBtn" onclick="handleSave()" disabled>
+        <i class="bi bi-check-circle"></i> Save
+      </button>
+      <button type="button" class="btn-sidebar btn-secondary" id="cancelBtn" onclick="handleCancel()" disabled>
+        <i class="bi bi-x-circle"></i> Cancel
       </button>
     </aside>
   </div>
@@ -438,6 +375,42 @@
     </div>
   </div>
 
+  <!-- Collateral Search Modal -->
+  <div id="collateralSearchModalContainer"></div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Environment Configuration -->
+  <script>
+    window.Environment = window.Environment || {};
+    window.Environment.baseUrlCommon = 'http://172.16.2.31:3306';
+    window.Environment.baseUrlCustomCodes = 'http://172.16.2.31:3306';
+    window.Environment.baseUrlSystemCodes = 'http://172.16.2.31:3306';
+  </script>
+  
+  <!-- Services -->
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/customCodesLookupService.js"></script>
+  
+  <!-- Scripts -->
+  <script src="collateral-search-modal.js"></script>
   <script src="collateral-maintenance.js"></script>
+  
+  <!-- Load Search Modal HTML -->
+  <script>
+    fetch('collateral-search-modal.html')
+      .then(response => response.text())
+      .then(html => {
+        document.getElementById('collateralSearchModalContainer').innerHTML = html;
+        // Initialize modal event handlers after HTML is loaded
+        if (typeof setupCollateralSearchModal === 'function') {
+          setupCollateralSearchModal();
+        }
+      })
+      .catch(error => console.error('Error loading collateral search modal:', error));
+  </script>
 </body>
 </html>
