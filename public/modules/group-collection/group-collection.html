@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Group Collection</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
   <link rel="stylesheet" href="group-collection.css">
   <link rel="stylesheet" href="search-modal.css">
@@ -12,20 +13,6 @@
 <body>
 
 <div class="window">
-  <!-- Title Bar -->
-  <div class="title-bar">
-    <div class="title-bar-left">
-      <span class="title-icon"><i class="bi bi-collection"></i></span>
-      <span class="title-text">Group Collection</span>
-    </div>
-    <div class="title-bar-right">
-      <button class="title-btn refresh" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-      <button class="title-btn minimize" title="Minimize">_</button>
-      <button class="title-btn maximize" title="Maximize">□</button>
-      <button class="title-btn close" title="Close">×</button>
-    </div>
-  </div>
-
   <!-- Main Container -->
   <div class="main-container">
     <!-- Top Right Action Panel -->
@@ -143,7 +130,10 @@
 
       <div class="form-row">
         <label>Value Date</label>
-        <input type="date" class="input-medium" id="valueDateField" />
+        <div class="date-picker-wrapper">
+          <input type="text" class="input-medium" id="valueDateField" placeholder="Select date" readonly />
+          <i class="bi bi-calendar3 date-picker-icon"></i>
+        </div>
       </div>
 
       <div class="form-row">
@@ -331,6 +321,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="../../assets/js/services/shared/serviceLoader.js"></script>
 <script src="group-collection.js"></script>
 </body>

@@ -13,7 +13,6 @@
         try {
             await ServiceLoader.loadCore();
             await ServiceLoader.loadCommonServices(); // Loads SearchService
-            await ServiceLoader.loadScript('../../../../assets/js/services/role-search-service.js');
             await ServiceLoader.loadScript('../../../../assets/js/auth/auth.service.js');
             init();
         } catch (err) {
@@ -99,7 +98,7 @@
         if (tableBody) tableBody.innerHTML = '<tr><td colspan="3" class="text-center">Searching...</td></tr>';
 
         try {
-            const result = await global.RoleSearchService.searchRoles(payload);
+            const result = await global.SearchService.searchRoles(payload);
             console.log('Search Result:', result);
 
             if (result.success) {
