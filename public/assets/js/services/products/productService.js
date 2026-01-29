@@ -34,6 +34,16 @@
     },
 
     /**
+     * Add or Edit Product (FD, RD, SC) - Unified method
+     * @param {Object} requestData - Product data including all required fields
+     * @returns {Promise} Normalized response
+     */
+    addEditProductFD(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditProductFD", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
      * Delete Product (FD, RD, SC)
      * @param {Object} requestData - { ProductID }
      * @returns {Promise} Normalized response

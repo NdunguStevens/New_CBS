@@ -30,6 +30,79 @@
       console.log("[ProductMaintenanceLoan] Page initialized");
       initShellActions();
       loadDropdownOptions();
+      disableFormFields(); // Disable all fields on load
+    }
+
+    function disableFormFields() {
+      console.log("[ProductMaintenanceLoan] Disabling form fields");
+      
+      // Disable all text inputs except Product field (needed for View)
+      document.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], textarea').forEach(el => {
+        if (el.id !== 'Product') {
+          el.disabled = true;
+        }
+      });
+      
+      // Disable all dropdowns
+      document.querySelectorAll('select').forEach(el => {
+        el.disabled = true;
+      });
+      
+      // Disable all checkboxes
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        el.disabled = true;
+      });
+
+      // Disable all lookup buttons except product search
+      document.querySelectorAll('.btn-lookup').forEach(btn => {
+        if (btn.id !== 'productSearchBtn') {
+          btn.disabled = true;
+        }
+      });
+      
+      // Disable all action buttons on initial load
+      const allButtons = Array.from(document.querySelectorAll('button'));
+      const saveBtn = allButtons.find(b => b.textContent.includes('Save'));
+      const cancelBtn = allButtons.find(b => b.textContent.includes('Cancel'));
+      const editBtn = allButtons.find(b => b.textContent.includes('Edit'));
+      const deleteBtn = allButtons.find(b => b.textContent.includes('Delete'));
+      const addBtn = allButtons.find(b => b.textContent.includes('Add'));
+      
+      if (saveBtn) saveBtn.disabled = true;
+      if (cancelBtn) cancelBtn.disabled = true;
+      if (editBtn) editBtn.disabled = true;
+      if (deleteBtn) deleteBtn.disabled = true;
+      if (addBtn) addBtn.disabled = true;
+    }
+
+    function enableFormFields() {
+      console.log("[ProductMaintenanceLoan] Enabling form fields");
+      
+      // Enable all text inputs
+      document.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], textarea').forEach(el => {
+        el.disabled = false;
+      });
+      
+      // Enable all dropdowns
+      document.querySelectorAll('select').forEach(el => {
+        el.disabled = false;
+      });
+      
+      // Enable all checkboxes
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        el.disabled = false;
+      });
+
+      // Enable all lookup buttons
+      document.querySelectorAll('.btn-lookup').forEach(btn => {
+        btn.disabled = false;
+      });
+      
+      // Enable Cancel button (Save is enabled separately in Add/Edit handlers)
+      const allButtons = Array.from(document.querySelectorAll('button'));
+      const cancelBtn = allButtons.find(b => b.textContent.includes('Cancel'));
+      
+      if (cancelBtn) cancelBtn.disabled = false;
     }
 
     function initShellActions() {
@@ -51,6 +124,12 @@
         addBtn.addEventListener("click", (e) => {
           e.preventDefault();
           clearForm();
+          enableFormFields(); // Enable fields for data entry
+          
+          // Enable Save button when Add is clicked
+          const saveBtn = allButtons.find(b => b.textContent.includes('Save'));
+          if (saveBtn) saveBtn.disabled = false;
+          
           console.log("[ProductMaintenanceLoan] Form cleared for new entry");
         });
       }
@@ -60,6 +139,12 @@
       if (editBtn) {
         editBtn.addEventListener("click", (e) => {
           e.preventDefault();
+          enableFormFields(); // Enable fields for editing
+          
+          // Enable Save button when Edit is clicked
+          const saveBtn = allButtons.find(b => b.textContent.includes('Save'));
+          if (saveBtn) saveBtn.disabled = false;
+          
           console.log("[ProductMaintenanceLoan] Edit mode activated");
         });
       }
@@ -86,42 +171,196 @@
       const cancelBtn = allButtons.find(b => b.textContent.includes('Cancel'));
       if (cancelBtn) {
         cancelBtn.addEventListener("click", (e) => {
+          disableFormFields(); // Disable fields after cancel
           e.preventDefault();
           clearForm();
         });
       }
+
+      // Product search button
+      const productSearchBtn = document.getElementById('productSearchBtn');
+      if (productSearchBtn) {
+        productSearchBtn.addEventListener('click', handleProductSearch);
+        console.log('[ProductMaintenanceLoan] Product search button attached');
+      } else {
+        console.warn('[ProductMaintenanceLoan] Product search button not found');
+      }
+
+      // Add F2 key handler to Product field
+      const productField = document.getElementById('Product');
+      if (productField) {
+        productField.addEventListener('keydown', function(e) {
+          if (e.key === 'F2') {
+            e.preventDefault();
+            console.log('[ProductMaintenanceLoan] F2 pressed on Product field');
+            handleProductSearch();
+          }
+        });
+        console.log('[ProductMaintenanceLoan] F2 key handler attached to Product field');
+      } else {
+        console.warn('[ProductMaintenanceLoan] Product field not found for F2 handler');
+      }
+    }
+
+    function handleProductSearch() {
+      console.log('[ProductMaintenanceLoan] Opening product search modal');
+      
+      // Create modal overlay and iframe
+      const overlay = document.createElement('div');
+      overlay.className = 'product-search-modal-overlay';
+      overlay.style.cssText = `
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+        z-index: 9999; display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+      `;
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `
+        width: 900px; height: 600px; background: white;
+        border-radius: 16px; overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex; flex-direction: column;
+      `;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = '../../modules/common/product-search.html';
+      iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+      const header = document.createElement('div');
+      header.style.cssText = `
+        padding: 10px 20px; border-bottom: 1px solid #eee; 
+        display: flex; justify-content: space-between; align-items: center;
+        background: #f8fafc;
+      `;
+      header.innerHTML = `
+        <span style="font-weight:600">Product Search</span>
+        <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+      `;
+
+      header.querySelector('.close-btn').addEventListener('click', () => {
+        overlay.remove();
+        messageHandler.remove();
+      });
+
+      modal.appendChild(header);
+      modal.appendChild(iframe);
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.remove();
+          messageHandler.remove();
+        }
+      });
+
+      // Create a one-time message handler
+      const messageHandler = {
+        handler: function(event) {
+          console.log('[ProductMaintenanceLoan] Message received:', event.data);
+          
+          if (event.data && event.data.type === 'PRODUCT_SELECTED') {
+            console.log('[ProductMaintenanceLoan] Product selected:', event.data);
+            const { productId, productTypeId } = event.data;
+            
+            const productField = document.getElementById('Product');
+            if (productField) {
+              const newValue = productId ? String(productId).trim() : '';
+              productField.value = newValue;
+              console.log('[ProductMaintenanceLoan] Product field updated to:', newValue);
+            } else {
+              console.error('[ProductMaintenanceLoan] Product field not found');
+            }
+            
+            overlay.remove();
+            messageHandler.remove();
+          } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+            overlay.remove();
+            messageHandler.remove();
+          }
+        },
+        remove: function() {
+          window.removeEventListener('message', this.handler);
+          console.log('[ProductMaintenanceLoan] Message listener removed');
+        }
+      };
+      
+      // Add the listener
+      window.addEventListener('message', messageHandler.handler);
+      console.log('[ProductMaintenanceLoan] Message listener added for product selection');
     }
 
     async function loadProducts() {
+      const viewBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('View') && !b.textContent.includes('Withdrawal'));
+      const originalText = viewBtn ? viewBtn.innerHTML : '';
+      
       try {
-        console.log("[ProductMaintenanceLoan] Loading products with data:", {
-          BankID: "00",
-          OurBranchID: "0101",
-          ProductID: "",
-          OperatorID: "CSADM",
-          Direction: 1
-        });
+        // Get ProductID from the Product field
+        const productField = document.getElementById('Product');
+        const productID = productField?.value?.trim();
 
-        const result = await ProductLoanService.getProductLoan({
-          BankID: "00",
-          OurBranchID: "0101",
-          ProductID: "",
-          OperatorID: "CSADM",
+        if (!productID) {
+          alert('Please enter a Product ID');
+          if (productField) productField.focus();
+          return;
+        }
+
+        console.log("[ProductMaintenanceLoan] Loading product:", productID);
+
+        // Show loading state
+        if (viewBtn) {
+          viewBtn.disabled = true;
+          viewBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Loading...';
+        }
+
+        // Get session values or use defaults
+        const bankID = sessionStorage.getItem("BankID") || localStorage.getItem("BankID") || "00";
+        const branchID = sessionStorage.getItem("OurBranchID") || localStorage.getItem("OurBranchID") || "0101";
+        const operatorID = sessionStorage.getItem("OperatorID") || localStorage.getItem("OperatorID") || "CSADM";
+
+        const requestData = {
+          BankID: bankID,
+          OurBranchID: branchID,
+          ProductID: productID,
+          OperatorID: operatorID,
           Direction: 1
-        });
+        };
+
+        console.log("[ProductMaintenanceLoan] Request data:", requestData);
+
+        const result = await ProductLoanService.getProductLoan(requestData);
 
         console.log("[ProductMaintenanceLoan] Full API Response:", result);
 
         if (result.success || result.isSuccess) {
-          console.log("[ProductMaintenanceLoan] Products loaded successfully");
+          console.log("[ProductMaintenanceLoan] Product loaded successfully");
           displayProducts(result.data);
+          
+          // Enable Add, Edit, Delete and Cancel buttons after successful view
+          const allButtons = Array.from(document.querySelectorAll('button'));
+          const addBtn = allButtons.find(b => b.textContent.includes('Add'));
+          const editBtn = allButtons.find(b => b.textContent.includes('Edit'));
+          const deleteBtn = allButtons.find(b => b.textContent.includes('Delete'));
+          const cancelBtn = allButtons.find(b => b.textContent.includes('Cancel'));
+          if (addBtn) addBtn.disabled = false;
+          if (editBtn) editBtn.disabled = false;
+          if (deleteBtn) deleteBtn.disabled = false;
+          if (cancelBtn) cancelBtn.disabled = false;
         } else {
-          alert(`Error: ${result.message}`);
-          console.error("[ProductMaintenanceLoan] Load failed:", result.message);
+          const errorMsg = result.message || "Failed to load product";
+          alert(`Error: ${errorMsg}`);
+          console.error("[ProductMaintenanceLoan] Load failed:", errorMsg);
         }
       } catch (error) {
         console.error("[ProductMaintenanceLoan] Exception in loadProducts:", error);
-        alert("Error loading products: " + error.message);
+        alert("Error loading product: " + error.message);
+      } finally {
+        // Restore button state
+        if (viewBtn) {
+          viewBtn.disabled = false;
+          viewBtn.innerHTML = originalText;
+        }
       }
     }
 
@@ -131,21 +370,31 @@
 
         let productData = null;
 
+        // Handle object with Details01 property (most common format)
+        if (responseData && responseData.Details01) {
+          console.log("[ProductMaintenanceLoan] Response has Details01 property");
+          const detailsArray = responseData.Details01;
+          if (Array.isArray(detailsArray) && detailsArray.length > 0) {
+            productData = detailsArray[0];
+            console.log("[ProductMaintenanceLoan] Extracted from Details01[0]");
+          }
+        }
         // Handle array format
-        if (Array.isArray(responseData)) {
+        else if (Array.isArray(responseData)) {
           console.log("[ProductMaintenanceLoan] Response is array");
           productData = responseData[0] || null;
         }
         // Handle object with Details property
         else if (responseData && responseData.Details) {
           console.log("[ProductMaintenanceLoan] Response has Details property");
-          const detailsArray = responseData.Details01;
+          const detailsArray = responseData.Details;
           if (Array.isArray(detailsArray) && detailsArray.length > 0) {
             productData = detailsArray[0];
           }
         }
         // Direct object
         else if (responseData && typeof responseData === "object") {
+          console.log("[ProductMaintenanceLoan] Response is direct object");
           productData = responseData;
         }
 
@@ -154,9 +403,11 @@
           populateProductForm(productData);
         } else {
           console.warn("[ProductMaintenanceLoan] No product data found");
+          alert("No data found for this Product ID");
         }
       } catch (error) {
         console.error("[ProductMaintenanceLoan] Error in displayProducts:", error);
+        alert("Error displaying product data: " + error.message);
       }
     }
 
@@ -286,34 +537,6 @@
       });
     }
 
-    async function saveProduct() {
-      const productID = document.getElementById("ProductID")?.value;
-      const formData = getFormData();
-
-      try {
-        if (productID) {
-          const result = await ProductLoanService.updateProductLoan(formData);
-          if (result.success || result.isSuccess) {
-            alert("Product updated successfully!");
-            await loadProducts();
-          } else {
-            alert(`Error: ${result.message}`);
-          }
-        } else {
-          const result = await ProductLoanService.createProductLoan(formData);
-          if (result.success || result.isSuccess) {
-            alert("Product created successfully!");
-            await loadProducts();
-          } else {
-            alert(`Error: ${result.message}`);
-          }
-        }
-      } catch (error) {
-        console.error("[ProductMaintenanceLoan] Error saving product:", error);
-        alert("Error saving product: " + error.message);
-      }
-    }
-
     async function deleteProduct() {
       const productID = document.getElementById("ProductID")?.value;
       if (!productID) {
@@ -369,19 +592,32 @@
     }
 
     function clearForm() {
-      const form = document.getElementById(FORM_ID);
-      if (!form) {
-        console.warn("[ProductMaintenanceLoan] Form not found with id:", FORM_ID);
-        // Fallback: clear all inputs in the page
-        document.querySelectorAll('input[type="text"], input[type="date"], textarea, select').forEach(el => {
-          if (el.id !== 'BankID' && el.id !== 'OurBranchID') {
-            el.value = '';
-          }
-        });
-      } else {
-        form.reset();
+      console.log("[ProductMaintenanceLoan] Clearing form for new entry");
+      
+      // Clear all text inputs
+      document.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], textarea').forEach(el => {
+        if (el.id !== 'BankID' && el.id !== 'OurBranchID') {
+          el.value = '';
+        }
+      });
+      
+      // Reset all dropdowns to first option
+      document.querySelectorAll('select').forEach(el => {
+        el.selectedIndex = 0;
+      });
+      
+      // Uncheck all checkboxes
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        el.checked = false;
+      });
+      
+      // Focus on Product field
+      const productField = document.getElementById('Product');
+      if (productField) {
+        productField.focus();
       }
-      console.log("[ProductMaintenanceLoan] Form cleared");
+      
+      console.log("[ProductMaintenanceLoan] Form cleared successfully");
     }
 
     // Wait for DOM to be ready
