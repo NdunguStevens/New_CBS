@@ -37,7 +37,8 @@
                   <i class="bi bi-chevron-down"></i>
                 </button>
                 <div class="cm-nav-items">
-                  <button type="button" class="cm-legacy-nav__item is-active" aria-current="page" data-fa-type-nav="gl-interface">
+                  <button type="button" class="cm-legacy-nav__item is-active" aria-current="page"
+                    data-fa-type-nav="gl-interface">
                     <span>GL Interface</span>
                   </button>
                   <button type="button" class="cm-legacy-nav__item" data-fa-type-nav="accounting-rule">
@@ -62,7 +63,8 @@
                     <div class="fa-gl-topbar__bar" aria-hidden="true"></div>
                     <div class="fa-gl-topbar__rows">
                       <div class="fa-gl-row fa-gl-row--no-btn">
-                        <label class="fa-gl-row__label" for="AccountTag">Account Tag</label>
+                        <label class="fa-gl-row__label" for="AccountTag" style="color: blue; font-weight: bold;">Account
+                          Tag</label>
                         <div class="fa-gl-row__control">
                           <select class="form-select" id="AccountTag" name="AccountTag" data-always-enabled>
                             <option value="" selected>--Select--</option>
@@ -71,9 +73,13 @@
                       </div>
 
                       <div class="fa-gl-row">
-                        <label class="fa-gl-row__label" for="AccountId">Account ID</label>
-                        <div class="fa-gl-row__control">
-                          <input type="text" class="form-control" id="AccountId" name="AccountId" data-always-enabled />
+                        <label class="fa-gl-row__label" for="AccountId" style="color: blue; font-weight: bold;">Account
+                          ID</label>
+                        <div class="fa-gl-row__control d-flex gap-0">
+                          <input type="text" class="form-control" id="AccountId" name="AccountId" data-always-enabled
+                            style="width: 120px; border-top-right-radius: 0; border-bottom-right-radius: 0;" />
+                          <input type="text" class="form-control" id="AccountName" name="AccountName" readonly
+                            style="border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; background-color: #f8f9fa;" />
                         </div>
                         <button class="btn fa-gl-search" type="button" aria-label="Search Account" data-always-enabled>
                           <i class="bi bi-search"></i>
@@ -83,10 +89,14 @@
                   </div>
 
                   <div class="fa-gl-toolbar" role="toolbar" aria-label="Grid actions">
-                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="alter" disabled>Alter</button>
-                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="remove" disabled>Remove</button>
-                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="update" disabled>Update</button>
-                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="clear" disabled>Clear</button>
+                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="alter"
+                      disabled>Alter</button>
+                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="remove"
+                      disabled>Remove</button>
+                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="update"
+                      disabled>Update</button>
+                    <button type="button" class="btn fa-legacy-toolbar-btn" data-fa-gl-grid="clear"
+                      disabled>Clear</button>
                   </div>
 
                   <div class="fa-gl-grid cm-grid-surface" aria-label="GL accounts grid">
@@ -167,7 +177,8 @@
             <button type="button" class="cm-shell__action" data-shell-mode="Add" disabled>Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
             <button type="button" class="cm-shell__action" data-fa-gl-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-gl-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-fa-gl-action="save"
+              disabled>Save</button>
             <button type="button" class="cm-shell__action" data-fa-gl-action="cancel" disabled>Cancel</button>
             <button type="button" class="cm-shell__action" data-fa-gl-action="back">Back</button>
           </div>
@@ -182,6 +193,9 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/services/fixedAssets/fixedAssetsService.js"></script>
   <script src="../../assets/js/pages/fixed-asset/fixed-asset-gl-interface.js"></script>
 </body>
 

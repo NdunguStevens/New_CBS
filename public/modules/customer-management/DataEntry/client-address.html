@@ -189,6 +189,12 @@
             color: var(--white);
         }
 
+        .btn-lookup:disabled {
+            cursor: default !important;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
         /* Input group for lookup fields */
         .input-group {
             display: flex;
@@ -261,19 +267,38 @@
         .btn-action {
             padding: 7px 10px;
             border-radius: var(--radius);
-            border: 1px solid var(--primary);
+            border: 1.5px solid var(--primary);
             background: var(--white);
             color: var(--primary);
             font-weight: 600;
             font-size: 11px;
             cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: all 0.2s ease;
             text-align: center;
         }
 
-        .btn-action:hover {
+        .btn-action:hover:not(:disabled) {
             background: var(--primary);
             color: var(--white);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.25);
+            transform: translateY(-2px);
+            font-weight: 700;
+        }
+
+        .btn-action:disabled {
+            opacity: 0.15;
+            cursor: default !important;
+            pointer-events: none;
+            background: #f5f5f5;
+            border-color: #e0e0e0;
+            color: #ccc;
+        }
+
+        input:disabled,
+        select:disabled {
+            cursor: default !important;
+            background-color: #f8f9fa !important;
+            color: #6c757d !important;
         }
 
         .btn-action.action-view {
@@ -413,10 +438,9 @@
                     <div class="form-row">
                         <label class="label-blue" for="addressType">Address Type</label>
                         <select id="addressType" class="input-full">
-                            <option value="Residential">Residential Address</option>
-                            <option value="Business">Business Address</option>
-                            <option value="Correspondence">Correspondence Address</option>
-                            <option value="Mailing">Mailing Address</option>
+                            <option value="R">Residential Address</option>
+                            <option value="B">Business Address</option>
+                            <option value="O">Office Address</option>
                         </select>
                     </div>
 
@@ -578,6 +602,7 @@
                 </div>
             </div>
 
+
             <!-- Right Action Panel -->
             <aside class="action-panel">
                 <div class="nav-group">
@@ -619,7 +644,5 @@
 
     <script src="../../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../../shared/toast-notification.js"></script>
     <script src="../../../assets/js/pages/customer-management/client-address.js"></script>
-</body>
-
-</html>
