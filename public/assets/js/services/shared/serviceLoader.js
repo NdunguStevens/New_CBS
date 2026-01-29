@@ -143,6 +143,15 @@
   }
 
   /**
+   * Load client document service (multipart/form-data API)
+   * @returns {Promise} Resolves when client document service is loaded
+   */
+  async function loadClientDocumentService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/clientDocumentService.js'));
+  }
+
+  /**
    * Load lookup service
    * @returns {Promise} Resolves when lookup service is loaded
    */
@@ -661,6 +670,7 @@
     loadCore,
     loadAuthService,
     loadClientService,
+    loadClientDocumentService,
     loadBillAccountService,
     loadLookupService,
     loadCustomCodesLookUPSERCH,

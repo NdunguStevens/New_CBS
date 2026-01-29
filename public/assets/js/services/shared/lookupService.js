@@ -29,11 +29,23 @@
   const cache = new Map();
 
   const mapSystemCodeDetails = (details = []) =>
-    details.map((row) => ({
-      value: row.SubCodeID,
-      label: row.CodeDescription || row.Description,  // Handle both field names
-      order: row.DisplayOrder ?? 0
-    }))
+    details.map((row) => {
+      // Case-insensitive field lookup helper
+      const getField = (obj, ...keys) => {
+        for (const key of keys) {
+          const lowerKey = key.toLowerCase();
+          const actualKey = Object.keys(obj).find(k => k.toLowerCase() === lowerKey);
+          if (actualKey && obj[actualKey] != null) return obj[actualKey];
+        }
+        return null;
+      };
+      
+      return {
+        value: getField(row, 'SubCodeID', 'subcodeid', 'SubCode', 'Value', 'ID', 'CodeID') || '',
+        label: getField(row, 'CodeDescription', 'codedescription', 'Description', 'Label', 'Name') || '',
+        order: getField(row, 'DisplayOrder', 'displayorder', 'Order', 'SortOrder') ?? 0
+      };
+    })
       .sort((a, b) => a.order - b.order);
 
   /**
@@ -44,27 +56,40 @@
   async function getSystemCodeOptions(codeId) {
     const cacheKey = `code:${codeId}`;
     if (cache.has(cacheKey)) {
+      console.log(`[LookupService] Cache hit for ${codeId}`);
       return cache.get(cacheKey);
     }
 
     const requestData = { CodeID: codeId };
     const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
 
-    console.log(`[LookupService] Fetching ${codeId} from:`, endpoints.getSystemCode);
-
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
       
       console.log(`[LookupService] Response for ${codeId}:`, response);
+
+      console.log(`[LookupService] Raw response for ${codeId}:`, response);
 
       if (!response.success) {
         console.error("SystemCode lookup failed for", codeId, response.message);
         return [];
       }
 
-      const rows = response.data || response.Details || [];
-      console.log(`[LookupService] Raw rows for ${codeId}:`, rows);
+      // Handle various response structures
+      let rows = response.data || response.Details || [];
       
+      // If data is nested (e.g., response.data.Details)
+      if (rows && rows.Details) {
+        rows = rows.Details;
+      }
+      
+      console.log(`[LookupService] Rows for ${codeId}:`, rows);
+      
+      // Log first row structure for debugging
+      if (Array.isArray(rows) && rows.length > 0) {
+        console.log(`[LookupService] First row keys for ${codeId}:`, Object.keys(rows[0]));
+      }
+
       const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
       console.log(`[LookupService] Mapped options for ${codeId}:`, options);
       
@@ -255,6 +280,10 @@
 
     async getDocumentTypes() {
       return getSystemCodeOptions("DocumentTypeID");
+    }
+
+    async getDocumentLocations() {
+      return getSystemCodeOptions("DocumentLocationID");
     }
 
     async getDepreciationMethods() {
