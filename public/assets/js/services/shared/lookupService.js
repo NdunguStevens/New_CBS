@@ -454,6 +454,16 @@
     }
 
     /**
+     * Generic search result method
+     * @param {object} requestData - Search criteria { TableID, WhereStmt, AdvFilterString, etc. }
+     * @returns {Promise} Search results
+     */
+    async getSearchResult(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    /**
      * Clear cache for a specific code or all codes
      * @param {string} codeId - Optional code ID to clear, or clear all if not provided
      */

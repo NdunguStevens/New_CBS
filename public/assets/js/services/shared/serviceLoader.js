@@ -256,6 +256,15 @@
   }
 
   /**
+   * Load Group service
+   * @returns {Promise} Resolves when group service is loaded
+   */
+  async function loadGroupService() {
+    await loadCore();
+    await loadScript('/assets/js/services/microfinance/groupService.js');
+  }
+
+  /**
    * Load Product service (FD, RD, SC)
    * @returns {Promise} Resolves when Product service is loaded
    */
@@ -694,6 +703,7 @@
     loadSystemUtilitiesService,
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
+    loadGroupService,
     loadGeneralLedgerService,
     loadCollateralService,
     loadLetterOfGuaranteeService,
