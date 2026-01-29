@@ -483,6 +483,40 @@ body.custodian .cm-shell-form.cm-shell-form--two-column {
   column-gap: 0.95rem;
 }
 
+/* Custodian actions – align with Account Maintenance vertical tiles */
+body.custodian .cm-legacy-actions {
+  align-self: stretch;
+}
+
+body.custodian .cp-actions .cm-shell__action {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 60px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.78rem;
+  gap: 0.25rem;
+}
+
+body.custodian .cp-actions .cm-shell__action i {
+  font-size: 1rem;
+}
+
+body.custodian .cp-actions .cm-shell__action--success {
+  background: #d1fae5;
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.7);
+  box-shadow: none;
+}
+
+body.custodian .cp-actions .cm-shell__action--danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.7);
+  box-shadow: none;
+}
+
 body.insurance-code .cm-shell-form.cm-shell-form--two-column {
   grid-template-columns: minmax(0, 1fr) clamp(120px, 10vw, 170px);
   column-gap: 0.95rem;

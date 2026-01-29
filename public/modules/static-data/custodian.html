@@ -29,35 +29,31 @@
           </header>
 
           <div class="cp-panel">
-            <div class="cp-fields-grid" style="grid-template-columns: 1fr;">
-              <div class="cbs-field cm-compact-field">
-                <label class="cbs-label required" for="CustodianID">Custodian ID</label>
+            <div class="cp-fields-grid">
+              <div class="cbs-field cm-compact-field cp-field--full">
+                <label class="cbs-label label-blue bs-label" for="CustodianID">Custodian ID</label>
                 <div class="d-flex align-items-center gap-2">
-                  <input type="text" class="form-control" id="CustodianID" name="CustodianID" required data-always-enabled
-                    style="max-width: 180px;" />
-                  <input type="text" class="form-control" id="CustodianName" name="CustodianName" data-always-enabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search custodian" data-always-enabled data-custodian-action="search">
+                  <input type="text" class="bs-input-text" id="CustodianID" name="CustodianID" required
+                    data-always-enabled style="max-width: 180px;" />
+                  <input type="text" class="bs-input-text" id="CustodianName" name="CustodianName" data-always-enabled />
+                  <button class="btn-lookup" type="button" aria-label="Search custodian"
+                    data-always-enabled data-custodian-action="search">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
               </div>
 
               <div class="cbs-field cm-compact-field" style="max-width: 520px;">
-                <label class="cbs-label required" for="Department">Department</label>
-                <select class="form-select" id="Department" name="Department" required>
+                <label class="cbs-label label-blue bs-label" for="Department">Department</label>
+                <select class="bs-select" id="Department" name="Department" required>
                   <option value="" selected>--Select--</option>
-                  <option>Operations</option>
-                  <option>Finance</option>
-                  <option>IT</option>
                 </select>
               </div>
 
               <div class="cbs-field cm-compact-field" style="max-width: 520px;">
-                <label class="cbs-label" for="Section">Section</label>
-                <select class="form-select" id="Section" name="Section">
+                <label class="cbs-label bs-label" for="Section">Section</label>
+                <select class="bs-select" id="Section" name="Section">
                   <option value="" selected>--Select--</option>
-                  <option>Section A</option>
-                  <option>Section B</option>
                 </select>
               </div>
             </div>
@@ -72,20 +68,20 @@
 
             <div class="cp-fields-grid cp-fields-grid--audit">
               <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="CreatedBy">Created By</label>
-                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
+                <label class="cbs-label bs-label" for="CreatedBy">Created By</label>
+                <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" />
               </div>
               <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
+                <label class="cbs-label bs-label" for="ModifiedBy">Modified By</label>
+                <input type="text" class="bs-input-text audit-input" id="ModifiedBy" name="ModifiedBy" />
               </div>
               <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="CreatedOn">Created On</label>
-                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
+                <label class="cbs-label bs-label" for="CreatedOn">Created On</label>
+                <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" />
               </div>
               <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
+                <label class="cbs-label bs-label" for="ModifiedOn">Modified On</label>
+                <input type="text" class="bs-input-text audit-input" id="ModifiedOn" name="ModifiedOn" />
               </div>
             </div>
 
@@ -98,12 +94,32 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Actions</p>
           <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-custodian-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-custodian-action="save">Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" data-custodian-action="cancel">Cancel</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="View">
+              <i class="bi bi-eye"></i>
+              <span>View</span>
+            </button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Add">
+              <i class="bi bi-plus-lg"></i>
+              <span>Add</span>
+            </button>
+            <button type="button" class="cm-shell__action" data-shell-mode="Update">
+              <i class="bi bi-pencil-square"></i>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="cm-shell__action" data-custodian-action="delete">
+              <i class="bi bi-trash"></i>
+              <span>Delete</span>
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--success"
+              data-custodian-action="save">
+              <i class="bi bi-check-lg"></i>
+              <span>Save</span>
+            </button>
+            <button type="button" class="cm-shell__action cm-shell__action--danger"
+              data-custodian-action="cancel">
+              <i class="bi bi-x-lg"></i>
+              <span>Cancel</span>
+            </button>
           </div>
         </div>
       </aside>
@@ -116,6 +132,10 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/services/static-data/staticDataService.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/custodian.js"></script>
 </body>
