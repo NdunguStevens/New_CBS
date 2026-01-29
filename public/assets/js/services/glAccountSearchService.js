@@ -8,7 +8,7 @@
 
   if (!CoreApi) {
     console.error("CoreApi is not loaded. Ensure services/shared/coreApi.js is included before glAccountSearchService.js.");
-    return;
+    console.error("Attempting to load GLAccountSearchService anyway...");
   }
 
   const SYSTEM_CODES_BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
@@ -24,6 +24,11 @@
      * @returns {Promise} Normalized response with GL Account list
      */
     async searchGLAccounts(params = {}) {
+      // Check CoreApi at runtime
+      if (!global.CoreApi) {
+        throw new Error('CoreApi is not available. Please ensure coreApi.js is loaded.');
+      }
+      
       const branchId = params.branchId || '0101';
       const operatorId = params.operatorId || 'CSADM';
       const searchKey = params.searchKey || null;
@@ -43,7 +48,7 @@
 
       console.log('[GLAccountSearchService] Searching GL Accounts with:', requestData);
 
-      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      const envelope = global.CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
 
       // Add a timeout wrapper to prevent hanging - increased to 10 seconds
       const timeoutPromise = new Promise((_, reject) =>
@@ -52,7 +57,7 @@
 
       try {
         const result = await Promise.race([
-          CoreApi.post(SEARCH_ENDPOINT, envelope),
+          global.CoreApi.post(SEARCH_ENDPOINT, envelope),
           timeoutPromise
         ]);
 

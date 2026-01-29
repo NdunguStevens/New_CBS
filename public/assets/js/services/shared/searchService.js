@@ -41,6 +41,7 @@
     /**
      * Perform a search using GetSystemSearchResult endpoint
      * @param {object} requestData - Search parameters (TableID, AdvFilterString, WhereStmt, etc.)
+     * @param {string} appName - Optional application name override
      * @returns {Promise} Normalized response
      */
     async searchClients(requestData = {}) {
@@ -77,6 +78,20 @@
      */
     async searchDeals(requestData = {}) {
       return this.searchClients(requestData); // Reuse the same method
+    },
+
+    /**
+     * Perform a search for roles
+     * @param {object} requestData - Search parameters (TableID should be 'Role')
+     * @returns {Promise} Normalized response
+     */
+    async searchRoles(requestData = {}) {
+      // Ensure TableID is set to Role
+      const payload = {
+        TableID: 'Role',
+        ...requestData
+      };
+      return this.searchClients(payload);
     }
   };
 
