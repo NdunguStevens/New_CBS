@@ -12,7 +12,27 @@
     mode: MODES.VIEW,
     selectedIndex: -1,
     rows: [],
+    lastSearchTableId: "Branches",
+    isBusy: false,
+    updateCount: 0
   };
+
+  const branchLookupState = {
+    baselineRows: null,
+    baselineLoadedAt: 0,
+    isLoadingBaseline: false,
+    lastError: "",
+  };
+
+  const glLookupState = {
+    baselineRows: null,
+    baselineLoadedAt: 0,
+    isLoadingBaseline: false,
+    lastError: "",
+    lastTableId: "",
+  };
+
+  let branchLookupModalInstance = null;
 
   function qs(sel, root = document) {
     return root.querySelector(sel);
@@ -22,13 +42,89 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
-  function setToast(message, variant = "info") {
+  function setLookupFieldLabels(idLabel, nameLabel) {
+    const modal = qs("#branchLookupModal");
+    const idEl = modal?.querySelector('label[for="branchSearchId"]');
+    const nameEl = modal?.querySelector('label[for="branchSearchName"]');
+    if (idEl) idEl.textContent = idLabel;
+    if (nameEl) nameEl.textContent = nameLabel;
+  }
+
+  function setToast(message, variant = "success") {
+    if (window.Swal) {
+      const icon =
+        variant === "success"
+          ? "success"
+          : variant === "danger"
+            ? "error"
+            : variant === "warning"
+              ? "warning"
+              : "info";
+
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
     const toast = qs("#dmToast");
     if (!toast) return;
     toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
+    toast.classList.add(`alert-${variant === "danger" ? "danger" : variant}`);
     toast.textContent = message;
     window.setTimeout(() => toast.classList.add("d-none"), 2200);
+  }
+
+  async function ensureServicesLoaded() {
+    if (!window.ServiceLoader) throw new Error("ServiceLoader missing");
+    await window.ServiceLoader.loadCore();
+    // AuthService provides OperatorID/BranchID for downstream calls.
+    await window.ServiceLoader.loadAuthService?.();
+    // GL lookup uses GeneralLedgerService.getSearchResult (GLBranchActiveID) in other modules.
+    // SearchService is still used as a fallback for older TableIDs.
+    await window.ServiceLoader.loadSearchService?.();
+    await window.ServiceLoader.loadGeneralLedgerService?.();
+    await window.ServiceLoader.loadStaticDataService();
+  }
+
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.() || {};
+      return (
+        session.operatorId ||
+        session.operatorID ||
+        window.Config?.OperatorID ||
+        localStorage.getItem("OperatorID") ||
+        session.name ||
+        "web_portal"
+      );
+    } catch { return "web_portal"; }
+  }
+
+  function getBranchId() {
+    try {
+      const session = window.AuthService?.getSession?.() || {};
+      return (
+        session.branchId ||
+        session.branchID ||
+        session.OurBranchID ||
+        window.Config?.BranchID ||
+        localStorage.getItem("BranchID") ||
+        ""
+      );
+    } catch { return ""; }
+  }
+
+  function formatMDYHMS(date) {
+    const pad2 = (n) => String(n).padStart(2, "0");
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+    return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
   }
 
   function setMode(nextMode) {
@@ -50,40 +146,56 @@
       el.disabled = !isEditable;
     });
 
-    // Keep lookup buttons enabled.
     qsa("button[data-always-enabled]", form).forEach((btn) => {
       btn.disabled = false;
     });
 
-    // Grid toolbar buttons mimic legacy disabled state unless editing.
+    // List management buttons only enabled in non-view modes
     qsa("[data-dm-grid-action]", form).forEach((btn) => {
       btn.disabled = !isEditable;
     });
 
-    const saveBtn = qs('[data-dm-action="save"]');
-    if (saveBtn) saveBtn.disabled = !isEditable;
+    const { add, edit, save, cancel } = getActionButtons();
+    setButtonDisabled(add, nextMode !== MODES.VIEW);
+    setButtonDisabled(edit, nextMode !== MODES.VIEW || state.selectedIndex < 0);
+    setButtonDisabled(save, !isEditable);
+    setButtonDisabled(cancel, false);
+  }
+
+  function getActionButtons() {
+    return {
+      view: qs('[data-shell-mode="View"]'),
+      add: qs('[data-shell-mode="Add"]'),
+      edit: qs('[data-shell-mode="Update"]'),
+      save: qs('[data-dm-action="save"]'),
+      cancel: qs('[data-dm-action="cancel"]'),
+      back: qs('[data-dm-action="back"]'),
+    };
+  }
+
+  function setButtonDisabled(buttonEl, disabled) {
+    if (!buttonEl) return;
+    buttonEl.disabled = !!disabled;
+    if (disabled) {
+      buttonEl.classList.add("is-disabled");
+    } else {
+      buttonEl.classList.remove("is-disabled");
+    }
   }
 
   function getFormData() {
-    const form = qs("#device-maintenance-form");
-    if (!form) return null;
-
-    const fd = new FormData(form);
-    const isActive = Boolean(qs("#IsActive")?.checked);
-    const isLocal = Boolean(qs("#IsLocal")?.checked);
-
     return {
-      BranchId: (fd.get("BranchId") || "").toString().trim(),
-      BranchName: (fd.get("BranchName") || "").toString().trim(),
-      DeviceId: (fd.get("DeviceId") || "").toString().trim(),
-      DeviceDescription: (fd.get("DeviceDescription") || "").toString().trim(),
-      SettlementGl: (fd.get("SettlementGl") || "").toString().trim(),
-      SettlementGlName: (fd.get("SettlementGlName") || "").toString().trim(),
-      ReceivableGl: (fd.get("ReceivableGl") || "").toString().trim(),
-      ReceivableGlName: (fd.get("ReceivableGlName") || "").toString().trim(),
-      BankId: (fd.get("BankId") || "").toString().trim(),
-      IsActive: isActive,
-      IsLocal: isLocal,
+      BranchId: qs("#BranchId")?.value?.trim() || "",
+      BranchName: qs("#BranchName")?.value?.trim() || "",
+      DeviceId: qs("#DeviceId")?.value?.trim() || "",
+      DeviceDescription: qs("#DeviceDescription")?.value?.trim() || "",
+      SettlementGl: qs("#SettlementGl")?.value?.trim() || "",
+      SettlementGlName: qs("#SettlementGlName")?.value?.trim() || "",
+      ReceivableGl: qs("#ReceivableGl")?.value?.trim() || "",
+      ReceivableGlName: qs("#ReceivableGlName")?.value?.trim() || "",
+      BankId: qs("#BankId")?.value?.trim() || "",
+      IsActive: Boolean(qs("#IsActive")?.checked),
+      IsLocal: Boolean(qs("#IsLocal")?.checked),
     };
   }
 
@@ -107,9 +219,17 @@
 
     const isActive = qs("#IsActive");
     if (isActive) isActive.checked = Boolean(row.IsActive);
-
     const isLocal = qs("#IsLocal");
     if (isLocal) isLocal.checked = Boolean(row.IsLocal);
+
+    // Audit fields
+    setValue("CreatedBy", row.CreatedBy);
+    setValue("CreatedOn", row.CreatedOn);
+    setValue("ModifiedBy", row.ModifiedBy);
+    setValue("ModifiedOn", row.ModifiedOn);
+    setValue("SupervisedBy", row.SupervisedBy);
+    setValue("SupervisedOn", row.SupervisedOn);
+    state.updateCount = row.UpdateCount || 0;
   }
 
   function renderGrid() {
@@ -121,34 +241,29 @@
     if (!state.rows.length) {
       const tr = document.createElement("tr");
       tr.className = "dm-empty";
-      tr.innerHTML = `<td colspan="6" class="text-muted">No records to display.</td>`;
+      tr.innerHTML = `<td colspan="6" class="text-center py-3 text-muted">No records to display.</td>`;
       body.appendChild(tr);
       return;
     }
 
     state.rows.forEach((row, idx) => {
       const tr = document.createElement("tr");
-      tr.tabIndex = 0;
-      tr.dataset.dmRowIndex = String(idx);
-      if (idx === state.selectedIndex) tr.classList.add("table-active");
+      tr.style.cursor = "pointer";
+      if (idx === state.selectedIndex) tr.classList.add("table-primary");
+
+      const bId = row.BranchId || row.OurBranchID || "";
+      const dId = row.DeviceId || row.DeviceID || "";
 
       tr.innerHTML = `
-        <td>${escapeHtml(row.DeviceId)}</td>
-        <td>${escapeHtml(row.BranchId)}</td>
-        <td>${escapeHtml(row.SettlementGl)}</td>
-        <td>${escapeHtml(row.ReceivableGl)}</td>
+        <td class="ps-2">${escapeHtml(dId)}</td>
+        <td>${escapeHtml(bId)}</td>
+        <td>${escapeHtml(row.SettlementGl || row.SettlementGL || "")}</td>
+        <td>${escapeHtml(row.ReceivableGl || row.ReceivableGL || "")}</td>
         <td>${row.IsActive ? "Yes" : "No"}</td>
-        <td>${escapeHtml(row.DeviceDescription)}</td>
+        <td>${escapeHtml(row.DeviceDescription || row.Description || "")}</td>
       `;
 
       tr.addEventListener("click", () => selectRow(idx));
-      tr.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          selectRow(idx);
-        }
-      });
-
       body.appendChild(tr);
     });
   }
@@ -158,6 +273,7 @@
     const row = state.rows[index];
     if (row) setFormData(row);
     renderGrid();
+    setMode(state.mode);
   }
 
   function escapeHtml(value) {
@@ -169,74 +285,1156 @@
       .replaceAll("'", "&#039;");
   }
 
-  function bindModeButtons() {
-    qsa("[data-shell-mode]").forEach((btn) => {
+  function getSearchBaseUrl() {
+    const env = window.Environment || {};
+    return (env.baseUrlSystemCodes || env.baseUrlCommon || "http://localhost:5059").replace(/\/+$/g, "");
+  }
+
+  async function postSearchOldApi(requestData) {
+    if (!window.CoreApi) throw new Error("CoreApi missing");
+    const envelope = window.CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+    return window.CoreApi.post(`${getSearchBaseUrl()}/api/OldAPI`, envelope);
+  }
+
+  function formatLegacyRequestTime(d = new Date()) {
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const mm = pad2(d.getMonth() + 1);
+    const dd = pad2(d.getDate());
+    const yyyy = d.getFullYear();
+    const hh = pad2(d.getHours());
+    const mi = pad2(d.getMinutes());
+    const ss = pad2(d.getSeconds());
+    return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+  }
+
+  async function postOldApiForm(formId, requestData) {
+    if (!window.CoreApi) throw new Error("CoreApi missing");
+    const envelope = window.CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
+    envelope.RequestID = formId;
+    envelope.FormID = formId;
+    envelope.FormId = formId;
+    envelope.RequestTime = formatLegacyRequestTime();
+    return window.CoreApi.post(`${getSearchBaseUrl()}/api/OldAPI`, envelope);
+  }
+
+  async function searchOldApi(requestData) {
+    // Prefer SearchService because it sets the legacy RequestTime format and uses dbo.p_GetSearchResult.
+    if (window.SearchService?.searchClients) {
+      return window.SearchService.searchClients(requestData);
+    }
+    // Fallback for contexts where SearchService wasn't loaded.
+    return postSearchOldApi(requestData);
+  }
+
+  // --- Branch Lookup ---
+
+  function getBranchLookupLimits() {
+    const env = window.Environment || {};
+    const maxRecordsRaw = env.branchLookupMaxRecords ?? env.trxLookupMaxRecords ?? 500;
+    const maxCallsRaw = env.branchLookupMaxCalls ?? env.trxLookupMaxCalls ?? 50;
+    const maxRecords = Math.max(50, Number(maxRecordsRaw) || 500);
+    const maxCalls = Math.max(5, Number(maxCallsRaw) || 50);
+    return { maxRecords, maxCalls };
+  }
+
+  function normalizeBranchRow(r) {
+    const id = r?.OurBranchID ?? r?.BranchID ?? r?.BranchId ?? r?.ID ?? "";
+    const name = r?.BranchName ?? r?.Name ?? r?.OurBranchName ?? r?.Description ?? "";
+    return { id: String(id ?? "").trim(), name: String(name ?? "").trim(), raw: r };
+  }
+
+  function extractOldApiRows(resp) {
+    // OldAPI responses vary:
+    // - resp.Details/resp.Details01 at top-level
+    // - resp.data.Details/resp.data.Details01 inside data
+    // Prefer Details01 (business rows), then Details.
+    const candidates = [
+      resp?.data?.Details01,
+      resp?.Details01,
+      resp?.data?.Details,
+      resp?.Details,
+      resp?.data?.SearchResults,
+      resp?.SearchResults,
+      resp?.data,
+    ];
+
+    const toRows = (value) => {
+      if (!value) return [];
+      if (Array.isArray(value)) return value.filter((x) => x && typeof x === "object");
+      if (typeof value === "object") return [value];
+      return [];
+    };
+
+    // Prefer the first NON-EMPTY rowset.
+    for (const c of candidates) {
+      const rows = toRows(c);
+      if (rows.length) return rows;
+    }
+
+    // If everything is empty, return empty array.
+    return [];
+  }
+
+  function isBranchDisplayable(n) {
+    return Boolean((n?.id && n.id !== "---") || (n?.name && n.name !== "---"));
+  }
+
+  function normalizeGlRow(r) {
+    const id =
+      r?.AccountID ??
+      r?.GLAccountID ??
+      r?.GLAccountId ??
+      r?.GLID ??
+      r?.GLId ??
+      r?.GLCode ??
+      r?.GeneralLedgerID ??
+      r?.GeneralLedgerId ??
+      r?.LedgerID ??
+      r?.LedgerId ??
+      r?.AccountNo ??
+      r?.AccountNumber ??
+      r?.RefID ??
+      r?.SearchKey ??
+      r?.CodeID ??
+      r?.ID ??
+      "";
+
+    const name =
+      r?.AccountName ??
+      r?.GLAccountName ??
+      r?.GLName ??
+      r?.GeneralLedgerName ??
+      r?.LedgerName ??
+      r?.RefName ??
+      r?.SearchValue ??
+      r?.CodeDescription ??
+      r?.Description ??
+      r?.Name ??
+      "";
+
+    return { id: String(id ?? "").trim(), name: String(name ?? "").trim(), raw: r };
+  }
+
+  function isGlDisplayable(n) {
+    // Avoid rendering OldAPI status/audit rows.
+    const raw = n?.raw;
+    if (raw && (raw.ResponseCode !== undefined || raw.ResponseMessage !== undefined)) return false;
+    return Boolean((n?.id && n.id !== "---") || (n?.name && n.name !== "---"));
+  }
+
+  function looksLikeGeneralLedgerRows(rows) {
+    const sample = (Array.isArray(rows) ? rows : []).slice(0, 25);
+    if (!sample.length) return false;
+
+    // Strong GL signals
+    const glKeySignals = [
+      "GLAccountID",
+      "GLAccountId",
+      "GLID",
+      "GLId",
+      "GLCode",
+      "GeneralLedgerID",
+      "GeneralLedgerId",
+      "LedgerID",
+      "LedgerId",
+      "t_GeneralLedger"
+    ];
+
+    // Strong non-GL (customer account) signals
+    const customerKeySignals = [
+      "CustomerID",
+      "CustomerId",
+      "ClientID",
+      "ClientId",
+      "AccountNumber",
+      "AccountNo",
+      "AccountClass",
+      "ProductID",
+      "ProductId"
+    ];
+
+    let glSignals = 0;
+    let customerSignals = 0;
+
+    for (const r of sample) {
+      if (!r || typeof r !== "object") continue;
+      const keys = Object.keys(r);
+      if (keys.some((k) => glKeySignals.includes(k))) glSignals++;
+      if (keys.some((k) => customerKeySignals.includes(k))) customerSignals++;
+    }
+
+    // Prefer GL if any strong GL signal present.
+    if (glSignals > 0) return true;
+    // If it looks like customer accounts and not GL, reject.
+    if (customerSignals > 0) return false;
+
+    // Fallback: unknown shape, allow (prevents over-blocking).
+    return true;
+  }
+
+  function filterGlBaseline(baselineRows, { idValue, nameValue, idMode, nameMode }) {
+    const idNeedle = String(idValue || "").toLowerCase();
+    const nameNeedle = String(nameValue || "").toLowerCase();
+    return (Array.isArray(baselineRows) ? baselineRows : []).filter((r) => {
+      const n = normalizeGlRow(r);
+      if (!isGlDisplayable(n)) return false;
+
+      const idHay = n.id.toLowerCase();
+      const nameHay = n.name.toLowerCase();
+      const matchId = !idNeedle || (idMode === "Exact" ? idHay === idNeedle : idHay.includes(idNeedle));
+      const matchName = !nameNeedle || (nameMode === "Exact" ? nameHay === nameNeedle : nameHay.includes(nameNeedle));
+      return matchId && matchName;
+    });
+  }
+
+  function renderGlRows(rows, lookupType) {
+    const results = qs("#branchSearchResults");
+    const empty = qs("#branchSearchEmpty");
+    const loading = qs("#branchSearchLoading");
+
+    if (results) results.innerHTML = "";
+    if (loading) loading.classList.add("d-none");
+
+    const safeRows = (Array.isArray(rows) ? rows : []).filter((r) => isGlDisplayable(normalizeGlRow(r)));
+    if (!safeRows.length) {
+      if (empty) {
+        empty.textContent = "No accounts found.";
+        empty.style.display = "block";
+      }
+      return;
+    }
+
+    if (empty) empty.style.display = "none";
+    if (!results) return;
+
+    results.innerHTML = safeRows
+      .map((r, idx) => {
+        const n = normalizeGlRow(r);
+        return `<tr>
+            <td>${escapeHtml(n.id)}</td>
+            <td>${escapeHtml(n.name)}</td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-primary" data-gl-index="${idx}">Select</button>
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    qsa("button[data-gl-index]", results).forEach((btn) => {
       btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
+        const row = safeRows[Number(btn.dataset.glIndex)];
+        const n = normalizeGlRow(row);
+        const isSettlement = lookupType === "settlementGl";
+
+        if (isSettlement) {
+          if (qs("#SettlementGl")) qs("#SettlementGl").value = n.id;
+          if (qs("#SettlementGlName")) qs("#SettlementGlName").value = n.name;
+        } else {
+          if (qs("#ReceivableGl")) qs("#ReceivableGl").value = n.id;
+          if (qs("#ReceivableGlName")) qs("#ReceivableGlName").value = n.name;
+        }
+        const modal = bootstrap.Modal.getOrCreateInstance(qs("#branchLookupModal"));
+        modal?.hide();
       });
     });
   }
 
-  function bindActions() {
-    const saveBtn = qs('[data-dm-action="save"]');
-    const cancelBtn = qs('[data-dm-action="cancel"]');
-    const backBtn = qs('[data-dm-action="back"]');
+  function filterBranchBaseline(baselineRows, { idValue, nameValue, idMode, nameMode }) {
+    const idNeedle = String(idValue || "").toLowerCase();
+    const nameNeedle = String(nameValue || "").toLowerCase();
+    return baselineRows.filter((r) => {
+      const n = normalizeBranchRow(r);
+      if (!isBranchDisplayable(n)) return false;
 
-    saveBtn?.addEventListener("click", () => {
-      if (state.mode === MODES.VIEW) {
-        setToast("Switch to Add/Edit before saving.", "warning");
+      const idHay = n.id.toLowerCase();
+      const nameHay = n.name.toLowerCase();
+
+      const matchId = !idNeedle || (idMode === "Exact" ? idHay === idNeedle : idHay.includes(idNeedle));
+      const matchName = !nameNeedle || (nameMode === "Exact" ? nameHay === nameNeedle : nameHay.includes(nameNeedle));
+      return matchId && matchName;
+    });
+  }
+
+  function renderBranchRows(rows) {
+    const results = qs("#branchSearchResults");
+    const empty = qs("#branchSearchEmpty");
+    const loading = qs("#branchSearchLoading");
+
+    if (results) results.innerHTML = "";
+    if (loading) loading.classList.add("d-none");
+
+    const safeRows = (Array.isArray(rows) ? rows : []).filter((r) => isBranchDisplayable(normalizeBranchRow(r)));
+    if (!safeRows.length) {
+      if (empty) {
+        empty.textContent = "No branches found.";
+        empty.style.display = "block";
+      }
+      return;
+    }
+
+    if (empty) empty.style.display = "none";
+    if (!results) return;
+
+    results.innerHTML = safeRows
+      .map((r, idx) => {
+        const n = normalizeBranchRow(r);
+        return `<tr>
+              <td>${escapeHtml(n.id)}</td>
+              <td>${escapeHtml(n.name)}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-primary" data-branch-index="${idx}">Select</button>
+              </td>
+            </tr>`;
+      })
+      .join("");
+
+    qsa("button[data-branch-index]", results).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const row = safeRows[Number(btn.dataset.branchIndex)];
+        handleBranchSelect(row);
+      });
+    });
+  }
+
+  async function ensureBranchBaselineLoaded({ force = false } = {}) {
+    if (!force && Array.isArray(branchLookupState.baselineRows) && branchLookupState.baselineRows.length) {
+      return branchLookupState.baselineRows;
+    }
+    if (branchLookupState.isLoadingBaseline) {
+      return branchLookupState.baselineRows || [];
+    }
+
+    branchLookupState.isLoadingBaseline = true;
+    branchLookupState.lastError = "";
+
+    try {
+      await ensureServicesLoaded();
+
+      const { maxRecords, maxCalls } = getBranchLookupLimits();
+      const env = window.Environment || {};
+      const bankIdRaw = (env.defaultBankId || env.defaultBankID || qs("#BankId")?.value || "").toString().trim();
+      const bankId = bankIdRaw || "00";
+      const operatorId = getOperatorId();
+      // For list-all, don't constrain to the session branch.
+      const ourBranchId = "";
+
+      const results = [];
+      const seen = new Set();
+      let cursor = "";
+
+      // 1) Best option (used by working modules): dbo.pc_SearchSystemBranches (BankID-only).
+      try {
+        const sysResp = await postOldApiForm("dbo.pc_SearchSystemBranches", { BankID: bankId });
+        if (sysResp?.success) {
+          const sysRows = extractOldApiRows(sysResp);
+          if (sysRows.length > 1) {
+            branchLookupState.baselineRows = sysRows;
+            branchLookupState.baselineLoadedAt = Date.now();
+            return sysRows;
+          }
+        } else {
+          branchLookupState.lastError = sysResp?.message || branchLookupState.lastError;
+        }
+      } catch (err) {
+        branchLookupState.lastError = err?.message || branchLookupState.lastError;
+      }
+
+      if (window.BranchesService?.getBranches) {
+        // Legacy modules use Direction: 0 to fetch all branches.
+        // Try that first; if it returns a full list, we're done.
+        try {
+          const fullResp = await window.BranchesService.getBranches({
+            OurBranchID: ourBranchId,
+            BranchID: "",
+            OperatorID: operatorId,
+            Direction: 0,
+            BankID: bankId
+          });
+
+          if (fullResp?.success) {
+            const fullRows = extractOldApiRows(fullResp);
+            if (fullRows.length > 1) {
+              branchLookupState.baselineRows = fullRows;
+              branchLookupState.baselineLoadedAt = Date.now();
+              return fullRows;
+            }
+          } else {
+            branchLookupState.lastError = fullResp?.message || branchLookupState.lastError;
+          }
+        } catch (err) {
+          branchLookupState.lastError = err?.message || branchLookupState.lastError;
+        }
+
+        for (let callIndex = 0; callIndex < maxCalls && results.length < maxRecords; callIndex++) {
+          const request = {
+            OurBranchID: ourBranchId,
+            OperatorID: operatorId,
+            Direction: 1,
+          };
+          request.BankID = bankId;
+          // NOTE: p_GetBranches requires @BranchID even for list-all.
+          request.BranchID = cursor || "";
+
+          const resp = await window.BranchesService.getBranches(request);
+          if (!resp?.success) {
+            branchLookupState.lastError = resp?.message || "Failed to load branches.";
+            break;
+          }
+
+          const page = extractOldApiRows(resp);
+          if (!page.length) break;
+
+          let addedThisCall = 0;
+          for (const r of page) {
+            const n = normalizeBranchRow(r);
+            if (!isBranchDisplayable(n)) continue;
+            const key = `${n.id}::${n.name}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            results.push(r);
+            addedThisCall++;
+            if (results.length >= maxRecords) break;
+          }
+
+          if (!addedThisCall) break;
+
+          const lastWithId = page
+            .map(normalizeBranchRow)
+            .filter((n) => n?.id)
+            .at(-1);
+          const nextCursor = lastWithId?.id || "";
+          if (!nextCursor || nextCursor === cursor) break;
+          cursor = nextCursor;
+        }
+      }
+
+      branchLookupState.baselineRows = results;
+      branchLookupState.baselineLoadedAt = Date.now();
+      return results;
+    } catch (err) {
+      branchLookupState.lastError = err?.message || String(err || "Failed to load branches.");
+      return [];
+    } finally {
+      branchLookupState.isLoadingBaseline = false;
+    }
+  }
+
+  async function ensureGlBaselineLoaded({ force = false } = {}) {
+    if (!force && Array.isArray(glLookupState.baselineRows) && glLookupState.baselineRows.length) {
+      return glLookupState.baselineRows;
+    }
+    if (glLookupState.isLoadingBaseline) {
+      return glLookupState.baselineRows || [];
+    }
+
+    glLookupState.isLoadingBaseline = true;
+    glLookupState.lastError = "";
+    glLookupState.lastTableId = "";
+
+    try {
+      await ensureServicesLoaded();
+
+      const env = window.Environment || {};
+      const currency = (env.defaultCurrencyID || env.defaultCurrencyId || env.currencyID || env.currencyId || "ETB").toString().trim() || "ETB";
+      const ourBranchId = getBranchId();
+
+      // Allow overriding the primary GL lookup config in case the backend differs per environment.
+      // Example:
+      //   Environment.glLookup = { tableId: 'GLBranchActiveID', moduleId: 8060, currencyId: 'ETB', glAccountTypes: ['A','L'] };
+      const glCfg = env.glLookup && typeof env.glLookup === "object" ? env.glLookup : null;
+      const glAccountTypes = Array.isArray(glCfg?.glAccountTypes) && glCfg.glAccountTypes.length ? glCfg.glAccountTypes : ["A", "L"];
+      const glModuleIds = Array.isArray(glCfg?.moduleIds) && glCfg.moduleIds.length ? glCfg.moduleIds : [8060, 8100, 8056, 1000];
+
+      const currencySafe = (glCfg?.currencyId || currency).toString().replace(/'/g, "''");
+      const branchSafe = String(ourBranchId || "").replace(/'/g, "''");
+      const glTypesSql = glAccountTypes.map(t => `'${String(t).replace(/'/g, "''")}'`).join(",");
+
+      // IMPORTANT: If we don't have a branch in session/localStorage, do NOT constrain by OurBranchID.
+      // This matches your expectation of listing from t_GeneralLedger (not customer accounts).
+      const defaultAdvFilter = ourBranchId
+        ? `CurrencyID = '${currencySafe}' AND OurBranchID ='${branchSafe}' AND GLAccountTypeID IN (${glTypesSql}) AND GLCategoryID<>'Main'`
+        : `CurrencyID = '${currencySafe}' AND GLAccountTypeID IN (${glTypesSql}) AND GLCategoryID<>'Main'`;
+
+      const baseAdvFilter = (glCfg?.advFilterString || defaultAdvFilter);
+
+      // 1) Preferred: GeneralLedgerService.getSearchResult + GLBranchActiveID (used by gl-parameters & interbranch-gl-parameters).
+      if (window.GeneralLedgerService?.getSearchResult) {
+        for (const mid of glModuleIds) {
+          try {
+            const attempt = await window.GeneralLedgerService.getSearchResult({
+              TableID: glCfg?.tableId || "GLBranchActiveID",
+              AdvFilterString: baseAdvFilter,
+              WhereStmt: "",
+              PrevOrNext: 0,
+              RefID: "",
+              OperatorID: getOperatorId(),
+              ModuleID: Number(mid) || 0,
+              OurBranchID: ourBranchId,
+              SearchKey: "",
+              LanguageID: "en"
+            });
+
+            if (attempt?.success) {
+              const rows = extractOldApiRows(attempt);
+              const safe = rows.filter((r) => isGlDisplayable(normalizeGlRow(r)));
+              if (safe.length && looksLikeGeneralLedgerRows(safe)) {
+                glLookupState.baselineRows = safe;
+                glLookupState.baselineLoadedAt = Date.now();
+                glLookupState.lastTableId = `GLBranchActiveID@${mid}`;
+                return safe;
+              }
+
+              if (safe.length && !looksLikeGeneralLedgerRows(safe)) {
+                glLookupState.lastError = "Search returned customer accounts; trying other GL sources...";
+              }
+            } else {
+              glLookupState.lastError = attempt?.message || glLookupState.lastError;
+            }
+          } catch (err) {
+            glLookupState.lastError = err?.message || glLookupState.lastError;
+          }
+        }
+      }
+
+      const configured = env.glSearchTableIds || env.glLookupTableIds || null;
+      const tableIds = Array.isArray(configured) && configured.length
+        ? configured
+        : ["GLCrTrxAllowID", "t_GeneralLedger", "GLMaster", "ChartOfAccounts", "GeneralLedger", "AccountID"];
+
+      for (const tid of tableIds) {
+        try {
+          const attempt = await searchOldApi({
+            TableID: tid,
+            // Keep this broad; some backends ignore WhereStmt and rely on AdvFilterString.
+            WhereStmt: "",
+            AdvFilterString: tid === "GLCrTrxAllowID" ? baseAdvFilter : "",
+            PrevOrNext: 0,
+            RefID: "",
+            OperatorID: getOperatorId(),
+            ModuleID: 1000,
+            OurBranchID: ourBranchId,
+            SearchKey: "",
+            LanguageID: "ENG"
+          });
+
+          if (attempt?.success) {
+            const rows = extractOldApiRows(attempt);
+            const safe = rows.filter((r) => isGlDisplayable(normalizeGlRow(r)));
+            if (safe.length && looksLikeGeneralLedgerRows(safe)) {
+              glLookupState.baselineRows = safe;
+              glLookupState.baselineLoadedAt = Date.now();
+              glLookupState.lastTableId = tid;
+              return safe;
+            }
+
+            // If we got rows but they look like customer accounts, keep probing other TableIDs.
+            if (safe.length && !looksLikeGeneralLedgerRows(safe)) {
+              glLookupState.lastError = "Search returned customer accounts; trying other GL sources...";
+              continue;
+            }
+          } else {
+            glLookupState.lastError = attempt?.message || glLookupState.lastError;
+          }
+        } catch (err) {
+          glLookupState.lastError = err?.message || glLookupState.lastError;
+        }
+      }
+
+      glLookupState.baselineRows = [];
+      glLookupState.baselineLoadedAt = Date.now();
+      return [];
+    } finally {
+      glLookupState.isLoadingBaseline = false;
+    }
+  }
+
+  function openBranchSearchPanel() {
+    setLookupFieldLabels("Branch ID", "Branch Name");
+    const modalElement = qs("#branchLookupModal");
+    if (!modalElement) return;
+    branchLookupModalInstance = branchLookupModalInstance || new bootstrap.Modal(modalElement);
+    branchLookupModalInstance.show();
+
+    qs("#branchLookupForm")?.reset();
+    if (qs("#branchSearchResults")) qs("#branchSearchResults").innerHTML = "";
+    if (qs("#branchSearchEmpty")) {
+      qs("#branchSearchEmpty").textContent = "Loading branches...";
+      qs("#branchSearchEmpty").style.display = "block";
+    }
+
+    setTimeout(() => {
+      qs("#branchSearchId")?.focus();
+      void performBranchSearch();
+    }, 250);
+  }
+
+  async function performBranchSearch(e) {
+    if (e) e.preventDefault();
+
+    const idValue = qs("#branchSearchId")?.value?.trim() || "";
+    const nameValue = qs("#branchSearchName")?.value?.trim() || "";
+    const idMode = qs("#branchSearchModeId")?.value || "Like";
+    const nameMode = qs("#branchSearchModeName")?.value || "Like";
+
+    const results = qs("#branchSearchResults");
+    const empty = qs("#branchSearchEmpty");
+    const loading = qs("#branchSearchLoading");
+
+    if (results) results.innerHTML = "";
+    if (empty) empty.style.display = "none";
+    if (loading) loading.classList.remove("d-none");
+
+    // Preferred path: load baseline list once, then filter locally.
+    try {
+      const baseline = await ensureBranchBaselineLoaded();
+      if (Array.isArray(baseline) && baseline.length) {
+        const filtered = filterBranchBaseline(baseline, { idValue, nameValue, idMode, nameMode });
+        renderBranchRows(filtered);
         return;
       }
 
-      const data = getFormData();
-      if (!data) return;
-      if (!data.BranchId || !data.DeviceId) {
-        setToast("Branch ID and Device ID are required.", "warning");
-        return;
+      // If baseline couldn't load, surface a useful hint.
+      if (empty && branchLookupState.lastError) {
+        empty.textContent = branchLookupState.lastError;
+        empty.style.display = "block";
       }
+    } catch (err) {
+      console.warn("[DM] Baseline branch load failed; falling back to remote search", err);
+    }
 
-      if (state.mode === MODES.ADD) {
-        state.rows.unshift(data);
-        state.selectedIndex = 0;
-        setToast("Device saved.", "success");
-      } else if (state.mode === MODES.UPDATE) {
-        if (state.selectedIndex < 0 || state.selectedIndex >= state.rows.length) {
-          setToast("Select a row to edit.", "warning");
+    // Next best: direct lookup via dbo.p_GetBranches (this is the most reliable for BranchID).
+    try {
+      await ensureServicesLoaded();
+      const env = window.Environment || {};
+      const bankIdRaw = (env.defaultBankId || env.defaultBankID || qs("#BankId")?.value || "").toString().trim();
+      const bankId = bankIdRaw || "00";
+
+      if (window.BranchesService?.getBranches && idValue) {
+        const direct = await window.BranchesService.getBranches({
+          OurBranchID: idValue,
+          BranchID: idValue,
+          OperatorID: getOperatorId(),
+          Direction: 1,
+          BankID: bankId
+        });
+
+        if (direct?.success) {
+          const rows = extractOldApiRows(direct);
+          const filtered = nameValue
+            ? filterBranchBaseline(rows, { idValue: "", nameValue, idMode, nameMode })
+            : rows;
+          renderBranchRows(filtered);
           return;
         }
-        state.rows[state.selectedIndex] = data;
-        setToast("Device updated.", "success");
+
+        if (empty) {
+          empty.textContent = direct?.message || "No branches matched the Branch ID.";
+          empty.style.display = "block";
+        }
+      }
+    } catch (err) {
+      console.warn("[DM] Direct p_GetBranches lookup failed", err);
+      if (empty) {
+        empty.textContent = err?.message || "Branch lookup failed.";
+        empty.style.display = "block";
+      }
+    }
+
+    const clauses = [];
+    const sqlSafe = (v) => String(v || "").replace(/'/g, "''");
+    if (idValue) {
+      const safe = sqlSafe(idValue);
+      clauses.push(idMode === "Exact" ? `OurBranchID = '${safe}'` : `OurBranchID like '%${safe}%'`);
+    }
+    if (nameValue) {
+      const safe = sqlSafe(nameValue);
+      clauses.push(nameMode === "Exact" ? `BranchName = '${safe}'` : `BranchName like '%${safe}%'`);
+    }
+
+    const whereStmt = clauses.length ? clauses.join(" AND ") : "1=1";
+
+    try {
+      await ensureServicesLoaded();
+      let response = null;
+      let usedTableId = "";
+
+      // Layer 1: Probe ModuleIDs and TableIDs
+      const configs = [
+        { mid: 1000, tid: "BranchID" },
+        { mid: 4300, tid: "BranchID" }, // Proven for BranchID in Loan module
+        { mid: 1000, tid: "Branches" },
+        { mid: 1000, tid: "Branch" }
+      ];
+
+      for (const cfg of configs) {
+        try {
+          const attempt = await searchOldApi({
+            WhereStmt: whereStmt,
+            TableID: cfg.tid,
+            AdvFilterString: "",
+            PrevOrNext: "1",
+            RefID: "",
+            OperatorID: getOperatorId(),
+            ModuleID: cfg.mid,
+            OurBranchID: getBranchId(),
+            SearchKey: idValue || nameValue || "",
+            LanguageID: "ENG"
+          });
+
+          if (attempt?.success) {
+            const potential = attempt.data || (attempt.Details && !Array.isArray(attempt.Details) ? attempt.Details.SearchResults || attempt.Details : attempt.Details);
+            if (potential && (Array.isArray(potential) ? potential.length > 0 : (typeof potential === 'object' && Object.keys(potential).length > 0))) {
+              response = attempt;
+              usedTableId = cfg.tid;
+              break;
+            }
+          }
+        } catch { continue; }
       }
 
+      // Layer 2: Final Fallback to p_GetBranches
+      if (!response && window.BranchesService?.getBranches) {
+        console.log("[DM] Search returned nothing, falling back to p_GetBranches...");
+        const env = window.Environment || {};
+        const bankIdRaw = (env.defaultBankId || env.defaultBankID || qs("#BankId")?.value || "").toString().trim();
+        const bankId = bankIdRaw || "00";
+
+        const fallback = await window.BranchesService.getBranches({
+          OurBranchID: idValue || "",
+          ...(idValue ? { BranchID: idValue } : {}),
+          OperatorID: getOperatorId(),
+          Direction: 1,
+          BankID: bankId
+        });
+        if (fallback?.success) {
+          response = fallback;
+          usedTableId = "p_GetBranches";
+        }
+      }
+
+      let rows = extractOldApiRows(response);
+
+      // Local filter if using fallback (p_GetBranches usually returns all)
+      if (usedTableId === "p_GetBranches" && (idValue || nameValue)) {
+        rows = rows.filter(r => {
+          const bId = String(r.OurBranchID || r.BranchID || "").toLowerCase();
+          const bName = String(r.BranchName || r.Name || "").toLowerCase();
+          const matchId = !idValue || (idMode === "Exact" ? bId === idValue.toLowerCase() : bId.includes(idValue.toLowerCase()));
+          const matchName = !nameValue || (nameMode === "Exact" ? bName === nameValue.toLowerCase() : bName.includes(nameValue.toLowerCase()));
+          return matchId && matchName;
+        });
+      }
+
+      renderBranchRows(rows);
+    } catch (err) {
+      console.error(err);
+      if (empty) empty.style.display = "block";
+    } finally {
+      if (loading) loading.classList.add("d-none");
+    }
+  }
+
+  async function performGlSearch(lookupType) {
+    setLookupFieldLabels("Account ID", "Account Name");
+    const isSettlement = lookupType === "settlementGl";
+    const modalTitle = isSettlement ? "Find Settlement GL" : "Find Receivable GL";
+    const results = qs("#branchSearchResults");
+    const loading = qs("#branchSearchLoading");
+    const empty = qs("#branchSearchEmpty");
+    const modal = bootstrap.Modal.getOrCreateInstance(qs("#branchLookupModal"));
+
+    qs("#branchLookupModalLabel").textContent = modalTitle;
+    // Ensure table header matches GL context (needed for Refresh -> GL)
+    const theadTr = qs("thead tr", qs("#branchLookupModal"));
+    if (theadTr) {
+      theadTr.innerHTML = `
+          <th scope="col">AccountID</th>
+          <th scope="col">AccountName</th>
+          <th scope="col" class="text-end">Action</th>
+       `;
+    }
+    if (results) results.innerHTML = "";
+    if (empty) empty.style.display = "none";
+    if (loading) loading.classList.remove("d-none");
+
+    modal.show();
+
+    try {
+      const idValue = qs("#branchSearchId")?.value?.trim() || "";
+      const nameValue = qs("#branchSearchName")?.value?.trim() || "";
+      const idMode = qs("#branchSearchModeId")?.value || "Like";
+      const nameMode = qs("#branchSearchModeName")?.value || "Like";
+
+      // Load baseline list once (SearchService preferred), then filter locally like Branch lookup.
+      const baseline = await ensureGlBaselineLoaded();
+      if (Array.isArray(baseline) && baseline.length) {
+        const filtered = filterGlBaseline(baseline, { idValue, nameValue, idMode, nameMode });
+        renderGlRows(filtered, lookupType);
+        return;
+      }
+
+      if (empty && glLookupState.lastError) {
+        empty.textContent = glLookupState.lastError;
+        empty.style.display = "block";
+      } else if (empty) {
+        empty.textContent = "No accounts found.";
+        empty.style.display = "block";
+      }
+    } catch (err) {
+      console.error(err);
+      if (empty) {
+        empty.textContent = err?.message || "Failed to load accounts.";
+        empty.style.display = "block";
+      }
+    } finally {
+      if (loading) loading.classList.add("d-none");
+    }
+  }
+
+  function handleBranchSelect(row) {
+    const bId = row.OurBranchID || row.BranchID || row.BranchId || row.ID || "";
+    const bName = row.BranchName || row.Name || row.OurBranchName || row.Description || "";
+
+    if (qs("#BranchId")) qs("#BranchId").value = bId;
+    if (qs("#BranchName")) qs("#BranchName").value = bName;
+
+    branchLookupModalInstance?.hide();
+    setToast(`Selected branch: ${bName}`, "success");
+
+    void handleViewOrSearch();
+  }
+
+  async function handleViewOrSearch() {
+    const branchId = qs("#BranchId")?.value?.trim() || "";
+    if (!branchId) {
+      setToast("Please select/enter a Branch ID first.", "warning");
+      return;
+    }
+
+    setToast("Loading devices...", "info");
+    try {
+      await ensureServicesLoaded();
+      // p_GetDevice requires DeviceID, but often passing just BranchID works for lists
+      const result = await window.StaticDataService.getDevice({
+        BranchID: branchId,
+        DeviceID: "",
+        GLAccountID: ""
+      });
+
+      if (!result?.success) {
+        setToast(result?.message || "Record doesn't exist.", "warning");
+        state.rows = [];
+        state.selectedIndex = -1;
+        renderGrid();
+        return;
+      }
+
+      const rows = extractOldApiRows(result);
+
+      state.rows = rows.map(r => ({
+        DeviceId: r.DeviceID || r.DeviceId || "",
+        BranchId: r.OurBranchID || r.BranchID || branchId,
+        SettlementGl: r.SettlementGL || r.SettlementGl || "",
+        ReceivableGl: r.ReceivableGL || r.ReceivableGl || "",
+        IsActive: r.IsActive === 1 || r.IsActive === true,
+        DeviceDescription: r.Description || r.DeviceDescription || "",
+        BranchName: qs("#BranchName")?.value || "",
+        CreatedBy: r.CreatedBy || "",
+        CreatedOn: r.CreatedOn || "",
+        ModifiedBy: r.ModifiedBy || "",
+        ModifiedOn: r.ModifiedOn || "",
+        SupervisedBy: r.SupervisedBy || "",
+        SupervisedOn: r.SupervisedOn || "",
+        UpdateCount: r.UpdateCount || 0
+      }));
+
+      // Populate the form with the first device row (legacy UX expectation)
+      state.selectedIndex = state.rows.length ? 0 : -1;
+      clearFormAll();
       renderGrid();
+      if (state.selectedIndex >= 0) {
+        setFormData(state.rows[state.selectedIndex]);
+        renderGrid();
+      }
+      setToast(`Loaded ${state.rows.length} devices.`, "success");
       setMode(MODES.VIEW);
+
+    } catch (e) {
+      console.error(e);
+      setToast("Failed to load records.", "danger");
+    }
+  }
+
+  function buildGridXml() {
+    let xml = "<DetailRecords>";
+    state.rows.forEach(r => {
+      xml += `<Device DeviceID="${escapeHtml(r.DeviceId)}" SettlementGL="${escapeHtml(r.SettlementGl)}" ReceivableGL="${escapeHtml(r.ReceivableGl)}" Description="${escapeHtml(r.DeviceDescription)}" IsActive="${r.IsActive ? 1 : 0}" />`;
+    });
+    xml += "</DetailRecords>";
+    return xml;
+  }
+
+  async function handleSave() {
+    if (state.mode === MODES.VIEW) return;
+
+    const branchId = qs("#BranchId")?.value?.trim() || "";
+    if (!branchId) {
+      setToast("Branch ID is required.", "warning");
+      return;
+    }
+
+    const currentForm = getFormData();
+    if (!currentForm.DeviceId) {
+      setToast("Device ID is required.", "warning");
+      return;
+    }
+
+    const now = new Date();
+    const operatorId = getOperatorId();
+
+    const requestData = {
+      DeviceID: currentForm.DeviceId,
+      BranchID: branchId,
+      GLAccountID: currentForm.SettlementGl, // Map GL to GLAccountID as per payload
+      Description: currentForm.DeviceDescription,
+      IsActive: currentForm.IsActive ? 1 : 0,
+      CreatedBy: operatorId,
+      CreatedOn: formatMDYHMS(now),
+      ModifiedBy: operatorId,
+      ModifiedOn: formatMDYHMS(now),
+      SupervisedBy: "",
+      SupervisedOn: formatMDYHMS(now),
+      UpdateCount: state.updateCount || 0,
+      DetailRecords: buildGridXml()
+    };
+
+    try {
+      setToast("Saving...", "info");
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.addEditDevice(requestData);
+
+      if (!result?.success) {
+        setToast(result?.message || "Save failed.", "danger");
+        return;
+      }
+
+      setToast("Save successful.", "success");
+      await handleViewOrSearch();
+    } catch (err) {
+      console.error(err);
+      setToast("Save failed.", "danger");
+    }
+  }
+
+  async function handleDelete() {
+    const branchId = qs("#BranchId")?.value?.trim() || "";
+    const deviceId = qs("#DeviceId")?.value?.trim() || "";
+    if (!branchId || !deviceId) {
+      setToast("Select a device to delete.", "warning");
+      return;
+    }
+
+    const confirmed = await window.Swal.fire({
+      title: "Are you sure?",
+      text: `Delete Device '${deviceId}' from branch '${branchId}'?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!"
+    }).then(r => r.isConfirmed);
+
+    if (!confirmed) return;
+
+    try {
+      setToast("Deleting...", "info");
+      await ensureServicesLoaded();
+      const result = await window.StaticDataService.deleteDevice({
+        BranchID: branchId,
+        DeviceID: deviceId
+      });
+
+      if (!result?.success) {
+        setToast(result?.message || "Delete failed.", "danger");
+        return;
+      }
+
+      setToast("Deleted.", "success");
+      await handleViewOrSearch();
+    } catch (e) {
+      console.error(e);
+      setToast("Delete failed.", "danger");
+    }
+  }
+
+  function bindActions() {
+    const buttons = getActionButtons();
+
+    buttons.view?.addEventListener("click", () => void handleViewOrSearch());
+    buttons.add?.addEventListener("click", () => {
+      const bId = qs("#BranchId")?.value;
+      const bName = qs("#BranchName")?.value;
+      clearFormAll();
+      if (bId) qs("#BranchId").value = bId;
+      if (bName) qs("#BranchName").value = bName;
+      setMode(MODES.ADD);
+      setToast("Add mode.", "info");
     });
 
-    cancelBtn?.addEventListener("click", () => {
-      setMode(MODES.VIEW);
-      setToast("Cancelled.", "info");
+    buttons.edit?.addEventListener("click", () => {
+      if (state.selectedIndex < 0) {
+        setToast("Please select a device from the list first.", "warning");
+        return;
+      }
+      setMode(MODES.UPDATE);
+      setToast("Edit mode.", "info");
     });
 
-    backBtn?.addEventListener("click", () => {
+    buttons.save?.addEventListener("click", () => void handleSave());
+
+    buttons.cancel?.addEventListener("click", () => {
+      if (state.mode !== MODES.VIEW) {
+        if (state.selectedIndex >= 0) setFormData(state.rows[state.selectedIndex]);
+        else clearFormAll();
+        setMode(MODES.VIEW);
+        setToast("Cancelled.", "info");
+      } else {
+        clearFormAll();
+        state.rows = [];
+        state.selectedIndex = -1;
+        renderGrid();
+        setToast("Cleared.", "info");
+      }
+    });
+
+    buttons.back?.addEventListener("click", () => {
       if (tryCloseHostModal()) return;
       window.history.back();
     });
 
-    qsa("[data-dm-grid-action]").forEach((btn) => {
+    // Grid Toolbar
+    qsa("[data-dm-grid-action]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const action = btn.getAttribute("data-dm-grid-action") || "";
-        setToast(`${action.toUpperCase()} clicked.`, "info");
+        const action = btn.dataset.dmGridAction;
+        const currentData = getFormData();
+
+        if (action === "new") {
+          if (!currentData.DeviceId) return setToast("Device Id is required.", "warning");
+          state.rows.unshift(currentData);
+          state.selectedIndex = 0;
+          renderGrid();
+          setToast("Added to local list.", "info");
+        } else if (action === "alter") {
+          if (state.selectedIndex < 0) return setToast("Select item to alter.", "warning");
+          state.rows[state.selectedIndex] = currentData;
+          renderGrid();
+          setToast("Updated in local list.", "info");
+        } else if (action === "remove") {
+          if (state.selectedIndex < 0) return setToast("Select item to remove.", "warning");
+          void handleDelete(); // Real deletion in this mode
+        } else if (action === "clear") {
+          state.rows = [];
+          state.selectedIndex = -1;
+          renderGrid();
+        } else if (action === "update") {
+          void handleSave();
+        }
       });
     });
 
-    qsa("[data-dm-lookup]").forEach((btn) => {
+    // Lookup
+    qsa("[data-dm-lookup]").forEach(btn => {
       btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-dm-lookup") || "";
-        setToast(`Lookup: ${target}`, "info");
+        const type = btn.dataset.dmLookup;
+        const modalEl = qs("#branchLookupModal");
+        if (type === "branch") {
+          if (modalEl) {
+            modalEl.dataset.lookupMode = "branch";
+            delete modalEl.dataset.lookupType;
+          }
+          setLookupFieldLabels("Branch ID", "Branch Name");
+          // Reset header for branch
+          qs("#branchLookupModalLabel").textContent = "Find a Branch";
+          qs("thead tr", qs("#branchLookupModal")).innerHTML = `
+              <th scope="col">OurBranchID</th>
+              <th scope="col">BranchName</th>
+              <th scope="col" class="text-end">Action</th>
+           `;
+          openBranchSearchPanel();
+        } else if (type === "settlementGl" || type === "receivableGl") {
+          if (modalEl) {
+            modalEl.dataset.lookupMode = "gl";
+            modalEl.dataset.lookupType = type;
+          }
+          setLookupFieldLabels("Account ID", "Account Name");
+          // Reset header for GL
+          qs("thead tr", qs("#branchLookupModal")).innerHTML = `
+              <th scope="col">AccountID</th>
+              <th scope="col">AccountName</th>
+              <th scope="col" class="text-end">Action</th>
+           `;
+          performGlSearch(type);
+        }
       });
     });
+
+    qs("#branchSearchRefresh")?.addEventListener("click", async () => {
+      const modalEl = qs("#branchLookupModal");
+      const mode = modalEl?.dataset?.lookupMode || "branch";
+      const lookupType = modalEl?.dataset?.lookupType || "settlementGl";
+
+      const results = qs("#branchSearchResults");
+      const empty = qs("#branchSearchEmpty");
+      const loading = qs("#branchSearchLoading");
+      if (results) results.innerHTML = "";
+      if (empty) {
+        empty.textContent = mode === "gl" ? "Refreshing accounts..." : "Refreshing branches...";
+        empty.style.display = "block";
+      }
+      if (loading) loading.classList.remove("d-none");
+
+      if (mode !== "gl") {
+        // Clear cached baseline and reload from API, then apply current filters.
+        branchLookupState.baselineRows = null;
+        branchLookupState.baselineLoadedAt = 0;
+        branchLookupState.lastError = "";
+        try { await ensureBranchBaselineLoaded({ force: true }); } catch {}
+        void performBranchSearch();
+      } else {
+        // For GL mode, clear cached baseline and reload via SearchService.
+        glLookupState.baselineRows = null;
+        glLookupState.baselineLoadedAt = 0;
+        glLookupState.lastError = "";
+        try { await ensureGlBaselineLoaded({ force: true }); } catch {}
+        void performGlSearch(lookupType);
+      }
+    });
+
+    qs("#branchLookupForm")?.addEventListener("submit", (e) => {
+      if (e) e.preventDefault();
+      const modalEl = qs("#branchLookupModal");
+      const mode = modalEl?.dataset?.lookupMode || "branch";
+      if (mode === "gl") {
+        const lookupType = modalEl?.dataset?.lookupType || "settlementGl";
+        return void performGlSearch(lookupType);
+      }
+      return void performBranchSearch();
+    });
+
+    // Quick search on enter
+    qs("#BranchId")?.addEventListener("keypress", e => {
+      if (e.key === "Enter") { e.preventDefault(); handleViewOrSearch(); }
+    });
+  }
+
+  function clearFormAll() {
+    const form = qs("#device-maintenance-form");
+    if (!form) return;
+    qsa("input:not([data-always-enabled]), select, textarea", form).forEach((el) => {
+      if (el.id === "BranchName") return;
+      if (el.type === "checkbox") el.checked = false;
+      else el.value = "";
+    });
+    // Clear Behind the scene
+    qsa(".audit-input").forEach(i => i.value = "");
   }
 
   function tryCloseHostModal() {
@@ -245,21 +1443,18 @@
       const hostDoc = window.parent?.document;
       const hostBootstrap = window.parent?.bootstrap;
       if (!frame || !hostDoc || !hostBootstrap?.Modal) return false;
-
       const modalEl = frame.closest?.(".modal") || hostDoc.querySelector(".modal.show");
       if (!modalEl) return false;
       const instance = hostBootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: false, focus: false });
       instance.hide();
       return true;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 
   window.addEventListener("load", () => {
-    bindModeButtons();
     bindActions();
     renderGrid();
     setMode(MODES.VIEW);
+    try { ensureServicesLoaded(); } catch (e) { console.warn(e); }
   });
 })();

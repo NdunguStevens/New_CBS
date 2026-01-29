@@ -299,34 +299,42 @@
                 const applications = response.data.Details || [];
                 
                 console.log('[ApplicationSearchModal] Raw API response:', applications);
+                console.log('[ApplicationSearchModal] Sample record fields:', applications[0]);
                 
-                // Map API response to our format - include BranchID for viewing
+                // Map API response to our format
                 allResults = applications.map(app => ({
                     applicationId: app.ApplicationID,
                     clientId: app.ClientID,
                     productId: app.ProductID,
                     clientName: app.ClientName,
                     idNumber: app.IDNumber,
-                    branchId: app.BranchID || app.OurBranchID || ''
+                    branchId: app.BranchID || app.OurBranchID || '',
+                    createdOn: app.CreatedOn || app.ApplicationDate || app.DateCreated || ''
                 }));
 
-                // Sort by ApplicationID descending (newest/latest first)
-                // Use numeric sorting for the numeric part of the ID
+                // Sort by CreatedOn date in descending order (newest first)
                 allResults.sort((a, b) => {
-                    const idA = a.applicationId || '';
-                    const idB = b.applicationId || '';
-                    
-                    // Try numeric comparison first (extract numbers from ID)
-                    const numA = parseInt(idA.replace(/\D/g, ''), 10) || 0;
-                    const numB = parseInt(idB.replace(/\D/g, ''), 10) || 0;
-                    
-                    if (numA !== numB) {
-                        return numB - numA; // Descending order
+                    // If both have CreatedOn dates, compare them
+                    if (a.createdOn && b.createdOn) {
+                        const dateA = new Date(a.createdOn);
+                        const dateB = new Date(b.createdOn);
+                        return dateB - dateA; // Newest first
                     }
                     
-                    // Fallback to string comparison
-                    return idB.localeCompare(idA);
+                    // If only one has a date, prioritize the one with date
+                    if (a.createdOn) return -1;
+                    if (b.createdOn) return 1;
+                    
+                    // Fallback to ApplicationID sorting (descending)
+                    const numA = parseInt((a.applicationId || '').replace(/\D/g, ''), 10) || 0;
+                    const numB = parseInt((b.applicationId || '').replace(/\D/g, ''), 10) || 0;
+                    return numB - numA;
                 });
+                
+                console.log('[ApplicationSearchModal] Sorted results (latest first):', allResults.slice(0, 5).map(r => ({
+                    id: r.applicationId,
+                    createdOn: r.createdOn
+                })));
 
                 console.log('[ApplicationSearchModal] Sorted results (latest first):', allResults.slice(0, 5));
 

@@ -543,6 +543,23 @@
                 if (e.key === 'Enter') performProductSearch();
             });
         });
+
+        // Initialize: Check for URL parameters and auto-fill productType
+        (function initializeFromUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productType = urlParams.get('productType');
+            
+            if (productType) {
+                console.log('[ProductSearch] Auto-filling productType:', productType);
+                elements.productType.value = productType;
+                elements.typeOp.value = 'Exact'; // Use exact match for pre-filled filter
+                
+                // Auto-search if productType is provided
+                setTimeout(() => {
+                    performProductSearch();
+                }, 100);
+            }
+        })();
     </script>
 </body>
 

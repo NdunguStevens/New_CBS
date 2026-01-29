@@ -357,6 +357,13 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script>
+    // Debug: Check if ServiceLoader loaded
+    console.log('ServiceLoader available?', typeof window.ServiceLoader !== 'undefined');
+    if (typeof window.ServiceLoader === 'undefined') {
+      console.error('ServiceLoader failed to load! Check network tab for errors.');
+    }
+  </script>
   <script src="interbranch-gl-parameters.js"></script>
 </body>
 

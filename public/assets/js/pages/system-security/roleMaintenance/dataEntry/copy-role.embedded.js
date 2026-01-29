@@ -3,8 +3,8 @@
 
       const newRoleIdEl = document.getElementById('NewRoleId');
       const newRoleNameEl = document.getElementById('NewRoleName');
-      const saveBtn = document.querySelector('[data-rm-de-action="save"]');
-      const cancelBtn = document.querySelector('[data-rm-de-action="cancel"]');
+      const saveBtn = document.querySelector('[data-cu-save]');
+      const cancelBtn = document.querySelector('[data-cu-cancel]');
 
       const updateButtons = () => {
         const hasRoleId = Boolean(newRoleIdEl?.value?.trim());
