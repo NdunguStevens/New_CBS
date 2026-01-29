@@ -1,4 +1,5 @@
 (function (global) {
+  console.log('[Environment] Script loading...');
 
   const environment = {
     production: false,
