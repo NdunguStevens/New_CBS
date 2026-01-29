@@ -80,193 +80,152 @@
         <section class="card-surface lcpo-surface">
           <header class="lcpo-header">
             <h1 class="lcpo-title">LC/PO Account Application</h1>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshFormBtn" title="Refresh page">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
           </header>
 
           <div class="lcpo-panel" role="region" aria-label="Application details">
-            <div class="lcpo-fields">
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="branchId">Branch ID</label>
-                <div class="lcpo-control">
-                  <div class="input-group lcpo-input-group" aria-label="Branch lookup">
-                    <input id="branchId" name="BranchID" type="text" class="form-control lcpo-id" value="" required
-                      data-editable="true" />
-                    <input id="branchName" name="BranchName" type="text" class="form-control lcpo-desc" value=""
-                      readonly aria-label="Branch name" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="branch"
-                      aria-label="Search branch">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
+            <div class="lcpo-fields form-grid two-col">
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="branchId"><i class="bi bi-hash" aria-hidden="true"></i><span>Branch ID</span></label>
+                <div class="input-segmented" aria-label="Branch lookup">
+                  <input id="branchId" name="BranchID" type="text" class="form-control segment-id" value="" required
+                    data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input id="branchName" name="BranchName" type="text" class="form-control segment-desc" value="" readonly
+                    aria-label="Branch name" />
+                  <button class="btn-inline-search" type="button" data-lookup="branch" aria-label="Search branch">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="applicationId">Application ID</label>
-                <div class="lcpo-control">
-                  <div class="input-group lcpo-input-group" aria-label="Application lookup">
-                    <input id="applicationId" name="ApplicationID" type="text" class="form-control lcpo-id"
-                      data-editable="true" />
-                    <input id="applicationName" name="ApplicationName" type="text" class="form-control lcpo-desc" readonly aria-label="Application name" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="application"
-                      aria-label="Search application">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="applicationId"><i class="bi bi-card-heading" aria-hidden="true"></i><span>Application ID</span></label>
+                <div class="input-segmented" aria-label="Application lookup">
+                  <input id="applicationId" name="ApplicationID" type="text" class="form-control segment-id" data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input id="applicationName" name="ApplicationName" type="text" class="form-control segment-desc" readonly
+                    aria-label="Application name" />
+                  <button class="btn-inline-search" type="button" data-lookup="application" aria-label="Search application">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="applicationDate">Application Date</label>
-                <div class="lcpo-control">
-                  <div class="input-group lcpo-input-group lcpo-input-group--single">
-                    <input id="applicationDate" name="ApplicationDate" type="date" class="form-control" required
-                      data-editable="true" />
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="applicationDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Application Date</span></label>
+                <input id="applicationDate" name="ApplicationDate" type="date" class="form-control" required data-editable="true" />
+              </div>
 
-                  </div>
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="clientId"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Client ID</span></label>
+                <div class="input-segmented" aria-label="Client lookup">
+                  <input id="clientId" name="ClientID" type="text" class="form-control segment-id" data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input id="clientName" name="ClientName" type="text" class="form-control segment-desc" readonly aria-label="Client name" />
+                  <button class="btn-inline-search" type="button" data-lookup="client" aria-label="Search client">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="clientId"><i class="bi bi-person-badge" aria-hidden="true"></i> Client
-                  ID</label>
-                <div class="lcpo-control">
-                  <div class="input-group lcpo-input-group">
-                    <input id="clientId" name="ClientID" type="text" class="form-control lcpo-code"
-                      data-editable="true" />
-                    <input id="clientName" name="ClientName" type="text" class="form-control lcpo-desc" readonly
-                      aria-label="Client name" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="client"
-                      aria-label="Search client">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="productId"><i class="bi bi-box-seam" aria-hidden="true"></i><span>Product ID</span></label>
+                <div class="input-segmented" aria-label="Product lookup">
+                  <input id="productId" name="ProductID" type="text" class="form-control segment-id" data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input id="productName" name="ProductName" type="text" class="form-control segment-desc" readonly aria-label="Product description" />
+                  <button class="btn-inline-search" type="button" data-lookup="product" aria-label="Search product">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="productId"><i class="bi bi-box-seam" aria-hidden="true"></i> Product
-                  ID</label>
-                <div class="lcpo-control">
-                  <div class="input-group lcpo-input-group">
-                    <input id="productId" name="ProductID" type="text" class="form-control lcpo-code"
-                      data-editable="true" />
-                    <input id="productName" name="ProductName" type="text" class="form-control lcpo-desc" readonly
-                      aria-label="Product description" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="product"
-                      aria-label="Search product">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="accountId"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i><span>Account ID</span></label>
+                <div class="input-segmented" aria-label="Account lookup">
+                  <input id="accountId" name="AccountID" type="text" class="form-control segment-id" data-editable="true" />
+                  <div class="segment-divider" aria-hidden="true"></div>
+                  <input id="accountName" name="AccountName" type="text" class="form-control segment-desc" readonly aria-label="Account description" />
+                  <button class="btn-inline-search" type="button" data-lookup="account" aria-label="Search account">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label lcpo-label--muted" for="accountId"><i class="bi bi-credit-card-2-front"
-                    aria-hidden="true"></i> Account ID</label>
-                <div class="lcpo-control">
-                  <div class="input-group lcpo-input-group">
-                    <input id="accountId" name="AccountID" type="text" class="form-control lcpo-code"
-                      data-editable="true" />
-                    <input id="accountName" name="AccountName" type="text" class="form-control lcpo-desc" readonly
-                      aria-label="Account description" />
-                    <button class="btn btn-outline-secondary" type="button" data-lookup="account"
-                      aria-label="Search account">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="purposeId"><i class="bi bi-flag" aria-hidden="true"></i><span>Purpose ID</span></label>
+                <select id="purposeId" name="PurposeID" class="form-select lcpo-select" data-editable="true">
+                  <option value="" selected>--Select--</option>
+                  <option value="Business Need">Business Need</option>
+                  <option value="Applied For TOD">Applied For TOD</option>
+                  <option value="Cheque Clearing Purpose">Cheque Clearing Purpose</option>
+                </select>
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="purposeId">Purpose ID</label>
-                <div class="lcpo-control lcpo-purpose">
-                  <select id="purposeId" name="PurposeID" class="form-select lcpo-select" data-editable="true">
-                    <option value="" selected>--Select--</option>
-                    <option value="Business Need">Business Need</option>
-                    <option value="Applied For TOD">Applied For TOD</option>
-                    <option value="Cheque Clearing Purpose">Cheque Clearing Purpose</option>
-                  </select>
-
-                  <div class="lcpo-ref">
-                    <label class="lcpo-ref__label" for="referenceNo">Reference No.</label>
-                    <input id="referenceNo" name="ReferenceNo" type="text" class="form-control lcpo-ref__input"
-                      readonly />
-                  </div>
-                </div>
+              <div class="lcpo-row form-control-group">
+                <label class="form-label" for="referenceNo"><span>Reference No.</span></label>
+                <input id="referenceNo" name="ReferenceNo" type="text" class="form-control" readonly />
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label lcpo-label--muted" for="remarks">Remarks</label>
-                <div class="lcpo-control">
-                  <input id="remarks" name="Remarks" type="text" class="form-control lcpo-wide" data-editable="true" />
-                </div>
+              <div class="lcpo-row form-control-group full-row">
+                <label class="form-label" for="remarks"><i class="bi bi-journal-text" aria-hidden="true"></i><span>Remarks</span></label>
+                <input id="remarks" name="Remarks" type="text" class="form-control" data-editable="true" />
               </div>
 
-              <div class="lcpo-row">
-                <label class="lcpo-label" for="applicationStatus"><i class="bi bi-info-circle" aria-hidden="true"></i>
-                  Application Status</label>
-                <div class="lcpo-control">
-                  <input id="applicationStatus" name="ApplicationStatus" type="text" class="form-control lcpo-status"
-                    readonly value="" aria-label="Application status" />
-                </div>
+              <div class="lcpo-row form-control-group full-row">
+                <label class="form-label" for="applicationStatus"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Application Status</span></label>
+                <input id="applicationStatus" name="ApplicationStatus" type="text" class="form-control" readonly value=""
+                  aria-label="Application status" />
               </div>
             </div>
 
             <section class="lcpo-behind" aria-label="Behind the scene">
               <div class="lcpo-behind__title">Behind The Scene</div>
               <div class="lcpo-behind__body">
-                <div class="lcpo-behind__row lcpo-behind__row--triple">
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="rejectedBy">Rejected By</label>
-                    <input id="rejectedBy" name="RejectedBy" type="text" class="form-control lcpo-bts-input" readonly />
+                <div class="form-grid two-col">
+                  <div class="form-control-group">
+                    <label class="form-label" for="rejectedBy"><span>Rejected By</span></label>
+                    <input id="rejectedBy" name="RejectedBy" type="text" class="form-control" readonly />
                   </div>
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="rejectedOn">Rejected On</label>
-                    <input id="rejectedOn" name="RejectedOn" type="text" class="form-control lcpo-bts-input" readonly />
-                  </div>
-                  <div></div>
-                </div>
 
-                <div class="lcpo-behind__row">
-                  <div class="lcpo-bts-pair lcpo-bts-pair--wide">
-                    <label class="lcpo-bts-label label-blue" for="rejectionReason">Rejection Reason</label>
-                    <input id="rejectionReason" name="RejectionReason" type="text" class="form-control lcpo-wide"
-                      readonly />
+                  <div class="form-control-group">
+                    <label class="form-label" for="rejectedOn"><span>Rejected On</span></label>
+                    <input id="rejectedOn" name="RejectedOn" type="text" class="form-control" readonly />
                   </div>
-                </div>
 
-                <div class="lcpo-behind__row lcpo-behind__row--triple">
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="createdBy">Created By</label>
-                    <input id="createdBy" name="CreatedBy" type="text" class="form-control lcpo-bts-input" readonly />
+                  <div class="form-control-group full-row">
+                    <label class="form-label" for="rejectionReason"><span>Rejection Reason</span></label>
+                    <input id="rejectionReason" name="RejectionReason" type="text" class="form-control" readonly />
                   </div>
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="modifiedBy">Modified By</label>
-                    <input id="modifiedBy" name="ModifiedBy" type="text" class="form-control lcpo-bts-input" readonly />
-                  </div>
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="supervisedBy">Supervised By</label>
-                    <input id="supervisedBy" name="SupervisedBy" type="text" class="form-control lcpo-bts-input"
-                      readonly />
-                  </div>
-                </div>
 
-                <div class="lcpo-behind__row lcpo-behind__row--triple">
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="createdOn">Created On</label>
-                    <input id="createdOn" name="CreatedOn" type="text" class="form-control lcpo-bts-input" readonly />
+                  <div class="form-control-group">
+                    <label class="form-label" for="createdBy"><span>Created By</span></label>
+                    <input id="createdBy" name="CreatedBy" type="text" class="form-control" readonly />
                   </div>
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="modifiedOn">Modified On</label>
-                    <input id="modifiedOn" name="ModifiedOn" type="text" class="form-control lcpo-bts-input" readonly />
+
+                  <div class="form-control-group">
+                    <label class="form-label" for="modifiedBy"><span>Modified By</span></label>
+                    <input id="modifiedBy" name="ModifiedBy" type="text" class="form-control" readonly />
                   </div>
-                  <div class="lcpo-bts-pair">
-                    <label class="lcpo-bts-label label-blue" for="supervisedOn">Supervised On</label>
-                    <input id="supervisedOn" name="SupervisedOn" type="text" class="form-control lcpo-bts-input"
-                      readonly />
+
+                  <div class="form-control-group">
+                    <label class="form-label" for="supervisedBy"><span>Supervised By</span></label>
+                    <input id="supervisedBy" name="SupervisedBy" type="text" class="form-control" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label" for="createdOn"><span>Created On</span></label>
+                    <input id="createdOn" name="CreatedOn" type="text" class="form-control" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label" for="modifiedOn"><span>Modified On</span></label>
+                    <input id="modifiedOn" name="ModifiedOn" type="text" class="form-control" readonly />
+                  </div>
+
+                  <div class="form-control-group">
+                    <label class="form-label" for="supervisedOn"><span>Supervised On</span></label>
+                    <input id="supervisedOn" name="SupervisedOn" type="text" class="form-control" readonly />
                   </div>
                 </div>
 

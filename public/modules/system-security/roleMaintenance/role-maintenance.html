@@ -20,15 +20,15 @@
             <button type="button" class="menu-arrow" aria-label="Toggle DataEntry" aria-expanded="true" aria-controls="menu-dataentry"><i class="bi bi-chevron-up"></i></button>
           </div>
           <div class="menu-items" id="menu-dataentry">
-            <div class="menu-item active" data-rm-open="dataEntry/role-access-rights.html">
+            <div class="menu-item active" data-child-form="role-access-rights">
               <i class="bi bi-shield-check"></i>
               <span>Role Access Rights</span>
             </div>
-            <div class="menu-item" data-rm-open="dataEntry/copy-role.html">
+            <div class="menu-item" data-child-form="copy-role">
               <i class="bi bi-files"></i>
               <span>Copy Role</span>
             </div>
-            <div class="menu-item" data-rm-open="dataEntry/advance-wf-rights.html">
+            <div class="menu-item" data-child-form="advance-wf-rights">
               <i class="bi bi-diagram-3"></i>
               <span>Advance WF Rights</span>
             </div>
@@ -56,6 +56,7 @@
       </aside>
 
       <div class="content">
+    <div id="statusMsg"></div>
         <form id="role-maintenance-form" autocomplete="off" novalidate>
           <!-- Role Details -->
           <div class="card">
@@ -64,23 +65,18 @@
               <span>Role Details</span>
             </div>
             <div class="card-body">
-              <div class="form-grid">
-                <div class="form-control-group">
-                  <label class="form-label required">Role ID</label>
-                  <div class="segmented-input">
-                    <input type="text" class="id-part" id="RoleId" />
-                    <div class="divider"></div>
-                    <input type="text" class="description-part" readonly />
-                    <button type="button" class="search-btn" data-mcs-lookup="role">
-                      <i class="bi bi-search"></i>
-                    </button>
+                <div class="form-grid">
+                  <div class="form-control-group">
+                    <label class="form-label required">Role ID</label>
+                    <div class="segmented-input">
+                      <input type="text" class="id-part" id="RoleId" />
+                      <div class="divider"></div>
+                      <input type="text" class="description-part" id="RoleName" />
+                      <button type="button" class="search-btn" data-mcs-lookup="role" data-action="search">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                <div class="form-control-group">
-                  <label class="form-label">Role Name</label>
-                  <input type="text" class="form-control" id="RoleName" />
-                </div>
 
                 <div class="form-control-group">
                   <label class="form-label">Access Level</label>
@@ -109,7 +105,7 @@
                 <span>Behind The Scene</span>
               </div>
               <div class="card-body">
-                <div class="form-grid three-col">
+                <div class="form-grid two-col">
                   <div class="form-control-group">
                     <label class="form-label">
                       <i class="bi bi-person-plus"></i>
@@ -162,6 +158,11 @@
             </div>
           </section>
         </form>
+
+        <!-- Data Entry Container -->
+        <div id="data-entry-container" style="display: none; height: 100%;">
+          <iframe id="data-entry-iframe" src="about:blank" title="Data Entry" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
       </div>
 
       <!-- Action Panel -->
@@ -200,6 +201,7 @@
   <script src="../../../assets/js/auth/auth.config.js"></script>
   <script src="../../../assets/js/auth/auth.service.js"></script>
   <script src="../../../assets/js/app.js"></script>
+  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="role-maintenance-new.js"></script>
   <script>
     (function () {
@@ -238,109 +240,53 @@
         });
       });
 
-      // Popup modal handling
-      const popupModalEl = document.getElementById('roleMaintenanceDataEntryModal');
-      const popupFrame = document.getElementById('roleMaintenanceDataEntryFrame');
-      const popupTitleEl = document.getElementById('roleMaintenanceDataEntryTitle');
-      const popupModal = popupModalEl ? bootstrap.Modal.getOrCreateInstance(popupModalEl) : null;
+      // Child form handling - now in main content instead of overlay
+      const roleForm = document.getElementById('role-maintenance-form');
+      const dataEntryContainer = document.getElementById('data-entry-container');
+      const dataEntryIframe = document.getElementById('data-entry-iframe');
+      const actionPanel = document.querySelector('.action-panel');
 
-      const getOuterModalId = () => window.frameElement?.closest?.('.modal')?.id || null;
-      const setOuterModalLocked = (locked) => {
-        const modalId = getOuterModalId();
-        if (!modalId) return;
-        window.parent?.postMessage?.({ type: 'kairo-modal-lock', modalId, locked }, '*');
+      const showChildForm = (formName) => {
+        if (!dataEntryContainer || !dataEntryIframe || !roleForm) return;
+        const src = `dataEntry/${formName}.html`;
+        dataEntryIframe.src = src;
+        // Hide the main form and action panel, show data entry
+        roleForm.style.display = 'none';
+        if (actionPanel) actionPanel.style.display = 'none';
+        dataEntryContainer.style.display = 'block';
       };
 
-      const openPopup = (src, title) => {
-        if (!popupModal || !popupFrame) return;
-        popupFrame.src = src;
-        if (popupTitleEl && title) {
-          popupTitleEl.textContent = title;
-        }
-        setOuterModalLocked(true);
-        popupModal.show();
+      const hideChildForm = () => {
+        if (!dataEntryContainer || !dataEntryIframe || !roleForm) return;
+        dataEntryIframe.src = 'about:blank';
+        // Show the main form and action panel, hide data entry
+        roleForm.style.display = 'block';
+        if (actionPanel) actionPanel.style.display = 'block';
+        dataEntryContainer.style.display = 'none';
       };
 
-      const closePopup = () => {
-        if (!popupModal) return;
-        popupModal.hide();
-      };
-
-      const minimizePopup = () => {
-        if (!popupModal) return;
-        popupModal.hide();
-      };
-
-      const toggleMaximizePopup = (trigger) => {
-        if (!popupModalEl) return;
-        const dialog = popupModalEl.querySelector('.modal-dialog');
-        if (!dialog) return;
-        const isMaximized = dialog.classList.toggle('rm-is-maximized');
-        const icon = trigger?.querySelector('i');
-        if (icon) {
-          icon.classList.toggle('bi-square', !isMaximized);
-          icon.classList.toggle('bi-fullscreen-exit', isMaximized);
-        }
-      };
-
-      // Window control event handlers
-      if (popupModalEl) {
-        popupModalEl.addEventListener('click', (event) => {
-          const control = event.target.closest('[data-rm-action]');
-          if (!control) return;
-
-          event.preventDefault();
-          event.stopPropagation();
-
-          const action = control.dataset.rmAction;
-          if (action === 'minimize') {
-            minimizePopup();
-          } else if (action === 'maximize') {
-            toggleMaximizePopup(control);
-          } else if (action === 'close') {
-            closePopup();
-          }
-        });
-
-        popupModalEl.addEventListener('hidden.bs.modal', () => {
-          popupFrame.src = 'about:blank';
-          setOuterModalLocked(false);
-          // Reset maximize state
-          const dialog = popupModalEl.querySelector('.modal-dialog');
-          if (dialog) {
-            dialog.classList.remove('rm-is-maximized');
-          }
-          // Reset maximize icon
-          const maxBtn = popupModalEl.querySelector('[data-rm-action="maximize"] i');
-          if (maxBtn) {
-            maxBtn.classList.remove('bi-fullscreen-exit');
-            maxBtn.classList.add('bi-square');
-          }
-        });
-
-        window.addEventListener('message', (event) => {
-          if (event?.data?.type !== 'kairo-dataentry-close') return;
-          if (event.source !== popupFrame.contentWindow) return;
-          closePopup();
-        });
-      }
-
-      const setActiveNavItem = (btn) => {
-        const items = btn.closest('.nav-items');
+      function setActiveMenuItem(btn) {
+        const items = btn.closest('.menu-items');
         if (!items) return;
-        items.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
+        items.querySelectorAll('.menu-item').forEach((el) => el.classList.remove('active'));
         btn.classList.add('active');
       };
 
-      document.querySelector('.sidebar')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-rm-open]');
+      // Listen for close messages from child iframe
+      window.addEventListener('message', (event) => {
+        if (event.data?.type === 'kairo-dataentry-close') {
+          hideChildForm();
+        }
+      });
+
+      document.querySelector('.sidebar-menu')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-child-form]');
         if (!btn) return;
         e.preventDefault();
-        const src = btn.getAttribute('data-rm-open');
-        if (!src) return;
-        const title = btn.querySelector('span')?.textContent || 'Data Entry';
-        setActiveNavItem(btn);
-        openPopup(src, title);
+        const formName = btn.getAttribute('data-child-form');
+        if (!formName) return;
+        setActiveMenuItem(btn);
+        showChildForm(formName);
       });
     })();
   </script>

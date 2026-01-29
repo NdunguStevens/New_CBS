@@ -1,159 +1,199 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Activate Dormant</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-activate-dormant.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <title>Activate Dormant Account</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="account-activate-dormant.css?v=20250128" />
 </head>
 <body>
-  <div class="ad-window" data-ad-window>
-    <div class="ad-title-bar" role="banner" aria-label="Window title bar">
-      <div class="ad-title-bar__left">
-        <span class="ad-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="ad-title-bar__text">1010 ::</span>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner" aria-label="Window title bar">
+      <div class="de-title-bar__left">
+        <i class="bi bi-power de-title-bar__icon" aria-hidden="true"></i>
+        <span class="de-title-bar__text">Activate Dormant Account</span>
       </div>
-      <div class="ad-title-bar__right" aria-label="Window controls">
-        <button class="ad-title-btn" type="button" data-ad-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="ad-title-btn" type="button" data-ad-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="ad-title-btn close" type="button" data-ad-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <div class="ad-main">
-      <div class="ad-content" role="region" aria-label="Activate Dormant">
-        <div class="ad-scroll">
-          <div class="ad-header" role="group" aria-label="Identifiers">
-            <div class="ad-field">
-              <label class="ad-label ad-label--blue" for="branchId">Branch ID</label>
-              <div class="ad-input-group">
-                <input id="branchId" class="ad-input ad-input--short bs-input-text" type="text" value="1010" />
-                <input class="ad-input bs-input-text" type="text" value="Aela" />
-                <button class="ad-lookup" type="button" data-ad-branch-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
-              </div>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region" aria-label="Activate Dormant Account form">
+        <section class="de-card">
+          <header class="de-card__header">
+            <span class="de-card__title">Activation Details</span>
+            <div class="de-card__actions">
+              <button class="de-btn-icon" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
+                <i class="bi bi-eraser"></i>
+              </button>
             </div>
+          </header>
 
-            <div class="ad-field">
-              <label class="ad-label ad-label--blue" for="accountId">Account ID</label>
-              <div class="ad-input-group">
-                <input id="accountId" class="ad-input bs-input-text" type="text" />
-                <input id="accountName" class="ad-input bs-input-text" type="text" readonly />
-                <button
-                  class="ad-lookup"
-                  type="button"
-                  data-ad-account-lookup
-                  data-lookup-type="account"
-                  data-lookup-target="accountId"
-                  data-lookup-target-name="accountName"
-                  aria-label="Lookup account"
-                >Ã°Å¸â€Â</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="ad-panel" role="group" aria-label="Activation">
-            <div class="ad-panel__chrome" aria-hidden="true"></div>
-            <div class="ad-panel__body">
-              <div class="ad-row">
-                <label class="ad-label" for="instructedBy">Instructed By</label>
-                <input id="instructedBy" class="ad-input ad-input--wide bs-input-text" type="text" />
-              </div>
-              <div class="ad-row ad-row--comments">
-                <label class="ad-label" for="comments">Comments</label>
-                <textarea id="comments" class="ad-textarea"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="ad-section" role="group" aria-label="Behind the scene">
-            <div class="ad-section-title">Behind The Scene</div>
-            <div class="ad-section-body">
-              <div class="ad-bts-grid">
-                <div class="ad-bts-left">
-                  <div class="ad-row">
-                    <label class="ad-label" for="dormantDate">Dormant Date</label>
-                    <input id="dormantDate" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                  </div>
-                  <div class="ad-row">
-                    <label class="ad-label" for="originalProductId">Original Product ID</label>
-                    <div class="ad-input-group">
-                      <input id="originalProductId" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                      <input id="originalProductName" class="ad-input ad-input--fixed bs-input-text" type="text" readonly />
-                      <button
-                        class="ad-lookup"
-                        type="button"
-                        data-lookup-type="product"
-                        data-lookup-target="originalProductId"
-                        data-lookup-target-name="originalProductName"
-                        aria-label="Lookup original product"
-                      >Ã°Å¸â€Â</button>
-                    </div>
-                  </div>
-                  <div class="ad-row">
-                    <label class="ad-label" for="dormantProductId">Dormant Product ID</label>
-                    <div class="ad-input-group">
-                      <input id="dormantProductId" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                      <input id="dormantProductName" class="ad-input ad-input--fixed bs-input-text" type="text" readonly />
-                      <button
-                        class="ad-lookup"
-                        type="button"
-                        data-lookup-type="product"
-                        data-lookup-target="dormantProductId"
-                        data-lookup-target-name="dormantProductName"
-                        aria-label="Lookup dormant product"
-                      >Ã°Å¸â€Â</button>
-                    </div>
-                  </div>
-                  <div class="ad-row">
-                    <label class="ad-label" for="balance">Balance</label>
-                    <input id="balance" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                  </div>
-                  <div class="ad-row">
-                    <label class="ad-label" for="lastCreditDate">Last Credit Date</label>
-                    <input id="lastCreditDate" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                  </div>
-                  <div class="ad-row">
-                    <label class="ad-label" for="lastDebitDate">Last Debit Date</label>
-                    <input id="lastDebitDate" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                  </div>
-                </div>
-
-                <div class="ad-bts-right">
-                  <div class="ad-row">
-                    <label class="ad-label" for="fixedAmount1">Fixed Amount</label>
-                    <input id="fixedAmount1" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                  </div>
-                  <div class="ad-row">
-                    <label class="ad-label" for="fixedAmount2">Fixed Amount</label>
-                    <input id="fixedAmount2" class="ad-input ad-input--fixed bs-input-text" type="text" />
-                  </div>
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="branchId">Branch ID</label>
+                <div class="de-input-group">
+                  <input id="branchId" name="branchId" type="text" class="de-input bs-input-text" />
+                  <button class="de-btn-lookup" type="button" data-lookup="branchId" title="Lookup Branch"><i class="bi bi-search"></i></button>
                 </div>
               </div>
+
+              <div class="de-field">
+                <label class="de-label" for="branchName">Branch Name</label>
+                <input id="branchName" name="branchName" type="text" class="de-input bs-input-text" readonly />
+              </div>
+
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="accountId">Account ID</label>
+                <div class="de-input-group">
+                  <input id="accountId" name="accountId" type="text" class="de-input bs-input-text" />
+                  <button class="de-btn-lookup" type="button" data-lookup="accountId" title="Lookup Account"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+
+              <div class="de-field">
+                <label class="de-label" for="accountName">Account Name</label>
+                <input id="accountName" name="accountName" type="text" class="de-input bs-input-text" readonly />
+              </div>
+
+              <div class="de-field de-field--span2">
+                <label class="de-label" for="instructedBy">Instructed By</label>
+                <input id="instructedBy" name="instructedBy" type="text" class="de-input bs-input-text" />
+              </div>
+
+              <div class="de-field de-field--span2">
+                <label class="de-label" for="dormantDate">Dormant Date</label>
+                <input id="dormantDate" name="dormantDate" type="text" class="de-input bs-input-text" readonly />
+              </div>
+
+              <div class="de-field de-field--full">
+                <label class="de-label" for="comments">Comments</label>
+                <textarea id="comments" name="comments" class="de-textarea bs-textarea" rows="3"></textarea>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle" aria-label="Toggle Behind The Scene">
+              <i class="bi bi-chevron-up"></i>
+            </button>
+          </header>
+
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-bts-values">
+              <div class="de-bts-item">
+                <label>Original Product</label>
+                <span class="de-bts-value" id="originalProductId">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Dormant Product</label>
+                <span class="de-bts-value" id="dormantProductId">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Balance</label>
+                <span class="de-bts-value" id="balance">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Last Credit Date</label>
+                <span class="de-bts-value" id="lastCreditDate">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Last Debit Date</label>
+                <span class="de-bts-value" id="lastDebitDate">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Fixed Amount</label>
+                <span class="de-bts-value" id="fixedAmount">-</span>
+              </div>
+            </div>
+
+            <div class="de-audit-grid">
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Created By</span>
+                <span class="de-audit-value" id="MakerID">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Created On</span>
+                <span class="de-audit-value" id="MakerDT">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Checked By</span>
+                <span class="de-audit-value" id="CheckerID">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Checked On</span>
+                <span class="de-audit-value" id="CheckerDT">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Modified By</span>
+                <span class="de-audit-value" id="ModifierID">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Modified On</span>
+                <span class="de-audit-value" id="ModifierDT">-</span>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="ad-actions-spacer" aria-hidden="true"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel" aria-label="Actions">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i><span>View</span>
+          </button>
+          <button class="de-action-btn" type="button" data-action="add" title="Add New">
+            <i class="bi bi-plus-circle"></i><span>Add</span>
+          </button>
+          <button class="de-action-btn" type="button" data-action="edit" title="Edit">
+            <i class="bi bi-pencil-square"></i><span>Edit</span>
+          </button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save" title="Save">
+            <i class="bi bi-check-lg"></i><span>Save</span>
+          </button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete" title="Delete">
+            <i class="bi bi-trash3"></i><span>Delete</span>
+          </button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i><span>Cancel</span>
+          </button>
         </div>
       </aside>
+    </main>
+
+    <div class="de-message-bar" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
+    </div>
+
+    <footer class="de-status-bar" role="status">Ready</footer>
+
+    <div class="de-loading-overlay" id="loadingOverlay" hidden>
+      <div class="de-loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading...</span>
+      </div>
     </div>
   </div>
 
-  <script src="../../../coreApi.js"></script>
-  <script src="../../../clientService.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-activate-dormant.js"></script>
+  <script src="account-activate-dormant.js?v=20250128"></script>
 </body>
 </html>

@@ -23,9 +23,13 @@
      * @param {Object} requestData - Loan application details
      * @returns {Promise<Object>} Normalized response
      */
-    createLoanApplication(requestData) {
+    async createLoanApplication(requestData) {
+      console.log('[LoanApplicationService] createLoanApplication called with:', requestData);
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditWFLoanApplications", requestData);
-      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+      console.log('[LoanApplicationService] Create envelope:', envelope);
+      const result = await CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+      console.log('[LoanApplicationService] Create response:', result);
+      return result;
     },
 
     /**

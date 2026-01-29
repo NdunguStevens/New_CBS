@@ -60,8 +60,11 @@ body {
 }
 
 .sidebar-item:hover {
-  background: #F5F7FA;
+  background: linear-gradient(to right, #E8F4FD, #F0F4F8);
   color: #4A90E2;
+  transform: translateX(3px);
+  box-shadow: 2px 0 6px rgba(74, 144, 226, 0.15);
+  border-left: 3px solid #4A90E2;
 }
 
 .sidebar-item.active {
@@ -98,6 +101,8 @@ body {
 
 .sidebar-toggle:hover {
   background: #DDE6ED;
+  transform: translateX(2px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .sidebar-submenu {
@@ -133,13 +138,20 @@ body {
 }
 
 .sidebar-subitem:hover {
-  background: #F5F7FA;
+  background: linear-gradient(to right, #E8F4FD, #F5F7FA);
   color: #4A90E2;
+  transform: translateX(4px);
+  border-left: 3px solid #4A90E2;
+  padding-left: 21px;
+  box-shadow: 2px 0 8px rgba(74, 144, 226, 0.12);
 }
 
 .sidebar-subitem.active {
-  background: #4A90E2;
+  background: linear-gradient(135deg, #4A90E2, #357ABD);
   color: #FFFFFF;
+  font-weight: 600;
+  transform: translateX(2px);
+  box-shadow: 2px 0 12px rgba(74, 144, 226, 0.3);
 }
 
 
@@ -179,6 +191,13 @@ body {
   align-items: center;
   gap: 6px;
   border-radius: 4px 4px 0 0;
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+.card-header:hover {
+  background: linear-gradient(to right, #357ABD, #2E6DA4);
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
 }
 
 .card-header i {
@@ -246,12 +265,22 @@ textarea {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+input:hover:not(:read-only):not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:read-only) {
+  border-color: #4A90E2;
+  background: #F8FBFF;
+  box-shadow: 0 2px 4px rgba(74, 144, 226, 0.08);
+  transform: translateY(-1px);
+}
+
 input:focus,
 select:focus,
 textarea:focus {
   outline: none;
   border-color: #4A90E2;
-  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+  transform: translateY(-1px);
 }
 
 input::placeholder,
@@ -276,10 +305,23 @@ textarea {
 .input-with-search {
   display: flex;
   gap: 4px;
+  align-items: center;
 }
 
 .input-with-search input {
   flex: 1;
+}
+
+/* Compact Branch ID input */
+#branchId {
+  max-width: 80px;
+  flex: 0 0 auto;
+}
+
+.input-label {
+  color: #333;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .btn-search {
@@ -299,7 +341,8 @@ textarea {
 
 .btn-search:hover {
   background: #357ABD;
-  transform: scale(1.05);
+  transform: scale(1.08);
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.4);
 }
 
 /* ========== CHECKBOXES ========== */
@@ -715,4 +758,15 @@ textarea {
     width: 95%;
     height: 95vh;
   }
+}
+
+/* ========== NAVIGATION VISIBILITY CONTROL ========== */
+/* Hide secondary navigation items by default for cleaner UI */
+.nav-item-hidden {
+  display: none;
+}
+
+/* Optional: Add this class to parent to reveal all navigation items when needed */
+.show-all-nav .nav-item-hidden {
+  display: flex;
 }
