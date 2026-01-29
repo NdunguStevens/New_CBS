@@ -1,257 +1,193 @@
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+﻿/* ============================================================================
+   LOAN REPAYMENT DETAILS - Professional Enterprise Grid
+   Uses view-base.css as the foundation
+   Version: 2.0.0 - January 2026
+   ============================================================================ */
 
-html,
-body {
-  height: 100%;
-}
-
-body {
-  font-family: Tahoma, Arial, sans-serif;
-  font-size: 11px;
-  background: transparent;
-}
-
-.lrd-window {
-  width: 100%;
-  height: 100%;
+/* ============================================================================
+   GRID CONTAINER
+   ============================================================================ */
+.lrd-grid-container {
+  flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #e8f4fc;
-  border: 1px solid #888;
-}
-
-.lrd-title-bar {
-  background: linear-gradient(180deg, #97BAE6 0%, #97BAE6 50%, #97BAE6 100%);
-  color: #fff;
-  padding: 4px 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.lrd-title-bar__left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lrd-title-bar__icon {
-  font-size: 14px;
-}
-
-.lrd-title-bar__text {
-  font-size: 12px;
-}
-
-.lrd-title-bar__right {
-  display: flex;
-  gap: 2px;
-}
-
-.lrd-title-btn {
-  background: transparent;
-  border: none;
-  color: #fff;
-  width: 22px;
-  height: 18px;
-  cursor: pointer;
-  font-size: 10px;
-}
-
-.lrd-title-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.lrd-title-btn.close:hover {
-  background: #c42b1c;
-}
-
-.lrd-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  padding: 6px;
-  gap: 8px;
   overflow: hidden;
+  background: var(--de-bg-card);
+  border: 1px solid var(--de-border-light);
+  border-top: none;
+  border-radius: 0 0 var(--de-radius-md) var(--de-radius-md);
 }
 
-.lrd-content {
+.lrd-grid-scroll {
   flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-}
-
-.lrd-scroll {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
   overflow: auto;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  min-height: 0;
 }
 
-.lrd-select {
-  height: 20px;
-  padding: 1px 4px;
-  border: 1px solid #7f9db9;
-  font-family: Tahoma, Arial, sans-serif;
-  font-size: 11px;
-  background: #fff;
-  width: 170px;
-}
-
-.lrd-select:focus {
-  outline: none;
-  border-color: #0066cc;
-}
-
-.lrd-filters {
-  padding: 8px 0 2px;
-}
-
-.lrd-filter-row {
-  display: flex;
-  justify-content: center;
-  gap: 260px;
-  align-items: center;
-}
-
+/* ============================================================================
+   PROFESSIONAL TABLE STYLING
+   ============================================================================ */
 .lrd-grid {
-  flex: 1;
-  min-height: 0;
-  border: 1px solid #b9cde3;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  table-layout: fixed;
 }
 
-.lrd-grid-header {
-  display: grid;
-  grid-template-columns: 100px 110px 1fr 100px 100px 90px 60px;
-  background: #f6fbff;
-  border-bottom: 1px solid #c9d8ea;
-  color: #1a3d6e;
+/* Sticky Header */
+.lrd-grid thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
-.lrd-col {
-  padding: 6px 8px;
-  border-right: 1px solid #e1edf9;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.lrd-grid thead tr {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.lrd-col:last-child {
-  border-right: none;
-}
-
-.lrd-grid-body {
-  flex: 1;
-  min-height: 0;
-}
-
-.lrd-no-records {
-  padding: 8px;
-  color: #000;
-}
-
-.lrd-grid-footer {
-  height: 16px;
-  border-top: 1px solid #e1edf9;
-  background: #fff;
-}
-
-.lrd-scrollbar {
-  height: 100%;
-  width: 320px;
-}
-
-.lrd-status {
-  padding: 4px 4px 0;
-}
-
-.lrd-status__text {
-  color: #cc0000;
-  font-weight: 700;
-}
-
-.lrd-actions {
-  width: 140px;
-  background: #f6fbff;
-  border: 1px solid #7f9db9;
-  display: flex;
-  flex-direction: column;
-  padding: 8px;
-  gap: 10px;
-}
-
-.lrd-actions-spacer {
-  flex: 1;
-  min-height: 0;
-}
-
-.lrd-actions-bottom {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.lrd-btn {
-  height: 30px;
-  border: 1px solid #8a8a8a;
-  background: #e0e0e0;
-  color: #000;
-  font-family: Tahoma, Arial, sans-serif;
-  font-size: 12px;
+.lrd-grid th {
+  padding: 10px 12px;
+  text-align: left;
   font-weight: 600;
+  font-size: 10px;
+  color: var(--de-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--de-primary);
+  white-space: nowrap;
+  background: inherit;
+}
+
+.lrd-grid th:first-child {
+  width: 40px;
+  text-align: center;
+}
+
+/* Table Body */
+.lrd-grid tbody tr {
+  transition: background-color 0.12s ease;
   cursor: pointer;
 }
 
-.lrd-btn--blue {
-  border-color: #1b5fa8;
-  box-shadow: inset 0 0 0 1px #1b5fa8;
+.lrd-grid tbody tr:nth-child(even) {
+  background: rgba(74, 124, 149, 0.02);
 }
 
-.lrd-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+.lrd-grid tbody tr:hover {
+  background: rgba(74, 124, 149, 0.06);
 }
 
-.lrd-btn:hover:not(:disabled) {
-  background: #d7d7d7;
+.lrd-grid tbody tr.selected,
+.lrd-grid tbody tr.lrd-row--selected {
+  background: rgba(74, 124, 149, 0.1);
+  box-shadow: inset 3px 0 0 var(--de-primary);
 }
 
-.lrd-underline {
-  text-decoration: underline;
+.lrd-grid td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--de-border-light);
+  color: var(--de-text-primary);
+  vertical-align: middle;
+  line-height: 1.4;
 }
 
-.lrd-window--minimized .lrd-main {
-  display: none;
+.lrd-grid td:first-child {
+  text-align: center;
 }
 
-@media (max-width: 980px) {
-  .lrd-filter-row {
-    justify-content: flex-start;
-    gap: 14px;
+/* Date columns - monospace */
+.lrd-grid td:nth-child(2),
+.lrd-grid td:nth-child(3) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  color: var(--de-text-secondary);
+  white-space: nowrap;
+}
+
+/* Numeric columns */
+.lrd-grid td:nth-child(n+5) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Principal - green */
+.lrd-principal {
+  color: #059669 !important;
+  font-weight: 600 !important;
+}
+
+/* Interest - amber/warning */
+.lrd-interest {
+  color: #d97706 !important;
+  font-weight: 600 !important;
+}
+
+/* Total Due - purple */
+.lrd-total {
+  color: #7c3aed !important;
+  font-weight: 600 !important;
+}
+
+/* Balance */
+.lrd-balance {
+  color: var(--de-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+/* Empty Row */
+.lrd-empty-row td {
+  text-align: center;
+  padding: 40px;
+  color: var(--de-text-muted);
+  font-style: italic;
+}
+
+/* ============================================================================
+   CHECKBOX STYLING
+   ============================================================================ */
+.lrd-grid input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--de-primary);
+}
+
+/* ============================================================================
+   SCROLLBAR STYLING
+   ============================================================================ */
+.lrd-grid-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.lrd-grid-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.lrd-grid-scroll::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+.lrd-grid-scroll::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+.lrd-grid-scroll::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .lrd-grid {
+    min-width: 800px;
   }
-
-  .lrd-grid-header {
-    grid-template-columns: 100px 110px 1fr;
-  }
-
-  .lrd-col--debit,
-  .lrd-col--credit,
-  .lrd-col--closing,
-  .lrd-col--open {
-    display: none;
-  }
 }
-

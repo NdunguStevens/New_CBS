@@ -1,151 +1,378 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Theme Configuration</title>
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="../../../assets/css/styles.css" />
 
   <script src="../../../assets/js/theme-core.js"></script>
   <script src="../../../assets/js/theme.js"></script>
-</head>
 
+  <style>
+    :root {
+      --primary-color: #27ae60;
+      --secondary-color: #2980b9;
+      --accent-color: #e74c3c;
+      --text-color: #2c3e50;
+      --dashboard-bg: #ffffff;
+    }
+
+    body {
+      background-color: var(--dashboard-bg);
+      color: var(--text-color);
+    }
+
+    .btn-primary { background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; }
+    .btn-secondary { background-color: var(--secondary-color) !important; border-color: var(--secondary-color) !important; }
+    .badge-primary { background-color: var(--primary-color) !important; }
+    .text-primary { color: var(--primary-color) !important; }
+    .text-secondary { color: var(--secondary-color) !important; }
+
+    /* Sidebar Menu Styling */
+    .list-group-item {
+      border: none;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .list-group-item:hover {
+      background-color: #f8f9fa !important;
+    }
+
+    .list-group-item.active {
+      background-color: #e7f3ff !important;
+      color: var(--primary-color) !important;
+      font-weight: 600;
+      border-left: 3px solid var(--primary-color) !important;
+      border-bottom-color: transparent !important;
+    }
+
+    /* Theme Config Section */
+    .theme-config-section {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .theme-config-section h6 {
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.75rem;
+      font-size: 1.05rem;
+    }
+
+    .color-preview {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      border: 2px solid #dee2e6;
+      vertical-align: middle;
+      margin-left: 0.5rem;
+      cursor: pointer;
+    }
+
+    .file-upload-preview {
+      display: none;
+      max-width: 120px;
+      max-height: 120px;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      margin-top: 0.75rem;
+      object-fit: cover;
+    }
+
+    .file-upload-preview.show {
+      display: block;
+    }
+  </style>
+</head>
 <body class="copilot-theme" data-page="theme-configuration">
-<<<<<<< HEAD
-  <main class="container-fluid p-3">
-    <div class="card-surface p-3">
-=======
   <main class="container-xl py-3 theme-shell">
     <div class="card-surface theme-panel p-3 p-md-4">
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
           <h5 class="mb-1"><i class="fa-solid fa-palette me-2"></i>Theme Configuration</h5>
-          <div class="text-muted">Configure typography and system colors. Changes apply system-wide.</div>
+          <div class="text-muted">Customize appearance and theme settings</div>
         </div>
-<<<<<<< HEAD
-        <button class="btn btn-outline-secondary" type="button" data-action="reset">
-=======
-        <button class="btn btn-outline-secondary btn-sm" type="button" data-action="reset">
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-          Reset to Default
-        </button>
       </div>
-
       <hr class="my-3" />
 
-      <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-4">
-          <label class="form-label fw-semibold">Font</label>
-          <select class="form-select" data-font-family>
-<<<<<<< HEAD
-            <option value="Montserrat, sans-serif">Montserrat (Default)</option>
-            <option value="Segoe UI, system-ui, -apple-system, sans-serif">Segoe UI</option>
-            <option value="Inter, system-ui, -apple-system, sans-serif">Inter</option>
-            <option value="Roboto, system-ui, -apple-system, sans-serif">Roboto</option>
-=======
-            <option value="Arial, sans-serif">Arial (Default)</option>
-            <option value="Roboto, system-ui, -apple-system, sans-serif">Roboto</option>
-            <option value="'Times New Roman', serif">Times New Roman</option>
-            <option value="Georgia, serif">Georgia</option>
-            <option value="'Courier New', monospace">Courier New</option>
-            <option value="Montserrat, sans-serif">Montserrat</option>
-            <option value="Segoe UI, system-ui, -apple-system, sans-serif">Segoe UI</option>
-            <option value="Inter, system-ui, -apple-system, sans-serif">Inter</option>
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-          </select>
-        </div>
-        <div class="col-12 col-md-4">
-          <label class="form-label fw-semibold">Base Font Size</label>
-          <select class="form-select" data-font-size>
-            <option value="12px">12px</option>
-<<<<<<< HEAD
-            <option value="13px">13px</option>
-            <option value="14px" selected>14px</option>
-            <option value="15px">15px</option>
-            <option value="16px">16px</option>
-=======
-            <option value="14px">14px</option>
-            <option value="16px" selected>16px</option>
-            <option value="18px">18px</option>
-            <option value="20px">20px</option>
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-          </select>
-        </div>
-        <div class="col-12 col-md-4">
-          <label class="form-label fw-semibold d-block">Appearance</label>
-          <div class="form-check">
-            <input class="form-check-input" type="checkbox" id="unifiedCss" data-unified-css checked />
-            <label class="form-check-label" for="unifiedCss">
-              Use unified theming (keep module layout CSS)
-            </label>
+      <div class="row g-0 h-100">
+        <!-- Sidebar Menu -->
+        <div class="col-lg-3 col-xl-2 border-end">
+          <div class="list-group list-group-flush" role="tablist">
+            <button class="list-group-item list-group-item-action active" data-section="typography" role="tab">
+              <i class="fa-solid fa-type me-2"></i>Typography
+            </button>
+            <button class="list-group-item list-group-item-action" data-section="colors" role="tab">
+              <i class="fa-solid fa-palette me-2"></i>Colors
+            </button>
+            <button class="list-group-item list-group-item-action" data-section="dashboard" role="tab">
+              <i class="fa-solid fa-image me-2"></i>Dashboard Background
+            </button>
+            <button class="list-group-item list-group-item-action" data-section="icon" role="tab">
+              <i class="fa-solid fa-user-circle me-2"></i>Client Icon
+            </button>
+            <button class="list-group-item list-group-item-action" data-section="labels" role="tab">
+              <i class="fa-solid fa-align-left me-2"></i>Label Alignment
+            </button>
+            <button class="list-group-item list-group-item-action" data-section="background" role="tab">
+              <i class="fa-solid fa-image me-2"></i>Background Image
+            </button>
+            <button class="list-group-item list-group-item-action" data-section="appearance" role="tab">
+              <i class="fa-solid fa-sliders me-2"></i>General Appearance
+            </button>
+            <hr class="my-2" />
+            <button class="list-group-item list-group-item-action" data-action="reset">
+              <i class="fa-solid fa-rotate-left me-2"></i>Reset to Default
+            </button>
           </div>
         </div>
 
-        <div class="col-12 d-flex gap-2 justify-content-end">
-<<<<<<< HEAD
-          <button class="btn btn-primary" type="button" data-action="apply-theme-model">
-=======
-          <button class="btn btn-primary btn-sm" type="button" data-action="apply-theme-model">
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-            Apply Theme Settings
-          </button>
-        </div>
-      </div>
+        <!-- Main Form Column -->
+        <div class="col-lg-9 col-xl-10 ps-4">
 
-      <hr class="my-3" />
+          <!-- Typography Section -->
+          <div class="theme-config-section active" data-section="typography">
+            <h6 class="mb-3"><i class="fa-solid fa-type me-2"></i>Typography</h6>
+            <p class="text-muted small mb-3">Configure font families, base size, and heading scales</p>
 
-<<<<<<< HEAD
-      <div class="card-surface p-3">
-=======
-      <div class="card-surface p-3 compact-section">
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-        <h6 class="mb-2">Account Maintenance</h6>
-        <div class="text-muted mb-3">Theme the Account Maintenance canvas and its embedded Data Entry + View forms.</div>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">Font Family</label>
+                <select class="form-select" data-font-family>
+                  <option value="system-ui, -apple-system, sans-serif">System UI (Default)</option>
+                  <option value="Arial, sans-serif">Arial</option>
+                  <option value="Inter, system-ui, sans-serif">Inter</option>
+                  <option value="Roboto, system-ui, sans-serif">Roboto</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                </select>
+              </div>
 
-        <div class="row g-3">
-          <div class="col-12 col-md-4">
-            <label class="form-label fw-semibold">Form Background</label>
-            <input class="form-control form-control-color" type="color" data-color-form-canvas />
-          </div>
-<<<<<<< HEAD
-=======
-          <div class="col-12 col-md-4">
-            <label class="form-label fw-semibold">Page Background</label>
-            <input class="form-control form-control-color" type="color" data-color-page-bg />
-          </div>
-          <div class="col-12 col-md-4">
-            <label class="form-label fw-semibold">Primary Button Color</label>
-            <input class="form-control form-control-color" type="color" data-color-primary />
-          </div>
-        </div>
-      </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">Base Font Size</label>
+                <div class="input-group">
+                  <input class="form-control" type="range" min="12" max="20" value="14" data-font-size step="1" />
+                  <span class="input-group-text"><span data-font-size-display>14</span>px</span>
+                </div>
+              </div>
+            </div>
 
-      <div class="card-surface p-3 mt-3 compact-section">
-        <h6 class="mb-2">Live Preview</h6>
-        <div class="text-muted mb-3">Adjust settings to see instant changes.</div>
-        <div id="themePreview" class="preview-pane p-3 p-md-4 border rounded" style="display:flex;flex-direction:column;gap:12px;">
-          <div>
-            <div class="mb-1 fw-semibold">Sample Text</div>
-            <p class="m-0">The quick brown fox jumps over the lazy dog.</p>
+            <div class="row g-3 mt-2">
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">Heading H1-H3 Size</label>
+                <div class="input-group">
+                  <input class="form-control" type="range" min="24" max="48" value="32" data-heading-lg step="2" />
+                  <span class="input-group-text"><span data-heading-lg-display>32</span>px</span>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">Heading H4-H6 Size</label>
+                <div class="input-group">
+                  <input class="form-control" type="range" min="16" max="28" value="20" data-heading-sm step="1" />
+                  <span class="input-group-text"><span data-heading-sm-display>20</span>px</span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <button class="btn btn-primary me-2" type="button">Primary Button</button>
-            <button class="btn btn-secondary" type="button">Secondary Button</button>
+
+          <!-- Colors Section -->
+          <div class="theme-config-section" data-section="colors" style="display: none;">
+            <h6 class="mb-3"><i class="fa-solid fa-palette me-2"></i>Colors</h6>
+            <p class="text-muted small mb-3">Define primary, secondary, accent, and text colors</p>
+
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">
+                  Primary Color
+                  <span class="color-preview" data-color-preview="primary" style="background-color: #27ae60;"></span>
+                </label>
+                <input class="form-control form-control-color" type="color" value="#27ae60" data-color-primary />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">
+                  Secondary Color
+                  <span class="color-preview" data-color-preview="secondary" style="background-color: #2980b9;"></span>
+                </label>
+                <input class="form-control form-control-color" type="color" value="#2980b9" data-color-secondary />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">
+                  Accent Color
+                  <span class="color-preview" data-color-preview="accent" style="background-color: #e74c3c;"></span>
+                </label>
+                <input class="form-control form-control-color" type="color" value="#e74c3c" data-color-accent />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">
+                  Text Color
+                  <span class="color-preview" data-color-preview="text" style="background-color: #2c3e50;"></span>
+                </label>
+                <input class="form-control form-control-color" type="color" value="#2c3e50" data-color-text />
+              </div>
+            </div>
           </div>
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
+
+          <!-- Dashboard Background Section -->
+          <div class="theme-config-section" data-section="dashboard" style="display: none;">
+            <h6 class="mb-3"><i class="fa-solid fa-image me-2"></i>Dashboard Background</h6>
+            <p class="text-muted small mb-3">Upload custom background image or select a solid color</p>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Background Image</label>
+                <input class="form-control" type="file" accept="image/*" data-dashboard-bg-file />
+                <img class="file-upload-preview" data-dashboard-bg-preview />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold">Background Color (Fallback)</label>
+                <input class="form-control form-control-color" type="color" value="#ffffff" data-dashboard-bg-color />
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="dashboardBgTile" data-dashboard-bg-tile />
+                  <label class="form-check-label" for="dashboardBgTile">
+                    Tile background image (repeat pattern)
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold">Background Opacity</label>
+                <div class="input-group">
+                  <input class="form-control" type="range" min="0" max="100" value="100" data-dashboard-bg-opacity step="5" />
+                  <span class="input-group-text"><span data-dashboard-bg-opacity-display>100</span>%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Client Icon Section -->
+          <div class="theme-config-section" data-section="icon" style="display: none;">
+            <h6 class="mb-3"><i class="fa-solid fa-user-circle me-2"></i>Client Icon</h6>
+            <p class="text-muted small mb-3">Upload custom client/user icon (SVG or PNG, 64x64px recommended)</p>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Icon Upload</label>
+                <input class="form-control" type="file" accept="image/svg+xml, image/png" data-client-icon-file />
+                <img class="file-upload-preview" data-client-icon-preview style="width: 64px; height: 64px;" />
+              </div>
+
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="clientIconRetina" data-client-icon-retina />
+                  <label class="form-check-label" for="clientIconRetina">
+                    High DPI (Retina) display support
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Label Alignment Section -->
+          <div class="theme-config-section" data-section="labels" style="display: none;">
+            <h6 class="mb-3"><i class="fa-solid fa-align-left me-2"></i>Label Alignment</h6>
+            <p class="text-muted small mb-3">Control how form labels align relative to inputs</p>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="labelPosition" id="labelTop" value="top" data-label-position checked />
+                  <label class="form-check-label" for="labelTop">
+                    <strong>Label on Top</strong> - Labels appear above input fields
+                  </label>
+                </div>
+
+                <div class="form-check mt-3">
+                  <input class="form-check-input" type="radio" name="labelPosition" id="labelBeside" value="beside" data-label-position />
+                  <label class="form-check-label" for="labelBeside">
+                    <strong>Label Beside (Left)</strong> - Labels appear to the left, using Bootstrap floating
+                  </label>
+                </div>
+
+                <div class="form-check mt-3">
+                  <input class="form-check-input" type="radio" name="labelPosition" id="labelRight" value="right" data-label-position />
+                  <label class="form-check-label" for="labelRight">
+                    <strong>Label on Right</strong> - Labels appear to the right with text-end alignment
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Background Image (Extended) Section -->
+          <div class="theme-config-section" data-section="background" style="display: none;">
+            <h6 class="mb-3"><i class="fa-solid fa-image me-2"></i>Background Image Settings</h6>
+            <p class="text-muted small mb-3">Fine-tune page background image behavior</p>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-semibold">Image URL</label>
+                <input class="form-control" type="url" placeholder="e.g., https://example.com/bg.jpg" data-bg-image-url />
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold">Image Opacity</label>
+                <div class="input-group">
+                  <input class="form-control" type="range" min="0" max="100" value="30" data-bg-image-opacity step="5" />
+                  <span class="input-group-text"><span data-opacity-display>30</span>%</span>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                <div class="form-check mt-4">
+                  <input class="form-check-input" type="checkbox" id="bgImageTile" data-bg-image-tile />
+                  <label class="form-check-label" for="bgImageTile">
+                    Tile the image
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- General Appearance Section -->
+          <div class="theme-config-section" data-section="appearance" style="display: none;">
+            <h6 class="mb-3"><i class="fa-solid fa-sliders me-2"></i>General Appearance</h6>
+            <p class="text-muted small mb-3">Additional styling and behavior options</p>
+
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="unifiedCss" data-unified-css checked />
+              <label class="form-check-label" for="unifiedCss">
+                Use unified CSS variables across all modules
+              </label>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2 justify-content-end mt-5 pt-3 border-top">
+            <button class="btn btn-outline-secondary" type="button" data-action="cancel">
+              <i class="fa-solid fa-times me-2"></i>Cancel
+            </button>
+            <button class="btn btn-primary" type="button" data-action="apply-theme-model">
+              <i class="fa-solid fa-check me-2"></i>Apply Theme Settings
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="theme-configuration.js"></script>
 </body>
-
 </html>

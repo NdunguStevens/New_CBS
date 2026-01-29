@@ -189,4 +189,7 @@
     // Expose to global scope
     global.ToastMessages = ToastMessages;
 
+    // Initialize container immediately
+    initToastContainer();
+
 })(window);

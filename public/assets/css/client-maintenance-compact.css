@@ -529,6 +529,17 @@
   padding: 8px !important;
 }
 
+/* Field spanning 2 columns */
+.client-maintenance[data-page="client-maintenance"] .cbs-field--span-2 {
+  grid-column: span 2 !important;
+}
+
+/* Field spanning all 4 columns */
+.client-maintenance[data-page="client-maintenance"] .cbs-field--span-4,
+.client-maintenance[data-page="client-maintenance"] .cbs-full {
+  grid-column: span 4 !important;
+}
+
 /* ============================================
    FORM ROWS - 4-COLUMN GRID, LABELS ON TOP (legacy support)
    ============================================ */

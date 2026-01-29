@@ -1,0 +1,347 @@
+/* Client Maintenance Modern Styling - Inherits from modern-account-maintenance.css */
+
+/* Apply window and main-container structure to existing cm-workspace */
+body.client-maintenance {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--kairo-font-family, 'Segoe UI', Tahoma, Arial, sans-serif);
+  background: linear-gradient(135deg, #e0f2f7 0%, #f0f4f8 100%);
+}
+
+/* Make cm-workspace act like .window .main-container */
+.cm-workspace {
+  display: flex;
+  height: 100vh;
+  max-width: 100%;
+  margin: 0 auto;
+  background: transparent;
+  gap: 0;
+}
+
+/* Left sidebar styling to match modern-account-maintenance */
+.cm-legacy-nav {
+  width: 240px;
+  min-width: 240px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid #e2e8f0;
+}
+
+/* Main content area */
+.cm-legacy-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: transparent;
+  padding: 20px;
+}
+
+/* Right action panel */
+.cm-legacy-actions {
+  width: 180px;
+  min-width: 180px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: -2px 0 12px rgba(0, 0, 0, 0.08);
+  border-left: 1px solid #e2e8f0;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+/* Top identifiers as a collapsible section */
+.cm-top-identifiers {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.cm-top-identifiers__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.cm-top-identifiers__full {
+  grid-column: 1 / -1;
+}
+
+/* Stepper card styling */
+.cm-stepper {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+/* Panel cards */
+.cm-panel-card {
+  background: #ffffff;
+  border: 1px solid #e8ecf1;
+  border-radius: 6px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+/* Form fields */
+.cbs-field label,
+.bs-label,
+.bs-label-mand {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+  text-transform: none;
+}
+
+.bs-label-mand::after {
+  content: " *";
+  color: #ef4444;
+}
+
+.bs-input-text,
+.bs-input-email,
+.bs-input-number,
+.bs-input-date,
+.bs-select {
+  width: 100%;
+  height: 36px !important;
+  padding: 8px 12px !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  transition: all 0.15s ease;
+}
+
+.bs-input-text:focus,
+.bs-input-email:focus,
+.bs-input-number:focus,
+.bs-input-date:focus,
+.bs-select:focus {
+  outline: none !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+}
+
+.bs-input-text:read-only,
+.bs-input-text[readonly] {
+  background: #f1f5f9 !important;
+  color: #64748b !important;
+  cursor: not-allowed;
+}
+
+/* Behind the scene section */
+.section-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 12px 0 8px;
+  margin-top: 24px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.audit-section {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.audit-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.audit-row:last-child {
+  margin-bottom: 0;
+}
+
+.audit-item label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+/* Action buttons */
+.cm-shell__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: linear-gradient(90deg, #f8fafc 0%, #e3e9ed 100%);
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(.4,0,.2,1);
+  margin-bottom: 8px;
+}
+
+.cm-shell__action:hover {
+  background: linear-gradient(90deg, #e3e9ed 0%, #f8fafc 100%);
+  border-color: #3b82f6;
+  color: #174ea6;
+  box-shadow: 0 2px 8px rgba(74,124,149,0.08);
+}
+
+.cm-shell__action--success {
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border-color: #059669;
+}
+
+.cm-shell__action--success:hover {
+  background: linear-gradient(90deg, #059669 0%, #047857 100%);
+  box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+}
+
+.cm-shell__action--danger {
+  background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.cm-shell__action--danger:hover {
+  background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+  box-shadow: 0 2px 8px rgba(239,68,68,0.3);
+}
+
+.cm-shell__action--accent {
+  background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+  color: #ffffff;
+  border-color: #7c3aed;
+}
+
+.cm-shell__action--accent:hover {
+  background: linear-gradient(90deg, #7c3aed 0%, #6d28d9 100%);
+  box-shadow: 0 2px 8px rgba(139,92,246,0.3);
+}
+
+.cm-shell__action--ghost {
+  background: transparent;
+  border-color: #d1d5db;
+  color: #64748b;
+}
+
+.cm-shell__action--ghost:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.cm-legacy-actions__title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 8px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.cm-legacy-actions__group {
+  margin-bottom: 4px;
+}
+
+/* Stepper actions */
+.cm-stepper__actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 16px 0 0;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 20px;
+}
+
+/* Tables */
+.table {
+  font-size: 13px;
+}
+
+.table thead th {
+  background: linear-gradient(180deg, #f8fafc 0%, #e8ecf1 100%);
+  color: #475569;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 2px solid #d1d5db;
+  padding: 10px 12px;
+}
+
+.table tbody td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid #e8ecf1;
+}
+
+.table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.table tbody tr.is-selected {
+  background: #eff6ff;
+  border-left: 3px solid #3b82f6;
+}
+
+/* Make checkbox labels clickable */
+.form-check-label {
+  cursor: pointer;
+  user-select: none;
+}
+
+.form-check-input[type="checkbox"] {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1400px) {
+  .cm-legacy-nav {
+    width: 200px;
+    min-width: 200px;
+  }
+  
+  .cm-legacy-actions {
+    width: 160px;
+    min-width: 160px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .cm-top-identifiers__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .audit-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

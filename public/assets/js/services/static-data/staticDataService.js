@@ -174,7 +174,13 @@
       APP_NAME
     );
   };
+svc.addEditCustodian = function addEditCustodian(payload) {
+    return postOldApi("dbo.P_AddEditCustodian", payload || {}, APP_NAME);
+  };
 
+  svc.deleteCustodian = function deleteCustodian(CustodianID) {
+    return postOldApi("dbo.P_DeleteCustodian", { CustodianID }, APP_NAME);
+  };
   // ============================
   // Insurance Code
   // ============================
