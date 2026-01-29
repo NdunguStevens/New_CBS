@@ -38,6 +38,7 @@
     /**
      * Perform a search using GetSystemSearchResult endpoint
      * @param {object} requestData - Search parameters (TableID, AdvFilterString, WhereStmt, etc.)
+     * @param {string} appName - Optional application name override
      * @returns {Promise} Normalized response
      */
     async searchClients(requestData = {}) {

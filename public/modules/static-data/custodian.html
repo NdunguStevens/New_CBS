@@ -31,24 +31,22 @@
           <div class="cp-panel">
             <div class="cp-fields-grid" style="grid-template-columns: 1fr;">
               <div class="cbs-field cm-compact-field">
-                <label class="cbs-label required" for="CustodianID">Custodian ID</label>
+                <label class="cbs-label label-blue" for="CustodianID">Custodian ID</label>
                 <div class="d-flex align-items-center gap-2">
-                  <input type="text" class="form-control" id="CustodianID" name="CustodianID" required data-always-enabled
-                    style="max-width: 180px;" />
+                  <input type="text" class="form-control" id="CustodianID" name="CustodianID" required
+                    data-always-enabled style="max-width: 180px;" />
                   <input type="text" class="form-control" id="CustodianName" name="CustodianName" data-always-enabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search custodian" data-always-enabled data-custodian-action="search">
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search custodian"
+                    data-always-enabled data-custodian-action="search">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
               </div>
 
               <div class="cbs-field cm-compact-field" style="max-width: 520px;">
-                <label class="cbs-label required" for="Department">Department</label>
+                <label class="cbs-label label-blue" for="Department">Department</label>
                 <select class="form-select" id="Department" name="Department" required>
                   <option value="" selected>--Select--</option>
-                  <option>Operations</option>
-                  <option>Finance</option>
-                  <option>IT</option>
                 </select>
               </div>
 
@@ -56,8 +54,6 @@
                 <label class="cbs-label" for="Section">Section</label>
                 <select class="form-select" id="Section" name="Section">
                   <option value="" selected>--Select--</option>
-                  <option>Section A</option>
-                  <option>Section B</option>
                 </select>
               </div>
             </div>
@@ -102,8 +98,10 @@
             <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
             <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
             <button type="button" class="cm-shell__action" data-custodian-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-custodian-action="save">Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" data-custodian-action="cancel">Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success"
+              data-custodian-action="save">Save</button>
+            <button type="button" class="cm-shell__action cm-shell__action--danger"
+              data-custodian-action="cancel">Cancel</button>
           </div>
         </div>
       </aside>
@@ -116,6 +114,10 @@
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/services/static-data/staticDataService.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/custodian.js"></script>
 </body>

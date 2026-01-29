@@ -17,7 +17,7 @@
   ).replace(/\/+$/g, "");
 
   const OLD_API_ENDPOINT = `${BASE_URL}/api/OldAPI`;
-  const APP_NAME = "PROJECT_KAIRO";
+  const APP_NAME = Environment.appName || "PROJECT_KAIRO";
 
   /**
    * Generic helper for Static Data screens that talk to OldAPI.
@@ -132,7 +132,15 @@
       APP_NAME
     );
   };
-  
+
+  svc.addEditCustodian = function addEditCustodian(payload) {
+    return postOldApi("dbo.P_AddEditCustodian", payload || {}, APP_NAME);
+  };
+
+  svc.deleteCustodian = function deleteCustodian(CustodianID) {
+    return postOldApi("dbo.P_DeleteCustodian", { CustodianID }, APP_NAME);
+  };
+
   // ============================
   // Insurance Code
   // ============================

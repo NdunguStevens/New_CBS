@@ -160,6 +160,14 @@
       return getSystemCodeOptions("BloodGroupID");
     }
 
+    async getDepartments() {
+      return getSystemCodeOptions("DepartmentID");
+    }
+
+    async getSections() {
+      return getSystemCodeOptions("SectionID");
+    }
+
     async getIndustries() {
       return getSystemCodeOptions("IndustryID");
     }
@@ -410,10 +418,10 @@
     async getBranches(requestData = {}) {
       const formId = "dbo.pc_SearchSystemBranches";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
-      
+
       envelope.RequestID = formId;
       envelope.FormId = formId;
-      
+
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 
