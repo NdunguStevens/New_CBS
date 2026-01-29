@@ -798,6 +798,8 @@
                   <tr>
                     <th>Account ID</th>
                     <th>Account Name</th>
+                    <th>Short Name</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody data-list-container>
@@ -805,6 +807,8 @@
                     <tr data-item="${acc.GLAccountID || acc.AccountID || ''}">
                       <td style="font-weight: 600;">${acc.GLAccountID || acc.AccountID || ''}</td>
                       <td>${acc.AccountName || acc.Description || ''}</td>
+                      <td>${acc.ShortName || ''}</td>
+                      <td><button type="button" class="btn btn-sm btn-primary brm-select-btn" data-account-id="${acc.GLAccountID || acc.AccountID || ''}" style="cursor: pointer;">Select</button></td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -873,24 +877,42 @@
       if (glAccounts.length > 0) {
         searchInput?.addEventListener('input', (e) => {
           const searchTerm = e.target.value.toLowerCase();
-          const items = listContainer.querySelectorAll('[data-item]');
-          items.forEach(item => {
-            const text = item.textContent.toLowerCase();
-            item.style.display = text.includes(searchTerm) ? '' : 'none';
+          const rows = tableBody.querySelectorAll('tr');
+          rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
           });
         });
         
-        // Add click handlers to items
-        const items = listContainer.querySelectorAll('[data-item]');
-        items.forEach(item => {
-          item.addEventListener('click', () => {
-            const glAccountId = item.getAttribute('data-item');
-            if (this.glAccountIdInput) {
-              this.glAccountIdInput.value = glAccountId;
+        // Add click handler for Select buttons using event delegation
+        modal.addEventListener('click', (e) => {
+          if (e.target && e.target.classList.contains('brm-select-btn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const accountId = e.target.getAttribute('data-account-id');
+            console.log('[BankReconciliationManual] Select button clicked for account:', accountId);
+            
+            const selectedAccount = glAccounts.find(acc => 
+              (acc.GLAccountID || acc.AccountID) === accountId
+            );
+            console.log('[BankReconciliationManual] Found account:', selectedAccount);
+            
+            if (selectedAccount) {
+              if (this.glAccountIdInput) {
+                this.glAccountIdInput.value = selectedAccount.GLAccountID || selectedAccount.AccountID || '';
+                console.log('[BankReconciliationManual] GL Account ID set to:', this.glAccountIdInput.value);
+              } else {
+                console.error('[BankReconciliationManual] glAccountIdInput element not found!');
+              }
+              
+              // Close modal
+              modal.remove();
+              console.log('[BankReconciliationManual] Modal closed');
+            } else {
+              console.error('[BankReconciliationManual] Account not found for ID:', accountId);
             }
-            modal.remove();
-            console.log('[BankReconciliationManual] GL Account selected:', glAccountId);
-          });
+          }
         });
       }
       
@@ -926,6 +948,7 @@
                     <th>Batch No.</th>
                     <th>Description</th>
                     <th>Date Range</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody data-list-container>
@@ -938,6 +961,7 @@
                         <td style="font-weight: 600;">${batch.BatchNo || batch.BatchNumber || ''}</td>
                         <td>${batch.Description || batch.GLName || ''}</td>
                         <td>${dateRange}</td>
+                        <td><button type="button" class="btn btn-sm btn-primary brm-batch-select-btn" data-batch-no="${batch.BatchNo || batch.BatchNumber || ''}" style="cursor: pointer;">Select</button></td>
                       </tr>
                     `;
                   }).join('')}
@@ -1007,24 +1031,42 @@
       if (batches.length > 0) {
         searchInput?.addEventListener('input', (e) => {
           const searchTerm = e.target.value.toLowerCase();
-          const items = listContainer.querySelectorAll('[data-item]');
-          items.forEach(item => {
-            const text = item.textContent.toLowerCase();
-            item.style.display = text.includes(searchTerm) ? '' : 'none';
+          const rows = listContainer.querySelectorAll('tr');
+          rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
           });
         });
         
-        // Add click handlers to items
-        const items = listContainer.querySelectorAll('[data-item]');
-        items.forEach(item => {
-          item.addEventListener('click', () => {
-            const batchNo = item.getAttribute('data-item');
-            if (this.batchNoInput) {
-              this.batchNoInput.value = batchNo;
+        // Add click handler for Select buttons using event delegation
+        modal.addEventListener('click', (e) => {
+          if (e.target && e.target.classList.contains('brm-batch-select-btn')) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const batchNo = e.target.getAttribute('data-batch-no');
+            console.log('[BankReconciliationManual] Batch Select button clicked for:', batchNo);
+            
+            const selectedBatch = batches.find(b => 
+              (b.BatchNo || b.BatchNumber) === batchNo
+            );
+            console.log('[BankReconciliationManual] Found batch:', selectedBatch);
+            
+            if (selectedBatch) {
+              if (this.batchNoInput) {
+                this.batchNoInput.value = selectedBatch.BatchNo || selectedBatch.BatchNumber || '';
+                console.log('[BankReconciliationManual] Batch No set to:', this.batchNoInput.value);
+              } else {
+                console.error('[BankReconciliationManual] batchNoInput element not found!');
+              }
+              
+              // Close modal
+              modal.remove();
+              console.log('[BankReconciliationManual] Modal closed');
+            } else {
+              console.error('[BankReconciliationManual] Batch not found for No:', batchNo);
             }
-            modal.remove();
-            console.log('[BankReconciliationManual] Batch selected:', batchNo);
-          });
+          }
         });
       }
       

@@ -1,132 +1,168 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Blocking / Unblocking</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-blocking-unblocking.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="account-blocking-unblocking.css?v=20250128" />
 </head>
 <body>
-  <div class="abu-window" data-abu-window>
-    <div class="abu-title-bar" role="banner" aria-label="Window title bar">
-      <div class="abu-title-bar__left">
-        <span class="abu-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="abu-title-bar__text">1010 ::</span>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner" aria-label="Window title bar">
+      <div class="de-title-bar__left">
+        <i class="bi bi-ban de-title-bar__icon" aria-hidden="true"></i>
+        <span class="de-title-bar__text">Account Blocking / Unblocking</span>
       </div>
-      <div class="abu-title-bar__right" aria-label="Window controls">
-        <button class="abu-title-btn" type="button" data-abu-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="abu-title-btn" type="button" data-abu-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="abu-title-btn close" type="button" data-abu-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <div class="abu-main">
-      <div class="abu-content-shell" role="region" aria-label="Blocking / Unblocking">
-        <div class="abu-scroll">
-          <div class="abu-top-box" role="group" aria-label="Blocking / Unblocking details">
-            <div class="abu-row abu-row--reason">
-              <label class="abu-label abu-label--blue" for="reason">Reason</label>
-              <select id="reason" class="abu-select bs-select bs-select bs-select">
-                <option></option>
-              </select>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region" aria-label="Account Blocking / Unblocking form">
+        <section class="de-card">
+          <header class="de-card__header">
+            <span class="de-card__title">Blocking / Unblocking Details</span>
+            <div class="de-card__actions">
+              <button class="de-btn-icon" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
+                <i class="bi bi-eraser"></i>
+              </button>
+            </div>
+          </header>
+
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid">
+              <div class="de-field de-field--span2">
+                <label class="de-label de-label--blue" for="reason">Reason</label>
+                <select id="reason" name="reason" class="de-select bs-select">
+                  <option value="">Select...</option>
+                </select>
+              </div>
+
+              <div class="de-field de-field--span2">
+                <label class="de-label" for="description">Description</label>
+                <input id="description" name="description" type="text" class="de-input bs-input-text" />
+              </div>
+
+              <div class="de-field de-field--full">
+                <label class="de-label de-label--blue" for="instructionGivenBy">Instruction Given By</label>
+                <input id="instructionGivenBy" name="instructionGivenBy" type="text" class="de-input bs-input-text" />
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle" aria-label="Toggle Behind The Scene">
+              <i class="bi bi-chevron-up"></i>
+            </button>
+          </header>
+
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-bts-values">
+              <div class="de-bts-item">
+                <label>Previous Status</label>
+                <span class="de-bts-value" id="previousStatus">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Date</label>
+                <span class="de-bts-value" id="btsDate">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>Reason ID</label>
+                <span class="de-bts-value" id="reasonId">-</span>
+              </div>
+              <div class="de-bts-item">
+                <label>BTS Description</label>
+                <span class="de-bts-value" id="btsDescription">-</span>
+              </div>
             </div>
 
-            <div class="abu-row abu-row--text">
-              <label class="abu-label" for="description">Description</label>
-              <input id="description" type="text" class="abu-input" />
-            </div>
-
-            <div class="abu-row abu-row--text">
-              <label class="abu-label abu-label--blue" for="instructionGivenBy">Instruction Given By</label>
-              <input id="instructionGivenBy" type="text" class="abu-input" />
+            <div class="de-audit-grid">
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Created By</span>
+                <span class="de-audit-value" id="MakerID">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Created On</span>
+                <span class="de-audit-value" id="MakerDT">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Checked By</span>
+                <span class="de-audit-value" id="CheckerID">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Checked On</span>
+                <span class="de-audit-value" id="CheckerDT">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Modified By</span>
+                <span class="de-audit-value" id="ModifierID">-</span>
+              </div>
+              <div class="de-audit-cell">
+                <span class="de-audit-label">Modified On</span>
+                <span class="de-audit-value" id="ModifierDT">-</span>
+              </div>
             </div>
           </div>
-
-          <div class="abu-section-header">Behind The Scene</div>
-
-          <div class="abu-bts" role="group" aria-label="Behind the scene">
-            <div class="abu-bts-grid">
-              <div class="abu-bts-row">
-                <label class="abu-label" for="previousStatus">Previous Status</label>
-                <input id="previousStatus" type="text" class="abu-input abu-input--short" readonly />
-              </div>
-
-              <div class="abu-bts-row">
-                <label class="abu-label" for="btsDate">Date</label>
-                <input id="btsDate" type="text" class="abu-input abu-input--short" readonly />
-              </div>
-
-              <div class="abu-bts-row abu-bts-row--wide">
-                <label class="abu-label" for="reasonId">Reason ID</label>
-                <input id="reasonId" type="text" class="abu-input" readonly />
-              </div>
-
-              <div class="abu-bts-row abu-bts-row--wide">
-                <label class="abu-label" for="btsDescription">Description</label>
-                <input id="btsDescription" type="text" class="abu-input" readonly />
-              </div>
-
-              <div class="abu-bts-row abu-bts-row--wide">
-                <label class="abu-label" for="btsInstruction">Instruction Given By</label>
-                <input id="btsInstruction" type="text" class="abu-input" readonly />
-              </div>
-            </div>
-
-            <div class="abu-divider" aria-hidden="true"></div>
-
-            <div class="abu-audit">
-              <div class="abu-audit-col">
-                <div class="abu-audit-row">
-                  <label class="abu-label" for="createdBy">Created By</label>
-                  <input id="createdBy" type="text" class="abu-input abu-input--short" readonly />
-                </div>
-                <div class="abu-audit-row">
-                  <label class="abu-label" for="createdOn">Created On</label>
-                  <input id="createdOn" type="text" class="abu-input abu-input--short" readonly />
-                </div>
-              </div>
-
-              <div class="abu-audit-col abu-audit-col--right">
-                <div class="abu-audit-row">
-                  <label class="abu-label" for="supervisedBy">Supervised By</label>
-                  <input id="supervisedBy" type="text" class="abu-input abu-input--short" readonly />
-                </div>
-                <div class="abu-audit-row">
-                  <label class="abu-label" for="supervisedOn">Supervised On</label>
-                  <input id="supervisedOn" type="text" class="abu-input abu-input--short" readonly />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="abu-message" role="status"><span></span></div>
-        </div>
-
-        <div class="abu-status-bar" aria-hidden="true"></div>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="abu-preview" aria-label="Preview area"></div>
-
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel" aria-label="Actions">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i><span>View</span>
+          </button>
+          <button class="de-action-btn" type="button" data-action="add" title="Add New">
+            <i class="bi bi-plus-circle"></i><span>Add</span>
+          </button>
+          <button class="de-action-btn" type="button" data-action="edit" title="Edit">
+            <i class="bi bi-pencil-square"></i><span>Edit</span>
+          </button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save" title="Save">
+            <i class="bi bi-check-lg"></i><span>Save</span>
+          </button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete" title="Delete">
+            <i class="bi bi-trash3"></i><span>Delete</span>
+          </button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i><span>Cancel</span>
+          </button>
+          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
+            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+          </button>
         </div>
       </aside>
+    </main>
+
+    <div class="de-message-bar" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
+    </div>
+
+    <footer class="de-status-bar" role="status">Ready</footer>
+
+    <div class="de-loading-overlay" id="loadingOverlay" hidden>
+      <div class="de-loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading...</span>
+      </div>
     </div>
   </div>
 
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-blocking-unblocking.js"></script>
+  <script src="account-blocking-unblocking.js?v=20250128"></script>
 </body>
 </html>
-
-
-

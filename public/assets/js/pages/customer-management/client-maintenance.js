@@ -1114,8 +1114,23 @@
       }
 
       if (this.servicesBody) {
-        this.servicesBody.addEventListener("change", (event) => {
-          const checkbox = event.target.closest("[data-service-checkbox]");
+        this.servicesBody.addEventListener("click", (event) => {
+          // Find the checkbox - either clicked directly or find it in the row
+          let checkbox = null;
+          if (event.target.matches('[data-service-checkbox]')) {
+            checkbox = event.target;
+          } else if (event.target.type === 'checkbox' && event.target.hasAttribute('data-service-checkbox')) {
+            checkbox = event.target;
+          } else {
+            const row = event.target.closest('tr');
+            if (row) {
+              checkbox = row.querySelector('[data-service-checkbox]');
+              // If clicking on row (not checkbox), toggle the checkbox
+              if (checkbox && event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+              }
+            }
+          }
           if (!checkbox) return;
           const serviceId = checkbox.dataset.serviceId;
           const isChecked = checkbox.checked;
@@ -1128,8 +1143,23 @@
       }
 
       if (this.productsBody) {
-        this.productsBody.addEventListener("change", (event) => {
-          const checkbox = event.target.closest("[data-product-checkbox]");
+        this.productsBody.addEventListener("click", (event) => {
+          // Find the checkbox - either clicked directly or find it in the row
+          let checkbox = null;
+          if (event.target.matches('[data-product-checkbox]')) {
+            checkbox = event.target;
+          } else if (event.target.type === 'checkbox' && event.target.hasAttribute('data-product-checkbox')) {
+            checkbox = event.target;
+          } else {
+            const row = event.target.closest('tr');
+            if (row) {
+              checkbox = row.querySelector('[data-product-checkbox]');
+              // If clicking on row (not checkbox), toggle the checkbox
+              if (checkbox && event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+              }
+            }
+          }
           if (!checkbox) return;
           const key = checkbox.dataset.productKey || "";
           const target = (this.products || []).find((product) => `${product.productTypeId || ""}::${product.id || ""}` === key);
@@ -1754,12 +1784,19 @@
 
     saveRelationFromForm() {
       const root = this.form.querySelector("[data-relations-form]");
-      if (!root) return;
+      if (!root) {
+        console.warn("[ClientMaintenance] Relations form root not found");
+        return;
+      }
 
       const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
 
-      const relatedClientId = root.querySelector('[data-relation-field="RelatedClientID"]').value.trim();
-      const relationId = root.querySelector('[data-relation-field="RelationID"]').value;
+      const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
+      const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
+      
+      const relatedClientId = relatedClientIdEl?.value?.trim() || "";
+      const relationId = relationIdEl?.value || "";
+      
       if (!relatedClientId || !relationId) {
         this.showToast("Client Relation and Relation are required.", "danger");
         return;
@@ -1781,25 +1818,25 @@
         ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
         ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
         RelatedClientID: relatedClientId,
-        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]').value || "",
+        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
         RelationID: relationId,
-        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]').value || "",
+        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
         IdentificationTypeLabel: idTypeLabel,
-        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]').value.trim(),
+        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
         RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
-        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]').value, 0),
-        Remarks: root.querySelector('[data-relation-field="Remarks"]').value.trim(),
+        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
+        Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
         UpdateCount: previous?.UpdateCount ?? null,
 
-        TitleID: root.querySelector('[data-relation-field="TitleID"]').value || "",
+        TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
         TitleLabel: titleLabel,
-        FirstName: root.querySelector('[data-relation-field="FirstName"]').value.trim(),
-        MiddleName: root.querySelector('[data-relation-field="MiddleName"]').value.trim(),
-        LastName: root.querySelector('[data-relation-field="LastName"]').value.trim(),
-        GenderID: root.querySelector('[data-relation-field="GenderID"]').value || "",
+        FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
+        MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
+        LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
+        GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
         GenderLabel: genderLabel,
-        Email: root.querySelector('[data-relation-field="Email"]').value.trim(),
-        Mobile: root.querySelector('[data-relation-field="Mobile"]').value.trim()
+        Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
+        Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
       };
 
       if (entry.SharePercent < 0 || entry.SharePercent > 100) {
@@ -2706,6 +2743,16 @@
     validateActiveStepPanel() {
       const activePanel = this.stepper?.activePanel || this.form.querySelector(".cm-stepper__panel.is-active");
       if (!activePanel) return true;
+
+      // Check if this is the documents step - if documents are staged, skip form validation
+      const stepName = activePanel.dataset?.stepPanel;
+      if (stepName === "documents") {
+        // If documents are already staged in the table, form fields don't need to be validated
+        const hasDocuments = this.collections?.documents?.length > 0;
+        if (hasDocuments) {
+          return true; // Skip validation - documents are staged and ready
+        }
+      }
 
       // Only validate visible/enabled fields.
       const fields = Array.from(activePanel.querySelectorAll("input, select, textarea"))
@@ -3733,6 +3780,89 @@
         this.nameField.value = details.Name || this.nameField.value || "";
       }
       this.populateClientSummary(details, details.ClientID);
+      
+      // Populate Behind The Scene audit fields
+      this.populateAuditFields(details);
+    }
+    
+    /**
+     * Populate Behind The Scene audit fields from ClientBasicDetails response
+     * @param {Object} details - ClientBasicDetails response object
+     */
+    populateAuditFields(details) {
+      if (!details) return;
+      
+      // Helper to format date for display
+      const formatAuditDate = (dateStr) => {
+        if (!dateStr) return '';
+        try {
+          const date = new Date(dateStr);
+          if (isNaN(date.getTime())) return dateStr;
+          return date.toLocaleDateString('en-GB', { 
+            day: '2-digit', 
+            month: 'short', 
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return dateStr;
+        }
+      };
+      
+      // Status
+      const statusField = document.getElementById('auditStatus');
+      if (statusField) {
+        statusField.value = details.ClientStatusDescription || details.ClientStatusID || '';
+      }
+      
+      // Open Date
+      const openDateField = document.getElementById('auditOpenDate');
+      if (openDateField) {
+        openDateField.value = formatAuditDate(details.OpenedDate);
+      }
+      
+      // Closed Date
+      const closedDateField = document.getElementById('auditClosedDate');
+      if (closedDateField) {
+        closedDateField.value = formatAuditDate(details.CloseDate);
+      }
+      
+      // Created By
+      const createdByField = document.getElementById('auditCreatedBy');
+      if (createdByField) {
+        createdByField.value = details.CreatedBy || '';
+      }
+      
+      // Modified By
+      const modifiedByField = document.getElementById('auditModifiedBy');
+      if (modifiedByField) {
+        modifiedByField.value = details.ModifiedBy || '';
+      }
+      
+      // Supervised By
+      const supervisedByField = document.getElementById('auditSupervisedBy');
+      if (supervisedByField) {
+        supervisedByField.value = details.SupervisedBy || '';
+      }
+      
+      // Created On
+      const createdOnField = document.getElementById('auditCreatedOn');
+      if (createdOnField) {
+        createdOnField.value = formatAuditDate(details.CreatedOn);
+      }
+      
+      // Modified On
+      const modifiedOnField = document.getElementById('auditModifiedOn');
+      if (modifiedOnField) {
+        modifiedOnField.value = formatAuditDate(details.ModifiedOn);
+      }
+      
+      // Supervised On
+      const supervisedOnField = document.getElementById('auditSupervisedOn');
+      if (supervisedOnField) {
+        supervisedOnField.value = formatAuditDate(details.SupervisedOn);
+      }
     }
 
     applyIndividualStepper(row) {
@@ -4236,7 +4366,8 @@
         };
 
         this.showToast("Finalizing client...", "info");
-        const response = await window.CoreApi.post("/api/OldAPI", envelope);
+        const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
+        const response = await window.CoreApi.post(clientApiUrl, envelope);
         const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
         this.showToast(
           response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),

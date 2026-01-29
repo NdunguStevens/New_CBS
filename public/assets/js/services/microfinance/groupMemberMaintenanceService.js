@@ -180,6 +180,54 @@
     },
 
     /**
+     * Search Group Loan Scheme IDs (used by Center Member Scheme in Add mode).
+     * Filters by OurBranchID + GroupID and excludes an already-assigned LoanSchemeID.
+     *
+     * @param {object} params
+     * @param {string} params.branchId Logged in branch id (OurBranchID)
+     * @param {string} params.operatorId Operator id
+     * @param {string} params.centerId Center/GroupID from master screen
+     * @param {string} [params.excludeLoanSchemeId] LoanSchemeID to exclude (already assigned)
+     * @returns {Promise<Array>} Array of schemes { LoanSchemeID, Description, ... }
+     */
+    async searchSchemeID({ branchId, operatorId, centerId, excludeLoanSchemeId = '' }) {
+      const formId = 'dbo.p_GetSearchResult';
+
+      const branchIdValue = String(branchId || Environment.OurBranchID || '').trim();
+      const operatorIdValue = String(operatorId || '').trim();
+      const centerIdValue = String(centerId || '').trim();
+      const excludeValue = String(excludeLoanSchemeId || '').trim();
+
+      const advFilterParts = [];
+      if (branchIdValue) advFilterParts.push(`OurBranchID='${branchIdValue}'`);
+      if (centerIdValue) advFilterParts.push(`GroupID='${centerIdValue}'`);
+      if (excludeValue) advFilterParts.push(`LoanSchemeID <> '${excludeValue}'`);
+      const advFilter = advFilterParts.join(' And ');
+
+      const requestData = {
+        TableID: 'GroupLoanSchemeID',
+        AdvFilterString: advFilter,
+        WhereStmt: '',
+        PrevOrNext: '0',
+        RefID: '1',
+        OperatorID: operatorIdValue,
+        ModuleID: '5080',
+        OurBranchID: branchIdValue,
+        SearchKey: '',
+        LanguageID: 'en'
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || 'PROJECT_KAIRO');
+      envelope.RequestTime = formatRequestTime(new Date());
+      envelope.FormId = formId;
+      envelope.RequestID = formId;
+      envelope.Checksum = '';
+
+      const resp = await CoreApi.post(ENDPOINT, envelope);
+      return extractRows(resp);
+    },
+
+    /**
      * Get Group Product Details
      * @param {object} params { groupId, branchId }
      * @returns {Promise<object>} Group product details or null if not found
@@ -471,6 +519,107 @@
     },
 
     /**
+     * Get group member scheme information
+     * @param {object} params { clientId, refId, branchId, operatorId, loanSchemeId }
+     * @returns {Promise<object>} Group member scheme data
+     */
+    async getGroupMemberScheme({ clientId, refId, branchId, operatorId }) {
+      const formId = "dbo.p_GetGroupMemberScheme";
+
+      if (!clientId) {
+        throw new Error("clientId is required to fetch group member scheme");
+      }
+
+      const requestData = {
+        ClientID: String(clientId).trim(),
+        RefID: String(refId ?? "").trim(),
+        OurBranchID: String(branchId || Environment.OurBranchID || "").trim(),
+        Direction: "0",
+        OperatorID: String(operatorId ?? "")
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+      envelope.RequestTime = formatRequestTime(new Date());
+      envelope.FormId = formId;
+      envelope.RequestID = formId;
+
+      const resp = await CoreApi.post(ENDPOINT, envelope);
+
+      const schemes = Array.isArray(resp?.data?.Details01)
+        ? resp.data.Details01
+        : Array.isArray(resp?.Details01)
+          ? resp.Details01
+          : [];
+
+      const meta = Array.isArray(resp?.data?.Details) ? resp.data.Details : resp?.Details || null;
+
+      return {
+        success: resp?.success !== false,
+        message: resp?.message || "",
+        schemes,
+        meta,
+        raw: resp
+      };
+
+    },
+
+    /**
+     * View Group Member Scheme Details
+     * Fetches detailed information for a specific scheme including collateral, savings, loan settings.
+     * @param {object} params
+     * @param {string} params.branchId OurBranchID
+     * @param {string} params.clientId ClientID
+     * @param {string} params.refId RefID (typically "1")
+     * @param {string} params.loanSchemeId LoanSchemeID to fetch details for
+     * @param {string} params.operatorId OperatorID
+     * @param {string} [params.direction] Direction (default: "0")
+     * @returns {Promise<object>} Scheme details with Details01 array
+     */
+    async viewSchemeDetails({ branchId, clientId, refId, loanSchemeId, operatorId, direction = "0" }) {
+      const formId = "dbo.p_GetGroupMemberScheme";
+
+      if (!clientId) {
+        throw new Error("clientId is required");
+      }
+      if (!loanSchemeId) {
+        throw new Error("loanSchemeId is required");
+      }
+
+      const requestData = {
+        OurBranchID: String(branchId || Environment.OurBranchID || "").trim(),
+        ClientID: String(clientId).trim(),
+        RefID: String(refId ?? "").trim(),
+        LoanSchemeID: String(loanSchemeId).trim(),
+        Direction: String(direction ?? "0").trim(),
+        OperatorID: String(operatorId ?? "").trim()
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+      envelope.RequestTime = formatRequestTime(new Date());
+      envelope.FormId = formId;
+      envelope.RequestID = formId;
+      envelope.Checksum = "";
+
+      const resp = await CoreApi.post(ENDPOINT, envelope);
+
+      const schemeDetails = Array.isArray(resp?.Details01)
+        ? resp.Details01
+        : Array.isArray(resp?.data?.Details01)
+          ? resp.data.Details01
+          : [];
+
+      const meta = Array.isArray(resp?.Details) ? resp.Details : Array.isArray(resp?.data?.Details) ? resp.data.Details : null;
+
+      return {
+        success: resp?.success !== false,
+        message: resp?.message || "",
+        schemeDetails,
+        meta,
+        raw: resp
+      };
+    },
+
+    /**
      * Delete Center Member Maintenance
      * @param {object} payload Full request payload with RequestID, FormId, RequestData, RequestTime, AppName, Checksum
      * @returns {Promise<object>} Delete result with Details array or error Status
@@ -483,6 +632,121 @@
       const resp = await CoreApi.post(ENDPOINT, payload);
 
       return resp;
+    },
+
+    /**
+     * Delete Group Member Scheme
+     * @param {object} params
+     * @param {string} params.branchId OurBranchID
+     * @param {string} params.clientId ClientID
+     * @param {string} params.refId RefID
+     * @param {string} params.loanSchemeId LoanSchemeID
+     * @returns {Promise<object>} Delete result with Details array or error Status
+     */
+    async removeGroupMemberScheme({ branchId, clientId, refId, loanSchemeId }) {
+      const formId = "dbo.p_DeleteGroupMemberScheme";
+
+      if (!clientId) {
+        throw new Error("clientId is required");
+      }
+      if (!loanSchemeId) {
+        throw new Error("loanSchemeId is required");
+      }
+
+      const requestData = {
+        OurBranchID: String(branchId || Environment.OurBranchID || "").trim(),
+        ClientID: String(clientId).trim(),
+        RefID: String(refId ?? "").trim(),
+        LoanSchemeID: String(loanSchemeId).trim()
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+      envelope.RequestTime = formatRequestTime(new Date());
+      envelope.FormId = formId;
+      envelope.RequestID = formId;
+      envelope.Checksum = "";
+
+      const resp = await CoreApi.post(ENDPOINT, envelope);
+
+      return {
+        success: resp?.success !== false,
+        status: resp?.Status,
+        message: resp?.Message || resp?.message || "",
+        details: Array.isArray(resp?.Details) ? resp.Details : null,
+        raw: resp
+      };
+    },
+
+    /**
+     * Save Group Member Scheme (Add/Edit)
+     * @param {object} params
+     * @param {string} params.branchId OurBranchID
+     * @param {string} params.clientId ClientID
+     * @param {string} params.refId RefID
+     * @param {string} params.loanSchemeId LoanSchemeID
+     * @param {string} params.loanLevelNo LoanLevelNo
+     * @param {string} params.status MemberSchemeStatusID
+     * @param {string} params.createdBy CreatedBy
+     * @param {string} params.createdOn CreatedOn
+     * @param {string} params.modifiedBy ModifiedBy
+     * @param {string} params.modifiedOn ModifiedOn
+     * @param {string} params.supervisedBy SupervisedBy
+     * @param {number} params.updateCount UpdateCount
+     * @returns {Promise<object>} Save result with Details array or error Status
+     */
+    async saveGroupMemberScheme({
+      branchId,
+      clientId,
+      refId,
+      loanSchemeId,
+      loanLevelNo,
+      status,
+      createdBy,
+      createdOn,
+      modifiedBy,
+      modifiedOn,
+      supervisedBy,
+      updateCount
+    }) {
+      const formId = "dbo.p_AddEditGroupMemberScheme";
+
+      if (!clientId) {
+        throw new Error("clientId is required");
+      }
+      if (!loanSchemeId) {
+        throw new Error("loanSchemeId is required");
+      }
+
+      const requestData = {
+        ClientID: String(clientId).trim(),
+        RefID: String(refId ?? "").trim(),
+        LoanSchemeID: String(loanSchemeId).trim(),
+        LoanLevelNo: String(loanLevelNo ?? "").trim(),
+        OurBranchID: String(branchId || Environment.OurBranchID || "").trim(),
+        MemberSchemeStatusID: String(status ?? "").trim(),
+        CreatedBy: String(createdBy ?? "").trim(),
+        CreatedOn: String(createdOn ?? "").trim(),
+        ModifiedBy: String(modifiedBy ?? "").trim(),
+        ModifiedOn: String(modifiedOn ?? "").trim(),
+        SupervisedBy: String(supervisedBy ?? "").trim(),
+        UpdateCount: Number(updateCount ?? 1)
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+      envelope.RequestTime = formatRequestTime(new Date());
+      envelope.FormId = formId;
+      envelope.RequestID = formId;
+      envelope.Checksum = "";
+
+      const resp = await CoreApi.post(ENDPOINT, envelope);
+
+      return {
+        success: resp?.success !== false,
+        status: resp?.Status,
+        message: resp?.Message || resp?.message || "",
+        details: Array.isArray(resp?.Details) ? resp.Details : null,
+        raw: resp
+      };
     }
   };
 

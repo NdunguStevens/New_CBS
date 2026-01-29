@@ -1,727 +1,414 @@
-@import "../modern-account-maintenance.css";
-
 /*
   ============================================================================
-  VIEW THEME - MINIMAL OVERLAY
+  VIEW THEME - SHARED STYLES FOR ALL VIEW FORMS
   ============================================================================
-  View inherits all styling from styles.css (via Account Maintenance).
-  This file only handles:
-  - Button positioning (bottom-right alignment)
-  - Action rail layout
+  This file provides consistent styling for all View forms regardless
+  of their class prefix (cp-, ciw-, diw-, lrd-, etc.)
   
-  All form styling, colors, typography, and layout come from styles.css.
-  Button icons are defined in styles.css and inherited automatically.
+  Color Palette: Warm Off-White Theme (matching DataEntry)
+  - Background: #f7f6f3 (warm cream)
+  - Card: #fdfcfa (warm white)
+  - Inputs: #ffffff (pure white, no borders, subtle shadow)
+  - Accent: #0284c7 (sky blue)
+  - Headers: #0284c7 → #0369a1 (sky gradient)
   ============================================================================
 */
 
-html,
-body {
-  height: 100%;
+/* ============================================================================
+   BASE RESET & TYPOGRAPHY
+   ============================================================================ */
+* {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-body {
-  background: var(--kairo-form-canvas-bg, #f4f5f7);
-}
-
-/*
-  ============================================================================
-  ACTION RAILS - BUTTON POSITIONING (BOTTOM-RIGHT)
-  ============================================================================
-  All buttons positioned at the bottom-right of the screen as per
-  Account Maintenance standard.
-  
-  Buttons should use:
-  - Parent container: class="action-buttons"
-  - Each button: class="btn-action"
-  - Icons: <i class="bi bi-[icon-name] me-1"></i> before button text
-  
-  Example:
-  <div class="action-buttons">
-    <button class="btn-action"><i class="bi bi-eye me-1"></i>View</button>
-    <button class="btn-action"><i class="bi bi-plus-circle me-1"></i>Add</button>
-    <button class="btn-action"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-    <button class="btn-action"><i class="bi bi-save2 me-1"></i>Save</button>
-  </div>
-*/
-
-aside[class$="-actions"],
-div[class$="-actions"],
-section[class$="-actions"],
-[class*="-action-rail"],
-[class*="-action-panel"],
-[class*="-button-panel"] {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: flex-end !important;
-  align-items: flex-end !important;
-  gap: 4px !important;
-  padding: 10px !important;
-  margin-top: auto !important;
-}
-
-/* Ensure action rail is scrollable if needed */
-[class*="-action-rail"] {
-  height: calc(100vh - 22px) !important;
-  overflow-y: auto !important;
-}
-
-/* Ensure all buttons in action rails match Account Maintenance sizing */
-aside[class$="-actions"] button,
-div[class$="-actions"] button,
-section[class$="-actions"] button,
-[class*="-action-rail"] button,
-[class*="-action-panel"] button,
-[class*="-button-panel"] button {
-  padding: 10px 14px !important;
-  font-size: 12px !important;
-  border-radius: var(--radius) !important;
-  transition: var(--transition) !important;
-}
-
-/* All buttons within action rails inherit icons from styles.css */
-  - Use attribute selectors [class*="-"] to match view-specific prefixes
-  - Override both layout AND colors/typography for production-ready appearance
-  - Enforce Account Maintenance spacing, sizing, alignment standards
-  - Apply !important to ensure consistency across all 6 View screens
-  ============================================================================
-*/
-
 html,
 body {
   height: 100%;
 }
 
 body {
-  background: var(--kairo-form-canvas-bg, #f4f5f7);
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  background: #f7f6f3;
 }
 
-/*
-  ============================================================================
-  WINDOW & CONTAINER STYLING
-  ============================================================================
-*/
-
+/* ============================================================================
+   WINDOW CONTAINER
+   ============================================================================ */
 [class$="-window"] {
-  background: var(--kairo-form-canvas-bg, #f4f5f7) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: var(--shadow-sm) !important;
+  background: #f7f6f3;
+  border: 1px solid #e0ddd8;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-/* Main content areas: remove legacy blue fills */
-[class$="-main"],
+/* ============================================================================
+   TITLE BAR
+   ============================================================================ */
+[class$="-title-bar"] {
+  background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+  color: white;
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+[class$="-title-bar__left"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[class$="-title-bar__icon"] {
+  font-size: 14px;
+}
+
+[class$="-title-bar__text"] {
+  font-weight: normal;
+  font-size: 12px;
+}
+
+[class$="-title-bar__right"] {
+  display: flex;
+  gap: 2px;
+}
+
+[class$="-title-btn"],
+[class*="-title-btn"] {
+  background: transparent;
+  border: none;
+  color: white;
+  width: 22px;
+  height: 18px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+[class$="-title-btn"]:hover,
+[class*="-title-btn"]:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+[class$="-title-btn"].close:hover,
+[class*="-title-btn"].close:hover {
+  background: #c42b1c;
+}
+
+/* ============================================================================
+   MAIN CONTENT AREA
+   ============================================================================ */
+[class$="-main"] {
+  display: flex;
+  flex: 1;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   CONTENT SHELL (Main content container)
+   ============================================================================ */
 [class$="-content"],
 [class$="-scroll"] {
-  background: transparent !important;
+  flex: 1;
+  padding: 8px 10px;
+  background: #f7f6f3;
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid #e0ddd8;
+  margin-right: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Panels/sections that historically used light-blue fills */
+/* ============================================================================
+   SECTION CARDS
+   ============================================================================ */
 [class$="-section"],
-[class$="-section-body"],
-[class$="-filters"],
 [class$="-top"],
-[class$="-grid"],
-[class$="-grid-body"],
-[class$="-grid-footer"],
-[class$="-grid-header"],
-[class*="-container"],
-[class*="-form-panel"],
-[class*="-details"] {
-  border-color: var(--border) !important;
+[class$="-filters"] {
+  background: #fdfcfa;
+  border: 1px solid #e5e2dc;
+  border-radius: 10px;
+  padding: 0 12px 12px 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 10px;
 }
 
-[class$="-section"],
-[class$="-filters"],
-[class$="-top"],
-[class$="-grid"],
-[class*="-form-panel"] {
-  background: #FFFFFF !important;
-}
-
-/*
-  ============================================================================
-  FORM LAYOUT ENFORCEMENT
-  ============================================================================
-  View screens may use form rows/layouts - enforce Account Maintenance style
-*/
-
-[class*="-row"],
-[class*="-form-row"],
-[class*="-entry-row"],
-[class*="-control-row"] {
-  display: flex !important;
-  align-items: center !important;
-  gap: 3px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-/*
-  ============================================================================
-  LABEL STYLING & ALIGNMENT
-  ============================================================================
-  All labels: right-aligned, min-width 115px, proper spacing
-*/
-
-label,
-span[class*="-label"],
-div[class*="-label"] {
-  color: var(--text-gray) !important;
-  font-size: 10px !important;
+/* ============================================================================
+   SECTION HEADERS / TITLES
+   ============================================================================ */
+[class$="-section-title"],
+[class*="-section-title"] {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  color: #fff;
+  padding: 6px 12px;
   font-weight: 600;
-  text-align: right;
-  padding-right: 4px;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  margin: 0 -12px 10px -12px;
+  border: none;
+  border-radius: 10px 10px 0 0;
+  text-transform: uppercase;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
 }
 
-/* Force right alignment on all labels across all rows */
-[class*="-row"] label,
-[class*="-form-row"] label {
-  min-width: 115px !important;
-  text-align: right !important;
-  padding-right: 4px !important;
-  flex-shrink: 0;
+/* ============================================================================
+   FORM ROWS & FIELDS
+   ============================================================================ */
+[class$="-row"],
+[class*="-row"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  gap: 1px;
+  min-width: 0;
 }
 
-/* Mandatory field indicator */
-label.required::after,
-label[class*="-mand"]::after,
-span[class*="-mandatory"]::after {
-  content: " *" !important;
-  color: #e74c3c !important;
-  font-weight: bold;
+[class$="-cons"],
+[class*="-cons"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
 }
 
-/*
-  ============================================================================
-  TITLE BARS & SECTION HEADERS
-  ============================================================================
-  Gradient blue backgrounds with white text - enforces Account Maintenance
-  visual hierarchy across all section titles and headers
-*/
-
-div[class$="-title-bar"],
-header[class$="-title-bar"],
-section[class$="-title-bar"],
-[class*="-section-title"],
-[class*="-section-header"],
-[class*="-panel-title"],
-[class*="-panel-header"],
-[class*="-header"],
-[class*="-title"] {
-  background: linear-gradient(90deg, #4A90E2 0%, #357ABD 100%) !important;
-  color: var(--white) !important;
-  padding: 4px 8px !important;
-  font-weight: 700 !important;
-  font-size: 10.5px !important;
-  border-color: #357ABD !important;
-  border-radius: 4px !important;
+[class$="-cons-col"],
+[class*="-cons-col"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-div[class$="-title-bar"],
-header[class$="-title-bar"],
-section[class$="-title-bar"] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 4px 8px !important;
-  min-height: 22px;
+/* ============================================================================
+   LABELS
+   ============================================================================ */
+[class$="-label"],
+[class*="-label"] {
+  display: block;
+  text-align: left;
+  color: #57534e;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 2px;
 }
 
-button[class*="title-btn"],
-button[class$="-title-btn"] {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  color: var(--white) !important;
-  border-radius: 2px !important;
-  padding: 2px 6px !important;
+[class*="-label--blue"] {
+  color: #0369a1;
+  font-weight: 600;
 }
 
-button[class*="title-btn"]:hover,
-button[class$="-title-btn"]:hover {
-  background: rgba(255, 255, 255, 0.18) !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
-}
-
-button[class*="title-btn"].close:hover,
-button.close[class*="title-btn"]:hover {
-  background: #e74c3c !important;
-  border-color: #e74c3c !important;
-}
-
-/*
-  ============================================================================
-  INPUT CONTROLS: TEXT, EMAIL, PASSWORD, NUMBER, DATE, ETC.
-  ============================================================================
-  Enforce Account Maintenance sizing across all input types
-*/
-
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="number"],
-input[type="date"],
-input[type="time"],
-input[type="search"],
-input[type="url"],
+/* ============================================================================
+   INPUTS & SELECTS (Borderless with shadow)
+   ============================================================================ */
+[class$="-input"],
+[class$="-select"],
 [class*="-input"],
-[class*="-text"] input:not([type]),
-input.bs-input-text {
-  height: 18px !important;
-  padding: 1px 5px !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  font-family: inherit !important;
-  background: var(--white) !important;
-  color: var(--text-dark) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 2px !important;
-  line-height: 1.2;
+[class*="-select"],
+.bs-input-text,
+.bs-select {
+  height: 28px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 5px;
+  font-size: 11px;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  background: #ffffff;
+  min-width: 0;
+  width: 100%;
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus,
-input[type="number"]:focus,
-input[type="date"]:focus,
-input[type="time"]:focus,
-input[type="search"]:focus,
-input[type="url"]:focus,
+[class$="-input"]:hover,
+[class$="-select"]:hover,
+[class*="-input"]:hover,
+[class*="-select"]:hover,
+.bs-input-text:hover,
+.bs-select:hover {
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+[class$="-input"]:focus,
+[class$="-select"]:focus,
 [class*="-input"]:focus,
-[class*="-text"] input:not([type]):focus,
-input.bs-input-text:focus {
+[class*="-select"]:focus,
+.bs-input-text:focus,
+.bs-select:focus {
   outline: none;
-  border-color: #4A90E2 !important;
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18) !important;
-  background: var(--white) !important;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2), 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-input:disabled,
-input:read-only,
-select:disabled,
-textarea:disabled {
-  background: var(--kairo-control-disabled-bg, #f2f4f7) !important;
-  color: var(--kairo-control-disabled-text, var(--text-gray)) !important;
-  opacity: 0.75;
-  cursor: not-allowed;
+/* Readonly inputs */
+[class$="-input"][readonly],
+[class*="-input"][readonly],
+.bs-input-text[readonly] {
+  background: #f5f4f1;
+  cursor: default;
 }
 
-/*
-  ============================================================================
-  SELECT DROPDOWNS
-  ============================================================================
-  Match input sizing and Account Maintenance color scheme
-*/
-
-select,
-select[class*="-select"],
-select.bs-select {
-  height: 18px !important;
-  padding: 1px 5px !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  font-family: inherit !important;
-  background: var(--white) !important;
-  color: var(--text-dark) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 2px !important;
-  line-height: 1.2;
-  cursor: pointer;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A6C7D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right 2px center;
-  background-size: 1.2em 1.2em;
-  padding-right: 20px;
-  appearance: none;
+/* ============================================================================
+   DATA GRID / TABLE
+   ============================================================================ */
+[class$="-grid"]:not([class*="-audit-grid"]) {
+  background: #fff;
+  border: 1px solid #e5e2dc;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 8px 0;
 }
 
-select:focus,
-select[class*="-select"]:focus,
-select.bs-select:focus {
-  outline: none;
-  border-color: #4A90E2 !important;
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18) !important;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A90E2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-}
-
-select:disabled,
-select[class*="-select"]:disabled,
-select.bs-select:disabled {
-  background: var(--kairo-control-disabled-bg, #f2f4f7) !important;
-  color: var(--kairo-control-disabled-text, var(--text-gray)) !important;
-  cursor: not-allowed;
-}
-
-/*
-  ============================================================================
-  TEXTAREA
-  ============================================================================
-  Multi-line text input styling matching Account Maintenance standards
-*/
-
-textarea,
-textarea[class*="-textarea"],
-textarea.bs-textarea {
-  font-family: inherit !important;
-  font-size: 10px !important;
+[class$="-grid-header"],
+[class*="-grid-header"] {
+  display: flex;
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   font-weight: 600;
-  padding: 4px !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 2px !important;
-  background: var(--white) !important;
-  color: var(--text-dark) !important;
-  line-height: 1.4;
-  min-height: 60px;
+  color: #fff;
+  font-size: 10px;
 }
 
-textarea:focus,
-textarea[class*="-textarea"]:focus,
-textarea.bs-textarea:focus {
-  outline: none;
-  border-color: #4A90E2 !important;
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18) !important;
+[class$="-grid-header"] > div,
+[class*="-grid-header"] > div,
+[class$="-col"],
+[class*="-col"] {
+  padding: 6px 8px;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  flex: 1;
 }
 
-textarea:disabled,
-textarea[class*="-textarea"]:disabled,
-textarea.bs-textarea:disabled {
-  background: var(--kairo-control-disabled-bg, #f2f4f7) !important;
-  color: var(--kairo-control-disabled-text, var(--text-gray)) !important;
-  cursor: not-allowed;
+[class$="-grid-header"] > div:last-child,
+[class*="-grid-header"] > div:last-child {
+  border-right: none;
 }
 
-/*
-  ============================================================================
-  CHECKBOXES & RADIO BUTTONS
-  ============================================================================
-  Enforce consistent sizing and focus states
-*/
-
-input[type="checkbox"],
-input[type="radio"],
-input[type="checkbox"].bs-checkbox,
-input[type="radio"].bs-radio {
-  width: 16px !important;
-  height: 16px !important;
-  cursor: pointer;
-  accent-color: #4A90E2;
-  vertical-align: middle;
+[class$="-grid-body"],
+[class*="-grid-body"] {
+  max-height: 200px;
+  overflow-y: auto;
+  background: #fdfcfa;
 }
 
-input[type="checkbox"]:focus,
-input[type="radio"]:focus {
-  outline: 2px solid #4A90E2 !important;
-  outline-offset: 2px;
+[class$="-no-records"],
+[class*="-no-records"] {
+  padding: 20px;
+  text-align: center;
+  color: #78736a;
+  font-style: italic;
 }
 
-input[type="checkbox"]:disabled,
-input[type="radio"]:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+[class$="-grid-footer"],
+[class*="-grid-footer"] {
+  background: #f5f4f1;
+  border-top: 1px solid #e5e2dc;
+  padding: 4px;
 }
 
-/*
-  ============================================================================
-  KAIRO COMPOSITE CONTROLS
-  ============================================================================
-  ID + Name + Lookup button (grid: 90px 1fr 22px)
-*/
-
-[class*="-control"],
-[class*="-composite"],
-[class*="kairo"] {
-  display: grid !important;
-  grid-template-columns: 90px 1fr 22px !important;
-  gap: 3px !important;
-  align-items: center !important;
-}
-
-[class*="-control"] input:first-child,
-[class*="-composite"] input:first-child {
-  background: var(--white) !important;
-  border: 1px solid var(--border) !important;
-}
-
-[class*="-control"] input:nth-child(2),
-[class*="-composite"] input:nth-child(2) {
-  background: linear-gradient(to right, rgba(255, 255, 255, 0.9), rgba(74, 144, 226, 0.05)) !important;
-  border: 1px solid var(--border) !important;
-}
-
-[class*="-control"] button,
-[class*="-composite"] button {
-  padding: 0 !important;
-  min-width: 22px !important;
-  width: 22px !important;
-  height: 18px !important;
-}
-
-/*
-  ============================================================================
-  BUTTON STYLING (ACTION RAILS & INLINE BUTTONS)
-  ============================================================================
-  All buttons: white background, #4A90E2 border/text, hover fill
-*/
-
-button,
-input[type="button"],
-input[type="submit"],
-input[type="reset"],
-[role="button"] {
-  font-family: inherit !important;
-  font-size: 10px !important;
-  font-weight: 600;
-  line-height: 1.2 !important;
-  padding: 3px 8px !important;
-  border-radius: 2px !important;
-  border: 1px solid #4A90E2 !important;
-  background: var(--white) !important;
-  color: #4A90E2 !important;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-button:hover:not(:disabled),
-input[type="button"]:hover:not(:disabled),
-input[type="submit"]:hover:not(:disabled),
-input[type="reset"]:hover:not(:disabled),
-[role="button"]:hover:not(:disabled) {
-  background: #4A90E2 !important;
-  color: var(--white) !important;
-}
-
-button:focus-visible,
-input[type="button"]:focus-visible,
-input[type="submit"]:focus-visible,
-input[type="reset"]:focus-visible,
-[role="button"]:focus-visible {
-  outline: 2px solid rgba(74, 144, 226, 0.45) !important;
-  outline-offset: 2px !important;
-}
-
-button:disabled,
-input[type="button"]:disabled,
-input[type="submit"]:disabled,
-input[type="reset"]:disabled,
-[role="button"]:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-  background: var(--kairo-control-disabled-bg, #f2f4f7) !important;
-  border-color: var(--kairo-control-border, var(--border)) !important;
-  color: var(--kairo-control-disabled-text, var(--text-gray)) !important;
-}
-
-/* Lookup/compact buttons */
-button[class*="-btn-lookup"],
-button[class*="-btn-nav"],
-button[class*="-btn-browse"],
-button[class*="-btn-select"] {
-  padding: 1px 4px !important;
-  min-width: 22px !important;
-  width: 22px !important;
-  height: 18px !important;
-  font-size: 9px !important;
-}
-
-/* Action rails (right-side button strips) */
-aside[class$="-actions"],
-div[class$="-actions"],
-section[class$="-actions"],
-[class*="-action-rail"],
-[class*="-button-panel"] {
-  background: var(--kairo-form-actions-bg, var(--secondary)) !important;
-  border-color: var(--border) !important;
+/* ============================================================================
+   ACTION PANEL (Right sidebar with buttons)
+   ============================================================================ */
+.action-panel,
+[class$="-action-panel"],
+[class*="-action-panel"] {
+  width: 150px;
+  flex: 0 0 150px;
+  padding: 8px;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: flex-end !important;
-  align-items: flex-end !important;
   gap: 6px !important;
-  padding: 10px !important;
+  min-height: 0;
+  height: auto !important;
+  overflow-y: auto;
+  background: #f7f6f3;
+  justify-content: flex-start !important;
 }
 
-/* Scrollable action panel */
-[class*="-action-rail"] {
-  height: calc(100vh - 22px) !important;
-  overflow-y: auto !important;
+.action-buttons,
+[class$="-action-buttons"],
+[class*="-action-buttons"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 6px;
+  margin-top: auto;
 }
 
-/*
-  ============================================================================
-  UTILITY CLASSES FOR LEGACY/BLUE STYLING
-  ============================================================================
-  Override legacy blue-themed elements to match Account Maintenance
-*/
-
-label[class*="label--blue"],
-span[class*="label--blue"],
-div[class*="label--blue"] {
-  color: #4A90E2 !important;
-  font-weight: 700;
+[class$="-actions-spacer"],
+[class*="-actions-spacer"] {
+  flex: 1;
 }
 
-button[class*="--blue"],
-button[class*="--primary"] {
-  background: var(--white) !important;
-  color: #4A90E2 !important;
-  border-color: #4A90E2 !important;
+/* ============================================================================
+   BUTTONS
+   ============================================================================ */
+.btn-action {
+  padding: 8px 12px;
+  font-size: 11px;
+  border: 1px solid #0284c7;
+  background: #fff;
+  color: #0284c7;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+  width: 100%;
 }
 
-button[class*="--blue"]:hover:not(:disabled),
-button[class*="--primary"]:hover:not(:disabled) {
-  background: #4A90E2 !important;
-  color: var(--white) !important;
+.btn-action:hover {
+  background: #0284c7;
+  color: #fff;
 }
 
-/* Remove legacy underlines inside buttons */
-button [class$="-underline"] {
-  text-decoration: none !important;
+.btn-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
-/*
-  ============================================================================
-  SCROLLBAR STYLING (WEBKIT BROWSERS)
-  ============================================================================
-  Custom scrollbars matching Account Maintenance aesthetic
-*/
-
+/* ============================================================================
+   SCROLLBAR STYLING
+   ============================================================================ */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--secondary);
+  background: #f5f4f1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #bbb;
+  background: #c9c4bc;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #888;
+  background: #a39e94;
 }
 
-/*
-  ============================================================================
-  RESPONSIVE & STATE ADJUSTMENTS
-  ============================================================================
-*/
-
-/* Ensure form inputs can shrink if needed */
-input,
-select,
-textarea {
-  min-width: 0;
-  box-sizing: border-box;
+/* ============================================================================
+   RESPONSIVE
+   ============================================================================ */
+@media (max-width: 980px) {
+  [class$="-cons"],
+  [class*="-cons"] {
+    grid-template-columns: 1fr;
+  }
 }
-
-/* Remove browser default box-sizing issues */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-label[class*="label--blue"],
-span[class*="label--blue"],
-div[class*="label--blue"] {
-  color: #97BAE6 !important;
-  font-weight: 600;
-}
-
-/* Inputs/selects/textarea */
-
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: inherit;
-  background: var(--white);
-  color: var(--text-dark);
-  border-color: var(--border);
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: #97BAE6;
-  box-shadow: 0 0 0 3px rgba(151, 186, 230, 0.18);
-}
-
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid rgba(151, 186, 230, 0.45);
-  outline-offset: 2px;
-}
-
-/* Action rails */
-
-aside[class$="-actions"],
-div[class$="-actions"],
-section[class$="-actions"] {
-  background: var(--kairo-form-actions-bg, var(--secondary)) !important;
-  border-color: var(--border) !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-/* Buttons: match Account Maintenance hover (white base, primary fill on hover) */
-
-body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]) {
-  font-family: inherit !important;
-  font-size: inherit !important;
-  line-height: 1.2 !important;
-  border-radius: var(--radius, 3px) !important;
-  border: 1px solid #97BAE6 !important;
-  background: var(--white) !important;
-  color: #97BAE6 !important;
-  cursor: pointer;
-  transition: var(--transition, all 0.2s ease);
-}
-
-body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):hover:not(:disabled) {
-  background: #97BAE6 !important;
-  color: var(--white) !important;
-}
-
-body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):focus-visible {
-  outline: 2px solid rgba(151, 186, 230, 0.45) !important;
-  outline-offset: 2px !important;
-}
-
-body button[class*="-btn"]:not([class*="title-btn"]):not([class$="-title-btn"]):disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-  background: var(--kairo-control-disabled-bg, #f2f4f7) !important;
-  border-color: var(--kairo-control-border, var(--border)) !important;
-  color: var(--kairo-control-disabled-text, var(--text-gray)) !important;
-}
-
-/* Legacy underline spans inside buttons */
-
-button [class$="-underline"] {
-  text-decoration: none !important;
-}
-
-/* Legacy blue button variants */
-
-button[class*="--blue"] {
-  background: var(--white) !important;
-  color: #4A90E2 !important;
-  border-color: #4A90E2 !important;
-}
-
-button[class*="--blue"]:hover:not(:disabled) {
-  background: #4A90E2 !important;
-  color: var(--white) !important;
-}
-
-/* Remove legacy underlines inside buttons */
-button [class$="-underline"] {
-  text-decoration: none !important;
