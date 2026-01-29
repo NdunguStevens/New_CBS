@@ -401,6 +401,23 @@
     </form>
   </div>
 
+  <!-- Message Modal (replaces browser alert/confirm) -->
+  <div class="modal fade" id="plglcMessageModal" tabindex="-1" aria-labelledby="plglcMessageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered plglc-message-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="plglcMessageModalLabel">Message</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="plglcMessageModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-plglc-message-cancel data-bs-dismiss="modal" hidden>Cancel</button>
+          <button type="button" class="btn btn-primary" data-plglc-message-ok>OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade legacy-modal" id="productDataEntryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content">

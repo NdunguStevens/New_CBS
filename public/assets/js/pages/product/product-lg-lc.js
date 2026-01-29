@@ -8,7 +8,8 @@
   const MODES = {
     VIEW: "view",
     ADD: "add",
-    EDIT: "edit"
+    EDIT: "edit",
+    NOT_FOUND: "notFound"
   };
 
   const setFeedback = (message, variant = "info") => {
@@ -21,6 +22,127 @@
     }
     node.className = `alert alert-${variant} mb-2`;
     node.textContent = message;
+  };
+
+  const toUiText = (value) => {
+    if (value === null || value === undefined) return "";
+    if (typeof value === "string") return value;
+    if (value instanceof Error) return value.message || String(value);
+    if (typeof value === "object") {
+      const preferred =
+        value.message ||
+        value.Message ||
+        value.error ||
+        value.Error ||
+        value.details ||
+        value.Details;
+      if (typeof preferred === "string") return preferred;
+      try {
+        return JSON.stringify(value, null, 2);
+      } catch {
+        return String(value);
+      }
+    }
+    return String(value);
+  };
+
+  const normalizeUiOptions = (titleOrOptions, defaults) => {
+    if (typeof titleOrOptions === "string") return { ...defaults, title: titleOrOptions };
+    if (titleOrOptions && typeof titleOrOptions === "object") return { ...defaults, ...titleOrOptions };
+    return { ...defaults };
+  };
+
+  const showMessageModal = ({ title, message, confirmMode, okText, cancelText, variant }) => {
+    const plglcMsgModalEl = document.getElementById("plglcMessageModal");
+    const plglcMsgTitleEl = document.getElementById("plglcMessageModalLabel");
+    const plglcMsgBodyEl = document.getElementById("plglcMessageModalBody");
+    const plglcMsgOkBtn = plglcMsgModalEl?.querySelector("[data-plglc-message-ok]");
+    const plglcMsgCancelBtn = plglcMsgModalEl?.querySelector("[data-plglc-message-cancel]");
+
+    const safeTitle = toUiText(title) || (confirmMode ? "Confirm" : "Message");
+    const safeMessage = toUiText(message);
+    const safeOkText = toUiText(okText) || (confirmMode ? "Yes" : "OK");
+    const safeCancelText = toUiText(cancelText) || "Cancel";
+
+    // Fallback if Bootstrap/modal markup isn't available.
+    if (!plglcMsgModalEl || !window.bootstrap?.Modal) {
+      if (confirmMode) return Promise.resolve(window.confirm(safeMessage));
+      window.alert(safeMessage);
+      return Promise.resolve(true);
+    }
+
+    if (plglcMsgTitleEl) plglcMsgTitleEl.textContent = safeTitle;
+    if (plglcMsgBodyEl) plglcMsgBodyEl.textContent = safeMessage;
+    if (plglcMsgCancelBtn) {
+      plglcMsgCancelBtn.hidden = !confirmMode;
+      plglcMsgCancelBtn.textContent = safeCancelText;
+    }
+    if (plglcMsgOkBtn) plglcMsgOkBtn.textContent = safeOkText;
+
+    const modal = window.bootstrap.Modal.getOrCreateInstance(plglcMsgModalEl, { backdrop: "static", keyboard: true });
+
+    return new Promise((resolve) => {
+      let resolved = false;
+
+      const cleanup = () => {
+        plglcMsgOkBtn?.removeEventListener("click", onOk);
+        plglcMsgCancelBtn?.removeEventListener("click", onCancel);
+        plglcMsgModalEl.removeEventListener("hidden.bs.modal", onHidden);
+      };
+
+      const finish = (value) => {
+        if (resolved) return;
+        resolved = true;
+        cleanup();
+        resolve(value);
+      };
+
+      const onOk = () => {
+        modal.hide();
+        finish(true);
+      };
+      const onCancel = () => {
+        modal.hide();
+        finish(false);
+      };
+      const onHidden = () => {
+        // If user closes via X/ESC, treat as cancel for confirm, ok for alert.
+        finish(confirmMode ? false : true);
+      };
+
+      plglcMsgOkBtn?.addEventListener("click", onOk);
+      plglcMsgCancelBtn?.addEventListener("click", onCancel);
+      plglcMsgModalEl.addEventListener("hidden.bs.modal", onHidden);
+      modal.show();
+    });
+  };
+
+  const uiAlert = (message, titleOrOptions) => {
+    const opts = normalizeUiOptions(titleOrOptions, { title: "Message", okText: "OK", variant: "info" });
+    return showMessageModal({
+      title: opts.title,
+      message,
+      confirmMode: false,
+      okText: opts.okText,
+      variant: opts.variant
+    });
+  };
+
+  const uiConfirm = (message, titleOrOptions) => {
+    const opts = normalizeUiOptions(titleOrOptions, {
+      title: "Confirm",
+      okText: "Yes",
+      cancelText: "No",
+      variant: "warning"
+    });
+    return showMessageModal({
+      title: opts.title,
+      message,
+      confirmMode: true,
+      okText: opts.okText,
+      cancelText: opts.cancelText,
+      variant: opts.variant
+    });
   };
 
   const setModeLabel = (mode) => {
@@ -97,6 +219,83 @@
       index.set(normalizeKey(key), key);
     });
     return index;
+  };
+
+  const getFieldValue = (fieldId) => {
+    const field = document.getElementById(fieldId);
+    if (!field) return "";
+    if (field.type === "checkbox") return field.checked;
+    return (field.value || "").trim();
+  };
+
+  const getCheckboxBit = (fieldId) => {
+    const field = document.getElementById(fieldId);
+    return field && field.type === "checkbox" && field.checked ? "1" : "0";
+  };
+
+  const parseNumberLike = (value) => {
+    if (value == null || value === "") return null;
+    const parsed = Number(value);
+    return isNaN(parsed) ? null : parsed;
+  };
+
+  const getCurrentDateTime = () => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    const hh = String(now.getHours()).padStart(2, "0");
+    const min = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd} ${hh}:${min}:${ss}`;
+  };
+
+  const displayToIsoDate = (displayDate) => {
+    if (!displayDate) return "";
+    const text = String(displayDate).trim();
+    if (!text) return "";
+    if (/^\d{4}-\d{2}-\d{2}/.test(text)) return text.slice(0, 10);
+    const match = text.match(/^(\d{1,2})\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\/(\d{4})/);
+    if (!match) return text;
+    const [, day, monthName, year] = match;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const monthIdx = months.indexOf(monthName);
+    if (monthIdx === -1) return text;
+    const mm = String(monthIdx + 1).padStart(2, "0");
+    const dd = String(day).padStart(2, "0");
+    return `${year}-${mm}-${dd}`;
+  };
+
+  const isApiSuccess = (response) => {
+    if (!response) return false;
+    if (response.success === true) return true;
+    if (response.success === false) return false;
+    const code = String(response.code || response.Status || "");
+    return code === "000" || code === "0";
+  };
+
+  const buildCustomerRestrictionXml = () => {
+    // Match SP expectation exactly:
+    // @p28 = convert(xml, N'<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>')
+    // We send the inner XML string; SQL does the convert.
+    return "<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>";
+  };
+
+  const clearFormFields = (form, { preserveKeys = false } = {}) => {
+    if (!form) return;
+    const fields = Array.from(form.querySelectorAll("input, select, textarea"));
+    fields.forEach((field) => {
+      if (preserveKeys && field.closest("[data-always-enabled]")) return;
+      if (field.type === "checkbox") {
+        field.checked = false;
+        return;
+      }
+      if (field.tagName === "SELECT") {
+        field.value = "";
+        return;
+      }
+      field.value = "";
+    });
   };
 
   const bindRecordToForm = (form, record, keyMap = {}) => {
@@ -245,9 +444,15 @@
   const populateFromStructuredResponse = (form, response) => {
     const payload = response?.data && typeof response.data === "object" ? response.data : response;
 
-    const mainRecord =
-      (Array.isArray(payload?.Details01) ? payload.Details01[0] : null) ||
-      (payload?.Details01 && typeof payload.Details01 === "object" ? payload.Details01 : null);
+    // Treat empty Details01 array as "no record" (not found), like Security Maintenance.
+    let mainRecord = null;
+    const details01 = payload?.Details01;
+
+    if (Array.isArray(details01)) {
+      mainRecord = details01.length > 0 ? details01[0] : null;
+    } else if (details01 && typeof details01 === "object") {
+      mainRecord = details01;
+    }
 
     if (!mainRecord) {
       return { ok: false, message: "No product record found in Details01." };
@@ -337,11 +542,16 @@
     const saveBtn = document.querySelector("[data-plglc-action='save']");
     const cancelBtn = document.querySelector("[data-plglc-action='cancel']");
 
+    console.log("[ProductLgLc] setActionState called:", { canAdd, canEdit, canDelete, canSave, canCancel });
+    console.log("[ProductLgLc] Add button before:", addBtn, "disabled:", addBtn?.disabled);
+
     if (addBtn) addBtn.disabled = !canAdd;
     if (editBtn) editBtn.disabled = !canEdit;
     if (deleteBtn) deleteBtn.disabled = !canDelete;
     if (saveBtn) saveBtn.disabled = !canSave;
     if (cancelBtn) cancelBtn.disabled = !canCancel;
+
+    console.log("[ProductLgLc] Add button after:", addBtn, "disabled:", addBtn?.disabled);
   };
 
   const init = () => {
@@ -349,6 +559,7 @@
     if (!form) return;
 
     let hasLoadedRecord = false;
+    let currentRecord = null;
 
     // Match Deposit Maintenance: collapsible left nav sections.
     document.querySelectorAll(".cm-dataentry-toggle[aria-controls]").forEach((toggle) => {
@@ -380,28 +591,50 @@
 
     const applyMode = (mode) => {
       form.dataset.plglcMode = mode;
-      setModeLabel(mode);
+      setModeLabel(mode === MODES.NOT_FOUND ? MODES.VIEW : mode);
       setFeedback(null);
 
+      const isEditing = mode === MODES.ADD || mode === MODES.EDIT;
+      const viewBtn = document.querySelector("[data-plglc-action='view']");
+      if (viewBtn) viewBtn.disabled = isEditing;
+
+      if (mode === MODES.NOT_FOUND) {
+        // Record Not Found State: View ✅, Add ✅, Cancel ✅; others disabled.
+        toggleFormEnabled(form, false);
+        setActionState({
+          canAdd: true,
+          canEdit: false,
+          canDelete: false,
+          canSave: false,
+          canCancel: true
+        });
+        return;
+      }
+
       if (mode === MODES.VIEW) {
+        // Default / Found State:
+        // - When no record loaded: View ✅, Cancel ✅, Add ❌, Edit/Delete ❌
+        // - When record loaded: View ✅, Edit/Delete ✅, Cancel ✅, Add ❌
         toggleFormEnabled(form, false);
         setActionState({
           canAdd: false,
           canEdit: hasLoadedRecord,
           canDelete: hasLoadedRecord,
           canSave: false,
-          canCancel: false
+          canCancel: true
         });
         return;
       }
 
+      // Add / Edit Mode State: Save ✅, Cancel ✅; others disabled.
       toggleFormEnabled(form, true);
-      if (mode === MODES.ADD) {
-        setActionState({ canAdd: false, canEdit: false, canDelete: false, canSave: true, canCancel: true });
-        return;
-      }
-
-      setActionState({ canAdd: false, canEdit: false, canDelete: hasLoadedRecord, canSave: true, canCancel: true });
+      setActionState({
+        canAdd: false,
+        canEdit: false,
+        canDelete: false,
+        canSave: true,
+        canCancel: true
+      });
     };
 
     const viewBtn = document.querySelector("[data-plglc-action='view']");
@@ -412,6 +645,8 @@
     const cancelBtn = document.querySelector("[data-plglc-action='cancel']");
     const prevBtn = document.querySelector("[data-plglc-action='prev']");
     const nextBtn = document.querySelector("[data-plglc-action='next']");
+
+    console.log("[ProductLgLc] Buttons found:", { viewBtn, addBtn, editBtn, deleteBtn, saveBtn, cancelBtn });
 
     const fetchProduct = async () => {
       if (!global.ServiceLoader?.loadProductLgLcService) {
@@ -451,19 +686,27 @@
       console.log("ProductLgLcService.getProduct response", response.data);
       if (!response?.success) {
         hasLoadedRecord = false;
-        setFeedback(response?.message || "Failed to load product.", "danger");
-        applyMode(MODES.VIEW);
+        currentRecord = null;
+        const message = response?.message || "Product not found.";
+        await uiAlert(message, { title: "Product Not Found", variant: "warning" });
+        setFeedback(message, "warning");
+        applyMode(MODES.NOT_FOUND);
         return;
       }
 
-      hasLoadedRecord = true;
       const result = populateFromStructuredResponse(form, response);
       if (!result.ok) {
         hasLoadedRecord = false;
+        currentRecord = null;
+        await uiAlert(result.message || "Product not found.", { title: "Product Not Found", variant: "warning" });
         setFeedback(result.message || "Could not populate form from server response.", "warning");
-        applyMode(MODES.VIEW);
+        applyMode(MODES.NOT_FOUND);
         return;
       }
+      
+      // Only set hasLoadedRecord to true if data was successfully loaded
+      hasLoadedRecord = true;
+      currentRecord = result.record;
       setFeedback("Product loaded.", "success");
       applyMode(MODES.VIEW);
 
@@ -565,23 +808,226 @@
     };
 
     viewBtn?.addEventListener("click", () => {
-      applyMode(MODES.VIEW);
       fetchProduct();
     });
-    addBtn?.addEventListener("click", () => applyMode(MODES.ADD));
-    editBtn?.addEventListener("click", () => applyMode(MODES.EDIT));
-
-    deleteBtn?.addEventListener("click", () => {
-      setFeedback("Delete is not wired yet (UI only).", "warning");
+    addBtn?.addEventListener("click", () => {
+      const previousMode = form.dataset.plglcMode;
+      const productIdBeforeAdd = getFieldValue("Product"); // Preserve the Product ID
+      
+      currentRecord = null;
+      hasLoadedRecord = false;
+      clearFormFields(form, { preserveKeys: true });
+      
+      // Restore Product ID if coming from NOT_FOUND (user already entered it)
+      if (previousMode === MODES.NOT_FOUND && productIdBeforeAdd) {
+        const productField = document.getElementById("Product");
+        if (productField) productField.value = productIdBeforeAdd;
+      }
+      
+      setFeedback("Add mode: enter details then Save.", "info");
+      applyMode(MODES.ADD);
+    });
+    editBtn?.addEventListener("click", async () => {
+      if (!currentRecord) {
+        await uiAlert("No record loaded to edit.", { title: "Edit" });
+        return;
+      }
+      setFeedback("Edit mode: update details then Save.", "info");
+      applyMode(MODES.EDIT);
     });
 
-    saveBtn?.addEventListener("click", () => {
-      setFeedback("Saved (UI stub). Hook this to your API when ready.", "success");
-      applyMode(MODES.VIEW);
+    deleteBtn?.addEventListener("click", async () => {
+      if (!currentRecord) {
+        await uiAlert("No record loaded to delete.", { title: "Delete" });
+        return;
+      }
+
+      const productId = extractId(getFieldValue("Product"));
+      if (!productId) {
+        setFeedback("Product ID is required to delete.", "warning");
+        return;
+      }
+
+      const confirmed = await uiConfirm(`Are you sure you want to delete product ${productId}?`, {
+        title: "Delete Product",
+        variant: "danger"
+      });
+      if (!confirmed) {
+        return;
+      }
+
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+
+      setFeedback("Deleting...", "info");
+
+      await global.ServiceLoader.loadProductLgLcService();
+      if (!global.ProductLgLcService?.deleteProduct) {
+        setFeedback("ProductLgLcService.deleteProduct is not available.", "danger");
+        return;
+      }
+
+      const session = global.AuthService?.getSession?.() || null;
+      const bankId = session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+
+      const requestData = {
+        BankID: bankId,
+        ProductID: productId,
+        UpdateCount: currentRecord?.UpdateCount || 0
+      };
+
+      console.log("Product LG/LC Delete Request Data:", JSON.stringify(requestData, null, 2));
+      global.__plglcLastDeleteRequestData = requestData;
+
+      try {
+        const response = await global.ProductLgLcService.deleteProduct(requestData);
+        global.__plglcLastDeleteResponse = response;
+
+        if (!isApiSuccess(response)) {
+          const msg = response?.Details?.Message || response?.data?.Message || response?.message || "Delete failed.";
+          await uiAlert(`Failed to delete product: ${msg}`, { title: "Delete Failed", variant: "danger" });
+          setFeedback(msg, "danger");
+          return;
+        }
+
+        await uiAlert(`Product ${productId} deleted successfully!`, { title: "Deleted", variant: "success" });
+        
+        // Clear form and reset to initial state (auto-refresh)
+        currentRecord = null;
+        hasLoadedRecord = false;
+        clearFormFields(form, { preserveKeys: true });
+        setFeedback(null);
+        applyMode(MODES.VIEW);
+      } catch (err) {
+        console.error("[ProductLgLc] Delete failed:", err);
+        await uiAlert(`Error deleting product: ${toUiText(err)}`, { title: "Delete Error", variant: "danger" });
+        setFeedback("Delete failed. Check console for details.", "danger");
+      }
+    });
+
+    saveBtn?.addEventListener("click", async () => {
+      const productId = extractId(getFieldValue("Product"));
+      if (!productId) {
+        setFeedback("Product ID is required.", "warning");
+        return;
+      }
+
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+
+      setFeedback("Saving...", "info");
+
+      await global.ServiceLoader.loadProductLgLcService();
+      if (!global.ProductLgLcService?.addEditProduct) {
+        setFeedback("ProductLgLcService.addEditProduct is not available.", "danger");
+        return;
+      }
+
+      const session = global.AuthService?.getSession?.() || null;
+      const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+      const bankId = session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+
+      const currentDateTime = getCurrentDateTime();
+      const mode = form.dataset.plglcMode || MODES.VIEW;
+
+      // Helper to handle null date fields
+      const getDateOrNull = (fieldId) => {
+        const val = displayToIsoDate(getFieldValue(fieldId));
+        return val || null;
+      };
+
+      const requestData = {
+        BankID: '00',
+        ProductID: productId,
+        // Description: getFieldValue("ProductDescription") || null,
+        Description: 'TEST',
+        ProductTypeID: extractId(getFieldValue("ProductTypes")) || null,
+        ProductCategoryID: extractId(getFieldValue("ProductCategory")) || null,
+        // ProductClassID: extractId(getFieldValue("AccountClassId")) || null,
+        ProductClassID: 'LG',
+        CurrencyID: extractId(getFieldValue("Currency")) || null,
+        // ValidFrom: getDateOrNull("ValidFrom"),
+        ValidFrom: '2026-01-29 00:00:00',
+        // ValidTo: getDateOrNull("ValidTo"),
+        ValidTo: '2027-01-29 00:00:00',
+        ProductCode: getFieldValue("ProductCode") || null,
+        // AccountingRuleID: extractId(getFieldValue("AccountingRule")) || null,
+        AccountingRuleID: 'LG',
+
+        // Debit Interest fields
+        DbIntTypeID: extractId(getFieldValue("DbIntType")) || "",
+        DbIntRateID: extractId(getFieldValue("DbIntRate")) || "",
+        DbIntCalcRuleID: extractId(getFieldValue("DbIntCalcRule")) || "",
+        DbRoundingID: extractId(getFieldValue("DbRounding")) || "",
+        DbIntApplFrequencyID: extractId(getFieldValue("DbIntApplFrequency")) || "",
+        DbIntStartMonth: parseNumberLike(getFieldValue("DbIntStartMonth")) || "",
+        IsDbIntTaxable: getCheckboxBit("IsDbIntTaxable"),
+        DbIntTaxID: extractId(getFieldValue("DbIntTax")) || "",
+        IsDbIntAcrl: getCheckboxBit("IsDbIntAcrl"),
+        DbIntAcrlFrequencyID: extractId(getFieldValue("DbIntAcrlFrequency")) || "",
+
+        // Audit fields
+        // CreatedBy: mode === MODES.ADD ? operatorId : (getFieldValue("CreatedBy") || operatorId),
+        CreatedBy: 'JOY_WANJA',
+        CreatedOn: mode === MODES.ADD ? currentDateTime : (getDateOrNull("CreatedOn") || currentDateTime),
+        ModifiedBy: 'JOY_WANJA',
+        ModifiedOn: mode === MODES.EDIT ? currentDateTime : null,
+        SupervisedBy: getFieldValue("SupervisedBy") || "",
+        UpdateCount: mode === MODES.EDIT ? (currentRecord?.UpdateCount || 0) : 1,
+
+        // Customer Restriction as XML
+        CustomerRestriction: buildCustomerRestrictionXml(),
+
+        // Additional JSON data (matches SP @jsons template)
+        jsons:
+          '{"ContractType":null,"INCOTerms":null,"CashCollateralPercentage":"","PositiveTolerance":"","NegativeTolerance":"","AccrueInterest":false,"AccrualFrequency":null,"ExpiryAdvice":false,"Confirmation":false,"CloseAdvice":false,"AllowPrepay":false,"DaysBeforeExpiry":"","DaysBeforeClosure":"","ClaimDays":"","ICCApplicableRules":"UCP","RuleDescription":""}'
+      };
+
+      console.log("Product LG/LC Save Request Data:", JSON.stringify(requestData, null, 2));
+      global.__plglcLastSaveRequestData = requestData;
+
+      try {
+        const response = await global.ProductLgLcService.addEditProduct(requestData);
+        global.__plglcLastSaveResponse = response;
+
+        if (!isApiSuccess(response)) {
+          const msg = response?.Details?.Message || response?.data?.Message || response?.message || "Save failed.";
+          await uiAlert(`Failed to ${mode === MODES.ADD ? "create" : "update"} product: ${msg}`, {
+            title: "Save Failed",
+            variant: "danger"
+          });
+          setFeedback(msg, "danger");
+          return;
+        }
+
+        await uiAlert(`Product ${mode === MODES.ADD ? "created" : "updated"} successfully!`, {
+          title: "Saved",
+          variant: "success"
+        });
+        
+        // Clear form and reset to initial state (auto-refresh)
+        currentRecord = null;
+        hasLoadedRecord = false;
+        clearFormFields(form, { preserveKeys: true });
+        setFeedback(null);
+        applyMode(MODES.VIEW);
+      } catch (err) {
+        console.error("[ProductLgLc] Save failed:", err);
+        await uiAlert(`Error saving product: ${toUiText(err)}`, { title: "Save Error", variant: "danger" });
+        setFeedback("Save failed. Check console for details.", "danger");
+      }
     });
 
     cancelBtn?.addEventListener("click", () => {
-      setFeedback("Cancelled (UI stub).", "info");
+      // Clear form and reset to initial state (auto-refresh)
+      currentRecord = null;
+      hasLoadedRecord = false;
+      clearFormFields(form, { preserveKeys: true });
+      setFeedback(null);
       applyMode(MODES.VIEW);
     });
 
@@ -602,6 +1048,7 @@
     const dataEntryPages = {
       "gl-interface": {
         title: "Product GL Interface",
+        // Use the shared data-entry page under modules/data-entry
         src: "../data-entry/product-gl-interface.html"
       },
       documents: {
@@ -638,7 +1085,7 @@
       event.preventDefault();
     });
 
-    // Default state in legacy screenshot: View enabled, others disabled.
+    // Default state: matches Security Maintenance default (View ✅, Cancel ✅).
     applyMode(MODES.VIEW);
     setActiveNav("gl-interface");
     setHeader({ title: "Product (LG,LC)", subtitle: "Maintain LG/LC product parameters." });

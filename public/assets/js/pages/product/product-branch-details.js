@@ -896,43 +896,51 @@
         session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
 
       const currentDateTime = getCurrentDateTime();
+      
+      // Helper to handle null date fields (return null instead of empty string)
+      const getDateOrNull = (fieldId) => {
+        const val = displayToIsoDate(getFieldValue(fieldId));
+        return val || null;
+      };
+      
       const requestData = {
         BankID: bankId,
         OurBranchID: ourBranchId,
         ProductID: productId,
-        ValidFrom: displayToIsoDate(getFieldValue("ValidFrom")),
-        ValidTo: displayToIsoDate(getFieldValue("ValidTo")),
-        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")) || 0,
+        ValidFrom: getDateOrNull("ValidFrom"),
+        ValidTo: getDateOrNull("ValidTo"),
+        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")) || 1,
         MinimumBalance: parseNumberLike(getFieldValue("MinimumBalance")) || 0,
         PrintPassbook: getCheckboxBit("PrintPassbook"),
-        IsBlocked: getCheckboxBit("IsBlocked"),
+        
 
         // Credit
         MinIntBearingBalance: parseNumberLike(getFieldValue("CrMinInterestBearingBalance")) || 0,
         MinCreditInterest: parseNumberLike(getFieldValue("CrMinInterestPayable")) || 0,
-        CreditIntStartDate: displayToIsoDate(getFieldValue("CrInterestStartDate")),
-        NextCrIntApplyDate: displayToIsoDate(getFieldValue("CrNextInterestApplyOn")),
-        NextCrIntAccrualDate: displayToIsoDate(getFieldValue("CrNextAccrualOn")),
+        CreditIntStartDate: getDateOrNull("CrInterestStartDate"),
+        NextCrIntApplyDate: getDateOrNull("CrNextInterestApplyOn"),
+        NextCrIntAccrualDate: getDateOrNull("CrNextAccrualOn"),
 
         // Debit
         MinDbInterest: parseNumberLike(getFieldValue("DrMinInterestChargeable")) || 0,
         MinPenaltyInterest: parseNumberLike(getFieldValue("DrMinPenalInterest")) || 0,
-        DebitIntStartDate: displayToIsoDate(getFieldValue("DrInterestStartDate")),
-        NextDbIntApplyDate: displayToIsoDate(getFieldValue("DrNextInterestApplyOn")),
-        NextDbAccrualDate: displayToIsoDate(getFieldValue("DrNextAccrualOn")),
-        NextPenaltyApplyDate: displayToIsoDate(getFieldValue("DrNextPenaltyApplyOn")),
-        NextLossProvisionDate: displayToIsoDate(getFieldValue("DrNextLossProvisionOn")),
+        DebitIntStartDate: getDateOrNull("DrInterestStartDate"),
+        NextDbIntApplyDate: getDateOrNull("DrNextInterestApplyOn"),
+        NextDbAccrualDate: getDateOrNull("DrNextAccrualOn"),
+        NextPenaltyApplyDate: getDateOrNull("DrNextPenaltyApplyOn"),
+        NextLossProvisionDate: getDateOrNull("DrNextLossProvisionOn"),
 
         CreatedBy: state === STATES.ADD ? operatorId : (getFieldValue("CreatedBy") || operatorId),
-        CreatedOn: state === STATES.ADD ? currentDateTime : (displayToIsoDate(getFieldValue("CreatedOn")) || currentDateTime),
+        CreatedOn: state === STATES.ADD ? currentDateTime : (getDateOrNull("CreatedOn") || currentDateTime),
         ModifiedBy: operatorId,
-        ModifiedOn: currentDateTime,
-        SupervisedBy: getFieldValue("SupervisedBy") || '',
-        UpdateCount: state === STATES.EDIT ? (currentRecord?.UpdateCount || 1) : 1,
-        ActivateAll: getFieldValue("ActivateAll") || '1',
-        ReportingTo: getFieldValue("ReportingTo") || ''
-      };
+        ModifiedOn: state === STATES.EDIT ? currentDateTime : null,
+        SupervisedBy: getFieldValue("SupervisedBy") || null,
+        UpdateCount: state === STATES.EDIT ? (currentRecord?.UpdateCount || 0) : 0,
 
+        ActivateAll: getCheckboxBit("ActivateAll") || '0',
+        ReportingTo: getFieldValue("ReportingTo") || null
+      };
+        console.log("Product Branch Detail Save Request Data:", JSON.stringify(requestData, null, 2));
       global.__pbdLastSaveRequestData = requestData;
 
       try {
