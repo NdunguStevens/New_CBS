@@ -157,6 +157,17 @@ const DataEntryBase = (function() {
      ========================================================================== */
   
   /**
+   * Close the child form by notifying parent
+   */
+  function closeChildForm() {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'accountMaintenanceChildClose' }, '*');
+    } else {
+      window.close();
+    }
+  }
+
+  /**
    * Initialize window control buttons (minimize, close)
    */
   function initWindowControls() {
@@ -174,14 +185,16 @@ const DataEntryBase = (function() {
 
     if (closeBtn) {
       closeBtn.addEventListener('click', () => {
-        // Close behavior
-        if (window.parent !== window) {
-          window.parent.postMessage({ action: 'close' }, '*');
-        } else {
-          window.close();
-        }
+        closeChildForm();
       });
     }
+
+    // Wire all action panel close buttons
+    document.querySelectorAll('.de-action-btn[data-action="close"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeChildForm();
+      });
+    });
   }
 
   /* ==========================================================================
@@ -672,6 +685,7 @@ const DataEntryBase = (function() {
 
     // Window controls
     initWindowControls,
+    closeChildForm,
 
     // Init
     init,
