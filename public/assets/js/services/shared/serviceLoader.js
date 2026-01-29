@@ -184,6 +184,42 @@
   }
 
   /**
+   * Load branch service
+   * @returns {Promise} Resolves when branch service is loaded
+   */
+  async function loadBranchService() {
+    await loadCore();
+    await loadScript(assetUrl('services/branch/branchService.js'));
+  }
+
+  /**
+   * Load center service
+   * @returns {Promise} Resolves when center service is loaded
+   */
+  async function loadCenterService() {
+    await loadCore();
+    await loadScript(assetUrl('services/center/centerService.js'));
+  }
+
+  /**
+   * Load group collection service
+   * @returns {Promise} Resolves when group collection service is loaded
+   */
+  async function loadGroupCollectionService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupCollection/groupCollectionService.js'));
+  }
+
+  /**
+   * Load till service
+   * @returns {Promise} Resolves when till service is loaded
+   */
+  async function loadTillService() {
+    await loadCore();
+    await loadScript(assetUrl('services/till/tillService.js'));
+  }
+
+  /**
    * Load loans service
    * @returns {Promise} Resolves when loans service is loaded
    */
@@ -226,6 +262,15 @@
   async function loadGroupInsuranceTypeService() {
     await loadCore();
     await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
+  }
+
+  /**
+   * Load Group service
+   * @returns {Promise} Resolves when group service is loaded
+   */
+  async function loadGroupService() {
+    await loadCore();
+    await loadScript('/assets/js/services/microfinance/groupService.js');
   }
 
   /**
@@ -631,6 +676,10 @@
     loadCustomCodesLookUPSERCH,
     loadCustomCodesLookupService,
     loadSearchService,
+    loadBranchService,
+    loadCenterService,
+    loadGroupCollectionService,
+    loadTillService,
     loadLoansService,
     loadCustomerBalanceService,
     loadSystemBranchesService,
@@ -664,6 +713,7 @@
     loadSystemUtilitiesService,
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
+    loadGroupService,
     loadGeneralLedgerService,
     loadCollateralService,
     loadLetterOfGuaranteeService,

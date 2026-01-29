@@ -1210,3 +1210,383 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* =====================================================
+   SUBMIT LOAN APPLICATION MODAL (Unique Theme)
+   ===================================================== */
+.kairo-submit-modal {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.kairo-submit-header {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: none;
+}
+
+.kairo-submit-header .kairo-submit-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+}
+
+.kairo-submit-header .modal-title {
+    color: white;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+    flex: 1;
+}
+
+.kairo-submit-header .kairo-close-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.kairo-submit-header .kairo-close-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.kairo-submit-body {
+    padding: 24px;
+    background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+}
+
+/* Application ID Display Box */
+.kairo-submit-app-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+}
+
+.kairo-submit-app-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.kairo-submit-app-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.kairo-submit-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #059669;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kairo-submit-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #047857;
+    letter-spacing: 0.5px;
+}
+
+/* Message Section */
+.kairo-submit-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.kairo-submit-message-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.kairo-submit-message-text h6 {
+    margin: 0 0 6px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.kairo-submit-message-text p {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+/* Info Box */
+.kairo-submit-info-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-left: 3px solid #3b82f6;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #1d4ed8;
+}
+
+.kairo-submit-info-box i {
+    font-size: 16px;
+    color: #3b82f6;
+}
+
+/* Footer */
+.kairo-submit-footer {
+    padding: 16px 24px 20px;
+    background: #f9fafb;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Submit Button */
+.kairo-btn-submit {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    transition: all 0.2s ease;
+}
+
+.kairo-btn-submit:hover:not(:disabled) {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+.kairo-btn-submit i {
+    font-size: 14px;
+}
+
+/* Update variant for editing */
+.kairo-btn-submit.update {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.kairo-btn-submit.update:hover:not(:disabled) {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+}
+
+/* Select Dropdown Styling */
+select.form-input {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 10px;
+    padding-right: 28px;
+    cursor: pointer;
+}
+
+select.form-input:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+select.form-input option {
+    padding: 8px 12px;
+    background: white;
+    color: var(--text-dark);
+}
+
+/* ============================================
+   Submit Modal - Loan Details Summary
+   ============================================ */
+.kairo-submit-details-summary {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+}
+
+.kairo-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed #e2e8f0;
+}
+
+.kairo-detail-row:last-child {
+    border-bottom: none;
+}
+
+.kairo-detail-label {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.kairo-detail-value {
+    font-size: 13px;
+    color: #1e293b;
+    font-weight: 600;
+    text-align: right;
+    max-width: 60%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ============================================
+   Success Modal Styles
+   ============================================ */
+.success-modal .kairo-success-header {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border-bottom: none;
+    padding: 20px 24px;
+}
+
+.kairo-success-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+}
+
+.kairo-success-icon i {
+    font-size: 24px;
+    color: white;
+}
+
+.success-modal .modal-title {
+    color: white;
+}
+
+.kairo-success-app-id-container {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.kairo-success-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: #065f46;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.kairo-success-message i {
+    color: #10b981;
+    font-size: 18px;
+}
+
+.kairo-new-app-id {
+    font-size: 32px;
+    font-weight: 700;
+    color: #059669;
+    letter-spacing: 2px;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-radius: 12px;
+    border: 3px solid #10b981;
+    display: inline-block;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.5);
+    }
+}
+
+.success-info {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: #a7f3d0;
+    color: #065f46;
+}
+
+.kairo-btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    transition: all 0.2s ease;
+}
+
+.kairo-btn-success:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}

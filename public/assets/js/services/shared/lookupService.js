@@ -63,11 +63,10 @@
     const requestData = { CodeID: codeId };
     const envelope = CoreApi.makeRequestEnvelope("p_v1_GetSystemCodes", requestData);
 
-    console.log(`[LookupService] Fetching system code: ${codeId}`);
-    console.log(`[LookupService] Endpoint: ${endpoints.getSystemCode}`);
-
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
+      
+      console.log(`[LookupService] Response for ${codeId}:`, response);
 
       console.log(`[LookupService] Raw response for ${codeId}:`, response);
 
@@ -242,6 +241,26 @@
       return getSystemCodeOptions("BusinessLineID");
     }
 
+    async getLoanPurposes() {
+      return getSystemCodeOptions("PurposeCodeID");
+    }
+
+    async getBusinessStatuses() {
+      return getSystemCodeOptions("BusinessStatus");
+    }
+
+    async getCollateralTypes() {
+      return getSystemCodeOptions("CollateralType");
+    }
+
+    async getStartupTypes() {
+      return getSystemCodeOptions("StartupType");
+    }
+
+    async getLimitTypes() {
+      return getSystemCodeOptions("LimitTypeID");
+    }
+
     async getAddressTypes() {
       return getSystemCodeOptions("AddressTypeID");
     }
@@ -352,6 +371,14 @@
       return getSystemCodeOptions("TrxModeID");
     }
 
+    async getTransactionTypes() {
+      return getSystemCodeOptions("TransactionTypeID");
+    }
+
+    async getTransactionCategories() {
+      return getSystemCodeOptions("TrxCategoryID");
+    }
+
     // Treasury: FX Transfer Mode dropdown (data-lookup="FXTransferMode" => LookupService.getFXTransferMode)
     async getFXTransferMode() {
       // Prefer an FX-specific CodeID, but fall back to generic Trx Modes.
@@ -452,6 +479,16 @@
       envelope.RequestID = formId;
       envelope.FormId = formId;
       
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    /**
+     * Generic search result method
+     * @param {object} requestData - Search criteria { TableID, WhereStmt, AdvFilterString, etc. }
+     * @returns {Promise} Search results
+     */
+    async getSearchResult(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 

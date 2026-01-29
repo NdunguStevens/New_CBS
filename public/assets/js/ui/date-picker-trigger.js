@@ -5,19 +5,19 @@
   function findDateInputFromTrigger(triggerEl) {
     const group = triggerEl.closest('.input-group');
     if (group) {
-      const input = group.querySelector('input[type="date"]');
+      const input = group.querySelector('input[data-date-picker], input[type="date"]');
       if (input) return input;
     }
 
     const label = triggerEl.closest('label');
     if (label && label.htmlFor) {
       const input = document.getElementById(label.htmlFor);
-      if (input && input.matches && input.matches('input[type="date"]')) return input;
+      if (input && input.matches && input.matches('input[data-date-picker], input[type="date"]')) return input;
     }
 
     const container = triggerEl.closest('.rd-field, .rd-bottom-row, .cbs-field, .cop-row');
     if (container) {
-      const input = container.querySelector('input[type="date"]');
+      const input = container.querySelector('input[data-date-picker], input[type="date"]');
       if (input) return input;
     }
 
@@ -26,6 +26,16 @@
 
   function openPicker(input) {
     if (!input) return;
+
+    // Flatpickr (preferred)
+    if (input._flatpickr && typeof input._flatpickr.open === 'function') {
+      try {
+        input._flatpickr.open();
+        return;
+      } catch {
+        // fall through
+      }
+    }
 
     // Focus is the most compatible way.
     input.focus();

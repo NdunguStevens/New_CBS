@@ -676,3 +676,26 @@ body {
     background: var(--danger);
     color: white;
 }
+
+/* Required field labels - blue color */
+.label-blue {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Data Entry Container */
+.data-entry-container {
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.data-entry-container iframe {
+    display: block;
+    width: 100%;
+    height: 600px;
+    border: none;
+}
