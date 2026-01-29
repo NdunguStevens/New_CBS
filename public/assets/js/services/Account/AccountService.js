@@ -83,6 +83,63 @@
       const formId = "dbo.p_AddEditChequeBookRequests";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account transactions for statement view
+     * @param {Object} requestData - { OurBranchID, AccountID, FromDate, ToDate, OperatorID }
+     * @returns {Promise} API response with transaction records
+     */
+    getAccountTransactions(requestData) {
+      const formId = "dbo.p_GetAccountTransactions";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get client portfolio data
+     * @param {Object} requestData - { OurBranchID, ClientID, OperatorID, Base }
+     * @returns {Promise} API response with portfolio records
+     */
+    getClientPortfolio(requestData) {
+      const formId = "dbo.p_GetClientPortfolio";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getLoanRepaymentDetails(requestData) {
+      const formId = "dbo.p_SILoanDetailView";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getDebitInterestWorksheet(requestData) {
+      const formId = "dbo.p_GetDebitInterestWorksheet";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+        getCreditInterestWorksheet(requestData) {
+      const formId = "dbo.p_GetCreditInterestWorksheet";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account signatories
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response with signatory records
+     */
+    getAccountSignatories(requestData) {
+      const formId = "dbo.p_GetAccountSignatories";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getSignatoryImage(requestData) {
+      const formId = "dbo.p_GetSignatoryImage";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
