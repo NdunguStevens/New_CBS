@@ -914,6 +914,11 @@ function openSearchDialog(url, title) {
     bsModal.show();
 }
 
+function openNestedDataEntry(url, title) {
+    // Use the same modal for nested data entry dialogs (e.g., search dialogs opened from child forms)
+    openSearchDialog(url, title);
+}
+
 function closeChildForm() {
     const container = document.getElementById('dataEntryContainer');
     const iframe = document.getElementById('dataEntryFrame');
@@ -987,6 +992,10 @@ function closeChildForm() {
                 const bsModal = bootstrap.Modal.getInstance(modal);
                 if (bsModal) bsModal.hide();
             }
+        } else if (event?.data?.type === 'kairo-open-dataentry') {
+            // Handle opening nested data entry dialogs (e.g., search dialogs from child forms)
+            const { url, title } = event.data;
+            openNestedDataEntry(url, title);
         } else if (event?.data?.type === 'kairo-dataentry-minimize') {
             // Handle minimize - hide the data entry container
             const container = document.getElementById('dataEntryContainer');
