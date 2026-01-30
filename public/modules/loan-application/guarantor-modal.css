@@ -1,15 +1,19 @@
-/* CSS Variables */
+/* CSS Variables - Match Loan Application */
 :root {
-    --primary-blue: #4A90E2;
-    --primary-dark: #357ABD;
-    --secondary-gray: #F5F7FA;
-    --border-color: #DDE6ED;
-    --text-dark: #2C3E50;
+    --primary-blue: #2563eb;
+    --primary-dark: #1d4ed8;
+    --secondary-gray: #f8fafc;
+    --border-color: #e5e7eb;
+    --text-dark: #1f2937;
+    --text-muted: #6b7280;
     --white: #FFFFFF;
-    --success: #27AE60;
-    --warning: #F39C12;
-    --danger: #E74C3C;
-    --info: #3498DB;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --panel-border: #e2e8f0;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* Reset & Base Styles */
@@ -20,7 +24,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: var(--secondary-gray);
     color: var(--text-dark);
     font-size: 13px;
@@ -41,50 +45,54 @@ body.wide-mode .guarantor-content {
     background: var(--white);
 }
 
-/* Top Bar */
+/* Top Bar - Modern Gradient */
 .modal-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 12px;
+    padding: 12px 16px;
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
     color: white;
-    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
 }
 
 .topbar-title {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
+    gap: 10px;
+    font-size: 15px;
     font-weight: 600;
+    letter-spacing: -0.01em;
 }
 
 .topbar-title i {
-    font-size: 16px;
+    font-size: 18px;
+    opacity: 0.95;
 }
 
 .topbar-actions {
     display: flex;
-    gap: 6px;
+    gap: 8px;
 }
 
 .topbar-btn {
     border: none;
     background: rgba(255, 255, 255, 0.15);
     color: white;
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
 }
 
 .topbar-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.25);
+    transform: scale(1.05);
 }
 
 /* Modal Body Flex */
@@ -93,7 +101,7 @@ body.wide-mode .guarantor-content {
     display: flex;
     gap: 0;
     min-height: 0;
-    background: var(--white);
+    background: var(--secondary-gray);
 }
 
 .modal-body-flex .guarantor-content {
@@ -116,271 +124,431 @@ body.wide-mode .guarantor-content {
 .content-scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 10px;
+    padding: 12px;
 }
 
-/* Form Card */
+/* Form Card - Modern Design */
 .form-card {
     background: var(--white);
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    transition: box-shadow 0.2s;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease;
+    overflow: hidden;
 }
 
 .form-card:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
 }
 
-/* Form Card Header */
+/* Form Card Header - Gradient matching Loan Application */
 .form-card-header {
     background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
     color: var(--white);
     padding: 8px 12px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
-    border-radius: 5px 5px 0 0;
+    letter-spacing: -0.01em;
 }
 
 .form-card-header i {
     font-size: 14px;
+    opacity: 0.95;
 }
 
-/* Form Grid */
+/* Form Grid - Matches Loan Application Layout */
 .form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px 10px;
-    padding: 10px;
-}
-
-.form-group {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
+    padding: 8px 12px;
+}
+
+/* Two column row */
+.form-row-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    overflow: hidden;
+}
+
+/* Form Group - Horizontal flex like Legacy/Loan Application */
+.form-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .form-group.full-width {
     grid-column: 1 / -1;
 }
 
+/* Labels - Right aligned, fixed width like Legacy */
 .form-group label {
+    min-width: 120px;
+    max-width: 120px;
+    flex-shrink: 0;
     font-size: 11px;
-    font-weight: 500;
-    color: var(--text-dark);
+    font-weight: 600;
+    text-align: right;
+    padding-right: 6px;
+    color: #52627a;
+    letter-spacing: 0.1px;
+    line-height: 1.3;
 }
 
+/* Mandatory labels - Blue color from styles.css */
+.form-group label.label-blue {
+    color: var(--primary-blue);
+}
+
+/* Form Inputs - Match Loan Application sizing exactly */
+.form-input,
 .form-control {
-    padding: 4px 6px;
+    flex: 1;
+    height: 18px;
+    padding: 1px 5px;
     border: 1px solid var(--border-color);
-    border-radius: 3px;
-    font-size: 12px;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
     background: var(--white);
+    color: var(--text-dark);
+    transition: all 0.2s ease;
+    font-family: inherit;
+    width: 100%;
+    max-width: none;
 }
 
+.form-input:focus,
 .form-control:focus {
     outline: none;
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
 }
 
+.form-input:disabled,
+.form-input[readonly],
 .form-control:disabled,
 .form-control:read-only {
-    background: var(--secondary-gray);
-    cursor: not-allowed;
+    background: #e2e8f0;
+    color: var(--text-muted);
+    cursor: default;
 }
 
+select.form-input,
 select.form-control {
     cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232C3E50' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 6px center;
+    background-position: right 8px center;
     padding-right: 24px;
     appearance: none;
 }
 
+textarea.form-input,
 textarea.form-control {
+    height: auto;
+    min-height: 50px;
     resize: vertical;
-    min-height: 60px;
+    padding: 6px 8px;
 }
 
-/* Input with Search Button */
+/* Input with Search Button - Match Legacy */
 .input-with-search {
     display: flex;
     gap: 4px;
+    flex: 1;
 }
 
 .input-with-search .form-control {
     flex: 1;
 }
 
-/* Search Button */
-.btn-search {
+/* Input Display Group - Match Loan Application */
+.input-display-group {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--white);
+    overflow: hidden;
+    height: 18px;
+    width: 100%;
+}
+
+.input-display-group input {
+    flex: 1;
+    border: none;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 800;
+    outline: none;
+    height: 100%;
+}
+
+/* Search Button - Inline Style Match Loan Application */
+.search-icon-btn-inline {
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border-color);
+    padding: 0 6px;
+    cursor: pointer;
+    height: 100%;
+    min-width: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.search-icon-btn-inline:hover {
     background: var(--primary-blue);
     color: var(--white);
+}
+
+.search-icon-btn-inline i {
+    font-size: 10px;
+}
+
+/* Search Button - Compact like Legacy */
+.btn-search {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: var(--white);
     border: none;
-    padding: 4px 8px;
-    border-radius: 3px;
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.2s;
+    transition: all 0.2s ease;
     flex-shrink: 0;
 }
 
 .btn-search:hover {
-    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
 }
-
 .btn-search i {
-    font-size: 12px;
+    font-size: 13px;
 }
 
-/* Table Container */
+/* Table Container - Modern */
 .table-container {
-    padding: 10px;
+    padding: 12px;
 }
 
 .modern-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .modern-table thead {
-    background: linear-gradient(135deg, #f8f9fa 0%, var(--secondary-gray) 100%);
+    background: linear-gradient(135deg, #f8fafc 0%, var(--secondary-gray) 100%);
 }
 
 .modern-table th {
-    padding: 8px 6px;
+    padding: 10px 12px;
     text-align: left;
     font-weight: 600;
     color: var(--text-dark);
     border-bottom: 2px solid var(--primary-blue);
     white-space: nowrap;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
 }
 
 .modern-table td {
-    padding: 8px 6px;
+    padding: 10px 12px;
     border-bottom: 1px solid var(--border-color);
 }
 
 .modern-table tbody tr:hover {
-    background: var(--secondary-gray);
+    background: rgba(37, 99, 235, 0.04);
 }
 
 .no-data {
     text-align: center;
-    color: #95a5a6;
+    color: var(--text-muted);
     font-style: italic;
-    padding: 20px !important;
+    padding: 24px !important;
 }
 
-/* Action Sidebar */
+/* Right Action Sidebar - Match Loan Application Style */
 .action-sidebar {
-    width: 110px;
-    background: var(--white);
-    border: 1px solid var(--border-color);
-    border-radius: 5px;
+    width: 100px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
     padding: 10px 8px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    margin: 10px 10px 10px 0;
+    box-shadow: var(--shadow-sm);
+    margin: 12px 12px 12px 0;
+    justify-content: flex-end; /* Actions at bottom */
 }
 
-/* Sidebar Buttons */
+/* Sidebar Buttons - Modern Style matching Loan Application */
 .btn-sidebar {
-    padding: 9px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: 3px;
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
     cursor: pointer;
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 500;
-    transition: all 0.2s;
-    background: var(--secondary-gray);
+    gap: 6px;
+    background: #ffffff;
     color: var(--text-dark);
+    box-shadow: var(--shadow-sm);
+    justify-content: flex-start;
 }
 
 .btn-sidebar i {
     font-size: 12px;
+    width: 14px;
+    text-align: center;
 }
 
-.btn-view:hover {
-    background: var(--info);
-    color: var(--white);
-    border-color: var(--info);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(52, 152, 219, 0.3);
+.btn-sidebar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-.btn-add:hover {
-    background: var(--success);
-    color: var(--white);
-    border-color: var(--success);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(39, 174, 96, 0.3);
+.btn-sidebar:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    background: #f8fafc;
 }
 
-.btn-edit:hover {
-    background: var(--warning);
-    color: var(--white);
-    border-color: var(--warning);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(243, 156, 18, 0.3);
+/* Button Color Variants - Match Loan Application */
+.btn-view { color: var(--info); }
+.btn-add { color: var(--success); }
+.btn-edit { color: var(--warning); }
+.btn-save { color: var(--success); }
+.btn-cancel { color: var(--danger); }
+.btn-back { color: var(--text-muted); }
+
+.btn-view:hover:not(:disabled) { 
+    border-color: rgba(59, 130, 246, 0.35); 
+    color: var(--info);
+}
+.btn-add:hover:not(:disabled) { 
+    border-color: rgba(16, 185, 129, 0.35); 
+    color: var(--success);
+}
+.btn-edit:hover:not(:disabled) { 
+    border-color: rgba(245, 158, 11, 0.35); 
+    color: var(--warning);
+}
+.btn-save:hover:not(:disabled) { 
+    border-color: rgba(16, 185, 129, 0.35); 
+    color: var(--success);
+}
+.btn-cancel:hover:not(:disabled) { 
+    border-color: rgba(239, 68, 68, 0.35); 
+    color: var(--danger);
+}
+.btn-back:hover:not(:disabled) { 
+    border-color: rgba(107, 114, 128, 0.35); 
+    color: var(--text-dark);
 }
 
-.btn-save:hover {
-    background: var(--success);
-    color: var(--white);
-    border-color: var(--success);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(39, 174, 96, 0.3);
-}
-
-.btn-cancel:hover {
-    background: var(--danger);
-    color: var(--white);
-    border-color: var(--danger);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(231, 76, 60, 0.3);
-}
-
-.btn-back:hover {
-    background: var(--text-dark);
-    color: var(--white);
-    border-color: var(--text-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(44, 62, 80, 0.3);
-}
-
-/* Scrollbar Styling */
+/* Scrollbar Styling - Modern */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--secondary-gray);
-    border-radius: 4px;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #BDC3C7;
-    border-radius: 4px;
+    background: #cbd5e1;
+    border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #95A5A6;
+    background: #94a3b8;
+}
+
+/* Table Row Selection */
+.modern-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.modern-table tbody tr.selected {
+    background: rgba(37, 99, 235, 0.1);
+}
+
+.modern-table tbody tr.selected:hover {
+    background: rgba(37, 99, 235, 0.15);
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.status-badge.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #059669;
+}
+
+.status-badge.pending {
+    background: rgba(245, 158, 11, 0.1);
+    color: #d97706;
+}
+
+.status-badge.inactive {
+    background: rgba(107, 114, 128, 0.1);
+    color: #4b5563;
+}
+
+/* Focus States for Accessibility */
+.btn-sidebar:focus,
+.btn-search:focus,
+.topbar-btn:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+/* Animation for Form Cards */
+.form-card {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

@@ -679,6 +679,9 @@
       }
       this.renderCriteria(config.searchFields || []);
       this.show();
+      
+      // Always execute search when modal opens
+      // This shows all records if fields are blank, or filtered records if fields have values
       setTimeout(() => this.executeSearch(), 80);
     }
 
@@ -854,7 +857,9 @@
         RefID: '',
         OperatorID: this.getOperatorId(),
         ModuleID: this.moduleID,
-        OurBranchID: this.getOurBranchId()
+        OurBranchID: this.getOurBranchId(),
+        AdvFilterString: this.currentConfig.advFilterString || '',
+        SearchKey: this.currentConfig.searchKey || ''
       };
 
       try {

@@ -54,67 +54,66 @@
               Attendance Details
             </div>
             <div class="card-body">
-              <div class="form-grid two-col">
-                <div class="form-control-group">
-                  <label class="form-label required">
-                    Center ID
-                  </label>
-                  <div class="segmented-input">
-                    <div class="id-part">
-                      <input type="text" id="CenterId" name="CenterId" placeholder="ID">
+              <div class="container-fluid">
+                <!-- Row 1: CenterID, Meeting Date, and OfficerID (3 columns with search) -->
+                <div class="row g-3 mb-3">
+                  <div class="col-12 col-lg-4">
+                    <label for="CenterId" class="form-label required">Center ID</label>
+                    <div class="segmented-input">
+                      <div class="id-part">
+                        <input type="text" id="CenterId" name="CenterId" placeholder="ID">
+                      </div>
+                      <div class="divider"></div>
+                      <div class="description-part">
+                        <input type="text" id="CenterName" name="CenterName" placeholder="Center Name">
+                      </div>
+                      <button type="button" class="search-btn" data-ca-lookup="center" aria-label="Lookup center">
+                        <i class="bi bi-search"></i>
+                      </button>
                     </div>
-                    <div class="divider"></div>
-                    <div class="description-part">
-                      <input type="text" id="CenterName" name="CenterName" placeholder="Center Name">
+                  </div>
+                  
+                  <div class="col-12 col-lg-4">
+                    <label for="MeetingDate" class="form-label required">Meeting Date</label>
+                    <div class="input-with-action">
+                      <input type="text" id="MeetingDate" name="MeetingDate" class="form-control" placeholder="dd-Mmm-yyyy">
+                      <button type="button" class="btn-inline-search" data-ca-lookup="meeting-date" aria-label="Lookup meeting date">
+                        <i class="bi bi-search"></i>
+                      </button>
                     </div>
-                    <button type="button" class="search-btn" data-ca-lookup="center" aria-label="Lookup center">
-                      <i class="bi bi-search"></i>
-                    </button>
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <label for="OfficerId" class="form-label required">Officer ID</label>
+                    <div class="segmented-input">
+                      <div class="id-part">
+                        <input type="text" id="OfficerId" name="OfficerId" placeholder="ID">
+                      </div>
+                      <div class="divider"></div>
+                      <div class="description-part">
+                        <input type="text" id="OfficerName" name="OfficerName" placeholder="Officer Name">
+                      </div>
+                      <button type="button" class="search-btn" data-ca-lookup="officer" aria-label="Lookup officer">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
-                <div class="form-control-group">
-                  <label class="form-label required">
-                    Meeting Date
-                  </label>
-                  <div class="input-with-action">
-                    <input type="date" id="MeetingDate" name="MeetingDate" class="form-control">
-                    <button type="button" class="btn-inline-search" data-ca-lookup="meeting-date" aria-label="Lookup meeting date">
-                      <i class="bi bi-search"></i>
-                    </button>
+                <!-- Row 2: Meeting Place (1 column - 50% width) -->
+                <div class="row g-3 mb-3">
+                  <div class="col-12 col-md-6">
+                    <label for="MeetingPlace" class="form-label">Meeting Place</label>
+                    <input type="text" id="MeetingPlace" name="MeetingPlace" class="form-control" placeholder="Enter meeting place">
                   </div>
                 </div>
 
-                <div class="form-control-group">
-                  <label class="form-label required">
-                    Officer ID
-                  </label>
-                  <div class="segmented-input">
-                    <div class="id-part">
-                      <input type="text" id="OfficerId" name="OfficerId" placeholder="ID">
-                    </div>
-                    <div class="divider"></div>
-                    <div class="description-part">
-                      <input type="text" id="OfficerName" name="OfficerName" placeholder="Officer Name">
-                    </div>
-                    <button type="button" class="search-btn" data-ca-lookup="officer" aria-label="Lookup officer">
-                      <i class="bi bi-search"></i>
-                    </button>
+                <!-- Row 3: Remarks (full width) -->
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label for="Remarks" class="form-label">Remarks</label>
+                    <textarea id="Remarks" name="Remarks" class="form-control" placeholder="Enter remarks" rows="3"></textarea>
                   </div>
-                </div>
-
-                <div class="form-control-group">
-                  <label class="form-label">
-                    Meeting Place
-                  </label>
-                  <input type="text" id="MeetingPlace" name="MeetingPlace" class="form-control" placeholder="Enter meeting place">
-                </div>
-
-                <div class="form-control-group full-row">
-                  <label class="form-label">
-                    Remarks
-                  </label>
-                  <textarea id="Remarks" name="Remarks" class="form-control" placeholder="Enter remarks" rows="3"></textarea>
                 </div>
               </div>
             </div>
@@ -167,6 +166,7 @@
   <script src="../../../assets/js/auth/auth.config.js"></script>
   <script src="../../../assets/js/auth/auth.service.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
   <script src="../../../assets/js/services/microfinance/microfinanceService.js"></script>
   <script src="../../../assets/js/app.js"></script>
   <script src="center-attendance-new.js"></script>

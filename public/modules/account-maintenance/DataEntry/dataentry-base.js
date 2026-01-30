@@ -158,8 +158,21 @@ const DataEntryBase = (function() {
   
   /**
    * Close the child form by notifying parent
+   * @param {boolean} skipUnsavedCheck - Skip unsaved changes check
    */
-  function closeChildForm() {
+  function closeChildForm(skipUnsavedCheck = false) {
+    // Dispatch a cancelable close event
+    const closeEvent = new CustomEvent('dataentry:beforeclose', {
+      bubbles: true,
+      cancelable: true
+    });
+    
+    const shouldClose = document.dispatchEvent(closeEvent);
+    
+    if (!shouldClose && !skipUnsavedCheck) {
+      return; // Close was cancelled
+    }
+    
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'accountMaintenanceChildClose' }, '*');
     } else {
@@ -168,26 +181,20 @@ const DataEntryBase = (function() {
   }
 
   /**
-   * Initialize window control buttons (minimize, close)
+   * Initialize window control buttons (refresh, maximize, close)
    */
   function initWindowControls() {
-    const minimizeBtn = document.querySelector('.de-title-btn:not(.close)');
-    const closeBtn = document.querySelector('.de-title-btn.close');
-
-    if (minimizeBtn) {
-      minimizeBtn.addEventListener('click', () => {
-        // Minimize behavior - could minimize modal or send message to parent
-        if (window.parent !== window) {
-          window.parent.postMessage({ action: 'minimize' }, '*');
-        }
+    const deWindow = document.querySelector('.de-window');
+    
+    // Wire all title bar buttons by data-action attribute
+    document.querySelectorAll('.de-title-btn[data-action]').forEach(btn => {
+      const action = btn.getAttribute('data-action');
+      
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        handleWindowAction(action, btn, deWindow);
       });
-    }
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
-        closeChildForm();
-      });
-    }
+    });
 
     // Wire all action panel close buttons
     document.querySelectorAll('.de-action-btn[data-action="close"]').forEach(btn => {
@@ -195,6 +202,42 @@ const DataEntryBase = (function() {
         closeChildForm();
       });
     });
+  }
+
+  /**
+   * Handle window control actions
+   * @param {string} action - The action to perform
+   * @param {HTMLElement} btn - The button element
+   * @param {HTMLElement} deWindow - The window container
+   */
+  function handleWindowAction(action, btn, deWindow) {
+    switch (action) {
+      case 'refresh':
+        // Trigger a custom refresh event that individual screens can listen to
+        document.dispatchEvent(new CustomEvent('dataentry:refresh'));
+        showMessage('Data refreshed', 'info', 2000);
+        break;
+        
+      case 'maximize':
+        if (deWindow) {
+          const isMaximized = deWindow.classList.toggle('de-window--maximized');
+          // Toggle icon between square and restore
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+          }
+          btn.title = isMaximized ? 'Restore' : 'Maximize';
+          btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+        }
+        break;
+        
+      case 'close':
+        closeChildForm();
+        break;
+        
+      default:
+        console.warn('Unknown window action:', action);
+    }
   }
 
   /* ==========================================================================
@@ -642,11 +685,64 @@ const DataEntryBase = (function() {
      ========================================================================== */
   
   /**
+   * Initialize default button behavior
+   * - View button receives initial focus
+   * - Enter key triggers View action (not Save)
+   * - Tab order places View before Save
+   */
+  function initDefaultButton() {
+    const viewBtn = document.querySelector('.de-action-btn[data-action="view"]');
+    const saveBtn = document.querySelector('.de-action-btn[data-action="save"]');
+    
+    // Set tabindex to ensure View comes before Save in tab order
+    if (viewBtn) {
+      viewBtn.setAttribute('tabindex', '1');
+    }
+    if (saveBtn) {
+      saveBtn.setAttribute('tabindex', '2');
+    }
+    
+    // Focus on View button after a short delay to allow DOM to settle
+    setTimeout(() => {
+      if (viewBtn) {
+        viewBtn.focus();
+      }
+    }, 100);
+    
+    // Handle Enter key to trigger View action (not Save)
+    document.addEventListener('keydown', (e) => {
+      // Only handle Enter key
+      if (e.key !== 'Enter') return;
+      
+      // Don't intercept Enter in textareas (allow line breaks)
+      if (e.target.tagName === 'TEXTAREA') return;
+      
+      // Don't intercept if user explicitly focuses a button
+      if (e.target.classList.contains('de-action-btn') || 
+          e.target.classList.contains('de-btn') ||
+          e.target.classList.contains('de-btn-lookup')) return;
+      
+      // Don't intercept if in a grid/table row (allow row selection)
+      if (e.target.closest('tr[data-index]')) return;
+      
+      // Don't intercept if a modal is open
+      if (document.querySelector('.modal.show')) return;
+      
+      // Trigger View button if it exists and is enabled
+      if (viewBtn && !viewBtn.disabled) {
+        e.preventDefault();
+        viewBtn.click();
+      }
+    });
+  }
+
+  /**
    * Initialize all common DataEntry functionality
    */
   function init() {
     initBtsToggle();
     initWindowControls();
+    initDefaultButton();
     hideLoader();
     setStatus('Ready');
   }
@@ -686,6 +782,10 @@ const DataEntryBase = (function() {
     // Window controls
     initWindowControls,
     closeChildForm,
+    handleWindowAction,
+
+    // Default button behavior
+    initDefaultButton,
 
     // Init
     init,
