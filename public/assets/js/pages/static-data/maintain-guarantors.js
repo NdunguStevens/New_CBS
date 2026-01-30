@@ -17,6 +17,8 @@
     isBusy: false,
   };
 
+  let updateCount = 0;  // Store UpdateCount for optimistic locking
+
   // --- Helpers ---
 
   function qs(sel, root = document) {
@@ -110,40 +112,36 @@
   function updateActionButtons() {
     const { view, add, edit, del, save, cancel, prev, next } = getActionButtons();
     const isEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
+    const isViewingData = state.mode === MODES.VIEW && state.hasLoaded;
 
-    // View: disabled once a record is loaded (to encourage Edit) or in edit mode
-    // Note: NGO logic disables View if loaded. But usually user might want to re-load? 
-    // NGO logic: view disabled if (isEditable || (state.mode === MODES.VIEW && state.hasLoaded))
-    // We follow NGO logic as requested.
-    setButtonDisabled(view, isEditable || (state.mode === MODES.VIEW && state.hasLoaded));
+    // View: enabled only in VIEW mode with no record loaded
+    setButtonDisabled(view, state.mode !== MODES.VIEW || state.hasLoaded);
 
-    // Add: ONLY enabled when in VIEW mode AND record was not found (canAddFromId = true)
-    // This forces user to search first before adding.
-    setButtonDisabled(add, !(state.mode === MODES.VIEW && state.canAddFromId && !state.hasLoaded));
+    // Add: enabled only in VIEW mode with no record loaded
+    setButtonDisabled(add, state.mode !== MODES.VIEW || state.hasLoaded);
 
-    // Edit: enabled when record is loaded in VIEW mode
-    setButtonDisabled(edit, !state.hasLoaded || state.mode === MODES.UPDATE);
+    // Edit: enabled only when record is loaded in VIEW mode
+    setButtonDisabled(edit, !isViewingData);
 
     // Save: only in Add/Edit modes
     setButtonDisabled(save, !isEditable);
 
-    // Cancel: enabled in edit modes or when there's something to clear (loaded or canAdd)
-    setButtonDisabled(cancel, !(isEditable || state.hasLoaded || state.canAddFromId));
+    // Cancel: enabled in edit modes or when viewing data
+    setButtonDisabled(cancel, !(isEditable || isViewingData));
 
     // Delete: only when record is loaded in VIEW mode
-    setButtonDisabled(del, !state.hasLoaded || isEditable);
+    setButtonDisabled(del, !isViewingData);
 
-    // Nav buttons: usually enabled in View mode, but could depend on logic
-    // We'll keep them enabled in View mode unless we want to strict lock
-    setButtonDisabled(prev, isEditable);
-    setButtonDisabled(next, isEditable);
+    // Nav buttons: only active when data is loaded in VIEW mode
+    setButtonDisabled(prev, !isViewingData);
+    setButtonDisabled(next, !isViewingData);
   }
 
   function getContext() {
     const session = window.AuthService?.getSession() || {};
     return {
-      BankID: session.bankID || "001",
-      OurBranchID: session.branchID || "001",
+      BankID: session.bankID || window.Environment?.bankID || "00",
+      OurBranchID: session.branchID || window.Environment?.branchID || "0101",
       OperatorID: session.operatorID || "ADMIN",
     };
   }
@@ -177,24 +175,72 @@
     if (!data) return;
 
     const findKey = (obj, target) => Object.keys(obj).find(k => k.toLowerCase() === target.toLowerCase());
+    
+    // Fields that should display with comma formatting
+    const numericFields = ['MaxGuaranteeAmount', 'MaxNoOfLoans', 'Networth', 'Liability', 'NoOfLoans', 'LoanAmount'];
+
+    console.log('[MapDataToForm] Populating form with data:', data);
 
     qsa("input, select, textarea", form).forEach(el => {
       if (!el.id) return;
 
       const key = findKey(data, el.id) || findKey(data, el.name);
+      
+      // Special handling for GuarantorRelevantID - only ID, name goes in RelevantName
+      if (el.id === 'GuarantorRelevantID' && data) {
+        const idKey = findKey(data, 'GuarantorRelevantID') || findKey(data, 'ClientID');
+        const clientId = idKey ? (data[idKey] || "") : "";
+        el.value = clientId;
+        console.log('[MapDataToForm] Set GuarantorRelevantID to:', clientId);
+        return;
+      }
+
+      // Special handling for RelevantName - populate from API if available
+      if (el.id === 'RelevantName' && data) {
+        const nameKey = findKey(data, 'RelevantName') || findKey(data, 'ClientName') || findKey(data, 'GuarantorName');
+        const clientName = nameKey ? (data[nameKey] || "") : "";
+        el.value = clientName;
+        console.log('[MapDataToForm] Set RelevantName to:', clientName);
+        return;
+      }
+      
       if (key) {
-        el.value = data[key] || "";
+        let value = data[key] || "";
+        
+        // Format numeric fields with commas
+        if (numericFields.includes(el.id) && value) {
+          const numValue = parseFloat(value.toString().replace(/,/g, ''));
+          if (!isNaN(numValue)) {
+            value = numValue.toLocaleString('en-US', { maximumFractionDigits: 2 });
+          }
+        }
+        
+        el.value = value;
+        console.log('[MapDataToForm] Set', el.id, 'to:', value);
       }
     });
+
+    console.log('[MapDataToForm] Form population complete');
   }
 
   function getFormData(form) {
     const data = {};
+    // Fields that have comma formatting (need to be cleaned before sending to API)
+    const numericFields = ['MaxGuaranteeAmount', 'MaxNoOfLoans', 'Networth', 'Liability', 'NoOfLoans', 'LoanAmount'];
+    
     qsa("input, select, textarea", form).forEach((el) => {
       if (!el.id) return;
       let key = el.id;
       if (key === "GuarantorTypeId") key = "GuarantorTypeID";
-      data[key] = el.value;
+      
+      let value = el.value;
+      
+      // Remove commas from numeric fields before sending to API
+      if (numericFields.includes(el.id) && value) {
+        value = value.toString().replace(/,/g, '');
+      }
+      
+      data[key] = value;
     });
     return data;
   }
@@ -221,6 +267,12 @@
     const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
 
     qsa("input, select, textarea", form).forEach((el) => {
+      // Handle GuarantorTypeId specially - should be disabled in VIEW mode even though it has data-always-enabled
+      if (el.id === 'GuarantorTypeId') {
+        el.disabled = nextMode === MODES.VIEW;
+        return;
+      }
+      
       if (el.hasAttribute("data-always-enabled")) {
         el.disabled = false;
         return;
@@ -230,8 +282,31 @@
         el.disabled = true;
         return;
       }
+      // GuarantorID is auto-generated in ADD mode, so disable it
+      if (el.id === 'GuarantorID' && nextMode === MODES.ADD) {
+        el.disabled = true;
+        return;
+      }
+      // Relevant ID should only be editable in ADD and UPDATE modes
+      // In VIEW mode, it should be disabled (viewing existing data)
+      if (el.id === 'GuarantorRelevantID' && nextMode === MODES.VIEW) {
+        el.disabled = true;
+        return;
+      }
       el.disabled = !isEditable;
     });
+
+    // Disable the guarantor lookup button in ADD mode (ID is auto-generated)
+    const btnGuarantorLookup = qs("#btnGuarantorLookup");
+    if (btnGuarantorLookup) {
+      setButtonDisabled(btnGuarantorLookup, nextMode === MODES.ADD);
+    }
+
+    // Disable the client lookup button in VIEW mode (can't change client reference when viewing)
+    const btnClientLookup = qs("#btnClientLookup");
+    if (btnClientLookup) {
+      setButtonDisabled(btnClientLookup, nextMode === MODES.VIEW);
+    }
 
     updateActionButtons();
   }
@@ -260,20 +335,125 @@
 
       const response = await window.StaticDataService.getGuarantors(payload);
 
+      console.log('[FetchGuarantor] Response received:', response);
+
       let record = null;
-      if (response && response.data && response.data.length > 0) {
+      
+      // Try different response structure paths
+      // 1. Check response.data.Details01 (primary result set for specific guarantor)
+      if (response?.data?.Details01?.length > 0 && response.data.Details01[0].GuarantorID) {
+        record = response.data.Details01[0];
+        console.log('[FetchGuarantor] Found guarantor in response.data.Details01');
+      }
+      // 2. Check response.data.Details02
+      else if (response?.data?.Details02?.length > 0 && response.data.Details02[0].GuarantorID) {
+        record = response.data.Details02[0];
+        console.log('[FetchGuarantor] Found guarantor in response.data.Details02');
+      }
+      // 3. Check top-level Details01
+      else if (response?.Details01?.length > 0 && response.Details01[0].GuarantorID) {
+        record = response.Details01[0];
+        console.log('[FetchGuarantor] Found guarantor in response.Details01');
+      }
+      // 4. Check top-level Details02
+      else if (response?.Details02?.length > 0 && response.Details02[0].GuarantorID) {
+        record = response.Details02[0];
+        console.log('[FetchGuarantor] Found guarantor in response.Details02');
+      }
+      // 5. Check response.data as array
+      else if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
         record = response.data[0];
-      } else if (response && response.Details && response.Details.length > 0) {
+        console.log('[FetchGuarantor] Found guarantor in response.data array');
+      }
+      // 6. Check top-level Details (search results structure)
+      else if (response?.Details && Array.isArray(response.Details) && response.Details.length > 0 && response.Details[0].GuarantorID) {
         record = response.Details[0];
+        console.log('[FetchGuarantor] Found guarantor in response.Details');
       }
 
-      if (record) {
+      if (record && record.GuarantorID) {
+        // If this is a navigation request (direction != 0) and we got minimal data, fetch full details
+        if (direction !== 0 && (!record.GuaranteeSignedBy && record.GuarantorName)) {
+          console.log('[FetchGuarantor] Navigation result detected, fetching full details for ID:', record.GuarantorID);
+          // Make a direct fetch without direction to get full details
+          const fullPayload = {
+            BankID: ctx.BankID,
+            OurBranchID: ctx.OurBranchID,
+            GuarantorID: record.GuarantorID,
+            OperatorID: ctx.OperatorID,
+            Direction: 0  // Direct fetch
+          };
+          const fullResponse = await window.StaticDataService.getGuarantors(fullPayload);
+          console.log('[FetchGuarantor] Full details response:', fullResponse);
+          
+          // Extract full record from the full details response
+          if (fullResponse?.data?.Details01?.length > 0 && fullResponse.data.Details01[0].GuarantorID) {
+            record = fullResponse.data.Details01[0];
+            console.log('[FetchGuarantor] Using full details from Details01');
+          } else if (fullResponse?.data?.Details02?.length > 0 && fullResponse.data.Details02[0].GuarantorID) {
+            record = fullResponse.data.Details02[0];
+            console.log('[FetchGuarantor] Using full details from Details02');
+          }
+        }
         // Found
         const form = qs("#maintain-guarantors-form");
         clearForm(form, false); // Clear first to remove stale data
         mapDataToForm(record, form);
 
+        // Fetch guarantor name from search results
+        const guarantorId = record.GuarantorID || record.GuarantorId;
+        if (guarantorId) {
+          try {
+            const ctx = getContext();
+            // Use p_GetSearchResult to get guarantor name
+            const searchPayload = {
+              WhereStmt: `GuarantorID = '${guarantorId}'`,
+              TableID: "GuarantorID",
+              RefID: null,
+              PrevOrNext: 0,
+              AdvFilterString: `GuarantorClientTypeID = 'I' AND BankID = '${ctx.BankID}'`,
+              OperatorID: ctx.OperatorID,
+              ModuleID: 2090,
+              OurBranchID: ctx.OurBranchID,
+              SearchKey: null,
+              LanguageID: window.Environment?.languageID || 'en'
+            };
+            
+            console.log('[FetchGuarantor] Searching for guarantor name with ID:', guarantorId, 'Payload:', searchPayload);
+            
+            const searchResponse = await window.CoreApi.post(
+              (window.Environment?.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "") + "/api/OldAPI",
+              window.CoreApi.makeRequestEnvelope("p_GetSearchResult", searchPayload)
+            );
+            
+            console.log('[FetchGuarantor] Search response for name:', searchResponse);
+            
+            let guarantorRecord = null;
+            // Check response.data array
+            if (searchResponse && searchResponse.data && Array.isArray(searchResponse.data)) {
+              guarantorRecord = searchResponse.data.find(r => (r.GuarantorID || "").trim() === (guarantorId || "").trim());
+            }
+            // Check response.Details array as fallback
+            if (!guarantorRecord && searchResponse && searchResponse.Details && Array.isArray(searchResponse.Details)) {
+              guarantorRecord = searchResponse.Details.find(r => (r.GuarantorID || "").trim() === (guarantorId || "").trim());
+            }
+            
+            console.log('[FetchGuarantor] Found guarantor record:', guarantorRecord);
+            
+            if (guarantorRecord && guarantorRecord.GuarantorName) {
+              const relevantNameField = qs("#RelevantName", form);
+              if (relevantNameField) {
+                relevantNameField.value = guarantorRecord.GuarantorName;
+                console.log('[FetchGuarantor] Set RelevantName to:', guarantorRecord.GuarantorName);
+              }
+            }
+          } catch (err) {
+            console.warn("Could not fetch guarantor name:", err);
+          }
+        }
+
         state.currentId = record.GuarantorID || record.GuarantorId || "";
+        updateCount = record.UpdateCount || 0;  // Capture UpdateCount for optimistic locking
         state.hasLoaded = true;
         state.canAddFromId = false;
         state.lastLoadedRow = record;
@@ -331,10 +511,41 @@
 
       const formData = getFormData(form);
       const ctx = getContext();
+      
+      // Validate Guarantor Type is selected
+      if (!formData.GuarantorTypeID || formData.GuarantorTypeID.trim() === "") {
+        setToast("Please select a Guarantor Type", "warning");
+        state.isBusy = false;
+        updateActionButtons();
+        return;
+      }
+
+      // In ADD mode, GuarantorID is auto-generated from ClientID (GuarantorRelevantID)
+      let guarantorId = formData.GuarantorID;
+      if (state.mode === MODES.ADD) {
+        // Use the ClientID as GuarantorID
+        guarantorId = formData.GuarantorRelevantID;
+        
+        // Validate that a client was selected
+        if (!guarantorId || guarantorId.trim() === "") {
+          setToast("Please select a client first (Relevant ID is required)", "warning");
+          state.isBusy = false;
+          updateActionButtons();
+          return;
+        }
+      } else {
+        // In UPDATE mode, also validate Relevant ID
+        if (!formData.GuarantorRelevantID || formData.GuarantorRelevantID.trim() === "") {
+          setToast("Relevant ID is required", "warning");
+          state.isBusy = false;
+          updateActionButtons();
+          return;
+        }
+      }
 
       const payload = {
         BankID: ctx.BankID,
-        GuarantorID: formData.GuarantorID,
+        GuarantorID: guarantorId,
         GuarantorTypeID: formData.GuarantorTypeID,
         GuarantorRelevantID: formData.GuarantorRelevantID,
         GuaranteeSignedBy: formData.GuaranteeSignedBy,
@@ -347,18 +558,23 @@
         ModifiedBy: ctx.OperatorID,
         SupervisedBy: ctx.OperatorID,
 
-        NewRecord: state.mode === MODES.ADD ? 1 : 0
+        NewRecord: state.mode === MODES.ADD ? 1 : updateCount  // 1 for new, UpdateCount for updates (optimistic locking)
       };
+
+      console.log('[GuarantorSave] Mode:', state.mode, 'NewRecord:', state.mode === MODES.ADD ? 1 : 0);
+      console.log('[GuarantorSave] Payload being sent:', payload);
 
       const response = await window.StaticDataService.addEditGuarantors(payload);
 
       if (response && (response.success || response.ResponseCode === "00" || response.status === 200)) {
-        setToast("Saved successfully.", "success");
-        // Successful save -> View Mode, record loaded
-        state.hasLoaded = true;
+        const modeText = state.mode === MODES.ADD ? "created" : "updated";
+        setToast(`Guarantor ${modeText} successfully.`, "success");
+        // Successful save -> Clear all fields and reset to VIEW mode
+        clearForm(qs("#maintain-guarantors-form"));
+        state.hasLoaded = false;
         state.canAddFromId = false;
+        state.currentId = "";
         setMode(MODES.VIEW);
-        await fetchGuarantor(payload.GuarantorID, 0);
       } else {
         const msg = response.ResponseMessage || response.message || "Save failed.";
         // Simple duplicate check logic if needed like NGO?
@@ -379,7 +595,19 @@
     if (!state.currentId) return;
     if (state.isBusy) return;
 
-    if (!confirm("Are you sure you want to delete this record?")) return;
+    // Use SweetAlert2 for delete confirmation
+    const result = await Swal.fire({
+      title: 'Delete Record?',
+      text: `Are you sure you want to delete guarantor ${state.currentId}? This action cannot be undone.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Delete',
+      confirmButtonColor: '#dc3545',
+      cancelButtonText: 'Cancel',
+      cancelButtonColor: '#6c757d'
+    });
+
+    if (!result.isConfirmed) return;
 
     state.isBusy = true;
     updateActionButtons();
@@ -394,8 +622,8 @@
 
       const response = await window.StaticDataService.deleteGuarantors(payload);
 
-      if (response && (response.success || response.ResponseCode === "00")) {
-        setToast("Deleted successfully.", "success");
+      if (response && (response.success || response.ResponseCode === "00" || response.code === "00")) {
+        setToast("Guarantor deleted successfully.", "success");
         clearForm(qs("#maintain-guarantors-form"));
         state.hasLoaded = false;
         state.canAddFromId = false;
@@ -403,11 +631,13 @@
         state.currentId = "";
         setMode(MODES.VIEW);
       } else {
-        setToast(response.ResponseMessage || "Delete failed.", "danger");
+        const errorMsg = response.message || response.Message || response.ResponseMessage || "Delete failed.";
+        setToast(errorMsg, "danger");
       }
     } catch (err) {
       console.error("deleteGuarantor error", err);
-      setToast("Error deleting guarantor.", "danger");
+      const errorMsg = err.message || err.Message || "Error deleting guarantor.";
+      setToast(errorMsg, "danger");
     } finally {
       state.isBusy = false;
       updateActionButtons();
@@ -438,6 +668,22 @@
       qs("#clientSearchId")?.focus();
     }, 500);
   }
+
+  // Client Search Pagination State
+  let clientSearchState = {
+    allResults: [],
+    currentPage: 0,
+    pageSize: 5,
+    get totalPages() { return Math.ceil(this.allResults.length / this.pageSize); }
+  };
+
+  // Guarantor Search Pagination State
+  let guarantorSearchState = {
+    allResults: [],
+    currentPage: 0,
+    pageSize: 5,
+    get totalPages() { return Math.ceil(this.allResults.length / this.pageSize); }
+  };
 
   async function handleClientSearch(e) {
     if (e) e.preventDefault();
@@ -472,7 +718,10 @@
       loader.classList.add("d-none");
 
       if (results && results.length > 0) {
-        renderClientResults(results);
+        clientSearchState.allResults = results;
+        clientSearchState.currentPage = 0;
+        displayClientSearchPage();
+        updateClientSearchPagination();
       } else {
         emptyMsg.classList.remove("d-none");
         emptyMsg.textContent = "No clients found matching the criteria.";
@@ -485,6 +734,40 @@
       emptyMsg.textContent = "Error occurred during search.";
       setToast("Search failed.", "danger");
     }
+  }
+
+  function displayClientSearchPage() {
+    const start = clientSearchState.currentPage * clientSearchState.pageSize;
+    const end = start + clientSearchState.pageSize;
+    const pageResults = clientSearchState.allResults.slice(start, end);
+    renderClientResults(pageResults);
+  }
+
+  function updateClientSearchPagination() {
+    const btnPrev = qs("#clientSearchPrevious");
+    const btnNext = qs("#clientSearchNext");
+    
+    if (btnPrev) btnPrev.disabled = clientSearchState.currentPage === 0;
+    if (btnNext) btnNext.disabled = clientSearchState.currentPage >= clientSearchState.totalPages - 1;
+    
+    console.log(`[ClientSearch] Page ${clientSearchState.currentPage + 1}/${clientSearchState.totalPages}, Total: ${clientSearchState.allResults.length}`);
+  }
+
+  function displayGuarantorSearchPage() {
+    const start = guarantorSearchState.currentPage * guarantorSearchState.pageSize;
+    const end = start + guarantorSearchState.pageSize;
+    const pageResults = guarantorSearchState.allResults.slice(start, end);
+    renderGuarantorResults(pageResults);
+  }
+
+  function updateGuarantorSearchPagination() {
+    const btnPrev = qs("#guarantorSearchPrevious");
+    const btnNext = qs("#guarantorSearchNext");
+    
+    if (btnPrev) btnPrev.disabled = guarantorSearchState.currentPage === 0;
+    if (btnNext) btnNext.disabled = guarantorSearchState.currentPage >= guarantorSearchState.totalPages - 1;
+    
+    console.log(`[GuarantorSearch] Page ${guarantorSearchState.currentPage + 1}/${guarantorSearchState.totalPages}, Total: ${guarantorSearchState.allResults.length}`);
   }
 
   function renderClientResults(rows) {
@@ -543,9 +826,15 @@
     }
     guarantorLookupModal.show();
 
-    // Auto-search (fetch all)
+    // Auto-search to load all records when modal opens
     handleGuarantorSearch();
 
+    // Ensure the search form is reset and ready
+    const searchForm = qs("#guarantorLookupForm");
+    if (searchForm) {
+      searchForm.reset();
+    }
+      
     setTimeout(() => {
       qs("#guarantorSearchId")?.focus();
     }, 500);
@@ -554,21 +843,8 @@
   async function handleGuarantorSearch(e) {
     if (e) e.preventDefault();
 
-    const idInput = qs("#guarantorSearchId").value.trim().toLowerCase();
+    const idInput = qs("#guarantorSearchId").value.trim(); // Keep original case
     const idMode = qs("#guarantorSearchModeId").value;
-
-    // Since we don't have explicit Name search in API usually, we fetch all (or by ID) and filter client side.
-    // If ID is provided and Mode is Exact, we use API ID.
-    // Else we might need valid "Get All" payload?
-
-    const ctx = getContext();
-    const payload = {
-      BankID: ctx.BankID,
-      OurBranchID: ctx.OurBranchID,
-      GuarantorID: "", // Fetch all?
-      OperatorID: ctx.OperatorID,
-      Direction: 0
-    };
 
     // Loading state
     const tbody = qs("#guarantorSearchResults");
@@ -580,48 +856,97 @@
     loader.classList.remove("d-none");
 
     try {
-      // Check if we can search by ID directly if exact
-      if (idInput && idMode === 'equals') {
-        payload.GuarantorID = idInput;
+      const ctx = getContext();
+      
+      // Use p_GetSearchResult to fetch guarantor records
+      // This is the same stored procedure used for all search operations
+      let whereClause = "";
+      if (idInput) {
+        // Build WHERE clause based on search mode
+        if (idMode === 'equals') {
+          whereClause = `GuarantorID = '${idInput}'`;
+        } else {
+          whereClause = `GuarantorID LIKE '%${idInput}%'`;
+        }
       }
+      
+      const payload = {
+        WhereStmt: whereClause || "",
+        TableID: "GuarantorID",
+        RefID: null,
+        PrevOrNext: 0,
+        // Include GuarantorClientTypeID filter for individuals (matching your example)
+        // Adjust if you need corporate guarantors too: "GuarantorClientTypeID IN ('I', 'C')"
+        AdvFilterString: `GuarantorClientTypeID = 'I' AND BankID = '${ctx.BankID}'`,
+        OperatorID: ctx.OperatorID,
+        ModuleID: 2090,  // Static Data module
+        OurBranchID: ctx.OurBranchID,
+        SearchKey: null,
+        LanguageID: window.Environment?.languageID || 'en'
+      };
+      
+      // DEBUG: Log the payload being sent to the API
+      console.log('[Guarantor Search] Sending p_GetSearchResult payload to API:', payload);
 
-      const response = await window.StaticDataService.getGuarantors(payload);
+      const response = await window.CoreApi.post(
+        (window.Environment?.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "") + "/api/OldAPI",
+        window.CoreApi.makeRequestEnvelope("p_GetSearchResult", payload)
+      );
+      
       loader.classList.add("d-none");
-
+      
+      console.log('[Guarantor Search] API Response received:', JSON.stringify(response, null, 2));
+      
       let rows = [];
-      if (response && response.data) rows = response.data;
-      else if (response && response.Details) rows = response.Details; // Common fallback
-
-      if (!rows || rows.length === 0) {
+      
+      // p_GetSearchResult returns data in response.data array
+      if (response && response.data && Array.isArray(response.data) && response.data.length > 0) {
+        // Filter out the response metadata (usually the last item has EventID, UpdateCount, etc.)
+        rows = response.data.filter(r => r.GuarantorID && r.GuarantorID.trim() !== "");
+        console.log('[Guarantor Search] Found guarantor records in response.data (' + rows.length + ' records)');
+      }
+      // Fallback: check if response has Details
+      else if (response && response.Details && Array.isArray(response.Details) && response.Details.length > 0) {
+        rows = response.Details.filter(r => r.GuarantorID && r.GuarantorID.trim() !== "");
+        if (rows.length > 0) {
+          console.log('[Guarantor Search] Found guarantor records in response.Details (' + rows.length + ' records)');
+        }
+      }
+      
+      // Ensure rows is always an array
+      if (!Array.isArray(rows)) {
+        rows = [];
+      }
+      
+      console.log('[Guarantor Search] Total guarantor records found: ' + rows.length);
+      
+      if (rows.length === 0) {
         emptyMsg.classList.remove("d-none");
-        emptyMsg.textContent = "No records found.";
+        if (idInput) {
+          emptyMsg.textContent = `No guarantor found with ID: ${idInput}. Verify the ID exists in the system.`;
+        } else {
+          emptyMsg.innerHTML = `
+            <div style="padding: 20px; text-align: center;">
+              <p><strong>No guarantor records found.</strong></p>
+              <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                To add a new guarantor, use the <strong>Add</strong> button in the main form.
+              </p>
+              <p style="font-size: 0.85em; color: #999; margin-top: 5px;">
+                If you expect to see guarantors here, check if records exist in the database 
+                or contact your system administrator.
+              </p>
+            </div>
+          `;
+        }
+        console.warn('[Guarantor Search] No guarantor data found. Check database for guarantor records.');
         return;
       }
 
-      // Client-side filtering because API likely returns list
-      if (idInput) {
-        rows = rows.filter(r => {
-          const rId = (r.GuarantorID || r.GuarantorId || "").toLowerCase();
-          if (idMode === 'equals') return rId === idInput;
-          return rId.includes(idInput);
-        });
-      }
-
-      // If we added Name filter to UI, we should filter here too?
-      // The Modal has 'guarantorSearchName'.
-      // Let's implement name search filtering too? user didn't explicitly ask but UI has it?
-      // Wait, I didn't add Name inputs to UI in HTML above?
-      // Ah, I only added "Guarantor ID" input in HTML in Step 3?
-      // Inspecting HTML replacement in Call 2:
-      // "Guarantor ID" input block is there. 
-      // I missed adding "Guarantor Name" input block in Call 2 replacement content!
-      // The user said "columns for results" but also "search modal... referencing how we did relevant ID".
-      // I should probably have Name search input too.
-      // Filter by Name logic:
-      // const nameInput = qs("#guarantorSearchName")?.value.trim().toLowerCase();
-      // if (nameInput) rows = rows.filter(...)
-
-      renderGuarantorResults(rows);
+      // Store results and show first page
+      guarantorSearchState.allResults = rows;
+      guarantorSearchState.currentPage = 0;
+      displayGuarantorSearchPage();
+      updateGuarantorSearchPagination();
 
     } catch (err) {
       console.error("Guarantor search error", err);
@@ -634,24 +959,22 @@
   function renderGuarantorResults(rows) {
     const tbody = qs("#guarantorSearchResults");
     if (!tbody) return;
-
-    tbody.innerHTML = rows.map(row => {
-      const id = row.GuarantorID || row.GuarantorId || "";
-      const name = row.GuarantorRelevantName || row.RelevantName || row.Name || row.GuarantorName || ""; // Adjust based on API response
-      // Note: GuarantorName typically comes from relevant ID join, usually 'RelevantName'. 
-      // But sometimes 'GuarantorRelevantID' is the link.
-      // Let's look at `mapDataToForm` usage or API response structure if known.
-      // In `fetchGuarantor` we map data. 
-      // `RelevantName` is commonly the field.
-
-      const type = row.GuarantorTypeID || row.GuarantorTypeId || "";
-
-      if (!id) return "";
-
-      const safeId = id.replace(/'/g, "\\'");
-      const safeName = name.replace(/'/g, "\\'");
-
-      return `
+    
+    // Ensure rows is valid and map over it
+    tbody.innerHTML = Array.isArray(rows) ?
+      rows.map(row => {
+        // Extract guarantor data from the API response
+        const id = row.GuarantorID || '';
+        const name = row.GuarantorName || row.ReleventName || row.RelevantName || '';
+        const type = row.GuarantorType || row.GuarantorTypeID || '';
+        
+        // Skip rows without ID
+        if (!id) return '';
+        
+        const safeId = id.replace(/'/g, "\\'");
+        const safeName = name.replace(/'/g, "\\'");
+        
+        return `
             <tr>
                 <td>${id}</td>
                 <td>${name}</td>
@@ -663,7 +986,7 @@
                 </td>
             </tr>
           `;
-    }).join("");
+      }).join("") : '';
   }
 
   window.selectLookupGuarantor = (id) => {
@@ -704,26 +1027,47 @@
       const select = qs("#GuarantorTypeId");
       if (!select) return;
 
-      const url = (window.Environment?.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "") + "/api/OldAPI";
-      const apiEnvelope = window.CoreApi.makeRequestEnvelope("p_GetSystemCodes", { CodeID: "GuarantorTypeID" });
-
       let rawList = [];
-      try {
-        const resp = await window.CoreApi.post(url, apiEnvelope);
-        if (resp.success && Array.isArray(resp.data)) rawList = resp.data;
-        else if (resp.Details && Array.isArray(resp.Details)) rawList = resp.Details;
-      } catch (e) {
-        console.warn("Direct call failed, using LookupService fallback", e);
+      
+      // Try LookupService first as it handles all required parameters
+      if (window.LookupService) {
+        try {
+          console.log('[GuarantorTypes] Fetching from LookupService');
+          rawList = await window.LookupService.getSystemCodeOptions("GuarantorTypeID");
+          console.log('[GuarantorTypes] LookupService response:', rawList);
+        } catch (e) {
+          console.warn("LookupService call failed:", e);
+        }
       }
 
-      if (rawList.length === 0 && window.LookupService) {
-        rawList = await window.LookupService.getSystemCodeOptions("GuarantorTypeID");
+      // Fallback: Try direct API call if LookupService fails
+      if (rawList.length === 0) {
+        try {
+          const branchId = (typeof session !== 'undefined' && session?.branchID) || window.Environment?.branchID || "0101";
+          const operatorId = (typeof session !== 'undefined' && session?.operatorID) || "ADMIN";
+          const url = (window.Environment?.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "") + "/api/OldAPI";
+          const apiEnvelope = window.CoreApi.makeRequestEnvelope("p_GetSystemCodes", { 
+            ID: "GuarantorTypeID",
+            OurBranchID: branchId,
+            OperatorID: operatorId
+          });
+
+          const resp = await window.CoreApi.post(url, apiEnvelope);
+          console.log('[GuarantorTypes] Direct API Response:', resp);
+          if (resp.success && Array.isArray(resp.data)) rawList = resp.data;
+          else if (resp.Details && Array.isArray(resp.Details)) rawList = resp.Details;
+        } catch (e) {
+          console.warn("Direct API call failed:", e);
+        }
       }
+
+      console.log('[GuarantorTypes] Raw list from API:', rawList);
 
       const uniqueMap = new Map();
       for (const item of rawList) {
         const label = (item.CodeDescription || item.Description || item.description || item.label || item.Label || "").trim();
         const value = (item.SubCodeID || item.Code || item.code || item.value || item.Value || "").trim();
+        console.log('[GuarantorTypes] Processing item:', { raw: item, label, value });
         if (!label || !value) continue;
         const lowerLabel = label.toLowerCase();
         if (!uniqueMap.has(lowerLabel)) uniqueMap.set(lowerLabel, { label, value });
@@ -731,6 +1075,8 @@
 
       const uniqueTypes = Array.from(uniqueMap.values());
       uniqueTypes.sort((a, b) => a.label.localeCompare(b.label));
+
+      console.log('[GuarantorTypes] Final dropdown options:', uniqueTypes);
 
       select.innerHTML = '<option value="">--Select--</option>';
       uniqueTypes.forEach(t => {
@@ -751,6 +1097,29 @@
         if (btn.disabled) return;
         const next = btn.getAttribute("data-shell-mode");
         if (!next || !MODES[next.toUpperCase()]) return;
+        
+        // Validate View mode - require Guarantor ID
+        if (next === "View") {
+          const idInput = qs("#GuarantorID");
+          if (!idInput || !idInput.value || idInput.value.trim() === "") {
+            setToast("Please enter a Guarantor ID", "warning");
+            return;
+          }
+          // Fetch the guarantor record
+          fetchGuarantor(idInput.value.trim(), 0);
+          return;
+        }
+        
+        // Add toast message for Edit mode
+        if (next === "Edit") {
+          setToast("Record in edit mode. Make your changes and save.", "info");
+        }
+        
+        // Add toast message for Add mode
+        if (next === "Add") {
+          setToast("Adding a new guarantor record.", "info");
+        }
+        
         setMode(MODES[next.toUpperCase()]);
       });
     });
@@ -764,17 +1133,20 @@
     qs('[data-mg-action="cancel"]')?.addEventListener("click", () => {
       const btn = qs('[data-mg-action="cancel"]');
       if (btn?.disabled) return;
+      
+      // Always clear all fields when cancel is clicked
+      const form = qs("#maintain-guarantors-form");
+      clearForm(form);
+      
+      // Reset state
+      state.hasLoaded = false;
+      state.canAddFromId = false;
+      state.currentId = "";
+      state.lastLoadedRow = null;
+      
+      // Set to VIEW mode
       setMode(MODES.VIEW);
-      // If we have a currentId, reload it, otherwise clear? 
-      if (state.currentId) {
-        fetchGuarantor(state.currentId, 0);
-      } else {
-        // Clear form fully
-        clearForm(qs("#maintain-guarantors-form"));
-        state.canAddFromId = false;
-        state.hasLoaded = false;
-        updateActionButtons();
-      }
+      setToast("Changes cancelled.", "info");
     });
 
     // Old direct search logic replaced/modified:
@@ -789,6 +1161,25 @@
     qs("#guarantorSearchRefresh")?.addEventListener("click", () => {
       qs("#guarantorLookupForm")?.reset();
       handleGuarantorSearch();
+    });
+
+    // Guarantor Search Pagination
+    qs("#guarantorSearchPrevious")?.addEventListener("click", () => {
+      if (guarantorSearchState.currentPage > 0) {
+        guarantorSearchState.currentPage--;
+        displayGuarantorSearchPage();
+        updateGuarantorSearchPagination();
+        console.log(`[GuarantorSearch] Navigated to page ${guarantorSearchState.currentPage + 1}`);
+      }
+    });
+
+    qs("#guarantorSearchNext")?.addEventListener("click", () => {
+      if (guarantorSearchState.currentPage < guarantorSearchState.totalPages - 1) {
+        guarantorSearchState.currentPage++;
+        displayGuarantorSearchPage();
+        updateGuarantorSearchPagination();
+        console.log(`[GuarantorSearch] Navigated to page ${guarantorSearchState.currentPage + 1}`);
+      }
     });
 
     // Client Lookup Modal Trigger
@@ -834,11 +1225,19 @@
 
     qs('[data-mg-nav="prev"]')?.addEventListener("click", () => {
       const btn = qs('[data-mg-nav="prev"]');
-      if (!btn.disabled) fetchGuarantor(state.currentId, 2);
+      const guarantorIdField = qs("#GuarantorID");
+      if (!btn.disabled && guarantorIdField?.value) {
+        console.log('[Navigation] Previous clicked, GuarantorID:', guarantorIdField.value);
+        fetchGuarantor(guarantorIdField.value.trim(), 1);
+      }
     });
     qs('[data-mg-nav="next"]')?.addEventListener("click", () => {
       const btn = qs('[data-mg-nav="next"]');
-      if (!btn.disabled) fetchGuarantor(state.currentId, 1);
+      const guarantorIdField = qs("#GuarantorID");
+      if (!btn.disabled && guarantorIdField?.value) {
+        console.log('[Navigation] Next clicked, GuarantorID:', guarantorIdField.value);
+        fetchGuarantor(guarantorIdField.value.trim(), 2);
+      }
     });
 
     qs("#btnClientLookup")?.addEventListener("click", () => {
@@ -852,6 +1251,25 @@
     qs("#clientSearchRefresh")?.addEventListener("click", () => {
       qs("#clientLookupForm")?.reset();
       handleClientSearch(); // Search with empty => maybe defaults to nothing or all?
+    });
+
+    // Client Search Pagination
+    qs("#clientSearchPrevious")?.addEventListener("click", () => {
+      if (clientSearchState.currentPage > 0) {
+        clientSearchState.currentPage--;
+        displayClientSearchPage();
+        updateClientSearchPagination();
+        console.log(`[ClientSearch] Navigated to page ${clientSearchState.currentPage + 1}`);
+      }
+    });
+
+    qs("#clientSearchNext")?.addEventListener("click", () => {
+      if (clientSearchState.currentPage < clientSearchState.totalPages - 1) {
+        clientSearchState.currentPage++;
+        displayClientSearchPage();
+        updateClientSearchPagination();
+        console.log(`[ClientSearch] Navigated to page ${clientSearchState.currentPage + 1}`);
+      }
     });
   }
 

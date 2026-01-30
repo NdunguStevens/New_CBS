@@ -223,6 +223,7 @@
         // Skip inputs marked with data-no-flatpickr
         if (input.hasAttribute('data-no-flatpickr')) continue;
         if (input.hasAttribute('data-date-picker')) continue;
+        if (input.hasAttribute('data-native-date')) continue;
         input.type = 'text';
         input.setAttribute('data-date-picker', '');
         if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', 'dd mmm yyyy');
@@ -239,8 +240,12 @@
       const id = el.getAttribute('id') || '';
       const name = el.getAttribute('name') || '';
       if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
+<<<<<<< HEAD
+      if (el.hasAttribute('data-native-date')) continue;
+=======
       // Skip inputs marked with data-no-flatpickr
       if (el.hasAttribute('data-no-flatpickr')) continue;
+>>>>>>> de3206b329f76df5204cfa4678d041547f3855b9
       if (!el.hasAttribute('data-date-picker')) {
         el.setAttribute('data-date-picker', '');
         if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'dd mmm yyyy');
