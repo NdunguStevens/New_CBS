@@ -4201,12 +4201,106 @@ body[data-page="loan-maintenance-sub"] .lutil-mid-btn {
   color: #4b5563;
 }
 
+body[data-page="loan-maintenance-sub"] .lutil-top {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 10px;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-top__bar {
+  height: 18px;
+  background: #0b63b5;
+  margin: -10px -10px 10px;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-box {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 10px;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-box .lm-section-header {
+  margin: -10px -10px 10px;
+}
+
 body[data-page="loan-maintenance-sub"] .lutil-grid {
   border: 1px solid rgba(74, 163, 223, 0.55);
   background: #ffffff;
-  flex: 1;
-  min-height: 220px;
+  flex: 0 0 auto;
   min-width: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-grid .lm-section-header {
+  margin: 0;
+}
+
+/* Flexible table wrapper - grows with content, scrolls when needed */
+body[data-page="loan-maintenance-sub"] .lutil-grid .table-responsive {
+  max-height: 250px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+/* Small grid table with proper column widths for visibility */
+body[data-page="loan-maintenance-sub"] .lutil-grid table {
+  width: auto;
+  min-width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Column width specifications for better readability */
+body[data-page="loan-maintenance-sub"] .lutil-grid th,
+body[data-page="loan-maintenance-sub"] .lutil-grid td {
+  white-space: nowrap;
+  min-width: 80px;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-grid th:first-child,
+body[data-page="loan-maintenance-sub"] .lutil-grid td:first-child {
+  min-width: 70px;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-grid thead th {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1f2937;
+  background: #f1f5f9;
+  border-bottom: 1px solid rgba(74, 163, 223, 0.35);
+  vertical-align: middle;
+  text-align: left;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-grid tbody td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+body[data-page="loan-maintenance-sub"] [data-lutil-rows] tr {
+  cursor: pointer;
+}
+
+body[data-page="loan-maintenance-sub"] [data-lutil-rows] tr.table-active {
+  outline: 2px solid rgba(11, 99, 181, 0.55);
+  outline-offset: -2px;
+  background-color: #cfe2ff !important;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-bts {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-bts .lm-section-header {
+  margin: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-bts > .container-fluid {
+  padding: 10px;
 }
 
 body[data-page="loan-maintenance-sub"] .lutil-footer {
@@ -4257,6 +4351,37 @@ body[data-page="loan-maintenance-sub"] .lutil-action-btn--primary {
   border: 2px solid #0b63b5;
   background: #d7d7d7;
   color: #111827;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-action-btn--danger {
+  border: 1px solid #dc3545;
+  background: #d7d7d7;
+  color: #dc3545;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-action-btn--danger:hover {
+  background: #f8d7da;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-action-btn--save {
+  border: 2px solid #0b63b5;
+  background: #d7d7d7;
+  color: #111827;
+}
+
+/* Horizontal form buttons container */
+body[data-page="loan-maintenance-sub"] .lutil-form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+body[data-page="loan-maintenance-sub"] .lutil-form-buttons .lutil-action-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 12px;
 }
 
 /* Loan Legal Remarks (DataEntry subwindow screen) */
