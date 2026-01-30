@@ -49,7 +49,7 @@
 
     const modalHTML = `
           <div class="modal fade" id="${modalId}" tabindex="-1">
-            <div class="modal-dialog modal-xl">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="--bs-modal-width: 50vw;">
               <div class="modal-content">
                 <div class="modal-header">
                   <h5 class="modal-title">${label} Search Results (${results.length})</h5>

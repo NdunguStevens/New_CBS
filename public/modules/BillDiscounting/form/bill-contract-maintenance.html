@@ -17,16 +17,20 @@
       <span class="tf-title-text">Bill Contract Maintenance/Liquidation/Cancellation</span>
     </div>
     <div class="tf-title-bar-right" aria-label="Window controls" style="pointer-events: auto;">
-      <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh" aria-label="Refresh" style="pointer-events: auto; cursor: pointer;">
+      <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh" aria-label="Refresh"
+        style="pointer-events: auto; cursor: pointer;">
         <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
       </button>
-      <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize" aria-label="Minimize" style="pointer-events: auto; cursor: pointer;">
+      <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize" aria-label="Minimize"
+        style="pointer-events: auto; cursor: pointer;">
         <i class="bi bi-dash-lg" aria-hidden="true"></i>
       </button>
-      <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize" aria-label="Maximize" style="pointer-events: auto; cursor: pointer;">
+      <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize" aria-label="Maximize"
+        style="pointer-events: auto; cursor: pointer;">
         <i class="bi bi-square" aria-hidden="true"></i>
       </button>
-      <button type="button" class="tf-title-btn" data-action="close" title="Close" aria-label="Close" style="color: #dc3545; pointer-events: auto; cursor: pointer;">
+      <button type="button" class="tf-title-btn" data-action="close" title="Close" aria-label="Close"
+        style="color: #dc3545; pointer-events: auto; cursor: pointer;">
         <i class="bi bi-x-lg" aria-hidden="true"></i>
       </button>
     </div>
@@ -74,7 +78,7 @@
             <i class="bi bi-chevron-down nav-chevron"></i>
           </button>
           <div class="nav-items">
-            <button type="button" class="nav-item" data-open-parent-modal="billSanctionDetailsModal">
+            <button type="button" class="nav-item" data-bs-toggle="modal" data-bs-target="#billSanctionDetailsInline">
               <i class="bi bi-info-circle"></i>
               <span>Sanction Details</span>
             </button>
@@ -88,6 +92,7 @@
 
       <!-- Main Content -->
       <main class="content">
+        <div id="billContractToast" class="alert d-none mb-3" role="alert"></div>
         <form id="bill-contract-form" class="form" novalidate>
           <!-- Identifiers Card -->
           <section class="card">
@@ -98,8 +103,11 @@
               <div class="form-control-group">
                 <label class="form-label"><span>Branch ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="e.g. 0101" readonly>
-                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name" readonly>
+                  <input type="text" class="form-control segment-id" name="BranchID" placeholder="e.g. 0101">
+                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name"
+                    readonly>
+                  <button type="button" class="btn-inline-search" data-branch-search title="Search Branch"><i
+                      class="bi bi-search"></i></button>
                   <span id="contract-branch-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -201,7 +209,8 @@
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Interest Rate</span></label>
-                <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.0000" data-format-rate>
+                <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.0000"
+                  data-format-rate>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Exchange Rate</span></label>
@@ -261,19 +270,23 @@
             <div class="card-body form-grid two-col">
               <div class="form-control-group">
                 <label class="form-label"><span>Client Limit</span></label>
-                <input type="text" class="form-control text-end" name="ClientLimit" readonly placeholder="0.00" data-format-amount>
+                <input type="text" class="form-control text-end" name="ClientLimit" readonly placeholder="0.00"
+                  data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Account Limit</span></label>
-                <input type="text" class="form-control text-end" name="AccountLimit" readonly placeholder="0.00" data-format-amount>
+                <input type="text" class="form-control text-end" name="AccountLimit" readonly placeholder="0.00"
+                  data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Drawing Power</span></label>
-                <input type="text" class="form-control text-end" name="DrawingPower" readonly placeholder="0.00" data-format-amount>
+                <input type="text" class="form-control text-end" name="DrawingPower" readonly placeholder="0.00"
+                  data-format-amount>
               </div>
               <div class="form-control-group">
                 <label class="form-label"><span>Client Limit Expiry</span></label>
-                <input type="text" class="form-control" name="ClientLimitExpiry" data-format-date placeholder="DD/MMM/YYYY" readonly>
+                <input type="text" class="form-control" name="ClientLimitExpiry" data-format-date
+                  placeholder="DD/MMM/YYYY" readonly>
               </div>
             </div>
           </section>
@@ -298,16 +311,19 @@
                 <div class="form-control-group">
                   <label class="form-label"><span>Margin Account</span></label>
                   <div class="input-segmented">
-                    <input type="text" class="form-control segment-id" name="MarginAccount" placeholder="Margin Account ID">
+                    <input type="text" class="form-control segment-id" name="MarginAccount"
+                      placeholder="Margin Account ID">
                     <div class="segment-divider"></div>
-                    <input type="text" class="form-control segment-desc" name="MarginAccountName" placeholder="Account Name" readonly>
+                    <input type="text" class="form-control segment-desc" name="MarginAccountName"
+                      placeholder="Account Name" readonly>
                     <button type="button" class="btn-inline-search" data-margin-account-search><i
                         class="bi bi-search"></i></button>
                   </div>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label"><span>Margin Amount/Percentage</span></label>
-                  <input type="text" class="form-control text-end" name="MarginAmount" placeholder="0.00" data-format-amount>
+                  <input type="text" class="form-control text-end" name="MarginAmount" placeholder="0.00"
+                    data-format-amount>
                 </div>
                 <div class="form-control-group">
                   <label class="form-label"><span>Account Margin Amount</span></label>
@@ -319,7 +335,8 @@
                   <div class="input-segmented">
                     <input type="text" class="form-control segment-id" name="MarginCurrency" placeholder="Currency ID">
                     <div class="segment-divider"></div>
-                    <input type="text" class="form-control segment-desc" name="MarginCurrencyName" placeholder="Currency Name" readonly>
+                    <input type="text" class="form-control segment-desc" name="MarginCurrencyName"
+                      placeholder="Currency Name" readonly>
                     <button type="button" class="btn-inline-search" data-margin-currency-search><i
                         class="bi bi-search"></i></button>
                   </div>
@@ -348,15 +365,18 @@
               </div>
               <div class="form-control-group">
                 <label class="form-label text-muted small">Created On</label>
-                <input type="text" name="CreatedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+                <input type="text" name="CreatedOn" class="form-control form-control-sm" data-format-date
+                  placeholder="DD/MMM/YYYY" readonly>
               </div>
               <div class="form-control-group">
                 <label class="form-label text-muted small">Modified On</label>
-                <input type="text" name="ModifiedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+                <input type="text" name="ModifiedOn" class="form-control form-control-sm" data-format-date
+                  placeholder="DD/MMM/YYYY" readonly>
               </div>
               <div class="form-control-group">
                 <label class="form-label text-muted small">Supervised On</label>
-                <input type="text" name="SupervisedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+                <input type="text" name="SupervisedOn" class="form-control form-control-sm" data-format-date
+                  placeholder="DD/MMM/YYYY" readonly>
               </div>
             </div>
           </section>
@@ -380,6 +400,21 @@
           </div>
         </div>
 
+        <!-- Inline Sanction Details Modal -->
+        <div class="modal fade" id="billSanctionDetailsInline" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 60vw; width: 60vw;">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Account Sanction Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body p-0" style="height: 65vh; overflow: hidden;">
+                <iframe src="bill-sanction-details.html" title="Account Sanction Details" class="w-100 h-100 border-0"></iframe>
+              </div>
+            </div>
+          </div>
+  
+        </div>
         <div class="mt-auto d-flex flex-column gap-2">
           <p class="small fw-bold text-muted mb-2 px-2">Workflow</p>
           <button type="button" class="action-btn view" data-shell-mode="View">
