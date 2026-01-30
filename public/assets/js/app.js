@@ -332,13 +332,13 @@ const START_MENU_REGISTRY = {
     title: "Static Data",
     items: [
       { label: "Officers Maintenance", icon: "fas fa-user-tie", modalId: "officersMaintenanceModal" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "regionMaintenanceModal" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking", modalId: "changeOfficerPortfolioModal" },
       { label: "Branch Settings", icon: "fas fa-sliders", modalId: "branchSettingsModal" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank", modalId: "maintainBanksModal" },
-      { label: "Insurance companies", icon: "fas fa-shield" },
+      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompanyModal" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield", modalId: "maintainGuarantorsModal" },
@@ -1279,6 +1279,13 @@ function initLegacyModuleDashboard() {
     if (!modalEl) return;
     const dialog = modalEl.querySelector(".modal-dialog");
     if (!dialog) return;
+
+    // Reset any drag positioning so maximize can take full control.
+    dialog.style.removeProperty("position");
+    dialog.style.removeProperty("left");
+    dialog.style.removeProperty("top");
+    dialog.style.removeProperty("margin");
+
     const isMaximized = dialog.classList.toggle("is-maximized");
     const icon = trigger?.querySelector("i");
     if (icon) {
@@ -1402,6 +1409,57 @@ function initLegacyModuleDashboard() {
   window.closeModalWindow = closeModalWindow;
 
   document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
+    // Enable dragging windows by grabbing their header.
+    // We do this once per modal via a data flag.
+    if (!modalEl.dataset.dragEnabled) {
+      modalEl.dataset.dragEnabled = "true";
+
+      const header = modalEl.querySelector(".modal-header");
+      const dialog = modalEl.querySelector(".modal-dialog");
+
+      if (header && dialog) {
+        const startDrag = (event) => {
+          // Only primary button drags.
+          if (event.button !== 0) return;
+          // Don't start drag from window controls.
+          if (event.target.closest("[data-window-controls], .window-controls, .window-control")) return;
+          // Don't drag when maximized.
+          if (dialog.classList.contains("is-maximized")) return;
+
+          const rect = dialog.getBoundingClientRect();
+          const startX = event.clientX;
+          const startY = event.clientY;
+          const originLeft = rect.left;
+          const originTop = rect.top;
+
+          // Switch to fixed positioning for consistent dragging.
+          dialog.style.position = "fixed";
+          dialog.style.margin = "0";
+          dialog.style.left = `${originLeft}px`;
+          dialog.style.top = `${originTop}px`;
+
+          const onMove = (moveEvent) => {
+            const dx = moveEvent.clientX - startX;
+            const dy = moveEvent.clientY - startY;
+            dialog.style.left = `${originLeft + dx}px`;
+            dialog.style.top = `${originTop + dy}px`;
+          };
+
+          const onUp = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            header.releasePointerCapture?.(event.pointerId);
+          };
+
+          header.setPointerCapture?.(event.pointerId);
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp, { once: true });
+        };
+
+        header.addEventListener("pointerdown", startDrag);
+      }
+    }
+
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
@@ -1444,6 +1502,14 @@ function initLegacyModuleDashboard() {
         removeTaskbarButton(modalEl.id);
         const dialog = modalEl.querySelector(".modal-dialog");
         dialog?.classList.remove("is-maximized");
+
+        // Clear any drag positioning when the window closes.
+        if (dialog) {
+          dialog.style.removeProperty("position");
+          dialog.style.removeProperty("left");
+          dialog.style.removeProperty("top");
+          dialog.style.removeProperty("margin");
+        }
       }
       setTaskbarState(modalEl.id, false);
       delete modalEl.dataset.windowState;

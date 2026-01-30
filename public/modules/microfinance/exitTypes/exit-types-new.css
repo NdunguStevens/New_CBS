@@ -15,6 +15,17 @@
     --radius: 3px;
     --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
     --transition: all 0.2s ease;
+
+    /* Cost Center / Client Maintenance theme variables */
+    --cm-primary-900: #0f172a;
+    --cm-primary-800: #1e3a8a;
+    --cm-primary-700: #1d4ed8;
+    --cm-primary-500: #5b9fd9;
+    --cm-secondary-500: #8b5cf6;
+    --cm-accent-500: #10b981;
+    --cm-surface: rgba(255, 255, 255, 0.92);
+    --cm-border: rgba(91, 159, 217, 0.18);
+    --cm-shadow: 0 40px 90px rgba(15, 23, 42, 0.15);
 }
 
 * {
@@ -27,6 +38,7 @@ body {
     background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
     color: var(--text-dark);
     line-height: 1.4;
+    text-rendering: geometricPrecision;
 }
 
 .module-shell {
@@ -37,7 +49,7 @@ body {
     display: grid;
     grid-template-columns: 1fr 120px;
     min-height: 100vh;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.94);
     align-items: flex-start;
 }
 
@@ -45,6 +57,280 @@ body {
     flex: 1;
     padding: 10px;
     overflow: auto;
+    font-size: 13px;
+}
+
+/* --- Cost Center-like middle form styling (scoped to center content) --- */
+.exit-types-surface {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    padding: 10px;
+}
+
+.section-header {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 4px 8px;
+    font-weight: 700;
+    font-size: 10.5px;
+    margin: 6px 0 6px 0;
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+}
+
+.section-header.section-header--spaced {
+    margin-top: 12px;
+}
+
+.section-header i {
+    color: inherit;
+    font-size: 12px;
+}
+
+.exit-types-surface .form-grid {
+    row-gap: 12px;
+    column-gap: 18px;
+}
+
+.exit-types-surface .form-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.exit-types-surface .form-grid.three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cbs-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.cbs-label {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.cbs-label.required::after {
+    content: " *";
+    color: #ef4444;
+}
+
+/* Make bootstrap-like controls match the Cost Center feel */
+.exit-types-surface .form-control,
+.exit-types-surface select.form-control,
+.exit-types-surface input.form-control {
+    min-height: 1.85rem;
+    height: auto;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.78rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--cm-border);
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    box-shadow: none;
+}
+
+.exit-types-surface .form-control:focus {
+    outline: none;
+    border-color: var(--cm-primary-500);
+    box-shadow: 0 0 0 3px rgba(91, 159, 217, 0.18);
+}
+
+.exit-types-surface .form-control:disabled {
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    opacity: 1;
+    -webkit-text-fill-color: var(--cm-primary-900);
+    cursor: not-allowed;
+}
+
+/* Ensure View mode doesn't look blurred/transparent (disabled inputs often render washed out) */
+.exit-types-surface input.form-control:disabled,
+.exit-types-surface select.form-control:disabled,
+.exit-types-surface textarea.form-control:disabled,
+.exit-types-surface input:disabled,
+.exit-types-surface select:disabled,
+.exit-types-surface textarea:disabled {
+    opacity: 1;
+    filter: none;
+}
+
+.exit-types-surface .input-group {
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+}
+
+.exit-types-surface .input-group .btn {
+    min-height: 1.65rem;
+    height: auto;
+    padding: 0 0.55rem;
+    border-radius: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    line-height: 1;
+    border: 1px solid var(--cm-border);
+    background: #ffffff;
+    color: var(--cm-primary-700);
+}
+
+.exit-types-surface .input-group .btn:hover {
+    background: var(--cm-primary-500);
+    color: white;
+    border-color: var(--cm-primary-500);
+}
+
+.exit-types-surface .input-group .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+}
+
+.exit-types-surface .input-group .btn {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: none;
+}
+
+.inline-pair {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.inline-pair .inline-small {
+    max-width: 90px;
+}
+
+.exit-chargeoff-field {
+    max-width: 260px;
+    margin-top: 8px;
+}
+
+.nested-options {
+    margin: 6px 0 0 0;
+    padding: 10px 0 0 12px;
+    border-left: 2px solid var(--cm-border);
+}
+
+.cbs-check {
+    margin: 0;
+    min-height: 1.85rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cbs-check .form-check-input {
+    margin-top: 0;
+}
+
+.cbs-check .form-check-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #1f2937;
+    user-select: none;
+}
+
+/* Behind The Scene (screenshot-style) */
+.behind-scene-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 6px;
+}
+
+.mini-panel {
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.mini-panel-header {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    font-weight: 700;
+    font-size: 10.5px;
+    padding: 3px 8px;
+}
+
+.mini-panel-body {
+    padding: 8px;
+    background: #ffffff;
+}
+
+.mini-form-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    margin: 0 0 10px 0;
+}
+
+.mini-form-row:last-child {
+    margin-bottom: 0;
+}
+
+.mini-label {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    text-align: left;
+    padding-right: 0;
+    white-space: nowrap;
+}
+
+.mini-input {
+    min-height: 1.85rem;
+    height: auto;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 0.25rem;
+    border: 1px solid var(--cm-border);
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    box-shadow: none;
+}
+
+.behind-scene-audit {
+    margin-top: 10px;
+}
+
+.behind-audit-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+@media (max-width: 992px) {
+    .behind-scene-panels {
+        grid-template-columns: 1fr;
+    }
+    .behind-audit-row {
+        grid-template-columns: 1fr;
+    }
+    .mini-form-row {
+        margin-bottom: 10px;
+    }
 }
 
 /* Status Messages */

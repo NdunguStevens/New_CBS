@@ -318,6 +318,15 @@
   }
 
   /**
+   * Load exit type service
+   * @returns {Promise} Resolves when exit type service is loaded
+   */
+  async function loadExitTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/microfinance/exitTypeService.js'));
+  }
+
+  /**
    * Load unlock system record locks service
    * @returns {Promise} Resolves when unlock service is loaded
    */
@@ -434,8 +443,13 @@
     try {
       await loadScript(assetUrl('services/otherModules/otherModulesService.js'));
     } catch (error) {
-      // Some branches use a hyphenated folder name.
-      await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
+      try {
+        // Some branches use a hyphenated folder name.
+        await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
+      } catch (error2) {
+        // Some branches use a singular folder name.
+        await loadScript(assetUrl('services/otherModuleService/otherModuleService.js'));
+      }
     }
   }
 
@@ -739,6 +753,7 @@
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
+    loadExitTypeService,
     
     loadCommonServices,
     loadUIComponents,

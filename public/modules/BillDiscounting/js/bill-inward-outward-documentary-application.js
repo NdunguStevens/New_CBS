@@ -1543,10 +1543,20 @@
 
     // Default BillDate and ExpiryDueDate to today if empty (native date input format yyyy-MM-dd)
     const todayStr = new Date().toISOString().slice(0, 10);
-    const billDateInput = form?.querySelector('[name="BillDate"]');
-    const dueDateInput = form?.querySelector('[name="ExpiryDueDate"]');
+    const billDateInput = form?.querySelector('[name="BillDate"], #BillDate');
+    const dueDateInput = form?.querySelector('[name="ExpiryDueDate"], #ExpiryDueDate');
     if (billDateInput && !billDateInput.value) billDateInput.value = todayStr;
     if (dueDateInput && !dueDateInput.value) dueDateInput.value = todayStr;
+
+    // Additional date fields on consolidated in/out page: default to today if empty
+    const receivedDate = form?.querySelector('#ReceivedDate');
+    const letterDated = form?.querySelector('#LetterDated');
+    const acknowledgementDate = form?.querySelector('#AcknowledgementDate');
+    const partDate = form?.querySelector('#PartDate');
+    if (receivedDate && !receivedDate.value) receivedDate.value = todayStr;
+    if (letterDated && !letterDated.value) letterDated.value = todayStr;
+    if (acknowledgementDate && !acknowledgementDate.value) acknowledgementDate.value = todayStr;
+    if (partDate && !partDate.value) partDate.value = todayStr;
 
     // Calendar toggle buttons: open native date picker if supported
     const dateToggleButtons = form?.querySelectorAll('[data-date-toggle]');
@@ -1554,7 +1564,12 @@
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         const fieldName = btn.getAttribute('data-date-toggle');
-        const input = form?.querySelector(`[name="${fieldName}"]`);
+        // Try name, then id, then previousElementSibling
+        let input = form?.querySelector(`[name="${fieldName}"]`);
+        if (!input) input = form?.querySelector(`#${CSS.escape(fieldName)}`);
+        if (!input && btn.previousElementSibling && btn.previousElementSibling.tagName === 'INPUT') {
+          input = btn.previousElementSibling;
+        }
         if (input) {
           try {
             if (typeof input.showPicker === 'function') {

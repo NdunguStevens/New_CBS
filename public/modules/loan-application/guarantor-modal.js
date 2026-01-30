@@ -1,5 +1,15 @@
 // Guarantor Modal JavaScript
 
+// Get services - will be available after script loads
+let LookupService;
+
+function getLookupService() {
+    if (!LookupService) {
+        LookupService = window.LookupService || window.parent?.LookupService;
+    }
+    return LookupService;
+}
+
 function showMessage(message, type = 'info') {
     if (window.parent && window.parent.NotificationService) {
         window.parent.NotificationService.showToast(message, type);
@@ -11,7 +21,50 @@ function showMessage(message, type = 'info') {
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
     initializeGuarantorModal();
+    // Wait a bit for services to load
+    setTimeout(loadGuarantorTypes, 100);
 });
+
+/**
+ * Load Guarantor Types from database
+ */
+async function loadGuarantorTypes() {
+    try {
+        console.log('[GuarantorModal] Loading guarantor types...');
+        
+        const service = getLookupService();
+        if (!service) {
+            console.error('[GuarantorModal] LookupService not available');
+            showMessage('Service not available. Please refresh the page.', 'error');
+            return;
+        }
+
+        const guarantorTypes = await service.getGuarantorTypes();
+        console.log('[GuarantorModal] Guarantor types loaded:', guarantorTypes);
+        
+        const selectElement = document.getElementById('guarantorType');
+        if (!selectElement) {
+            console.error('[GuarantorModal] Guarantor Type select element not found');
+            return;
+        }
+
+        // Clear existing options except the first one
+        selectElement.innerHTML = '<option value="">Select Guarantor Type</option>';
+        
+        // Populate with database options
+        guarantorTypes.forEach(type => {
+            const option = document.createElement('option');
+            option.value = type.value;
+            option.textContent = type.label;
+            selectElement.appendChild(option);
+        });
+
+        console.log('[GuarantorModal] Guarantor type dropdown populated');
+    } catch (error) {
+        console.error('[GuarantorModal] Error loading guarantor types:', error);
+        showMessage('Failed to load guarantor types', 'error');
+    }
+}
 
 // Initialize modal handlers
 function initializeGuarantorModal() {
@@ -28,9 +81,9 @@ function initializeGuarantorModal() {
     }
 
     // Search button handler
-    const searchBtn = document.querySelector('.btn-search');
-    if (searchBtn) {
-        searchBtn.addEventListener('click', handleSearchGuarantor);
+    const btnSearchGuarantor = document.getElementById('btnSearchGuarantor');
+    if (btnSearchGuarantor) {
+        btnSearchGuarantor.addEventListener('click', openGuarantorSearchModal);
     }
 
     // Guarantor type change handler
@@ -53,6 +106,50 @@ function initializeGuarantorModal() {
     if (saveBtn) saveBtn.addEventListener('click', handleSave);
     if (cancelBtn) cancelBtn.addEventListener('click', handleCancel);
     if (backBtn) backBtn.addEventListener('click', handleBack);
+}
+
+/**
+ * Open guarantor search modal
+ */
+function openGuarantorSearchModal() {
+    console.log('[GuarantorModal] Opening guarantor search modal...');
+    
+    // Check if bootstrap is available
+    if (typeof bootstrap === 'undefined') {
+        console.error('[GuarantorModal] Bootstrap is not loaded');
+        showMessage('Modal library not available. Please refresh the page.', 'error');
+        return;
+    }
+    
+    const searchModal = document.getElementById('guarantorSearchModal');
+    if (searchModal) {
+        // Modal already loaded, show it
+        try {
+            const modal = new bootstrap.Modal(searchModal);
+            modal.show();
+        } catch (error) {
+            console.error('[GuarantorModal] Error showing modal:', error);
+            showMessage('Error opening search modal', 'error');
+        }
+    } else {
+        // Modal not loaded yet, wait and try again
+        console.log('[GuarantorModal] Waiting for search modal to load...');
+        setTimeout(() => {
+            const delayedModal = document.getElementById('guarantorSearchModal');
+            if (delayedModal) {
+                try {
+                    const modal = new bootstrap.Modal(delayedModal);
+                    modal.show();
+                } catch (error) {
+                    console.error('[GuarantorModal] Error showing delayed modal:', error);
+                    showMessage('Error opening search modal', 'error');
+                }
+            } else {
+                console.error('[GuarantorModal] Guarantor search modal not found after delay');
+                showMessage('Search modal not available. Please try again.', 'error');
+            }
+        }, 500);
+    }
 }
 
 // Handle search guarantor
