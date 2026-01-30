@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loan Application</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../assets/css/styles.css">
+    <link rel="stylesheet" href="../../assets/css/maincss.css">
     <link rel="stylesheet" href="loan-application.css">
     <link rel="stylesheet" href="client-search-modal.css">
     <link rel="stylesheet" href="application-search-modal.css">
@@ -18,403 +19,481 @@
     <link rel="stylesheet" href="officer-search-modal.css">
 </head>
 <body>
-    <div class="loan-container">
-        <!-- Left Sidebar - Account Maintenance Style -->
-        <div class="loan-sidebar">
-            <div class="nav-section" data-nav-section>
-                <div class="nav-header" onclick="toggleNavSection(this)">
-                    <span class="nav-label"><i class="bi bi-pencil-square"></i>DataEntry</span>
-                    <button type="button" class="nav-arrow" aria-expanded="true"><i class="bi bi-chevron-down"></i></button>
-                </div>
-                <div class="nav-items" id="nav-dataentry">
-                    <div class="sidebar-item active" data-section="dataentry"><i class="bi bi-file-earmark-text"></i>Main Form</div>
-                    <div class="sidebar-item" data-section="charge-rates"><i class="bi bi-cash-coin"></i>Charge Rates</div>
-                    <div class="sidebar-item" data-section="loan-utilization"><i class="bi bi-pie-chart"></i>Loan Utilization</div>
-                    <div class="sidebar-item" data-section="collateral"><i class="bi bi-shield-check"></i>Collateral</div>
-                    <div class="sidebar-item" data-section="guarantor"><i class="bi bi-people"></i>Guarantor</div>
-                    <div class="sidebar-item" data-section="document"><i class="bi bi-folder2-open"></i>Document</div>
-                </div>
-            </div>
-
-            <div class="nav-section" data-nav-section>
-                <div class="nav-header" onclick="toggleNavSection(this)">
-                    <span class="nav-label"><i class="bi bi-sliders"></i>Settings</span>
-                    <button type="button" class="nav-arrow" aria-expanded="false"><i class="bi bi-chevron-down"></i></button>
-                </div>
-                <div class="nav-items" id="nav-settings" hidden>
-                    <div class="sidebar-item" data-section="user-defined-loan"><i class="bi bi-ui-checks"></i>User Defined - Loan</div>
-                    <div class="sidebar-item" data-section="user-defined"><i class="bi bi-sliders2"></i>User Defined Fields</div>
-                    <div class="sidebar-item" data-section="manual-schedule"><i class="bi bi-calendar3"></i>Manual Schedule</div>
-                    <div class="sidebar-item" data-section="repayment-accounts"><i class="bi bi-wallet2"></i>Repayment Accounts</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Content -->
-        <div class="loan-content">
-            <div class="content-scroll">
-                <!-- Account Identification Section -->
-                <div class="form-card">
-                    <div class="form-grid">
-                        <!-- Row: Branch ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="branchId" class="label-blue">Branch ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="branchId" class="form-input-segment-id" placeholder="">
-                                <input type="text" id="branchName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchBranchBtn" title="Search Branch">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Center ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="centerId" class="label-blue">Center ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="centerId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="centerName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchCenterBtn" title="Search Center">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Group ID -->
-                        <div class="form-group full-width">
-                            <label for="groupId" class="label-blue">Group ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="groupId" class="form-input" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchGroupBtn" title="Search Group">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Application ID with Date -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="applicationId" class="label-blue">Application ID</label>
-                                <div class="input-display-group">
-                                    <input type="text" id="applicationId" class="form-input-segment-id" placeholder="">
-                                    <input type="text" id="applicationName" class="form-input-segment-name" placeholder="" readonly>
-                                    <button class="search-icon-btn-inline" id="searchApplicationBtn" title="Search Application">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="applicationDate">Date</label>
-                                <input type="date" id="applicationDate" class="form-input">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Client Details Section -->
-                <div class="form-card">
-                    <div class="form-grid">
-                        <!-- Row: Client Branch ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="clientBranchId">Client Branch ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="clientBranchId" class="form-input-segment-id" placeholder="">
-                                <input type="text" id="clientBranchName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchClientBranchBtn" title="Search Branch">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Client ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="clientId" class="label-blue">Client ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="clientId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="clientName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchClientBtn" title="Search Client">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Product ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="productId" class="label-blue">Product ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="productId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="productName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchProductBtn" title="Search Product">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Main Repayment AccountID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="repaymentAccountId">Main Repayment AccountID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="repaymentAccountId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="repaymentAccountName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchRepaymentAccountBtn" title="Search Account">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Donor ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="donorId">Donor ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="donorId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="donorName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchDonorBtn" title="Search Donor">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Line Of Business | Loan Purpose -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="lineOfBusiness" class="label-blue">Line Of Business</label>
-                                <select id="lineOfBusiness" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <!-- Options loaded dynamically from database -->
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="loanPurpose" class="label-blue">Loan Purpose</label>
-                                <select id="loanPurpose" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <!-- Options loaded dynamically from database -->
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Row: Officer ID (full width) -->
-                        <div class="form-group full-width">
-                            <label for="officerId" class="label-blue">Officer ID</label>
-                            <div class="input-display-group">
-                                <input type="text" id="officerId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="officerName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchOfficerBtn" title="Search Officer">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Row: Loan Amount | Currency ID -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="loanAmount" class="label-blue">Loan Amount</label>
-                                <div class="input-display-group">
-                                    <input type="number" id="loanAmount" class="form-input-segment-name" placeholder="" step="0.01">
-                                    <button type="button" class="search-icon-btn-inline" id="productInfoBtn" title="View Product Rate Details" disabled>
-                                        <i class="bi bi-info-circle-fill"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label for="currencyId">Currency ID</label>
-                                <input type="text" id="currencyId" class="form-input" placeholder="">
-                            </div>
-                        </div>
-
-                        <!-- Row: Term | Interest Rate -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="term">Term</label>
-                                <input type="number" id="term" class="form-input" placeholder="">
-                            </div>
-                            <div class="form-group">
-                                <label for="interestRate">Interest Rate</label>
-                                <input type="number" id="interestRate" class="form-input" placeholder="" step="0.01">
-                            </div>
-                        </div>
-
-                        <!-- Row: Commission Rate | Tax Rate -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="commissionRate" class="label-blue">Commission Rate</label>
-                                <input type="number" id="commissionRate" class="form-input" placeholder="" step="0.01">
-                            </div>
-                            <div class="form-group">
-                                <label for="taxRate" class="label-blue">Tax Rate</label>
-                                <input type="number" id="taxRate" class="form-input" placeholder="" step="0.01">
-                            </div>
-                        </div>
-
-                        <!-- Row: Effective Rate | Disbursement Date -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="effectiveRate" class="label-blue">Effective Rate</label>
-                                <input type="number" id="effectiveRate" class="form-input" placeholder="" step="0.01" readonly>
-                            </div>
-                            <div class="form-group">
-                                <label for="disbursementDate">Disbursement Date</label>
-                                <input type="date" id="disbursementDate" class="form-input">
-                            </div>
-                        </div>
-
-                        <!-- Row: Monthly Profit | Monthly TurnOver -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="monthlyProfit" class="label-blue">Monthly Profit</label>
-                                <input type="number" id="monthlyProfit" class="form-input" placeholder="" step="0.01">
-                            </div>
-                            <div class="form-group">
-                                <label for="monthlyTurnOver" class="label-blue">Monthly TurnOver</label>
-                                <input type="number" id="monthlyTurnOver" class="form-input" placeholder="" step="0.01">
-                            </div>
-                        </div>
-
-                        <!-- Row: Total Assets | Business Location -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="totalAssets">Total Assets</label>
-                                <input type="number" id="totalAssets" class="form-input" placeholder="" step="0.01">
-                            </div>
-                            <div class="form-group">
-                                <label for="businessLocation">Business Location</label>
-                                <select id="businessLocation" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <option value="urban">Urban</option>
-                                    <option value="rural">Rural</option>
-                                    <option value="semi-urban">Semi-Urban</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Row: Business Status | StartUp Capital-Collatelar -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="businessStatus" class="label-blue">Business Status</label>
-                                <select id="businessStatus" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <!-- Options loaded dynamically from database -->
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="startupCapital" class="label-blue">StartUp Capital-Collatelar</label>
-                                <select id="startupCapital" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <!-- Options loaded dynamically from database -->
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Row: Collateral Type (full width) -->
-                        <div class="form-group full-width">
-                            <label for="collateralType">Collateral Type</label>
-                            <select id="collateralType" class="form-input">
-                                <option value="">--Select--</option>
-                                <!-- Options loaded dynamically from database -->
-                            </select>
-                        </div>
-
-                        <!-- Row: Spread | Loan Limit Type -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="spread">Spread</label>
-                                <input type="number" id="spread" class="form-input" placeholder="" step="0.01">
-                            </div>
-                            <div class="form-group">
-                                <label for="loanLimitType">Loan Limit Type</label>
-                                <select id="loanLimitType" class="form-input">
-                                    <option value="">--Select--</option>
-                                    <!-- Options loaded dynamically from database -->
-                                </select>
-                            </div>
-                        </div>
-
-                        <!-- Row: File Number | Application Status -->
-                        <div class="form-row-2col">
-                            <div class="form-group">
-                                <label for="fileNumber">File Number</label>
-                                <input type="text" id="fileNumber" class="form-input" placeholder="">
-                            </div>
-                            <div class="form-group">
-                                <label for="applicationStatus">Application Status</label>
-                                <input type="text" id="applicationStatus" class="form-input" placeholder="" readonly>
-                            </div>
-                        </div>
-
-                        <!-- Row: Sales Officer (full width) -->
-                        <div class="form-group full-width">
-                            <label for="salesOfficerId" class="label-blue">Sales Officer</label>
-                            <div class="input-display-group">
-                                <input type="text" id="salesOfficerId" class="form-input-segment-id" placeholder="" readonly>
-                                <input type="text" id="salesOfficerName" class="form-input-segment-name" placeholder="" readonly>
-                                <button class="search-icon-btn-inline" id="searchSalesOfficerBtn" title="Search Sales Officer">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Form Action Buttons -->
-                <div class="form-actions">
-                    <button class="btn-form btn-alter" id="alterBtn">
-                        <i class="bi bi-arrow-repeat"></i> Alter
-                    </button>
-                    <button class="btn-form btn-update" id="updateBtn">
-                        <i class="bi bi-arrow-up-circle"></i> Update
+    <div class="window">
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Left Sidebar - Account Maintenance Style -->
+            <div class="sidebar" id="main-sidebar">
+                <!-- SUBMODULES Header -->
+                <div class="sidebar-header">
+                    <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i><span>SUBMODULES</span></span>
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+                        <i class="bi bi-list"></i>
                     </button>
                 </div>
 
-                <!-- Repayment Accounts Table -->
-                <div class="form-card">
-                    <div class="card-header">
-                        <h3><i class="bi bi-table"></i> Repayment Accounts</h3>
+                <!-- Search Bar -->
+                <div class="sidebar-search">
+                    <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules">
+                    <i class="bi bi-search sidebar-search__icon"></i>
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="sidebar-content">
+                    <!-- Data Entry Section -->
+                    <div class="nav-section nav-section--card expanded" data-nav-section data-section-name="Data Entry">
+                        <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+                            <div class="nav-header__content">
+                                <i class="bi bi-pencil-square nav-header__icon"></i>
+                                <span class="nav-label nav-label--card">Data Entry</span>
+                            </div>
+                            <div class="nav-header__badge">
+                                <span class="nav-badge">6</span>
+                                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true" aria-controls="nav-dataentry">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="nav-items nav-items--card is-visible" id="nav-dataentry">
+                            <div class="sidebar-item sidebar-item--enhanced active" data-section="dataentry" data-tooltip="Main Form">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-file-earmark-text-fill sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Main Form</div>
+                                        <div class="sidebar-item__description">Application details</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="charge-rates" data-tooltip="Charge Rates">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-cash-coin sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Charge Rates</div>
+                                        <div class="sidebar-item__description">Manage fees and charges</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="loan-utilization" data-tooltip="Loan Utilization">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-pie-chart-fill sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Loan Utilization</div>
+                                        <div class="sidebar-item__description">Utilization breakdown</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="collateral" data-tooltip="Collateral">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-shield-check sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Collateral</div>
+                                        <div class="sidebar-item__description">Manage collateral</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="guarantor" data-tooltip="Guarantor">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-people-fill sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Guarantor</div>
+                                        <div class="sidebar-item__description">Manage guarantors</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="document" data-tooltip="Document">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-folder2-open sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Document</div>
+                                        <div class="sidebar-item__description">Manage documents</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Apply</th>
-                                    <th>Client ID</th>
-                                    <th>Client Name</th>
-                                </tr>
-                            </thead>
-                            <tbody id="repaymentAccountsTable">
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted">No records to display.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+
+                    <!-- Settings Section -->
+                    <div class="nav-section nav-section--card" data-nav-section data-section-name="Settings">
+                        <div class="nav-header nav-header--card" data-tooltip="Settings">
+                            <div class="nav-header__content">
+                                <i class="bi bi-sliders nav-header__icon"></i>
+                                <span class="nav-label nav-label--card">Settings</span>
+                            </div>
+                            <div class="nav-header__badge">
+                                <span class="nav-badge">4</span>
+                                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Settings" aria-expanded="false" aria-controls="nav-settings">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="nav-items nav-items--card" id="nav-settings" hidden>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="user-defined-loan" data-tooltip="User Defined - Loan">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-ui-checks sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">User Defined - Loan</div>
+                                        <div class="sidebar-item__description">Custom loan fields</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="user-defined" data-tooltip="User Defined Fields">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-sliders2 sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">User Defined Fields</div>
+                                        <div class="sidebar-item__description">Custom fields</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="manual-schedule" data-tooltip="Manual Schedule">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-calendar3 sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Manual Schedule</div>
+                                        <div class="sidebar-item__description">Custom schedules</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-section="repayment-accounts" data-tooltip="Repayment Accounts">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-wallet2 sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Repayment Accounts</div>
+                                        <div class="sidebar-item__description">Linked accounts</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- End sidebar-content -->
+            </div>
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <div class="form-card" data-main-form>
+                    <!-- Account Identification Section -->
+                    <div class="form-section" data-section="account-identification">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-search"></i>Account Identification</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Account Identification" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Branch ID</label>
+                                    <div class="kairo-branch-control" data-kairo-branch-control>
+                                        <input type="text" id="branchId" class="kairo-branch-control__id" aria-label="Branch ID">
+                                        <input type="text" id="branchName" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-branch-control__lookup" id="searchBranchBtn" aria-label="Search Branch"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Center ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="centerId" class="kairo-control__id" aria-label="Center ID" readonly>
+                                        <input type="text" id="centerName" class="kairo-control__name" aria-label="Center Name" placeholder="Center Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" id="searchCenterBtn" aria-label="Search Center"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Group ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="groupId" class="kairo-control__id" aria-label="Group ID" readonly>
+                                        <input type="text" id="groupName" class="kairo-control__name" aria-label="Group Name" placeholder="Group Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" id="searchGroupBtn" aria-label="Search Group"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Application ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="applicationId" class="kairo-control__id" aria-label="Application ID">
+                                        <input type="text" id="applicationName" class="kairo-control__name" aria-label="Application Name" placeholder="Application Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" id="searchApplicationBtn" aria-label="Search Application"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Application Date</label>
+                                    <input type="date" id="applicationDate" class="bs-input-text">
+                                </div>
+                                <div class="col"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Client Details Section -->
+                    <div class="form-section" data-section="client-details">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-person-vcard"></i>Client Details</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Client Details" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Client Branch ID</label>
+                                    <div class="kairo-branch-control" data-kairo-branch-control>
+                                        <input type="text" id="clientBranchId" class="kairo-branch-control__id" aria-label="Client Branch ID">
+                                        <input type="text" id="clientBranchName" class="kairo-branch-control__name" aria-label="Client Branch Name" placeholder="Branch Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-branch-control__lookup" id="searchClientBranchBtn" aria-label="Search Branch"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Client ID</label>
+                                    <div class="kairo-client-control" data-kairo-client-control>
+                                        <input type="text" id="clientId" class="kairo-client-control__id" aria-label="Client ID" readonly>
+                                        <input type="text" id="clientName" class="kairo-client-control__name" aria-label="Client Name" placeholder="Client Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-client-control__lookup" id="searchClientBtn" aria-label="Search Client"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Product ID</label>
+                                    <div class="kairo-product-control" data-kairo-product-control>
+                                        <input type="text" id="productId" class="kairo-product-control__id" aria-label="Product ID" readonly>
+                                        <input type="text" id="productName" class="kairo-product-control__name" aria-label="Product Name" placeholder="Product Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-product-control__lookup" id="searchProductBtn" aria-label="Search Product"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label>Main Repayment Account</label>
+                                    <div class="kairo-account-control" data-kairo-account-control>
+                                        <input type="text" id="repaymentAccountId" class="kairo-account-control__id" aria-label="Repayment Account ID" readonly>
+                                        <input type="text" id="repaymentAccountName" class="kairo-account-control__name" aria-label="Repayment Account Name" placeholder="Account Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-account-control__lookup" id="searchRepaymentAccountBtn" aria-label="Search Account"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Donor ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="donorId" class="kairo-control__id" aria-label="Donor ID" readonly>
+                                        <input type="text" id="donorName" class="kairo-control__name" aria-label="Donor Name" placeholder="Donor Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" id="searchDonorBtn" aria-label="Search Donor"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Officer ID</label>
+                                    <div class="kairo-user-control" data-kairo-user-control>
+                                        <input type="text" id="officerId" class="kairo-user-control__id" aria-label="Officer ID" readonly>
+                                        <input type="text" id="officerName" class="kairo-user-control__name" aria-label="Officer Name" placeholder="Officer Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-user-control__lookup" id="searchOfficerBtn" aria-label="Search Officer"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Line Of Business</label>
+                                    <select id="lineOfBusiness" class="bs-select">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Loan Purpose</label>
+                                    <select id="loanPurpose" class="bs-select">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Details Section -->
+                    <div class="form-section" data-section="loan-details">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-currency-dollar"></i>Loan Details</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Loan Details" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row four-col">
+                                <div class="col">
+                                    <label class="label-blue">Loan Amount</label>
+                                    <div class="input-with-action">
+                                        <input type="number" id="loanAmount" class="bs-input-text" aria-label="Loan Amount" step="0.01">
+                                        <button type="button" class="btn-info-action" id="productInfoBtn" aria-label="View Product Rate Details" disabled><i class="bi bi-info-circle-fill"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label>Currency ID</label>
+                                    <input type="text" id="currencyId" class="bs-input-text">
+                                </div>
+                                <div class="col">
+                                    <label>Term</label>
+                                    <input type="number" id="term" class="bs-input-text">
+                                </div>
+                                <div class="col">
+                                    <label>Interest Rate</label>
+                                    <input type="number" id="interestRate" class="bs-input-text" step="0.01">
+                                </div>
+                            </div>
+
+                            <div class="form-row four-col">
+                                <div class="col">
+                                    <label class="label-blue">Commission Rate</label>
+                                    <input type="number" id="commissionRate" class="bs-input-text" step="0.01">
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Tax Rate</label>
+                                    <input type="number" id="taxRate" class="bs-input-text" step="0.01">
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Effective Rate</label>
+                                    <input type="number" id="effectiveRate" class="bs-input-text" step="0.01" readonly>
+                                </div>
+                                <div class="col">
+                                    <label>Disbursement Date</label>
+                                    <input type="date" id="disbursementDate" class="bs-input-text">
+                                </div>
+                            </div>
+
+                            <div class="form-row four-col">
+                                <div class="col">
+                                    <label class="label-blue">Monthly Profit</label>
+                                    <input type="number" id="monthlyProfit" class="bs-input-text" step="0.01">
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Monthly TurnOver</label>
+                                    <input type="number" id="monthlyTurnOver" class="bs-input-text" step="0.01">
+                                </div>
+                                <div class="col">
+                                    <label>Total Assets</label>
+                                    <input type="number" id="totalAssets" class="bs-input-text" step="0.01">
+                                </div>
+                                <div class="col">
+                                    <label>Spread</label>
+                                    <input type="number" id="spread" class="bs-input-text" step="0.01">
+                                </div>
+                            </div>
+
+                            <div class="form-row four-col">
+                                <div class="col">
+                                    <label>Business Location</label>
+                                    <select id="businessLocation" class="bs-select">
+                                        <option value="">--Select--</option>
+                                        <option value="urban">Urban</option>
+                                        <option value="rural">Rural</option>
+                                        <option value="semi-urban">Semi-Urban</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Business Status</label>
+                                    <select id="businessStatus" class="bs-select">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">StartUp Capital-Collateral</label>
+                                    <select id="startupCapital" class="bs-select">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label>Collateral Type</label>
+                                    <select id="collateralType" class="bs-select">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row four-col">
+                                <div class="col">
+                                    <label>Loan Limit Type</label>
+                                    <select id="loanLimitType" class="bs-select">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label>File Number</label>
+                                    <input type="text" id="fileNumber" class="bs-input-text">
+                                </div>
+                                <div class="col">
+                                    <label>Application Status</label>
+                                    <input type="text" id="applicationStatus" class="bs-input-text" readonly>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Sales Officer</label>
+                                    <div class="kairo-user-control" data-kairo-user-control>
+                                        <input type="text" id="salesOfficerId" class="kairo-user-control__id" aria-label="Sales Officer ID" readonly>
+                                        <input type="text" id="salesOfficerName" class="kairo-user-control__name" aria-label="Sales Officer Name" placeholder="Officer Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-user-control__lookup" id="searchSalesOfficerBtn" aria-label="Search Sales Officer"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Repayment Accounts Section -->
+                    <div class="form-section" data-section="repayment-accounts-table">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-table"></i>Repayment Accounts</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Repayment Accounts" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Apply</th>
+                                            <th>Client ID</th>
+                                            <th>Client Name</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="repaymentAccountsTable">
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">No records to display.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Right Action Sidebar -->
-        <div class="action-sidebar">
-            <button class="btn-sidebar btn-info" id="moreInfoBtn">
-                <i class="bi bi-info-circle"></i> More Info
-            </button>
-            <button class="btn-sidebar btn-primary" id="viewBtn">
-                <i class="bi bi-eye"></i> View
-            </button>
-            <button class="btn-sidebar btn-success" id="addBtn">
-                <i class="bi bi-plus-circle"></i> Add
-            </button>
-            <button class="btn-sidebar btn-warning" id="editBtn">
-                <i class="bi bi-pencil"></i> Edit
-            </button>
-            <button class="btn-sidebar btn-danger" id="deleteBtn">
-                <i class="bi bi-trash"></i> Delete
-            </button>
-            <button class="btn-sidebar btn-success" id="saveBtn">
-                <i class="bi bi-check-circle"></i> Save
-            </button>
-            <button class="btn-sidebar btn-secondary" id="cancelBtn">
-                <i class="bi bi-x-circle"></i> Cancel
-            </button>
-            <button class="btn-sidebar btn-outline-secondary" id="clearFormBtn">
-                <i class="bi bi-eraser"></i> Clear Form
-            </button>
+            <!-- Right Action Sidebar -->
+            <div class="action-sidebar">
+                <button class="btn-sidebar btn-info" id="moreInfoBtn">
+                    <i class="bi bi-info-circle"></i> More Info
+                </button>
+                <button class="btn-sidebar btn-primary" id="viewBtn">
+                    <i class="bi bi-eye"></i> View
+                </button>
+                <button class="btn-sidebar btn-success" id="addBtn">
+                    <i class="bi bi-plus-circle"></i> Add
+                </button>
+                <button class="btn-sidebar btn-warning" id="editBtn">
+                    <i class="bi bi-pencil"></i> Edit
+                </button>
+                <button class="btn-sidebar btn-danger" id="deleteBtn">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+                <button class="btn-sidebar btn-success" id="saveBtn">
+                    <i class="bi bi-check-circle"></i> Save
+                </button>
+                <button class="btn-sidebar btn-secondary" id="cancelBtn">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </button>
+                <button class="btn-sidebar btn-outline-secondary" id="clearFormBtn">
+                    <i class="bi bi-eraser"></i> Clear Form
+                </button>
+            </div>
         </div>
     </div>
 

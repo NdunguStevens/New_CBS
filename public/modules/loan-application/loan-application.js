@@ -692,49 +692,73 @@ const clearFormBtn = document.getElementById('clearFormBtn');
 if (clearFormBtn) {
     clearFormBtn.addEventListener('click', clearFormKeepBranch);
 }
-alterBtn.addEventListener('click', alterApplication);
-updateBtn.addEventListener('click', updateApplication);
 
-searchBranchBtn.addEventListener('click', searchBranch);
-searchCenterBtn.addEventListener('click', searchCenter);
-searchGroupBtn.addEventListener('click', searchGroup);
-searchApplicationBtn.addEventListener('click', searchApplication);
-searchClientBranchBtn.addEventListener('click', searchClientBranch);
-searchClientBtn.addEventListener('click', searchClient);
-searchProductBtn.addEventListener('click', searchProduct);
-searchRepaymentAccountBtn.addEventListener('click', searchRepaymentAccount);
-searchDonorBtn.addEventListener('click', searchDonor);
-searchOfficerBtn.addEventListener('click', searchOfficer);
-searchSalesOfficerBtn.addEventListener('click', searchSalesOfficer);
-productInfoBtn.addEventListener('click', showProductRateDetails);
+// Optional buttons (may not exist in all versions)
+if (alterBtn) alterBtn.addEventListener('click', alterApplication);
+if (updateBtn) updateBtn.addEventListener('click', updateApplication);
+
+if (searchBranchBtn) searchBranchBtn.addEventListener('click', searchBranch);
+if (searchCenterBtn) searchCenterBtn.addEventListener('click', searchCenter);
+if (searchGroupBtn) searchGroupBtn.addEventListener('click', searchGroup);
+if (searchApplicationBtn) searchApplicationBtn.addEventListener('click', searchApplication);
+if (searchClientBranchBtn) searchClientBranchBtn.addEventListener('click', searchClientBranch);
+if (searchClientBtn) searchClientBtn.addEventListener('click', searchClient);
+if (searchProductBtn) searchProductBtn.addEventListener('click', searchProduct);
+if (searchRepaymentAccountBtn) searchRepaymentAccountBtn.addEventListener('click', searchRepaymentAccount);
+if (searchDonorBtn) searchDonorBtn.addEventListener('click', searchDonor);
+if (searchOfficerBtn) searchOfficerBtn.addEventListener('click', searchOfficer);
+if (searchSalesOfficerBtn) searchSalesOfficerBtn.addEventListener('click', searchSalesOfficer);
+if (productInfoBtn) productInfoBtn.addEventListener('click', showProductRateDetails);
 
 // Auto-search when branch ID is entered or changed
-branchId.addEventListener('blur', function() {
-    if (this.value.trim() !== '') {
-        searchBranch();
-    }
-});
-
-branchId.addEventListener('keydown', function(e) {
-    if ((e.key === 'Enter' || e.key === 'Tab') && this.value.trim() !== '') {
-        if (e.key === 'Enter') {
-            e.preventDefault();
+if (branchId) {
+    branchId.addEventListener('blur', function() {
+        if (this.value.trim() !== '') {
+            searchBranch();
         }
-        searchBranch();
-    }
-});
+    });
 
-// Sidebar Navigation - New collapsible style
+    branchId.addEventListener('keydown', function(e) {
+        if ((e.key === 'Enter' || e.key === 'Tab') && this.value.trim() !== '') {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+            searchBranch();
+        }
+    });
+}
+
+// Sidebar Navigation - Account Maintenance Style
 initSidebarNavigation();
+initSectionToggles();
+initSidebarToggle();
+collapseAllSubmodules(); // Auto-collapse all submodules on form entry
+
+// Collapse all nav-section--card on form entry
+function collapseAllSubmodules() {
+    document.querySelectorAll('.nav-section--card').forEach(section => {
+        const navItems = section.querySelector('.nav-items--card');
+        const arrow = section.querySelector('.nav-arrow--card');
+        
+        section.classList.remove('expanded');
+        if (navItems) {
+            navItems.classList.remove('is-visible');
+            navItems.hidden = true;
+        }
+        if (arrow) {
+            arrow.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
 
 function initSidebarNavigation() {
-    // Add click handlers to all sidebar items
-    document.querySelectorAll('.sidebar-item[data-section]').forEach(item => {
+    // Add click handlers to all sidebar items (new enhanced style)
+    document.querySelectorAll('.sidebar-item--enhanced[data-section]').forEach(item => {
         item.addEventListener('click', function() {
             const section = this.getAttribute('data-section');
             
             // Update active state
-            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item--enhanced').forEach(i => i.classList.remove('active'));
             this.classList.add('active');
             
             // Load section
@@ -742,6 +766,69 @@ function initSidebarNavigation() {
             loadSection(section);
         });
     });
+    
+    // Add click handlers to nav headers for expanding/collapsing
+    document.querySelectorAll('.nav-header--card').forEach(header => {
+        header.addEventListener('click', function() {
+            const section = this.closest('.nav-section--card');
+            const navItems = section.querySelector('.nav-items--card');
+            const arrow = this.querySelector('.nav-arrow--card');
+            
+            if (section.classList.contains('expanded')) {
+                section.classList.remove('expanded');
+                navItems.classList.remove('is-visible');
+                navItems.hidden = true;
+                arrow.setAttribute('aria-expanded', 'false');
+            } else {
+                section.classList.add('expanded');
+                navItems.classList.add('is-visible');
+                navItems.hidden = false;
+                arrow.setAttribute('aria-expanded', 'true');
+            }
+        });
+    });
+}
+
+function initSectionToggles() {
+    // Form section collapsible toggles
+    document.querySelectorAll('[data-section-toggle]').forEach(header => {
+        header.addEventListener('click', function() {
+            const section = this.closest('.form-section');
+            const toggleBtn = this.querySelector('.section-toggle-btn i');
+            
+            if (section.classList.contains('collapsed')) {
+                section.classList.remove('collapsed');
+            } else {
+                section.classList.add('collapsed');
+            }
+        });
+    });
+}
+
+function initSidebarToggle() {
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('main-sidebar');
+    
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+        });
+    }
+    
+    // Submodule search functionality
+    const searchInput = document.getElementById('submoduleSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase();
+            document.querySelectorAll('.sidebar-item--enhanced').forEach(item => {
+                const title = item.querySelector('.sidebar-item__title');
+                if (title) {
+                    const text = title.textContent.toLowerCase();
+                    item.style.display = text.includes(query) ? '' : 'none';
+                }
+            });
+        });
+    }
 }
 
 // Toggle nav section (for collapsible sidebar)
