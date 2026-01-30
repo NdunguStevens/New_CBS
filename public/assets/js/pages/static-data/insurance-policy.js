@@ -372,73 +372,79 @@
     }
   }
 
+  async function loadPolicyFromService({ intentLabel }) {
+    const policyNo = qs("#PolicyNo")?.value?.trim();
+    if (!policyNo) {
+      setToast("Enter Policy No.", "warning");
+      return;
+    }
+
+    const svc = window.StaticDataService;
+    if (!svc?.getInsurancePolicy) {
+      setToast("StaticDataService not loaded.", "danger");
+      return;
+    }
+
+    try {
+      setToast(`${intentLabel} policy...`, "info");
+      const result = await svc.getInsurancePolicy(policyNo);
+      if (!result?.success) {
+        setToast(result?.message || "Policy lookup failed.", "danger");
+        return;
+      }
+
+      const payload = result.data;
+      const row = Array.isArray(payload) ? payload[0] : payload;
+      if (!row) {
+        state.hasLoadedPolicy = false;
+        state.canAddFromCurrentPolicyNo = true;
+        setMode(MODES.VIEW);
+        setToast("No policy found. Click Add to create.", "warning");
+        return;
+      }
+
+      applyPolicyDataToForm(row);
+      setToast("Policy loaded.", "success");
+      state.hasLoadedPolicy = true;
+      state.canAddFromCurrentPolicyNo = false;
+      setMode(MODES.VIEW);
+    } catch (error) {
+      console.error("Policy lookup failed", error);
+      setToast("Policy lookup failed.", "danger");
+    }
+  }
+
   function bindModeButtons() {
-    qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
-      });
+    const viewBtn = qs('[data-shell-mode="View"]');
+    const addBtn = qs('[data-shell-mode="Add"]');
+    const updateBtn = qs('[data-shell-mode="Update"]');
+
+    viewBtn?.addEventListener("click", async () => {
+      // View mode should load data from the service
+      await loadPolicyFromService({ intentLabel: "Loading" });
+    });
+
+    addBtn?.addEventListener("click", () => {
+      setMode(MODES.ADD);
+    });
+
+    updateBtn?.addEventListener("click", () => {
+      if (!state.hasLoadedPolicy) {
+        setToast("Load a policy first.", "warning");
+        return;
+      }
+      setMode(MODES.UPDATE);
     });
   }
 
   function bindActions() {
     const searchBtn = qs('[data-insurance-policy-action="search"]');
-    const viewBtn = qs('[data-insurance-policy-action="view"]');
     const saveBtn = qs('[data-insurance-policy-action="save"]');
     const cancelBtn = qs('[data-insurance-policy-action="cancel"]');
     const deleteBtn = qs('[data-insurance-policy-action="delete"]');
 
-    async function loadPolicyFromService({ intentLabel }) {
-      const policyNo = qs("#PolicyNo")?.value?.trim();
-      if (!policyNo) {
-        setToast("Enter Policy No.", "warning");
-        return;
-      }
-
-      const svc = window.StaticDataService;
-      if (!svc?.getInsurancePolicy) {
-        setToast("StaticDataService not loaded.", "danger");
-        return;
-      }
-
-      try {
-        setToast(`${intentLabel} policy...`, "info");
-        const result = await svc.getInsurancePolicy(policyNo);
-        if (!result?.success) {
-          setToast(result?.message || "Policy lookup failed.", "danger");
-          return;
-        }
-
-        const payload = result.data;
-        const row = Array.isArray(payload) ? payload[0] : payload;
-        if (!row) {
-          state.hasLoadedPolicy = false;
-          state.canAddFromCurrentPolicyNo = true;
-          setMode(MODES.VIEW);
-          setToast("No policy found. Click Add to create.", "warning");
-          return;
-        }
-
-        applyPolicyDataToForm(row);
-        setToast("Policy loaded.", "success");
-        state.hasLoadedPolicy = true;
-        state.canAddFromCurrentPolicyNo = false;
-        setMode(MODES.VIEW);
-      } catch (error) {
-        console.error("Policy lookup failed", error);
-        setToast("Policy lookup failed.", "danger");
-      }
-    }
-
     searchBtn?.addEventListener("click", async () => {
       await loadPolicyFromService({ intentLabel: "Searching" });
-    });
-
-    viewBtn?.addEventListener("click", async () => {
-      // View mode should become fully available after the user explicitly selects it.
-      setMode(MODES.VIEW);
-      await loadPolicyFromService({ intentLabel: "Loading" });
     });
 
     saveBtn?.addEventListener("click", () => {

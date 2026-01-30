@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Client Portfolio View - Modern Professional Portfolio Module
  * Version: 2.0.0 - January 2026
  */
@@ -117,10 +117,10 @@
     showLoader('Fetching client portfolio...');
     setStatus('Loading...');
 
-    // Use AccountService for API call
-    if (window.AccountService && typeof window.AccountService.getClientPortfolio === 'function') {
-      console.log('[ClientPortfolio] Using AccountService.getClientPortfolio');
-      window.AccountService.getClientPortfolio(requestData)
+    // Use accountservice for API call
+    if (window.accountservice && typeof window.accountservice.getClientPortfolio === 'function') {
+      console.log('[ClientPortfolio] Using accountservice.getClientPortfolio');
+      window.accountservice.getClientPortfolio(requestData)
         .then(function(response) {
           console.log('[ClientPortfolio] API Response:', response);
           var data = (response && response.data) || (response && response.Details) || response || [];
@@ -139,10 +139,10 @@
           hideLoader();
         });
     } else {
-      console.error('[ClientPortfolio] AccountService not available');
+      console.error('[ClientPortfolio] accountservice not available');
       setStatus('Service unavailable');
       hideLoader();
-      alert('AccountService is not loaded. Please refresh the page.');
+      alert('accountservice is not loaded. Please refresh the page.');
     }
   }
 
@@ -177,11 +177,11 @@
       tr.innerHTML = 
         '<td>' + (row.BranchID || row.OurBranchID || '-') + '</td>' +
         '<td>' + (row.AccountID || row.AccountNo || '-') + '</td>' +
-        '<td class="de-text-success" style="text-align:right;">' + (deposit > 0 ? formatCurrency(deposit) : '-') + '</td>' +
-        '<td class="de-text-warning" style="text-align:right;">' + (advance > 0 ? formatCurrency(advance) : '-') + '</td>' +
-        '<td style="text-align:right;">' + (nonFund > 0 ? formatCurrency(nonFund) : '-') + '</td>' +
-        '<td class="de-text-danger" style="text-align:right;">' + (intReceivable > 0 ? formatCurrency(intReceivable) : '-') + '</td>' +
-        '<td class="de-text-info" style="text-align:right;">' + (intPayable > 0 ? formatCurrency(intPayable) : '-') + '</td>';
+        '<td class="de-text-success" style="text-align:right;">' + formatCurrency(deposit) + '</td>' +
+        '<td class="de-text-warning" style="text-align:right;">' + formatCurrency(advance) + '</td>' +
+        '<td style="text-align:right;">' + formatCurrency(nonFund) + '</td>' +
+        '<td class="de-text-danger" style="text-align:right;">' + formatCurrency(intReceivable) + '</td>' +
+        '<td class="de-text-info" style="text-align:right;">' + formatCurrency(intPayable) + '</td>';
       
       // Add click handler to highlight row
       tr.addEventListener('click', function() {
@@ -225,7 +225,7 @@
 
     var netFundsUsed = totalAdvances + totalNonFund - totalDeposits;
 
-    // Update fields
+    // Update fields (support both input.value and span.textContent)
     var fields = {
       totalDeposits: totalDeposits,
       totalAdvances: totalAdvances,
@@ -238,7 +238,13 @@
     Object.keys(fields).forEach(function(fieldId) {
       var field = document.getElementById(fieldId);
       if (field) {
-        field.value = formatCurrency(fields[fieldId]);
+        var formattedValue = formatCurrency(fields[fieldId]);
+        // Support both input fields and span elements
+        if (field.tagName === 'INPUT' || field.tagName === 'TEXTAREA') {
+          field.value = formattedValue;
+        } else {
+          field.textContent = formattedValue;
+        }
       }
     });
 
@@ -255,7 +261,14 @@
     
     fieldIds.forEach(function(fieldId) {
       var field = document.getElementById(fieldId);
-      if (field) field.value = '';
+      if (field) {
+        // Support both input fields and span elements
+        if (field.tagName === 'INPUT' || field.tagName === 'TEXTAREA') {
+          field.value = '0.00';
+        } else {
+          field.textContent = '0.00';
+        }
+      }
     });
   }
 
@@ -295,6 +308,12 @@
         '</tr>';
     }
 
+    // Helper to get value from input or span
+    function getFieldValue(el) {
+      if (!el) return '0.00';
+      return (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') ? el.value : el.textContent;
+    }
+
     var printHtml = '<!DOCTYPE html><html><head><title>Client Portfolio</title>' +
       '<style>' +
       'body { font-family: Segoe UI, sans-serif; font-size: 11px; padding: 20px; }' +
@@ -327,12 +346,12 @@
       '<table><thead><tr><th>Branch ID</th><th>Account ID</th><th class="right">Deposit</th><th class="right">Advance</th><th class="right">Non-Fund</th><th class="right">Int. Receivable</th><th class="right">Int. Payable</th></tr></thead>' +
       '<tbody>' + rowsHtml + '</tbody></table>' +
       '<div class="summary"><h3 style="margin:0 0 10px;color:#4a7c95;">Consolidated Summary</h3><div class="summary-grid">' +
-      '<div class="summary-item"><div class="summary-label">Total Deposits</div><div class="summary-value deposit">' + (totalDeposits ? totalDeposits.value : '0.00') + '</div></div>' +
-      '<div class="summary-item"><div class="summary-label">Total Advances</div><div class="summary-value advance">' + (totalAdvances ? totalAdvances.value : '0.00') + '</div></div>' +
-      '<div class="summary-item"><div class="summary-label">Total Non-Fund</div><div class="summary-value">' + (totalNonFund ? totalNonFund.value : '0.00') + '</div></div>' +
-      '<div class="summary-item"><div class="summary-label">Int. Receivable</div><div class="summary-value receivable">' + (totalIntReceivable ? totalIntReceivable.value : '0.00') + '</div></div>' +
-      '<div class="summary-item"><div class="summary-label">Int. Payable</div><div class="summary-value payable">' + (totalIntPayable ? totalIntPayable.value : '0.00') + '</div></div>' +
-      '<div class="summary-item"><div class="summary-label">Net Funds Used</div><div class="summary-value">' + (netFundsUsed ? netFundsUsed.value : '0.00') + '</div></div>' +
+      '<div class="summary-item"><div class="summary-label">Total Deposits</div><div class="summary-value deposit">' + getFieldValue(totalDeposits) + '</div></div>' +
+      '<div class="summary-item"><div class="summary-label">Total Advances</div><div class="summary-value advance">' + getFieldValue(totalAdvances) + '</div></div>' +
+      '<div class="summary-item"><div class="summary-label">Total Non-Fund</div><div class="summary-value">' + getFieldValue(totalNonFund) + '</div></div>' +
+      '<div class="summary-item"><div class="summary-label">Int. Receivable</div><div class="summary-value receivable">' + getFieldValue(totalIntReceivable) + '</div></div>' +
+      '<div class="summary-item"><div class="summary-label">Int. Payable</div><div class="summary-value payable">' + getFieldValue(totalIntPayable) + '</div></div>' +
+      '<div class="summary-item"><div class="summary-label">Net Funds Used</div><div class="summary-value">' + getFieldValue(netFundsUsed) + '</div></div>' +
       '</div></div>' +
       '<div class="footer">Computer generated portfolio statement</div>' +
       '</body></html>';
@@ -491,3 +510,4 @@
     init();
   }
 })();
+

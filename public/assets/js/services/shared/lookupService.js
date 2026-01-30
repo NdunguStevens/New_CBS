@@ -10,9 +10,10 @@
   // Per project convention, route OldAPI calls through baseUrlCommon when available.
   // Fallback to baseUrlSystemCodes for older deployments.
   const SYSTEM_CODES_BASE_URL = (
+    Environment.baseUrl ||
     Environment.baseUrlCommon ||
     Environment.baseUrlSystemCodes ||
-    "http://localhost:5059"
+    "http://172.16.2.31:3306"
   ).replace(/\/+$/, "");
 
   // Optional overrides for system-code IDs (lets backend differ by env without UI hardcoding)
@@ -76,11 +77,13 @@
       }
 
       // Handle various response structures
-      let rows = response.data || response.Details || [];
+      let rows = response.data || response.Details || response.Details01 || [];
       
-      // If data is nested (e.g., response.data.Details)
+      // If data is nested (e.g., response.data.Details or response.data.Details01)
       if (rows && rows.Details) {
         rows = rows.Details;
+      } else if (rows && rows.Details01) {
+        rows = rows.Details01;
       }
       
       console.log(`[LookupService] Rows for ${codeId}:`, rows);
@@ -231,6 +234,10 @@
 
     async getGroupTypes() {
       return getSystemCodeOptions(resolveCodeId("groupTypes", "GroupTypeID"));
+    }
+
+    async getGuarantorTypes() {
+      return getSystemCodeOptions("GuarantorClientTypeID");
     }
 
     async getMeetingDays() {

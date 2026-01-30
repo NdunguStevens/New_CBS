@@ -14,71 +14,85 @@
 <body class="transaction-description copilot-theme">
   <div class="window">
     <div class="main-container">
-      <div class="form-content">
+      <section class="form-content" aria-label="Transaction Description Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
         <form id="transaction-description-form" autocomplete="off" novalidate>
-          <div class="d-flex align-items-center justify-content-between" style="margin-bottom: 8px;">
-            <div class="section-header" style="margin: 0;">Transaction Description</div>
-            <span class="badge rounded-pill text-bg-primary" data-page-function-pill>Mode · View</span>
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-file-text"></i> Transaction Description</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="TrxDescriptionID">Transaction ID</label>
-            <div class="d-flex gap-1 flex-grow-1" style="max-width: 600px;">
-              <input type="text" class="bs-input-text" id="TrxDescriptionID" name="TrxDescriptionID" data-always-enabled
-                required style="width: 150px;" />
-              <button class="btn-lookup" type="button" aria-label="Search" data-always-enabled id="btnLookupTrx">
-                <i class="bi bi-search"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="Description">Description</label>
-            <input type="text" class="bs-input-text w-100" id="Description" name="Description" required />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="TransactionTypeID">Type</label>
-            <select class="bs-input-text" id="TransactionTypeID" name="TransactionTypeID" style="width: 300px;">
-              <option value="1">Debit</option>
-              <option value="2">Credit</option>
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="TrxCategoryID">Category</label>
-            <select class="bs-input-text" id="TrxCategoryID" name="TrxCategoryID" style="width: 300px;">
-              <option value="">--Select--</option>
-              <option value="CHR">CHR - Charge</option>
-              <option value="COM">COM - Commission</option>
-              <option value="INC">INC - Income</option>
-              <option value="SER">SER - Service</option>
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="IsChargeable">Chargeable</label>
-            <div class="d-flex align-items-center gap-2">
-              <input class="bs-checkbox" type="checkbox" id="IsChargeable" name="IsChargeable" />
-            </div>
-          </div>
-
-          <div class="section-header mt-4">Behind The Scene</div>
+          <div class="collapsible-section" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px 0 rgba(60, 60, 60, 0.06); padding: 32px 24px;">
 
           <div class="form-row two-col">
             <div class="col">
-              <div class="d-flex align-items-center gap-5">
-                <div class="d-flex align-items-center gap-2">
-                  <label class="bs-label mb-0" for="IsBlocked">Blocked</label>
-                  <input class="bs-checkbox" type="checkbox" id="IsBlocked" name="IsBlocked" data-never-editable />
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                  <label class="bs-label mb-0" for="IsSystemTrx">Is System</label>
-                  <input class="bs-checkbox" type="checkbox" id="IsSystemTrx" name="IsSystemTrx" data-never-editable />
-                </div>
+              <label class="bs-label bs-label-mand" for="TrxDescriptionID">Transaction ID</label>
+              <div class="d-flex gap-1 flex-grow-1">
+                <input type="text" class="bs-input-text" id="TrxDescriptionID" name="TrxDescriptionID" data-always-enabled required />
+                <button class="btn-lookup" type="button" aria-label="Search" data-always-enabled id="btnLookupTrx">
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
             </div>
-            <div class="col"></div>
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="Description">Description</label>
+              <input type="text" class="bs-input-text" id="Description" name="Description" required />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="TransactionTypeID">Type</label>
+              <select class="bs-select" id="TransactionTypeID" name="TransactionTypeID">
+                <option value="1">Debit</option>
+                <option value="2">Credit</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="TrxCategoryID">Category</label>
+              <select class="bs-select" id="TrxCategoryID" name="TrxCategoryID">
+                <option value="">--Select--</option>
+                <option value="CHR">CHR - Charge</option>
+                <option value="COM">COM - Commission</option>
+                <option value="INC">INC - Income</option>
+                <option value="SER">SER - Service</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="IsChargeable">Chargeable</label>
+              <div class="d-flex align-items-center gap-2">
+                <input class="bs-checkbox" type="checkbox" id="IsChargeable" name="IsChargeable" />
+              </div>
+            </div>
+            <div class="col">
+              <!-- Empty column for spacing -->
+            </div>
+          </div>
+
+          </div>
+
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-eye"></i> Behind The Scene</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
+          </div>
+
+          <div class="collapsible-section audit-section">
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="IsBlocked">Blocked</label>
+              <div class="d-flex align-items-center gap-2">
+                <input class="bs-checkbox" type="checkbox" id="IsBlocked" name="IsBlocked" data-never-editable />
+              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="IsSystemTrx">Is System</label>
+              <div class="d-flex align-items-center gap-2">
+                <input class="bs-checkbox" type="checkbox" id="IsSystemTrx" name="IsSystemTrx" data-never-editable />
+              </div>
+            </div>
           </div>
 
           <div class="form-row two-col">
@@ -111,20 +125,11 @@
               <input type="text" class="bs-input-text audit-input" id="SupervisedOn" name="SupervisedOn" disabled />
             </div>
           </div>
-
-          <div id="formToast"
-            class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4 d-none"
-            role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 9999; min-width: 260px;">
-            <div class="d-flex">
-              <div class="toast-body" id="formToastBody"></div>
-              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
-                aria-label="Close"></button>
-            </div>
           </div>
-        </form>
-      </div>
 
-      <aside class="action-panel" aria-label="Actions">
+        </form>
+
+        <aside class="action-panel" aria-label="Actions">
         <div class="action-buttons">
           <div class="d-flex gap-1 mb-2">
             <button type="button" class="btn-action flex-grow-1" data-trx-nav="prev"><i
@@ -137,11 +142,11 @@
           <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i>
             Edit</button>
           <button type="button" class="btn-action" data-trx-action="delete"><i class="bi bi-trash"></i> Delete</button>
-          <button type="button" class="btn-action" data-trx-action="save"><i class="bi bi-save"></i> Save</button>
-          <button type="button" class="btn-action" data-trx-action="cancel"><i class="bi bi-x-circle"></i>
-            Cancel</button>
+          <button type="button" class="btn-action" data-trx-action="save" disabled><i class="bi bi-save"></i> Save</button>
+          <button type="button" class="btn-action" data-trx-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
         </div>
       </aside>
+      </section>
     </div>
   </div>
 

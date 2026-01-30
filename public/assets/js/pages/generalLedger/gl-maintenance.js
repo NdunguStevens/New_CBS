@@ -38,6 +38,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     description: byId('descriptionField'),
     shortName: byId('shortNameField'),
     currencyId: byId('currencyIdField'),
+    currencyDesc: byId('currencyDescField'),
     mainAccountId: byId('mainAccountIdField'),
     glType: byId('glTypeSelect'),
     glSubTypeGroup: byId('glSubTypeGroupSelect'),
@@ -260,6 +261,97 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     fields.glType?.addEventListener('change', handleGLTypeChange);
     fields.glSubTypeGroup?.addEventListener('change', handleGLSubTypeGroupChange);
     fields.doRevaluation?.addEventListener('change', handleDoRevaluationChange);
+    
+    // Currency ID auto-populate handler - trigger on input change
+    fields.currencyId?.addEventListener('input', async function() {
+      const currencyId = this.value.trim().toUpperCase();
+      this.value = currencyId; // Auto-uppercase
+      
+      if (!currencyId) {
+        if (fields.currencyDesc) fields.currencyDesc.value = '';
+        return;
+      }
+      
+      // Fetch currency description as user types
+      await fetchCurrencyDescription(currencyId);
+    });
+    
+    // Also trigger on blur
+    fields.currencyId?.addEventListener('blur', async function() {
+      const currencyId = this.value.trim().toUpperCase();
+      this.value = currencyId;
+      if (currencyId) {
+        await fetchCurrencyDescription(currencyId);
+      } else if (fields.currencyDesc) {
+        fields.currencyDesc.value = '';
+      }
+    });
+    
+    // Also trigger on Enter key
+    fields.currencyId?.addEventListener('keypress', async function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const currencyId = this.value.trim().toUpperCase();
+        this.value = currencyId;
+        if (currencyId) {
+          await fetchCurrencyDescription(currencyId);
+        }
+      }
+    });
+  }
+  
+  /**
+   * Fetch currency description by currency ID
+   */
+  async function fetchCurrencyDescription(currencyId) {
+    try {
+      console.log('🔍 Fetching currency description for:', currencyId);
+      
+      if (!fields.currencyDesc) {
+        console.error('❌ currencyDescField not found in DOM');
+        return;
+      }
+      
+      // Hardcoded currency list (same as modal)
+      const currencies = [
+        { CurrencyID: "AED", Description: "UAE DIRHAM" },
+        { CurrencyID: "AUD", Description: "AUSTRALIAN DOLLAR" },
+        { CurrencyID: "CAD", Description: "CANADIAN DOLLAR" },
+        { CurrencyID: "CHF", Description: "SWISS FRANC" },
+        { CurrencyID: "CNY", Description: "CHINESE YUAN" },
+        { CurrencyID: "DJF", Description: "DJIBOUTI FRANC" },
+        { CurrencyID: "DKK", Description: "DANISH KRONER" },
+        { CurrencyID: "ETB", Description: "BIRR" },
+        { CurrencyID: "EUR", Description: "EURO" },
+        { CurrencyID: "GBP", Description: "POUND STERLING" },
+        { CurrencyID: "INR", Description: "INDIAN RUPEE" },
+        { CurrencyID: "JPY", Description: "JAPANESE YEN" },
+        { CurrencyID: "KES", Description: "KENYA SHILLING" },
+        { CurrencyID: "KWD", Description: "KUWAITI DINAR" },
+        { CurrencyID: "NOK", Description: "NORWIGIAN KRONER" },
+        { CurrencyID: "SAR", Description: "SAUDI RIYAL" },
+        { CurrencyID: "SDR", Description: "SDR" },
+        { CurrencyID: "SEK", Description: "SWDISH KRONER" },
+        { CurrencyID: "USD", Description: "USD DOLLAR" },
+        { CurrencyID: "ZAR", Description: "SOUTH AFRICA RAND" }
+      ];
+      
+      // Find matching currency (case-insensitive)
+      const currency = currencies.find(c => 
+        c.CurrencyID.toUpperCase() === currencyId.toUpperCase()
+      );
+      
+      if (currency) {
+        fields.currencyDesc.value = currency.Description;
+        console.log('✅ Currency description populated:', currency.Description);
+      } else {
+        console.warn('⚠️ Currency not found:', currencyId);
+        fields.currencyDesc.value = '';
+      }
+    } catch (error) {
+      console.error('❌ Error fetching currency description:', error);
+      if (fields.currencyDesc) fields.currencyDesc.value = '';
+    }
   }
   
   /**

@@ -557,61 +557,59 @@ function initializeProductMaintenancePage() {
         const debitCheckbox = document.getElementById('enableDebitInterest');
         const swappingCheckbox = document.getElementById('enableSwapping');
 
-        // Credit Interest fields
-        const creditFields = [
-          'CreditInterestType', 'CreditInterestRateID', 'CreditInterestCalcRule',
-          'CreditInterestRounding', 'CreditIntApplFreq', 'CreditInterestStartMonth',
-          'CreditIntAccrualFreq', 'CreditTaxRule', 'isInterestTaxableCredit', 'accrueInterestCredit'
-        ];
-
-        // Debit Interest fields
-        const debitFields = [
-          'DebitInterestType', 'DebitInterestRateID', 'DebitInterestCalcRule',
-          'DebitInterestRounding', 'DebitIntApplFreq', 'DebitInterestStartMonth',
-          'DebitIntAccrualFreq', 'DebitTaxRule', 'PenaltyRule', 'PenaltyGraceDays',
-          'isInterestTaxableDebit', 'chargePenalty'
-        ];
-
-        // Swapping fields
-        const swappingFields = [
-          'SwapProductID', 'CeilingAmount', 'Multiplier', 'MinPeriod',
-          'SwapOrder', 'TODRateID', 'MaxNoOfTOD', 'MaxTODLimit',
-          'autoSwapping', 'allowTOD'
-        ];
-
-        function toggleFields(fieldIds, enable) {
-          fieldIds.forEach(id => {
-            const field = document.getElementById(id);
-            if (field) {
-              field.disabled = !enable;
-            }
-          });
-        }
-
         // Initialize all sections as disabled
-        toggleFields(creditFields, false);
-        toggleFields(debitFields, false);
-        toggleFields(swappingFields, false);
+        toggleFields(creditFieldIds, false);
+        toggleFields(debitFieldIds, false);
+        toggleFields(swappingFieldIds, false);
 
         if (creditCheckbox) {
           creditCheckbox.addEventListener('change', function() {
-            toggleFields(creditFields, this.checked);
+            toggleFields(creditFieldIds, this.checked);
           });
         }
 
         if (debitCheckbox) {
           debitCheckbox.addEventListener('change', function() {
-            toggleFields(debitFields, this.checked);
+            toggleFields(debitFieldIds, this.checked);
           });
         }
 
         if (swappingCheckbox) {
           swappingCheckbox.addEventListener('change', function() {
-            toggleFields(swappingFields, this.checked);
+            toggleFields(swappingFieldIds, this.checked);
           });
         }
 
         console.log('✓ Section toggles initialized');
+      }
+
+      // Global field arrays for toggle functionality
+      const creditFieldIds = [
+        'CreditInterestType', 'CreditInterestRateID', 'CreditInterestCalcRule',
+        'CreditInterestRounding', 'CreditIntApplFreq', 'CreditInterestStartMonth',
+        'CreditIntAccrualFreq', 'CreditTaxRule', 'isInterestTaxableCredit', 'accrueInterestCredit'
+      ];
+
+      const debitFieldIds = [
+        'DebitInterestType', 'DebitInterestRateID', 'DebitInterestCalcRule',
+        'DebitInterestRounding', 'DebitIntApplFreq', 'DebitInterestStartMonth',
+        'DebitIntAccrualFreq', 'DebitTaxRule', 'PenaltyRule', 'PenaltyGraceDays',
+        'isInterestTaxableDebit', 'chargePenalty'
+      ];
+
+      const swappingFieldIds = [
+        'SwapProductID', 'CeilingAmount', 'Multiplier', 'MinPeriod',
+        'SwapOrder', 'TODRateID', 'MaxNoOfTOD', 'MaxTODLimit',
+        'autoSwapping', 'allowTOD'
+      ];
+
+      function toggleFields(fieldIds, enable) {
+        fieldIds.forEach(id => {
+          const field = document.getElementById(id);
+          if (field) {
+            field.disabled = !enable;
+          }
+        });
       }
 
       async function handleView() {
@@ -641,7 +639,9 @@ function initializeProductMaintenancePage() {
 
           // Check if product data exists
           const hasData = result.data && (
+            (Array.isArray(result.data) && result.data.length > 0) ||
             (result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) ||
+            (result.data.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) ||
             (result.data.ProductID && result.data.ProductID.trim() !== '')
           );
 
@@ -684,7 +684,7 @@ function initializeProductMaintenancePage() {
         enableFormFields(true);
         document.getElementById('ProductID').disabled = false;
         document.getElementById('ProductID').readOnly = false;
-        document.getElementById('ProductID').focus();
+        document.getElementById('ProductName').focus();
         
         // Enable Save button during Add mode
         const saveBtn = document.querySelector('[data-submit-action="save"]');
@@ -861,10 +861,14 @@ function initializeProductMaintenancePage() {
           return;
         }
 
-        console.log('📋 Displaying product details, data structure:', Object.keys(data));
+        console.log('📋 Displaying product details, data structure:', Array.isArray(data) ? 'Array' : Object.keys(data));
 
-        const productData = Array.isArray(data.Details01) && data.Details01.length > 0
+        const productData = Array.isArray(data) && data.length > 0
+          ? data[0]
+          : Array.isArray(data.Details01) && data.Details01.length > 0
           ? data.Details01[0]
+          : Array.isArray(data.Details) && data.Details.length > 0
+          ? data.Details[0]
           : data;
 
         console.log('📋 Using data structure:', Object.keys(productData));
@@ -885,8 +889,45 @@ function initializeProductMaintenancePage() {
         const validFromEl = document.getElementById('ValidFrom');
         const validToEl = document.getElementById('ValidTo');
 
-        if (validFromEl) validFromEl.value = productData.ValidFrom || productData.validFrom || "01/Jan/0001";
-        if (validToEl) validToEl.value = productData.ValidTo || productData.validTo || "31/Dec/9999";
+        // Convert dates to YYYY-MM-DD format for date inputs
+        function formatDateForInput(dateStr) {
+          if (!dateStr) return '';
+          try {
+            // Handle ISO format: 2025-03-02T00:00:00
+            if (dateStr.includes('T')) {
+              return dateStr.split('T')[0];
+            }
+            // Handle SQL format: 2025-03-02 00:00:00
+            if (dateStr.includes(' ')) {
+              return dateStr.split(' ')[0];
+            }
+            // If already in YYYY-MM-DD format
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+              return dateStr;
+            }
+            return '';
+          } catch (e) {
+            console.error('Error formatting date:', dateStr, e);
+            return '';
+          }
+        }
+
+        if (validFromEl) {
+          const validFromDate = productData.ValidFrom || productData.validFrom;
+          console.log('🔍 ValidFrom raw value:', validFromDate);
+          const formattedValidFrom = formatDateForInput(validFromDate);
+          console.log('🔍 ValidFrom formatted:', formattedValidFrom);
+          validFromEl.value = formattedValidFrom;
+          console.log('🔍 ValidFrom input value after set:', validFromEl.value);
+        }
+        if (validToEl) {
+          const validToDate = productData.ValidTo || productData.validTo;
+          console.log('🔍 ValidTo raw value:', validToDate);
+          const formattedValidTo = formatDateForInput(validToDate);
+          console.log('🔍 ValidTo formatted:', formattedValidTo);
+          validToEl.value = formattedValidTo;
+          console.log('🔍 ValidTo input value after set:', validToEl.value);
+        }
 
         // General Settings
         const custRestrictionEl = document.getElementById('CustomerRestriction');
@@ -985,20 +1026,37 @@ function initializeProductMaintenancePage() {
           if (!dateStr) return null;
           
           try {
-            // Parse DD/MMM/YYYY format
-            const parts = dateStr.split('/');
-            if (parts.length !== 3) return null;
+            let day, month, year;
             
-            const day = parts[0].padStart(2, '0');
-            const monthMap = {
-              'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
-              'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
-              'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
-            };
-            const month = monthMap[parts[1]];
-            const year = parts[2];
-            
-            if (!month) return null;
+            // Check if it's YYYY-MM-DD format (HTML date input)
+            if (dateStr.includes('-')) {
+              const parts = dateStr.split('-');
+              if (parts.length === 3) {
+                year = parts[0];
+                month = parts[1].padStart(2, '0');
+                day = parts[2].padStart(2, '0');
+              } else {
+                return null;
+              }
+            }
+            // Check if it's DD/MMM/YYYY format
+            else if (dateStr.includes('/')) {
+              const parts = dateStr.split('/');
+              if (parts.length !== 3) return null;
+              
+              day = parts[0].padStart(2, '0');
+              const monthMap = {
+                'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+                'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+                'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+              };
+              month = monthMap[parts[1]];
+              year = parts[2];
+              
+              if (!month) return null;
+            } else {
+              return null;
+            }
             
             return `${year}-${month}-${day} 00:00:00`;
           } catch (e) {
@@ -1007,6 +1065,14 @@ function initializeProductMaintenancePage() {
           }
         }
 
+        // Helper function to convert '--select--' to null
+        const getNullIfEmpty = (value) => {
+          if (!value || value === '--select--' || value.trim() === '') {
+            return null;
+          }
+          return value;
+        };
+
         return {
           // System fields
           BankID: defaultBankID,
@@ -1014,62 +1080,62 @@ function initializeProductMaintenancePage() {
           OperatorID: defaultOperatorID,
           
           // Product identification
-          ProductID: document.getElementById('ProductID')?.value || '',
-          Description: '', // Placeholder - add Description field to form if needed
-          ProductTypeID: document.getElementById('ProductTypes')?.value || '',
-          ProductCategoryID: document.getElementById('ProductCategory')?.value || '',
-          ProductClassID: document.getElementById('AccountClassID')?.value || '',
-          CurrencyID: document.getElementById('Currency')?.value || '',
+          ProductID: getNullIfEmpty(document.getElementById('ProductID')?.value) || '',
+          Description: getNullIfEmpty(document.getElementById('ProductName')?.value) || '',
+          ProductTypeID: getNullIfEmpty(document.getElementById('ProductTypes')?.value),
+          ProductCategoryID: getNullIfEmpty(document.getElementById('ProductCategory')?.value),
+          ProductClassID: getNullIfEmpty(document.getElementById('AccountClassID')?.value),
+          CurrencyID: getNullIfEmpty(document.getElementById('Currency')?.value),
           ValidFrom: convertDateToSQL(document.getElementById('ValidFrom')?.value) || '0001-01-01 00:00:00',
           ValidTo: convertDateToSQL(document.getElementById('ValidTo')?.value) || '9999-12-31 00:00:00',
           
           // General Settings
-          ProductCode: document.getElementById('ProductCode')?.value || '',
-          AccountingRule: document.getElementById('AccountingRule')?.value || null,
+          ProductCode: getNullIfEmpty(document.getElementById('ProductCode')?.value),
+          AccountingRule: getNullIfEmpty(document.getElementById('AccountingRule')?.value),
           IsCardAllowed: document.getElementById('isCardAllowed')?.checked ? 1 : 0,
           
           // TOD Settings
           AllowTOD: document.getElementById('allowTOD')?.checked ? 1 : 0,
-          MaxTODNo: document.getElementById('MaxNoOfTOD')?.value || null,
-          MaxTODLimit: document.getElementById('MaxTODLimit')?.value || null,
-          TODRateID: document.getElementById('TODRateID')?.value || null,
+          MaxTODNo: getNullIfEmpty(document.getElementById('MaxNoOfTOD')?.value),
+          MaxTODLimit: getNullIfEmpty(document.getElementById('MaxTODLimit')?.value),
+          TODRateID: getNullIfEmpty(document.getElementById('TODRateID')?.value),
           
           // Credit Interest Procedure
-          CrIntTypeID: document.getElementById('CreditInterestType')?.value || null,
-          CrIntRateID: document.getElementById('CreditInterestRateID')?.value || null,
-          CrIntCalcRuleID: document.getElementById('CreditInterestCalcRule')?.value || null,
-          CrRoundingID: document.getElementById('CreditInterestRounding')?.value || null,
-          CrIntApplFrequencyID: document.getElementById('CreditIntApplFreq')?.value || null,
-          CrIntStartMonth: document.getElementById('CreditInterestStartMonth')?.value || null,
+          CrIntTypeID: getNullIfEmpty(document.getElementById('CreditInterestType')?.value),
+          CrIntRateID: getNullIfEmpty(document.getElementById('CreditInterestRateID')?.value),
+          CrIntCalcRuleID: getNullIfEmpty(document.getElementById('CreditInterestCalcRule')?.value),
+          CrRoundingID: getNullIfEmpty(document.getElementById('CreditInterestRounding')?.value),
+          CrIntApplFrequencyID: getNullIfEmpty(document.getElementById('CreditIntApplFreq')?.value),
+          CrIntStartMonth: getNullIfEmpty(document.getElementById('CreditInterestStartMonth')?.value),
           IsCrIntTaxable: document.getElementById('isInterestTaxableCredit')?.checked ? 1 : 0,
-          CrIntTaxID: document.getElementById('CreditTaxRule')?.value || null,
+          CrIntTaxID: getNullIfEmpty(document.getElementById('CreditTaxRule')?.value),
           IsCrIntAcrl: document.getElementById('accrueInterestCredit')?.checked ? 1 : 0,
-          CrIntAcrlFrequencyID: document.getElementById('CreditIntAccrualFreq')?.value || null,
+          CrIntAcrlFrequencyID: getNullIfEmpty(document.getElementById('CreditIntAccrualFreq')?.value),
           
           // Debit Interest Procedure
-          DbIntTypeID: document.getElementById('DebitInterestType')?.value || null,
-          DbIntRateID: document.getElementById('DebitInterestRateID')?.value || null,
-          DbIntCalcRuleID: document.getElementById('DebitInterestCalcRule')?.value || null,
-          DbRoundingID: document.getElementById('DebitInterestRounding')?.value || null,
-          DbIntApplFrequencyID: document.getElementById('DebitIntApplFreq')?.value || null,
-          DbIntStartMonth: document.getElementById('DebitInterestStartMonth')?.value || null,
+          DbIntTypeID: getNullIfEmpty(document.getElementById('DebitInterestType')?.value),
+          DbIntRateID: getNullIfEmpty(document.getElementById('DebitInterestRateID')?.value),
+          DbIntCalcRuleID: getNullIfEmpty(document.getElementById('DebitInterestCalcRule')?.value),
+          DbRoundingID: getNullIfEmpty(document.getElementById('DebitInterestRounding')?.value),
+          DbIntApplFrequencyID: getNullIfEmpty(document.getElementById('DebitIntApplFreq')?.value),
+          DbIntStartMonth: getNullIfEmpty(document.getElementById('DebitInterestStartMonth')?.value),
           IsDbIntTaxable: document.getElementById('isInterestTaxableDebit')?.checked ? 1 : 0,
-          DbIntTaxID: document.getElementById('DebitTaxRule')?.value || null,
+          DbIntTaxID: getNullIfEmpty(document.getElementById('DebitTaxRule')?.value),
           IsDbIntAcrl: 0, // Not in form - default to 0
-          DbIntAcrlFrequencyID: document.getElementById('DebitIntAccrualFreq')?.value || null,
+          DbIntAcrlFrequencyID: getNullIfEmpty(document.getElementById('DebitIntAccrualFreq')?.value),
           
           // Penalty
           IsChargePenalty: document.getElementById('chargePenalty')?.checked ? 1 : 0,
-          PenaltyRuleID: document.getElementById('PenaltyRule')?.value || null,
-          PenaltyGraceDays: document.getElementById('PenaltyGraceDays')?.value || null,
+          PenaltyRuleID: getNullIfEmpty(document.getElementById('PenaltyRule')?.value),
+          PenaltyGraceDays: getNullIfEmpty(document.getElementById('PenaltyGraceDays')?.value),
           
           // Allow Swapping
           IsAllowSwapping: null, // Not in form
-          SwapProductID: document.getElementById('SwapProductID')?.value || null,
+          SwapProductID: getNullIfEmpty(document.getElementById('SwapProductID')?.value),
           SwapCeilingAmount: parseFloat(document.getElementById('CeilingAmount')?.value || 0),
           Multiplier: parseFloat(document.getElementById('Multiplier')?.value || 0),
           MinPeriod: parseInt(document.getElementById('MinPeriod')?.value || 0),
-          SwapDepCloseOrderID: document.getElementById('SwapOrder')?.value || null,
+          SwapDepCloseOrderID: getNullIfEmpty(document.getElementById('SwapOrder')?.value),
           IsAutoSwap: document.getElementById('autoSwapping')?.checked ? 1 : 0,
           
           // Audit fields
@@ -1089,6 +1155,9 @@ function initializeProductMaintenancePage() {
         formFields.forEach(field => {
           if (field.type === 'checkbox') {
             field.disabled = !enable;
+          } else if (field.type === 'date') {
+            // For date inputs, only use readOnly to preserve value display
+            field.readOnly = !enable;
           } else {
             field.readOnly = !enable;
             field.disabled = !enable;
@@ -1125,6 +1194,11 @@ function initializeProductMaintenancePage() {
         // Keep ProductID field editable
         document.getElementById('ProductID').disabled = false;
         document.getElementById('ProductID').readOnly = false;
+        
+        // Disable interest and swapping fields when form is cleared
+        toggleFields(creditFieldIds, false);
+        toggleFields(debitFieldIds, false);
+        toggleFields(swappingFieldIds, false);
       }
 
       function openProductSearchModal() {

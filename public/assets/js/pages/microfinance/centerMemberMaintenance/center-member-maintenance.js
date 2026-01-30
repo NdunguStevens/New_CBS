@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   Object.defineProperty(window, 'currentFormState', {
     get: () => currentFormState,
     set: (val) => { currentFormState = val; },
-    configurable: true
+    configurable: true                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
   });
   
   // Track update count for edit mode (NewRecord in API payload)
@@ -796,13 +796,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         case 'center': {
           tableId = 'GroupID';
           columns = ['GroupID', 'GroupName'];
-          useService = 'center';
-          const groupIdField = advancedForm?.querySelector?.('[data-lookup-field="GroupID"]');
-          const centerIdVal = String(groupIdField?.value || centerIdInput?.value || '').trim();
-          serviceCenterId = centerIdVal;
-          advFilterString = `OurBranchID='${branchId}'${centerIdVal ? ` AND GroupID= '${centerIdVal}'` : ''}`;
-          // Per requirement, WhereStmt should be empty for center search
-          whereStmt = '';
+          // IMPORTANT: Center lookup must honor advanced filters (GroupID/GroupName).
+          // Use AdvFilterString only for scoping (branch + active groups), and send the user filters via WhereStmt.
+          useService = 'search';
+          advFilterString = `OurBranchID='${branchId}' AND GroupStatusID='A'`;
           onSelect = async (selected) => {
             if (selected) {
               centerIdInput.value = selected.GroupID || '';
@@ -895,9 +892,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       let rows = [];
       let result = null;
-      if (useService === 'center') {
-        rows = await svc.searchGroupID({ branchId, operatorId, centerId: serviceCenterId });
-      } else if (useService === 'subGroup') {
+      if (useService === 'subGroup') {
         rows = await svc.searchSubGroupID({ branchId, operatorId, centerId: serviceCenterId });
       } else if (hasSearchService) {
         result = await window.SearchService.search(payload);
