@@ -728,3 +728,368 @@ body {
         min-height: 300px;
     }
 }
+
+/* ============================================================================
+   Cost Center - Exit Types Theme Alignment (Middle + Right only)
+   Keeps existing sidebar/menu and .btn-action styles intact.
+   ============================================================================ */
+
+/* Match Exit Types background feel without touching sidebar styling */
+body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    color: var(--text-dark);
+    line-height: 1.4;
+    text-rendering: geometricPrecision;
+}
+
+.window {
+    background: transparent;
+}
+
+/* Middle content surface */
+.form-content {
+    background: transparent;
+    padding: 10px;
+}
+
+.cost-center-surface {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    padding: 10px;
+}
+
+/* Make fields less stretched (match Exit Types compact field widths) */
+.window[data-module="cost-center"] .cost-center-surface .form-grid {
+    justify-content: start;
+}
+
+.window[data-module="cost-center"] .cost-center-surface .form-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 260px)) !important;
+}
+
+.window[data-module="cost-center"] .cost-center-surface .form-grid.three-col {
+    grid-template-columns: repeat(3, minmax(0, 220px)) !important;
+}
+
+.window[data-module="cost-center"] .cost-center-surface .cbs-field {
+    max-width: 260px;
+    width: 100%;
+    justify-self: start;
+}
+
+@media (max-width: 992px) {
+    .window[data-module="cost-center"] .cost-center-surface .form-grid.two-col,
+    .window[data-module="cost-center"] .cost-center-surface .form-grid.three-col {
+        grid-template-columns: 1fr;
+    }
+
+    .window[data-module="cost-center"] .cost-center-surface .cbs-field {
+        max-width: none;
+    }
+}
+
+/* Section headers (scoped to Cost Center surface) */
+.cost-center-surface .section-header {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark, #357ABD) 100%);
+    color: var(--white);
+    padding: 4px 8px;
+    font-weight: 700;
+    font-size: 10.5px;
+    margin: 6px 0 6px 0;
+    border: 1px solid var(--primary-dark, #357ABD);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+}
+
+.cost-center-surface .section-header i {
+    color: inherit;
+    font-size: 12px;
+}
+
+.cost-center-surface .section-header.section-header--spaced {
+    margin-top: 12px;
+}
+
+/* Match Exit Types input feel but keep existing controls */
+.window[data-module="cost-center"] .cost-center-surface .form-control,
+.window[data-module="cost-center"] .cost-center-surface select.form-control,
+.window[data-module="cost-center"] .cost-center-surface input.form-control {
+    border: 1px solid rgba(100, 116, 139, 0.55) !important;
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    box-shadow: none;
+}
+
+.window[data-module="cost-center"] .cost-center-surface .form-control:focus,
+.window[data-module="cost-center"] .cost-center-surface select.form-control:focus,
+.window[data-module="cost-center"] .cost-center-surface input.form-control:focus {
+    border-color: var(--cm-primary-500) !important;
+    box-shadow: 0 0 0 2px rgba(91, 159, 217, 0.18) !important;
+}
+
+/* Input-group (lookup) borders: keep the group outline visible */
+.window[data-module="cost-center"] .cost-center-surface .input-group .btn {
+    border-color: rgba(100, 116, 139, 0.55) !important;
+}
+
+.window[data-module="cost-center"] .cost-center-surface .input-group .form-control {
+    border-color: rgba(100, 116, 139, 0.55) !important;
+}
+
+.cost-center-surface .form-control:disabled,
+.cost-center-surface input.form-control:disabled,
+.cost-center-surface select.form-control:disabled,
+.cost-center-surface textarea.form-control:disabled,
+.cost-center-surface input:disabled,
+.cost-center-surface select:disabled,
+.cost-center-surface textarea:disabled,
+.cost-center-surface input[readonly],
+.cost-center-surface select[readonly],
+.cost-center-surface textarea[readonly] {
+    opacity: 1;
+    filter: none;
+}
+
+/* Behind-the-scene audit grid (same presentation as Exit Types) */
+.behind-scene-audit {
+    margin-top: 10px;
+}
+
+.behind-audit-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+@media (max-width: 992px) {
+    .behind-audit-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .behind-audit-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.mini-form-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    margin: 0 0 10px 0;
+}
+
+.mini-form-row:last-child {
+    margin-bottom: 0;
+}
+
+.mini-label {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.mini-input {
+    min-height: 1.85rem;
+    height: auto;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 0.25rem;
+    border: 1px solid rgba(100, 116, 139, 0.55) !important;
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    box-shadow: none;
+}
+
+/* Right action panel (match Center Maintenance styling).
+   NOTE: modern-account-maintenance.css applies .action-panel/.btn-action with many !important.
+   We scope overrides to Cost Center only via [data-module="cost-center"].
+*/
+.window[data-module="cost-center"] .main-container .action-panel {
+    width: 120px;
+    background: #E9ECF2 !important;
+    padding: 10px !important;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border) !important;
+    height: 100vh !important;
+    position: sticky !important;
+    top: 0;
+    overflow: hidden;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 4px !important;
+    padding: 0 !important;
+    margin-top: auto !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .btn-action {
+    padding: 8px 10px;
+    border: 1px solid var(--primary) !important;
+    background: var(--white) !important;
+    color: var(--primary) !important;
+    border-radius: var(--radius) !important;
+    cursor: pointer;
+    font-size: 11px !important;
+    font-family: inherit;
+    transition: var(--transition) !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px !important;
+    flex-direction: row !important;
+    font-weight: 500 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.1 !important;
+    box-shadow: none !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .btn-action:hover:not(:disabled) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .btn-action.underline {
+    text-decoration: underline;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.16);
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .btn-action i {
+    font-size: 13px !important;
+    line-height: 1 !important;
+}
+
+/* Action button color mapping (match Exit Types for first 5 actions) */
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(1) {
+    border-color: var(--info) !important;
+    color: var(--info) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(1):hover:not(:disabled) {
+    background: var(--info) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(2) {
+    border-color: var(--success) !important;
+    color: var(--success) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(2):hover:not(:disabled) {
+    background: var(--success) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(3) {
+    border-color: var(--warning) !important;
+    color: var(--warning) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(3):hover:not(:disabled) {
+    background: var(--warning) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(4) {
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(4):hover:not(:disabled) {
+    background: var(--danger) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(5) {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(5):hover:not(:disabled) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+/* Cost Center has 7 actions; Exit Types has 6.
+   Exit Types does NOT special-color Cancel; it uses default primary.
+   Keep Activate as primary to preserve the same theme.
+*/
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(6) {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(6):hover:not(:disabled) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(7) {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+}
+
+.window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action:nth-child(7):hover:not(:disabled) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+/* Responsive behaviour similar to Exit Types */
+@media (max-width: 1200px) {
+    .window[data-module="cost-center"] .main-container .action-panel {
+        width: 100px;
+    }
+}
+
+@media (max-width: 768px) {
+    .window .main-container {
+        flex-direction: column;
+    }
+
+    .window[data-module="cost-center"] .main-container .action-panel {
+        width: 100%;
+        height: auto;
+        position: static !important;
+        flex-direction: row;
+        flex-wrap: wrap;
+        background: var(--white) !important;
+        border-left: none !important;
+        border-top: 1px solid var(--border) !important;
+        overflow: visible;
+    }
+
+    .window[data-module="cost-center"] .main-container .action-panel .action-buttons {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 0 !important;
+    }
+
+    .window[data-module="cost-center"] .main-container .action-panel .action-buttons .btn-action {
+        flex: 1 1 calc(50% - 6px);
+        min-width: 100px;
+    }
+}

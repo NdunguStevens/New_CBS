@@ -1,7 +1,7 @@
-/**
+﻿/**
  * Signature / Photo - Modern Professional Module
  * Version: 2.0.0 - January 2026
- * Uses dbo.p_GetAccountSignatories API via AccountService
+ * Uses dbo.p_GetAccountSignatories API via accountservice
  */
 (function () {
   'use strict';
@@ -113,9 +113,9 @@
     showLoader('Fetching signatories...');
     setStatus('Loading...');
 
-    if (window.AccountService && typeof window.AccountService.getAccountSignatories === 'function') {
-      console.log('[SignaturePhoto] Using AccountService.getAccountSignatories');
-      window.AccountService.getAccountSignatories(requestData)
+    if (window.accountservice && typeof window.accountservice.getAccountSignatories === 'function') {
+      console.log('[SignaturePhoto] Using accountservice.getAccountSignatories');
+      window.accountservice.getAccountSignatories(requestData)
         .then(function(response) {
           console.log('[SignaturePhoto] API Response:', response);
           if (response && response.success === false) {
@@ -148,10 +148,10 @@
           hideLoader();
         });
     } else {
-      console.error('[SignaturePhoto] AccountService not available');
+      console.error('[SignaturePhoto] accountservice not available');
       setStatus('Service unavailable');
       hideLoader();
-      showToast('AccountService is not loaded. Please refresh the page.', 'error');
+      showToast('accountservice is not loaded. Please refresh the page.', 'error');
     }
   }
 
@@ -229,26 +229,61 @@
     if (signatureImage) signatureImage.innerHTML = '<span class="sp-loading">Loading signature...</span>';
     if (photoImage) photoImage.innerHTML = '<span class="sp-loading">Loading photo...</span>';
 
-    if (window.AccountService && typeof window.AccountService.getSignatoryImage === 'function') {
-      window.AccountService.getSignatoryImage(requestData)
+    if (window.accountservice && typeof window.accountservice.getSignatoryImage === 'function') {
+      window.accountservice.getSignatoryImage(requestData)
         .then(function(response) {
           console.log('[SignaturePhoto] Image API Response:', response);
+          console.log('[SignaturePhoto] Image API Response (stringified):', JSON.stringify(response, null, 2));
 
-          var imageData = {};
-          if (response && response.Details && response.Details.length > 0) {
-            imageData = response.Details[0];
-          } else if (response && response.data && response.data.Details && response.data.Details.length > 0) {
-            imageData = response.data.Details[0];
-          } else if (response && response.data) {
-            imageData = response.data;
-          } else if (response) {
-            imageData = response;
+          // Extract image records array from response
+          var imageRecords = [];
+          if (response && response.Details && Array.isArray(response.Details)) {
+            imageRecords = response.Details;
+          } else if (response && response.data && response.data.Details && Array.isArray(response.data.Details)) {
+            imageRecords = response.data.Details;
+          } else if (response && Array.isArray(response.data)) {
+            imageRecords = response.data;
+          } else if (Array.isArray(response)) {
+            imageRecords = response;
+          } else if (response && typeof response === 'object') {
+            // If response is a single object, wrap it in an array
+            imageRecords = [response];
           }
 
-          // Merge image data with row data for panel updates
-          var mergedData = Object.assign({}, rowData, imageData);
-          updateSignaturePanel(mergedData);
-          updatePhotoPanel(mergedData);
+          console.log('[SignaturePhoto] Image records count:', imageRecords.length);
+          if (imageRecords.length > 0) {
+            console.log('[SignaturePhoto] First image record keys:', Object.keys(imageRecords[0]));
+            console.log('[SignaturePhoto] First image record:', imageRecords[0]);
+          }
+
+          // Process each image record based on Type field
+          // Type 'P' = Photo, Type 'S' = Signature
+          var signatureData = null;
+          var photoData = null;
+
+          imageRecords.forEach(function(record, idx) {
+            // ImageTypeID is the field from the SP
+            var imgType = record.ImageTypeID || record.sType || record.stype || record.Type || record.type || record.ImageType || record.DocType || record.DocumentType || '';
+            console.log('[SignaturePhoto] Record ' + idx + ' ImageTypeID:', imgType, 'Keys:', Object.keys(record));
+            console.log('[SignaturePhoto] Record ' + idx + ' has sImage:', !!record.sImage, 'Length:', record.sImage ? record.sImage.length : 0);
+            
+            var typeUpper = String(imgType).toUpperCase().trim();
+            if (typeUpper === 'S' || typeUpper === 'SIGNATURE') {
+              signatureData = record;
+            } else if (typeUpper === 'P' || typeUpper === 'PHOTO') {
+              photoData = record;
+            }
+          });
+
+          console.log('[SignaturePhoto] Signature data found:', !!signatureData);
+          console.log('[SignaturePhoto] Photo data found:', !!photoData);
+
+          // Update panels with the appropriate data
+          updateSignaturePanelFromRecord(signatureData, rowData);
+          updatePhotoPanelFromRecord(photoData, rowData);
+          
+          // Update the audit info card with combined data
+          updateAuditCard(signatureData || photoData || (imageRecords.length > 0 ? imageRecords[0] : null));
         })
         .catch(function(err) {
           console.error('[SignaturePhoto] Image API Error:', err);
@@ -258,8 +293,112 @@
           updatePhotoPanel(rowData);
         });
     } else {
-      console.warn('[SignaturePhoto] AccountService.getSignatoryImage not available, using row data');
+      console.warn('[SignaturePhoto] accountservice.getSignatoryImage not available, using row data');
       updateSignaturePanel(rowData);
+      updatePhotoPanel(rowData);
+    }
+  }
+
+  // Helper function to render base64 image
+  function renderBase64Image(base64Data, altText, className) {
+    if (!base64Data) return null;
+    
+    // Remove any data URI prefix if already present
+    var cleanBase64 = base64Data;
+    if (base64Data.indexOf('data:') === 0) {
+      // Already has data URI, use as is
+      return '<img src="' + base64Data + '" alt="' + altText + '" class="' + className + '" />';
+    }
+    
+    // Detect image type from base64 header
+    var mimeType = 'image/png'; // default
+    if (cleanBase64.charAt(0) === '/') {
+      mimeType = 'image/jpeg'; // JPEG starts with /9j/
+    } else if (cleanBase64.charAt(0) === 'i') {
+      mimeType = 'image/png'; // PNG starts with iVBOR
+    } else if (cleanBase64.charAt(0) === 'R') {
+      mimeType = 'image/gif'; // GIF starts with R0lGO
+    } else if (cleanBase64.charAt(0) === 'U') {
+      mimeType = 'image/webp'; // WebP starts with UklGR
+    }
+    
+    return '<img src="data:' + mimeType + ';base64,' + cleanBase64 + '" alt="' + altText + '" class="' + className + '" />';
+  }
+
+  // Update signature panel from typed image record
+  function updateSignaturePanelFromRecord(record, rowData) {
+    var signatureImage = document.getElementById('signatureImage');
+    var sigScannedBy = document.getElementById('sigScannedBy');
+    var sigScannedOn = document.getElementById('sigScannedOn');
+    var sigSupervisedBy = document.getElementById('sigSupervisedBy');
+    var sigSupervisedOn = document.getElementById('sigSupervisedOn');
+
+    if (record) {
+      console.log('[SignaturePhoto] Rendering signature from record:', Object.keys(record));
+      // Get base64 image data - sImage is the exact field name from the stored procedure
+      var imgData = record.sImage || record.simage || record.SImage || record.Image || record.ImageData || record.Base64 || record.Data || 
+                    record.SignatureImage || record.Signature || record.ImageBase64 || 
+                    record.Picture || record.Photo || record.Document || '';
+      
+      console.log('[SignaturePhoto] Signature imgData found:', !!imgData, 'Length:', imgData ? imgData.length : 0);
+      
+      if (imgData && signatureImage) {
+        var imgHtml = renderBase64Image(imgData, 'Signature', 'sp-image');
+        if (imgHtml) {
+          signatureImage.innerHTML = imgHtml;
+          console.log('[SignaturePhoto] Signature image rendered');
+        } else {
+          signatureImage.innerHTML = '<span class="sp-no-image">No signature available</span>';
+        }
+      } else if (signatureImage) {
+        signatureImage.innerHTML = '<span class="sp-no-image">No signature available</span>';
+      }
+      // Update audit fields
+      if (sigScannedBy) sigScannedBy.value = record.ScannedBy || record.SigScannedBy || '';
+      if (sigScannedOn) sigScannedOn.value = record.ScannedOn || record.SigScannedOn || '';
+      if (sigSupervisedBy) sigSupervisedBy.value = record.SupervisedBy || record.SigSupervisedBy || '';
+      if (sigSupervisedOn) sigSupervisedOn.value = record.SupervisedOn || record.SigSupervisedOn || '';
+    } else {
+      // No signature record found, use fallback
+      updateSignaturePanel(rowData);
+    }
+  }
+
+  // Update photo panel from typed image record
+  function updatePhotoPanelFromRecord(record, rowData) {
+    var photoImage = document.getElementById('photoImage');
+    var photoScannedBy = document.getElementById('photoScannedBy');
+    var photoScannedOn = document.getElementById('photoScannedOn');
+    var photoSupervisedBy = document.getElementById('photoSupervisedBy');
+    var photoSupervisedOn = document.getElementById('photoSupervisedOn');
+
+    if (record) {
+      console.log('[SignaturePhoto] Rendering photo from record:', Object.keys(record));
+      // Get base64 image data - sImage is the exact field name from the stored procedure
+      var imgData = record.sImage || record.simage || record.SImage || record.Image || record.ImageData || record.Base64 || record.Data || 
+                    record.PhotoImage || record.Photo || record.ImageBase64 || 
+                    record.Picture || record.Signature || record.Document || '';
+      
+      console.log('[SignaturePhoto] Photo imgData found:', !!imgData, 'Length:', imgData ? imgData.length : 0);
+      
+      if (imgData && photoImage) {
+        var imgHtml = renderBase64Image(imgData, 'Photo', 'sp-image');
+        if (imgHtml) {
+          photoImage.innerHTML = imgHtml;
+          console.log('[SignaturePhoto] Photo image rendered');
+        } else {
+          photoImage.innerHTML = '<span class="sp-no-image">No photo available</span>';
+        }
+      } else if (photoImage) {
+        photoImage.innerHTML = '<span class="sp-no-image">No photo available</span>';
+      }
+      // Update audit fields
+      if (photoScannedBy) photoScannedBy.value = record.ScannedBy || record.PhotoScannedBy || '';
+      if (photoScannedOn) photoScannedOn.value = record.ScannedOn || record.PhotoScannedOn || '';
+      if (photoSupervisedBy) photoSupervisedBy.value = record.SupervisedBy || record.PhotoSupervisedBy || '';
+      if (photoSupervisedOn) photoSupervisedOn.value = record.SupervisedOn || record.PhotoSupervisedOn || '';
+    } else {
+      // No photo record found, use fallback
       updatePhotoPanel(rowData);
     }
   }
@@ -270,13 +409,19 @@
     var sigScannedOn = document.getElementById('sigScannedOn');
     var sigSupervisedBy = document.getElementById('sigSupervisedBy');
     var sigSupervisedOn = document.getElementById('sigSupervisedOn');
-    if (rowData.SignatureImage || rowData.Signature) {
-      var imgData = rowData.SignatureImage || rowData.Signature;
-      if (signatureImage) {
-        signatureImage.innerHTML = '<img src="data:image/png;base64,' + imgData + '" alt="Signature" class="sp-image" />';
+    
+    var imgData = rowData.sImage || rowData.simage || rowData.SImage || rowData.SignatureImage || rowData.Signature || rowData.Image || rowData.Photo || '';
+    console.log('[SignaturePhoto] Fallback signature imgData:', !!imgData, 'Length:', imgData ? imgData.length : 0);
+    
+    if (imgData && signatureImage) {
+      var imgHtml = renderBase64Image(imgData, 'Signature', 'sp-image');
+      if (imgHtml) {
+        signatureImage.innerHTML = imgHtml;
+      } else {
+        signatureImage.innerHTML = '<span class="sp-no-image">No signature available</span>';
       }
-    } else {
-      if (signatureImage) signatureImage.innerHTML = '<span class="sp-no-image">No signature available</span>';
+    } else if (signatureImage) {
+      signatureImage.innerHTML = '<span class="sp-no-image">No signature available</span>';
     }
     if (sigScannedBy) sigScannedBy.value = rowData.SigScannedBy || rowData.SignatureScannedBy || '';
     if (sigScannedOn) sigScannedOn.value = rowData.SigScannedOn || rowData.SignatureScannedOn || '';
@@ -290,18 +435,81 @@
     var photoScannedOn = document.getElementById('photoScannedOn');
     var photoSupervisedBy = document.getElementById('photoSupervisedBy');
     var photoSupervisedOn = document.getElementById('photoSupervisedOn');
-    if (rowData.PhotoImage || rowData.Photo) {
-      var imgData = rowData.PhotoImage || rowData.Photo;
-      if (photoImage) {
-        photoImage.innerHTML = '<img src="data:image/png;base64,' + imgData + '" alt="Photo" class="sp-image" />';
+    
+    var imgData = rowData.simage || rowData.SImage || rowData.PhotoImage || rowData.Photo || rowData.Image || rowData.Picture || '';
+    console.log('[SignaturePhoto] Fallback photo imgData:', !!imgData, 'Length:', imgData ? imgData.length : 0);
+    
+    if (imgData && photoImage) {
+      var imgHtml = renderBase64Image(imgData, 'Photo', 'sp-image');
+      if (imgHtml) {
+        photoImage.innerHTML = imgHtml;
+      } else {
+        photoImage.innerHTML = '<span class="sp-no-image">No photo available</span>';
       }
-    } else {
-      if (photoImage) photoImage.innerHTML = '<span class="sp-no-image">No photo available</span>';
+    } else if (photoImage) {
+      photoImage.innerHTML = '<span class="sp-no-image">No photo available</span>';
     }
     if (photoScannedBy) photoScannedBy.value = rowData.PhotoScannedBy || '';
     if (photoScannedOn) photoScannedOn.value = rowData.PhotoScannedOn || '';
     if (photoSupervisedBy) photoSupervisedBy.value = rowData.PhotoSupervisedBy || '';
     if (photoSupervisedOn) photoSupervisedOn.value = rowData.PhotoSupervisedOn || '';
+  }
+
+  // Update the audit info card
+  function updateAuditCard(record) {
+    var createdBy = document.getElementById('createdBy');
+    var createdOn = document.getElementById('createdOn');
+    var modifiedBy = document.getElementById('modifiedBy');
+    var modifiedOn = document.getElementById('modifiedOn');
+    var supervisedBy = document.getElementById('supervisedBy');
+    var supervisedOn = document.getElementById('supervisedOn');
+
+    if (record) {
+      console.log('[SignaturePhoto] Updating audit card with record:', Object.keys(record));
+      
+      // Created By/On
+      if (createdBy) createdBy.textContent = record.CreatedBy || record.ScannedBy || record.AddedBy || '-';
+      if (createdOn) createdOn.textContent = formatAuditDate(record.CreatedOn || record.ScannedOn || record.AddedOn || '');
+      
+      // Modified By/On
+      if (modifiedBy) modifiedBy.textContent = record.ModifiedBy || record.UpdatedBy || record.ChangedBy || '-';
+      if (modifiedOn) modifiedOn.textContent = formatAuditDate(record.ModifiedOn || record.UpdatedOn || record.ChangedOn || '');
+      
+      // Supervised By/On
+      if (supervisedBy) supervisedBy.textContent = record.SupervisedBy || record.ApprovedBy || '-';
+      if (supervisedOn) supervisedOn.textContent = formatAuditDate(record.SupervisedOn || record.ApprovedOn || '');
+    } else {
+      // Clear all fields
+      if (createdBy) createdBy.textContent = '-';
+      if (createdOn) createdOn.textContent = '-';
+      if (modifiedBy) modifiedBy.textContent = '-';
+      if (modifiedOn) modifiedOn.textContent = '-';
+      if (supervisedBy) supervisedBy.textContent = '-';
+      if (supervisedOn) supervisedOn.textContent = '-';
+    }
+  }
+
+  // Format audit date for display
+  function formatAuditDate(dateVal) {
+    if (!dateVal) return '-';
+    try {
+      var d = new Date(dateVal);
+      if (!isNaN(d.getTime())) {
+        var day = String(d.getDate()).padStart(2, '0');
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var month = months[d.getMonth()];
+        var year = d.getFullYear();
+        var hours = d.getHours();
+        var minutes = String(d.getMinutes()).padStart(2, '0');
+        var ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        return day + '-' + month + '-' + year + ', ' + hours + ':' + minutes + ' ' + ampm;
+      }
+    } catch(e) {
+      console.warn('[SignaturePhoto] Could not format date:', dateVal);
+    }
+    return String(dateVal);
   }
 
   function printSignatories() {

@@ -9,71 +9,87 @@
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <style>
     .form-section {
-      margin-top: 10px;
-      padding: 12px 15px;
+      margin-top: 6px;
+      padding: 6px 10px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--white);
     }
 
     .form-field-group {
-      display: flex;
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 4px;
+      min-height: 22px;
     }
 
     .form-field-group label {
-      min-width: 180px;
       text-align: right;
-      font-size: 10px;
+      font-size: 11px;
       color: var(--text-dark);
-      font-weight: 800;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-right: 8px;
     }
 
     .form-field-group input[type="text"],
-    .form-field-group input[type="number"] {
-      flex: 1;
-      max-width: 300px;
+    .form-field-group input[type="number"],
+    .form-field-group input[type="checkbox"] {
+      height: 20px;
+      padding: 2px 6px;
+      font-size: 11px;
     }
 
     .form-field-group.with-lookup {
+      grid-template-columns: 150px 120px 1fr auto;
+    }
+
+    .form-field-group .btn-lookup {
+      width: 24px;
+      height: 20px;
+      padding: 0;
       display: flex;
       align-items: center;
+      justify-content: center;
+      font-size: 12px;
     }
 
     .behind-scene-section {
-      margin-top: 10px;
-      padding: 15px;
+      margin-top: 6px;
+      padding: 6px 10px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--white);
     }
 
     .behind-scene-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 12px;
     }
 
     .behind-scene-item {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .behind-scene-item label {
-      min-width: 100px;
-      text-align: right;
+      text-align: center;
       font-size: 10px;
       color: var(--primary);
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
     }
 
     .behind-scene-item input {
-      flex: 1;
-      min-width: 0;
+      width: 100%;
+      height: 20px;
+      padding: 2px 4px;
+      font-size: 11px;
+      text-align: center;
     }
 
     /* Hide sidebar for child form */
@@ -98,9 +114,12 @@
 
       <!-- Form Content -->
       <div class="form-content">
-        <!-- Dormant Days Section -->
-        <div class="section-header">Dormant Days</div>
+        <!-- First Section -->
         <div class="form-section">
+          <div class="form-field-group">
+            <label>Dormant Days</label>
+            <input type="text" id="dormantDays" name="dormantDays" class="bs-input-text" />
+          </div>
           <div class="form-field-group">
             <label>Balance From</label>
             <input type="text" id="balanceFrom" name="balanceFrom" class="bs-input-text" />

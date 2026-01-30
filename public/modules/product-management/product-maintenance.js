@@ -200,12 +200,212 @@
         });
     }
 
+    // Product Search Functions
+    function openProductSearchPanel() {
+        const modalElement = document.getElementById('productLookupModal');
+        if (!modalElement) return;
+
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+            console.error('[ProductMaintenance] Bootstrap Modal not available');
+            return;
+        }
+
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+
+        const idInput = document.getElementById('productSearchId');
+        if (idInput) {
+            setTimeout(() => idInput.focus(), 300);
+        }
+        resetProductSearchPanel();
+    }
+
+    function closeProductSearchPanel() {
+        const modalElement = document.getElementById('productLookupModal');
+        if (!modalElement) return;
+
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+            const modalInstance = ModalCtor.getInstance(modalElement);
+            if (modalInstance) modalInstance.hide();
+        }
+    }
+
+    function resetProductSearchPanel() {
+        const form = document.getElementById('productLookupForm');
+        const results = document.getElementById('productSearchResults');
+        const empty = document.getElementById('productSearchEmpty');
+        const loading = document.getElementById('productSearchLoading');
+        if (form) form.reset();
+        if (results) results.innerHTML = '';
+        if (empty) {
+            empty.style.display = 'block';
+            empty.textContent = 'Enter at least one filter above and click Search to query products.';
+        }
+        if (loading) loading.classList.add('d-none');
+    }
+
+    async function performProductSearch(event) {
+        if (event) event.preventDefault();
+        const idValue = (document.getElementById('productSearchId')?.value || '').trim();
+        const nameValue = (document.getElementById('productSearchName')?.value || '').trim();
+        const idMode = document.getElementById('productSearchModeId')?.value || 'Like';
+        const nameMode = document.getElementById('productSearchModeName')?.value || 'Like';
+        const results = document.getElementById('productSearchResults');
+        const empty = document.getElementById('productSearchEmpty');
+        const loading = document.getElementById('productSearchLoading');
+
+        if (results) results.innerHTML = '';
+        if (empty) empty.style.display = 'none';
+        if (loading) loading.classList.remove('d-none');
+
+        const clauses = [];
+        const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+        };
+        const idClause = buildClause('ProductID', idMode, idValue);
+        const nameClause = buildClause('Description', nameMode, nameValue);
+        [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+        const whereStmt = clauses.join(' AND ');
+
+        const payload = {
+            TableID: 'ProductID',
+            WhereStmt: whereStmt || '1=1',
+            AdvFilterString: '',
+            PrevOrNext: ' ',
+            RefID: '',
+            OperatorID: 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: document.getElementById('BranchID')?.value || ''
+        };
+
+        try {
+            const service = window.ClientService || window.SearchService;
+            if (!service || typeof service.searchClients !== 'function' && typeof service.search !== 'function') {
+                throw new Error('Search service not available');
+            }
+            const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+            let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            if (!rows.length) {
+                if (empty) {
+                    empty.textContent = 'No products matched the filters.';
+                    empty.style.display = 'block';
+                }
+                return;
+            }
+            if (results) {
+                results.innerHTML = rows.map((r, idx) => {
+                    const pid = r.ProductID || r.productId || '';
+                    const desc = r.Description || r.description || r.Name || '';
+                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        <td>${pid}</td>
+                        <td>${desc}</td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">Select</button>
+                        </td>
+                    </tr>`;
+                }).join('');
+                results.querySelectorAll('button[data-result-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = Number(btn.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const pid = row?.ProductID || row?.productId || '';
+                        const desc = row?.Description || row?.description || row?.Name || '';
+                        const input = document.getElementById('ProductID');
+                        if (input) input.value = pid;
+                        const nameInput = document.getElementById('ProductName');
+                        if (nameInput) nameInput.value = desc;
+                        closeProductSearchPanel();
+                    });
+                });
+                results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('dblclick', () => {
+                        const idx = Number(tr.getAttribute('data-result-index'));
+                        const row = rows[idx];
+                        const pid = row?.ProductID || row?.productId || '';
+                        const desc = row?.Description || row?.description || row?.Name || '';
+                        const input = document.getElementById('ProductID');
+                        if (input) input.value = pid;
+                        const nameInput = document.getElementById('ProductName');
+                        if (nameInput) nameInput.value = desc;
+                        closeProductSearchPanel();
+                    });
+                });
+            }
+        } catch (err) {
+            console.error('[ProductMaintenance] Product search failed:', err);
+            if (empty) {
+                empty.textContent = err?.message || 'Search failed';
+                empty.style.display = 'block';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    function wireProductSearchPanel() {
+        const form = document.getElementById('productLookupForm');
+        const submitBtn = document.getElementById('productSearchSubmit');
+        const resetBtn = document.getElementById('productSearchReset');
+        const refreshBtn = document.getElementById('productSearchRefresh');
+
+        if (form) form.addEventListener('submit', performProductSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performProductSearch);
+        if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
+        if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
+
+        document.addEventListener('keydown', (e) => {
+            const modalElement = document.getElementById('productLookupModal');
+            if (!modalElement) return;
+            const isVisible = modalElement.classList.contains('show');
+            if (e.key === 'Escape' && isVisible) closeProductSearchPanel();
+        });
+    }
+
+    function resolveLookupInput(btn) {
+        const targetId = btn.getAttribute('data-target-input');
+        if (targetId) {
+            const explicit = document.getElementById(targetId);
+            if (explicit) return explicit;
+        }
+
+        const productWrapper = btn.closest('[data-kairo-product-control]');
+        if (productWrapper) {
+            const productIdInput = productWrapper.querySelector('#ProductID');
+            if (productIdInput) return productIdInput;
+        }
+
+        const prev = btn.previousElementSibling;
+        if (prev && prev.tagName === 'INPUT') return prev;
+
+        return null;
+    }
+
+    function wireLookupButtons() {
+        document.querySelectorAll('.btn-lookup').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const input = resolveLookupInput(this);
+                if (input && input.id === 'ProductID') {
+                    openProductSearchPanel();
+                    return;
+                }
+            });
+        });
+    }
+
     // Initialize on DOM ready
     document.addEventListener('DOMContentLoaded', function () {
         console.warn('[Product Maintenance] Initializing...');
         wireNavSections();
         wireSidebar();
         wireOverlayClose();
+        wireProductSearchPanel();
+        wireLookupButtons();
         console.warn('[Product Maintenance] Initialization complete');
         // Action buttons handled by assets/js/pages/products/product-maintenance.js
     });

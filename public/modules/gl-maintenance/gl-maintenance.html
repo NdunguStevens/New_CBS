@@ -16,105 +16,115 @@
     <div style="display: flex; flex-direction: column; overflow: hidden; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(91, 159, 217, 0.18); border-radius: 1.5rem; padding: 12px;">
       <div style="overflow-y: auto; flex: 1;">
         <!-- Query Section -->
-        <div style="padding: 12px; border-bottom: 1px solid #e5e7eb;">
-          <!-- Row 1: GL Account ID -->
+        <div class="form-grid" style="border-bottom: 1px solid #e5e7eb; padding-bottom: 12px;">
+          <!-- Row 1 Col 1: GL Account ID -->
           <div class="form-row">
             <label class="label-blue">GL Account ID</label>
-            <input type="text" class="input-full" id="glAccountIdField" />
-            <button class="btn-lookup" id="glAccountIdSearchBtn"><i class="bi bi-search"></i></button>
+            <div class="input-group">
+              <input type="text" id="glAccountIdField" style="flex: 1;" />
+              <button class="btn-lookup" id="glAccountIdSearchBtn"><i class="bi bi-search"></i></button>
+            </div>
           </div>
 
-          <!-- Row 2: Description -->
+          <!-- Row 1 Col 2: Description -->
           <div class="form-row">
             <label class="label-blue">Description</label>
-            <input type="text" class="input-full" id="descriptionField" />
+            <input type="text" id="descriptionField" />
           </div>
 
-          <!-- Row 3: Short Name -->
+          <!-- Row 2 Col 1: Short Name -->
           <div class="form-row">
             <label>Short Name</label>
-            <input type="text" class="input-full" id="shortNameField" />
+            <input type="text" id="shortNameField" />
           </div>
 
-          <!-- Row 4: Currency ID -->
+          <!-- Row 2 Col 2: Currency ID -->
           <div class="form-row">
             <label class="label-blue">Currency ID</label>
-            <input type="text" class="input-full" id="currencyIdField" />
-            <button class="btn-lookup" id="currencyIdSearchBtn" onclick="window.openCurrencySearch()"><i class="bi bi-search"></i></button>
+            <div style="display: flex; gap: 0; align-items: center; border: 1px solid #d8dde3; border-radius: 4px; height: 28px; background: #fefefe;">
+              <input type="text" id="currencyIdField" style="width: 70px; height: 26px !important; border: none !important; border-radius: 0 !important; padding: 3px 8px !important; background: transparent !important;" />
+              <div style="width: 1px; height: 20px; background: #d8dde3; flex-shrink: 0;"></div>
+              <input type="text" id="currencyDescField" readonly style="flex: 1; min-width: 150px; height: 26px !important; border: none !important; border-radius: 0 !important; padding: 3px 8px !important; background: transparent !important; color: #6b7280 !important;" />
+              <button class="btn-lookup" id="currencyIdSearchBtn" onclick="window.openCurrencySearch()" style="margin-left: 8px;"><i class="bi bi-search"></i></button>
+            </div>
           </div>
 
-          <!-- Row 5: Main Account ID -->
+          <!-- Row 3 Col 1: Main Account ID -->
           <div class="form-row">
             <label>Main Account ID</label>
-            <input type="text" class="input-full" id="mainAccountIdField" />
-            <button class="btn-lookup" id="mainAccountIdSearchBtn"><i class="bi bi-search"></i></button>
+            <div class="input-group">
+              <input type="text" id="mainAccountIdField" style="flex: 1;" />
+              <button class="btn-lookup" id="mainAccountIdSearchBtn"><i class="bi bi-search"></i></button>
+            </div>
           </div>
 
-          <!-- Row 6: GL Type -->
+          <!-- Row 3 Col 2: GL Type -->
           <div class="form-row">
             <label class="label-blue">GL Type</label>
-            <select class="input-full" id="glTypeSelect">
+            <select id="glTypeSelect">
               <option value="" selected>--Select--</option>
             </select>
           </div>
 
-          <!-- Row 7: GL Sub Type Group -->
+          <!-- Row 4 Col 1: GL Sub Type Group -->
           <div class="form-row">
             <label class="label-blue">GL Sub Type Group</label>
-            <select class="input-full" id="glSubTypeGroupSelect">
+            <select id="glSubTypeGroupSelect">
               <option selected>--Select--</option>
             </select>
           </div>
 
-          <!-- Row 8: GL Sub Type -->
+          <!-- Row 4 Col 2: GL Sub Type -->
           <div class="form-row">
             <label class="label-blue">GL Sub Type</label>
-            <select class="input-full" id="glSubTypeSelect">
+            <select id="glSubTypeSelect">
               <option value="">--Select--</option>
             </select>
           </div>
 
-          <!-- Row 9: GL Category -->
+          <!-- Row 5 Col 1: GL Category -->
           <div class="form-row">
             <label class="label-blue">GL Category</label>
-            <select class="input-full" id="glCategorySelect">
+            <select id="glCategorySelect">
               <option value="">--Select--</option>
             </select>
           </div>
 
-          <!-- Row 10: Posting Type -->
+          <!-- Row 5 Col 2: Posting Type -->
           <div class="form-row">
             <label>Posting Type</label>
-            <select class="input-full" id="postingTypeSelect">
+            <select id="postingTypeSelect">
               <option value="">--Select--</option>
             </select>
           </div>
 
-          <!-- Row 11: GL Class -->
+          <!-- Row 6 Col 1: GL Class -->
           <div class="form-row">
             <label>GL Class</label>
-            <select class="input-full" id="glClassSelect">
+            <select id="glClassSelect">
               <option value="">--Select--</option>
             </select>
           </div>
 
-          <!-- Row 12: Contra Account ID -->
+          <!-- Row 6 Col 2: Contra Account ID -->
           <div class="form-row">
             <label>Contra Account ID</label>
-            <input type="text" class="input-full" id="contraAccountIdField" />
-            <button class="btn-lookup" id="contraAccountIdSearchBtn"><i class="bi bi-search"></i></button>
+            <div class="input-group">
+              <input type="text" id="contraAccountIdField" style="flex: 1;" />
+              <button class="btn-lookup" id="contraAccountIdSearchBtn"><i class="bi bi-search"></i></button>
+            </div>
           </div>
 
-          <!-- Row 13: Do Revaluation -->
+          <!-- Row 7 Col 1: Do Revaluation -->
           <div class="form-row">
             <label>Do Revaluation</label>
             <input type="checkbox" class="checkbox" id="doRevaluationCheckbox" />
           </div>
 
-          <!-- Row 14: Remarks -->
-          <div class="form-row" style="align-items: flex-start;">
-            <label style="padding-top: 8px;">Remarks</label>
-            <textarea class="input-full" id="remarksField" rows="3" style="resize: vertical;"></textarea>
+          <!-- Row 7 Col 2: Remarks -->
+          <div class="form-row">
+            <label>Remarks</label>
+            <textarea id="remarksField" rows="3" style="resize: vertical;"></textarea>
           </div>
         </div>
 
@@ -190,6 +200,25 @@
         <button class="btn-action" id="deleteBtn"><i class="bi bi-trash3 me-1"></i>Delete</button>
         <button class="btn-action" id="cancelBtn"><i class="bi bi-x-circle me-1"></i>Cancel</button>
         <button class="btn-action" id="closeBtn"><i class="bi bi-x-lg me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Include in Branches Confirmation Modal -->
+<div class="modal fade" id="branchInclusionModal" tabindex="-1" aria-labelledby="branchInclusionModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="branchInclusionModalLabel">Confirm</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="mb-3">Do you wish to Include the Account in the Branches Also? [No:<span id="branchAccountNo"></span>]</p>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary btn-sm px-4" id="branchInclusionYesBtn">Yes</button>
+        <button type="button" class="btn btn-secondary btn-sm px-4" id="branchInclusionNoBtn">No</button>
       </div>
     </div>
   </div>
@@ -517,7 +546,9 @@
           // Double click - select and close
           tr.addEventListener('dblclick', function() {
             const currencyId = this.children[0].textContent;
+            const currencyDesc = this.children[1].textContent;
             document.getElementById('currencyIdField').value = currencyId;
+            document.getElementById('currencyDescField').value = currencyDesc;
             bootstrap.Modal.getInstance(modal).hide();
           });
           
@@ -532,7 +563,9 @@
           const selectedRow = tbody.querySelector('tr.table-active');
           if (selectedRow) {
             const currencyId = selectedRow.children[0].textContent;
+            const currencyDesc = selectedRow.children[1].textContent;
             document.getElementById('currencyIdField').value = currencyId;
+            document.getElementById('currencyDescField').value = currencyDesc;
             bootstrap.Modal.getInstance(modal).hide();
           } else {
             alert('Please select a currency first');
@@ -1100,6 +1133,8 @@
 
 <!-- Service Layer Pattern: Only 2 scripts needed! -->
 <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+<script src="../../assets/js/services/shared/coreApi.js"></script>
+<script src="../../assets/js/services/branchesService.js"></script>
 <script src="../../assets/js/pages/generalLedger/gl-maintenance.js?v=20260130-1"></script>
 </body>
 </html>
