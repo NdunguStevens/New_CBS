@@ -622,7 +622,7 @@
 
       const response = await window.StaticDataService.deleteGuarantors(payload);
 
-      if (response && (response.success || response.ResponseCode === "00")) {
+      if (response && (response.success || response.ResponseCode === "00" || response.code === "00")) {
         setToast("Guarantor deleted successfully.", "success");
         clearForm(qs("#maintain-guarantors-form"));
         state.hasLoaded = false;
@@ -631,11 +631,13 @@
         state.currentId = "";
         setMode(MODES.VIEW);
       } else {
-        setToast(response.ResponseMessage || "Delete failed.", "danger");
+        const errorMsg = response.message || response.Message || response.ResponseMessage || "Delete failed.";
+        setToast(errorMsg, "danger");
       }
     } catch (err) {
       console.error("deleteGuarantor error", err);
-      setToast("Error deleting guarantor.", "danger");
+      const errorMsg = err.message || err.Message || "Error deleting guarantor.";
+      setToast(errorMsg, "danger");
     } finally {
       state.isBusy = false;
       updateActionButtons();

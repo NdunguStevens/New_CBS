@@ -32,11 +32,46 @@
   }
 
   function setToast(message, variant = "success") {
+    // Prefer SweetAlert2 (matches other forms like Location)
+    if (window.Swal) {
+      const icon =
+        variant === "success"
+          ? "success"
+          : variant === "danger"
+            ? "error"
+            : variant === "warning"
+              ? "warning"
+              : "info";
+
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
+    // Fallback (Bootstrap toast markup)
     const toast = qs("#formToast");
     if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
+
+    toast.classList.remove("d-none", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info");
+    const bg =
+      variant === "success"
+        ? "text-bg-success"
+        : variant === "danger"
+          ? "text-bg-danger"
+          : variant === "warning"
+            ? "text-bg-warning"
+            : "text-bg-info";
+    toast.classList.add(bg);
+
+    const body = qs("#formToastBody", toast) || toast.querySelector(".toast-body") || toast;
+    body.textContent = message;
     window.setTimeout(() => toast.classList.add("d-none"), 2500);
   }
 
@@ -466,6 +501,21 @@
 
     state.currentUpdateCount = row.UpdateCount ?? row.updateCount ?? 0;
     state.lastLoadedRow = { ...row };
+  }
+
+  function clearFormAll() {
+    const form = qs("#custodian-form");
+    if (!form) return;
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+      el.value = "";
+    });
+    state.hasLoaded = false;
+    state.canAddFromId = false;
+    state.lastLoadedRow = null;
   }
 
   function clearFormData(opts = {}) {
@@ -974,14 +1024,38 @@
       setToast("Cleared.", "info");
     });
 
-    del?.addEventListener("click", async () => {
-      if (!state.hasLoaded) {
-        setToast("Load a record first.", "warning");
-        return;
-      }
-      if (confirm("Are you sure you want to delete this custodian?")) {
+    del?.addEventListener("click", () => {
+      (async () => {
+        if (del.disabled) return;
+        if (state.isBusy) return;
+        
+        if (!state.hasLoaded) {
+          setToast("Load a record before deleting.", "warning");
+          return;
+        }
+
+        const id = qs("#CustodianID")?.value?.trim() || "";
+        if (!id) {
+          setToast("Enter Custodian ID to delete.", "warning");
+          return;
+        }
+
+        // Use SweetAlert2 for delete confirmation
+        const result = await window.Swal.fire({
+          title: 'Delete Record?',
+          text: `Are you sure you want to delete Custodian ${id}? This action cannot be undone.`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Delete',
+          confirmButtonColor: '#dc3545',
+          cancelButtonText: 'Cancel',
+          cancelButtonColor: '#6c757d'
+        });
+
+        if (!result.isConfirmed) return;
+
         await handleDelete();
-      }
+      })();
     });
   }
 
@@ -1021,16 +1095,16 @@
       const resp = await window.StaticDataService.addEditCustodian(requestData);
 
       if (resp && resp.success) {
-        setToast("Saved successfully.", "success");
+        setToast("Saved.", "success");
         state.currentUpdateCount = 0;
-        setMode(MODES.VIEW);
-        await handleViewOrSearch(); // Reload to get fresh audit info/UpdateCount
+        clearFormAll();
+        setMode(MODES.VIEW, { initial: true });
       } else {
-        setToast(resp?.message || "Failed to save.", "danger");
+        setToast(resp?.message || "Save failed.", "danger");
       }
     } catch (e) {
       console.error(e);
-      setToast(e?.message || "Save error.", "danger");
+      setToast(e?.message || "Save failed.", "danger");
     } finally {
       state.isBusy = false;
       updateActionButtons();
@@ -1039,8 +1113,12 @@
 
   async function handleDelete() {
     if (state.isBusy) return;
+
     const id = qs("#CustodianID")?.value?.trim() || "";
     if (!id) return;
+
+    console.groupCollapsed("[Custodian] dbo.P_DeleteCustodian");
+    console.info("CustodianID", id);
 
     state.isBusy = true;
     setToast("Deleting...", "info");
@@ -1049,16 +1127,21 @@
       const resp = await window.StaticDataService.deleteCustodian(id);
 
       if (resp && resp.success) {
-        setToast("Deleted successfully.", "success");
-        clearFormData({ keepId: false });
+        setToast("Custodian deleted successfully.", "success");
+        clearFormAll();
         state.currentUpdateCount = 0;
-        setMode(MODES.VIEW);
+        setMode(MODES.VIEW, { initial: true });
+        console.groupEnd();
       } else {
-        setToast(resp?.message || "Failed to delete.", "danger");
+        const errorMsg = resp?.message || resp?.Message || resp?.ResponseMessage || "Delete failed.";
+        setToast(errorMsg, "danger");
+        console.groupEnd();
       }
     } catch (e) {
       console.error(e);
-      setToast(e?.message || "Delete error.", "danger");
+      const errorMsg = e?.message || e?.Message || "Delete failed.";
+      setToast(errorMsg, "danger");
+      console.groupEnd();
     } finally {
       state.isBusy = false;
       updateActionButtons();

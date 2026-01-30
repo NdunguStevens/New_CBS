@@ -206,6 +206,7 @@
       const dateInputs = Array.from(doc.querySelectorAll('input[type="date"]'));
       for (const input of dateInputs) {
         if (input.hasAttribute('data-date-picker')) continue;
+        if (input.hasAttribute('data-native-date')) continue;
         input.type = 'text';
         input.setAttribute('data-date-picker', '');
         if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', 'dd mmm yyyy');
@@ -222,6 +223,7 @@
       const id = el.getAttribute('id') || '';
       const name = el.getAttribute('name') || '';
       if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
+      if (el.hasAttribute('data-native-date')) continue;
       if (!el.hasAttribute('data-date-picker')) {
         el.setAttribute('data-date-picker', '');
         if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'dd mmm yyyy');

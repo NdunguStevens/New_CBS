@@ -17,6 +17,7 @@
     view: VIEWS.OFFICER,
     officerMode: MODES.VIEW,
     branchMode: MODES.VIEW,
+    branchGridAction: null, // Track current grid action: null, 'new', 'alter'
     isBusy: false,
     hasLoaded: false,
     recordNotFound: false,
@@ -1189,6 +1190,7 @@
       
       state.hasLoaded = true;
       state.recordNotFound = false;
+      updateBranchAssignedButtonState();
       setOfficerMode(MODES.VIEW);
       if (!quiet) setToast("Record loaded.", "success");
     } catch (e) {
@@ -1235,6 +1237,7 @@
     state.hasLoaded = false;
     state.recordNotFound = false;
     state.currentUpdateCount = 0;
+    updateBranchAssignedButtonState();
   }
 
   function buildOfficerSavePayload() {
@@ -1598,9 +1601,8 @@
       el.disabled = true;
     });
 
-    qsa("[data-om-ba-grid]", branchRoot).forEach((btn) => {
-      btn.disabled = !isEditable;
-    });
+    // Update grid button states based on mode and current action
+    updateBranchGridButtons();
 
     // Disable/enable branch lookup button based on mode
     qsa(".om-ba-lookup", branchRoot).forEach((btn) => {
@@ -1610,6 +1612,44 @@
 
     const saveBtn = qs('[data-om-ba-action="save"]');
     if (saveBtn) saveBtn.disabled = !isEditable;
+  }
+
+  function updateBranchGridButtons() {
+    const branchRoot = qs('[data-om-view="branch-assigned"]');
+    if (!branchRoot) return;
+
+    const isEditable = state.branchMode === MODES.UPDATE;
+    const currentAction = state.branchGridAction;
+
+    // Get all grid buttons
+    const newBtn = qs('[data-om-ba-grid="new"]', branchRoot);
+    const alterBtn = qs('[data-om-ba-grid="alter"]', branchRoot);
+    const removeBtn = qs('[data-om-ba-grid="remove"]', branchRoot);
+    const updateBtn = qs('[data-om-ba-grid="update"]', branchRoot);
+    const clearBtn = qs('[data-om-ba-grid="clear"]', branchRoot);
+
+    if (!isEditable) {
+      // View mode - disable all grid buttons
+      setButtonDisabled(newBtn, true);
+      setButtonDisabled(alterBtn, true);
+      setButtonDisabled(removeBtn, true);
+      setButtonDisabled(updateBtn, true);
+      setButtonDisabled(clearBtn, true);
+    } else if (currentAction === 'new' || currentAction === 'alter') {
+      // New or Alter mode - only Update and Clear are active
+      setButtonDisabled(newBtn, true);
+      setButtonDisabled(alterBtn, true);
+      setButtonDisabled(removeBtn, true);
+      setButtonDisabled(updateBtn, false);
+      setButtonDisabled(clearBtn, false);
+    } else {
+      // Edit mode without action - New, Alter, and Remove are active
+      setButtonDisabled(newBtn, false);
+      setButtonDisabled(alterBtn, false);
+      setButtonDisabled(removeBtn, false);
+      setButtonDisabled(updateBtn, true);
+      setButtonDisabled(clearBtn, true);
+    }
   }
 
   function setView(nextView) {
@@ -1691,9 +1731,24 @@
     qsa("[data-om-view-trigger]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const view = btn.getAttribute("data-om-view-trigger");
-        if (view === VIEWS.BRANCH_ASSIGNED) setView(VIEWS.BRANCH_ASSIGNED);
+        if (view === VIEWS.BRANCH_ASSIGNED) {
+          // Only allow branch-assigned view if a record is loaded
+          if (!state.hasLoaded) {
+            setToast("Load a record first to view branch assignments.", "warning");
+            return;
+          }
+          setView(VIEWS.BRANCH_ASSIGNED);
+        }
       });
     });
+  }
+
+  function updateBranchAssignedButtonState() {
+    // Enable/disable branch-assigned button based on whether a record is loaded
+    const branchBtn = qs('[data-om-view-trigger="branch-assigned"]');
+    if (branchBtn) {
+      branchBtn.disabled = !state.hasLoaded;
+    }
   }
 
   function bindActions() {
@@ -1744,14 +1799,55 @@
     baSaveBtn?.addEventListener("click", () => {
       if (state.branchMode === MODES.VIEW) return;
       setBranchMode(MODES.VIEW);
+      state.branchGridAction = null; // Reset grid action on save
     });
 
     baCancelBtn?.addEventListener("click", () => {
       setBranchMode(MODES.VIEW);
+      state.branchGridAction = null; // Reset grid action on cancel
     });
 
     baBackBtn?.addEventListener("click", () => {
       setView(VIEWS.OFFICER);
+    });
+
+    // Branch grid action buttons
+    qs('[data-om-ba-grid="new"]')?.addEventListener("click", () => {
+      if (state.branchMode !== MODES.UPDATE) return;
+      state.branchGridAction = 'new';
+      updateBranchGridButtons();
+      // TODO: Clear form fields for new entry
+      console.log('[BranchGrid] New action triggered');
+    });
+
+    qs('[data-om-ba-grid="alter"]')?.addEventListener("click", () => {
+      if (state.branchMode !== MODES.UPDATE) return;
+      state.branchGridAction = 'alter';
+      updateBranchGridButtons();
+      // TODO: Load selected row data into form for alteration
+      console.log('[BranchGrid] Alter action triggered');
+    });
+
+    qs('[data-om-ba-grid="remove"]')?.addEventListener("click", () => {
+      if (state.branchMode !== MODES.UPDATE) return;
+      // TODO: Remove selected row from grid
+      console.log('[BranchGrid] Remove action triggered');
+    });
+
+    qs('[data-om-ba-grid="update"]')?.addEventListener("click", () => {
+      if (!state.branchGridAction) return;
+      // TODO: Save the current form data (new or alter)
+      console.log('[BranchGrid] Update action triggered for:', state.branchGridAction);
+      state.branchGridAction = null;
+      updateBranchGridButtons();
+    });
+
+    qs('[data-om-ba-grid="clear"]')?.addEventListener("click", () => {
+      if (!state.branchGridAction) return;
+      // TODO: Clear form fields
+      console.log('[BranchGrid] Clear action triggered');
+      state.branchGridAction = null;
+      updateBranchGridButtons();
     });
   }
 
@@ -1761,6 +1857,7 @@
     bindActions();
     setView(VIEWS.OFFICER);
     setOfficerMode(MODES.VIEW);
+    updateBranchAssignedButtonState();  // Initialize button state (disabled until record loaded)
 
     // Load designation dropdown
     void loadDesignationDropdown();

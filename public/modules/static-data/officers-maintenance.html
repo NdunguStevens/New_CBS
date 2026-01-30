@@ -10,14 +10,6 @@
   <link rel="stylesheet" href="./static-data.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.min.css" />
-  <style>
-    .om-amount-field {
-      text-align: right !important;
-    }
-    .om-ba-grid table td:last-child {
-      text-align: right;
-    }
-  </style>
 </head>
 
 <body class="officers-maintenance copilot-theme" data-page="static-data-officers-maintenance">
@@ -46,7 +38,7 @@
               <button type="button" class="nav-arrow" aria-expanded="true" aria-label="Toggle DataEntry">▾</button>
             </div>
             <div class="nav-items">
-              <button type="button" class="sidebar-item active" data-om-view-trigger="branch-assigned" aria-current="page">Branch - Assigned</button>
+              <button type="button" class="sidebar-item" data-om-view-trigger="branch-assigned">Branch - Assigned</button>
             </div>
           </div>
 
@@ -54,9 +46,12 @@
 
         <section class="form-content" aria-label="Officer Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
           <div data-om-view="officer">
-            <div class="section-header">Officer Identifiers</div>
+            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+              <span><i class="bi bi-person"></i> Officer Identifiers</span>
+              <i class="bi bi-chevron-down toggle-icon"></i>
+            </div>
 
-            <div class="form-row">
+            <div class="collapsible-section"><div class="form-row">
               <label class="bs-label-mand" for="OfficerId">Officer ID</label>
               <div class="kairo-user-control" aria-label="Officer lookup">
                 <input type="text" class="bs-input-text kairo-user-control__id" id="OfficerId" name="OfficerId" data-always-enabled />
@@ -72,11 +67,14 @@
                 <input type="text" class="bs-input-text kairo-client-control__name" id="ClientName" name="ClientName" readonly aria-label="Client Name" />
                 <button type="button" id="btnClientLookup" class="btn-lookup" aria-label="Search client">🔎</button>
               </div>
+            </div></div>
+
+            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+              <span><i class="bi bi-file-earmark"></i> Officer Details</span>
+              <i class="bi bi-chevron-down toggle-icon"></i>
             </div>
 
-            <div class="section-header">Officer Details</div>
-
-            <div class="form-row two-col">
+            <div class="collapsible-section"><div class="form-row two-col">
               <div class="col">
                 <label class="bs-label" for="JoinedOn">Joined On</label>
                 <input type="text" class="bs-input-text" id="JoinedOn" name="JoinedOn" placeholder="YYYY-MM-DD" data-date-picker />
@@ -119,11 +117,14 @@
             <div class="form-row">
               <label class="bs-label" for="SanctioningAuthority">Sanctioning Authority</label>
               <input class="bs-checkbox" type="checkbox" id="SanctioningAuthority" name="SanctioningAuthority" />
+            </div></div>
+
+            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+              <span><i class="bi bi-lock"></i> Disbursement Restriction</span>
+              <i class="bi bi-chevron-down toggle-icon"></i>
             </div>
 
-            <div class="section-header">Disbursement Restriction</div>
-
-            <div class="form-row three-col">
+            <div class="collapsible-section"><div class="form-row three-col">
               <div class="col">
                 <label class="bs-label" for="Period">Period</label>
                 <select class="bs-select" id="Period" name="Period" readonly disabled>
@@ -138,9 +139,12 @@
                 <label class="bs-label" for="FixedAmount">Fixed Amount</label>
                 <input type="text" class="bs-input-text om-amount-field" id="FixedAmount" name="FixedAmount" readonly disabled />
               </div>
-            </div>
+            </div></div>
 
-            <div class="section-header">Behind The Scene</div>
+            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+              <span><i class="bi bi-eye"></i> Behind The Scene</span>
+              <i class="bi bi-chevron-down toggle-icon"></i>
+            </div>
             <div class="audit-section">
               <div class="form-row two-col">
                 <div class="col">
@@ -187,7 +191,7 @@
 
           <div data-om-view="branch-assigned" class="om-ba-screen" hidden>
             <div class="om-ba-panel" aria-label="Branch - Assigned">
-              <div class="om-ba-bar">Branch - Assigned</div>
+              <div class="om-ba-bar"><i class="bi bi-building"></i> Branch - Assigned</div>
 
               <div class="om-ba-row">
                 <div class="om-ba-label">Reporting Branch</div>
@@ -248,7 +252,7 @@
             </div>
 
             <div class="om-ba-panel" aria-label="Behind The Scene">
-              <div class="om-ba-bar">Behind The Scene</div>
+              <div class="om-ba-bar"><i class="bi bi-eye"></i> Behind The Scene</div>
               <div class="om-ba-bts-grid-2x3">
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaCreatedBy">Created By</label>

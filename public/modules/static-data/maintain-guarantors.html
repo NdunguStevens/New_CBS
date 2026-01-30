@@ -11,86 +11,93 @@
   <link rel="stylesheet" href="./static-data.css" />
 </head>
 
-<body class="maintain-guarantors copilot-theme">
+<body class="maintain-guarantors copilot-theme" data-page="static-data-maintain-guarantors">
   <div class="window">
     <div class="main-container">
-      <div class="form-content">
+      <section class="form-content" aria-label="Maintain Guarantors Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
         <form id="maintain-guarantors-form" autocomplete="off" novalidate>
-          <div class="d-flex align-items-center justify-content-between" style="margin-bottom: 8px;">
-            <div class="section-header" style="margin: 0;">Maintain Guarantors</div>
-            <span class="badge rounded-pill text-bg-primary" data-page-function-pill>Mode · View</span>
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-file-earmark"></i> Guarantor Information</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="GuarantorTypeId">Guarantor Type</label>
-            <select class="bs-input-text" id="GuarantorTypeId" name="GuarantorTypeId" data-always-enabled
-              style="width: 300px;">
-              <option value="">--Select--</option>
-            </select>
-          </div>
+          <div class="collapsible-section" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px 0 rgba(60, 60, 60, 0.06); padding: 32px 24px;">
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="GuarantorId">Guarantor ID</label>
-            <div class="d-flex gap-1 flex-grow-1" style="max-width: 600px;">
-              <input type="text" class="bs-input-text" id="GuarantorID" name="GuarantorID" data-always-enabled
-                style="width: 150px;" />
-              <button class="btn-lookup" type="button" id="btnGuarantorLookup" aria-label="Search Guarantor"
-                data-always-enabled data-mg-action="search">
-                <i class="bi bi-search"></i>
-              </button>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="GuarantorTypeId">Guarantor Type</label>
+              <select class="bs-input-text" id="GuarantorTypeId" name="GuarantorTypeId" data-always-enabled>
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="GuarantorId">Guarantor ID</label>
+              <div class="d-flex gap-1 flex-grow-1">
+                <input type="text" class="bs-input-text" id="GuarantorID" name="GuarantorID" data-always-enabled />
+                <button class="btn-lookup" type="button" id="btnGuarantorLookup" aria-label="Search Guarantor"
+                  data-always-enabled data-mg-action="search">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="RelevantId">Relevant ID</label>
-            <div class="d-flex gap-1 flex-grow-1" style="max-width: 600px;">
-              <input type="text" class="bs-input-text" id="GuarantorRelevantID" name="GuarantorRelevantID"
-                data-always-enabled style="width: 150px;" />
-              <input type="text" class="bs-input-text" id="RelevantName" name="RelevantName" aria-label="Relevant Name"
-                disabled style="flex: 1;" />
-              <button class="btn-lookup" type="button" id="btnClientLookup" aria-label="Search Relevant"
-                data-always-enabled>
-                <i class="bi bi-search"></i>
-              </button>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="RelevantId">Relevant ID</label>
+              <div class="d-flex gap-1 flex-grow-1">
+                <input type="text" class="bs-input-text" id="GuarantorRelevantID" name="GuarantorRelevantID" data-always-enabled />
+                <input type="text" class="bs-input-text" id="RelevantName" name="RelevantName" aria-label="Relevant Name" disabled />
+                <button class="btn-lookup" type="button" id="btnClientLookup" aria-label="Search Relevant" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="GuaranteeSignedBy">Signed By</label>
+              <input type="text" class="bs-input-text" id="GuaranteeSignedBy" name="GuaranteeSignedBy" />
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="GuaranteeSignedBy">Signed By</label>
-            <input type="text" class="bs-input-text" id="GuaranteeSignedBy" name="GuaranteeSignedBy"
-              style="width: 300px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="MaxGuaranteeAmount">Max. Guarantee Amount</label>
-            <div class="input-group" style="width: 300px;">
-              <input type="text" class="bs-input-text" id="MaxGuaranteeAmount" name="MaxGuaranteeAmount" />
-              <span class="input-group-text">ETB</span>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="MaxGuaranteeAmount">Max. Guarantee Amount</label>
+              <div class="input-group">
+                <input type="text" class="bs-input-text" id="MaxGuaranteeAmount" name="MaxGuaranteeAmount" />
+                <span class="input-group-text">ETB</span>
+              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="MaxNoOfLoans">Max. No. Of Loan</label>
+              <input type="text" class="bs-input-text" id="MaxNoOfLoans" name="MaxNoOfLoans" />
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="MaxNoOfLoans">Max. No. Of Loan</label>
-            <input type="text" class="bs-input-text" id="MaxNoOfLoans" name="MaxNoOfLoans" style="width: 300px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="NetWorth">Net Worth</label>
-            <div class="input-group" style="width: 300px;">
-              <input type="text" class="bs-input-text" id="Networth" name="Networth" />
-              <span class="input-group-text">ETB</span>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="NetWorth">Net Worth</label>
+              <div class="input-group">
+                <input type="text" class="bs-input-text" id="Networth" name="Networth" />
+                <span class="input-group-text">ETB</span>
+              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="Liability">Liability</label>
+              <div class="input-group">
+                <input type="text" class="bs-input-text" id="Liability" name="Liability" />
+                <span class="input-group-text">ETB</span>
+              </div>
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="Liability">Liability</label>
-            <div class="input-group" style="width: 300px;">
-              <input type="text" class="bs-input-text" id="Liability" name="Liability" />
-              <span class="input-group-text">ETB</span>
-            </div>
           </div>
 
-          <div class="section-header mt-4">Behind The Scene</div>
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-eye"></i> Behind The Scene</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
+          </div>
+
+          <div class="collapsible-section audit-section">
 
           <div class="form-row">
             <label class="bs-label" for="Address">Address</label>
@@ -172,6 +179,8 @@
             </div>
           </div>
 
+          </div>
+
           <div id="formToast"
             class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4 d-none"
             role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 9999; min-width: 260px;">
@@ -182,9 +191,9 @@
             </div>
           </div>
         </form>
-      </div>
+      </section>
 
-      <aside class="action-panel" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions" style="background-color: #f5f5f5;">
         <div class="action-buttons">
           <div class="d-flex gap-1 mb-2">
             <button type="button" class="btn-action flex-grow-1" data-mg-nav="prev"><i

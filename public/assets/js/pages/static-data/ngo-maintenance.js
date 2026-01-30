@@ -311,6 +311,19 @@
     return "";
   }
 
+  function formatDateDisplay(isoDate) {
+    if (!isoDate) return "";
+    const parts = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!parts) return "";
+    
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const year = parts[1];
+    const month = parseInt(parts[2], 10);
+    const day = parseInt(parts[3], 10);
+    
+    return `${pad2(day)} ${months[month - 1]} ${year}`;
+  }
+
   function rebuildSelectOptions(selectEl, options, selectedValue = "") {
     if (!selectEl) return;
     const keep = selectEl.value;
@@ -426,10 +439,10 @@
       BankID: getBankId(),
       NGOID: getNgoId(),
       NGOName: (qs("#NgoName")?.value || "").trim(),
-      EstablishedDate: isoDateToMdy(qs("#EstablishedDate")?.value || ""),
+      EstablishedDate: isoDateToMdy(qs("#EstablishedDate")?.getAttribute('data-iso-value') || ""),
       RegistrationNo: (qs("#RegistrationNo")?.value || "").trim(),
       RegistrationDetail: (qs("#RegistrationDetail")?.value || "").trim(),
-      AffiliatedDate: isoDateToMdy(qs("#AffiliatedDate")?.value || ""),
+      AffiliatedDate: isoDateToMdy(qs("#AffiliatedDate")?.getAttribute('data-iso-value') || ""),
       ContactPerson: (qs("#ContactPerson")?.value || "").trim(),
       ByLawDetails: (qs("#ByLawDetails")?.value || "").trim(),
       Address1: (qs("#Address1")?.value || "").trim(),
@@ -465,7 +478,13 @@
     const est = row.EstablishedDate ?? row.EstablishedOn;
     if (est != null) {
       const el = qs("#EstablishedDate");
-      if (el) el.value = toIsoDate(est);
+      const isoDate = toIsoDate(est);
+      const displayDate = formatDateDisplay(isoDate);
+      console.log("[NGO] Setting EstablishedDate - Raw:", est, "ISO:", isoDate, "Display:", displayDate, "Element found:", !!el);
+      if (el) {
+        el.value = displayDate;
+        el.setAttribute('data-iso-value', isoDate);
+      }
     }
 
     const regNo = row.RegistrationNo ?? row.RegistrationNO;
@@ -483,7 +502,13 @@
     const aff = row.AffiliatedDate;
     if (aff != null) {
       const el = qs("#AffiliatedDate");
-      if (el) el.value = toIsoDate(aff);
+      const isoDate = toIsoDate(aff);
+      const displayDate = formatDateDisplay(isoDate);
+      console.log("[NGO] Setting AffiliatedDate - Raw:", aff, "ISO:", isoDate, "Display:", displayDate, "Element found:", !!el);
+      if (el) {
+        el.value = displayDate;
+        el.setAttribute('data-iso-value', isoDate);
+      }
     }
 
     const contact = row.ContactPerson;
@@ -631,7 +656,13 @@
         el.disabled = false;
         return;
       }
-      el.disabled = !isEditable;
+      
+      // Date inputs with data-native-date: disable them in VIEW mode so they show values
+      if (el.hasAttribute("data-native-date")) {
+        el.disabled = !isEditable;
+      } else {
+        el.disabled = !isEditable;
+      }
     });
 
     // Keep search buttons enabled in all modes.
@@ -835,6 +866,20 @@
         const id = getNgoId();
         if (!id) return;
 
+        // Use SweetAlert2 for delete confirmation
+        const result = await window.Swal.fire({
+          title: 'Delete Record?',
+          text: `Are you sure you want to delete NGO ${id}? This action cannot be undone.`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Delete',
+          confirmButtonColor: '#dc3545',
+          cancelButtonText: 'Cancel',
+          cancelButtonColor: '#6c757d'
+        });
+
+        if (!result.isConfirmed) return;
+
         state.isBusy = true;
         updateActionButtons();
 
@@ -856,7 +901,7 @@
           state.lastLoadedRow = null;
           state.updateCount = 0;
           setMode(MODES.VIEW);
-          setToast("Deleted.", "success");
+          setToast("NGO deleted successfully.", "success");
         } catch (e) {
           console.error("[NGO] Delete failed", e);
           setToast(e?.message || "Delete failed.", "danger");

@@ -289,4 +289,20 @@ svc.addEditCustodian = function addEditCustodian(payload) {
   svc.resignAccountOfficers = function resignAccountOfficers(payload) {
     return postOldApi("dbo.p_ResignAccountOfficers", payload || {}, APP_NAME);
   };
+
+  // ============================
+  // Insurance Companies
+  // ============================
+  svc.getInsurances = function getInsurances(payload) {
+    return postOldApi("dbo.p_GetInsurances", payload || {}, APP_NAME);
+  };
+
+  svc.addEditInsurance = function addEditInsurance(payload) {
+    // IMPORTANT: The actual proc is p_AddEditInsurances (plural) and takes individual parameters, not XML.
+    return postOldApi("dbo.p_AddEditInsurances", payload || {}, APP_NAME);
+  };
+
+  svc.deleteInsurance = function deleteInsurance(payload) {
+    return postOldApi("dbo.p_DeleteInsurances", payload || {}, APP_NAME);
+  };
 })(window);
