@@ -564,6 +564,27 @@
    * Show notification message
    */
   function showNotification(message, type = 'info') {
+    try {
+        const toastEl = document.getElementById('statusToast');
+        if (toastEl && window.bootstrap?.Toast) {
+            const toastText = toastEl.querySelector('.status-text');
+            if (toastText) toastText.textContent = message;
+
+            toastEl.classList.remove('text-bg-info', 'text-bg-success', 'text-bg-danger', 'text-bg-warning');
+            if (type === 'success') toastEl.classList.add('text-bg-success');
+            else if (type === 'error') toastEl.classList.add('text-bg-danger');
+            else if (type === 'warning') toastEl.classList.add('text-bg-warning');
+            else toastEl.classList.add('text-bg-info');
+
+            const toast = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 4000 });
+            toast.show();
+            return;
+        }
+    } catch (e) {
+        // Fall through to snackbar fallback
+    }
+
+    // Fallback (if toast markup/bootstrap isn't available yet)
     const notification = document.createElement('div');
     notification.className = `cc-snackbar cc-snackbar-${type}`;
     notification.textContent = message;
@@ -598,7 +619,6 @@
     notification.style.cssText = styles + (typeStyles[type] || typeStyles['info']);
     document.body.appendChild(notification);
 
-    // Remove after 3s with fade out
     setTimeout(() => {
         notification.style.animation = 'snackbarOut 0.2s cubic-bezier(.4,0,.2,1)';
         notification.style.opacity = '0';
