@@ -332,13 +332,13 @@ const START_MENU_REGISTRY = {
     title: "Static Data",
     items: [
       { label: "Officers Maintenance", icon: "fas fa-user-tie", modalId: "officersMaintenanceModal" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "regionMaintenanceModal" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking", modalId: "changeOfficerPortfolioModal" },
       { label: "Branch Settings", icon: "fas fa-sliders", modalId: "branchSettingsModal" },
       { label: "Bank User Code", icon: "fas fa-user-secret" },
       { label: "Branch User Code", icon: "fas fa-code" },
       { label: "Maintain Banks", icon: "fas fa-bank", modalId: "maintainBanksModal" },
-      { label: "Insurance companies", icon: "fas fa-shield" },
+      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompanyModal" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield", modalId: "maintainGuarantorsModal" },
@@ -875,15 +875,30 @@ function initLegacyModuleDashboard() {
   };
 
   const openModal = (modalId) => {
-    if (!modalId) return;
+    if (!modalId) {
+      console.warn('[StartMenu] openModal called without modalId');
+      return;
+    }
+    
+    console.log(`[StartMenu] Opening modal: ${modalId}`);
 
-    const tryOpenInWindow = (targetWindow) => {
-      if (!targetWindow) return false;
+    const tryOpenInWindow = (targetWindow, windowName) => {
+      if (!targetWindow) {
+        console.log(`[StartMenu] ${windowName}: window is null`);
+        return false;
+      }
       const targetBootstrap = targetWindow.bootstrap;
-      if (!targetBootstrap?.Modal) return false;
+      if (!targetBootstrap?.Modal) {
+        console.log(`[StartMenu] ${windowName}: Bootstrap Modal not found`);
+        return false;
+      }
       const targetModalEl = targetWindow.document?.getElementById(modalId);
-      if (!targetModalEl) return false;
+      if (!targetModalEl) {
+        console.log(`[StartMenu] ${windowName}: Modal element '${modalId}' not found in DOM`);
+        return false;
+      }
 
+      console.log(`[StartMenu] ${windowName}: Found modal element, opening...`);
       refreshModalIframes(targetModalEl);
 
       if (typeof targetWindow.minimizeOtherWindows === "function") {
@@ -891,14 +906,15 @@ function initLegacyModuleDashboard() {
       }
       const instance = targetBootstrap.Modal.getOrCreateInstance(targetModalEl, modalOptions);
       instance.show();
+      console.log(`[StartMenu] Modal '${modalId}' opened successfully`);
       return true;
     };
 
-    if (tryOpenInWindow(window)) return;
-    if (window.parent && window.parent !== window && tryOpenInWindow(window.parent)) return;
-    if (window.top && window.top !== window && tryOpenInWindow(window.top)) return;
+    if (tryOpenInWindow(window, 'current')) return;
+    if (window.parent && window.parent !== window && tryOpenInWindow(window.parent, 'parent')) return;
+    if (window.top && window.top !== window && tryOpenInWindow(window.top, 'top')) return;
 
-    console.warn(`[StartMenu] Modal not found: ${modalId}`);
+    console.warn(`[StartMenu] Modal not found in any window: ${modalId}`);
   };
 
   // Expose openModal globally for iframe communication
