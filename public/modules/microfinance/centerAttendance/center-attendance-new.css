@@ -40,7 +40,7 @@ body {
 
 .module-layout {
     display: grid;
-    grid-template-columns: 140px 1fr 120px;
+    grid-template-columns: 1fr 120px;
     min-height: 100vh;
     background: #E9ECF2;
     align-items: flex-start;
@@ -51,7 +51,7 @@ body {
     background: #E9ECF2;
     border-right: 1px solid var(--border);
     padding: 15px 10px;
-    display: flex;
+    display: none;
     flex-direction: column;
     gap: 12px;
     height: 100vh;

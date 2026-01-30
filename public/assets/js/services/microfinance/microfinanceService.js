@@ -55,6 +55,28 @@
     getGroupAttendance(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupAttendance", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Validate Officer ID (server-side)
+     * Calls dbo.p_GetIDDescription
+     * @param {Object} requestData - { OurBranchID, ControlTypeID, ID, BankID, TypeID, AdvanceFilter, LanguageID }
+     * @returns {Promise<Object>} Normalized response
+     */
+    validateOfficerID(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetIDDescription", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Save Group Member Attendance
+     * Calls dbo.p_AddEditGroupAttendance
+     * @param {Object} requestData - { OurBranchID, GroupID, MeetingDate, OfficerID, MeetingPlace, Remarks, AttendanceDetails, OperatedBy, UpdateCount }
+     * @returns {Promise<Object>} Normalized response
+     */
+    saveGroupMemberAttendance(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGroupAttendance", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 
