@@ -58,16 +58,22 @@
           <div id="plglcFeedback" class="alert d-none mb-2" role="status"></div>
 
           <div class="row g-2 align-items-end" data-plglc-panel="lg-lc" data-always-enabled>
-            <div class="col-12">
+            <div class="col-md-6">
               <div class="cbs-field">
-                <label class="cbs-label required" for="Product">Product</label>
+                <label class="cbs-label required" for="Product">Product ID</label>
                 <div class="input-group">
-                  <input type="text" class="form-control" id="Product" name="Product" required />
-                  <input type="text" class="form-control" id="ProductDescription" name="ProductDescription" readonly tabindex="-1" />
+                  <input type="text" class="form-control" id="Product" name="Product" required readonly />
                   <button class="btn btn-outline-primary" type="button" data-plglc-search="product" aria-label="Search product">
                     <i class="bi bi-search"></i>
                   </button>
                 </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="cbs-field">
+                <label class="cbs-label" for="ProductDescription">Product Description</label>
+                <input type="text" class="form-control" id="ProductDescription" name="ProductDescription" placeholder="Enter product description" />
               </div>
             </div>
 
@@ -101,9 +107,7 @@
                 <div class="col-md-6">
                   <div class="cbs-field">
                     <label class="cbs-label" for="ValidFrom">Valid From</label>
-                    <select class="form-select" id="ValidFrom" name="ValidFrom">
-                      <option value="">--Select--</option>
-                    </select>
+                    <input type="date" class="form-control" id="ValidFrom" name="ValidFrom" />
                   </div>
                 </div>
 
@@ -218,18 +222,19 @@
                 <div class="col-md-6">
                   <div class="cbs-field">
                     <label class="cbs-label" for="ValidTo">Valid To</label>
-                    <select class="form-select" id="ValidTo" name="ValidTo">
-                      <option value="">--Select--</option>
-                    </select>
+                    <input type="date" class="form-control" id="ValidTo" name="ValidTo" />
                   </div>
                 </div>
 
                 <div class="col-md-6">
                   <div class="cbs-field">
-                    <label class="cbs-label" for="CustomerRestriction">Customer Restriction</label>
-                    <select class="form-select" id="CustomerRestriction" name="CustomerRestriction">
-                      <option value="">--Select--</option>
-                    </select>
+                    <label class="cbs-label" for="CustomerRestrictionInput">Customer Restriction</label>
+                    <div class="position-relative" id="CustomerRestrictionWrapper">
+                      <input type="text" class="form-control" id="CustomerRestrictionInput" placeholder="Select customer restrictions..." readonly />
+                      <div id="CustomerRestriction" class="border rounded p-2 bg-white position-absolute w-100 d-none" style="max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                        <!-- Checkboxes will be populated here -->
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -403,7 +408,7 @@
 
   <!-- Message Modal (replaces browser alert/confirm) -->
   <div class="modal fade" id="plglcMessageModal" tabindex="-1" aria-labelledby="plglcMessageModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered plglc-message-modal">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="plglcMessageModalLabel">Message</h5>
@@ -411,7 +416,7 @@
         </div>
         <div class="modal-body" id="plglcMessageModalBody"></div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-plglc-message-cancel data-bs-dismiss="modal" hidden>Cancel</button>
+          <button type="button" class="btn btn-secondary" data-plglc-message-cancel data-bs-dismiss="modal" hidden>Cancel</button>
           <button type="button" class="btn btn-primary" data-plglc-message-ok>OK</button>
         </div>
       </div>
@@ -439,6 +444,8 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/customCodesLookupService.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/services/search/productSearchService.js"></script>
   <script src="../../assets/js/services/search/currencySearchService.js"></script>

@@ -239,6 +239,64 @@
     return isNaN(parsed) ? null : parsed;
   };
 
+  const renderCheckboxList = (container, options) => {
+    if (!container || !Array.isArray(options)) return;
+    
+    container.innerHTML = options
+      .map(opt => {
+        const value = opt.value || "";
+        const label = opt.label || value;
+        const id = `cr-${value.replace(/[^a-zA-Z0-9]/g, "")}`;
+        
+        return `
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="${value}" id="${id}" data-label="${label}">
+            <label class="form-check-label" for="${id}">
+              ${label}
+            </label>
+          </div>`;
+      })
+      .join("");
+    
+    // Setup dropdown behavior
+    const input = document.getElementById("CustomerRestrictionInput");
+    const wrapper = document.getElementById("CustomerRestrictionWrapper");
+    
+    if (input && wrapper) {
+      // Toggle dropdown on input click
+      input.addEventListener("click", (e) => {
+        e.stopPropagation();
+        container.classList.toggle("d-none");
+      });
+      
+      // Update display when checkboxes change
+      container.addEventListener("change", (e) => {
+        if (e.target.type === "checkbox") {
+          updateCustomerRestrictionDisplay();
+        }
+      });
+      
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!wrapper.contains(e.target)) {
+          container.classList.add("d-none");
+        }
+      });
+    }
+  };
+  
+  const updateCustomerRestrictionDisplay = () => {
+    const container = document.getElementById("CustomerRestriction");
+    const input = document.getElementById("CustomerRestrictionInput");
+    if (!container || !input) return;
+    
+    const checked = Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(cb => cb.getAttribute("data-label") || cb.value);
+    
+    input.value = checked.length > 0 ? checked.join(", ") : "";
+    input.placeholder = checked.length > 0 ? "" : "Select customer restrictions...";
+  };
+
   const getCurrentDateTime = () => {
     const now = new Date();
     const yyyy = now.getFullYear();
@@ -277,8 +335,26 @@
   const buildCustomerRestrictionXml = () => {
     // Match SP expectation exactly:
     // @p28 = convert(xml, N'<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>')
-    // We send the inner XML string; SQL does the convert.
-    return "<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>";
+    // Get checked checkboxes
+    const crEl = document.getElementById("CustomerRestriction");
+    if (!crEl) {
+      return "<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>";
+    }
+    
+    const checkedBoxes = Array.from(crEl.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(cb => cb.value)
+      .filter(v => v); // Remove empty values
+    
+    if (checkedBoxes.length === 0) {
+      return "<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>";
+    }
+    
+    // Build XML with multiple CustomerRestrictionID elements
+    const xmlRows = checkedBoxes
+      .map(id => `<dt_ProductRestrictions><CustomerRestrictionID>${id}</CustomerRestrictionID></dt_ProductRestrictions>`)
+      .join("");
+    
+    return xmlRows;
   };
 
   const clearFormFields = (form, { preserveKeys = false } = {}) => {
@@ -475,8 +551,12 @@
     upsertSelectOptions(document.getElementById("IccApplicableRules"), [mainRecord.ICCApplicableRules]);
     const validFromIso = formatDateISO(mainRecord.ValidFrom);
     const validToIso = formatDateISO(mainRecord.ValidTo);
-    ensureSelectValue(document.getElementById("ValidFrom"), validFromIso, { label: formatDateDisplay(validFromIso) });
-    ensureSelectValue(document.getElementById("ValidTo"), validToIso, { label: validToIso ? formatDateDisplay(validToIso) : "" });
+    
+    // Set date inputs (no longer selects)
+    const validFromEl = document.getElementById("ValidFrom");
+    if (validFromEl) validFromEl.value = validFromIso || "";
+    const validToEl = document.getElementById("ValidTo");
+    if (validToEl) validToEl.value = validToIso || "";
 
     // Map API keys to existing form field ids
     const keyMap = {
@@ -502,12 +582,6 @@
     // Bind most fields
     bindRecordToForm(form, mainRecord, keyMap);
 
-    // Set select values
-    const validFromEl = document.getElementById("ValidFrom");
-    if (validFromEl && validFromEl.tagName === "SELECT") validFromEl.value = validFromIso;
-    const validToEl = document.getElementById("ValidTo");
-    if (validToEl && validToEl.tagName === "SELECT") validToEl.value = validToIso;
-
     // Populate extra display fields to match legacy UI
     const productDescEl = document.getElementById("ProductDescription");
     if (productDescEl) productDescEl.value = mainRecord.Description == null ? "" : String(mainRecord.Description);
@@ -526,10 +600,20 @@
       }
     });
 
-    // Customer Restriction: set if main record contains it (some procs do)
-    if (mainRecord.CustomerRestrictionID) {
+    // Customer Restriction: check checkboxes based on Details02 array
+    if (customerRestrictionValues.length > 0) {
       const crEl = document.getElementById("CustomerRestriction");
-      if (crEl && crEl.tagName === "SELECT") crEl.value = String(mainRecord.CustomerRestrictionID);
+      if (crEl) {
+        // Uncheck all first
+        Array.from(crEl.querySelectorAll('input[type="checkbox"]')).forEach(cb => cb.checked = false);
+        // Check matching values
+        customerRestrictionValues.forEach(val => {
+          const checkbox = crEl.querySelector(`input[type="checkbox"][value="${val}"]`);
+          if (checkbox) checkbox.checked = true;
+        });
+        // Update display
+        updateCustomerRestrictionDisplay();
+      }
     }
 
     return { ok: true, record: mainRecord };
@@ -595,12 +679,25 @@
       setFeedback(null);
 
       const isEditing = mode === MODES.ADD || mode === MODES.EDIT;
+      const isViewing = mode === MODES.VIEW;
       const viewBtn = document.querySelector("[data-plglc-action='view']");
       if (viewBtn) viewBtn.disabled = isEditing;
+      
+      const productField = document.getElementById("Product");
+      const productTypeField = document.getElementById("ProductTypes");
+      const productDescField = document.getElementById("ProductDescription");
 
       if (mode === MODES.NOT_FOUND) {
-        // Record Not Found State: View ✅, Add ✅, Cancel ✅; others disabled.
+        // Record Not Found State: Only ProductID and ProductType enabled
         toggleFormEnabled(form, false);
+        
+        // Enable ProductID and ProductType for viewing/searching
+        if (productField) {
+          productField.disabled = false;
+          productField.readOnly = false;
+        }
+        if (productTypeField) productTypeField.disabled = false;
+        
         setActionState({
           canAdd: true,
           canEdit: false,
@@ -612,10 +709,16 @@
       }
 
       if (mode === MODES.VIEW) {
-        // Default / Found State:
-        // - When no record loaded: View ✅, Cancel ✅, Add ❌, Edit/Delete ❌
-        // - When record loaded: View ✅, Edit/Delete ✅, Cancel ✅, Add ❌
+        // View Mode: Only ProductID and ProductType enabled for searching
         toggleFormEnabled(form, false);
+        
+        // Enable only ProductID and ProductType in VIEW mode
+        if (productField) {
+          productField.disabled = false;
+          productField.readOnly = false;
+        }
+        if (productTypeField) productTypeField.disabled = false;
+        
         setActionState({
           canAdd: false,
           canEdit: hasLoadedRecord,
@@ -625,6 +728,14 @@
         });
         return;
       }
+      
+      // Add / Edit Mode: Disable ProductID and ProductType, enable other fields
+      if (productField) {
+        productField.disabled = true;
+        productField.readOnly = true;
+      }
+      if (productTypeField) productTypeField.disabled = true;
+      if (productDescField) productDescField.readOnly = false;
 
       // Add / Edit Mode State: Save ✅, Cancel ✅; others disabled.
       toggleFormEnabled(form, true);
@@ -688,8 +799,8 @@
         hasLoadedRecord = false;
         currentRecord = null;
         const message = response?.message || "Product not found.";
-        await uiAlert(message, { title: "Product Not Found", variant: "warning" });
-        setFeedback(message, "warning");
+        await uiAlert(message + "\n\nClick 'Add' button to create a new record.", { title: "Product Not Found", variant: "info" });
+        setFeedback("Record not found. Click Add to create a new record.", "info");
         applyMode(MODES.NOT_FOUND);
         return;
       }
@@ -698,8 +809,8 @@
       if (!result.ok) {
         hasLoadedRecord = false;
         currentRecord = null;
-        await uiAlert(result.message || "Product not found.", { title: "Product Not Found", variant: "warning" });
-        setFeedback(result.message || "Could not populate form from server response.", "warning");
+        await uiAlert((result.message || "Product not found.") + "\n\nClick 'Add' button to create a new record.", { title: "Product Not Found", variant: "info" });
+        setFeedback("Record not found. Click Add to create a new record.", "info");
         applyMode(MODES.NOT_FOUND);
         return;
       }
@@ -753,14 +864,24 @@
       if (productTypesEl) {
         const opts = await loadCodes(["ProductTypeID", "ProductTypes", "ProductType"]);
         if (opts.length) {
-          setSelectOptions(productTypesEl, opts, { keepExisting: false });
+          // Filter to only show LG (Letters of Guarantee) and LC (Letters of Credit)
+          const filteredOpts = opts.filter(opt => 
+            opt.value === "LG" || opt.value === "LC"
+          );
+          setSelectOptions(productTypesEl, filteredOpts, { keepExisting: false });
         }
       }
 
       const accountingRuleEl = document.getElementById("AccountingRule");
       if (isPlaceholderOnly(accountingRuleEl)) {
-        const opts = await loadCodes(["AccountingRuleID", "AccountingRule"]);
-        setSelectOptions(accountingRuleEl, opts);
+        // Use customCodesLookupService for AccountingRule
+        if (global.customCodesLookupService) {
+          const opts = await global.customCodesLookupService.getCustomCodeOptions("LCLGAccountRuleID");
+          setSelectOptions(accountingRuleEl, opts);
+        } else {
+          const opts = await loadCodes(["AccountingRuleID", "AccountingRule"]);
+          setSelectOptions(accountingRuleEl, opts);
+        }
       }
 
       const productCategoryEl = document.getElementById("ProductCategory");
@@ -771,14 +892,26 @@
 
       const accountClassEl = document.getElementById("AccountClassId");
       if (isPlaceholderOnly(accountClassEl)) {
-        const opts = await loadCodes(["ProductClassID", "AccountClassID", "AccountClassId"]);
-        setSelectOptions(accountClassEl, opts);
+        // Use customCodesLookupService for AccountClassId
+        if (global.customCodesLookupService) {
+          const opts = await global.customCodesLookupService.getCustomCodeOptions("LCLGClassID");
+          setSelectOptions(accountClassEl, opts);
+        } else {
+          const opts = await loadCodes(["ProductClassID", "AccountClassID", "AccountClassId"]);
+          setSelectOptions(accountClassEl, opts);
+        }
       }
 
       const customerRestrictionEl = document.getElementById("CustomerRestriction");
-      if (isPlaceholderOnly(customerRestrictionEl)) {
-        const opts = await loadCodes(["CustomerRestrictionID", "CustomerRestriction"]);
-        setSelectOptions(customerRestrictionEl, opts);
+      if (customerRestrictionEl && customerRestrictionEl.children.length === 0) {
+        // Use LookupService.getClientTypes() for CustomerRestriction
+        if (global.LookupService?.getClientTypes) {
+          const opts = await global.LookupService.getClientTypes();
+          renderCheckboxList(customerRestrictionEl, opts);
+        } else {
+          const opts = await loadCodes(["CustomerRestrictionID", "CustomerRestriction"]);
+          renderCheckboxList(customerRestrictionEl, opts);
+        }
       }
 
       const contractTypeEl = document.getElementById("ContractType");
@@ -833,21 +966,51 @@
       });
     };
 
+    const openCurrencySearch = async () => {
+      if (!global.CurrencySearchService) {
+        console.error('[ProductLgLc] CurrencySearchService not loaded');
+        await uiAlert('Currency search service not available. Please ensure currencySearchService.js is loaded.', { 
+          title: 'Error', 
+          variant: 'danger' 
+        });
+        return;
+      }
+
+      await global.CurrencySearchService.openSearchModal((currencyId, currencyName) => {
+        const currencyField = document.getElementById("Currency");
+        const currencyNameField = document.getElementById("CurrencyName");
+        
+        if (currencyField) {
+          currencyField.value = currencyId || "";
+        }
+        if (currencyNameField) {
+          currencyNameField.value = currencyName || "";
+        }
+        
+        setFeedback(`Selected: ${currencyId}`, "success");
+      });
+    };
+
     viewBtn?.addEventListener("click", () => {
       fetchProduct();
     });
     addBtn?.addEventListener("click", () => {
       const previousMode = form.dataset.plglcMode;
-      const productIdBeforeAdd = getFieldValue("Product"); // Preserve the Product ID
+      const productIdBeforeAdd = getFieldValue("Product");
+      const productTypeBeforeAdd = getFieldValue("ProductTypes");
       
       currentRecord = null;
       hasLoadedRecord = false;
       clearFormFields(form, { preserveKeys: true });
       
-      // Restore Product ID if coming from NOT_FOUND (user already entered it)
-      if (previousMode === MODES.NOT_FOUND && productIdBeforeAdd) {
+      // Restore Product ID and ProductType when switching to ADD mode
+      if (productIdBeforeAdd) {
         const productField = document.getElementById("Product");
         if (productField) productField.value = productIdBeforeAdd;
+      }
+      if (productTypeBeforeAdd) {
+        const productTypeField = document.getElementById("ProductTypes");
+        if (productTypeField) productTypeField.value = productTypeBeforeAdd;
       }
       
       setFeedback("Add mode: enter details then Save.", "info");
@@ -969,20 +1132,20 @@
       const requestData = {
         BankID: '00',
         ProductID: productId,
-        // Description: getFieldValue("ProductDescription") || null,
-        Description: 'TEST',
+        Description: getFieldValue("ProductDescription") || "",
+        // Description: 'TEST',
         ProductTypeID: extractId(getFieldValue("ProductTypes")) || null,
         ProductCategoryID: extractId(getFieldValue("ProductCategory")) || null,
-        // ProductClassID: extractId(getFieldValue("AccountClassId")) || null,
-        ProductClassID: 'LG',
+        ProductClassID: extractId(getFieldValue("AccountClassId")) || null,
+        // ProductClassID: 'LG',
         CurrencyID: extractId(getFieldValue("Currency")) || null,
-        // ValidFrom: getDateOrNull("ValidFrom"),
-        ValidFrom: '2026-01-29 00:00:00',
-        // ValidTo: getDateOrNull("ValidTo"),
-        ValidTo: '2027-01-29 00:00:00',
+        ValidFrom: getDateOrNull("ValidFrom"),
+        // ValidFrom: '2026-01-29 00:00:00',
+        ValidTo: getDateOrNull("ValidTo"),
+        // ValidTo: '2027-01-29 00:00:00',
         ProductCode: getFieldValue("ProductCode") || null,
-        // AccountingRuleID: extractId(getFieldValue("AccountingRule")) || null,
-        AccountingRuleID: 'LG',
+        AccountingRuleID: extractId(getFieldValue("AccountingRule")) || null,
+        // AccountingRuleID: 'LG',
 
         // Debit Interest fields
         DbIntTypeID: extractId(getFieldValue("DbIntType")) || "",
@@ -1072,7 +1235,7 @@
         if (searchType === "product") {
           await openProductSearch();
         } else if (searchType === "currency") {
-          setFeedback("Currency search is not wired yet (UI only).", "warning");
+          await openCurrencySearch();
         } else {
           setFeedback("Search is not wired yet (UI only).", "warning");
         }

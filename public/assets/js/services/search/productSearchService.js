@@ -127,9 +127,11 @@
                     <table class="table table-hover table-striped mb-0" id="productSearchTable">
                       <thead class="table-light" style="position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 2px -1px rgba(0,0,0,0.1);">
                         <tr>
-                          <th style="width: 60px;" class="text-center">#</th>
-                          <th style="width: 30%;">Product ID</th>
-                          <th>Product Description</th>
+                          <th style="width: 50px;" class="text-center">#</th>
+                          <th style="width: 20%;">Product ID</th>
+                          <th style="width: 30%;">Product Description</th>
+                          <th style="width: 20%;">Product Type</th>
+                          <th style="width: 15%;">Currency</th>
                         </tr>
                       </thead>
                       <tbody></tbody>
@@ -196,7 +198,7 @@
      */
     async _performSearch(modal, onSelectCallback) {
       const tbody = modal.querySelector('#productSearchTable tbody');
-      tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4"><i class="bi bi-hourglass-split me-2"></i>Searching...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><i class="bi bi-hourglass-split me-2"></i>Searching...</td></tr>';
 
       try {
         const productIdFilter = modal.querySelector('#productIdFilter').value;
@@ -214,7 +216,7 @@
         console.log('[Product Search] Response:', response);
         
         if (!response?.success) {
-          tbody.innerHTML = `<tr><td colspan="3" class="text-center text-warning py-4"><i class="bi bi-exclamation-triangle me-2"></i>${response?.message || 'No results found'}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center text-warning py-4"><i class="bi bi-exclamation-triangle me-2"></i>${response?.message || 'No results found'}</td></tr>`;
           return;
         }
 
@@ -230,7 +232,7 @@
         }
         
         if (!products.length) {
-          tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4"><i class="bi bi-inbox me-2"></i>No results found</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><i class="bi bi-inbox me-2"></i>No results found</td></tr>';
           return;
         }
         
@@ -238,9 +240,11 @@
         products.forEach((product, index) => {
           const productId = product.ProductID || product.productID || '';
           const description = product.Description || product.description || product.ProductDescription || '';
+          const productType = product.ProductTypeID || product.productTypeID || '';
+          const currency = product.CurrencyID || product.currencyID || '';
           const tr = document.createElement('tr');
           tr.style.cursor = 'pointer';
-          tr.innerHTML = `<td class="text-center fw-semibold">${index + 1}</td><td>${productId}</td><td>${description}</td>`;
+          tr.innerHTML = `<td class="text-center fw-semibold">${index + 1}</td><td>${productId}</td><td>${description}</td><td>${productType}</td><td>${currency}</td>`;
           tr.addEventListener('click', () => {
             if (onSelectCallback) {
               onSelectCallback(productId, description);
@@ -252,7 +256,7 @@
         });
       } catch (error) {
         console.error('[Product Search] Error:', error);
-        tbody.innerHTML = `<tr><td colspan="3" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle me-2"></i>Error: ${error.message || error}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle me-2"></i>Error: ${error.message || error}</td></tr>`;
       }
     }
   };
