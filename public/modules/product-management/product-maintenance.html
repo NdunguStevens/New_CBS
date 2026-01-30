@@ -7,6 +7,19 @@
   <title>Product (SB,CA,CS,SH)</title>
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <style>
+    /* Ensure section headers have white background */
+    .section-header {
+      background: #ffffff !important;
+      color: #1e293b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    
+    .section-header::before {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    }
+    
     .toast-notification {
       position: fixed;
       top: 20px;
@@ -43,6 +56,25 @@
 
 <body>
   <div class="window">
+    <!-- Window Controls -->
+    <div class="window-controls" style="position: absolute; top: 8px; right: 50px; z-index: 1000; display: flex; gap: 8px;">
+      <button id="refreshBtn" class="btn-window-control" style="
+        background: rgba(10, 107, 165, 0.1);
+        border: 1px solid rgba(10, 107, 165, 0.3);
+        color: var(--primary);
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      " title="Refresh">
+        <i class="bi bi-arrow-clockwise" style="font-size: 16px;"></i>
+      </button>
+    </div>
+    
     <!-- Main Container -->
     <div class="main-container">
       <!-- Left Sidebar -->
@@ -108,18 +140,21 @@
           <button class="btn-lookup" aria-label="Lookup Currency"><i class="bi bi-search"></i></button>
         </div>
 
-        <div class="form-row">
-          <label class="label-blue">Valid From</label>
-          <input type="text" id="ValidFrom" name="ValidFrom" value="01/Jan/0001" class="bs-input-text">
-        </div>
-
-        <div class="form-row">
-          <label class="label-blue">Valid To</label>
-          <input type="text" id="ValidTo" name="ValidTo" value="31/Dec/9999" class="bs-input-text">
+        <div class="form-row two-col">
+          <div class="col">
+            <label class="label-blue">Valid From</label>
+            <input type="date" id="ValidFrom" name="ValidFrom" class="bs-input-text">
+          </div>
+          <div class="col">
+            <label class="label-blue">Valid To</label>
+            <input type="date" id="ValidTo" name="ValidTo" class="bs-input-text">
+          </div>
         </div>
 
         <!-- General Settings Section -->
-        <div class="section-header">General Settings</div>
+        <div class="section-header">
+          <span class="section-header__title"><i class="bi bi-gear"></i>General Settings</span>
+        </div>
 
         <div class="form-row two-col">
           <div class="col">
@@ -157,7 +192,7 @@
         <!-- Credit Interest Procedure Section -->
         <div class="section-header">
           <input type="checkbox" id="enableCreditInterest" class="bs-checkbox me-2">
-          <label for="enableCreditInterest" style="cursor: pointer; margin: 0;">Credit Interest Procedure</label>
+          <label for="enableCreditInterest" style="cursor: pointer; margin: 0;"><i class="bi bi-percent"></i>Credit Interest Procedure</label>
         </div>
 
         <div class="form-row two-col">
@@ -231,7 +266,7 @@
         <!-- Debit Interest Procedure Section -->
         <div class="section-header">
           <input type="checkbox" id="enableDebitInterest" class="bs-checkbox me-2">
-          <label for="enableDebitInterest" style="cursor: pointer; margin: 0;">Debit Interest Procedure</label>
+          <label for="enableDebitInterest" style="cursor: pointer; margin: 0;"><i class="bi bi-calculator"></i>Debit Interest Procedure</label>
         </div>
 
         <div class="form-row two-col">
@@ -318,7 +353,7 @@
         <!-- Allow Swapping Section -->
         <div class="section-header">
           <input type="checkbox" id="enableSwapping" class="bs-checkbox me-2">
-          <label for="enableSwapping" style="cursor: pointer; margin: 0;">Allow Swapping</label>
+          <label for="enableSwapping" style="cursor: pointer; margin: 0;"><i class="bi bi-arrow-left-right"></i>Allow Swapping</label>
         </div>
 
         <div class="form-row two-col">
@@ -414,6 +449,30 @@
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/products/product-maintenance.js"></script>
   <script src="product-maintenance.js"></script>
+  <script>
+    // Refresh button functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const refreshBtn = document.getElementById('refreshBtn');
+      if (refreshBtn) {
+        // Add hover effect
+        refreshBtn.addEventListener('mouseenter', function() {
+          this.style.background = 'rgba(10, 107, 165, 0.2)';
+          this.style.borderColor = 'rgba(10, 107, 165, 0.5)';
+        });
+        refreshBtn.addEventListener('mouseleave', function() {
+          this.style.background = 'rgba(10, 107, 165, 0.1)';
+          this.style.borderColor = 'rgba(10, 107, 165, 0.3)';
+        });
+        
+        // Add click handler
+        refreshBtn.addEventListener('click', function() {
+          console.log('[Product Maintenance] Refresh button clicked');
+          // Reload the page
+          window.location.reload();
+        });
+      }
+    });
+  </script>
 </body>
 
 </html>
