@@ -1,4 +1,69 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // Utility: Show FX Action Result Modal
+    function showFxActionResultModal(message, title = 'Action Result') {
+      const modalEl = document.getElementById('fxActionResultModal');
+      const modalTitle = document.getElementById('fxActionResultModalLabel');
+      const modalBody = document.getElementById('fxActionResultModalBody');
+      if (!modalEl || !window.bootstrap?.Modal) {
+        alert(message);
+        return;
+      }
+      if (modalTitle) modalTitle.textContent = title;
+      if (modalBody) modalBody.textContent = message;
+      const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: 'static' });
+      modal.show();
+    }
+
+    // Utility: Show Delete Confirmation Modal
+    function showDeleteConfirmationModal(dealNo, onConfirm) {
+      let modal = document.getElementById('fxDeleteConfirmModal');
+      
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'fxDeleteConfirmModal';
+        modal.className = 'modal fade';
+        modal.tabIndex = -1;
+        modal.innerHTML = `
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                  <i class="bi bi-info-circle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body p-4">
+                <p class="mb-0">Are you sure you want to delete deal <strong id="deleteDealNumber"></strong>?</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmDeleteBtn">Delete</button>
+              </div>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+      }
+      
+      // Update deal number
+      const dealNumberSpan = modal.querySelector('#deleteDealNumber');
+      if (dealNumberSpan) dealNumberSpan.textContent = dealNo;
+      
+      // Set up confirm button
+      const confirmBtn = modal.querySelector('#confirmDeleteBtn');
+      const newConfirmBtn = confirmBtn.cloneNode(true);
+      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+      
+      newConfirmBtn.addEventListener('click', () => {
+        const bsModal = window.bootstrap.Modal.getOrCreateInstance(modal);
+        bsModal.hide();
+        if (onConfirm) onConfirm();
+      });
+      
+      // Show modal
+      const bsModal = window.bootstrap.Modal.getOrCreateInstance(modal, { backdrop: 'static' });
+      bsModal.show();
+    }
+
   const form = document.getElementById("fx-front-office-form");
   // Button selectors
   const viewBtn = document.querySelector('[data-fx-action="view"]');
@@ -9,7 +74,40 @@ document.addEventListener("DOMContentLoaded", () => {
   const cancelBtn = document.querySelector('[data-fx-action="cancel"]');
   const searchBtn = document.querySelector('[data-fx-action="search"]');
   const branchSearchBtn = document.querySelector('#BranchId').nextElementSibling.nextElementSibling;
+  const branchIdInput = document.getElementById('BranchId');
+  const branchNameInput = document.getElementById('BranchName');
+
+  branchSearchBtn.addEventListener('click', async () => {
+    if (!window.BranchSearchService) {
+      console.error('[Forex Deal FO] BranchSearchService not loaded');
+      alert('Branch search service not available. Please ensure branchSearchService.js is loaded.');
+      return;
+    }
+    
+    await window.BranchSearchService.openSearchModal((branchId, branchName) => {
+      branchIdInput.value = branchId;
+      branchNameInput.value = branchName;
+    });
+  });
+
   const clientSearchBtn = document.querySelector('#ClientId').nextElementSibling;
+  const clientIdInput = document.getElementById('ClientId');
+  const clientNameInput = document.getElementById('ClientName');
+
+  // ===== Client Search Button Handler =====
+  clientSearchBtn.addEventListener('click', async () => {
+    if (!window.ClientSearchService) {
+      console.error('[Forex Deal FO] ClientSearchService not loaded');
+      alert('Client search service not available. Please ensure clientSearchService.js is loaded.');
+      return;
+    }
+    
+    await window.ClientSearchService.openSearchModal((clientId, clientName) => {
+      if (clientIdInput) clientIdInput.value = clientId;
+      if (clientNameInput) clientNameInput.value = clientName;
+    });
+  });
+
   if (!form || !viewBtn || !addBtn || !editBtn || !deleteBtn || !saveBtn || !cancelBtn || !searchBtn || !branchSearchBtn || !clientSearchBtn) return;
 
   // State tracking
@@ -28,7 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateButtonStates() {
     switch (mode) {
       case 'default':
-        // Default State (Page Load): View ✅, Cancel ✅
         setButtonState(viewBtn, true);
         setButtonState(addBtn, false);
         setButtonState(editBtn, false);
@@ -38,7 +135,6 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
 
       case 'notFound':
-        // Record Not Found State: View ✅, Add ✅, Cancel ✅
         setButtonState(viewBtn, true);
         setButtonState(addBtn, true);
         setButtonState(editBtn, false);
@@ -48,7 +144,7 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
 
       case 'found':
-        // Record Found State: View ✅, Edit ✅, Delete ✅, Cancel ✅
+        // Ensure edit and delete are active when viewing a record
         setButtonState(viewBtn, true);
         setButtonState(addBtn, false);
         setButtonState(editBtn, true);
@@ -58,7 +154,6 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
 
       case 'add':
-        // Add Mode State: Save ✅, Cancel ✅
         setButtonState(viewBtn, false);
         setButtonState(addBtn, false);
         setButtonState(editBtn, false);
@@ -68,7 +163,6 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
 
       case 'edit':
-        // Edit Mode State: Save ✅, Cancel ✅
         setButtonState(viewBtn, false);
         setButtonState(addBtn, false);
         setButtonState(editBtn, false);
@@ -151,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===== Edit Handler =====
   function handleEdit() {
     if (!currentRecord) {
-      alert('No record loaded to edit.');
+      showFxActionResultModal('No record loaded to edit.', 'Edit');
       return;
     }
     mode = 'edit';
@@ -163,70 +257,67 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===== Delete Handler =====
   async function handleDelete() {
     if (!currentRecord) {
-      alert('No record loaded to delete.');
+      showFxActionResultModal('No record loaded to delete.', 'Delete');
       return;
     }
-    
+
     const dealNo = document.getElementById('DealNo')?.value || 'this deal';
-    const confirmed = confirm(`Are you sure you want to delete deal ${dealNo}?`);
     
-    if (!confirmed) return;
-
-    if (!window.ServiceLoader?.loadTreasuryService) {
-      console.error("[Forex Deal FO] ServiceLoader.loadTreasuryService is not available.");
-      return;
-    }
-
-    await window.ServiceLoader.loadTreasuryService();
-    if (!window.TreasuryService?.deleteFxDealFrontOfficeCustom) {
-      console.error("[Forex Deal FO] TreasuryService.deleteFxDealFrontOfficeCustom is not available.");
-      return;
-    }
-
-    const requestData = {
-      DealNumber: dealNo,
-      OurBranchID: currentRecord.OurBranchID || '0325',
-      OperatorID: 'JOY_WANJA',
-      UpdateCount: currentRecord.UpdateCount || 1
-    };
-
-    console.log('[Forex Deal FO] DeleteFxDealFrontOfficeCustom requestData:', requestData);
-
-    try {
-      const response = await window.TreasuryService.deleteFxDealFrontOfficeCustom(requestData);
-      console.log('[Forex Deal FO] DeleteFxDealFrontOfficeCustom response:', response);
-
-      const status = response?.Details?.Status || response?.data?.Status || response?.code;
-      const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
-      
-      const isSuccess = response?.success === true || 
-                       response?.success === 'true' ||
-                       response?.code === '00' ||
-                       response?.code === 0 ||
-                       status === '00' ||
-                       status === '0' ||
-                       status === 0;
-
-      if (!isSuccess) {
-        console.error('[Forex Deal FO] DeleteFxDealFrontOfficeCustom failed:', response);
-        const errorMsg = apiMessage || response?.message || response?.Message || response?.error || 'Unknown error';
-        alert(`Failed to delete deal: ${errorMsg}`);
+    // Show confirmation modal
+    showDeleteConfirmationModal(dealNo, async () => {
+      if (!window.ServiceLoader?.loadTreasuryService) {
+        showFxActionResultModal('Service not loaded', 'Delete');
+        return;
+      }
+      await window.ServiceLoader.loadTreasuryService();
+      if (!window.TreasuryService?.deleteFxDealFrontOfficeCustom) {
+        showFxActionResultModal('Delete service not available', 'Delete');
         return;
       }
 
-      alert(`Deal ${dealNo} deleted successfully!`);
-      console.info('[Forex Deal FO] Deal deleted successfully.');
+      // Build requestData as per sample
+      const requestData = {
+        OurBranchID: currentRecord.OurBranchID || '0325',
+        DealNumber: dealNo,
+        UpdateCount: currentRecord.UpdateCount || 1
+      };
 
-      // Clear form and return to default state
-      clearFormFields(false);
-      currentRecord = null;
-      mode = 'default';
-      setFormFieldsReadonly(true);
-      updateButtonStates();
-    } catch (error) {
-      console.error('[Forex Deal FO] Delete error:', error);
-      alert(`Error deleting deal: ${error.message || error}`);
-    }
+      try {
+        const response = await window.TreasuryService.deleteFxDealFrontOfficeCustom(requestData);
+        console.log('[Forex Deal FO] DeleteFxDealFrontOfficeCustom response:', response);
+
+        const status = response?.Details?.Status || response?.data?.Status || response?.code;
+        const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
+
+        const isSuccess = response?.success === true || 
+                         response?.success === 'true' ||
+                         response?.code === '00' ||
+                         response?.code === 0 ||
+                         status === '00' ||
+                         status === '0' ||
+                         status === 0;
+
+        if (!isSuccess) {
+          console.error('[Forex Deal FO] DeleteFxDealFrontOfficeCustom failed:', response);
+          const errorMsg = apiMessage || response?.message || response?.Message || response?.error || 'Unknown error';
+          showFxActionResultModal(`Failed to delete deal: ${errorMsg}`, 'Delete');
+          return;
+        }
+
+        showFxActionResultModal(`Deal ${dealNo} deleted successfully!`, 'Delete');
+        console.info('[Forex Deal FO] Deal deleted successfully.');
+
+        // Clear form and return to default state
+        clearFormFields(false);
+        currentRecord = null;
+        mode = 'default';
+        setFormFieldsReadonly(true);
+        updateButtonStates();
+      } catch (error) {
+        console.error('[Forex Deal FO] Delete error:', error);
+        showFxActionResultModal(`Error deleting deal: ${error.message || error}`, 'Delete Error');
+      }
+    });
   }
 
   // ===== Save Handler =====
@@ -261,9 +352,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function handleSave() {
-    if (!window.ServiceLoader?.loadTreasuryService) return alert('Service not loaded');
+    // Follow security maintenance logic for save
+    if (!window.ServiceLoader?.loadTreasuryService) {
+      showFxActionResultModal('Service not loaded', 'Save');
+      return;
+    }
     await window.ServiceLoader.loadTreasuryService();
-    if (!window.TreasuryService?.addEditFxDealFrontOfficeCustom) return alert('Save service not available');
+    if (!window.TreasuryService?.addEditFxDealFrontOfficeCustom) {
+      showFxActionResultModal('Save service not available', 'Save');
+      return;
+    }
 
     // Get session/operator
     const session = window.AuthService?.getSession?.() || {};
@@ -306,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const response = await window.TreasuryService.addEditFxDealFrontOfficeCustom(requestData);
       console.log('[Forex Deal FO] AddEditFxDealFrontOfficeCustom response:', response);
-      
+
       // Log the full Details and data to see what the API actually returned
       if (response?.Details) {
         console.log('[Forex Deal FO] Details:', JSON.stringify(response.Details, null, 2));
@@ -316,8 +414,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const status = response?.Details?.Status || response?.data?.Status || response?.code;
-      const apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
-      
+      let apiMessage = response?.Details?.Message || response?.data?.Message || response?.message;
+
       const isSuccess = response?.success === true || 
                        response?.success === 'true' ||
                        response?.code === '00' ||
@@ -328,12 +426,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!isSuccess) {
         console.error('[Forex Deal FO] AddEditFxDealFrontOfficeCustom failed:', response);
-        const errorMsg = apiMessage || response?.message || response?.Message || response?.error || 'Unknown error';
-        alert(`Failed to ${mode === 'add' ? 'create' : 'update'} deal: ${errorMsg}`);
+        let errorMsg = apiMessage || response?.message || response?.Message || response?.error || 'Unknown error';
+        if (typeof errorMsg === 'string' && errorMsg.trim().toLowerCase() === 'not found') {
+          errorMsg = 'Record could not be created. Please check that all required fields are filled and valid.';
+        }
+        showFxActionResultModal(`Failed to ${mode === 'add' ? 'create' : 'update'} deal: ${errorMsg}`, 'Save');
         return;
       }
 
-      alert(`Deal ${mode === 'add' ? 'created' : 'updated'} successfully!`);
+      showFxActionResultModal(`Deal ${mode === 'add' ? 'created' : 'updated'} successfully!`, 'Save');
       console.info(`[Forex Deal FO] Deal ${mode === 'add' ? 'created' : 'updated'} successfully.`);
 
       currentRecord = requestData;
@@ -654,7 +755,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mode = 'notFound';
       currentRecord = null;
       updateButtonStates();
-      alert("Deal not found. You can click Add to create a new deal with this Deal Number.");
+      showFxActionResultModal("Deal not found. You can click Add to create a new deal with this Deal Number.", "View");
       // Optionally, focus Add button
       addBtn?.focus();
       return;
@@ -664,6 +765,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentRecord = record;
     mode = 'found';
     setFormFieldsReadonly(true);
+    updateButtonStates(); // Ensure edit/delete are enabled after view
 
     // Create keyMap for field mapping
     // Map form field IDs to potential backend field names
@@ -691,218 +793,48 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ===== FX Deal No Search (Modal) =====
-  const resolveOperatorId = () => {
-    const session = window.AuthService?.getSession?.() || {};
-    return session?.operatorID || session?.OperatorID || session?.operatorId || 'JOY_WANJA';
-  };
-
-  const resolveBranchId = () => {
-    // Default to 0325 to match the working SQL exec sample.
-    const fromForm = String(document.getElementById('BranchId')?.value || '').trim();
-    return fromForm || '0325';
-  };
-
-  const sqlEscape = (value) => String(value ?? '').replace(/'/g, "''");
-
-  const extractSearchRows = (response) => {
-    if (!response) return [];
-    if (Array.isArray(response.data)) return response.data;
-    if (Array.isArray(response.Details)) return response.Details;
-    if (Array.isArray(response?.data?.Details)) return response.data.Details;
-    if (Array.isArray(response?.data?.Details01)) return response.data.Details01;
-    if (Array.isArray(response?.Details01)) return response.Details01;
-    return [];
-  };
-
-  const openFxDealNoSearchModal = async () => {
-    const modalEl = document.getElementById('fxDealNoSearchModal');
-    if (!modalEl || !window.bootstrap?.Modal) {
-      console.warn('[Forex Deal FO] fxDealNoSearchModal/bootstrap not available.');
+  // Open modal on search icon click
+  searchBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+    
+    if (!window.DealSearchService) {
+      console.error('[Forex Deal FO] DealSearchService not loaded');
+      alert('Deal search service not available. Please ensure dealSearchService.js is loaded.');
       return;
     }
-
-    // Prefill branch
-    const branchInput = document.getElementById('fxSearchOurBranchId');
-    if (branchInput && !String(branchInput.value || '').trim()) {
-      branchInput.value = resolveBranchId();
-    }
-
-    // Prefill deal number from main form
-    const dealNoInput = document.getElementById('fxSearchDealNumber');
-    const mainDealNo = String(document.getElementById('DealNo')?.value || '').trim();
-    if (dealNoInput && mainDealNo && !String(dealNoInput.value || '').trim()) {
-      dealNoInput.value = mainDealNo;
-    }
-
-    const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: 'static' });
-    modal.show();
-
-    // Auto-run first search to show data (like the desktop screen)
-    await runFxDealNoSearch();
-  };
-
-  const renderFxDealNoSearchRows = (rows) => {
-    const table = document.getElementById('fxDealNoSearchTable');
-    const tbody = table?.querySelector('tbody');
-    if (!tbody) return;
-
-    tbody.innerHTML = '';
-
-    if (!Array.isArray(rows) || rows.length === 0) {
-      const tr = document.createElement('tr');
-      tr.innerHTML = '<td colspan="5" class="text-muted">No results found.</td>';
-      tbody.appendChild(tr);
-      return;
-    }
-
-    rows.forEach((row, idx) => {
-      const dealNumber = row.DealNumber ?? row.FXDealNo ?? row.DealNo ?? row.Code ?? row.ID ?? '';
-      const valueDate = row.ValueDate ?? row.DealDate ?? row.Value_Date ?? '';
-      const ourBranchId = row.OurBranchID ?? row.OurBranchId ?? row.BranchID ?? '';
-      const module = row.Module ?? row.ModuleID ?? '';
-
-      const tr = document.createElement('tr');
-      tr.style.cursor = 'pointer';
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td>${dealNumber ?? ''}</td>
-        <td>${valueDate ?? ''}</td>
-        <td>${ourBranchId ?? ''}</td>
-        <td>${module ?? ''}</td>
-      `;
-
-      tr.addEventListener('click', () => {
+    
+    await window.DealSearchService.openSearchModal({
+      tableId: 'FXDealNo',
+      moduleId: 6500,
+      module: 'BOOK',
+      title: 'FX Deal No',
+      onSelectCallback: (dealNumber, record) => {
         const dealNoField = document.getElementById('DealNo');
-        if (dealNoField) dealNoField.value = String(dealNumber ?? '').trim();
-
-        const modalEl = document.getElementById('fxDealNoSearchModal');
-        const modal = modalEl ? window.bootstrap?.Modal.getInstance(modalEl) : null;
-        modal?.hide();
-
+        if (dealNoField) dealNoField.value = dealNumber;
+        
         // Auto-load the record
         viewBtn?.click();
-      });
-
-      tbody.appendChild(tr);
-    });
-  };
-
-  const buildWhereStmt = () => {
-    const dealOp = document.getElementById('fxSearchDealNumberOp')?.value || 'LIKE';
-    const dealVal = String(document.getElementById('fxSearchDealNumber')?.value || '').trim();
-
-    const dateOp = document.getElementById('fxSearchValueDateOp')?.value || 'LIKE';
-    const dateVal = String(document.getElementById('fxSearchValueDate')?.value || '').trim();
-
-    const brOp = document.getElementById('fxSearchOurBranchIdOp')?.value || '=';
-    const brVal = String(document.getElementById('fxSearchOurBranchId')?.value || '').trim();
-
-    const clauses = [];
-
-    if (dealVal) {
-      const escaped = sqlEscape(dealVal);
-      clauses.push(dealOp === 'LIKE' ? `DealNumber LIKE '%${escaped}%'` : `DealNumber = '${escaped}'`);
-    }
-
-    if (dateVal) {
-      const escaped = sqlEscape(dateVal);
-      clauses.push(dateOp === 'LIKE' ? `ValueDate LIKE '%${escaped}%'` : `ValueDate = '${escaped}'`);
-    }
-
-    if (brVal) {
-      const escaped = sqlEscape(brVal);
-      clauses.push(brOp === 'LIKE' ? `OurBranchID LIKE '%${escaped}%'` : `OurBranchID = '${escaped}'`);
-    }
-
-    return clauses.join(' AND ');
-  };
-
-  async function runFxDealNoSearch() {
-    const table = document.getElementById('fxDealNoSearchTable');
-    const tbody = table?.querySelector('tbody');
-    if (!tbody) return;
-
-    if (!window.ServiceLoader?.loadSearchService) {
-      console.error('[Forex Deal FO] ServiceLoader.loadSearchService is not available.');
-      return;
-    }
-
-    tbody.innerHTML = '<tr><td colspan="5" class="text-muted">Searching...</td></tr>';
-
-    await window.ServiceLoader.loadSearchService();
-    if (!window.SearchService?.searchDeals) {
-      tbody.innerHTML = '<tr><td colspan="5" class="text-danger">Search service unavailable</td></tr>';
-      return;
-    }
-
-    const operatorId = resolveOperatorId();
-    const ourBranchId = String(document.getElementById('fxSearchOurBranchId')?.value || '').trim() || resolveBranchId();
-    const whereStmt = buildWhereStmt();
-
-    // Match the working SQL exec:
-    // exec p_GetSearchResult @WhereStmt=N'', @TableID=N'FXDealNo', @RefID=NULL, @PrevOrNext=0,
-    // @AdvFilterString=N'OurBranchID=''0325'' AND Module=''BOOK''', @OperatorID=N'JOY_WANJA',
-    // @ModuleID=6500, @OurBranchID=N'0325', @SearchKey=NULL, @LanguageID='en'
-    const requestData = {
-      WhereStmt: whereStmt || '',
-      TableID: 'FXDealNo',
-      RefID: null,
-      PrevOrNext: 0,
-      AdvFilterString: `OurBranchID='${sqlEscape(ourBranchId)}' AND Module='BOOK'`,
-      OperatorID: operatorId,
-      ModuleID: 6500,
-      OurBranchID: ourBranchId,
-      SearchKey: null,
-      LanguageID: 'en'
-    };
-
-    try {
-      const response = await window.SearchService.searchDeals(requestData);
-      console.log('[Forex Deal FO] FXDealNo search response:', response);
-
-      if (!response?.success) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-danger">Search failed. Check console.</td></tr>';
-        return;
       }
-
-      const rows = extractSearchRows(response);
-      renderFxDealNoSearchRows(rows);
-    } catch (error) {
-      console.error('[Forex Deal FO] FXDealNo search failed:', error);
-      tbody.innerHTML = `<tr><td colspan="5" class="text-danger">Error: ${error.message || error}</td></tr>`;
-    }
-  }
-
-  // Open modal on search icon click
-  searchBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    openFxDealNoSearchModal();
-  });
-
-  // Modal "Search" button
-  const fxDealNoSearchRunBtn = document.getElementById('fxDealNoSearchRun');
-  fxDealNoSearchRunBtn?.addEventListener('click', (e) => {
-    e.preventDefault();
-    runFxDealNoSearch();
+    });
   });
 
   // ===== Branch Search Button Handler =====
-  branchSearchBtn.addEventListener('click', () => {
-    const modalUrl = 'modules/treasury/common/branch-search-modal.html';
-    const modal = window.open(modalUrl, 'branchSearch', 'width=800,height=600,scrollbars=yes,resizable=yes');
-    if (modal) {
-      modal.focus();
-    }
-  });
+  // branchSearchBtn.addEventListener('click', () => {
+  //   const modalUrl = 'modules/treasury/common/branch-search-modal.html';
+  //   const modal = window.open(modalUrl, 'branchSearch', 'width=800,height=600,scrollbars=yes,resizable=yes');
+  //   if (modal) {
+  //     modal.focus();
+  //   }
+  // });
 
   // ===== Client Search Button Handler =====
-  clientSearchBtn.addEventListener('click', () => {
-    const modalUrl = 'modules/system-security/common/client-search.html';
-    const modal = window.open(modalUrl, 'clientSearch', 'width=800,height=600,scrollbars=yes,resizable=yes');
-    if (modal) {
-      modal.focus();
-    }
-  });
+  // clientSearchBtn.addEventListener('click', () => {
+  //   const modalUrl = 'modules/system-security/common/client-search.html';
+  //   const modal = window.open(modalUrl, 'clientSearch', 'width=800,height=600,scrollbars=yes,resizable=yes');
+  //   if (modal) {
+  //     modal.focus();
+  //   }
+  // });
 
   // Listen for messages from the modals
   window.addEventListener('message', (event) => {
