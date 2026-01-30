@@ -148,7 +148,7 @@
   /**
    * Get document file/image by path
    * @param {string} filePath - The file path from the document record
-   * @returns {Promise<string>} URL to the file
+   * @returns {string} URL to the file
    */
   function getDocumentFileUrl(filePath) {
     if (!filePath) return null;
@@ -158,6 +158,16 @@
     }
     // Otherwise, build the full URL
     return `${BASE_URL}${filePath.startsWith("/") ? "" : "/"}${filePath}`;
+  }
+
+  /**
+   * Get download URL for an image by ImageID
+   * @param {number|string} imageId - The ImageID from the document record
+   * @returns {string} URL to download the image
+   */
+  function getImageDownloadUrl(imageId) {
+    if (!imageId) return null;
+    return `${BASE_URL}/api/Images/${imageId}/download`;
   }
 
   /**
@@ -206,6 +216,7 @@
     createDocument,
     getDocumentsByClientId,
     getDocumentFileUrl,
+    getImageDownloadUrl,
     BASE_URL,
     ENDPOINT
   };

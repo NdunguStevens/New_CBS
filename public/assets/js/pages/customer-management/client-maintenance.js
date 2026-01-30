@@ -2052,8 +2052,8 @@
       }
 
       // Mode switch button states
-      // View button is always enabled (allows lookup)
-      if (viewBtn) viewBtn.disabled = false;
+      // View button: disabled in Add mode (to prevent leaving unsaved new record)
+      if (viewBtn) viewBtn.disabled = this.state.pageFunction === "Add";
       
       // New button: enabled only in View mode (to start fresh entry)
       if (newBtn) newBtn.disabled = this.state.pageFunction !== "View";
@@ -2561,10 +2561,35 @@
             svc.getClientDocuments(baseReq).then((resp) => {
               const rows = extractOldApiInnerDetails(resp);
               if (Array.isArray(rows) && rows.length > 0) {
-                this.collections.documents = rows;
-                this.refreshDocumentsTable();
+                // Helper to look up label from dropdown by value
+                const getLabelFromDropdown = (selector, value) => {
+                  if (!value) return "";
+                  const dropdown = this.form.querySelector(selector);
+                  if (!dropdown) return value;
+                  const option = dropdown.querySelector(`option[value="${value}"]`);
+                  return option ? option.textContent.trim() : value;
+                };
+                
+                // Map API format to internal format expected by renderDocumentsTable
+                this.collections.documents = rows.map(doc => ({
+                  ...doc,
+                  // Store codes
+                  DocumentID: doc.DocumentID || "",
+                  DocumentTypeID: doc.DocumentTypeID || "",
+                  LocationID: doc.LocationID || "",
+                  // Look up labels from dropdowns
+                  DocumentIDLabel: getLabelFromDropdown('[data-document-field="DocumentID"]', doc.DocumentID) || doc.Description || doc.DocumentID || "",
+                  DocumentTypeLabel: getLabelFromDropdown('[data-document-field="DocumentTypeID"]', doc.DocumentTypeID) || doc.DocumentTypeID || "",
+                  LocationLabel: getLabelFromDropdown('[data-document-field="LocationID"]', doc.LocationID) || doc.LocationID || "",
+                  // Map FilePath to filePath for download/preview
+                  filePath: doc.FilePath || doc.filePath || "",
+                  // Mark as saved (came from server)
+                  __saved: true,
+                  imageID: doc.ImageID || doc.imageID || null
+                }));
+                this.renderDocumentsTable();
                 this.state.existingStepData.documents = true;
-                console.log("[loadPipelineApplication] Documents found - will use UPDATE");
+                console.log("[loadPipelineApplication] Documents loaded:", this.collections.documents);
               }
             }).catch(e => console.warn("[loadPipelineApplication] Documents error:", e))
           );
@@ -2705,11 +2730,26 @@
         this.openLookupForRelatedClient(prefill);
       });
 
-      root.querySelector("[data-relation-action='new']")?.addEventListener("click", () => this.resetRelationsForm(true));
-      root.querySelector("[data-relation-action='clear']")?.addEventListener("click", () => this.resetRelationsForm(false));
-      root.querySelector("[data-relation-action='alter']")?.addEventListener("click", () => this.alterSelectedRelation());
-      root.querySelector("[data-relation-action='remove']")?.addEventListener("click", () => this.removeSelectedRelation());
-      root.querySelector("[data-relation-action='update']")?.addEventListener("click", () => this.saveRelationFromForm());
+      root.querySelector("[data-relation-action='new']")?.addEventListener("click", () => {
+        console.log("[Relations] New button clicked");
+        this.resetRelationsForm(true);
+      });
+      root.querySelector("[data-relation-action='clear']")?.addEventListener("click", () => {
+        console.log("[Relations] Clear button clicked");
+        this.resetRelationsForm(false);
+      });
+      root.querySelector("[data-relation-action='alter']")?.addEventListener("click", () => {
+        console.log("[Relations] Alter button clicked");
+        this.alterSelectedRelation();
+      });
+      root.querySelector("[data-relation-action='remove']")?.addEventListener("click", () => {
+        console.log("[Relations] Remove button clicked");
+        this.removeSelectedRelation();
+      });
+      root.querySelector("[data-relation-action='update']")?.addEventListener("click", () => {
+        console.log("[Relations] Update button clicked, editing.relations:", this.state.editing.relations);
+        this.saveRelationFromForm();
+      });
 
       const relatedIdField = root.querySelector('[data-relation-field="RelatedClientID"]');
       relatedIdField?.addEventListener("blur", () => {
@@ -2764,6 +2804,7 @@
     }
 
     resetRelationsForm(resetRelatedClient = false) {
+      console.log("[resetRelationsForm] Called with resetRelatedClient:", resetRelatedClient, "- Previous editing.relations:", this.state.editing.relations);
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
       root.querySelectorAll("[data-relation-field]").forEach((field) => {
@@ -2776,12 +2817,16 @@
 
     alterSelectedRelation() {
       const index = this.state.selectedRelationIndex;
+      console.log("[alterSelectedRelation] Starting with selectedRelationIndex:", index);
       if (index === null || index === undefined || index < 0) {
         this.showToast("Select a relation row to alter.", "warning");
         return;
       }
       const entry = this.collections.relations[index];
-      if (!entry) return;
+      if (!entry) {
+        console.warn("[alterSelectedRelation] No entry found at index:", index);
+        return;
+      }
 
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
@@ -2802,6 +2847,7 @@
       root.querySelector('[data-relation-field="Remarks"]').value = entry.Remarks || "";
 
       this.state.editing.relations = index;
+      console.log("[alterSelectedRelation] Set editing.relations to:", index);
     }
 
     removeSelectedRelation() {
@@ -2911,18 +2957,25 @@
         return;
       }
 
-      console.log("[saveRelationFromForm] state.editing.relations:", this.state.editing.relations);
-      console.log("[saveRelationFromForm] collections.relations before:", JSON.stringify(this.collections.relations.length));
+      const editingIndex = this.state.editing.relations;
+      const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
+      
+      console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
+      console.log("[saveRelationFromForm] collections.relations before:", this.collections.relations.length);
 
-      if (this.state.editing.relations !== null) {
-        console.log("[saveRelationFromForm] Updating existing entry at index:", this.state.editing.relations);
-        this.collections.relations[this.state.editing.relations] = entry;
+      if (isEditing && editingIndex < this.collections.relations.length) {
+        console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
+        // Preserve the __rowId if it exists
+        entry.__rowId = this.collections.relations[editingIndex].__rowId;
+        this.collections.relations[editingIndex] = entry;
       } else {
         console.log("[saveRelationFromForm] Adding new entry");
+        // Assign a unique row ID for new entries
+        entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         this.collections.relations.push(entry);
       }
 
-      console.log("[saveRelationFromForm] collections.relations after:", JSON.stringify(this.collections.relations.length));
+      console.log("[saveRelationFromForm] collections.relations after:", this.collections.relations.length);
 
       this.resetRelationsForm(true);
       this.renderRelationsTable();
@@ -4320,9 +4373,20 @@
     }
 
     previewDocument(doc) {
+      const ClientDocSvc = global.ClientDocumentService;
+      
+      // If we have an ImageID, use the image download endpoint
+      if (doc.imageID || doc.ImageID) {
+        if (ClientDocSvc?.getImageDownloadUrl) {
+          const fileUrl = ClientDocSvc.getImageDownloadUrl(doc.imageID || doc.ImageID);
+          console.log("[previewDocument] Using ImageID URL:", fileUrl);
+          window.open(fileUrl, "_blank");
+          return;
+        }
+      }
+      
       // If we have a server file path, use it directly
       if (doc.filePath && !doc.sImage) {
-        const ClientDocSvc = global.ClientDocumentService;
         if (ClientDocSvc) {
           const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
           window.open(fileUrl, "_blank");
@@ -4341,9 +4405,24 @@
     }
 
     downloadDocument(doc) {
+      const ClientDocSvc = global.ClientDocumentService;
+      
+      // If we have an ImageID, use the image download endpoint
+      if (doc.imageID || doc.ImageID) {
+        if (ClientDocSvc?.getImageDownloadUrl) {
+          const fileUrl = ClientDocSvc.getImageDownloadUrl(doc.imageID || doc.ImageID);
+          console.log("[downloadDocument] Using ImageID URL:", fileUrl);
+          const link = document.createElement("a");
+          link.href = fileUrl;
+          link.download = doc.fileName || doc.Description || `document-${Date.now()}`;
+          link.target = "_blank";
+          link.click();
+          return;
+        }
+      }
+      
       // If we have a server file path, use it directly
       if (doc.filePath && !doc.sImage) {
-        const ClientDocSvc = global.ClientDocumentService;
         if (ClientDocSvc) {
           const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
           const link = document.createElement("a");
@@ -4483,7 +4562,15 @@
           return requestId;
         }
         
-        // For normal applications (new or edit of finalized client)
+        // For NEW applications (Add mode), also use RequestID for temp tables
+        // The real ClientID will be generated on final save/approval
+        if (this.state.pageFunction === "Add") {
+          console.log("[ensureClientId] Add mode - using RequestID for temp tables:", requestId);
+          // Don't populate the ClientID field - leave it empty
+          return requestId;
+        }
+        
+        // For Update mode (editing existing finalized client)
         const field = this.form.elements.ClientID;
         const current = field?.value?.trim() || this.state.requestCode || "";
         if (current) {
@@ -4491,10 +4578,9 @@
           this.state.requestCode = current;
           return current;
         }
-        const generated = generateClientId();
-        if (field) field.value = generated;
-        this.state.requestCode = generated;
-        return generated;
+        // This shouldn't happen in Update mode - client should already have an ID
+        console.warn("[ensureClientId] Update mode but no ClientID found");
+        return requestId;
       };
 
       const clientId = ensureClientId();
@@ -4694,6 +4780,7 @@
           : {
               RequestID: requestId,
               ClientID: clientId,
+              ClientTypeID: this.form.elements.ClientTypeID?.value || "",
               TitleID: this.form.elements.TitleID?.value || "",
               FirstName: this.form.elements.FirstName?.value || "",
               LastName: this.form.elements.LastName?.value || "",
