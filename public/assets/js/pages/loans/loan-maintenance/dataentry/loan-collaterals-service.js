@@ -219,16 +219,62 @@
       const root = document.querySelector('[data-lcol-root]');
       if (!root) return;
 
-      const lookupMap = [
-        { selector: '[data-lookup="collateral"]', fieldName: "CollateralID", tableID: "COLLATERAL_MASTER", whereStmt: "IsActive=1" }
-      ];
+      // Wait for SearchModal to be available
+      function waitForSearchModal(callback, maxWaitMs = 5000, intervalMs = 100) {
+        const start = Date.now();
+        (function poll() {
+          if (window.SearchModal) {
+            callback();
+          } else if (Date.now() - start < maxWaitMs) {
+            setTimeout(poll, intervalMs);
+          } else {
+            console.warn('[LoanCollateralsService] SearchModal not available after timeout');
+          }
+        })();
+      }
 
-      lookupMap.forEach(({ selector, fieldName, tableID, whereStmt }) => {
-        const btn = root.querySelector(selector);
-        if (btn) {
-          btn.addEventListener("click", (e) => {
+      waitForSearchModal(() => {
+        const moduleID = '4310';
+        const getOperatorId = () => (typeof window.getOperatorId === 'function' ? window.getOperatorId() : 'web_portal');
+        const getOurBranchId = () => {
+          // Get branch ID from context if available
+          return '';
+        };
+
+        // Create collateral modal instance
+        const collateralModal = new window.SearchModal({
+          prefix: 'lcol-collateral-search',
+          moduleID,
+          getOperatorId,
+          getOurBranchId
+        });
+
+        // Collateral ID search
+        const collateralSearchBtn = root.querySelector('[data-lookup="collateral"]');
+        if (collateralSearchBtn) {
+          collateralSearchBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            this.displaySearchModal(fieldName, tableID, whereStmt);
+            collateralModal.open({
+              tableID: 'COLLATERAL_MASTER',
+              searchFields: [
+                { name: 'CollateralID', label: 'Collateral ID', column: 'CollateralID' },
+                { name: 'Description', label: 'Description', column: 'Description' }
+              ],
+              onSelect: (record) => {
+                console.log('[LoanCollateralsService] Collateral selected from SearchModal:', record);
+                
+                const collateralIDField = root.querySelector('#CollateralID');
+                if (collateralIDField && record.CollateralID) {
+                  // Set the CollateralID value - this will trigger blur event which calls handleCollateralSelected
+                  collateralIDField.value = record.CollateralID;
+                  console.log('[LoanCollateralsService] ✓ Set CollateralID to:', record.CollateralID);
+                  
+                  // Dispatch blur event to trigger handleCollateralSelected
+                  collateralIDField.dispatchEvent(new Event('blur', { bubbles: true }));
+                  console.log('[LoanCollateralsService] ✓ Dispatched blur event to trigger collateral details fetch');
+                }
+              }
+            });
           });
         }
       });
