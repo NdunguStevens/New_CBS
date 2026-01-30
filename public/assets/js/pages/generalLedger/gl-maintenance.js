@@ -507,8 +507,8 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
       GLCateGoryID: fields.glCategory.value,
       PostingTypeID: fields.postingType.value,
       GLClassID: fields.glClass.value || '',
-      ContraAccountID: fields.contraAccountId.value || '',
-      MainGLAccountID: fields.mainAccountId.value || '',
+      ContraAccountID: fields.contraAccountId.value.trim() || '',  // Empty string, not null
+      MainGLAccountID: fields.mainAccountId.value.trim() || '',    // Empty string, not null
       IsRevaluate: fields.doRevaluation.checked ? 1 : 0,
       AccessLevel: 0,
       Remarks: fields.remarks.value || '',
@@ -583,6 +583,10 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
       console.log('📤 Request:', requestData);
       const result = await window.GeneralLedgerService.getGL(requestData);
       console.log('📥 Response:', result);
+      console.log('📥 Response.data:', result.data);
+      console.log('📥 Response.data.Details:', result.data?.Details);
+      console.log('📥 Response.data.Details01:', result.data?.Details01);
+      console.log('📥 Response.data.Details02:', result.data?.Details02);
       
       if (buttons.view) buttons.view.textContent = originalText;
       
@@ -590,14 +594,31 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
         // Check if we have data
         let record = null;
         
-        if (result.data.Details01 && result.data.Details01.length > 0) {
-          record = result.data.Details01[0];
+        // Check Details02 FIRST - this has the actual GL account data
+        if (result.data.Details02 && result.data.Details02.length > 0) {
+          record = result.data.Details02[0];
+          console.log('📋 Record from Details02:', record);
         } else if (result.data.Details && result.data.Details.length > 0) {
           record = result.data.Details[0];
+          console.log('📋 Record from Details:', record);
+        } else if (result.data.Details01 && result.data.Details01.length > 0) {
+          record = result.data.Details01[0];
+          console.log('📋 Record from Details01:', record);
         } else if (Array.isArray(result.data) && result.data.length > 0) {
           record = result.data[0];
+          console.log('📋 Record from data array:', record);
         } else if (typeof result.data === 'object' && !Array.isArray(result.data)) {
           record = result.data;
+          console.log('📋 Record from data object:', record);
+        }
+        
+        console.log('🔎 Final extracted record:', record);
+        
+        if (record) {
+          console.log('🔎 Record keys:', Object.keys(record));
+          console.log('🔎 Record.AccountID:', record.AccountID);
+          console.log('🔎 Record.Description:', record.Description);
+          console.log('🔎 Record.GLAccountTypeID:', record.GLAccountTypeID);
         }
         
         // Check if record actually has GL account data (not just a status/empty object)
@@ -606,6 +627,8 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
           record.Description || record.description ||
           record.GLAccountTypeID || record.CurrencyID
         );
+        
+        console.log('🔎 hasActualGLData:', hasActualGLData);
         
         if (hasActualGLData) {
           // Record exists - populate all fields
@@ -679,23 +702,183 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
         return;
       }
       
+      // Check if this is a new record (Add mode)
+      const isNewRecord = currentMode === 'add' || !currentRecord;
+      
+      if (isNewRecord) {
+        // Show branch inclusion confirmation
+        showBranchInclusionConfirmation();
+      } else {
+        // Existing record - save directly
+        await performSave(false);
+      }
+    } catch (error) {
+      console.error('Error saving GL account:', error);
+      alert('Failed to save GL account. Please try again.');
+    }
+  }
+  
+  /**
+   * Show branch inclusion confirmation modal
+   */
+  function showBranchInclusionConfirmation() {
+    const accountNo = fields.glAccountId.value.trim();
+    document.getElementById('branchAccountNo').textContent = accountNo;
+    
+    const modal = new bootstrap.Modal(document.getElementById('branchInclusionModal'));
+    modal.show();
+    
+    // Handle Yes button
+    document.getElementById('branchInclusionYesBtn').onclick = async function() {
+      modal.hide();
+      await performSave(true); // Include in branches
+    };
+    
+    // Handle No button
+    document.getElementById('branchInclusionNoBtn').onclick = async function() {
+      modal.hide();
+      await performSave(false); // Don't include in branches
+    };
+  }
+  
+  /**
+   * Perform the actual save operation
+   */
+  async function performSave(includeInBranches) {
+    try {
       const formData = getFormData();
+      
+      // Add CopyAllBranches parameter based on user's choice
+      // 1 = Copy to all branches, 0 = Current branch only
+      formData.CopyAllBranches = includeInBranches ? 1 : 0;
+      
+      console.log('💾 Saving GL account:', formData);
+      console.log('🌍 Include in branches (CopyAllBranches):', formData.CopyAllBranches);
+      
       const saveFn = window.GeneralLedgerService.addEditGL || window.GeneralLedgerService.saveGL;
+      
+      // Save with CopyAllBranches parameter
       const result = await saveFn.call(window.GeneralLedgerService, formData);
       
       if (result.success) {
-        alert('GL Account saved successfully!');
+        const message = includeInBranches 
+          ? 'GL Account saved successfully and replicated to all branches!' 
+          : 'GL Account saved successfully!';
+        
+        console.log('✅ Save successful with CopyAllBranches =', formData.CopyAllBranches);
+        
+        alert(message);
         currentRecord = result.data;
         if (result.data) {
           await populateForm(result.data);
         }
         setMode('view');
       } else {
-        alert(result.message || 'Failed to save GL account');
+        // Show backend validation error
+        const errorMsg = result.message || 'Failed to save GL account';
+        console.error('❌ Save failed:', errorMsg);
+        
+        // If error is about contra/main GL not existing in branches AND user wanted to copy to all branches
+        // Automatically retry with CopyAllBranches = 0 (save to current branch only)
+        if (includeInBranches && 
+            (errorMsg.toLowerCase().includes('contra') || errorMsg.toLowerCase().includes('main')) && 
+            errorMsg.toLowerCase().includes('branch')) {
+          
+          console.warn('⚠️ Referenced GL account not in all branches, retrying with CopyAllBranches=0...');
+          
+          if (confirm(errorMsg + '\n\nThe referenced GL account (Contra/Main) does not exist in all branches.\n\nDo you want to save this GL account to the CURRENT BRANCH ONLY instead?')) {
+            // Retry with CopyAllBranches = 0
+            await performSave(false);
+          }
+        } else {
+          alert(errorMsg);
+        }
       }
     } catch (error) {
       console.error('Error saving GL account:', error);
       alert('Failed to save GL account. Please try again.');
+    }
+  }
+  
+  /**
+   * Get list of all branches
+   */
+  async function getAllBranches() {
+    try {
+      console.log('🏢 Fetching all branches...');
+      
+      // Try using GeneralLedgerService.getSearchResult for OurBranchID
+      if (window.GeneralLedgerService && window.GeneralLedgerService.getSearchResult) {
+        console.log('🔍 Using GeneralLedgerService.getSearchResult for branches...');
+        
+        const requestData = {
+          TableID: 'OurBranchID',
+          AdvFilterString: `OurBankID = '${sessionData.BankID || '00'}'`,
+          WhereStmt: '',
+          PrevOrNext: 0,
+          RefID: '',
+          OperatorID: sessionData.OperatorID || 'SYS',
+          ModuleID: 8100,
+          OurBranchID: sessionData.OurBranchID || '1201',
+          SearchKey: '',
+          LanguageID: 'en'
+        };
+        
+        const result = await window.GeneralLedgerService.getSearchResult(requestData);
+        console.log('🏢 Branch search response:', result);
+        
+        if (result.success && result.data) {
+          let branches = [];
+          
+          // Handle different response structures
+          if (Array.isArray(result.data)) {
+            branches = result.data;
+          } else if (result.data.Details && Array.isArray(result.data.Details)) {
+            branches = result.data.Details;
+          } else if (result.data.Details01 && Array.isArray(result.data.Details01)) {
+            branches = result.data.Details01;
+          } else if (result.data.Details02 && Array.isArray(result.data.Details02)) {
+            branches = result.data.Details02;
+          }
+          
+          if (branches.length > 0) {
+            console.log(`✅ Found ${branches.length} branches via search:`, branches);
+            return branches;
+          }
+        }
+      }
+      
+      console.warn('⚠️ API branch fetch failed or returned no results, using hardcoded branch list');
+      
+      // Hardcoded fallback - common branch list
+      const fallbackBranches = [
+        {"OurBranchID":"0101","BranchName":"Head Office"},
+        {"OurBranchID":"0102","BranchName":"Head Office IFRS"},
+        {"OurBranchID":"0103","BranchName":"Regional Office"},
+        {"OurBranchID":"0201","BranchName":"Fenoteselam District"},
+        {"OurBranchID":"0301","BranchName":"Bahir Dar District"},
+        {"OurBranchID":"0401","BranchName":"Debre Markos District"},
+        {"OurBranchID":"0501","BranchName":"Gondar District"},
+        {"OurBranchID":"0601","BranchName":"Dessie District"},
+        {"OurBranchID":"0701","BranchName":"Mekelle District"},
+        {"OurBranchID":"0801","BranchName":"Adama District"},
+        {"OurBranchID":"0901","BranchName":"Hawassa District"},
+        {"OurBranchID":"1001","BranchName":"Jimma District"},
+        {"OurBranchID":"1101","BranchName":"Nekemte District"},
+        {"OurBranchID":"1201","BranchName":"Addis Ababa District"}
+      ];
+      
+      console.log(`✅ Using ${fallbackBranches.length} hardcoded branches as fallback`);
+      return fallbackBranches;
+      
+    } catch (error) {
+      console.error('❌ Error getting branch list:', error);
+      
+      // Return minimal fallback on error
+      return [
+        {"OurBranchID":"0101","BranchName":"Head Office"},
+        {"OurBranchID":"1201","BranchName":"Addis Ababa District"}
+      ];
     }
   }
   
