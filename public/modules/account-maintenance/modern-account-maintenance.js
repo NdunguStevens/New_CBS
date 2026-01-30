@@ -3720,17 +3720,27 @@
         clearAllFieldErrors();
 
         // Update global state for child forms to access
+        // IMPORTANT: Read from form fields AFTER data binding, not from payload
         const { branchIdInput: branchEl } = findBranchInputs();
+        const accountIdEl = document.getElementById('AccountID');
+        const clientIdEl = document.getElementById('ClientID');
+        const operatorIdEl = document.getElementById('OperatorID');
         const operatingModeSelect = document.getElementById('OperatingModeID');
         const operatingModeDescription = operatingModeSelect ? 
             operatingModeSelect.options[operatingModeSelect.selectedIndex]?.text || '' : '';
         
+        // Use form field values (after binding) - these are the actual loaded values
+        const loadedBranchID = branchEl?.value?.trim() || payload.OurBranchID || '';
+        const loadedAccountID = accountIdEl?.value?.trim() || payload.AccountID || '';
+        const loadedClientID = clientIdEl?.value?.trim() || payload.ClientID || '';
+        const loadedOperatorID = operatorIdEl?.value?.trim() || payload.OperatorID || '';
+        
         window.AccountMaintenanceState = {
             isAccountLoaded: true,
-            AccountID: payload.AccountID,
-            OurBranchID: payload.OurBranchID,
-            ClientID: payload.ClientID,
-            OperatorID: payload.OperatorID,
+            AccountID: loadedAccountID,
+            OurBranchID: loadedBranchID,
+            ClientID: loadedClientID,
+            OperatorID: loadedOperatorID,
             OperatingModeID: document.getElementById('OperatingModeID')?.value || '',
             OperatingModeDescription: operatingModeDescription,
             OperatingInstructions: document.getElementById('OperatingInstructions')?.value || ''

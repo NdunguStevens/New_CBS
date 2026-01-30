@@ -881,6 +881,7 @@
   const handleAction = (action) => {
     switch (action) {
       case 'cancel':
+      case 'close':
         postClose();
         break;
       case 'view':

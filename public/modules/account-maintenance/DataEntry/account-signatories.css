@@ -190,25 +190,24 @@ body {
 }
 
 /* ============================================================================
-   RIGHT ACTION PANEL
+   RIGHT ACTION PANEL - Matching Account Documents Style
    ============================================================================ */
 .asg-action-panel {
-  width: 120px;
-  min-width: 120px;
+  width: 100px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: var(--gap-sm);
-  padding: 0 0 0 var(--gap-md);
-  background: var(--bg-page);
+  padding: var(--gap-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
 }
 
 .asg-action-group {
   display: flex;
   flex-direction: column;
   gap: var(--gap-xs);
-  padding-bottom: var(--gap-sm);
-  border-bottom: 1px solid var(--border-light);
 }
 
 .asg-action-group:last-child {
@@ -217,120 +216,136 @@ body {
 
 .asg-action-group--bottom {
   margin-top: auto;
-  padding-top: var(--gap-sm);
-  border-bottom: none;
 }
 
 .asg-action-btn {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--gap-sm);
+  justify-content: center;
+  gap: 2px;
   width: 100%;
-  height: var(--button-height);
-  padding: 0 10px;
+  height: 50px;
+  padding: var(--gap-xs);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-sm);
   background: var(--bg-card);
   color: var(--text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: 11px;
   font-weight: 500;
   font-family: var(--font-family);
   cursor: pointer;
-  transition: all 0.12s ease;
-  text-align: left;
+  transition: all 0.15s ease;
 }
 
 .asg-action-btn i {
-  font-size: 12px;
-  color: var(--primary);
-  width: 14px;
-  flex-shrink: 0;
+  font-size: 16px;
 }
 
 .asg-action-btn span {
-  flex: 1;
-  text-align: left;
+  text-align: center;
 }
 
 .asg-action-btn:hover {
-  background: var(--bg-section);
-  border-color: var(--border-medium);
+  background: var(--primary-subtle);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* Standard Buttons - View, Add, Edit */
 .asg-action-btn--standard {
   background: white;
-  border: 1px solid #d1d5db;
-  color: #6b7280;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
 }
 
 .asg-action-btn--standard i {
   color: var(--primary);
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .asg-action-btn--standard:hover {
-  background: var(--bg-section);
+  background: var(--primary-subtle);
   border-color: var(--primary);
-  color: var(--text-primary);
+  color: var(--primary);
 }
 
-/* Save Button - Green Gradient */
+/* Save Button - Green */
 .asg-action-btn--save {
-  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-  border: 1px solid transparent;
-  color: white;
+  background: var(--success-light);
+  border: 1px solid var(--success);
+  color: var(--success-dark);
   font-weight: 600;
 }
 
 .asg-action-btn--save i {
-  color: white;
+  color: var(--success-dark);
 }
 
 .asg-action-btn--save:hover {
-  background: linear-gradient(180deg, #059669 0%, #047857 100%);
+  background: var(--success);
   color: white;
 }
 
-/* Cancel Button - Red Outline */
+.asg-action-btn--save:hover i {
+  color: white;
+}
+
+/* Cancel Button */
 .asg-action-btn--cancel {
-  background: white;
-  border: 1px solid #ef4444;
-  color: #ef4444;
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  color: var(--text-muted);
 }
 
 .asg-action-btn--cancel i {
-  color: #ef4444;
+  color: var(--text-muted);
 }
 
 .asg-action-btn--cancel:hover {
-  background: #fef2f2;
-  border-color: #dc2626;
-  color: #dc2626;
+  background: var(--bg-section);
+  border-color: var(--border-medium);
+  color: var(--text-secondary);
 }
 
-/* Delete Button - Muted with Red Icon */
+/* Delete Button */
 .asg-action-btn--delete {
-  background: white;
-  border: 1px solid #d1d5db;
-  color: #6b7280;
+  background: var(--bg-card);
+  border: 1px solid var(--danger);
+  color: var(--danger);
 }
 
 .asg-action-btn--delete i {
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .asg-action-btn--delete:hover {
-  background: #fef2f2;
-  border-color: #ef4444;
-  color: #ef4444;
+  background: var(--danger-light);
+  color: var(--danger-dark);
+}
+
+/* Close Button */
+.asg-action-btn--close {
+  background: var(--bg-card);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.asg-action-btn--close i {
+  color: var(--danger);
+}
+
+.asg-action-btn--close:hover {
+  background: var(--danger-light);
+  border-color: var(--danger);
+  color: var(--danger-dark);
 }
 
 /* View Button - Standard styling */
 .asg-action-btn--view {
   background: white;
-  border: 1px solid #d1d5db;
-  color: #6b7280;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
 }
 
 .asg-action-btn--view i {

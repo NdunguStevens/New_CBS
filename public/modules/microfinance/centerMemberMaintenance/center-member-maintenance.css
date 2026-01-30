@@ -320,6 +320,36 @@ body.center-member-maintenance .form-select {
   color: var(--text-light);
 }
 
+/* Enable JoinOn field styling when active - aggressive override */
+input#JoinOn {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 10;
+}
+
+/* Flatpickr replaces the visible control with an altInput next to the original. */
+input#JoinOn + input.flatpickr-input,
+input#JoinOn + input.form-control.flatpickr-input,
+input#JoinOn__alt {
+  position: relative;
+  z-index: 10;
+  pointer-events: auto !important;
+}
+
+input#JoinOn:not(:disabled) {
+  background: var(--white) !important;
+  color: var(--text-dark) !important;
+  cursor: text !important;
+  border-color: var(--border) !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
+}
+
+input#JoinOn:not(:disabled):focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.10) !important;
+}
+
 select.form-control {
   cursor: pointer;
   appearance: none;

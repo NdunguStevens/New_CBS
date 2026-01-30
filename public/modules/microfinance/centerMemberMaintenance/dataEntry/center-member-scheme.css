@@ -1,3 +1,17 @@
+/* Right-align all numeric input fields in Center Member Scheme */
+input#SavingsAmount,
+input#CollateralRatio,
+input#LoanLevelNo,
+input#CycleNo {
+  text-align: right;
+}
+
+/* Enable JoinDate field styling when not disabled */
+input#JoinDate:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  cursor: text !important;
+  pointer-events: auto !important;
+}
 :root {
   --primary: #4A90E2;
   --primary-dark: #357ABD;
@@ -55,11 +69,15 @@ body.center-maintenance .mcs-dataentry-shell .card-surface {
 }
 
 body.center-maintenance .mcs-dataentry-shell .card-surface .p-2 {
-  padding: 8px !important;
+  padding: 6px !important;
 }
 
 body.center-maintenance .mcs-dataentry-shell .clm-layout {
   gap: 10px;
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface.mt-2 {
+  margin-top: 4px !important;
 }
 
 body.center-maintenance .mcs-dataentry-shell .clm-main section.card-surface {
@@ -67,6 +85,7 @@ body.center-maintenance .mcs-dataentry-shell .clm-main section.card-surface {
 }
 
 body.center-maintenance .mcs-dataentry-shell .clm-actions .card-surface {
+  width: 100% !important;
   padding: 8px !important;
 }
 
@@ -106,15 +125,11 @@ body.center-maintenance .mcs-dataentry-shell .clm-actions .card-surface {
 }
 
 .cms-divider {
-  height: 1px;
-  background: rgba(53, 122, 189, 0.35);
-  margin: 10px 0;
+  display: none;
 }
 
 .cms-divider--strong {
-  height: 2px;
-  background: rgba(53, 122, 189, 0.55);
-  margin: 12px 0;
+  display: none;
 }
 
 .cms-label {
@@ -129,7 +144,7 @@ body.center-maintenance .mcs-dataentry-shell .clm-actions .card-surface {
 .cms-grid {
   display: grid;
   column-gap: 14px;
-  row-gap: 8px;
+  row-gap: 4px;
   align-items: center;
 }
 
@@ -345,6 +360,133 @@ body.center-maintenance .mcs-dataentry-shell .clm-actions .card-surface {
 
 /* Make the actions column feel like OD action bar */
 .clm-actions {
+  width: 100%;
   position: sticky;
   top: 12px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
+
+.clm-actions .card-surface {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex-grow: 1;
+}
+
+/* Bootstrap form styling - let Bootstrap handle it naturally */
+
+/* Form label styling */
+body.center-maintenance .mcs-dataentry-shell .card-surface .form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* Form control styling */
+body.center-maintenance .mcs-dataentry-shell .card-surface .form-control,
+body.center-maintenance .mcs-dataentry-shell .card-surface .form-select {
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  height: 30px;
+  background: var(--white);
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface .form-control:focus,
+body.center-maintenance .mcs-dataentry-shell .card-surface .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+/* Input group styling */
+body.center-maintenance .mcs-dataentry-shell .card-surface .input-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--white);
+  height: 30px;
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface .input-group .form-control {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent;
+  height: 100%;
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface .input-group .form-control#SchemeId {
+  font-weight: 600;
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface .input-group .form-control#SchemeName {
+  color: var(--text-gray);
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface .input-group .btn {
+  height: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
+  border-radius: 0 !important;
+}
+
+body.center-maintenance .mcs-dataentry-shell .card-surface .input-group:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+/* Action panel navigation buttons */
+.clm-actions .de-topbar__navigation {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin: -8px -8px 12px -8px !important;
+  padding: 8px 8px 8px 8px !important;
+  border-bottom: 1px solid var(--border);
+  order: -1 !important;
+}
+
+.clm-actions .de-topbar__navigation .nav-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.clm-actions .de-topbar__navigation .nav-btn:hover:not(:disabled) {
+  border-color: var(--primary-dark);
+  background-color: rgba(74, 144, 226, 0.15);
+  color: var(--primary-dark);
+}
+
+.clm-actions .de-topbar__navigation .nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: var(--text-light);
+  color: var(--text-light);
+}
+
+.clm-actions .de-topbar__navigation .nav-label {
+  color: var(--text-gray);
+  font-size: 12px;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+

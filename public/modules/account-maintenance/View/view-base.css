@@ -424,6 +424,20 @@ body {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+.bs-input-date {
+  height: var(--de-input-height);
+  padding: 0 var(--de-gap-sm);
+  border: 1px solid var(--de-border-light);
+  border-radius: var(--de-radius-sm);
+  font-size: var(--de-font-size-base);
+  font-family: var(--de-font-family);
+  background: var(--de-bg-input);
+  color: var(--de-text-primary);
+  width: 80%!important;
+  min-width: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
 .de-textarea {
   height: auto;
   min-height: 80px;

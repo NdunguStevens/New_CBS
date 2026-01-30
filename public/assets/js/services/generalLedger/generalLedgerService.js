@@ -9,6 +9,12 @@
 (function (global) {
   const CoreApi = global.CoreApi;
   const BASE_URL = (Environment.baseUrlGeneralLedger || Environment.baseUrlCommon || "http://localhost:5000").replace(/\/+$/, "");
+
+  const formatRequestTime = (date = new Date()) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  };
+
   const GeneralLedgerService = {
     
     getNostroAccount(requestData) {
@@ -42,17 +48,38 @@
      * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
      */
     saveGL(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGL", requestData);
+      // Build envelope exactly like the required contract for dbo.p_AddEditGL
+      const envelope = {
+        RequestID: "dbo.p_AddEditGL",
+        FormId: "dbo.p_AddEditGL",
+        RequestData: requestData,
+        RequestTime: formatRequestTime(new Date()),
+        AppName: "PROJECT_KAIRO",
+        Checksum: ""
+      };
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    // Explicit alias for readability
+    addEditGL(requestData) {
+      return this.saveGL(requestData);
     },
 
     /**
      * Delete GL Account
-     * @param {Object} requestData - { AccountID, OperatorID, ... }
+     * @param {Object} requestData - { BankID, AccountID, NewRecord }
      * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
      */
     deleteGL(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGL", requestData);
+      // Build envelope exactly like the required contract for dbo.p_DeleteGL
+      const envelope = {
+        RequestID: "dbo.p_DeleteGL",
+        FormId: "dbo.p_DeleteGL",
+        RequestData: requestData,
+        RequestTime: formatRequestTime(new Date()),
+        AppName: "PROJECT_KAIRO",
+        Checksum: ""
+      };
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -341,7 +368,18 @@
      * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
      */
     addEditGLInterBranch(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGLInterBranch", requestData);
+      // Build envelope as per required format
+      const now = new Date();
+      const pad = n => n.toString().padStart(2, '0');
+      const reqTime = `${pad(now.getMonth()+1)}/${pad(now.getDate())}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const envelope = {
+        RequestID: "dbo.p_AddEditGLInterBranch",
+        FormId: "dbo.p_AddEditGLInterBranch",
+        RequestData: requestData,
+        RequestTime: reqTime,
+        AppName: "PROJECT_KAIRO",
+        Checksum: ""
+      };
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 

@@ -20,7 +20,9 @@
       await ServiceLoader.loadCore();
       await ServiceLoader.loadCommonServices();
       await ServiceLoader.loadUIComponents(['lookupField']);
+      await ServiceLoader.loadFileService();
       await ServiceLoader.loadClientDocumentService();
+      await ServiceLoader.loadTempImageService();
       
       const basePath = ServiceLoader.getBasePath();
       await ServiceLoader.loadScripts([
@@ -421,6 +423,7 @@
       this.loadingState = this.modalElement?.querySelector("[data-lookup-loading]");
       this.searchButton = this.modalElement?.querySelector("[data-lookup-submit]");
       this.resetButton = this.modalElement?.querySelector("[data-lookup-reset]");
+      this.refreshButton = this.modalElement?.querySelector("[data-lookup-refresh]");
       this.results = [];
       this.prefillValue = "";
       this.autoSelectExact = false;
@@ -454,6 +457,10 @@
       this.resetButton?.addEventListener("click", (event) => {
         event.preventDefault();
         this.resetCriteria();
+      });
+      this.refreshButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.performSearch();
       });
       this.resultsBody?.addEventListener("click", (event) => {
         const button = event.target.closest("[data-lookup-select]");
@@ -643,6 +650,225 @@
     }
   }
 
+  /**
+   * Application Lookup Modal
+   * Searches for pipeline applications using WFClientID TableID
+   */
+  class ApplicationLookupModal {
+    constructor({ clientService, session, onSelect }) {
+      this.clientService = clientService;
+      this.session = session;
+      this.onSelect = onSelect;
+      this.modalElement = document.getElementById("applicationLookupModal");
+      this.bootstrapModal = null;
+      this.form = this.modalElement?.querySelector("[data-app-lookup-form]");
+      this.resultsBody = this.modalElement?.querySelector("[data-app-lookup-results]");
+      this.emptyState = this.modalElement?.querySelector("[data-app-lookup-empty]");
+      this.loadingState = this.modalElement?.querySelector("[data-app-lookup-loading]");
+      this.searchButton = this.modalElement?.querySelector("[data-app-lookup-submit]");
+      this.resetButton = this.modalElement?.querySelector("[data-app-lookup-reset]");
+      this.refreshButton = this.modalElement?.querySelector("[data-app-lookup-refresh]");
+      this.results = [];
+      this.bindEvents();
+    }
+
+    ensureModalInstance() {
+      if (!this.modalElement) return null;
+      if (this.bootstrapModal) return this.bootstrapModal;
+      const ModalCtor = window.bootstrap?.Modal;
+      if (!ModalCtor) return null;
+      this.bootstrapModal = typeof ModalCtor.getOrCreateInstance === "function"
+        ? ModalCtor.getOrCreateInstance(this.modalElement)
+        : new ModalCtor(this.modalElement);
+      return this.bootstrapModal;
+    }
+
+    isReady() {
+      return Boolean(this.ensureModalInstance());
+    }
+
+    bindEvents() {
+      this.form?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.performSearch();
+      });
+      this.searchButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.performSearch();
+      });
+      this.resetButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.resetCriteria();
+      });
+      this.refreshButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.performSearch();
+      });
+      // Single click on row to select
+      this.resultsBody?.addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-result-index]");
+        if (!row) return;
+        this.selectResult(Number(row.dataset.resultIndex));
+      });
+    }
+
+    open(prefillValue = "") {
+      const modalInstance = this.ensureModalInstance();
+      if (!modalInstance) return;
+      if (this.form) {
+        const idField = this.form.querySelector("[data-app-lookup-field='ClientID']");
+        if (idField) idField.value = prefillValue?.trim() || "";
+      }
+      modalInstance.show();
+      // Auto-search on open
+      this.performSearch();
+    }
+
+    close() {
+      this.ensureModalInstance()?.hide();
+    }
+
+    resetCriteria() {
+      this.form?.querySelectorAll("[data-app-lookup-field]").forEach((field) => {
+        field.value = "";
+      });
+      this.renderResults([]);
+    }
+
+    collectCriteria() {
+      if (!this.form) return [];
+      const fields = Array.from(this.form.querySelectorAll("[data-app-lookup-field]"));
+      return fields
+        .map((field) => ({
+          column: field.dataset.appLookupField,
+          value: field.value?.trim() || "",
+          mode: this.form.querySelector(`[data-app-lookup-mode='${field.dataset.appLookupField}']`)?.value || "Like"
+        }))
+        .filter((entry) => entry.value);
+    }
+
+    buildClause(column, mode, value) {
+      if (!column || !value) return null;
+      const sanitized = value.replace(/'/g, "''");
+      if (mode === "Exact") {
+        return `${column} = '${sanitized}'`;
+      }
+      return `${column} like '%${sanitized}%'`;
+    }
+
+    buildSearchPayload() {
+      const criteria = this.collectCriteria();
+      const clauses = criteria.map((entry) => this.buildClause(entry.column, entry.mode, entry.value)).filter(Boolean);
+      const whereStmt = clauses.length ? clauses.join(" AND ") : "";
+
+      const envBranchId = window.Environment?.OurBranchID || window.Environment?.ourBranchId || "";
+      const ourBranchId = this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0603";
+      return {
+        TableID: "WFClientID",
+        AdvFilterString: "",
+        WhereStmt: whereStmt,
+        PrevOrNext: "1",
+        RefID: "",
+        OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
+        ModuleID: 1000,
+        OurBranchID: ourBranchId
+      };
+    }
+
+    normalizeResults(response) {
+      let results = response?.Details || response?.data?.Details || [];
+      if (!Array.isArray(results)) {
+        results = results ? [results] : [];
+      }
+      return results.map((item) => ({
+        ClientID: item.ClientID || "",
+        Name: item.Name || "",
+        ClientTypeID: item.ClientTypeID || "",
+        WFClientStatusID: item.WFClientStatusID || "",
+        CreatedBy: item.CreatedBy || "",
+        CreatedOn: item.CreatedOn || ""
+      }));
+    }
+
+    async performSearch() {
+      if (!this.clientService) {
+        this.showEmptyState("ClientService not available.");
+        return;
+      }
+      const payload = this.buildSearchPayload();
+      this.setLoading(true);
+      try {
+        const response = await this.clientService.searchClients(payload);
+        const results = this.normalizeResults(response);
+        this.renderResults(results);
+      } catch (error) {
+        console.error("[ApplicationLookup] Search error:", error);
+        this.showEmptyState(error.message || "Unable to fetch applications.");
+      } finally {
+        this.setLoading(false);
+      }
+    }
+
+    renderResults(results) {
+      if (!this.resultsBody) return;
+      this.results = results;
+      this.resultsBody.innerHTML = "";
+      if (!results.length) {
+        this.showEmptyState("No pipeline applications matched the supplied filters.");
+        return;
+      }
+      this.hideEmptyState();
+      results.forEach((record, index) => {
+        const typeLabel = record.ClientTypeID === "I" ? "Individual" : 
+                         record.ClientTypeID === "C" ? "Corporate" : 
+                         record.ClientTypeID || "-";
+        const createdOn = record.CreatedOn ? new Date(record.CreatedOn).toLocaleString() : "-";
+        
+        const row = document.createElement("tr");
+        row.dataset.resultIndex = String(index);
+        row.innerHTML = `
+          <td>${record.ClientID || "-"}</td>
+          <td>${record.Name || "-"}</td>
+          <td>${typeLabel}</td>
+          <td>${record.CreatedBy || "-"}</td>
+          <td>${createdOn}</td>
+        `;
+        this.resultsBody.appendChild(row);
+      });
+    }
+
+    setLoading(isLoading) {
+      if (!this.loadingState) return;
+      this.loadingState.classList.toggle("d-none", !isLoading);
+      if (isLoading) {
+        this.resultsBody && (this.resultsBody.innerHTML = "");
+        this.hideEmptyState();
+      }
+    }
+
+    showEmptyState(message) {
+      if (this.emptyState) {
+        this.emptyState.textContent = message;
+        this.emptyState.classList.remove("d-none");
+      }
+      this.resultsBody && (this.resultsBody.innerHTML = "");
+    }
+
+    hideEmptyState() {
+      this.emptyState?.classList.add("d-none");
+    }
+
+    selectResult(index) {
+      this.applySelection(this.results[index]);
+    }
+
+    applySelection(record) {
+      if (!record) return;
+      this.onSelect?.(record);
+      this.close();
+    }
+  }
+
   class ClientMaintenancePage {
     constructor() {
       this.form = document.getElementById("client-form");
@@ -703,15 +929,44 @@
         selectedRelationIndex: null,
         selectedDocumentIndex: null,
         currentDocumentData: null,
-        pageFunction: "Add",
+        pageFunction: "View", // Default to View mode on first page load
         requestCode: "",
-        prefillClientId: ""
+        prefillClientId: "",
+        stepperRequestId: "",
+        // Track if client data has been loaded (enables Edit button)
+        clientDataLoaded: false,
+        // The currently loaded ClientID (for record navigation)
+        loadedClientId: "",
+        // Flag to track if we're continuing a pipeline application (no real ClientID yet)
+        isPipelineApplication: false,
+        // Track which steps have existing data (for pipeline applications - use UPDATE instead of CREATE)
+        existingStepData: {
+          basicDetails: false,
+          individual: false,
+          corporate: false,
+          address: false,
+          employment: false,
+          relations: false,
+          documents: false,
+          photoSignatures: false,
+          specialOffers: false,
+          otherDetails: false,
+          productsServices: false
+        },
+        // Photo and Signature state
+        photoSignature: {
+          selectedFile: null,
+          tempImageId: null,
+          cameraStream: null,
+          isCapturing: false
+        }
       };
 
       this.collections = {
         relations: [],
         employment: [],
-        documents: []
+        documents: [],
+        photoSignatures: []
       };
 
       this.collapsibles = new Map();
@@ -726,6 +981,11 @@
         clientService: this.searchService,
         session: this.session,
         onSelect: (record) => this.applyLookupSelection(record)
+      });
+      this.applicationLookupModal = new ApplicationLookupModal({
+        clientService: this.searchService,
+        session: this.session,
+        onSelect: (record) => this.applyApplicationSelection(record)
       });
 
       this.init();
@@ -745,12 +1005,104 @@
       const stepperRoot = this.form.querySelector("[data-stepper]");
       stepperRoot?.addEventListener("stepchange", (event) => this.syncShellNav(event.detail?.step));
 
+      // Mode switch buttons (View, New, Edit)
       const modeButtons = this.form.querySelectorAll("[data-shell-mode]");
       modeButtons.forEach((button) => {
-        button.addEventListener("click", () => this.setPageFunction(button.dataset.shellMode));
+        button.addEventListener("click", () => {
+          const mode = button.dataset.shellMode;
+          
+          // View button: If ClientID is entered, do a lookup
+          if (mode === "View") {
+            const clientIdField = this.form.elements.ClientID;
+            const typedClientId = clientIdField?.value?.trim();
+            if (typedClientId) {
+              this.handleClientLookup();
+            } else {
+              // No ClientID entered, open the lookup modal
+              if (this.lookupModal?.isReady?.()) {
+                this.lookupModal.open("");
+              } else {
+                this.showToast("Enter a Client ID or use the search button to find a client.", "info");
+              }
+            }
+            return;
+          }
+          
+          // New button: Switch to Add mode and reset form
+          if (mode === "Add") {
+            this.resetForm();
+            this.setPageFunction("Add");
+            return;
+          }
+          
+          // Edit button: Only works if data is loaded
+          if (mode === "Update") {
+            if (!this.state.clientDataLoaded) {
+              this.showToast("Load a client first before editing.", "warning");
+              return;
+            }
+            this.setPageFunction("Update");
+            return;
+          }
+          
+          this.setPageFunction(mode);
+        });
+      });
+
+      // Record navigation buttons (Previous Record, Next Record)
+      const recordNavButtons = this.form.querySelectorAll("[data-record-nav]");
+      recordNavButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const direction = button.dataset.recordNav;
+          this.navigateClientRecord(direction);
+        });
       });
 
       this.syncShellNav(this.stepper?.activeStep);
+    }
+
+    /**
+     * Navigate to previous or next client record using Direction parameter
+     * @param {string} direction - "prev" or "next"
+     */
+    async navigateClientRecord(direction) {
+      const clientId = this.state.loadedClientId || this.form.elements.ClientID?.value?.trim();
+      if (!clientId) {
+        this.showToast("No client loaded for navigation.", "warning");
+        return;
+      }
+
+      if (!this.clientService?.getClientBasicDetails) {
+        this.showToast("Client service not available for navigation.", "danger");
+        return;
+      }
+
+      const directionValue = direction === "next" ? 1 : direction === "prev" ? -1 : 0;
+      
+      try {
+        this.showToast(`Loading ${direction === "next" ? "next" : "previous"} client...`, "info");
+        
+        const response = await this.clientService.getClientBasicDetails({
+          ClientID: clientId,
+          RequestID: "",
+          Direction: directionValue
+        });
+
+        // Extract the client data from response
+        const details = extractOldApiInnerDetails(response);
+        const newClientId = details?.ClientID;
+
+        if (newClientId && newClientId !== clientId) {
+          // Update the ClientID field and load the new client
+          this.form.elements.ClientID.value = newClientId;
+          await this.loadClient(newClientId);
+        } else {
+          this.showToast(`No ${direction === "next" ? "next" : "previous"} client record found.`, "info");
+        }
+      } catch (error) {
+        console.error("[ClientMaintenance] Record navigation error:", error);
+        this.showToast("Failed to navigate to record.", "danger");
+      }
     }
 
     initKycBehaviour() {
@@ -1114,8 +1466,23 @@
       }
 
       if (this.servicesBody) {
-        this.servicesBody.addEventListener("change", (event) => {
-          const checkbox = event.target.closest("[data-service-checkbox]");
+        this.servicesBody.addEventListener("click", (event) => {
+          // Find the checkbox - either clicked directly or find it in the row
+          let checkbox = null;
+          if (event.target.matches('[data-service-checkbox]')) {
+            checkbox = event.target;
+          } else if (event.target.type === 'checkbox' && event.target.hasAttribute('data-service-checkbox')) {
+            checkbox = event.target;
+          } else {
+            const row = event.target.closest('tr');
+            if (row) {
+              checkbox = row.querySelector('[data-service-checkbox]');
+              // If clicking on row (not checkbox), toggle the checkbox
+              if (checkbox && event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+              }
+            }
+          }
           if (!checkbox) return;
           const serviceId = checkbox.dataset.serviceId;
           const isChecked = checkbox.checked;
@@ -1128,8 +1495,23 @@
       }
 
       if (this.productsBody) {
-        this.productsBody.addEventListener("change", (event) => {
-          const checkbox = event.target.closest("[data-product-checkbox]");
+        this.productsBody.addEventListener("click", (event) => {
+          // Find the checkbox - either clicked directly or find it in the row
+          let checkbox = null;
+          if (event.target.matches('[data-product-checkbox]')) {
+            checkbox = event.target;
+          } else if (event.target.type === 'checkbox' && event.target.hasAttribute('data-product-checkbox')) {
+            checkbox = event.target;
+          } else {
+            const row = event.target.closest('tr');
+            if (row) {
+              checkbox = row.querySelector('[data-product-checkbox]');
+              // If clicking on row (not checkbox), toggle the checkbox
+              if (checkbox && event.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+              }
+            }
+          }
           if (!checkbox) return;
           const key = checkbox.dataset.productKey || "";
           const target = (this.products || []).find((product) => `${product.productTypeId || ""}::${product.id || ""}` === key);
@@ -1363,8 +1745,13 @@
     }
 
     parseQueryParams() {
-      const action = this.query.get("action") || this.query.get("pageFunction") || "Add";
-      this.state.pageFunction = action;
+      // Default to View mode unless query params specify otherwise
+      const action = this.query.get("action") || this.query.get("pageFunction");
+      if (action) {
+        this.state.pageFunction = action;
+      }
+      // If pageFunction is View (default) and no explicit action, keep it as View
+      
       this.state.requestCode = this.query.get("requestCode") || "";
       this.state.prefillClientId = this.query.get("prefillClientId") || "";
       const clientTypeParam = this.query.get("ClientTypeID");
@@ -1383,7 +1770,17 @@
       const approveBtn = this.form.querySelector('[data-submit-action="approve"]');
       const clearBtn = this.form.querySelector('[data-submit-action="clear"]');
       const cancelBtn = this.form.querySelector('[data-submit-action="cancel"]');
+      
+      // Mode switch buttons
+      const viewBtn = this.form.querySelector('[data-action-btn="view"]');
+      const newBtn = this.form.querySelector('[data-action-btn="new"]');
+      const editBtn = this.form.querySelector('[data-action-btn="edit"]');
+      
+      // Record navigation buttons
+      const prevRecordBtn = this.form.querySelector('[data-record-nav="prev"]');
+      const nextRecordBtn = this.form.querySelector('[data-record-nav="next"]');
 
+      // Workflow buttons based on page function
       if (this.state.pageFunction === "Supervise") {
         if (approveBtn) approveBtn.hidden = false;
         if (saveBtn) saveBtn.hidden = true;
@@ -1401,6 +1798,33 @@
       if (cancelBtn) {
         cancelBtn.textContent = this.state.pageFunction === "View" ? "Close" : "Cancel";
       }
+
+      // Mode switch button states
+      // View button is always enabled (allows lookup)
+      if (viewBtn) viewBtn.disabled = false;
+      
+      // New button: enabled only in View mode (to start fresh entry)
+      if (newBtn) newBtn.disabled = this.state.pageFunction !== "View";
+      
+      // Edit button: enabled only when client data is loaded and in View mode
+      if (editBtn) editBtn.disabled = !this.state.clientDataLoaded || this.state.pageFunction !== "View";
+      
+      // Record navigation buttons: enabled only when client data is loaded AND not a pipeline application
+      // (pipeline apps don't have a real ClientID for navigation)
+      const canNavigateRecords = this.state.clientDataLoaded && 
+                                  !this.state.isPipelineApplication && 
+                                  !!this.state.loadedClientId;
+      if (prevRecordBtn) prevRecordBtn.disabled = !canNavigateRecords;
+      if (nextRecordBtn) nextRecordBtn.disabled = !canNavigateRecords;
+      
+      // Highlight the active mode button
+      [viewBtn, newBtn, editBtn].forEach((btn) => {
+        if (!btn) return;
+        const btnMode = btn.dataset.shellMode;
+        const isActive = btnMode === this.state.pageFunction || 
+                         (btnMode === "Update" && this.state.pageFunction === "Update");
+        btn.classList.toggle("is-active", isActive);
+      });
 
       if (this.summaryBadges.pageFunction) {
         this.summaryBadges.pageFunction.textContent = `Mode · ${this.state.pageFunction}`;
@@ -1466,6 +1890,17 @@
           this.handleClientLookup();
         } else {
           this.showToast("Provide a Client ID before searching or hold Shift to open the lookup.", "danger");
+        }
+      });
+
+      // Application ID lookup button
+      const appSearchButton = this.form.querySelector("[data-application-search]");
+      appSearchButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (this.applicationLookupModal?.isReady?.()) {
+          this.applicationLookupModal.open("");
+        } else {
+          this.showToast("Application lookup is not available.", "warning");
         }
       });
 
@@ -1586,16 +2021,352 @@
       this.bindRelationsEvents();
       this.bindEmploymentEvents();
       this.bindDocumentEvents();
+      this.bindPhotoSignatureEvents();
       this.bindProductsServicesEvents();
     }
 
     applyLookupSelection(record) {
       if (!record?.ClientID) return;
+      
+      // This is a finalized client with a real ClientID, not a pipeline application
+      this.state.isPipelineApplication = false;
+      
       if (this.form.elements.ClientID) {
         this.form.elements.ClientID.value = record.ClientID;
       }
       this.updateSummaryMeta();
       this.loadClient(record.ClientID);
+    }
+
+    /**
+     * Handle selection from the Application Lookup Modal (WFClientID)
+     * Populates form fields with pipeline application data.
+     * 
+     * IMPORTANT: The "ClientID" returned from WFClientID table is actually the RequestID
+     * used when the application was created. Pipeline applications don't have a real ClientID
+     * until final save. We use this RequestID to:
+     * 1. Set the stepperRequestId for loading/saving temp table data
+     * 2. Set the ApplicationID field for reference
+     * 3. Load the application data from temp tables
+     * The ClientID field remains empty until final save generates a real ClientID.
+     */
+    applyApplicationSelection(record) {
+      // The "ClientID" from WFClientID is actually the RequestID
+      const pipelineRequestId = record?.ClientID;
+      if (!pipelineRequestId) return;
+      
+      console.log("[ApplicationLookup] Selected pipeline application:", record);
+      console.log("[ApplicationLookup] Pipeline RequestID:", pipelineRequestId);
+      
+      // IMPORTANT: Mark this as a pipeline application FIRST
+      // This flag prevents other methods from setting ClientID
+      this.state.isPipelineApplication = true;
+      
+      // Set the stepperRequestId to the pipeline's RequestID
+      // This ensures all subsequent stepper saves use the same RequestID
+      this.state.stepperRequestId = pipelineRequestId;
+      
+      // Clear requestCode state since this is a pipeline application without a ClientID
+      this.state.requestCode = "";
+      
+      // DO NOT set ClientID - pipeline applications don't have a real ClientID yet
+      // The ClientID will be generated on final save
+      // Clear ClientID field
+      if (this.form.elements.ClientID) {
+        this.form.elements.ClientID.value = "";
+      }
+      
+      // Set the Application ID field (this IS the RequestID, for display/tracking)
+      // Use getElementById for more reliable element selection
+      const applicationIdField = document.getElementById("ApplicationID") || this.form.elements.ApplicationID;
+      if (applicationIdField) {
+        applicationIdField.value = pipelineRequestId;
+        console.log("[ApplicationLookup] Set ApplicationID field to:", pipelineRequestId);
+      } else {
+        console.warn("[ApplicationLookup] ApplicationID field not found");
+      }
+      
+      // Set Client Type based on the application
+      if (record.ClientTypeID && this.form.elements.ClientTypeID) {
+        this.form.elements.ClientTypeID.value = record.ClientTypeID;
+        // Trigger scope update
+        this.updateScope();
+      }
+      
+      // Set Client Name if available
+      if (record.Name && this.form.elements.ClientName) {
+        this.form.elements.ClientName.value = record.Name;
+      }
+      
+      // Update summary display
+      this.updateSummaryMeta();
+      
+      // Load the pipeline application data using the RequestID
+      // This will fetch from temp tables using the stepperRequestId
+      this.loadPipelineApplication(pipelineRequestId);
+      
+      this.showToast(`Pipeline application ${pipelineRequestId} selected. Continue editing to complete.`, "success");
+    }
+
+    /**
+     * Load a pipeline application using its RequestID.
+     * Pipeline applications are stored in temp tables, keyed by RequestID.
+     * Unlike loadClient() which loads finalized clients, this loads in-progress applications.
+     * 
+     * IMPORTANT: This method tracks which steps have existing data via state.existingStepData
+     * This is used by saveStepDraft to determine whether to call CREATE or UPDATE procedures.
+     */
+    async loadPipelineApplication(requestId) {
+      const svc = this.clientService;
+      if (!svc?.getClientBasicDetails) {
+        console.warn("[loadPipelineApplication] ClientService.getClientBasicDetails not available");
+        return;
+      }
+
+      try {
+        this.showToast(`Loading pipeline application ${requestId}...`, "info");
+        
+        // Reset existing step data tracking
+        this.state.existingStepData = {
+          basicDetails: false,
+          individual: false,
+          corporate: false,
+          address: false,
+          employment: false,
+          relations: false,
+          documents: false,
+          photoSignatures: false,
+          specialOffers: false,
+          otherDetails: false,
+          productsServices: false
+        };
+        
+        // For pipeline applications, we pass the RequestID as both ClientID and RequestID
+        // because the temp tables are keyed by RequestID
+        const baseReq = { ClientID: requestId, RequestID: requestId };
+
+        // 1) Basic details
+        const basicResp = await svc.getClientBasicDetails(baseReq);
+        const basic = extractOldApiInnerDetails(basicResp);
+        if (basic && !Array.isArray(basic) && typeof basic === "object") {
+          this.applyBasicDetailsStepper(basic);
+          this.state.existingStepData.basicDetails = true;
+          console.log("[loadPipelineApplication] Basic details found - will use UPDATE");
+        } else {
+          console.warn("[loadPipelineApplication] No basic details found for RequestID:", requestId);
+        }
+
+        const clientTypeId = (basic?.ClientTypeID || this.form.elements.ClientTypeID?.value || "").trim().toUpperCase();
+        const isCorporate = clientTypeId === "B" || clientTypeId === "C";
+
+        const tasks = [];
+
+        // 2) Individual / Corporate
+        if (isCorporate && svc.getClientCorporate) {
+          tasks.push(
+            svc.getClientCorporate(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              const row = Array.isArray(rows) ? rows[0] : rows;
+              if (row && Object.keys(row).length > 0) {
+                this.applyCorporateStepper(row);
+                this.state.existingStepData.corporate = true;
+                console.log("[loadPipelineApplication] Corporate details found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Corporate details error:", e))
+          );
+        } else if (!isCorporate && svc.getClientIndividual) {
+          tasks.push(
+            svc.getClientIndividual(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              const row = Array.isArray(rows) ? rows[0] : rows;
+              if (row && Object.keys(row).length > 0) {
+                this.applyIndividualStepper(row);
+                this.state.existingStepData.individual = true;
+                console.log("[loadPipelineApplication] Individual details found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Individual details error:", e))
+          );
+        }
+
+        // 3) Address
+        if (svc.getClientAddress) {
+          tasks.push(
+            svc.getClientAddress(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              if (Array.isArray(rows) && rows.length > 0) {
+                const mapped = rows.map((r) => ({
+                  ...r,
+                  Region: r.Region ?? r.RegionID ?? "",
+                  SubCityZone: r.SubCityZone ?? r.SubCityID ?? "",
+                  HouseNumber: r.HouseNumber ?? r.HouseNo ?? ""
+                }));
+                this.bootstrapAddresses(mapped);
+                this.state.existingStepData.address = true;
+                console.log("[loadPipelineApplication] Address found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Address error:", e))
+          );
+        }
+
+        // 4) Employment
+        if (svc.getClientEmployment) {
+          tasks.push(
+            svc.getClientEmployment(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              const row = Array.isArray(rows) ? rows[0] : rows;
+              if (row && Object.keys(row).length > 0) {
+                this.applyEmploymentStepper(row);
+                this.state.existingStepData.employment = true;
+                console.log("[loadPipelineApplication] Employment found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Employment error:", e))
+          );
+        }
+
+        // 5) Relations
+        if (svc.getClientRelation) {
+          tasks.push(
+            svc.getClientRelation(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              if (Array.isArray(rows) && rows.length > 0) {
+                this.collections.relations = rows.map((r) => ({
+                  ID: r.ID ?? null,
+                  ClientToRelationID: r.ID ?? null,
+                  RelatedClientID: r.RelatedClientID || "",
+                  RelationID: r.RelationID || "",
+                  RelationTypeID: r.RelationTypeID ?? r.RelationType ?? "",
+                  IdentificationTypeID: r.IdentificationTypeID || "",
+                  IdentificationNo: r.IdentificationNo || r.IdentificationNumber || "",
+                  RelationRefNo: r.RelationRefNo ?? 1,
+                  SharePercent: readNumber(r.SharePercent, 0),
+                  Name: r.Name || "",
+                  TitleID: r.TitleID || "",
+                  GenderID: r.GenderID || "",
+                  CreatedBy: r.CreatedBy || "",
+                  CreatedOn: r.CreatedOn || ""
+                }));
+                this.refreshRelationsTable();
+                this.state.existingStepData.relations = true;
+                console.log("[loadPipelineApplication] Relations found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Relations error:", e))
+          );
+        }
+
+        // 6) Documents
+        if (svc.getClientDocuments) {
+          tasks.push(
+            svc.getClientDocuments(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              if (Array.isArray(rows) && rows.length > 0) {
+                this.collections.documents = rows;
+                this.refreshDocumentsTable();
+                this.state.existingStepData.documents = true;
+                console.log("[loadPipelineApplication] Documents found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Documents error:", e))
+          );
+        }
+
+        // 7) Photos/Signatures
+        if (svc.getClientPhotoSignatures || svc.getPhotoSignature) {
+          tasks.push(
+            (svc.getClientPhotoSignatures || svc.getPhotoSignature)(baseReq).then((resp) => {
+              const rows = extractOldApiInnerDetails(resp);
+              if (Array.isArray(rows) && rows.length > 0) {
+                this.collections.photoSignatures = rows;
+                this.refreshPhotoSignatureTable();
+                this.state.existingStepData.photoSignatures = true;
+                console.log("[loadPipelineApplication] Photo/Signatures found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Photo/Signatures error:", e))
+          );
+        }
+
+        // 8) Special Offers
+        if (svc.getSpecialOffers) {
+          tasks.push(
+            svc.getSpecialOffers(baseReq).then((resp) => {
+              const offers = extractOldApiInnerDetails(resp);
+              if (offers && !Array.isArray(offers) && typeof offers === "object" && Object.keys(offers).length > 0) {
+                this.applySpecialOffersStepper(offers);
+                this.state.existingStepData.specialOffers = true;
+                console.log("[loadPipelineApplication] Special Offers found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Special Offers error:", e))
+          );
+        }
+
+        // 9) Other Details / KYC
+        if (svc.getOtherDetails) {
+          tasks.push(
+            svc.getOtherDetails(baseReq).then((resp) => {
+              const other = extractOldApiInnerDetails(resp);
+              if (other && !Array.isArray(other) && typeof other === "object" && Object.keys(other).length > 0) {
+                this.applyOtherDetailsStepper(other);
+                this.state.existingStepData.otherDetails = true;
+                console.log("[loadPipelineApplication] Other Details found - will use UPDATE");
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Other Details error:", e))
+          );
+        }
+
+        // 10) Products and Services
+        if (svc.getProductAndServices) {
+          tasks.push(
+            svc.getProductAndServices(baseReq).then((resp) => {
+              const data = extractOldApiInnerDetails(resp);
+              if (data && !Array.isArray(data) && typeof data === "object") {
+                const hasProducts = data.Products && (typeof data.Products === "string" ? JSON.parse(data.Products) : data.Products).length > 0;
+                const hasServices = data.Services && (typeof data.Services === "string" ? JSON.parse(data.Services) : data.Services).length > 0;
+                if (hasProducts || hasServices) {
+                  // Apply products and services data
+                  if (hasProducts) {
+                    this.products = typeof data.Products === "string" ? JSON.parse(data.Products) : data.Products;
+                  }
+                  if (hasServices) {
+                    this.services = typeof data.Services === "string" ? JSON.parse(data.Services) : data.Services;
+                  }
+                  this.state.existingStepData.productsServices = true;
+                  console.log("[loadPipelineApplication] Products/Services found - will use UPDATE");
+                }
+              }
+            }).catch(e => console.warn("[loadPipelineApplication] Products/Services error:", e))
+          );
+        }
+
+        await Promise.all(tasks);
+        
+        // After loading all data, ensure the Application ID field still shows the RequestID
+        // (in case applyBasicDetailsStepper cleared or overwrote it)
+        const applicationIdField = document.getElementById("ApplicationID") || this.form.elements.ApplicationID;
+        if (applicationIdField && this.state.isPipelineApplication) {
+          applicationIdField.value = requestId;
+        }
+        
+        // Also ensure ClientID is still empty for pipeline applications
+        if (this.form.elements.ClientID && this.state.isPipelineApplication) {
+          this.form.elements.ClientID.value = "";
+        }
+        
+        // Mark that data has been loaded (enables Edit button, record navigation)
+        this.state.clientDataLoaded = true;
+        this.state.loadedClientId = ""; // Pipeline apps don't have a ClientID yet
+        this.syncActionButtons();
+        
+        // Log which steps have existing data
+        console.log("[loadPipelineApplication] Existing step data:", this.state.existingStepData);
+        
+        this.showToast(`Pipeline application ${requestId} loaded. Continue editing.`, "success");
+        console.log("[loadPipelineApplication] Finished loading pipeline application:", requestId);
+        
+      } catch (error) {
+        console.error("[loadPipelineApplication] Error loading pipeline application:", error);
+        this.state.clientDataLoaded = false;
+        this.state.loadedClientId = "";
+        this.syncActionButtons();
+        this.showToast(`Error loading pipeline application: ${error.message}`, "danger");
+      }
     }
 
     bindRelationsEvents() {
@@ -1754,12 +2525,19 @@
 
     saveRelationFromForm() {
       const root = this.form.querySelector("[data-relations-form]");
-      if (!root) return;
+      if (!root) {
+        console.warn("[ClientMaintenance] Relations form root not found");
+        return;
+      }
 
       const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
 
-      const relatedClientId = root.querySelector('[data-relation-field="RelatedClientID"]').value.trim();
-      const relationId = root.querySelector('[data-relation-field="RelationID"]').value;
+      const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
+      const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
+      
+      const relatedClientId = relatedClientIdEl?.value?.trim() || "";
+      const relationId = relationIdEl?.value || "";
+      
       if (!relatedClientId || !relationId) {
         this.showToast("Client Relation and Relation are required.", "danger");
         return;
@@ -1781,25 +2559,25 @@
         ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
         ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
         RelatedClientID: relatedClientId,
-        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]').value || "",
+        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
         RelationID: relationId,
-        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]').value || "",
+        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
         IdentificationTypeLabel: idTypeLabel,
-        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]').value.trim(),
+        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
         RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
-        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]').value, 0),
-        Remarks: root.querySelector('[data-relation-field="Remarks"]').value.trim(),
+        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
+        Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
         UpdateCount: previous?.UpdateCount ?? null,
 
-        TitleID: root.querySelector('[data-relation-field="TitleID"]').value || "",
+        TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
         TitleLabel: titleLabel,
-        FirstName: root.querySelector('[data-relation-field="FirstName"]').value.trim(),
-        MiddleName: root.querySelector('[data-relation-field="MiddleName"]').value.trim(),
-        LastName: root.querySelector('[data-relation-field="LastName"]').value.trim(),
-        GenderID: root.querySelector('[data-relation-field="GenderID"]').value || "",
+        FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
+        MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
+        LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
+        GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
         GenderLabel: genderLabel,
-        Email: root.querySelector('[data-relation-field="Email"]').value.trim(),
-        Mobile: root.querySelector('[data-relation-field="Mobile"]').value.trim()
+        Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
+        Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
       };
 
       if (entry.SharePercent < 0 || entry.SharePercent > 100) {
@@ -1971,6 +2749,587 @@
         this.alterSelectedDocument();
       });
     }
+
+    // ========================================================================
+    // PHOTO AND SIGNATURE METHODS
+    // ========================================================================
+    
+    bindPhotoSignatureEvents() {
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      if (!root) return;
+
+      // Initialize ImageType lookup from system codes
+      this.initPhotoSignatureLookups();
+
+      const fileInput = root.querySelector("#photoFileInput");
+      const previewImg = root.querySelector("#photoPreview");
+      const video = root.querySelector("#photoCameraVideo");
+      const canvas = root.querySelector("#photoCameraCanvas");
+      const placeholder = root.querySelector("[data-photo-placeholder]");
+
+      // File button - trigger hidden file input
+      root.querySelector("[data-photo-action='file']")?.addEventListener("click", () => {
+        fileInput?.click();
+      });
+
+      // Handle file selection
+      fileInput?.addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          this.handlePhotoFileSelect(file);
+        }
+      });
+
+      // Capture button - start camera
+      root.querySelector("[data-photo-action='capture']")?.addEventListener("click", () => {
+        this.startCamera();
+      });
+
+      // Snapshot button - take photo from camera
+      root.querySelector("[data-photo-action='snapshot']")?.addEventListener("click", () => {
+        this.takeSnapshot();
+      });
+
+      // Cancel snapshot - stop camera
+      root.querySelector("[data-photo-action='cancel-snapshot']")?.addEventListener("click", () => {
+        this.stopCamera();
+      });
+
+      // Upload button
+      root.querySelector("[data-photo-action='upload']")?.addEventListener("click", () => {
+        this.uploadPhotoSignature();
+      });
+
+      // Clear button
+      root.querySelector("[data-photo-action='clear']")?.addEventListener("click", () => {
+        this.clearPhotoSignatureForm();
+      });
+
+      // Table actions
+      const table = this.form.querySelector('[data-table="photo-signature"]');
+      table?.addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-index]");
+        if (!row) return;
+        const index = Number(row.dataset.index);
+
+        if (event.target.closest("[data-action='view']")) {
+          this.viewPhotoSignature(index);
+          return;
+        }
+        if (event.target.closest("[data-action='download']")) {
+          this.downloadPhotoSignature(index);
+          return;
+        }
+        if (event.target.closest("[data-action='delete']")) {
+          this.deletePhotoSignature(index);
+          return;
+        }
+      });
+    }
+
+    async handlePhotoFileSelect(file) {
+      if (!file) return;
+
+      const FileService = window.FileService;
+      
+      // Validate file type using FileService
+      if (FileService) {
+        const validation = FileService.validateFileType(file, ["image/*"]);
+        if (!validation.valid) {
+          this.showToast(validation.message, "warning");
+          return;
+        }
+      } else if (!file.type.startsWith("image/")) {
+        this.showToast("Please select an image file.", "warning");
+        return;
+      }
+
+      // Store selected file
+      this.state.photoSignature.selectedFile = file;
+
+      // Show preview using FileService
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      const previewImg = root?.querySelector("#photoPreview");
+      const placeholder = root?.querySelector("[data-photo-placeholder]");
+      const video = root?.querySelector("#photoCameraVideo");
+
+      if (previewImg) {
+        try {
+          const dataUrl = FileService 
+            ? await FileService.fileToDataUrl(file)
+            : await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.readAsDataURL(file);
+              });
+          
+          previewImg.src = dataUrl;
+          previewImg.style.display = "block";
+          if (placeholder) placeholder.style.display = "none";
+          if (video) video.style.display = "none";
+        } catch (err) {
+          console.error("[PhotoSignature] Error reading file:", err);
+        }
+      }
+
+      console.log("[PhotoSignature] File selected:", file.name, FileService ? `(${FileService.formatFileSize(file.size)})` : "");
+    }
+
+    async startCamera() {
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      const video = root?.querySelector("#photoCameraVideo");
+      const previewImg = root?.querySelector("#photoPreview");
+      const placeholder = root?.querySelector("[data-photo-placeholder]");
+      const snapshotBtn = root?.querySelector("[data-photo-action='snapshot']");
+      const cancelBtn = root?.querySelector("[data-photo-action='cancel-snapshot']");
+
+      if (!video) return;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } 
+        });
+        
+        this.state.photoSignature.cameraStream = stream;
+        this.state.photoSignature.isCapturing = true;
+        
+        video.srcObject = stream;
+        video.style.display = "block";
+        if (previewImg) previewImg.style.display = "none";
+        if (placeholder) placeholder.style.display = "none";
+        
+        // Enable snapshot buttons
+        if (snapshotBtn) snapshotBtn.disabled = false;
+        if (cancelBtn) cancelBtn.disabled = false;
+        
+        console.log("[PhotoSignature] Camera started");
+      } catch (error) {
+        console.error("[PhotoSignature] Camera access error:", error);
+        this.showToast("Unable to access camera. Please check permissions.", "danger");
+      }
+    }
+
+    takeSnapshot() {
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      const video = root?.querySelector("#photoCameraVideo");
+      const canvas = root?.querySelector("#photoCameraCanvas");
+      const previewImg = root?.querySelector("#photoPreview");
+
+      if (!video || !canvas) return;
+
+      // Draw video frame to canvas
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0);
+
+      // Convert to blob and create file
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const filename = `snapshot_${Date.now()}.png`;
+          const file = new File([blob], filename, { type: "image/png" });
+          this.state.photoSignature.selectedFile = file;
+
+          // Show preview
+          previewImg.src = canvas.toDataURL("image/png");
+          previewImg.style.display = "block";
+          
+          console.log("[PhotoSignature] Snapshot taken:", filename);
+        }
+      }, "image/png");
+
+      // Stop camera after snapshot
+      this.stopCamera();
+    }
+
+    stopCamera() {
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      const video = root?.querySelector("#photoCameraVideo");
+      const snapshotBtn = root?.querySelector("[data-photo-action='snapshot']");
+      const cancelBtn = root?.querySelector("[data-photo-action='cancel-snapshot']");
+
+      // Stop all tracks
+      if (this.state.photoSignature.cameraStream) {
+        this.state.photoSignature.cameraStream.getTracks().forEach(track => track.stop());
+        this.state.photoSignature.cameraStream = null;
+      }
+
+      this.state.photoSignature.isCapturing = false;
+      
+      if (video) {
+        video.srcObject = null;
+        video.style.display = "none";
+      }
+      
+      // Disable snapshot buttons
+      if (snapshotBtn) snapshotBtn.disabled = true;
+      if (cancelBtn) cancelBtn.disabled = true;
+
+      console.log("[PhotoSignature] Camera stopped");
+    }
+
+    async uploadPhotoSignature() {
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      const imageTypeSelect = root?.querySelector("#imageType");
+      const imageType = imageTypeSelect?.value;
+
+      if (!imageType) {
+        this.showToast("Please select an image type (Photo or Signature).", "warning");
+        return;
+      }
+
+      if (!this.state.photoSignature.selectedFile) {
+        this.showToast("Please select or capture an image first.", "warning");
+        return;
+      }
+
+      const TempImageService = window.TempImageService;
+      if (!TempImageService) {
+        this.showToast("Image service not available.", "danger");
+        return;
+      }
+
+      const clientId = this.form.elements.ClientID?.value?.trim() || "";
+      const file = this.state.photoSignature.selectedFile;
+
+      try {
+        this.showToast("Uploading image...", "info");
+
+        const result = await TempImageService.uploadTempImage({
+          ImageTypeID: imageType,
+          File: file,
+          Description: file.name,
+          ClientID: clientId,
+          TempClientID: clientId || "",
+          OurBranchID: window.Environment?.OurBranchID || ""
+        });
+
+        if (result.success) {
+          console.log("[PhotoSignature] Upload successful:", result.data);
+          
+          // Add to collection
+          this.collections.photoSignatures.push({
+            tempImageId: result.data.tempImageID,
+            imageTypeId: imageType,
+            description: result.data.description || file.name,
+            createdOn: result.data.createdOn,
+            ...result.data
+          });
+
+          this.renderPhotoSignatureTable();
+          this.clearPhotoSignatureForm();
+          this.showToast("Image uploaded successfully!", "success");
+        } else {
+          console.error("[PhotoSignature] Upload failed:", result.message);
+          this.showToast(result.message || "Failed to upload image.", "danger");
+        }
+      } catch (error) {
+        console.error("[PhotoSignature] Upload error:", error);
+        this.showToast("Error uploading image: " + error.message, "danger");
+      }
+    }
+
+    /**
+     * Initialize ImageType dropdown from system codes
+     */
+    async initPhotoSignatureLookups() {
+      const LookupService = window.LookupService;
+      if (!LookupService?.getSystemCodeOptions) {
+        console.warn("[PhotoSignature] LookupService not available for ImageType lookup");
+        return;
+      }
+
+      const imageTypeSelect = this.form.querySelector("#imageType");
+      if (!imageTypeSelect) return;
+
+      try {
+        const options = await LookupService.getSystemCodeOptions("ImageTypeID");
+        console.log("[PhotoSignature] ImageType options loaded:", options);
+
+        // Clear existing options except the first placeholder
+        imageTypeSelect.innerHTML = '<option value="">--Select--</option>';
+
+        // Add options from system codes
+        if (Array.isArray(options) && options.length > 0) {
+          options.forEach(opt => {
+            const option = document.createElement("option");
+            option.value = opt.value;
+            option.textContent = opt.label;
+            imageTypeSelect.appendChild(option);
+          });
+        } else {
+          // Fallback to hardcoded if no system codes found
+          console.warn("[PhotoSignature] No ImageTypeID codes found, using fallback");
+          imageTypeSelect.innerHTML = `
+            <option value="">--Select--</option>
+            <option value="P">Photo</option>
+            <option value="S">Signature</option>
+          `;
+        }
+      } catch (error) {
+        console.error("[PhotoSignature] Failed to load ImageType options:", error);
+        // Keep fallback options
+      }
+    }
+
+    /**
+     * Save all staged photo/signatures when stepping away
+     * This uploads any pending images that haven't been uploaded yet
+     */
+    async savePhotoSignatures() {
+      const TempImageService = window.TempImageService;
+      if (!TempImageService) {
+        console.warn("[PhotoSignature] TempImageService not available");
+        return { success: true, code: "00", message: "No service", data: null };
+      }
+
+      // Check if there's a pending file that hasn't been uploaded
+      if (this.state.photoSignature.selectedFile) {
+        const root = this.form.querySelector("[data-photo-signature-form]");
+        const imageTypeSelect = root?.querySelector("#imageType");
+        const imageType = imageTypeSelect?.value;
+
+        if (!imageType) {
+          this.showToast("Please select an image type before proceeding.", "warning");
+          return { success: false, code: "VALIDATION", message: "Image type required", data: null };
+        }
+
+        // Auto-upload the pending file
+        const clientId = this.form.elements.ClientID?.value?.trim() || "";
+        const file = this.state.photoSignature.selectedFile;
+
+        try {
+          this.showToast("Uploading pending image...", "info");
+          
+          const result = await TempImageService.uploadTempImage({
+            ImageTypeID: imageType,
+            File: file,
+            Description: file.name,
+            ClientID: clientId,
+            TempClientID: clientId || "",
+            OurBranchID: window.Environment?.OurBranchID || ""
+          });
+
+          if (result.success) {
+            console.log("[PhotoSignature] Auto-upload successful:", result.data);
+            
+            // Add to collection
+            this.collections.photoSignatures.push({
+              tempImageId: result.data.tempImageID,
+              imageTypeId: imageType,
+              description: result.data.description || file.name,
+              createdOn: result.data.createdOn,
+              ...result.data
+            });
+
+            this.renderPhotoSignatureTable();
+            this.clearPhotoSignatureForm();
+            this.showToast("Image uploaded successfully!", "success");
+            
+            return { success: true, code: "00", message: "Photo/Signature saved", data: result.data };
+          } else {
+            console.error("[PhotoSignature] Auto-upload failed:", result.message);
+            this.showToast(result.message || "Failed to upload image.", "danger");
+            return { success: false, code: result.code || "ERROR", message: result.message, data: null };
+          }
+        } catch (error) {
+          console.error("[PhotoSignature] Auto-upload error:", error);
+          this.showToast("Error uploading image: " + error.message, "danger");
+          return { success: false, code: "EXCEPTION", message: error.message, data: null };
+        }
+      }
+
+      // No pending file, check if we have any staged images
+      if (this.collections.photoSignatures.length > 0) {
+        console.log("[PhotoSignature] Step has", this.collections.photoSignatures.length, "uploaded images");
+        return { success: true, code: "00", message: "Photo/Signatures already uploaded", data: this.collections.photoSignatures };
+      }
+
+      // Nothing to save
+      console.log("[PhotoSignature] No images to save");
+      return { success: true, code: "00", message: "No images to save", data: null };
+    }
+
+    clearPhotoSignatureForm() {
+      const root = this.form.querySelector("[data-photo-signature-form]");
+      if (!root) return;
+
+      // Clear file input
+      const fileInput = root.querySelector("#photoFileInput");
+      if (fileInput) fileInput.value = "";
+
+      // Reset image type
+      const imageTypeSelect = root.querySelector("#imageType");
+      if (imageTypeSelect) imageTypeSelect.value = "";
+
+      // Hide preview, show placeholder
+      const previewImg = root.querySelector("#photoPreview");
+      const placeholder = root.querySelector("[data-photo-placeholder]");
+      if (previewImg) {
+        previewImg.src = "";
+        previewImg.style.display = "none";
+      }
+      if (placeholder) placeholder.style.display = "block";
+
+      // Stop camera if running
+      this.stopCamera();
+
+      // Clear state
+      this.state.photoSignature.selectedFile = null;
+      this.state.photoSignature.tempImageId = null;
+
+      console.log("[PhotoSignature] Form cleared");
+    }
+
+    renderPhotoSignatureTable() {
+      const tbody = this.form.querySelector('[data-photo-signature-body]');
+      if (!tbody) return;
+
+      if (this.collections.photoSignatures.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No images uploaded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = this.collections.photoSignatures.map((item, index) => {
+        const typeLabel = item.imageTypeId === "P" ? "Photo" : item.imageTypeId === "S" ? "Signature" : item.imageTypeId;
+        const createdDate = item.createdOn ? new Date(item.createdOn).toLocaleString() : "-";
+        
+        return `
+          <tr data-index="${index}">
+            <td>${typeLabel}</td>
+            <td>${item.description || "-"}</td>
+            <td>${createdDate}</td>
+            <td class="text-end text-nowrap">
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-primary" data-action="view" title="View">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button type="button" class="btn btn-success" data-action="download" title="Download">
+                  <i class="bi bi-download"></i>
+                </button>
+                <button type="button" class="btn btn-danger" data-action="delete" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async viewPhotoSignature(index) {
+      const item = this.collections.photoSignatures[index];
+      if (!item?.tempImageId) return;
+
+      const TempImageService = window.TempImageService;
+      const FileService = window.FileService;
+      if (!TempImageService) return;
+
+      try {
+        const result = await TempImageService.getTempImage(item.tempImageId);
+        if (result.success && result.data) {
+          const imageData = result.data.sImage || result.data.image;
+          if (imageData) {
+            // Use FileService if available, otherwise fallback
+            const dataUrl = FileService 
+              ? FileService.base64ToDataUrl(imageData, "image/png")
+              : TempImageService.base64ToDataUrl(imageData, "image/png");
+            
+            FileService 
+              ? FileService.previewDataUrl(dataUrl)
+              : window.open(dataUrl, "_blank");
+          }
+        } else {
+          this.showToast("Unable to load image.", "warning");
+        }
+      } catch (error) {
+        console.error("[PhotoSignature] View error:", error);
+        this.showToast("Error viewing image.", "danger");
+      }
+    }
+
+    async downloadPhotoSignature(index) {
+      const item = this.collections.photoSignatures[index];
+      if (!item?.tempImageId) return;
+
+      const TempImageService = window.TempImageService;
+      const FileService = window.FileService;
+      if (!TempImageService) return;
+
+      try {
+        const blob = await TempImageService.downloadTempImage(item.tempImageId);
+        const filename = item.description || `image_${item.tempImageId}`;
+        
+        // Use FileService if available
+        if (FileService) {
+          FileService.downloadBlob(blob, filename);
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+      } catch (error) {
+        console.error("[PhotoSignature] Download error:", error);
+        this.showToast("Error downloading image.", "danger");
+      }
+    }
+
+    async deletePhotoSignature(index) {
+      const item = this.collections.photoSignatures[index];
+      if (!item?.tempImageId) return;
+
+      if (!confirm("Are you sure you want to delete this image?")) return;
+
+      const TempImageService = window.TempImageService;
+      if (!TempImageService) return;
+
+      try {
+        const result = await TempImageService.deleteTempImage(item.tempImageId);
+        if (result.success) {
+          this.collections.photoSignatures.splice(index, 1);
+          this.renderPhotoSignatureTable();
+          this.showToast("Image deleted successfully.", "success");
+        } else {
+          this.showToast(result.message || "Failed to delete image.", "danger");
+        }
+      } catch (error) {
+        console.error("[PhotoSignature] Delete error:", error);
+        this.showToast("Error deleting image.", "danger");
+      }
+    }
+
+    async loadClientPhotoSignatures(clientId) {
+      if (!clientId) return;
+
+      const TempImageService = window.TempImageService;
+      if (!TempImageService) return;
+
+      try {
+        const result = await TempImageService.getClientImages(clientId);
+        if (result.success && Array.isArray(result.data)) {
+          this.collections.photoSignatures = result.data.map(item => ({
+            tempImageId: item.tempImageID || item.tempImageId,
+            imageTypeId: item.imageTypeID || item.imageTypeId,
+            description: item.description,
+            createdOn: item.createdOn,
+            ...item
+          }));
+          this.renderPhotoSignatureTable();
+          console.log("[PhotoSignature] Loaded", this.collections.photoSignatures.length, "images for client", clientId);
+        }
+      } catch (error) {
+        console.error("[PhotoSignature] Load error:", error);
+      }
+    }
+
+    // ========================================================================
+    // END PHOTO AND SIGNATURE METHODS
+    // ========================================================================
 
     openLookupForDocumentReceiver(prefill = "") {
       if (!this.lookupModal?.isReady?.()) {
@@ -2178,13 +3537,13 @@
           <td>${entry.ReceivedDate ? toDateInputValue(entry.ReceivedDate) : ""}</td>
           <td class="text-end text-nowrap">
             <div class="btn-group btn-group-sm">
-              <button type="button" class="btn btn-outline-secondary" data-action="preview" title="Preview" ${hasFile ? '' : 'disabled'}>
+              <button type="button" class="btn btn-primary" data-action="preview" title="Preview" ${hasFile ? '' : 'disabled'}>
                 <i class="bi bi-eye"></i>
               </button>
-              <button type="button" class="btn btn-outline-success" data-action="download" title="Download" ${hasFile ? '' : 'disabled'}>
+              <button type="button" class="btn btn-success" data-action="download" title="Download" ${hasFile ? '' : 'disabled'}>
                 <i class="bi bi-download"></i>
               </button>
-              <button type="button" class="btn btn-outline-danger" data-action="delete" title="Delete">
+              <button type="button" class="btn btn-danger" data-action="delete" title="Delete">
                 <i class="bi bi-trash"></i>
               </button>
             </div>
@@ -2695,10 +4054,23 @@
       try {
         this.showToast(`Loading ${clientId}...`, "info");
         const loaded = await this.loadClientViaSteppers(clientId);
-        if (!loaded) throw new Error("Stepper GET failed (basic details not returned). Check OldAPI connectivity.");
-        this.showToast(`Client ${clientId} loaded.`, "success");
+        if (!loaded) {
+          // Client not found
+          this.state.clientDataLoaded = false;
+          this.state.loadedClientId = "";
+          this.syncActionButtons();
+          throw new Error("Client not found or failed to load. Please check the Client ID.");
+        }
+        // Client loaded successfully
+        this.state.clientDataLoaded = true;
+        this.state.loadedClientId = clientId;
+        this.syncActionButtons();
+        this.showToast(`Client ${clientId} loaded successfully.`, "success");
       } catch (error) {
         console.error(error);
+        this.state.clientDataLoaded = false;
+        this.state.loadedClientId = "";
+        this.syncActionButtons();
         this.showToast(error.message || "Unable to load client", "danger");
       }
     }
@@ -2706,6 +4078,28 @@
     validateActiveStepPanel() {
       const activePanel = this.stepper?.activePanel || this.form.querySelector(".cm-stepper__panel.is-active");
       if (!activePanel) return true;
+
+      const stepName = activePanel.dataset?.stepPanel;
+
+      // Check if this is the photo-signature step - if photos are staged, skip form validation
+      if (stepName === "photo-signature") {
+        // If photos are already staged in the table, form fields don't need to be validated
+        // Or if no file is currently selected (user just browsing)
+        const hasPhotos = this.collections?.photoSignatures?.length > 0;
+        const hasSelectedFile = !!this.state.photoSignature?.selectedFile;
+        if (hasPhotos || !hasSelectedFile) {
+          return true; // Skip validation - either photos staged or no file pending
+        }
+      }
+
+      // Check if this is the documents step - if documents are staged, skip form validation
+      if (stepName === "documents") {
+        // If documents are already staged in the table, form fields don't need to be validated
+        const hasDocuments = this.collections?.documents?.length > 0;
+        if (hasDocuments) {
+          return true; // Skip validation - documents are staged and ready
+        }
+      }
 
       // Only validate visible/enabled fields.
       const fields = Array.from(activePanel.querySelectorAll("input, select, textarea"))
@@ -2739,6 +4133,16 @@
       const requestId = this.getOrCreateStepperRequestId();
 
       const ensureClientId = () => {
+        // For pipeline applications (continuing a workflow), use the RequestID as the ClientID
+        // because temp tables are keyed by RequestID. The real ClientID will be generated on final save.
+        if (this.state.isPipelineApplication) {
+          console.log("[ensureClientId] Pipeline application - using RequestID as ClientID:", requestId);
+          // For pipeline apps, we don't set the ClientID field (it should remain empty)
+          // but we use the RequestID for API calls
+          return requestId;
+        }
+        
+        // For normal applications (new or edit of finalized client)
         const field = this.form.elements.ClientID;
         const current = field?.value?.trim() || this.state.requestCode || "";
         if (current) {
@@ -2754,11 +4158,28 @@
 
       const clientId = ensureClientId();
       const isUpdate = this.state.pageFunction === "Update";
+      
+      // Helper to determine if a step should use UPDATE (vs CREATE) for pipeline applications
+      // For pipeline apps, we check if the step already has data loaded from temp tables
+      const shouldUseUpdateForStep = (stepKey) => {
+        if (isUpdate) return true; // Normal update mode
+        if (this.state.isPipelineApplication && this.state.existingStepData[stepKey]) {
+          console.log(`[saveStepDraft] Pipeline app - step "${stepKey}" has existing data, using UPDATE`);
+          return true;
+        }
+        return false;
+      };
 
       const userCode = this.session?.operatorId || this.session?.operatorID || this.session?.name || "web_portal";
       const nowIso = () => new Date().toISOString();
 
       const maybeSyncClientIdFromResponse = (response) => {
+        // Don't sync ClientID for pipeline applications - they don't have a real ClientID yet
+        if (this.state.isPipelineApplication) {
+          console.log("[maybeSyncClientIdFromResponse] Pipeline application - skipping ClientID sync");
+          return;
+        }
+        
         const inner = extractOldApiInnerDetails(response);
         if (!inner) return;
         const picked = Array.isArray(inner) ? inner[0] : inner;
@@ -2770,6 +4191,7 @@
       };
 
       const saveBasicDetails = async () => {
+        const useUpdate = shouldUseUpdateForStep('basicDetails');
         const openedBy = this.form.elements.OpenedBy?.value || userCode;
         const openedDate = this.form.elements.OpenedDate?.value || "";
         const createdBy = this.form.elements.CreatedBy?.value || userCode;
@@ -2778,7 +4200,7 @@
         const ourBranchId =
           this.form.elements.OurBranchID?.value || this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0101";
 
-        const data = isUpdate
+        const data = useUpdate
           ? {
               RequestID: requestId,
               ClientID: clientId,
@@ -2820,19 +4242,22 @@
               UpdateCount: this.form.elements.UpdateCount?.value || 0
             };
 
-        const resp = isUpdate && svc.updateClientBasicDetails ? await svc.updateClientBasicDetails(data) : await svc.createClientBasicDetails(data);
+        const resp = useUpdate && svc.updateClientBasicDetails ? await svc.updateClientBasicDetails(data) : await svc.createClientBasicDetails(data);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.basicDetails = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveIndividual = async () => {
+        const useUpdate = shouldUseUpdateForStep('individual');
         const dob = this.form.elements.DateOfBirth?.value || "";
         const isSalaried = (() => {
           const selected = this.form.querySelector("input[type='radio'][name='IsSalaried']:checked")?.value;
           return coerceBool(selected);
         })();
 
-        const data = isUpdate
+        const data = useUpdate
           ? {
               RequestID: requestId,
               ClientID: clientId,
@@ -2967,12 +4392,15 @@
               IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
               NationalId: this.form.elements.NationalId?.value || ""
             };
-        const resp = isUpdate && svc.updateClientIndividual ? await svc.updateClientIndividual(data) : await svc.createClientIndividual(data);
+        const resp = useUpdate && svc.updateClientIndividual ? await svc.updateClientIndividual(data) : await svc.createClientIndividual(data);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.individual = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveCorporate = async () => {
+        const useUpdate = shouldUseUpdateForStep('corporate');
         const envBranchId = window.Environment?.OurBranchID || window.Environment?.ourBranchId || "";
         const ourBranchId =
           this.form.elements.OurBranchID?.value || this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0101";
@@ -3001,13 +4429,16 @@
           VATRegDate: ""
         };
 
-        const data = isUpdate ? { ...base, ClientID: clientId } : base;
-        const resp = isUpdate && svc.updateClientCorporate ? await svc.updateClientCorporate(data) : await svc.createClientCorporate(data);
+        const data = useUpdate ? { ...base, ClientID: clientId } : base;
+        const resp = useUpdate && svc.updateClientCorporate ? await svc.updateClientCorporate(data) : await svc.createClientCorporate(data);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.corporate = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveAddress = async () => {
+        const useUpdate = shouldUseUpdateForStep('address');
         const addresses = this.getAddresses?.() || [];
         if (!addresses.length) return { success: true, code: "00", message: "No addresses", data: null };
 
@@ -3030,7 +4461,7 @@
             IsMailingAddress: boolToInt(address.IsMailingAddress)
           };
 
-          const payload = isUpdate
+          const payload = useUpdate
             ? {
                 ...base,
                 ClientID: clientId,
@@ -3051,15 +4482,18 @@
                 UpdateCount: this.form.elements.UpdateCount?.value || 0
               };
 
-          lastResp = isUpdate && svc.updateClientAddress ? await svc.updateClientAddress(payload) : await svc.createClientAddress(payload);
+          lastResp = useUpdate && svc.updateClientAddress ? await svc.updateClientAddress(payload) : await svc.createClientAddress(payload);
           if (!lastResp?.success) return lastResp;
           maybeSyncClientIdFromResponse(lastResp);
         }
 
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.address = true;
         return lastResp;
       };
 
       const saveRelations = async () => {
+        const useUpdate = shouldUseUpdateForStep('relations');
         const rows = this.collections.relations || [];
         if (!rows.length) return { success: true, code: "00", message: "No relations", data: null };
 
@@ -3093,13 +4527,16 @@
           Relations: JSON.stringify(relations)
         };
 
-        const resp = isUpdate && svc.updateClientRelation ? await svc.updateClientRelation(payload) : await svc.createClientRelation(payload);
+        const resp = useUpdate && svc.updateClientRelation ? await svc.updateClientRelation(payload) : await svc.createClientRelation(payload);
         if (!resp?.success) return resp;
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.relations = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveEmployment = async () => {
+        const useUpdate = shouldUseUpdateForStep('employment');
         const createdBy = this.form.elements.CreatedBy?.value || userCode;
         const createdOn = this.form.elements.CreatedOn?.value || nowIso();
         const modifiedBy = this.form.elements.ModifiedBy?.value || userCode;
@@ -3134,12 +4571,15 @@
           SupervisedOn: this.form.elements.SupervisedOn?.value || "",
           UpdateCount: this.form.elements.UpdateCount?.value || 0
         };
-        const resp = isUpdate && svc.updateClientEmployment ? await svc.updateClientEmployment(data) : await svc.createClientEmployment(data);
+        const resp = useUpdate && svc.updateClientEmployment ? await svc.updateClientEmployment(data) : await svc.createClientEmployment(data);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.employment = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveSpecialOffers = async () => {
+        const useUpdate = shouldUseUpdateForStep('specialOffers');
         const data = {
           ClientID: clientId,
           CanSendAssociateSpecialOffer: coerceBool(this.form.elements.CanSendAssociateSpecialOffer?.checked || this.form.elements.CanSendAssociateSpecialOffer?.value),
@@ -3149,12 +4589,15 @@
           MobileAlertRequired: coerceBool(this.form.elements.MobileAlertRequired?.checked || this.form.elements.MobileAlertRequired?.value),
           RequestID: requestId
         };
-        const resp = isUpdate && svc.updateSpecialOffers ? await svc.updateSpecialOffers(data) : await svc.createSpecialOffers(data);
+        const resp = useUpdate && svc.updateSpecialOffers ? await svc.updateSpecialOffers(data) : await svc.createSpecialOffers(data);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.specialOffers = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveOtherDetails = async () => {
+        const useUpdate = shouldUseUpdateForStep('otherDetails');
         const pep = this.form.querySelector("input[type='radio'][name='IsPEP']:checked")?.value;
         const us = this.form.querySelector("input[type='radio'][name='IsUSPerson']:checked")?.value;
         const cleansed = this.form.querySelector("input[type='radio'][name='IsDataCleansed']:checked")?.value;
@@ -3193,7 +4636,7 @@
           ClientID: clientId,
           ExtraDetails: detailsString
         };
-        const data = isUpdate
+        const data = useUpdate
           ? {
               ...base,
               ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
@@ -3205,12 +4648,15 @@
               CreatedOn: this.form.elements.CreatedOn?.value || nowIso()
             };
 
-        const resp = isUpdate && svc.updateOtherDetails ? await svc.updateOtherDetails(data) : await svc.createOtherDetails(data);
+        const resp = useUpdate && svc.updateOtherDetails ? await svc.updateOtherDetails(data) : await svc.createOtherDetails(data);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.otherDetails = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
 
       const saveProducts = async () => {
+        const useUpdate = shouldUseUpdateForStep('productsServices');
         const now = nowIso();
         const products = (this.products || []).map((p, index) => ({
           RequestID: requestId,
@@ -3251,7 +4697,7 @@
           Services: JSON.stringify(services)
         };
 
-        const payload = isUpdate
+        const payload = useUpdate
           ? {
               ...base,
               ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
@@ -3263,7 +4709,9 @@
               CreatedOn: this.form.elements.CreatedOn?.value || now
             };
 
-        const resp = isUpdate && svc.updateProductAndServices ? await svc.updateProductAndServices(payload) : await svc.createProductAndServices(payload);
+        const resp = useUpdate && svc.updateProductAndServices ? await svc.updateProductAndServices(payload) : await svc.createProductAndServices(payload);
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.productsServices = true;
         maybeSyncClientIdFromResponse(resp);
         return resp;
       };
@@ -3336,6 +4784,7 @@
 
       // Legacy fallback using old OldAPI
       const saveDocumentsLegacy = async () => {
+        const useUpdate = shouldUseUpdateForStep('documents');
         const docs = this.getDocumentPayload?.() || [];
         if (!docs.length) return { success: true, code: "00", message: "No documents", data: null };
 
@@ -3357,7 +4806,7 @@
             Description: d.Description || ""
           };
 
-          const payload = isUpdate
+          const payload = useUpdate
             ? {
                 ...base,
                 ClientID: clientId,
@@ -3372,11 +4821,13 @@
               }
             : base;
 
-          lastResp = isUpdate && svc.updateClientDocuments ? await svc.updateClientDocuments(payload) : await svc.createClientDocuments(payload);
+          lastResp = useUpdate && svc.updateClientDocuments ? await svc.updateClientDocuments(payload) : await svc.createClientDocuments(payload);
           if (!lastResp?.success) return lastResp;
           maybeSyncClientIdFromResponse(lastResp);
         }
 
+        // After first save, mark this step as having existing data
+        if (!useUpdate) this.state.existingStepData.documents = true;
         return lastResp;
       };
 
@@ -3422,6 +4873,10 @@
           }
           case "documents": {
             const resp = await saveDocuments();
+            return resp || { success: true, code: "00", message: "Saved", data: null };
+          }
+          case "photo-signature": {
+            const resp = await this.savePhotoSignatures();
             return resp || { success: true, code: "00", message: "Saved", data: null };
           }
           // Steps without known save procs yet.
@@ -3710,6 +5165,28 @@
       // 9) Products & Services (products only in provided response)
       tasks.push(this.loadProductsAndServicesStep(clientId));
 
+      // 10) Photo and Signature (TempImages for the client)
+      const TempImageSvc = global.TempImageService;
+      if (TempImageSvc) {
+        tasks.push(
+          TempImageSvc.getClientImages(clientId).then((resp) => {
+            console.log("[ClientMaintenance] Photo/Signatures loaded:", resp);
+            if (!resp.success) return;
+            const images = Array.isArray(resp.data) ? resp.data : (resp.data?.details ? [resp.data.details] : []);
+            this.collections.photoSignatures = images.map((img) => ({
+              tempImageId: img.tempImageID || img.tempImageId,
+              imageTypeId: img.imageTypeID || img.imageTypeId,
+              description: img.description,
+              createdOn: img.createdOn,
+              ...img
+            }));
+            this.renderPhotoSignatureTable();
+          }).catch((err) => {
+            console.warn("[ClientMaintenance] Failed to load photo/signatures:", err);
+          })
+        );
+      }
+
       await Promise.allSettled(tasks);
 
       // Ensure scope + summary are aligned with the now-loaded stepper fields.
@@ -3721,7 +5198,11 @@
     }
 
     applyBasicDetailsStepper(details) {
-      setFormFieldValue(this.form, "ClientID", details.ClientID);
+      // For pipeline applications, DO NOT set ClientID - they don't have a real one yet
+      // The ClientID in temp tables is the RequestID, not a real ClientID
+      if (!this.state.isPipelineApplication) {
+        setFormFieldValue(this.form, "ClientID", details.ClientID);
+      }
       setFormFieldValue(this.form, "ClientTypeID", details.ClientTypeID);
       setFormFieldValue(this.form, "OurBranchID", details.OurBranchID);
       setFormFieldValue(this.form, "ApplicationID", details.ApplicationID);
@@ -3733,6 +5214,89 @@
         this.nameField.value = details.Name || this.nameField.value || "";
       }
       this.populateClientSummary(details, details.ClientID);
+      
+      // Populate Behind The Scene audit fields
+      this.populateAuditFields(details);
+    }
+    
+    /**
+     * Populate Behind The Scene audit fields from ClientBasicDetails response
+     * @param {Object} details - ClientBasicDetails response object
+     */
+    populateAuditFields(details) {
+      if (!details) return;
+      
+      // Helper to format date for display
+      const formatAuditDate = (dateStr) => {
+        if (!dateStr) return '';
+        try {
+          const date = new Date(dateStr);
+          if (isNaN(date.getTime())) return dateStr;
+          return date.toLocaleDateString('en-GB', { 
+            day: '2-digit', 
+            month: 'short', 
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch {
+          return dateStr;
+        }
+      };
+      
+      // Status
+      const statusField = document.getElementById('auditStatus');
+      if (statusField) {
+        statusField.value = details.ClientStatusDescription || details.ClientStatusID || '';
+      }
+      
+      // Open Date
+      const openDateField = document.getElementById('auditOpenDate');
+      if (openDateField) {
+        openDateField.value = formatAuditDate(details.OpenedDate);
+      }
+      
+      // Closed Date
+      const closedDateField = document.getElementById('auditClosedDate');
+      if (closedDateField) {
+        closedDateField.value = formatAuditDate(details.CloseDate);
+      }
+      
+      // Created By
+      const createdByField = document.getElementById('auditCreatedBy');
+      if (createdByField) {
+        createdByField.value = details.CreatedBy || '';
+      }
+      
+      // Modified By
+      const modifiedByField = document.getElementById('auditModifiedBy');
+      if (modifiedByField) {
+        modifiedByField.value = details.ModifiedBy || '';
+      }
+      
+      // Supervised By
+      const supervisedByField = document.getElementById('auditSupervisedBy');
+      if (supervisedByField) {
+        supervisedByField.value = details.SupervisedBy || '';
+      }
+      
+      // Created On
+      const createdOnField = document.getElementById('auditCreatedOn');
+      if (createdOnField) {
+        createdOnField.value = formatAuditDate(details.CreatedOn);
+      }
+      
+      // Modified On
+      const modifiedOnField = document.getElementById('auditModifiedOn');
+      if (modifiedOnField) {
+        modifiedOnField.value = formatAuditDate(details.ModifiedOn);
+      }
+      
+      // Supervised On
+      const supervisedOnField = document.getElementById('auditSupervisedOn');
+      if (supervisedOnField) {
+        supervisedOnField.value = formatAuditDate(details.SupervisedOn);
+      }
     }
 
     applyIndividualStepper(row) {
@@ -4236,7 +5800,8 @@
         };
 
         this.showToast("Finalizing client...", "info");
-        const response = await window.CoreApi.post("/api/OldAPI", envelope);
+        const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
+        const response = await window.CoreApi.post(clientApiUrl, envelope);
         const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
         this.showToast(
           response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),
@@ -5076,6 +6641,30 @@
       this.state.editing = { relations: null, employment: null };
       this.state.selectedRelationIndex = null;
       this.collections = { relations: [], employment: [], documents: [] };
+      
+      // Reset pipeline application state
+      this.state.isPipelineApplication = false;
+      this.state.stepperRequestId = "";
+      
+      // Reset client data loaded state
+      this.state.clientDataLoaded = false;
+      this.state.loadedClientId = "";
+      
+      // Reset existing step data tracking
+      this.state.existingStepData = {
+        basicDetails: false,
+        individual: false,
+        corporate: false,
+        address: false,
+        employment: false,
+        relations: false,
+        documents: false,
+        photoSignatures: false,
+        specialOffers: false,
+        otherDetails: false,
+        productsServices: false
+      };
+      
       if (this.state.pageFunction === "Add") {
         this.state.requestCode = "";
       }
@@ -5091,6 +6680,7 @@
       if (order.length) {
         this.stepper.goTo(order[0]);
       }
+      this.syncActionButtons();
       this.showToast("Form cleared.", "info");
     }
 
