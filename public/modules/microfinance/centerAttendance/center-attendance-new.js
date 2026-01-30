@@ -108,8 +108,8 @@ function caSetHeaderFieldsForEditMode(isEditing) {
   // Disable Meeting Date + search; disable CenterID + search
   caSetDisabled(centerIdEl, !!isEditing);
   caLockInput(centerIdEl, !!isEditing);
-  caSetDisabled(centerNameEl, !!isEditing);
-  caLockInput(centerNameEl, !!isEditing);
+  caSetDisabled(centerNameEl, true); // Always disabled
+  caLockInput(centerNameEl, true); // Always disabled
   caSetDisabled(centerLookupBtn, !!isEditing);
 
   caSetDisabled(meetingDateEl, !!isEditing);
@@ -118,8 +118,8 @@ function caSetHeaderFieldsForEditMode(isEditing) {
 
   caSetDisabled(officerIdEl, !isEditing);
   caLockInput(officerIdEl, !isEditing);
-  caSetDisabled(officerNameEl, !isEditing);
-  caLockInput(officerNameEl, !isEditing);
+  caSetDisabled(officerNameEl, true); // Always disabled
+  caLockInput(officerNameEl, true); // Always disabled
   caSetDisabled(officerLookupBtn, !isEditing);
 }
 
@@ -130,8 +130,8 @@ function caSetCenterFieldsLocked(locked) {
 
   caSetDisabled(centerIdEl, !!locked);
   caLockInput(centerIdEl, !!locked);
-  caSetDisabled(centerNameEl, !!locked);
-  caLockInput(centerNameEl, !!locked);
+  caSetDisabled(centerNameEl, true); // Always disabled
+  caLockInput(centerNameEl, true); // Always disabled
   caSetDisabled(centerLookupBtn, !!locked);
 }
 
@@ -450,6 +450,16 @@ function caGetBranchId() {
   const env = caGetEnv();
   const session = caGetSession();
   return String(env.OurBranchID || session.branchId || '0603').trim();
+}
+
+function caGetWorkingDate() {
+  const env = caGetEnv();
+  const workingDateStr = env.workingDate || env.WorkingDate || env.systemDate || env.SystemDate;
+  if (workingDateStr) {
+    const d = new Date(workingDateStr);
+    if (!isNaN(d.getTime())) return d;
+  }
+  return new Date();
 }
 
 function caSetDisabled(el, disabled = true) {
@@ -942,6 +952,27 @@ function caFormatToDdMmmYyyy(value) {
   const mon = monthNames[monthIndex] || '';
   if (!yyyy || !dd || !mon) return '';
   return `${dd}-${mon}-${yyyy}`;
+}
+
+function caParseDdMmmYyyyToDate(dateStr) {
+  if (!dateStr) return null;
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  
+  // Match dd-Mmm-yyyy format (e.g., "15-Jan-2026")
+  const match = String(dateStr).match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+  if (!match) return null;
+  
+  const day = parseInt(match[1], 10);
+  const monthStr = match[2];
+  const year = parseInt(match[3], 10);
+  
+  const monthIndex = monthNames.findIndex(m => m.toLowerCase() === monthStr.toLowerCase());
+  if (monthIndex === -1) return null;
+  
+  const date = new Date(year, monthIndex, day);
+  if (isNaN(date.getTime())) return null;
+  
+  return date;
 }
 
 function caEnsureMeetingDateLookupModal() {
@@ -1514,7 +1545,175 @@ function initializeAttendance() {
       return;
     }
   });
+
+  // Wire CenterID validation on change/blur
+  const centerIdInputForValidation = document.getElementById('CenterId');
+  if (centerIdInputForValidation) {
+    centerIdInputForValidation.addEventListener('change', caValidateCenterIdOnChange);
+    centerIdInputForValidation.addEventListener('blur', caValidateCenterIdOnChange);
+  }
+
+  // Wire OfficerID validation on change/blur
+  const officerIdInputForValidation = document.getElementById('OfficerId');
+  if (officerIdInputForValidation) {
+    officerIdInputForValidation.addEventListener('change', caValidateOfficerIdOnChange);
+    officerIdInputForValidation.addEventListener('blur', caValidateOfficerIdOnChange);
+  }
 }
+
+async function caValidateCenterIdOnChange(e) {
+  const centerId = String(e.target.value || '').trim();
+  
+  // If empty, just clear CenterName
+  if (!centerId) {
+    const centerNameEl = document.getElementById('CenterName');
+    if (centerNameEl) centerNameEl.value = '';
+    return;
+  }
+
+  // Validate Center ID with server
+  const branchId = caGetBranchId();
+  const bankId = String(caGetEnv()?.defaultBankId || '00').trim();
+
+  const validationRequest = {
+    OurBranchID: branchId,
+    ControlTypeID: 'GroupID',
+    ID: centerId,
+    BankID: bankId,
+    TypeID: '',
+    AdvanceFilter: '',
+    LanguageID: 'en'
+  };
+
+  try {
+    const validationResp = await window.MicrofinanceService.validateCenter(validationRequest);
+
+    console.groupCollapsed('[CenterAttendance] CenterID validation');
+    console.log('Request:', validationRequest);
+    console.log('Response:', validationResp);
+    console.groupEnd();
+
+    if (!validationResp?.success) {
+      const msg = validationResp?.message || validationResp?.data?.Message || 'Invalid Center ID';
+      showStatus(msg, 'error');
+      document.getElementById('CenterId').value = '';
+      document.getElementById('CenterName').value = '';
+      return;
+    }
+
+    const details = caExtractDetailsArray(validationResp);
+    if (!details.length) {
+      // No details - invalid center
+      document.getElementById('CenterId').value = '';
+      document.getElementById('CenterName').value = '';
+      showStatus('Invalid Center ID (no details found)', 'error');
+      return;
+    }
+
+    const centerDetail = details[0] || {};
+    const centerName = String(
+      centerDetail.GroupName ||
+      centerDetail.Name ||
+      centerDetail.Description ||
+      ''
+    ).trim();
+
+    // If GroupName is blank: Clear both CenterID and CenterName
+    if (!centerName) {
+      document.getElementById('CenterId').value = '';
+      document.getElementById('CenterName').value = '';
+      showStatus('Invalid Center ID (no name returned)', 'error');
+      return;
+    }
+
+    // Valid: Populate CenterName
+    document.getElementById('CenterName').value = centerName;
+
+  } catch (err) {
+    console.error('[CenterAttendance] CenterID validation error:', err);
+    document.getElementById('CenterId').value = '';
+    document.getElementById('CenterName').value = '';
+    showStatus(`Center validation failed: ${err.message || 'Unknown error'}`, 'error');
+  }
+}
+
+async function caValidateOfficerIdOnChange(e) {
+  const officerId = String(e.target.value || '').trim();
+  
+  // If empty, just clear OfficerName
+  if (!officerId) {
+    const officerNameEl = document.getElementById('OfficerName');
+    if (officerNameEl) officerNameEl.value = '';
+    return;
+  }
+
+  // Validate Officer ID with server
+  const branchId = caGetBranchId();
+  const bankId = String(caGetEnv()?.defaultBankId || '00').trim();
+
+  const validationRequest = {
+    OurBranchID: branchId,
+    ControlTypeID: 'ActiveOfficerID',
+    ID: officerId,
+    BankID: bankId,
+    TypeID: officerId,
+    AdvanceFilter: '',
+    LanguageID: 'en'
+  };
+
+  try {
+    const validationResp = await window.MicrofinanceService.validateOfficerID(validationRequest);
+
+    console.groupCollapsed('[CenterAttendance] OfficerID validation');
+    console.log('Request:', validationRequest);
+    console.log('Response:', validationResp);
+    console.groupEnd();
+
+    if (!validationResp?.success) {
+      const msg = validationResp?.message || validationResp?.data?.Message || 'Invalid Officer ID';
+      showStatus(msg, 'error');
+      document.getElementById('OfficerId').value = '';
+      document.getElementById('OfficerName').value = '';
+      return;
+    }
+
+    const details = caExtractDetailsArray(validationResp);
+    if (!details.length) {
+      // No details - invalid officer
+      document.getElementById('OfficerId').value = '';
+      document.getElementById('OfficerName').value = '';
+      showStatus('Invalid Officer ID (no details found)', 'error');
+      return;
+    }
+
+    const officerDetail = details[0] || {};
+    const officerName = String(
+      officerDetail.Name ||
+      officerDetail.Description ||
+      officerDetail.OfficerName ||
+      officerDetail.EmployeeName ||
+      ''
+    ).trim();
+
+    // If Name is blank: Clear both OfficerID and OfficerName
+    if (!officerName) {
+      document.getElementById('OfficerId').value = '';
+      document.getElementById('OfficerName').value = '';
+      showStatus('Invalid Officer ID (no name returned)', 'error');
+      return;
+    }
+
+    // Valid: Populate OfficerName
+    document.getElementById('OfficerName').value = officerName;
+
+  } catch (err) {
+    console.error('[CenterAttendance] OfficerID validation error:', err);
+    document.getElementById('OfficerId').value = '';
+    document.getElementById('OfficerName').value = '';
+    showStatus(`Officer validation failed: ${err.message || 'Unknown error'}`, 'error');
+  }
+}
+
 function handleCenterSearch() {
   const centerId = document.getElementById('CenterId')?.value?.trim();
   if (!centerId) {
@@ -1821,22 +2020,177 @@ async function handleView() {
   }
 }
 function handleAdd() { clearForm(); setEditMode(true); showStatus('Adding new attendance record', 'info'); }
+
 function handleEdit() {
   if (!currentAttendance) {
     showStatus('Please select center first', 'error');
     return;
   }
 
-  // Requirement: on Edit click enable OfficerID/Officer lookup + MeetingPlace/Remarks,
-  // disable Center/MeetingDate fields + their lookup buttons.
-  caSetHeaderFieldsForEditMode(true);
+  // Validate Meeting Date is not before System Working Date
+  const meetingDateRaw = String(document.getElementById('MeetingDate')?.value || '').trim();
+  const meetingDate = caFormatToDdMmmYyyy(meetingDateRaw) || meetingDateRaw;
+  const meetingDateObj = caParseDdMmmYyyyToDate(meetingDate);
+  const workingDate = caGetWorkingDate();
+  
+  if (meetingDateObj && workingDate) {
+    // Compare dates (ignoring time)
+    const meetingDateOnly = new Date(meetingDateObj.getFullYear(), meetingDateObj.getMonth(), meetingDateObj.getDate());
+    const workingDateOnly = new Date(workingDate.getFullYear(), workingDate.getMonth(), workingDate.getDate());
+    
+    if (meetingDateOnly < workingDateOnly) {
+      showStatus(`Cannot edit: Meeting Date (${meetingDate}) is before System Working Date`, 'error');
+      return;
+    }
+  }
+
+  // Disable CenterID, Center Search, Meeting Date, Meeting Date Search
+  const centerIdEl = document.getElementById('CenterId');
+  const centerNameEl = document.getElementById('CenterName');
+  const meetingDateEl = document.getElementById('MeetingDate');
+  const centerLookupBtn = document.querySelector('[data-ca-lookup="center"]');
+  const meetingDateLookupBtn = document.querySelector('[data-ca-lookup="meeting-date"]');
+  
+  caSetDisabled(centerIdEl, true);
+  caLockInput(centerIdEl, true);
+  caSetDisabled(centerNameEl, true);
+  caLockInput(centerNameEl, true);
+  caSetDisabled(centerLookupBtn, true);
+  
+  caSetDisabled(meetingDateEl, true);
+  caLockInput(meetingDateEl, true);
+  caSetDisabled(meetingDateLookupBtn, true);
+
+  // Enable OfficerID, Officer Search, Meeting Place, Remarks
+  const officerIdEl = document.getElementById('OfficerId');
+  const officerNameEl = document.getElementById('OfficerName');
+  const officerLookupBtn = document.querySelector('[data-ca-lookup="officer"]');
+  
+  caSetDisabled(officerIdEl, false);
+  caLockInput(officerIdEl, false);
+  caSetDisabled(officerNameEl, true); // Always disabled
+  caLockInput(officerNameEl, true); // Always disabled
+  caSetDisabled(officerLookupBtn, false);
+  
   caSetMeetingFieldsEditable(true);
+  
+  // Enable Grid Dropdowns
   caSetGridEditable(true);
-  caSetActionButtonsState({ view: true, edit: true, delete: true, save: true, cancel: true });
+  
+  // Disable Edit, Delete, Add buttons; Enable Save and Cancel
+  caSetActionButtonsState({ view: false, edit: false, delete: false, save: true, cancel: true });
+  
   setEditMode(true);
   showStatus('Editing attendance', 'warning');
 }
-function handleDelete() { if (!currentAttendance) { showStatus('Please select center first', 'error'); return; } if (confirm('Delete this attendance record?')) { const index = attendanceData.indexOf(currentAttendance); if (index > -1) attendanceData.splice(index, 1); clearForm(); showStatus('Record deleted', 'success'); } }
+
+function handleDelete() {
+  handleDeleteAsync();
+}
+
+async function handleDeleteAsync() {
+  if (!currentAttendance) {
+    showStatus('Please select center first', 'error');
+    return;
+  }
+
+  if (!window.MicrofinanceService?.removeCenterMeeting) {
+    showStatus('removeCenterMeeting not available in MicrofinanceService', 'error');
+    return;
+  }
+
+  const branchId = caGetBranchId();
+  const centerId = String(document.getElementById('CenterId')?.value || '').trim();
+  const meetingDateRaw = String(document.getElementById('MeetingDate')?.value || '').trim();
+  const meetingDate = caFormatToDdMmmYyyy(meetingDateRaw) || meetingDateRaw;
+
+  if (!centerId || !meetingDate) {
+    showStatus('Center ID and Meeting Date are required', 'error');
+    return;
+  }
+
+  // Show Bootstrap confirmation modal instead of native confirm
+  const confirmed = await caShowConfirmationModal(
+    'Confirm Deletion',
+    `Delete attendance record for Center ${centerId} on ${meetingDate}?`
+  );
+  
+  if (!confirmed) {
+    return;
+  }
+
+  const deleteRequest = {
+    OurBranchID: branchId,
+    GroupID: centerId,
+    MeetingDate: meetingDate,
+    UpdateCount: String(caCurrentUpdateCount || 0)
+  };
+
+  console.groupCollapsed('[CenterAttendance] Delete request');
+  console.log(deleteRequest);
+  console.groupEnd();
+
+  showStatus('Deleting attendance record...', 'info');
+
+  try {
+    const deleteResp = await window.MicrofinanceService.removeCenterMeeting(deleteRequest);
+
+    console.groupCollapsed('[CenterAttendance] Delete response');
+    console.log(deleteResp);
+    console.groupEnd();
+
+    // Check for failure (Status: 091)
+    if (deleteResp?.data?.Status === '091' || deleteResp?.data?.status === '091') {
+      const errorMsg = deleteResp?.data?.Message || deleteResp?.data?.message || 'Deletion failed';
+      showStatus(errorMsg, 'error');
+      return;
+    }
+
+    // Success case: Details array (empty or present)
+    if (deleteResp?.success || deleteResp?.data?.Details !== undefined) {
+      showStatus('Attendance record deleted successfully', 'success');
+      
+      // Clear the form and grid
+      clearForm();
+      
+      // Reset state
+      currentAttendance = null;
+      caCurrentUpdateCount = 0;
+      caHasLoadedAttendance = false;
+      caCurrentAttendanceRows = [];
+      
+      // Enable CenterID, Center Search, Meeting Date
+      const centerIdEl = document.getElementById('CenterId');
+      const centerNameEl = document.getElementById('CenterName');
+      const meetingDateEl = document.getElementById('MeetingDate');
+      const centerLookupBtn = document.querySelector('[data-ca-lookup="center"]');
+      const meetingDateLookupBtn = document.querySelector('[data-ca-lookup="meeting-date"]');
+      
+      caSetDisabled(centerIdEl, false);
+      caLockInput(centerIdEl, false);
+      caSetDisabled(centerNameEl, true); // Always disabled
+      caLockInput(centerNameEl, true); // Always disabled
+      caSetDisabled(centerLookupBtn, false);
+      
+      caSetDisabled(meetingDateEl, false);
+      caLockInput(meetingDateEl, false);
+      caSetDisabled(meetingDateLookupBtn, false);
+      
+      // Disable Edit, Save, Delete buttons; Enable View
+      caSetActionButtonsState({ view: true, edit: false, delete: false, save: false, cancel: true });
+      
+      return;
+    }
+
+    // Fallback: unexpected response
+    showStatus('Unexpected response from delete operation', 'warning');
+    
+  } catch (err) {
+    console.error('[CenterAttendance] Delete error:', err);
+    showStatus(`Delete failed: ${err.message || 'Unknown error'}`, 'error');
+  }
+}
+
 function handleSave() {
   handleSaveAsync();
 }
@@ -1859,6 +2213,21 @@ async function handleSaveAsync() {
   const officerName = String(document.getElementById('OfficerName')?.value || '').trim();
   const meetingPlace = String(document.getElementById('MeetingPlace')?.value || '').trim();
   const remarks = String(document.getElementById('Remarks')?.value || '').trim();
+
+  // Validate Meeting Date is not ahead of System Working Date
+  const meetingDateObj = caParseDdMmmYyyyToDate(meetingDate);
+  const workingDate = caGetWorkingDate();
+  
+  if (meetingDateObj && workingDate) {
+    // Compare dates (ignoring time)
+    const meetingDateOnly = new Date(meetingDateObj.getFullYear(), meetingDateObj.getMonth(), meetingDateObj.getDate());
+    const workingDateOnly = new Date(workingDate.getFullYear(), workingDate.getMonth(), workingDate.getDate());
+    
+    if (meetingDateOnly > workingDateOnly) {
+      showStatus(`Meeting Date (${meetingDate}) cannot be ahead of System Working Date`, 'error');
+      return;
+    }
+  }
 
   if (!officerId) {
     showStatus('Officer ID is required', 'error');
@@ -2024,6 +2393,67 @@ function setEditMode(enabled) {
   isEditMode = enabled;
   // Field/button state is managed by handleView/handleEdit/handleSave/handleCancel.
 }
+
+function caShowConfirmationModal(title, message) {
+  return new Promise((resolve) => {
+    // Create modal if it doesn't exist
+    let modalEl = document.getElementById('caConfirmationModal');
+    if (!modalEl) {
+      modalEl = document.createElement('div');
+      modalEl.className = 'modal fade';
+      modalEl.id = 'caConfirmationModal';
+      modalEl.tabIndex = -1;
+      modalEl.setAttribute('aria-labelledby', 'caConfirmationModalLabel');
+      modalEl.setAttribute('aria-hidden', 'true');
+      
+      modalEl.innerHTML = `
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="caConfirmationModalLabel"></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="caConfirmationModalBody"></div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="caConfirmNo">No</button>
+              <button type="button" class="btn btn-primary" id="caConfirmYes">Yes</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modalEl);
+    }
+
+    // Update modal content
+    const titleEl = modalEl.querySelector('#caConfirmationModalLabel');
+    const bodyEl = modalEl.querySelector('#caConfirmationModalBody');
+    const yesBtn = modalEl.querySelector('#caConfirmYes');
+    const noBtn = modalEl.querySelector('#caConfirmNo');
+
+    if (titleEl) titleEl.textContent = title;
+    if (bodyEl) bodyEl.textContent = message;
+
+    // Set up button handlers
+    yesBtn.onclick = () => {
+      modalInstance.hide();
+      resolve(true);
+    };
+    noBtn.onclick = () => {
+      modalInstance.hide();
+      resolve(false);
+    };
+
+    // Handle backdrop dismiss
+    modalEl.addEventListener('hidden.bs.modal', () => {
+      resolve(false);
+    }, { once: true });
+
+    // Show modal
+    const modalInstance = window.bootstrap?.Modal?.getOrCreateInstance(modalEl, { backdrop: 'static', keyboard: false });
+    modalInstance.show();
+  });
+}
+
 function showStatus(msg, type = 'info') {
   console.log(`[CenterAttendance] Status (${type}):`, msg);
   
