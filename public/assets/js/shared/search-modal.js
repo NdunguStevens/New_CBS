@@ -332,13 +332,15 @@
           let val = actualKey ? row[actualKey] : '';
 
           // Special fallback for Name/ClientName common mismatch
-          if (!val && targetKey === 'name') {
-            const nameKey = rowKeys.find(k => k.toLowerCase() === 'clientname');
+          if (!val && (targetKey === 'name' || targetKey === 'clientname')) {
+            const nameKey = rowKeys.find(k => k.toLowerCase() === 'name' || k.toLowerCase() === 'clientname' || k.toLowerCase() === 'fullname');
             if (nameKey) val = row[nameKey];
           }
-          if (!val && targetKey === 'clientname') {
-            const nameKey = rowKeys.find(k => k.toLowerCase() === 'name');
-            if (nameKey) val = row[nameKey];
+
+          // Special fallback for Description/AccountName mismatch
+          if (!val && (targetKey === 'description' || targetKey === 'accountname')) {
+            const descKey = rowKeys.find(k => k.toLowerCase() === 'description' || k.toLowerCase() === 'accountname' || k.toLowerCase() === 'accountdescription');
+            if (descKey) val = row[descKey];
           }
 
           td.textContent = val || '';

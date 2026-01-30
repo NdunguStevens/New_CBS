@@ -179,7 +179,13 @@
                 }
             });
 
-            if (isAdd) clearForm();
+            if (isAdd) {
+                clearForm();
+                showMessage('Please enter a Client ID to proceed', 'warning');
+                if (els.clientId) {
+                    setTimeout(() => els.clientId.focus(), 100);
+                }
+            }
         }
 
         // ... (clearForm, takeSnapshot, etc.) ...
@@ -268,21 +274,21 @@
 
             chargeAccount: {
                 title: 'Charge Account',
-                tableID: 'AccountID', // Common pattern
+                tableID: 'AccountID',
                 uniqueBy: 'AccountID',
                 allBranches: true,
                 whereStmt: '',
                 searchFields: [
                     { name: 'accountId', label: 'Account ID', column: 'AccountID' },
-                    { name: 'accountName', label: 'Account Name', column: 'AccountName' }
+                    { name: 'accountDescription', label: 'Account Name', column: 'Description' }
                 ],
                 displayFields: [
                     { key: 'AccountID', label: 'Account ID' },
-                    { key: 'AccountName', label: 'Account Name' }
+                    { key: 'Description', label: 'Account Name' }
                 ],
                 onSelect: (record) => {
                     const accountId = record.AccountID || record.accountid || '';
-                    const accountName = record.AccountName || record.accountname || record.Name || record.name || '';
+                    const accountName = record.Description || record.description || record.AccountName || record.accountname || record.Name || record.name || '';
                     if (els.chargeAccountId) els.chargeAccountId.value = accountId;
                     if (els.chargeAccountName) els.chargeAccountName.value = accountName;
                     showMessage('Charge account selected', 'success');
@@ -537,12 +543,62 @@
             return parseFloat(v).toLocaleString('en-US', { minimumFractionDigits: 2 });
         }
 
+        let toastTimer = null;
         function showMessage(msg, type = 'info') {
             if (!els.toast) return;
-            els.toast.innerText = msg;
+
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toastTimer = null;
+            }
+
+            // Add icon based on type
+            let icon = 'bi-info-circle';
+            if (type === 'success') icon = 'bi-check-circle';
+            if (type === 'error') icon = 'bi-x-circle';
+            if (type === 'warning') icon = 'bi-exclamation-triangle';
+
+            els.toast.innerHTML = `<i class="bi ${icon}"></i><span>${msg}</span>`;
             els.toast.className = `alert-message ${type}`;
-            els.toast.style.display = 'block';
-            setTimeout(() => els.toast.style.display = 'none', 3000);
+
+            // Force reflow for animation
+            els.toast.style.display = 'flex';
+            void els.toast.offsetWidth;
+
+            els.toast.classList.add('show');
+            els.toast.setAttribute('role', 'alert');
+            els.toast.setAttribute('aria-live', 'assertive');
+
+            const dismiss = () => {
+                els.toast.classList.remove('show');
+                setTimeout(() => {
+                    els.toast.style.display = 'none';
+                }, 300); // Wait for transition
+            };
+
+            els.toast.onclick = dismiss;
+            toastTimer = setTimeout(dismiss, 4000);
+        }
+
+        function handleCancel() {
+            if (currentMode === 'VIEW') {
+                showMessage('Nothing to cancel in View mode', 'warning');
+                return;
+            }
+
+            clearForm();
+            switchMode('VIEW');
+            showMessage('Operation cancelled. Form cleared.', 'info');
+            notifyParent('cancel');
+        }
+
+        function notifyParent(action, data = {}) {
+            window.parent.postMessage({
+                type: 'kairo-button-action',
+                action: action,
+                module: 'SanctionClientLimit',
+                data: data
+            }, '*');
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -1036,25 +1092,49 @@
 
             console.log('✅ All critical elements found - attaching event listeners...');
             if (els.btnView) els.btnView.addEventListener('click', loadData);
-            if (els.btnAdd) els.btnAdd.addEventListener('click', () => {
-                takeSnapshot();
-                switchMode('ADD');
-            });
+            if (els.btnAdd) els.btnAdd.addEventListener('click', () => switchMode('ADD'));
             if (els.btnEdit) els.btnEdit.addEventListener('click', () => {
                 if (!currentData) {
                     showMessage('Load a record before Edit.', 'warning');
                     return;
                 }
-                takeSnapshot();
                 switchMode('EDIT');
             });
             if (els.btnSave) els.btnSave.addEventListener('click', handleSave);
             if (els.btnReject) els.btnReject.addEventListener('click', handleReject);
-            if (els.btnCancel) els.btnCancel.addEventListener('click', () => {
-                if (currentMode === 'VIEW') return;
-                restoreSnapshotOrClear();
-                switchMode('VIEW');
-                showMessage('Changes cancelled.', 'info');
+            if (els.btnCancel) els.btnCancel.addEventListener('click', handleCancel);
+
+            // Listen for messages from parent frame (for global sidebar buttons)
+            window.addEventListener('message', function (event) {
+                if (!event.data || event.data.type !== 'kairo-button-action') return;
+
+                const action = event.data.action;
+                console.log('[SanctionLimit] Received action from parent:', action);
+
+                switch (action) {
+                    case 'cancel':
+                        handleCancel();
+                        break;
+                    case 'view':
+                        void loadData();
+                        break;
+                    case 'add':
+                        switchMode('ADD');
+                        break;
+                    case 'edit':
+                        if (!currentData) {
+                            showMessage('Please load a record first', 'warning');
+                        } else {
+                            switchMode('EDIT');
+                        }
+                        break;
+                    case 'save':
+                        void handleSave();
+                        break;
+                    case 'reject':
+                        void handleReject();
+                        break;
+                }
             });
 
             if (els.btnPrevious) {
@@ -1076,45 +1156,37 @@
                 });
             }
 
-            // Load record on Enter in LimitId
+            // Refresh button injection
+            const injectRefresh = () => {
+                window.parent.postMessage({
+                    type: 'kairo-header-controls',
+                    controls: [
+                        { id: 'btnRefresh', label: 'Refresh', icon: 'bi-arrow-clockwise', action: 'view' }
+                    ]
+                }, '*');
+            };
+            injectRefresh();
+
+            // Handle record load on Enter
             els.limitId?.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    void loadData();
-                }
-            });
-
-            // Load record on Tab/Blur (User Request Fix)
-            els.limitId?.addEventListener('blur', () => {
-                if (currentMode === 'VIEW' && els.limitId.value.trim()) {
-                    void loadData();
-                }
-            });
-
-            // Money auto-format
-            document.querySelectorAll('.money-field').forEach(f => {
-                f.addEventListener('blur', function () { if (this.value) this.value = formatM(this.value); });
-                f.addEventListener('focus', function () { if (this.value) this.value = this.value.replace(/,/g, ''); });
+                if (e.key === 'Enter') void loadData();
             });
 
             els.branchId.value = "0325";
             switchMode('VIEW');
-
-            wireValidationTriggers();
-
-            // Initialize shared search modal + wire lookup buttons
-            setTimeout(async () => {
-                try {
-                    await initializeSearchModal();
-                    wireLookupButtons();
-                    setupDatePickers();
-                } catch (e) {
-                    console.warn('[SanctionClientLimit] Failed to init search modal:', e);
-                }
-            }, 80);
         }
 
+        // Initialize shared search modal + wire lookup buttons
+        setTimeout(async () => {
+            try {
+                await initializeSearchModal();
+                wireLookupButtons();
+                setupDatePickers();
+            } catch (e) {
+                console.warn('[SanctionClientLimit] Failed to init search modal:', e);
+            }
+        }, 80);
         // Call initializeUI when DOM is ready
-        // In iframes or dynamically loaded content, DOMContentLoaded may have already fired
         if (document.readyState === 'loading') {
             console.log('⏳ DOM still loading, waiting for DOMContentLoaded...');
             document.addEventListener('DOMContentLoaded', initializeUI);
