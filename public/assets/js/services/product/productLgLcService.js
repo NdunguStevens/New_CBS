@@ -262,6 +262,17 @@
     },
 
     /**
+     * Get Search Results.
+     * Stored procedure: dbo.p_GetSearchResult
+     * @param {object} requestData - { TableID, AdvFilterString, WhereStmt, PrevOrNext, RefID, OperatorID, ModuleID, OurBranchID, SearchKey, LanguageID }
+     */
+    getSearchResult(requestData) {
+      const formId = "dbo.p_GetSearchResult";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
      * Edit Product Charges.
      * Stored procedure: dbo.p_EditProductCharge
      * RequestData shape:

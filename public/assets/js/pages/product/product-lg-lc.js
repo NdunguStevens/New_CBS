@@ -807,6 +807,32 @@
       }
     };
 
+    const openProductSearch = async () => {
+      if (!global.ProductSearchService) {
+        console.error('[ProductLgLc] ProductSearchService not loaded');
+        await uiAlert('Product search service not available. Please ensure productSearchService.js is loaded.', { 
+          title: 'Error', 
+          variant: 'danger' 
+        });
+        return;
+      }
+
+      const productField = document.getElementById("Product");
+      const descField = document.getElementById("ProductDescription");
+
+      await global.ProductSearchService.openSearchModal((productId, productDescription) => {
+        if (productField) {
+          productField.value = productId;
+        }
+        if (descField) {
+          descField.value = productDescription;
+        }
+        setFeedback(`Selected: ${productId}`, "success");
+        // Trigger view to load the product details
+        fetchProduct();
+      });
+    };
+
     viewBtn?.addEventListener("click", () => {
       fetchProduct();
     });
@@ -1040,8 +1066,16 @@
     });
 
     document.querySelectorAll("[data-plglc-search]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setFeedback("Search is not wired yet (UI only).", "warning");
+      btn.addEventListener("click", async () => {
+        const searchType = btn.dataset.plglcSearch;
+        
+        if (searchType === "product") {
+          await openProductSearch();
+        } else if (searchType === "currency") {
+          setFeedback("Currency search is not wired yet (UI only).", "warning");
+        } else {
+          setFeedback("Search is not wired yet (UI only).", "warning");
+        }
       });
     });
 

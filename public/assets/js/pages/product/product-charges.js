@@ -121,12 +121,12 @@
         const bankId = escapeHtml(charge.BankID || charge.bankID || "00");
         const productId = escapeHtml(charge.ProductID || charge.productID || "");
         const chargeId = escapeHtml(charge.ChargeID || charge.chargeID || "");
-        const description = escapeHtml(charge.Description || charge.description || "");
+        const description = escapeHtml(charge.ChargeDescription || charge.chargeDescription || charge.Description || charge.description || "");
         const chargeEvent = escapeHtml(charge.ChargeEvent || charge.chargeEvent || "");
         const effectiveDate = escapeHtml(charge.EffectiveDate || charge.effectiveDate || "");
         const effectiveDateId = escapeHtml(charge.EffectiveDateID || charge.effectiveDateID || "");
         const expiryDate = escapeHtml(charge.ExpiryDate || charge.expiryDate || "");
-        const isSelected = charge.IsSelected === true || charge.IsSelected === "true" || charge.isSelected === true;
+        const isSelected = charge.IsSelected === 1 || charge.IsSelected === true || charge.IsSelected === "true" || charge.isSelected === 1 || charge.isSelected === true;
 
         return `
           <tr
@@ -400,47 +400,57 @@
         window.parent.Environment?.OperatorID ||
         "JOY_WANJA";
 
-      // Build XMLData from ALL rows with IsSelected flag based on checkbox state
-      const allCharges = rows
-        .map((row) => {
-          const checkbox = row.querySelector('input[type="checkbox"]');
-          const isChecked = Boolean(checkbox?.checked);
+      // Build XMLData from original loaded charges with updated IsSelected based on current checkbox state
+      // Create a map of checkbox states by ChargeID
+      const checkboxStates = new Map();
+      qsa("tr", body || document).forEach((row) => {
+        const chargeId = row.getAttribute("data-pc-charge-id") || "";
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        if (chargeId && checkbox) {
+          checkboxStates.set(chargeId, Boolean(checkbox.checked));
+        }
+      });
 
-          const chargeId = row.getAttribute("data-pc-charge-id") || "";
-          const chargeEvent = row.getAttribute("data-pc-event") || "";
-          const effectiveDateId = row.getAttribute("data-pc-effective-id") || "";
-
-          // Skip rows without ChargeID
+      // Build XML from ALL original charges with updated IsSelected flags
+      const allCharges = (state.charges || [])
+        .map((charge) => {
+          const chargeId = charge.ChargeID || charge.chargeID || "";
+          const effectiveDateId = charge.EffectiveDateID || charge.effectiveDateID || "";
+          
           if (!chargeId.trim()) return null;
+
+          // Get checkbox state from the map (or default to original IsSelected)
+          const isSelected = checkboxStates.has(chargeId) 
+            ? checkboxStates.get(chargeId) 
+            : (charge.IsSelected === true || charge.IsSelected === "true");
 
           return {
             bankId: bankId,
             productId: productId,
             chargeId,
-            chargeEvent,
             effectiveDateId,
-            isSelected: isChecked,
+            isSelected,
           };
         })
         .filter(Boolean);
 
-      console.log("[ProductCharges] allCharges from grid", allCharges);
+      console.log("[ProductCharges] allCharges from state", allCharges);
       try {
         if (window.parent && window.parent !== window && window.parent.console?.log) {
           window.parent.console.log("[ProductCharges][iframe] allCharges from grid", allCharges);
         }
       } catch {}
 
-      // Build XML in dt_ProductCharge format
+      // Build XML in dt_ProductCharge format (without ChargeEvent)
       const xmlRows = allCharges
         .map((charge) => {
           const isSelectedFlag = charge.isSelected ? "true" : "false";
+          
           return (
             "<dt_ProductCharge>" +
             `<BankID>${escapeXml(charge.bankId)}</BankID>` +
             `<ProductID>${escapeXml(charge.productId)}</ProductID>` +
             `<ChargeID>${escapeXml(charge.chargeId)}</ChargeID>` +
-            `<ChargeEvent>${escapeXml(charge.chargeEvent)}</ChargeEvent>` +
             `<EffectiveDateID>${escapeXml(charge.effectiveDateId)}</EffectiveDateID>` +
             `<IsSelected>${isSelectedFlag}</IsSelected>` +
             `<IsEditable>true</IsEditable>` +

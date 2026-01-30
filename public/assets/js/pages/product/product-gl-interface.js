@@ -564,36 +564,57 @@
         "JOY_WANJA";
 
       const currentMapping = (state.glMappings || []).find((row) => String(row.AccountTagID) === tagId) || {};
-      const updateCountRaw = currentMapping?.UpdateCount;
-      const updateCount = updateCountRaw != null && !Number.isNaN(Number(updateCountRaw)) ? Number(updateCountRaw) : 0;
+      
+      // Compute UpdateCount from ALL loaded mappings (max value)
+      const updateCounts = (state.glMappings || [])
+        .map((row) => {
+          const uc = row?.UpdateCount;
+          return uc != null && !Number.isNaN(Number(uc)) ? Number(uc) : 0;
+        })
+        .filter((n) => n > 0);
+      
+      const updateCount = updateCounts.length > 0 ? Math.max(...updateCounts) : 0;
 
-      // DetailRecords XML: send ALL current mappings so the SP
-      // can reconcile adds/updates/removals for this product.
+      // DetailRecords XML: send ALL current mappings in dt_Accounts format
+      // Format: <dt_Accounts><AccountTagID>...</AccountTagID><AccountID>...</AccountID><ButtonMark>N</ButtonMark><TempID>0</TempID></dt_Accounts>
+      // ButtonMark: 'N' = Normal/Existing with AccountID, 'R' = Remove (no AccountID)
       const rows = Array.isArray(state.glMappings) && state.glMappings.length
         ? state.glMappings
         : [{ AccountTagID: tagId, AccountID: accountId }];
 
       const detailXmlRows = rows
-        .map((row) => {
+        .map((row, index) => {
           const rTag = row?.AccountTagID != null ? String(row.AccountTagID) : "";
-          const rAcc = row?.AccountID != null ? String(row.AccountID) : "";
-          if (!rTag || !rAcc) return "";
-          return `<Detail AccountTagID="${escapeXml(rTag)}" AccountID="${escapeXml(rAcc)}"/>`;
+          const rAcc = row?.AccountID != null ? String(row.AccountID).trim() : "";
+          if (!rTag) return "";
+          
+          const parts = [`<AccountTagID>${escapeXml(rTag)}</AccountTagID>`];
+          
+          // Only include records that have an AccountID
+          if (!rAcc) {
+            return ""; // Skip records without AccountID
+          }
+          
+          parts.push(`<AccountID>${escapeXml(rAcc)}</AccountID>`);
+          parts.push(`<ButtonMark>N</ButtonMark>`);
+          parts.push(`<TempID>${index}</TempID>`);
+          
+          return `<dt_Accounts>${parts.join('')}</dt_Accounts>`;
         })
         .filter(Boolean)
         .join("");
 
-      const detailRecords = `<Details>${detailXmlRows}</Details>`;
+      const detailRecords = detailXmlRows;
 
       const requestData = {
         BankID: bankId,
-        // OurBranchID: branchId,
         RelevantID: productId,
         ModuleID: 2507,
         OperatedBy: 'JOY_WANJA',
-        UpdateCount: updateCount,
-        OperatedOn: formatLegacyDateTime(),
-        SupervisedBy: operatorId,
+        // UpdateCount: updateCount || null,
+        UpdateCount: 0,
+        OperatedOn: updateCount ? formatLegacyDateTime() : null,
+        SupervisedBy: null,
         DetailRecords: detailRecords,
       };
 
@@ -850,6 +871,31 @@
       applyAuditFields({});
       state.editingTagId = undefined;
       setToast("Editor cleared.", "info");
+    });
+
+    // Wire up GL Account search button
+    qsa('[data-pgi-search="account"]').forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!window.GLAccountSearchService) {
+          console.error('[ProductGLInterface] GLAccountSearchService not loaded');
+          await uiAlert('GL Account search service not available. Please ensure glAccountSearchService.js is loaded.', { 
+            title: 'Error', 
+            variant: 'danger' 
+          });
+          return;
+        }
+
+        const glTagSelect = qs("#GlAccountTag");
+        const glAccountIdInput = qs("#GlAccountId");
+        const selectedTag = glTagSelect?.selectedOptions?.[0]?.textContent?.trim() || '';
+
+        await window.GLAccountSearchService.openSearchModal((accountId, accountName) => {
+          if (glAccountIdInput) {
+            glAccountIdInput.value = accountId;
+          }
+          setToast(`Selected: ${accountId}`, "success");
+        }, { accountTag: selectedTag });
+      });
     });
 
     qs('[data-pgi-action="search-account"]')?.addEventListener("click", () => {
