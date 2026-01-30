@@ -420,7 +420,7 @@ function populateForm(center) {
     document.getElementById('nextDay').value = center.NextDay || '';
     document.getElementById('meetingTime').value = center.MeetingTime || '';
     document.getElementById('meetingPlace').value = center.MeetingPlace || '';
-    document.getElementById('status').value = center.GroupStatusID || 'Active';
+    document.getElementById('status').value = center.GroupStatusID || 'A';
     document.getElementById('statusReason').value = '';
     
     // Behind The Scene fields (from Details01)
@@ -550,7 +550,7 @@ async function handleView() {
 
 function handleAdd() {
     clearForm();
-    document.getElementById('status').value = 'Active';
+    document.getElementById('status').value = 'A';
     isAddMode = true;
     setEditMode(true);
     document.getElementById('centerName').removeAttribute('readonly');
@@ -621,24 +621,24 @@ async function handleSave() {
     const isNew = isAddMode;
     const requestData = {
         OurBranchID: document.getElementById('branchId').value.trim(),
-        GroupID: isNew ? '' : document.getElementById('centerId').value.trim(), // Autogenerate for new
+        GroupID: isNew ? null : document.getElementById('centerId').value.trim(), // Autogenerate for new
         GroupName: document.getElementById('centerName').value.trim(),
         GroupProductID: document.getElementById('centerProductId').value.trim(),
         DefaultLoanSchemeID: document.getElementById('primarySchemeId').value.trim(),
         FormationDate: document.getElementById('formationDate').value || null,
         OpenDate: '2025-08-29',
-        GroupClassID: document.getElementById('groupClass').value || '',
+        GroupClassID: document.getElementById('groupClass').value || null,
         CreditOfficerID: document.getElementById('creditOfficer').value.trim(),
         GroupFormedBy: document.getElementById('groupFormedBy').value.trim(),
-        CityID: document.getElementById('location').value || '',
-        CenterID: document.getElementById('centre').value || '',
-        VillageID: document.getElementById('village').value.trim(),
-        NGOID: document.getElementById('ngoId').value.trim(),
-        MeetingFrequencyID: document.getElementById('meetingFrequency').value || '',
+        CityID: document.getElementById('location').value || null,
+        CenterID: document.getElementById('centre').value || null,
+        VillageID: document.getElementById('village').value.trim() || null,
+        NGOID: document.getElementById('ngoId').value.trim() || null,
+        MeetingFrequencyID: document.getElementById('meetingFrequency').value || null,
         FirstMeetingDate: document.getElementById('firstMeetingDate').value || null,
         FirstDay: parseInt(document.getElementById('firstDay').value) || 0,
         NextDay: parseInt(document.getElementById('nextDay').value) || 0,
-        MeetingDayID: document.getElementById('meetingDay').value || '',
+        MeetingDayID: document.getElementById('meetingDay').value || null,
         MeetingPlace: document.getElementById('meetingPlace').value.trim(),
         MeetingTime: parseInt(document.getElementById('meetingTime').value) || null,
         NextMeetingDate: document.getElementById('nextMeetingDate').value || null,
@@ -646,7 +646,7 @@ async function handleSave() {
         GroupLead1: '', // Not in form
         GroupLead2: '', // Not in form
         GroupLead3: '', // Not in form
-        GroupStatusID: document.getElementById('status').value || '',
+        GroupStatusID: isNew?'A':document.getElementById('status').value || 'A',
         CreatedBy: 'CSADM',
         CreatedOn: new Date().toISOString(),
         ModifiedBy: 'CSADM',
