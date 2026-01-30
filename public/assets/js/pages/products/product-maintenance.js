@@ -205,6 +205,9 @@ function initializeProductMaintenancePage() {
 
           attachButtonHandlers();
           setupSectionToggles();
+          
+          // Initialize form state on page load
+          clearForm();
 
           console.log('✓ Page initialization complete');
         } catch (error) {
@@ -499,31 +502,41 @@ function initializeProductMaintenancePage() {
         if (viewBtn) {
           console.log('✓ View button found and attached');
           viewBtn.addEventListener("click", handleView);
+          // View button is enabled on load
         }
 
         if (addBtn) {
           console.log('✓ Add button found and attached');
           addBtn.addEventListener("click", handleAdd);
+          // Disable Add button on page load
+          addBtn.disabled = true;
         }
 
         if (editBtn) {
           console.log('✓ Edit button found and attached');
           editBtn.addEventListener("click", handleEdit);
+          // Disable Edit button on page load
+          editBtn.disabled = true;
         }
 
         if (deleteBtn) {
           console.log('✓ Delete button found and attached');
           deleteBtn.addEventListener("click", handleDelete);
+          // Disable Delete button on page load
+          deleteBtn.disabled = true;
         }
 
         if (saveBtn) {
           console.log('✓ Save button found and attached');
           saveBtn.addEventListener("click", handleSave);
+          // Disable Save button on page load
+          saveBtn.disabled = true;
         }
 
         if (cancelBtn) {
           console.log('✓ Cancel button found and attached');
           cancelBtn.addEventListener("click", handleCancel);
+          // Cancel button is enabled on load
         }
 
         // Product Search Button Handler
@@ -626,17 +639,34 @@ function initializeProductMaintenancePage() {
           console.log('  Data:', result.data);
           console.log('  Message:', result.message);
 
-          if (result.success && result.data) {
+          // Check if product data exists
+          const hasData = result.data && (
+            (result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) ||
+            (result.data.ProductID && result.data.ProductID.trim() !== '')
+          );
+
+          if (result.success && hasData) {
             currentProduct = result.data;
             displayProductDetails(result.data);
             enableFormFields(false);
             isEditMode = false;
             console.log('✓ Product loaded successfully');
-          } else if (result.success === false) {
-            alert(`Error: ${result.message || 'Unknown error'}`);
           } else {
-            console.warn('⚠ Unexpected response format - no data returned');
-            alert('Error: No product data returned');
+            // Product does not exist
+            console.warn('⚠ Product does not exist');
+            alert(`Product ID "${productID}" does not exist. Please add a new product.`);
+            clearForm();
+            currentProduct = null;
+            document.getElementById('ProductID').value = productID; // Keep the typed ID
+            document.getElementById('ProductID').disabled = false; // Keep ProductID field editable
+            
+            // Enable Add button so user can add the product
+            enableFormFields(true);
+            document.getElementById('ProductID').disabled = false;
+            const addBtn = document.querySelector('[data-shell-mode="Add"]');
+            if (addBtn) addBtn.disabled = false;
+            const saveBtn = document.querySelector('[data-submit-action="save"]');
+            if (saveBtn) saveBtn.disabled = false;
           }
         } catch (error) {
           console.error("Error loading product:", error);
@@ -653,7 +683,12 @@ function initializeProductMaintenancePage() {
         currentProduct = null;
         enableFormFields(true);
         document.getElementById('ProductID').disabled = false;
+        document.getElementById('ProductID').readOnly = false;
         document.getElementById('ProductID').focus();
+        
+        // Enable Save button during Add mode
+        const saveBtn = document.querySelector('[data-submit-action="save"]');
+        if (saveBtn) saveBtn.disabled = false;
       }
 
       function handleEdit() {
@@ -665,6 +700,11 @@ function initializeProductMaintenancePage() {
         isEditMode = true;
         enableFormFields(true);
         document.getElementById('ProductID').disabled = true;
+        document.getElementById('ProductID').readOnly = true;
+        
+        // Enable Save button during Edit mode
+        const saveBtn = document.querySelector('[data-submit-action="save"]');
+        if (saveBtn) saveBtn.disabled = false;
       }
 
       async function handleDelete() {
@@ -798,6 +838,21 @@ function initializeProductMaintenancePage() {
         isEditMode = false;
         currentProduct = null;
         enableFormFields(false);
+        document.getElementById('ProductID').disabled = false;
+        document.getElementById('ProductID').readOnly = false;
+        
+        // Disable buttons except View and Cancel
+        const buttons = document.querySelectorAll("[data-shell-mode], [data-submit-action]");
+        buttons.forEach(btn => {
+          const mode = btn.getAttribute('data-shell-mode');
+          const action = btn.getAttribute('data-submit-action');
+          
+          if (mode === 'Add' || mode === 'Update' || mode === 'Delete' || action === 'save') {
+            btn.disabled = true;
+          } else if (mode === 'View' || action === 'cancel') {
+            btn.disabled = false;
+          }
+        });
       }
 
       function displayProductDetails(data) {
@@ -1049,11 +1104,14 @@ function initializeProductMaintenancePage() {
           } else if (field.id === 'ValidTo') {
             field.value = '31/Dec/9999';
           } else {
-            field.value = '';
+            // Don't clear ProductID field
+            if (field.id !== 'ProductID') {
+              field.value = '';
+            }
           }
         });
         
-        // Clear all select fields
+        // Clear all select fields (except ProductTypes if needed)
         document.querySelectorAll('.form-content select').forEach(field => {
           field.selectedIndex = 0;
         });
@@ -1064,7 +1122,9 @@ function initializeProductMaintenancePage() {
         });
         
         enableFormFields(false);
+        // Keep ProductID field editable
         document.getElementById('ProductID').disabled = false;
+        document.getElementById('ProductID').readOnly = false;
       }
 
       function openProductSearchModal() {
