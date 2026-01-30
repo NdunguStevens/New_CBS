@@ -9,6 +9,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Track current form state (browse, edit, or add)
   let currentFormState = 'browse';
   
+  // Expose form state to window for access by child iframes
+  Object.defineProperty(window, 'currentFormState', {
+    get: () => currentFormState,
+    set: (val) => { currentFormState = val; },
+    configurable: true                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+  });
+  
   // Track update count for edit mode (NewRecord in API payload)
   let currentUpdateCount = 0;
   
@@ -24,6 +31,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   const referenceNoInput = document.getElementById('ReferenceNo');
   const seriesInput = document.getElementById('Series');
   const joinOnInput = document.getElementById('JoinOn');
+
+  // Utility: Right-align all numeric fields
+  function alignNumericsRight() {
+    const numericIds = [
+      'MaxGroupLoans', 'MaxGroupLoanLimit', 'MaxOtherLoans', 'MaxOtherLoanLimit',
+      // Add more numeric field IDs as needed
+    ];
+    numericIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.textAlign = 'right';
+    });
+  }
+  alignNumericsRight();
   const maxGroupLoansInput = document.getElementById('MaxGroupLoans');
   const maxGroupLoanLimitInput = document.getElementById('MaxGroupLoanLimit');
   const maxOtherLoansInput = document.getElementById('MaxOtherLoans');
@@ -47,18 +67,107 @@ document.addEventListener('DOMContentLoaded', async () => {
     supervisedOn: document.getElementById('SupervisedOn')
   };
 
-  function setDisabled(el, disabled = true) {
-    if (!el) return;
+  function syncFlatpickrInteractivity(inputEl, shouldDisable) {
+    if (!inputEl?._flatpickr) return;
     try {
-      el.disabled = !!disabled;
+      const fp = inputEl._flatpickr;
+      if (fp?.altInput) {
+        fp.altInput.disabled = !!shouldDisable;
+        fp.altInput.readOnly = !!shouldDisable;
+        if (!shouldDisable) {
+          fp.altInput.removeAttribute('disabled');
+          fp.altInput.removeAttribute('readonly');
+          fp.altInput.removeAttribute('aria-disabled');
+          fp.altInput.style.pointerEvents = 'auto';
+          fp.altInput.style.opacity = '1';
+        } else {
+          fp.altInput.setAttribute('aria-disabled', 'true');
+        }
+
+        // Give the visible input a stable id for CSS targeting/debugging.
+        if (!fp.altInput.id && inputEl.id) fp.altInput.id = `${inputEl.id}__alt`;
+      }
+
+      // Flatpickr won't open if it was initialized while disabled.
+      if (typeof fp.set === 'function') {
+        fp.set('clickOpens', !shouldDisable);
+        fp.set('allowInput', !shouldDisable);
+      }
     } catch {
       // ignore
     }
-    if (!disabled) {
-      el.removeAttribute('aria-disabled');
-      return;
+  }
+
+  function setDisabled(el, disabled = true) {
+    if (!el) return;
+    const shouldDisable = !!disabled;
+    try {
+      el.disabled = shouldDisable;
+      if (!shouldDisable) {
+        // Some controls (date inputs/plugins) may set readonly instead of disabled.
+        el.readOnly = false;
+        el.removeAttribute('readonly');
+        el.removeAttribute('disabled');
+        el.removeAttribute('aria-disabled');
+        el.style.pointerEvents = 'auto';
+        el.style.opacity = '1';
+      } else {
+        el.setAttribute('aria-disabled', 'true');
+      }
+    } catch {
+      // ignore
     }
-    el.setAttribute('aria-disabled', 'true');
+
+    // If Flatpickr upgraded this date field, keep the *visible* altInput in sync.
+    syncFlatpickrInteractivity(el, shouldDisable);
+  }
+
+  function forceEnableJoinOn() {
+    const el = joinOnInput || document.getElementById('JoinOn');
+    if (!el) return;
+    try {
+      el.disabled = false;
+      el.readOnly = false;
+      el.removeAttribute('disabled');
+      el.removeAttribute('readonly');
+      el.removeAttribute('aria-disabled');
+      el.style.pointerEvents = 'auto';
+      el.style.opacity = '1';
+    } catch {
+      // ignore
+    }
+
+    // If JoinOn is a Flatpickr-upgraded date field, enable the visible altInput too.
+    syncFlatpickrInteractivity(el, false);
+  }
+
+  let joinOnGuardStarted = false;
+  function startJoinOnGuard() {
+    if (joinOnGuardStarted) return;
+    const el = joinOnInput || document.getElementById('JoinOn');
+    if (!el) return;
+    joinOnGuardStarted = true;
+
+    const shouldForceEnable = () => currentFormState === 'add' || currentFormState === 'edit';
+
+    // If anything toggles disabled/readonly during add/edit, immediately revert.
+    const observer = new MutationObserver((mutations) => {
+      if (!shouldForceEnable()) return;
+      for (const m of mutations) {
+        if (m.type === 'attributes' && (m.attributeName === 'disabled' || m.attributeName === 'readonly' || m.attributeName === 'aria-disabled')) {
+          forceEnableJoinOn();
+          break;
+        }
+      }
+    });
+
+    observer.observe(el, { attributes: true, attributeFilter: ['disabled', 'readonly', 'aria-disabled'] });
+
+    // Belt-and-suspenders: keep it enabled while in add/edit.
+    setInterval(() => {
+      if (!shouldForceEnable()) return;
+      forceEnableJoinOn();
+    }, 250);
   }
 
   function disableById(id) {
@@ -89,6 +198,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // Expose showToast to window for access by HTML scripts
+  window.showToast = showToast;
+
   function setFormState(mode) {
     // mode: 'browse' (initial state), 'edit' (after successful view), or 'add' (creating new record)
     currentFormState = mode;
@@ -98,6 +210,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       setDisabled(document.querySelector('[data-cmm-action="view"]'), true);
       setDisabled(document.querySelector('[data-cmm-action="add"]'), true);
       setDisabled(clientIdInput, true);
+      setDisabled(joinOnInput, false); // Enable Join On in edit mode
+      forceEnableJoinOn();
+      requestAnimationFrame(forceEnableJoinOn);
+      setTimeout(forceEnableJoinOn, 0);
+      startJoinOnGuard();
       disableLookupButton('client');
 
       // Enable editing controls
@@ -123,12 +240,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Enable input fields for adding new record
       setDisabled(clientIdInput, false);
+      setDisabled(joinOnInput, false); // Enable Join On in add mode
       enableLookupButton('client');
       setDisabled(centerIdInput, false);
       enableLookupButton('center');
       setDisabled(groupIdInput, false);
       enableLookupButton('group');
       setDisabled(joinOnInput, false);
+      forceEnableJoinOn();
+      requestAnimationFrame(forceEnableJoinOn);
+      setTimeout(forceEnableJoinOn, 0);
+      startJoinOnGuard();
     } else {
       // Reset to browse mode
       setDisabled(document.querySelector('[data-cmm-action="view"]'), false);
@@ -674,13 +796,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         case 'center': {
           tableId = 'GroupID';
           columns = ['GroupID', 'GroupName'];
-          useService = 'center';
-          const groupIdField = advancedForm?.querySelector?.('[data-lookup-field="GroupID"]');
-          const centerIdVal = String(groupIdField?.value || centerIdInput?.value || '').trim();
-          serviceCenterId = centerIdVal;
-          advFilterString = `OurBranchID='${branchId}'${centerIdVal ? ` AND GroupID= '${centerIdVal}'` : ''}`;
-          // Per requirement, WhereStmt should be empty for center search
-          whereStmt = '';
+          // IMPORTANT: Center lookup must honor advanced filters (GroupID/GroupName).
+          // Use AdvFilterString only for scoping (branch + active groups), and send the user filters via WhereStmt.
+          useService = 'search';
+          advFilterString = `OurBranchID='${branchId}' AND GroupStatusID='A'`;
           onSelect = async (selected) => {
             if (selected) {
               centerIdInput.value = selected.GroupID || '';
@@ -773,9 +892,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       let rows = [];
       let result = null;
-      if (useService === 'center') {
-        rows = await svc.searchGroupID({ branchId, operatorId, centerId: serviceCenterId });
-      } else if (useService === 'subGroup') {
+      if (useService === 'subGroup') {
         rows = await svc.searchSubGroupID({ branchId, operatorId, centerId: serviceCenterId });
       } else if (hasSearchService) {
         result = await window.SearchService.search(payload);
@@ -1285,6 +1402,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelector('[data-cmm-action="add"]')?.addEventListener('click', (e) => {
     e.preventDefault();
     setFormState('add');
+    // Ensure JoinOn remains enabled even if other handlers run.
+    requestAnimationFrame(forceEnableJoinOn);
+    setTimeout(forceEnableJoinOn, 0);
+    startJoinOnGuard();
   });
 
   document.querySelector('[data-cmm-action="cancel"]')?.addEventListener('click', (e) => {
@@ -1448,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  document.querySelector('[data-cmm-action="edit\"]')?.addEventListener('click', (e) => {
+  document.querySelector('[data-cmm-action="edit"]')?.addEventListener('click', (e) => {
     e.preventDefault();
     
     // Disable browse controls
@@ -1467,6 +1588,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     // Enable JoinOn for editing
     setDisabled(joinOnInput, false);
+    forceEnableJoinOn();
+    requestAnimationFrame(forceEnableJoinOn);
+    setTimeout(forceEnableJoinOn, 0);
+    startJoinOnGuard();
     
     // Disable other input fields
     setDisabled(maxGroupLoansInput, true);

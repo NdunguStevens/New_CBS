@@ -1,257 +1,190 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cancel Stop Payment</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-cancel-stop-payment.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="account-cancel-stop-payment.css?v=20250128" />
 </head>
 <body>
-  <div class="csp-window" data-csp-window>
-    <div class="csp-title-bar" role="banner" aria-label="Window title bar">
-      <div class="csp-title-bar__left">
-        <span class="csp-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="csp-title-bar__text">1010 ::</span>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left">
+        <i class="bi bi-x-octagon de-title-bar__icon"></i>
+        <span class="de-title-bar__text">Cancel Stop Payment</span>
       </div>
-      <div class="csp-title-bar__right" aria-label="Window controls">
-        <button class="csp-title-btn" type="button" data-csp-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="csp-title-btn" type="button" data-csp-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="csp-title-btn close" type="button" data-csp-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right">
+        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <div class="csp-main">
-      <div class="csp-content" role="region" aria-label="Cancel Stop Payment">
-        <div class="csp-scroll">
-          <div class="csp-header" role="group" aria-label="Identifiers">
-            <div class="csp-field">
-              <label class="csp-label csp-label--blue" for="branchId">Branch ID</label>
-              <div class="csp-input-group">
-                <input id="branchId" class="csp-input csp-input--short bs-input-text bs-input-text bs-input-text" type="text" value="1010" />
-                <input class="csp-input bs-input-text bs-input-text bs-input-text" type="text" value="Aela" />
-                <button class="csp-lookup" type="button" data-csp-branch-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
-              </div>
-            </div>
-
-            <div class="csp-field">
-              <label class="csp-label csp-label--blue" for="accountId">Account ID</label>
-              <div class="csp-input-group">
-                <input id="accountId" class="csp-input bs-input-text bs-input-text bs-input-text" type="text" />
-                <input id="accountName" class="csp-input bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
-                <button
-                  class="csp-lookup"
-                  type="button"
-                  data-csp-account-lookup
-                  data-lookup-type="account"
-                  data-lookup-target="accountId"
-                  data-lookup-target-name="accountName"
-                  aria-label="Lookup account"
-                >Ã°Å¸â€Â</button>
-              </div>
-            </div>
-
-            <div class="csp-field">
-              <label class="csp-label" for="requestRef">Request Ref No</label>
-              <div class="csp-input-group">
-                <input id="requestRef" class="csp-input csp-input--ref bs-input-text bs-input-text bs-input-text" type="text" />
-                <button class="csp-lookup" type="button" data-csp-ref-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
-              </div>
-            </div>
-          </div>
-
-          <div class="csp-panel" role="group" aria-label="Cancel stop payment details">
-            <div class="csp-panel__chrome" aria-hidden="true"></div>
-            <div class="csp-panel__body">
-              <div class="csp-two-col">
-                <div class="csp-col">
-                  <div class="csp-row">
-                    <label class="csp-label csp-label--blue" for="chequeNoStart">Cheque No Start</label>
-                    <input id="chequeNoStart" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="chequeDate">Cheque Date</label>
-                    <select id="chequeDate" class="csp-select bs-select bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label csp-label--blue" for="reasonId">Reason ID</label>
-                    <select id="reasonId" class="csp-select bs-select bs-select bs-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="cancellationDate">Cancellation Date</label>
-                    <input id="cancellationDate" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Account Identification</span></header>
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid de-form-grid--3col">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="branchId">Branch ID</label>
+                <div class="de-input-group">
+                  <input id="branchId" name="branchId" type="text" class="de-input bs-input-text" />
+                  <input id="branchName" type="text" class="de-input bs-input-text" readonly />
+                  <button class="de-btn-lookup" type="button" data-lookup="branchId"><i class="bi bi-search"></i></button>
                 </div>
-
-                <div class="csp-col">
-                  <div class="csp-row">
-                    <label class="csp-label csp-label--blue" for="chequeNoEnd">Cheque No End</label>
-                    <input id="chequeNoEnd" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="chequeAmount">Cheque Amount</label>
-                    <input id="chequeAmount" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="reasonText">Reason</label>
-                    <input id="reasonText" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="instructionGivenBy">Instruction Given By</label>
-                    <input id="instructionGivenBy" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="accountId">Account ID</label>
+                <div class="de-input-group">
+                  <input id="accountId" name="accountId" type="text" class="de-input bs-input-text" />
+                  <input id="accountName" type="text" class="de-input bs-input-text" readonly />
+                  <button class="de-btn-lookup" type="button" data-lookup="accountId"><i class="bi bi-search"></i></button>
                 </div>
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="requestRef">Request Ref No</label>
+                <div class="de-input-group">
+                  <input id="requestRef" name="requestRef" type="text" class="de-input bs-input-text" />
+                  <button class="de-btn-lookup" type="button" data-lookup="requestRef"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Cancel Stop Payment Details</span></header>
+          <div class="de-card__body">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="chequeNoStart">Cheque No Start</label>
+                <input id="chequeNoStart" name="chequeNoStart" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="chequeNoEnd">Cheque No End</label>
+                <input id="chequeNoEnd" name="chequeNoEnd" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="chequeDate">Cheque Date</label>
+                <select id="chequeDate" name="chequeDate" class="de-select bs-select"><option>--Select--</option></select>
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="chequeAmount">Cheque Amount</label>
+                <input id="chequeAmount" name="chequeAmount" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="reasonId">Reason ID</label>
+                <select id="reasonId" name="reasonId" class="de-select bs-select"><option>--Select--</option></select>
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="reasonText">Reason</label>
+                <input id="reasonText" name="reasonText" type="text" class="de-input bs-input-text" readonly />
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="cancellationDate">Cancellation Date</label>
+                <input id="cancellationDate" name="cancellationDate" type="text" class="de-input bs-input-text" />
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="instructionGivenBy">Instruction Given By</label>
+                <input id="instructionGivenBy" name="instructionGivenBy" type="text" class="de-input bs-input-text" />
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="csp-gridbox" role="region" aria-label="Cancel stop payment list">
-            <div class="csp-gridbox__header">
-              <div>Prefix</div>
-              <div>Start</div>
-              <div>End</div>
-              <div>Cheque Date</div>
-              <div>Reason</div>
-              <div>Cancel Date</div>
-              <div>Amount</div>
-              <div>InstructionGivenBy</div>
-            </div>
-            <div class="csp-gridbox__body">
-              <div class="csp-gridbox__empty">No records to display.</div>
+        <section class="de-card de-card--grid">
+          <header class="de-card__header"><span class="de-card__title">Stop Payment Records</span><span class="de-record-count" id="recordCount">0 records</span></header>
+          <div class="de-card__body de-card__body--grid">
+            <div class="de-table-wrap">
+              <table class="de-table" id="stopPaymentGrid">
+                <thead><tr><th>Prefix</th><th>Start</th><th>End</th><th>Cheque Date</th><th>Reason</th><th>Cancel Date</th><th>Amount</th><th>Instruction By</th></tr></thead>
+                <tbody><tr class="de-table__empty"><td colspan="8">No records to display.</td></tr></tbody>
+              </table>
             </div>
           </div>
+        </section>
 
-          <div class="csp-section" role="group" aria-label="Account details">
-            <div class="csp-section-title">Account Details</div>
-            <div class="csp-section-body">
-              <div class="csp-section-grid">
-                <div class="csp-col">
-                  <div class="csp-row">
-                    <label class="csp-label" for="clientId">Client ID</label>
-                    <div class="csp-input-group">
-                      <input id="clientId" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                      <input id="clientName" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
-                      <button
-                        class="csp-lookup"
-                        type="button"
-                        data-lookup-type="client"
-                        data-lookup-target="clientId"
-                        data-lookup-target-name="clientName"
-                        aria-label="Lookup client"
-                      >Ã°Å¸â€Â</button>
-                    </div>
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="address1">Address 1</label>
-                    <input id="address1" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="city">City</label>
-                    <input id="city" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="phoneHome">Phone(Home)</label>
-                    <input id="phoneHome" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="faxNo">Fax No</label>
-                    <input id="faxNo" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                </div>
-
-                <div class="csp-col">
-                  <div class="csp-row">
-                    <label class="csp-label" for="productId">Product ID</label>
-                    <div class="csp-input-group">
-                      <input id="productId" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                      <input id="productName" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
-                      <button
-                        class="csp-lookup"
-                        type="button"
-                        data-lookup-type="product"
-                        data-lookup-target="productId"
-                        data-lookup-target-name="productName"
-                        aria-label="Lookup product"
-                      >Ã°Å¸â€Â</button>
-                    </div>
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="address2">Address 2</label>
-                    <input id="address2" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="country">Country</label>
-                    <input id="country" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="phoneWork">Phone(Work)</label>
-                    <input id="phoneWork" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
-                  <div class="csp-row">
-                    <label class="csp-label" for="mobile">Mobile</label>
-                    <input id="mobile" class="csp-input csp-input--fixed bs-input-text bs-input-text bs-input-text" type="text" />
-                  </div>
+        <section class="de-card de-card--collapsible">
+          <header class="de-card__header" role="button" data-collapse="accountDetails">
+            <span class="de-card__title">Account Details</span><i class="bi bi-chevron-down"></i>
+          </header>
+          <div class="de-card__body" id="accountDetails">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field">
+                <label class="de-label" for="clientId">Client ID</label>
+                <div class="de-input-group">
+                  <input id="clientId" type="text" class="de-input bs-input-text" />
+                  <input id="clientName" type="text" class="de-input bs-input-text" readonly />
                 </div>
               </div>
-            </div>
-          </div>
-
-          <div class="csp-section" role="group" aria-label="Behind the scene">
-            <div class="csp-section-title">Behind The Scene</div>
-            <div class="csp-section-body">
-              <div class="csp-bts-grid">
-                <div class="csp-row">
-                  <label class="csp-label" for="currencyId">Currency ID</label>
-                  <input id="currencyId" class="csp-input csp-input--small bs-input-text bs-input-text bs-input-text" type="text" />
-                </div>
-                <div class="csp-row">
-                  <label class="csp-label" for="createdBy">Created By</label>
-                  <input id="createdBy" class="csp-input csp-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
-                </div>
-                <div class="csp-row">
-                  <label class="csp-label" for="supervisedBy">Supervised By</label>
-                  <input id="supervisedBy" class="csp-input csp-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
-                </div>
-                <div class="csp-row">
-                  <label class="csp-label" for="createdOn">Created On</label>
-                  <input id="createdOn" class="csp-input csp-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
-                </div>
-                <div class="csp-row">
-                  <label class="csp-label" for="supervisedOn">Supervised On</label>
-                  <input id="supervisedOn" class="csp-input csp-input--small bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text bs-input-text" type="text" readonly />
+              <div class="de-field">
+                <label class="de-label" for="productId">Product ID</label>
+                <div class="de-input-group">
+                  <input id="productId" type="text" class="de-input bs-input-text" />
+                  <input id="productName" type="text" class="de-input bs-input-text" readonly />
                 </div>
               </div>
+              <div class="de-field"><label class="de-label" for="address1">Address 1</label><input id="address1" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="address2">Address 2</label><input id="address2" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="city">City</label><input id="city" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="country">Country</label><input id="country" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="phoneHome">Phone(Home)</label><input id="phoneHome" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="phoneWork">Phone(Work)</label><input id="phoneWork" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="faxNo">Fax No</label><input id="faxNo" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="mobile">Mobile</label><input id="mobile" type="text" class="de-input bs-input-text" /></div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+          </header>
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-audit-grid">
+              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="csp-actions-spacer" aria-hidden="true"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
+          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
+            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+          </button>
         </div>
       </aside>
-    </div>
-  </div>
+    </main>
 
-  <script src="../../../coreApi.js"></script>
-  <script src="../../../clientService.js"></script>
+    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+  </div>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-cancel-stop-payment.js"></script>
+  <script src="account-cancel-stop-payment.js?v=20250128"></script>
 </body>
 </html>
-
-
-

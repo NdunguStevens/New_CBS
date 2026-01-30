@@ -50,7 +50,7 @@
                         <i class="bi bi-chevron-down nav-chevron"></i>
                     </button>
                     <div class="nav-items">
-                        <button type="button" class="nav-item" data-open-parent-modal="billSanctionDetailsModal">
+                        <button type="button" class="nav-item" data-bs-toggle="modal" data-bs-target="#billSanctionDetailsInline">
                             <i class="bi bi-info-circle"></i>
                             <span>Sanction Details</span>
                         </button>
@@ -275,7 +275,10 @@
                                             <div class="form-control-group">
                                                 <label class="form-label"><i class="bi bi-calendar-event"></i><span>Bill
                                                         Date</span></label>
-                                                <input type="date" id="BillDate" class="form-control">
+                                                <div class="input-segmented">
+                                                    <input type="date" id="BillDate" class="form-control">
+                                                    <button type="button" class="btn-inline-search" data-date-toggle="BillDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                                                </div>
                                             </div>
                                             <div class="form-control-group">
                                                 <div class="d-flex gap-2">
@@ -297,7 +300,10 @@
                                                 <label class="form-label"><i
                                                         class="bi bi-calendar-check"></i><span>Expiry/Due
                                                         Date</span></label>
-                                                <input type="date" id="ExpiryDueDate" class="form-control">
+                                                <div class="input-segmented">
+                                                    <input type="date" id="ExpiryDueDate" class="form-control">
+                                                    <button type="button" class="btn-inline-search" data-date-toggle="ExpiryDueDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                                                </div>
                                             </div>
                                             <div class="form-control-group">
                                                 <label class="form-label"><i class="bi bi-percent"></i><span>Interest
@@ -519,7 +525,10 @@
                                                     <label class="form-label"><i
                                                             class="bi bi-calendar-date"></i><span>Received
                                                             Date</span></label>
-                                                    <input type="date" id="ReceivedDate" class="form-control">
+                                                    <div class="input-segmented">
+                                                        <input type="date" id="ReceivedDate" class="form-control">
+                                                        <button type="button" class="btn-inline-search" data-date-toggle="ReceivedDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                                                    </div>
                                                 </div>
                                                 <div class="form-control-group">
                                                     <label class="form-label"><i class="bi bi-ship"></i><span>Voyage
@@ -677,13 +686,19 @@
                                                     <label class="form-label"><i
                                                             class="bi bi-calendar-event"></i><span>Letter
                                                             Dated</span></label>
-                                                    <input type="date" id="LetterDated" class="form-control">
+                                                    <div class="input-segmented">
+                                                        <input type="date" id="LetterDated" class="form-control">
+                                                        <button type="button" class="btn-inline-search" data-date-toggle="LetterDated" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                                                    </div>
                                                 </div>
                                                 <div class="form-control-group">
                                                     <label class="form-label"><i
                                                             class="bi bi-calendar-check"></i><span>Aknowledgement
                                                             Date</span></label>
-                                                    <input type="date" id="AcknowledgementDate" class="form-control">
+                                                    <div class="input-segmented">
+                                                        <input type="date" id="AcknowledgementDate" class="form-control">
+                                                        <button type="button" class="btn-inline-search" data-date-toggle="AcknowledgementDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                                                    </div>
                                                 </div>
                                                 <div class="form-control-group d-flex align-items-center">
                                                     <div class="form-check">
@@ -933,8 +948,10 @@
                                                                 <div class="form-control-group">
                                                                     <label class="form-label"><i
                                                                             class="bi bi-calendar-event"></i><span>Date</span></label>
-                                                                    <input type="date" id="PartDate"
-                                                                        class="form-control">
+                                                                    <div class="input-segmented">
+                                                                        <input type="date" id="PartDate" class="form-control">
+                                                                        <button type="button" class="btn-inline-search" data-date-toggle="PartDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                                                                    </div>
                                                                 </div>
                                                                 <div class="form-control-group">
                                                                     <label class="form-label"><i
@@ -1374,4 +1391,18 @@
     </script>
 </body>
 
+<!-- Inline Sanction Details Modal -->
+<div class="modal fade" id="billSanctionDetailsInline" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 60vw; width: 60vw;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Account Sanction Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" style="height: 65vh; overflow: hidden;">
+                <iframe src="bill-sanction-details.html" title="Account Sanction Details" class="w-100 h-100 border-0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
 </html>

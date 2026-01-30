@@ -1,4 +1,5 @@
 (function (global) {
+  console.log('[Environment] Script loading...');
 
   const environment = {
     production: false,
@@ -7,12 +8,13 @@
     // Base URLs for different services
     baseUrlAuth: "http://172.17.50.10:6802",
     baseUrlClient: "http://172.17.50.10:6902",
+    baseUrlClientDocuments: "http://172.16.2.31:5102",
     baseUrlSystemCodes: "http://172.16.2.31:3306",
     baseUrlCommon: "http://172.16.2.31:3306",
     baseUrlProduct: "http://172.16.2.31:3306",
     baseUrlOtherModules: "http://172.16.2.31:3306", // Bank Account Maintenance, etc.
     baseUrlCharges: "http://172.16.2.31:3306",
-
+    workingDate: "2025-05-03",
     // Temporary default until authentication/session wiring is complete
     defaultBankId: "00",
     OurBranchID: "0603",
