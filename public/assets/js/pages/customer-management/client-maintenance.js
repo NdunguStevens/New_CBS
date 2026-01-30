@@ -3999,7 +3999,7 @@
     `;
 
       const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/introducer.html";
+      iframe.src = "/modules/customer-management/DataEntry/introducer.html";
       iframe.style.cssText = `
       flex: 1;
       width: 100%;
@@ -4014,9 +4014,19 @@
       overlay.appendChild(modal);
       document.body.appendChild(overlay);
 
+      // Handle message from iframe to close the modal
+      const messageHandler = (event) => {
+        if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
+          overlay.remove();
+          window.removeEventListener('message', messageHandler);
+        }
+      };
+      window.addEventListener('message', messageHandler);
+
       header.querySelector(".close-btn").addEventListener("click", (e) => {
         e.preventDefault();
         overlay.remove();
+        window.removeEventListener('message', messageHandler);
       });
     }
 
