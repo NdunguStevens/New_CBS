@@ -9,6 +9,7 @@
       this.modalEl = null;
       this.currentConfig = null;
       this.filteredResults = [];
+      this.selectedIndex = -1;
       this.modalReady = this.createModal(); // Store the promise
     }
 
@@ -36,14 +37,22 @@
         }
 
         const closeBtn = document.getElementById(`${this.prefix}-close`);
+        const cancelBtn = document.getElementById(`${this.prefix}-cancel`);
         const okBtn = document.getElementById(`${this.prefix}-ok`);
         const searchBtn = document.getElementById(`${this.prefix}-search-btn`);
+        const clearBtn = document.getElementById(`${this.prefix}-clear-btn`);
+        const prevBtn = document.getElementById(`${this.prefix}-prev`);
+        const nextBtn = document.getElementById(`${this.prefix}-next`);
         
         console.log(`[SearchModal] Wiring buttons - close: ${!!closeBtn}, ok: ${!!okBtn}, search: ${!!searchBtn}`);
         
         if (closeBtn) closeBtn.addEventListener('click', () => this.close());
-        if (okBtn) okBtn.addEventListener('click', () => this.close());
+        if (cancelBtn) cancelBtn.addEventListener('click', () => this.close());
+        if (okBtn) okBtn.addEventListener('click', () => this.confirmSelection());
         if (searchBtn) searchBtn.addEventListener('click', () => this.executeSearch());
+        if (clearBtn) clearBtn.addEventListener('click', () => this.clearSearch());
+        if (prevBtn) prevBtn.addEventListener('click', () => this.navigatePrevious());
+        if (nextBtn) nextBtn.addEventListener('click', () => this.navigateNext());
         
         this.modalEl.addEventListener('click', (e) => {
           if (e.target === this.modalEl) this.close();
@@ -56,28 +65,596 @@
     }
 
     getInlineTemplate() {
-      return `<div id="{{prefix}}-search-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.45); z-index: 9999; justify-content: center; align-items: center;">
-  <div style="background:#fff; border-radius:6px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); max-width:900px; width:90%; max-height:80vh; display:flex; flex-direction:column;">
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);">
-      <h5 id="{{prefix}}-title" style="margin:0; font-size:16px; font-weight:600; color:#ffffff;">Search Results</h5>
-      <button type="button" id="{{prefix}}-close" style="background:none; border:none; font-size:22px; cursor:pointer; color:#ffffff;">&times;</button>
-    </div>
-    <div style="padding:12px 20px; border-bottom:1px solid #e0e0e0;">
-      <div id="{{prefix}}-criteria" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px;"></div>
-      <div style="text-align:center; margin-top:10px;">
-        <button type="button" id="{{prefix}}-search-btn" style="padding:6px 28px; background:#e0e0e0; border:1px solid #999; border-radius:3px; cursor:pointer; font-size:13px; font-weight:500;">Search</button>
+      return `<div id="{{prefix}}-search-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="{{prefix}}-title">
+          <i class="bi bi-search"></i>
+          Limit New Client
+        </h2>
+        <button type="button" class="modal-close" id="{{prefix}}-close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Search Filters -->
+        <div class="search-filters-vertical">
+          <div class="search-criteria-section">
+            <h3 class="section-subtitle">
+              <i class="bi bi-funnel"></i>
+              <span>Search criteria</span>
+            </h3>
+            <div id="{{prefix}}-criteria"></div>
+            <div class="search-actions-vertical">
+              <button type="button" class="btn-search-primary" id="{{prefix}}-search-btn">
+                <i class="bi bi-search"></i>
+                <span>Search</span>
+              </button>
+              <button type="button" class="btn-clear-secondary" id="{{prefix}}-clear-btn">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="search-results">
+          <h3 class="results-section-title">
+            <i class="bi bi-list-ul"></i>
+            <span>Search results</span>
+            <span class="results-count" id="{{prefix}}-results-count"></span>
+          </h3>
+          <div id="{{prefix}}-loading" class="no-results" style="display:none;">Searching...</div>
+          <div id="{{prefix}}-empty" class="no-results" style="display:none;">No results found</div>
+          <div id="{{prefix}}-results" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="navigation-arrows">
+          <button type="button" class="btn-nav-arrow" id="{{prefix}}-prev" title="Previous">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <button type="button" class="btn-nav-arrow" id="{{prefix}}-next" title="Next">
+            <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+        <button type="button" class="btn-modal-primary" id="{{prefix}}-ok" disabled>
+          <i class="bi bi-check-circle"></i>
+          <span>OK</span>
+        </button>
+        <button type="button" class="btn-modal-cancel" id="{{prefix}}-cancel">
+          <i class="bi bi-x-circle"></i>
+          <span>Cancel</span>
+        </button>
       </div>
     </div>
-    <div style="flex:1; overflow-y:auto; padding:12px 20px;">
-      <div id="{{prefix}}-loading" style="text-align:center; padding:24px; color:#666; display:none;">Loading...</div>
-      <div id="{{prefix}}-results" style="display:none;"></div>
-      <div id="{{prefix}}-empty" style="display:none; text-align:center; padding:24px; color:#999;">No results found</div>
-    </div>
-    <div style="padding:10px 16px; border-top:1px solid #e0e0e0; background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); display:flex; justify-content:center;">
-      <button type="button" id="{{prefix}}-ok" style="padding:6px 24px; background:#e0e0e0; border:1px solid #999; border-radius:3px; cursor:pointer; font-size:13px; font-weight:500;">OK</button>
-    </div>
   </div>
-</div>`;
+</div>
+
+<style>
+/* Modal Overlay */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-dialog {
+  max-width: 800px;
+  width: 90%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-lg {
+  max-width: 900px;
+}
+
+.modal-content {
+  background: #FFFFFF;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 2px solid #E1E8ED;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  border-radius: 8px 8px 0 0;
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.modal-title i {
+  font-size: 20px;
+}
+
+.modal-close {
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+  opacity: 0.8;
+  transform: scale(1.1);
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.search-filters-vertical {
+  background: linear-gradient(135deg, #FAFBFC 0%, #F8F9FA 100%);
+  border: 1px solid #E1E8ED;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.search-criteria-section {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.section-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2C3E50;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid #4A90E2;
+  letter-spacing: 0.3px;
+}
+
+.section-subtitle i {
+  color: #4A90E2;
+  font-size: 16px;
+}
+
+.form-group-vertical {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #FFFFFF;
+  border-radius: 6px;
+  border: 1px solid #E8ECEF;
+  transition: all 0.2s ease;
+}
+
+.form-group-vertical:hover {
+  border-color: #D1D8E0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.form-group-vertical:focus-within {
+  border-color: #4A90E2;
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.15);
+}
+
+.label-vertical {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2C3E50;
+  margin-bottom: 8px;
+  letter-spacing: 0.3px;
+}
+
+.label-vertical i {
+  color: #4A90E2;
+  font-size: 14px;
+}
+
+.input-with-operator {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.operator-select {
+  flex: 0 0 100px;
+  padding: 6px 8px;
+  border: 2px solid #BDC3C7;
+  border-radius: 6px;
+  background: #FFFFFF;
+  font-size: 11px;
+  color: #2C3E50;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.operator-select:hover {
+  border-color: #4A90E2;
+  background: #F8F9FA;
+}
+
+.operator-select:focus {
+  outline: none;
+  border-color: #4A90E2;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+}
+
+.search-input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 2px solid #BDC3C7;
+  border-radius: 6px;
+  font-size: 11px;
+  color: #2C3E50;
+  transition: all 0.2s ease;
+}
+
+.search-input:hover {
+  border-color: #4A90E2;
+  background: #F8F9FA;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #4A90E2;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+}
+
+.search-input::placeholder {
+  color: #95A5A6;
+  font-style: italic;
+}
+
+.search-actions-vertical {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid #E1E8ED;
+}
+
+.btn-search-primary {
+  flex: 1;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  border: none;
+  border-radius: 6px;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px rgba(74, 144, 226, 0.3);
+}
+
+.btn-search-primary:hover {
+  background: linear-gradient(135deg, #357ABD 0%, #2C5F9A 100%);
+  box-shadow: 0 6px 8px rgba(74, 144, 226, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-search-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+}
+
+.btn-clear-secondary {
+  flex: 0 0 auto;
+  padding: 10px 20px;
+  background: #FFFFFF;
+  border: 2px solid #BDC3C7;
+  border-radius: 6px;
+  color: #7F8C8D;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-clear-secondary:hover {
+  background: #F8F9FA;
+  border-color: #95A5A6;
+  color: #2C3E50;
+}
+
+.btn-clear-secondary:active {
+  background: #ECF0F1;
+}
+
+.search-results {
+  margin-top: 24px;
+}
+
+.results-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2C3E50;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #ECF0F1 0%, #F8F9FA 100%);
+  border-left: 5px solid #4A90E2;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.results-section-title i {
+  color: #4A90E2;
+  font-size: 16px;
+}
+
+.results-count {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  color: #FFFFFF;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 4px rgba(74, 144, 226, 0.3);
+}
+
+.results-count:empty {
+  display: none;
+}
+
+.results-table-container {
+  background: #FFFFFF;
+  border: 2px solid #E1E8ED;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.results-table thead {
+  background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
+  color: #FFFFFF;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.results-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.results-table th:last-child {
+  border-right: none;
+}
+
+.results-table-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.results-table tbody tr {
+  border-bottom: 1px solid #E8ECEF;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.results-table tbody tr:hover {
+  background: #F0F7FF;
+}
+
+.results-table tbody tr:active {
+  background: #E3F2FD;
+}
+
+.results-table tbody tr.selected {
+  background: #E3F2FD;
+  border-left: 4px solid #4A90E2;
+}
+
+.results-table tbody tr.selected td {
+  color: #2C3E50;
+  font-weight: 600;
+}
+
+.results-table td {
+  padding: 12px 16px;
+  color: #2C3E50;
+  font-size: 12px;
+}
+
+.no-results {
+  text-align: center;
+  color: #95A5A6;
+  font-style: italic;
+  padding: 32px;
+  font-size: 13px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 2px solid #E1E8ED;
+  background: linear-gradient(135deg, #FAFBFC 0%, #F8F9FA 100%);
+}
+
+.navigation-arrows {
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.btn-nav-arrow {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 8px 14px;
+  background: #FFFFFF;
+  border: 2px solid #BDC3C7;
+  border-radius: 6px;
+  color: #2C3E50;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-nav-arrow:hover {
+  background: #F8F9FA;
+  border-color: #4A90E2;
+  color: #4A90E2;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-nav-arrow:active {
+  background: #E3F2FD;
+  transform: translateY(0);
+}
+
+.btn-nav-arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #F8F9FA;
+  border-color: #E8ECEF;
+  color: #BDC3C7;
+}
+
+.btn-nav-arrow i {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.btn-modal-primary {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #27AE60 0%, #229954 100%);
+  border: none;
+  border-radius: 6px;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px rgba(39, 174, 96, 0.3);
+}
+
+.btn-modal-primary:hover {
+  background: linear-gradient(135deg, #229954 0%, #1E8449 100%);
+  box-shadow: 0 6px 8px rgba(39, 174, 96, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-modal-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(39, 174, 96, 0.3);
+}
+
+.btn-modal-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #BDC3C7;
+  box-shadow: none;
+}
+
+.btn-modal-primary i {
+  font-size: 14px;
+}
+
+.btn-modal-cancel {
+  padding: 10px 20px;
+  background: #FFFFFF;
+  border: 2px solid #BDC3C7;
+  border-radius: 6px;
+  color: #7F8C8D;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.btn-modal-cancel:hover {
+  background: #F8F9FA;
+  border-color: #95A5A6;
+  color: #2C3E50;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.btn-modal-cancel:active {
+  background: #ECF0F1;
+  transform: translateY(0);
+}
+
+.btn-modal-cancel i {
+  font-size: 14px;
+}
+</style>`;
     }
 
     async open(config) {
@@ -119,6 +696,8 @@
         // Clear the configuration to prevent stale config from persisting
         this.currentConfig = null;
         this.filteredResults = [];
+        this.selectedIndex = -1;
+        
         // Clear search input fields - scope to this modal only
         const criteriaContainer = document.getElementById(`${this.prefix}-criteria`);
         if (criteriaContainer) {
@@ -127,31 +706,98 @@
             if (input) input.value = '';
           });
         }
+        
         // Clear results display
         const resultsDiv = document.getElementById(`${this.prefix}-results`);
         const emptyDiv = document.getElementById(`${this.prefix}-empty`);
         const loadingDiv = document.getElementById(`${this.prefix}-loading`);
-        if (resultsDiv) resultsDiv.innerHTML = '';
+        const countEl = document.getElementById(`${this.prefix}-results-count`);
+        
+        if (resultsDiv) {
+          resultsDiv.innerHTML = '';
+          resultsDiv.style.display = 'none';
+        }
         if (emptyDiv) emptyDiv.style.display = 'none';
         if (loadingDiv) loadingDiv.style.display = 'none';
+        if (countEl) countEl.textContent = '';
+        
+        // Disable OK button
+        const okBtn = document.getElementById(`${this.prefix}-ok`);
+        if (okBtn) okBtn.disabled = true;
+        
+        // Reset navigation buttons
+        this.updateNavButtons();
       }
+    }
+    
+    clearSearch() {
+      // Clear all search inputs
+      const criteriaContainer = document.getElementById(`${this.prefix}-criteria`);
+      if (criteriaContainer) {
+        const criteriaInputs = criteriaContainer.querySelectorAll(`[data-search-field]`);
+        criteriaInputs.forEach(input => {
+          if (input) input.value = '';
+        });
+      }
+      
+      // Clear results
+      this.filteredResults = [];
+      this.selectedIndex = -1;
+      
+      const resultsDiv = document.getElementById(`${this.prefix}-results`);
+      const emptyDiv = document.getElementById(`${this.prefix}-empty`);
+      const countEl = document.getElementById(`${this.prefix}-results-count`);
+      
+      if (resultsDiv) {
+        resultsDiv.innerHTML = '';
+        resultsDiv.style.display = 'none';
+      }
+      if (emptyDiv) emptyDiv.style.display = 'none';
+      if (countEl) countEl.textContent = '';
+      
+      // Disable OK button
+      const okBtn = document.getElementById(`${this.prefix}-ok`);
+      if (okBtn) okBtn.disabled = true;
+      
+      // Reset navigation buttons
+      this.updateNavButtons();
     }
 
     renderCriteria(fields) {
       const container = document.getElementById(`${this.prefix}-criteria`);
       if (!container) return;
       container.innerHTML = fields.map(field => `
-        <div style="display:flex; flex-direction:column; gap:4px;">
-          <label style="font-size:12px; font-weight:500; color:#555;">${field.label}</label>
-          <div style="display:flex; gap:8px;">
-            <select data-search-mode="${field.name}" style="padding:4px 8px; border:1px solid #ccc; border-radius:3px; font-size:13px; flex:0 0 80px;">
-              <option value="Like">Like</option>
-              <option value="Exact">Exact</option>
+        <div class="form-group-vertical">
+          <label class="label-vertical">
+            <i class="bi bi-${this.getIconForField(field.name)}"></i>
+            <span>${field.label}</span>
+          </label>
+          <div class="input-with-operator">
+            <select data-search-mode="${field.name}" class="operator-select">
+              <option value="Like">Contains</option>
+              <option value="Exact">Exact match</option>
             </select>
-            <input type="text" data-search-field="${field.name}" data-search-column="${field.column}" placeholder="Enter ${field.label}" style="flex:1; padding:4px 8px; border:1px solid #ccc; border-radius:3px; font-size:13px;" />
+            <input 
+              type="text" 
+              data-search-field="${field.name}" 
+              data-search-column="${field.column}" 
+              placeholder="Enter ${field.label.toLowerCase()}" 
+              class="search-input" 
+            />
           </div>
         </div>
       `).join('');
+    }
+
+    getIconForField(fieldName) {
+      const iconMap = {
+        clientId: 'person-badge',
+        clientName: 'person',
+        limitId: 'tag',
+        branchId: 'building',
+        branchName: 'building'
+      };
+      return iconMap[fieldName] || 'search';
     }
 
     buildWhereStmt(baseWhere) {
@@ -252,16 +898,25 @@
     renderResults(results) {
       const resultsDiv = document.getElementById(`${this.prefix}-results`);
       const emptyDiv = document.getElementById(`${this.prefix}-empty`);
+      const countEl = document.getElementById(`${this.prefix}-results-count`);
+      
       if (!resultsDiv || !emptyDiv) return;
 
       if (!results || results.length === 0) {
         resultsDiv.innerHTML = '';
+        resultsDiv.style.display = 'none';
         emptyDiv.style.display = 'block';
+        if (countEl) countEl.textContent = '';
         return;
       }
 
       emptyDiv.style.display = 'none';
       this.filteredResults = results;
+      
+      // Update results count
+      if (countEl) {
+        countEl.textContent = `${results.length} record${results.length !== 1 ? 's' : ''}`;
+      }
 
       // Determine columns to display: use config.displayFields or all keys from first result
       let columns = [];
@@ -271,32 +926,25 @@
         columns = Object.keys(results[0]).map(key => ({ key, label: key }));
       }
 
+      // Create table structure with proper CSS classes
+      const tableContainer = document.createElement('div');
+      tableContainer.className = 'results-table-container';
+      
       const table = document.createElement('table');
-      table.style.width = '100%';
-      table.style.borderCollapse = 'collapse';
-      table.style.fontSize = '13px';
+      table.className = 'results-table';
 
       const thead = document.createElement('thead');
       const headRow = document.createElement('tr');
-      headRow.style.background = 'linear-gradient(to bottom, #4a90e2, #357abd)';
-      headRow.style.color = 'white';
 
       const numTh = document.createElement('th');
       numTh.textContent = '#';
-      numTh.style.padding = '8px';
+      numTh.style.width = '50px';
       numTh.style.textAlign = 'center';
-      numTh.style.border = '1px solid #2868ab';
-      numTh.style.fontWeight = '600';
-      numTh.style.width = '40px';
       headRow.appendChild(numTh);
 
       columns.forEach(col => {
         const th = document.createElement('th');
         th.textContent = col.label;
-        th.style.padding = '8px';
-        th.style.textAlign = 'left';
-        th.style.border = '1px solid #2868ab';
-        th.style.fontWeight = '600';
         headRow.appendChild(th);
       });
       thead.appendChild(headRow);
@@ -305,19 +953,13 @@
       const tbody = document.createElement('tbody');
       results.forEach((row, idx) => {
         const tr = document.createElement('tr');
-        const rowColor = idx % 2 === 0 ? '#ffffff' : '#e8f4ff';
-        tr.style.background = rowColor;
-        tr.style.cursor = 'pointer';
-        tr.onmouseover = () => tr.style.background = '#d0e8ff';
-        tr.onmouseout = () => tr.style.background = rowColor;
+        tr.dataset.index = idx;
         tr.onclick = () => this.selectResult(idx);
 
         const numTd = document.createElement('td');
         numTd.textContent = idx + 1;
-        numTd.style.padding = '6px 8px';
         numTd.style.textAlign = 'center';
-        numTd.style.border = '1px solid #ddd';
-        tbody.appendChild(tr);
+        numTd.style.fontWeight = '600';
         tr.appendChild(numTd);
 
         columns.forEach(col => {
@@ -341,25 +983,85 @@
           }
 
           td.textContent = val || '';
-          td.style.padding = '6px 8px';
-          td.style.border = '1px solid #ddd';
           tr.appendChild(td);
         });
+        
+        tbody.appendChild(tr);
       });
-      table.appendChild(tbody);
 
+      table.appendChild(tbody);
+      
+      // Wrap table in scroll container
+      const scrollContainer = document.createElement('div');
+      scrollContainer.className = 'results-table-scroll';
+      scrollContainer.appendChild(table);
+      
+      tableContainer.appendChild(scrollContainer);
+      
       resultsDiv.innerHTML = '';
-      resultsDiv.appendChild(table);
+      resultsDiv.appendChild(tableContainer);
       resultsDiv.style.display = 'block';
     }
 
     selectResult(index) {
       if (!this.filteredResults || !this.filteredResults[index]) return;
-      const record = this.filteredResults[index];
-      if (typeof this.currentConfig?.onSelect === 'function') {
-        this.currentConfig.onSelect(record);
+      
+      // Update selectedIndex
+      this.selectedIndex = index;
+      
+      // Update UI - highlight selected row
+      const resultsDiv = document.getElementById(`${this.prefix}-results`);
+      if (resultsDiv) {
+        const rows = resultsDiv.querySelectorAll('tbody tr');
+        rows.forEach((row, idx) => {
+          if (idx === index) {
+            row.classList.add('selected');
+          } else {
+            row.classList.remove('selected');
+          }
+        });
       }
-      this.close();
+      
+      // Enable OK button
+      const okBtn = document.getElementById(`${this.prefix}-ok`);
+      if (okBtn) okBtn.disabled = false;
+      
+      // Update navigation buttons
+      this.updateNavButtons();
+    }
+    
+    updateNavButtons() {
+      const prevBtn = document.getElementById(`${this.prefix}-prev`);
+      const nextBtn = document.getElementById(`${this.prefix}-next`);
+      
+      if (prevBtn) {
+        prevBtn.disabled = this.selectedIndex <= 0;
+      }
+      if (nextBtn) {
+        nextBtn.disabled = !this.filteredResults || this.selectedIndex >= this.filteredResults.length - 1;
+      }
+    }
+    
+    navigatePrevious() {
+      if (this.selectedIndex > 0) {
+        this.selectResult(this.selectedIndex - 1);
+      }
+    }
+    
+    navigateNext() {
+      if (this.filteredResults && this.selectedIndex < this.filteredResults.length - 1) {
+        this.selectResult(this.selectedIndex + 1);
+      }
+    }
+    
+    confirmSelection() {
+      if (this.selectedIndex >= 0 && this.filteredResults && this.filteredResults[this.selectedIndex]) {
+        const record = this.filteredResults[this.selectedIndex];
+        if (typeof this.currentConfig?.onSelect === 'function') {
+          this.currentConfig.onSelect(record);
+        }
+        this.close();
+      }
     }
   }
 
