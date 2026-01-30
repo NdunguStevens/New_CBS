@@ -28,9 +28,9 @@
                   <div class="cbs-field">
                     <label class="cbs-label" for="GlAccountTag">Account Tag</label>
                     <select class="form-select" id="GlAccountTag" name="GlAccountTag">
-                      <option value="">--Select--</option>
-                      <option value="Control Account">Control Account</option>
-                      <option value="LC Contigent Liability Account">LC Contigent Liability Account</option>
+                      <!-- <option value="">--Select--</option> -->
+                      <!-- <option value="Control Account">Control Account</option>
+                      <option value="LC Contigent Liability Account">LC Contigent Liability Account</option> -->
                     </select>
                   </div>
                 </div>
@@ -40,7 +40,7 @@
                     <label class="cbs-label" for="GlAccountId">Account ID</label>
                     <div class="input-group">
                       <input type="text" class="form-control" id="GlAccountId" name="GlAccountId" />
-                      <button class="btn btn-outline-primary" type="button" aria-label="Search account id" disabled>
+                      <button class="btn btn-outline-primary" type="button" data-pgi-search="account" aria-label="Search account id">
                         <i class="bi bi-search"></i>
                       </button>
                     </div>
@@ -49,10 +49,10 @@
               </div>
 
               <div class="d-flex flex-wrap gap-2 justify-content-center mt-2" role="group" aria-label="GL interface row actions">
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Alter</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Remove</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Update</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" disabled>Clear</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-pgi-action="alter" disabled>Alter</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-pgi-action="remove" disabled>Remove</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-pgi-action="update-row" disabled>Update</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-pgi-action="clear" disabled>Clear</button>
               </div>
 
               <hr class="my-3" />
@@ -120,13 +120,13 @@
         <aside class="cm-legacy-actions card-surface" aria-label="GL interface actions">
           <div class="cm-legacy-actions__group">
             <button type="button" class="cm-shell__action" disabled>Add</button>
-            <button type="button" class="cm-shell__action" disabled>Edit</button>
-            <button type="button" class="cm-shell__action" disabled>Delete</button>
+            <button type="button" class="cm-shell__action" data-shell-mode="update">Edit</button>
+            <button type="button" class="cm-shell__action" disabled data-pgi-action="delete">Delete</button>
           </div>
 
           <div class="cm-legacy-actions__group">
-            <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-pgi-action="save">Save</button>
+            <button type="button" class="cm-shell__action cm-shell__action--danger" data-pgi-action="cancel">Cancel</button>
           </div>
         </aside>
       </div>
@@ -134,6 +134,11 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/services/glAccountSearchService.js"></script>
+  <script src="../../assets/js/pages/product/product-gl-interface.js"></script>
 </body>
 
 </html>
