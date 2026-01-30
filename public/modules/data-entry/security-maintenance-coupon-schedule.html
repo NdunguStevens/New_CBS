@@ -131,7 +131,7 @@
 
 <body>
   <div class="acd-window" id="cscWindow">
-    <div class="acd-title-bar" role="banner" aria-label="Window title bar">
+    <!-- <div class="acd-title-bar" role="banner" aria-label="Window title bar">
       <div class="acd-title-bar__left">
         <span class="acd-title-bar__icon" aria-hidden="true">☰</span>
         <span class="acd-title-bar__text">1201 : Coupon Schedule</span>
@@ -141,7 +141,7 @@
         <button class="acd-title-btn" type="button" data-csc-title-action="minimize" title="Minimize" aria-label="Minimize">—</button>
         <button class="acd-title-btn close" type="button" data-csc-title-action="close" title="Close" aria-label="Close">✕</button>
       </div>
-    </div>
+    </div> -->
 
     <div class="acd-main">
       <div class="acd-form-shell" role="region" aria-label="Coupon Schedule form">
@@ -256,37 +256,7 @@
     <div class="acd-status-bar" role="status"><span class="csc-muted"></span></div>
   </div>
 
-  <script>
-    (function () {
-      const winEl = document.getElementById('cscWindow');
-      const sendClose = () => {
-        try {
-          window.parent?.postMessage({ type: 'securityMaintenanceChildClose', child: 'couponSchedule' }, '*');
-        } catch {
-          // ignore
-        }
-      };
-
-      document.querySelectorAll('[data-csc-title-action="refresh"]').forEach((btn) => {
-        btn.addEventListener('click', () => window.location.reload());
-      });
-
-      document.querySelectorAll('[data-csc-title-action="minimize"]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (!winEl) return;
-          winEl.classList.toggle('acd-window--minimized');
-        });
-      });
-
-      document.querySelectorAll('[data-csc-title-action="close"]').forEach((btn) => {
-        btn.addEventListener('click', () => sendClose());
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') sendClose();
-      });
-    })();
-  </script>
+  <script src="../../js/pages/treasury/security-maintenance-coupon-schedule.js"></script>
 </body>
 
 </html>

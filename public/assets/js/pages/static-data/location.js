@@ -511,8 +511,18 @@
       return;
     }
 
-    const ok = window.confirm(`Delete Location '${id}'?`);
-    if (!ok) return;
+    const result = await window.Swal.fire({
+      title: 'Delete Record?',
+      text: `Are you sure you want to delete Location '${id}'? This action cannot be undone.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Delete',
+      confirmButtonColor: '#dc3545',
+      cancelButtonText: 'Cancel',
+      cancelButtonColor: '#6c757d'
+    });
+
+    if (!result.isConfirmed) return;
 
     console.groupCollapsed("[Location] dbo.P_DeleteLocation");
     console.info("LocationID", id);
@@ -528,22 +538,24 @@
       setToast("Deleting...", "info");
 
       await ensureServicesLoaded();
-      const result = await window.StaticDataService.deleteLocation(id);
-      console.info("Raw result", result);
+      const apiResult = await window.StaticDataService.deleteLocation(id);
+      console.info("Raw result", apiResult);
 
-      if (!result?.success) {
-        setToast(result?.message || "Delete failed.", "danger");
+      if (!apiResult?.success) {
+        const errorMsg = apiResult?.message || apiResult?.Message || apiResult?.ResponseMessage || "Delete failed.";
+        setToast(errorMsg, "danger");
         console.groupEnd();
         return;
       }
 
-      setToast("Deleted.", "success");
+      setToast("Location deleted successfully.", "success");
       clearFormAll();
       setMode(MODES.VIEW, { initial: true });
       console.groupEnd();
     } catch (e) {
       console.error(e);
-      setToast(e?.message || "Delete failed.", "danger");
+      const errorMsg = e?.message || e?.Message || "Delete failed.";
+      setToast(errorMsg, "danger");
       console.groupEnd();
     } finally {
       setMode(state.mode);

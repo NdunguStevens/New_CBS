@@ -6,9 +6,76 @@
  */
 (function (global) {
   const CoreApi = global.CoreApi;
-  const BASE_URL = (Environment.baseUrlCommon || "http://localhost:8080").replace(/\/+$/, "");
+  const env = global.Environment || {};
+  const BASE_URL = (env.baseUrlOtherModules || env.baseUrlCommon || "http://localhost:8080").replace(/\/+$/, "");
 
   const OtherModuleService = {
+    // -------------------------------------------------------------------------
+    // Bank Account Maintenance (compat with OtherModulesService)
+    // -------------------------------------------------------------------------
+    /**
+     * Get Bank Account Records
+     * @param {Object} requestData - { BankID, OurBranchID, AccountID, OperatorID }
+     */
+    getBankAccount(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetRecBankAccount", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Create Bank Account
+     * @param {Object} requestData - Bank account data
+     */
+    createBankAccount(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditRecBankAccount", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Update Bank Account
+     * @param {Object} requestData - Bank account data
+     */
+    updateBankAccount(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditRecBankAccount", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Delete Bank Account
+     * @param {Object} requestData - { BankID, OurBranchID, AccountID, UpdateCount }
+     */
+    deleteBankAccount(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteRecBankAccount", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Synchronize Bank Account
+     * @param {Object} requestData - Sync data
+     */
+    synchronizeBankAccount(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_SyncBankAccount", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Search Records
+     * @param {Object} requestData - { TableID, AdvFilterString, WhereStmt, PrevOrNext, RefID, OperatorID, ModuleID, OurBranchID }
+     */
+    searchRecords(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Purge Reconciliation Data
+     * @param {Object} requestData - { BankID, OurBranchID, AccountID, PurgeTypeID, UptoDate, OperatedBy }
+     */
+    purgeReconciliationData(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_RecPurge", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
     /**
      * Get Bank Statement - Retrieves reconciliation bank statement data
      * @param {Object} requestData - { BankID, OurBranchID, BatchNo, OperatorID }
@@ -111,6 +178,10 @@
   };
 
   global.OtherModuleService = OtherModuleService;
+  // Compatibility alias used by some modules (e.g., Bank Account Maintenance)
+  if (!global.OtherModulesService) {
+    global.OtherModulesService = OtherModuleService;
+  }
 
   console.log('✅ OtherModuleService loaded');
 })(window);

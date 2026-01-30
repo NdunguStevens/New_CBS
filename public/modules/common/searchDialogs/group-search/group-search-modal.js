@@ -95,10 +95,23 @@
         }
         const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : '';
 
-        // Get branch ID from parent window (center maintenance form)
+        // Get branch ID from parent window (center maintenance form or other parent forms)
         let branchId = '';
         try {
-            branchId = window.parent.document.getElementById('branchId').value || '0603';
+            // Try different possible field IDs for branch (different forms use different IDs)
+            const parentDoc = window.parent.document;
+            branchId = parentDoc.getElementById('branchId')?.value 
+                    || parentDoc.getElementById('BranchId')?.value 
+                    || parentDoc.getElementById('OurBranchID')?.value
+                    || '';
+            
+            // Also try to get from parent's parentContext if available
+            if (!branchId && window.parent.parentContext) {
+                branchId = window.parent.parentContext.branchId || '';
+            }
+            
+            // Default fallback
+            if (!branchId) branchId = '0603';
         } catch (e) {
             branchId = '0603'; // default
         }
