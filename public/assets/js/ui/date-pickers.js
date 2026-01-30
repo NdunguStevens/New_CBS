@@ -48,6 +48,21 @@
   }
 
   function initDatePickers(doc) {
+    // Skip initialization if explicitly disabled on this page
+    if (typeof window.DISABLE_FLATPICKR !== 'undefined' && window.DISABLE_FLATPICKR === true) {
+      console.log('[DatePickers] Flatpickr initialization disabled on this page');
+      return;
+    }
+    
+    // Skip initialization if this is a sub-document with no-flatpickr inputs
+    const noFlatpickrInputs = Array.from(doc.querySelectorAll('[data-no-flatpickr]'));
+    if (noFlatpickrInputs.length > 0) {
+      console.log('[DatePickers] Found inputs with data-no-flatpickr, removing any data-date-picker attributes');
+      for (const el of noFlatpickrInputs) {
+        el.removeAttribute('data-date-picker');
+      }
+    }
+    
     const isDateFieldName = (value) => /date/i.test(String(value || ''));
 
     const isAuditDateFieldName = (value) => {
@@ -205,6 +220,8 @@
     const upgradeNativeDateInputs = () => {
       const dateInputs = Array.from(doc.querySelectorAll('input[type="date"]'));
       for (const input of dateInputs) {
+        // Skip inputs marked with data-no-flatpickr
+        if (input.hasAttribute('data-no-flatpickr')) continue;
         if (input.hasAttribute('data-date-picker')) continue;
         if (input.hasAttribute('data-native-date')) continue;
         input.type = 'text';
@@ -223,14 +240,21 @@
       const id = el.getAttribute('id') || '';
       const name = el.getAttribute('name') || '';
       if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
+<<<<<<< HEAD
       if (el.hasAttribute('data-native-date')) continue;
+=======
+      // Skip inputs marked with data-no-flatpickr
+      if (el.hasAttribute('data-no-flatpickr')) continue;
+>>>>>>> de3206b329f76df5204cfa4678d041547f3855b9
       if (!el.hasAttribute('data-date-picker')) {
         el.setAttribute('data-date-picker', '');
         if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'dd mmm yyyy');
       }
     }
 
-    const inputs = Array.from(doc.querySelectorAll('input[data-date-picker]'));
+    const inputs = Array.from(doc.querySelectorAll('input[data-date-picker]')).filter(
+      el => !el.hasAttribute('data-no-flatpickr')
+    );
     if (inputs.length === 0) return;
 
     ensureFlatpickrLoaded(doc)
@@ -244,6 +268,9 @@
         }
 
         for (const el of inputs) {
+          // Skip inputs marked with data-no-flatpickr
+          if (el.hasAttribute('data-no-flatpickr')) continue;
+          
           // If another script already initialized flatpickr, enforce the display format.
           if (el._flatpickr) {
             try {

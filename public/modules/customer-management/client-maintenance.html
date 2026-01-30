@@ -608,6 +608,24 @@
     .cm-nav-section.hidden {
       display: none !important;
     }
+    
+    /* Active mode button styling */
+    .cm-shell__action.is-active {
+      background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%) !important;
+      color: #fff !important;
+      border-color: #357ABD !important;
+    }
+    
+    /* Disabled button styling */
+    .cm-shell__action:disabled {
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
+    }
+    
+    /* Record navigation button icons */
+    .cm-shell__action[data-record-nav] i {
+      font-size: 14px;
+    }
   </style>
   <script>
     // Global date 'T' key handler - works with native date inputs AND flatpickr
@@ -785,10 +803,15 @@
                 <select id="memberType" name="ClientTypeID" class="bs-select" data-lookup="clientTypes"
                   data-placeholder="Select type" required aria-label="Client Type" title="Client Type"></select>
               </div>
-              <div class="cbs-field" data-client-scope="individual">
+              <div class="cbs-field">
                 <label class="bs-label" for="ApplicationID">Application ID</label>
-                <input type="text" class="bs-input-text" id="ApplicationID" name="ApplicationID"
-                  placeholder="--Select--" />
+                <div class="input-group">
+                  <input type="text" class="bs-input-text" id="ApplicationID" name="ApplicationID"
+                    placeholder="" readonly />
+                  <button class="btn btn-outline-primary" type="button" data-application-search aria-label="Search application">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
               </div>
               <div class="cbs-field" data-client-scope="individual">
                 <label class="bs-label" for="BaseID">Base ID</label>
@@ -879,14 +902,20 @@
                   <span class="cm-stepper__label">Products &amp; Services</span>
                 </div>
               </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="documents" data-step-index="10"
+              <button type="button" class="cm-stepper__trigger" data-step-id="photo-signature" data-step-index="10"
                 data-client-scope="all" data-step-order="all:7">
+                <div class="cm-stepper__text">
+                  <span class="cm-stepper__label">Photo And Signature</span>
+                </div>
+              </button>
+              <button type="button" class="cm-stepper__trigger" data-step-id="documents" data-step-index="11"
+                data-client-scope="all" data-step-order="all:8">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Documents</span>
                 </div>
               </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="submit" data-step-index="11"
-                data-client-scope="all" data-step-order="all:8">
+              <button type="button" class="cm-stepper__trigger" data-step-id="submit" data-step-index="12"
+                data-client-scope="all" data-step-order="all:9">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Submit</span>
                 </div>
@@ -1707,6 +1736,89 @@
                 </div>
               </article>
 
+              <!-- Photo And Signature Panel -->
+              <article class="cm-stepper__panel" data-step-panel="photo-signature" data-client-scope="all">
+                <div class="cm-panel-card" data-photo-signature-form>
+                  <h4 class="mb-3">Photo And Signature</h4>
+
+                  <!-- Top Row: Image Type + Action Buttons -->
+                  <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                    <!-- Image Type -->
+                    <div class="d-flex align-items-center gap-2">
+                      <label class="bs-label-mand mb-0 text-nowrap" for="imageType">Image Type</label>
+                      <select id="imageType" class="form-select form-select-sm" style="width: 140px;" data-photo-field="ImageTypeID">
+                        <option value="">--Select--</option>
+                        <!-- Options loaded dynamically from ImageTypeID system codes -->
+                      </select>
+                    </div>
+                    <!-- Separator -->
+                    <div class="vr d-none d-md-block"></div>
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 flex-wrap">
+                      <button type="button" class="btn btn-sm btn-outline-primary" data-photo-action="file">
+                        <i class="bi bi-folder2-open"></i> File
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-primary" data-photo-action="capture">
+                        <i class="bi bi-camera"></i> Capture
+                      </button>
+                      <button type="button" class="btn btn-sm btn-success" data-photo-action="snapshot" disabled>
+                        <i class="bi bi-camera-fill"></i> Snapshot
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" data-photo-action="cancel-snapshot" disabled>
+                        <i class="bi bi-x-circle"></i> Cancel Snapshot
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Hidden File Input - force hidden with inline style -->
+                  <input type="file" id="photoFileInput" style="display: none !important; visibility: hidden !important; position: absolute; left: -9999px;" accept="image/*" data-photo-field="File" />
+
+                  <!-- Image Preview Section -->
+                  <div class="card mb-3">
+                    <div class="card-header py-1 bg-primary text-white">
+                      <strong>Image</strong>
+                    </div>
+                    <div class="card-body p-2 text-center" style="min-height: 180px; background: #e8f4fc;">
+                      <img id="photoPreview" class="img-fluid" style="max-height: 250px; border: 1px solid #ccc; display: none;" alt="Preview" />
+                      <video id="photoCameraVideo" style="max-height: 250px; border: 1px solid #ccc; display: none;" autoplay></video>
+                      <canvas id="photoCameraCanvas" style="display: none;"></canvas>
+                      <p class="text-muted my-4" data-photo-placeholder>No image selected. Use the buttons above to select a file or capture from camera.</p>
+                    </div>
+                  </div>
+
+                  <!-- Upload/Clear Buttons -->
+                  <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button type="button" class="btn btn-primary" data-photo-action="upload">
+                      <i class="bi bi-cloud-upload"></i> Upload
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-photo-action="clear">
+                      <i class="bi bi-x-lg"></i> Clear
+                    </button>
+                  </div>
+
+                  <!-- Uploaded Images Table -->
+                  <h5 class="mb-2">Uploaded Images</h5>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-bordered cm-table" data-table="photo-signature">
+                      <thead class="table-light">
+                        <tr>
+                          <th style="width: 80px;">Type</th>
+                          <th>Description</th>
+                          <th style="width: 170px;">Uploaded On</th>
+                          <th style="width: 130px;" class="text-center">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody data-photo-signature-body></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="cm-stepper__actions">
+                  <button type="button" class="btn btn-outline-secondary" data-stepper-action="prev">Back</button>
+                  <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
+                </div>
+              </article>
+
               <article class="cm-stepper__panel" data-step-panel="documents" data-client-scope="all">
                 <div class="cm-panel-card" data-documents-form>
                   <div class="d-flex justify-content-between align-items-center mb-3">
@@ -1788,7 +1900,7 @@
                         <th>Remarks</th>
                         <th>Received By</th>
                         <th>Received Date</th>
-                        <th class="text-end">Actions</th>
+                        <th style="width: 130px;" class="text-center">Actions</th>
                       </tr>
                     </thead>
                     <tbody></tbody>
@@ -1913,17 +2025,17 @@
       <aside class="cm-legacy-actions card-surface">
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
-          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Update"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View" data-action-btn="view"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add" data-action-btn="new" disabled><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update" data-action-btn="edit" disabled><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
         </div>
         <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Navigation</p>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev">
-            <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Previous
+          <p class="cm-legacy-actions__title">Record Navigation</p>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-record-nav="prev" disabled>
+            <i class="bi bi-skip-backward me-1" aria-hidden="true"></i>Prev Record
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next">
-            Next<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-record-nav="next" disabled>
+            Next Record<i class="bi bi-skip-forward ms-1" aria-hidden="true"></i>
           </button>
         </div>
         <div class="cm-legacy-actions__group">
@@ -2032,81 +2144,83 @@
     </article>
   </template>
 
+  <!-- Client Lookup Modal -->
   <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel"
     aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-      <div class="modal-content cm-lookup">
-        <div class="modal-header cm-lookup__header">
-          <div>
-            <p class="cm-lookup__eyebrow">Customer Maintenance</p>
-            <h5 class="modal-title" id="clientLookupModalLabel">Find an Existing Client</h5>
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="modal-title mb-0" id="clientLookupModalLabel">Find an Existing Client</h6>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" data-lookup-refresh aria-label="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body cm-lookup__body">
-          <form class="cm-lookup__filters row g-3 align-items-end" data-lookup-form>
+        <div class="modal-body">
+          <form class="row g-3 align-items-end mb-3" data-lookup-form>
             <div class="col-md-4">
               <label class="form-label">Client ID</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="clientId">
+                <select class="form-select" data-lookup-mode="clientId">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="clientId" placeholder="e.g. CSK00092" />
+                <input type="text" class="form-control" data-lookup-field="clientId" placeholder="e.g. CSK00092" />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Name</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="Name">
+                <select class="form-select" data-lookup-mode="Name">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="Name" placeholder="Client name" />
+                <input type="text" class="form-control" data-lookup-field="Name" placeholder="Client name" />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">National ID</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="IDNumber">
+                <select class="form-select" data-lookup-mode="IDNumber">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="IDNumber" placeholder="e.g. 32456789" />
+                <input type="text" class="form-control" data-lookup-field="IDNumber" placeholder="e.g. 32456789" />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Mobile</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="MobileNo">
+                <select class="form-select" data-lookup-mode="MobileNo">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="MobileNo" placeholder="e.g. 0712..." />
+                <input type="text" class="form-control" data-lookup-field="MobileNo" placeholder="e.g. 0712..." />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Legacy Account</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="LegacyAccountID">
+                <select class="form-select" data-lookup-mode="LegacyAccountID">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="LegacyAccountID" placeholder="e.g. AC123" />
+                <input type="text" class="form-control" data-lookup-field="LegacyAccountID" placeholder="e.g. AC123" />
               </div>
             </div>
-            <div class="col-md-4 text-md-end cm-lookup__actions">
-              <button type="button" class="btn btn-outline-secondary" data-lookup-reset>Reset</button>
-              <button type="submit" class="btn btn-primary" data-lookup-submit>
-                <i class="bi bi-search"></i>
-                Search
+            <div class="col-md-4 text-md-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-lookup-reset><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-primary btn-sm" data-lookup-submit>
+                <i class="bi bi-search"></i> Search
               </button>
             </div>
           </form>
 
-          <div class="cm-lookup__results card-surface">
+          <div class="position-relative" style="min-height: 300px;">
             <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+              <table class="table table-sm table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th scope="col">Client ID</th>
@@ -2120,18 +2234,94 @@
                 <tbody data-lookup-results></tbody>
               </table>
             </div>
-            <div class="cm-lookup__empty" data-lookup-empty>
+            <div data-lookup-empty class="text-center py-5 text-muted">
               Enter at least one filter above and click Search to query Core Banking clients.
             </div>
-            <div class="cm-lookup__loading d-none" data-lookup-loading>
+            <div data-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
               <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">Loading...</span>
               </div>
             </div>
           </div>
         </div>
-        <div class="modal-footer cm-lookup__footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Lookup Modal (WFClientID - Pipeline Applications) -->
+  <div class="modal fade" id="applicationLookupModal" tabindex="-1" aria-labelledby="applicationLookupModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="modal-title mb-0" id="applicationLookupModalLabel">Find a Pipeline Application</h6>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" data-app-lookup-refresh aria-label="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <form class="row g-3 align-items-end mb-3" data-app-lookup-form>
+            <div class="col-md-4">
+              <label class="form-label">Request ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-app-lookup-mode="ClientID">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-app-lookup-field="ClientID" placeholder="e.g. xrugeq487..." />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Name</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-app-lookup-mode="Name">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-app-lookup-field="Name" placeholder="Application name" />
+              </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-app-lookup-reset><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-primary btn-sm" data-app-lookup-submit>
+                <i class="bi bi-search"></i> Search
+              </button>
+            </div>
+          </form>
+
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" style="cursor: pointer;">
+                <thead>
+                  <tr>
+                    <th scope="col">Request ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Created By</th>
+                    <th scope="col">Created On</th>
+                  </tr>
+                </thead>
+                <tbody data-app-lookup-results></tbody>
+              </table>
+            </div>
+            <div data-app-lookup-empty class="text-center py-5 text-muted">
+              Click Search to query pipeline applications.
+            </div>
+            <div data-app-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
         </div>
       </div>
     </div>

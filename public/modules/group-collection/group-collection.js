@@ -1743,10 +1743,32 @@
       if (formElements.contraAccountIdField) formElements.contraAccountIdField.disabled = false;
     }
 
-    // Enable grid received amount inputs
+    // Enable grid received amount inputs based on component type and expected amount
     if (formElements.projectionDetailsBody) {
-      const inputs = formElements.projectionDetailsBody.querySelectorAll('input[type="text"]');
-      inputs.forEach(input => input.disabled = false);
+      const rows = formElements.projectionDetailsBody.querySelectorAll('tr');
+      rows.forEach(row => {
+        const componentCell = row.querySelector('td:nth-child(2)');
+        const expectedCell = row.querySelector('td:nth-child(3)');
+        const receivedInput = row.querySelector('input[type="text"]');
+        
+        if (componentCell && expectedCell && receivedInput) {
+          const componentName = componentCell.textContent.trim().toLowerCase();
+          const expectedText = expectedCell.textContent.trim();
+          const expectedAmount = parseFloat(expectedText.replace(/[^0-9.-]/g, '')) || 0;
+          
+          // Enable received amount based on component type
+          if (componentName.includes('saving')) {
+            // For Savings Amount: always enable regardless of expected value
+            receivedInput.disabled = false;
+          } else if (componentName.includes('loan')) {
+            // For Loan Amount: only enable if expected amount is not 0
+            receivedInput.disabled = expectedAmount === 0;
+          } else {
+            // For other components: enable if expected amount is not 0
+            receivedInput.disabled = expectedAmount === 0;
+          }
+        }
+      });
     }
 
     // Enable Save button

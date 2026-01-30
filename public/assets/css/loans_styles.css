@@ -1,3 +1,11 @@
+/* Loan Collaterals Grid/Table Styles */
+.lcol-grid .table-responsive {
+  max-height: 220px;
+  overflow: auto;
+}
+.lcol-grid table {
+  min-width: 900px;
+}
 :root {
   /* Copilot / Nimble Theme Palette */
   --copilot-bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #eef2ff 100%);
@@ -2196,7 +2204,7 @@ body[data-page="loan-maintenance"] section[aria-label="Loan Information"] .cbs-f
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
-  min-height: auto;
+  min-height: initial;
 }
 
 body[data-page="loan-maintenance"] section[aria-label="Loan Information"] .cbs-label {
@@ -3608,9 +3616,29 @@ body[data-page="loan-maintenance-sub"] .lwrc-content {
   overflow-x: hidden;
 }
 
+body[data-page="loan-maintenance-sub"] .lwrc-top {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 10px;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-top__bar {
+  height: 18px;
+  background: #0b63b5;
+  margin: -10px -10px 10px;
+}
+
 body[data-page="loan-maintenance-sub"] .lwrc-panel {
   border: 1px solid rgba(74, 163, 223, 0.55);
   background: #eef8ff;
+  padding: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-panel .lm-section-header {
+  margin: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-panel > .container-fluid {
   padding: 10px;
 }
 
@@ -4664,9 +4692,14 @@ body[data-page="loan-maintenance-sub"] .lmg-id-alert::placeholder {
 body[data-page="loan-maintenance-sub"] .lmg-grid {
   border: 1px solid rgba(74, 163, 223, 0.55);
   background: #ffffff;
-  flex: 1;
-  min-height: 220px;
+  flex: 0 0 auto;
   min-width: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lmg-grid .table-responsive {
+  max-height: 300px;
+  overflow-x: auto;
+  overflow-y: auto;
 }
 
 body[data-page="loan-maintenance-sub"] .lmg-grid .table {
@@ -4869,6 +4902,49 @@ body[data-page="loan-maintenance-sub"] .lcol-box {
   background: #eef8ff;
 }
 
+body[data-page="loan-maintenance-sub"] .lm-loaninfo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5rem 0.75rem;
+  align-items: end;
+}
+
+/* Compact field styling to match Loan Maintenance */
+body[data-page="loan-maintenance-sub"] .cbs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: initial;
+}
+
+body[data-page="loan-maintenance-sub"] .cbs-label {
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: left;
+  white-space: nowrap;
+}
+
+body[data-page="loan-maintenance-sub"] .form-control,
+body[data-page="loan-maintenance-sub"] .form-select {
+  min-height: 1.85rem;
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.78rem;
+  border-radius: 0.25rem;
+}
+
+body[data-page="loan-maintenance-sub"] .input-group .btn {
+  width: auto;
+  min-height: 1.65rem;
+  height: auto;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.78rem;
+}
+
 body[data-page="loan-maintenance-sub"] .lcol-two {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -4883,9 +4959,53 @@ body[data-page="loan-maintenance-sub"] .lcol-two__col {
 body[data-page="loan-maintenance-sub"] .lcol-grid {
   border: 1px solid rgba(74, 163, 223, 0.55);
   background: #ffffff;
-  flex: 1;
-  min-height: 260px;
+  flex: 0 0 auto;
   min-width: 0;
+}
+
+/* Flexible table wrapper - grows with content, scrolls when needed */
+body[data-page="loan-maintenance-sub"] .lcol-grid .table-responsive {
+  max-height: 500px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+/* Small grid table with proper column widths for visibility */
+body[data-page="loan-maintenance-sub"] .lcol-grid table {
+  width: auto;
+  min-width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Column width specifications for better readability */
+body[data-page="loan-maintenance-sub"] .lcol-grid th,
+body[data-page="loan-maintenance-sub"] .lcol-grid td {
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+body[data-page="loan-maintenance-sub"] .lcol-grid th:first-child,
+body[data-page="loan-maintenance-sub"] .lcol-grid td:first-child {
+  min-width: 120px;
+}
+
+body[data-page="loan-maintenance-sub"] .lcol-grid thead th {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1f2937;
+  background: #f1f5f9;
+  border-bottom: 1px solid rgba(74, 163, 223, 0.35);
+  vertical-align: middle;
+  text-align: left;
+}
+
+body[data-page="loan-maintenance-sub"] .lcol-grid tbody td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  vertical-align: middle;
 }
 
 body[data-page="loan-maintenance-sub"] [data-lcol-rows] tr {
@@ -4900,6 +5020,82 @@ body[data-page="loan-maintenance-sub"] [data-lcol-rows] tr.is-selected {
 body[data-page="loan-maintenance-sub"] .lcol-bts {
   border: 1px solid rgba(74, 163, 223, 0.55);
   background: #eef8ff;
+}
+
+/* Write-off Recovery Grid Styling - matches Loan Collaterals */
+body[data-page="loan-maintenance-sub"] .lwrc-grid {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #ffffff;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* Flexible table wrapper - grows with content, scrolls when needed */
+body[data-page="loan-maintenance-sub"] .lwrc-grid .table-responsive {
+  max-height: 500px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+/* Small grid table with proper column widths for visibility */
+body[data-page="loan-maintenance-sub"] .lwrc-grid table {
+  width: auto;
+  min-width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Column width specifications for better readability */
+body[data-page="loan-maintenance-sub"] .lwrc-grid th,
+body[data-page="loan-maintenance-sub"] .lwrc-grid td {
+  white-space: nowrap;
+  min-width: 100px;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-grid th:first-child,
+body[data-page="loan-maintenance-sub"] .lwrc-grid td:first-child {
+  min-width: 120px;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-grid thead th {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1f2937;
+  background: #f1f5f9;
+  border-bottom: 1px solid rgba(74, 163, 223, 0.35);
+  vertical-align: middle;
+  text-align: left;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-grid tbody td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+body[data-page="loan-maintenance-sub"] [data-lwrc-rows] tr {
+  cursor: pointer;
+}
+
+body[data-page="loan-maintenance-sub"] [data-lwrc-rows] tr.is-selected {
+  outline: 2px solid rgba(11, 99, 181, 0.55);
+  outline-offset: -2px;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-bts {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-bts .lm-section-header {
+  margin: 0;
+}
+
+body[data-page="loan-maintenance-sub"] .lwrc-bts > .container-fluid {
+  padding: 10px;
 }
 
 body[data-page="loan-maintenance-sub"] .lcol-bts-top {
@@ -7347,6 +7543,12 @@ body[data-page="module-dashboard"] .desktop-window {
 .legacy-modal .modal-dialog {
   max-width: 1380px;
   width: 90vw;
+}
+
+/* Specific: make Sanction Details modal truly half-width */
+body[data-page="module-dashboard"] #billSanctionDetailsModal .modal-dialog {
+  max-width: 35vw !important;
+  width: 35vw !important;
 }
 
 :root {
