@@ -108,10 +108,10 @@
         <form id="bill-inward-outward-form" class="form" novalidate>
           <!-- Header Section (Before Tabs) -->
           <section class="card mb-3">
-            <div class="card-body form-grid two-col">
+            <div class="card-body form-grid three-col tf-header-grid">
               <!-- Row 1: Branch ID & Bill Reference No -->
               <div class="form-control-group">
-                <label class="form-label"><span>Branch ID</span><span class="text-danger">*</span></label>
+                <label class="form-label required"><span>Branch ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="HeaderBranchID" placeholder="e.g. 0101">
                   <div class="segment-divider"></div>
@@ -125,26 +125,24 @@
                 </div>
               </div>
               <div class="form-control-group">
-                <label class="form-label"><span>Bill Reference No</span></label>
-                <input type="text" class="form-control" name="BillReferenceNo" placeholder="Bill Reference No">
-              </div>
-
-              <!-- Row 2: Application ID & Bill No -->
-              <div class="form-control-group">
-                <label class="form-label"><span>Application ID</span><span class="text-danger">*</span></label>
+                <label class="form-label required"><span>Application ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="HeaderApplicationID" placeholder="Application ID">
                   <button type="button" class="btn-inline-search" data-application-search title="Search Application"><i class="bi bi-search"></i></button>
                 </div>
               </div>
+
+
+              <!-- Row 2: Bill No & Client ID -->
               <div class="form-control-group">
                 <label class="form-label"><span>Bill No</span></label>
-                <input type="text" class="form-control" name="BillNo" placeholder="Bill No">
+                <div class="input-segmented">
+                  <input type="text" class="form-control" name="BillNo" placeholder="Bill No">
+                  <button type="button" class="btn-inline-search" data-billno-search title="Search Bill No"><i class="bi bi-search"></i></button>
+                </div>
               </div>
-
-              <!-- Row 3: Client ID & Account ID -->
               <div class="form-control-group">
-                <label class="form-label"><span>Client ID</span><span class="text-danger">*</span></label>
+                <label class="form-label required"><span>Client ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="HeaderClientID" placeholder="Client ID">
                   <div class="segment-divider"></div>
@@ -157,8 +155,11 @@
                   </span>
                 </div>
               </div>
+
+              <!-- Row 3: Client ID & Account ID -->
+
               <div class="form-control-group">
-                <label class="form-label"><span>Account ID</span><span class="text-danger">*</span></label>
+                <label class="form-label required"><span>Account ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="HeaderAccountID" placeholder="Account ID">
                   <div class="segment-divider"></div>
@@ -172,27 +173,40 @@
                 </div>
               </div>
 
-              <!-- Row 4: Account Product ID & empty -->
+                <!-- New Row 4: Account Product ID & Bill Reference No (two columns) -->
+                <div class="form-control-group">
+                  <label class="form-label required"><span>Account Product ID</span><span class="text-danger">*</span></label>
+                  <div class="input-segmented">
+                    <input type="text" class="form-control segment-id" name="HeaderAccountProductID" placeholder="Product ID">
+                    <div class="segment-divider"></div>
+                    <input type="text" class="form-control segment-desc" name="HeaderAccountProductName" placeholder="Product Name" readonly>
+                    <button type="button" class="btn-inline-search" data-product-search title="Search Product"><i class="bi bi-search"></i></button>
+                    <span id="header-product-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
+                      <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                      </div>
+                    </span>
+                  </div>
+                </div>
+                <div class="form-control-group">
+                  <label class="form-label"><span>Bill Reference No</span></label>
+                  <input type="text" class="form-control" name="BillReferenceNo" placeholder="Bill Reference No">
+                </div>
+
+              <!-- Row 4: LC/PO Reference No & empty -->
               <div class="form-control-group">
-                <label class="form-label"><span>Account Product ID</span></label>
+                <label class="form-label"><span>LC/PO Reference No</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="HeaderAccountProductID" placeholder="Product ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="HeaderAccountProductName" placeholder="Product Name" readonly>
-                  <button type="button" class="btn-inline-search" data-product-search title="Search Product"><i class="bi bi-search"></i></button>
-                  <span id="header-product-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
-                    <div class="spinner-border spinner-border-sm text-primary" role="status">
-                      <span class="visually-hidden">Loading...</span>
-                    </div>
-                  </span>
+                  <input type="text" class="form-control" name="LCPOReferenceNo" placeholder="LC/PO Reference No">
+                  <button type="button" class="btn-inline-search" data-lcpo-search title="Search LC/PO"><i class="bi bi-search"></i></button>
                 </div>
               </div>
+              <!-- Row 5: LC/PO Reference No & Bill Reference No -->
+              
 
-              <!-- Row 5: LC/PO Reference No (Full Width) -->
-              <div class="form-control-group full-row">
-                <label class="form-label"><span>LC/PO Reference No</span></label>
-                <input type="text" class="form-control" name="LCPOReferenceNo" placeholder="LC/PO Reference No">
-              </div>
+              
+
+              <!-- Row 5: Removed full-width LC/PO Reference No; now placed beside Bill Reference No above -->
             </div>
           </section>
           <!-- Tabs Navigation -->
@@ -228,13 +242,13 @@
                 <div class="card-header">
                   <span>Bill Application</span>
                 </div>
-                <div class="card-body form-grid two-col tf-header-grid">
+                <div class="card-body form-grid three-col tf-header-grid">
                   <div class="form-control-group">
                     <label class="form-label"><span>LC/PO ApplicationID</span></label>
                     <input type="text" class="form-control" name="LCPOApplicationID" placeholder="LC/PO ApplicationID">
                   </div>
                   <div class="form-control-group">
-                    <label class="form-label"><span>Bill TypeID</span></label>
+                    <label class="form-label required"><span>Bill TypeID</span><span class="text-danger">*</span></label>
                     <select class="form-control" name="BillTypeID">
                       <option value="">--Select--</option>
                     </select>
@@ -255,7 +269,7 @@
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>Exchange Rate</span></label>
-                    <input type="text" class="form-control text-end" name="ExchangeRate" placeholder="0.0000" data-format-rate>
+                    <input type="text" class="form-control text-end narrow-sm" name="ExchangeRate" placeholder="0.0000" data-format-rate>
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>Currency ID</span></label>
@@ -266,45 +280,49 @@
                     </div>
                   </div>
                   <div class="form-control-group">
-                    <label class="form-label"><span>Local Amount</span></label>
-                    <input type="text" class="form-control text-end" name="LocalAmount" placeholder="0.00" data-format-amount>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Amount</span></label>
+                    <label class="form-label required"><span>Amount</span><span class="text-danger">*</span></label>
                     <input type="text" class="form-control text-end" name="Amount" placeholder="0.00" data-format-amount>
                   </div>
                   <div class="form-control-group">
+                    <label class="form-label required"><span>Local Amount</span><span class="text-danger">*</span></label>
+                    <input type="text" class="form-control text-end" name="LocalAmount" placeholder="0.00" data-format-amount>
+                  </div>
+                  <div class="form-control-group">
                     <label class="form-label"><span>Grace Period</span></label>
-                    <input type="number" class="form-control" name="GracePeriod" placeholder="0" min="0">
+                    <input type="number" class="form-control narrow-xs" name="GracePeriod" placeholder="0" min="0">
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>No. Of Days</span></label>
-                    <input type="number" class="form-control" name="NoOfDays" placeholder="0" min="0">
+                    <input type="number" class="form-control narrow-xs" name="NoOfDays" placeholder="0" min="0">
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span></span></label>
                   </div>
                   <div class="form-control-group">
-                    <label class="form-label"><span>Bill Date</span></label>
-                    <input type="text" class="form-control" name="BillDate" data-format-date placeholder="DD/MMM/YYYY">
+                    <label class="form-label required"><span>Bill Date</span><span class="text-danger">*</span></label>
+                    <div class="input-segmented">
+                      <input type="date" class="form-control" name="BillDate">
+                      <button type="button" class="btn-inline-search" data-date-toggle="BillDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                    </div>
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>Interest Rate</span></label>
-                    <input type="text" class="form-control text-end" name="InterestRate" placeholder="0.0000" data-format-rate>
+                    <input type="text" class="form-control text-end narrow-sm" name="InterestRate" placeholder="0.0000" data-format-rate>
                   </div>
                   <div class="form-control-group">
-                    <label class="form-label"><span>Expiry/Due Date</span></label>
-                    <input type="text" class="form-control" name="ExpiryDueDate" data-format-date placeholder="DD/MMM/YYYY">
+                    <label class="form-label required"><span>Expiry/Due Date</span><span class="text-danger">*</span></label>
+                    <div class="input-segmented">
+                      <input type="date" class="form-control" name="ExpiryDueDate">
+                      <button type="button" class="btn-inline-search" data-date-toggle="ExpiryDueDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                    </div>
+                  </div>
+                  
+                  <div class="form-control-group">
+                    <label class="form-label required"><span>Credit/Debit Branch</span><span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" name="CreditDebitBranch" placeholder="Credit/Debit Branch">
                   </div>
                   <div class="form-control-group">
-                    <label class="form-label"><span></span></label>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Credir/Debit Branch</span></label>
-                    <input type="text" class="form-control" name="CreditDebitBranch" placeholder="Credir/Debit Branch">
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Credit/Debit Account</span></label>
+                    <label class="form-label required"><span>Credit/Debit Account</span><span class="text-danger">*</span></label>
                     <input type="text" class="form-control" name="CreditDebitAccount" placeholder="Credit/Debit Account">
                   </div>
                   <div class="form-control-group full-row">
@@ -331,11 +349,11 @@
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>No. Of Original</span></label>
-                    <input type="number" class="form-control" name="NoOfOriginal" placeholder="0">
+                    <input type="number" class="form-control narrow-xs" name="NoOfOriginal" placeholder="0">
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>No. Of Copy</span></label>
-                    <input type="number" class="form-control" name="NoOfCopy" placeholder="0">
+                    <input type="number" class="form-control narrow-xs" name="NoOfCopy" placeholder="0">
                   </div>
                   <div class="form-control-group">
                     <label class="form-label"><span>Document Amount</span></label>
