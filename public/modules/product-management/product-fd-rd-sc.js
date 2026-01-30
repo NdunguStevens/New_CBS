@@ -22,12 +22,109 @@
         overlay.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     }
 
+    function getProductID() {
+        const productInput = document.getElementById('ProductID');
+        return productInput ? productInput.value.trim() : '';
+    }
+
+    function getBranchID() {
+        // Get from session or config if available
+        return window.SESSION?.BranchID || '0101';
+    }
+
+    function getBankID() {
+        // Get from session or config if available
+        return window.SESSION?.BankID || '00';
+    }
+
+    function getOperatorID() {
+        // Get from session or config if available
+        return window.SESSION?.OperatorID || 'ADMIN';
+    }
+
+    function getModuleID() {
+        // Product module ID - adjust as needed
+        return 5;
+    }
+
+    function buildGLInterfaceRequestData() {
+        const productID = getProductID();
+        
+        console.log('[Product FD/RD/SC] Product ID:', productID);
+        
+        if (!productID) {
+            alert('Please enter or select a Product ID first');
+            return null;
+        }
+
+        const now = new Date();
+        const timestamp = now.toLocaleString('en-US', {
+            month: '2-digit',
+            day: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+        }).replace(',', '');
+
+        const requestData = {
+            RequestID: 'dbo.p_GetGLInterface',
+            FormId: 'dbo.p_GetGLInterface',
+            RequestData: {
+                OurBranchID: getBranchID(),
+                BankID: getBankID(),
+                RelevantID: productID,
+                ModuleID: getModuleID(),
+                OperatorID: getOperatorID()
+            },
+            RequestTime: timestamp,
+            AppName: 'PROJECT_KAIRO',
+            Checksum: ''
+        };
+
+        console.log('[Product FD/RD/SC] Built request data:', requestData);
+        return requestData;
+    }
+
     function openChildForm(childKey) {
         const path = CHILD_FORMS[childKey];
         const { iframe } = getOverlayEls();
         if (!path || !iframe) return;
-        iframe.src = path;
-        setOverlayOpen(true);
+
+        console.log('[Product FD/RD/SC] Opening child form:', childKey);
+
+        // Only build request data for Product GL Interface
+        if (childKey === 'product-gl-interface') {
+            const requestData = buildGLInterfaceRequestData();
+            if (!requestData) return;
+
+            // Store request data for child form to access
+            window.childFormRequestData = requestData;
+            console.log('[Product FD/RD/SC] Stored request data in window.childFormRequestData');
+
+            iframe.src = path;
+            setOverlayOpen(true);
+
+            // Send data to iframe once loaded
+            iframe.onload = function() {
+                console.log('[Product FD/RD/SC] Iframe loaded, sending data to child');
+                try {
+                    iframe.contentWindow.postMessage({
+                        type: 'init',
+                        data: requestData
+                    }, '*');
+                    console.log('[Product FD/RD/SC] postMessage sent successfully');
+                } catch (error) {
+                    console.error('[Product FD/RD/SC] Error sending data to child form:', error);
+                }
+            };
+        } else {
+            // Other forms open normally without request data
+            console.log('[Product FD/RD/SC] Opening form without request data');
+            iframe.src = path;
+            setOverlayOpen(true);
+        }
     }
 
     function closeChildForm() {

@@ -229,11 +229,11 @@
           <div class="form-row">
             <div class="form-col">
               <label>Valid From</label>
-              <select id="ValidFrom"><option>--Select--</option></select>
+              <input type="date" id="ValidFrom" />
             </div>
             <div class="form-col">
               <label>Valid To</label>
-              <select id="ValidTo"><option>--Select--</option></select>
+              <input type="date" id="ValidTo" />
             </div>
           </div>
 
@@ -539,22 +539,22 @@
       <!-- Action Panel -->
       <div class="action-panel">
         <div class="action-buttons">
-          <button type="button" class="btn-action" id="viewBtn">
+          <button type="button" class="btn-action" id="viewBtn" data-shell-mode="View">
             <i class="bi bi-eye me-1"></i>View
           </button>
-          <button type="button" class="btn-action" id="addBtn">
+          <button type="button" class="btn-action" id="addBtn" data-shell-mode="Add">
             <i class="bi bi-plus-lg me-1"></i>Add
           </button>
-          <button type="button" class="btn-action" id="editBtn">
+          <button type="button" class="btn-action" id="editBtn" data-shell-mode="Edit">
             <i class="bi bi-pencil me-1"></i>Edit
           </button>
-          <button type="button" class="btn-action" id="deleteBtn">
+          <button type="button" class="btn-action" id="deleteBtn" data-shell-mode="Delete">
             <i class="bi bi-trash me-1"></i>Delete
           </button>
-          <button type="button" class="btn-action" id="saveBtn">
+          <button type="button" class="btn-action" id="saveBtn" data-submit-action="save">
             <i class="bi bi-floppy me-1"></i>Save
           </button>
-          <button type="button" class="btn-action" id="cancelBtn">
+          <button type="button" class="btn-action" id="cancelBtn" data-submit-action="cancel">
             <i class="bi bi-x-circle me-1"></i>Cancel
           </button>
         </div>
@@ -572,7 +572,119 @@
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="product-fd-rd-sc.js"></script>
+  <script src="../../assets/js/pages/modules/product-management/product-fd-rd-sc.js"></script>
+  <script>
+    console.warn('=== Product FD/RD/SC Script Starting ===');
+    
+    // Wait for DOM to be fully loaded
+    function initializeForm() {
+      console.warn('[FD/RD/SC] DOM ready, initializing...');
+      
+      // Setup sidebar clicks
+      const sidebarItems = document.querySelectorAll('.sidebar-item[data-child-form]');
+      console.warn('[FD/RD/SC] Found sidebar items:', sidebarItems.length);
+      
+      sidebarItems.forEach((item, index) => {
+        const formKey = item.getAttribute('data-child-form');
+        console.warn('[FD/RD/SC] Wiring item', index, ':', formKey);
+        
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          console.warn('[FD/RD/SC] *** CLICK EVENT FIRED ***', formKey);
+          handleDataEntryClick(formKey);
+        });
+      });
+      
+      console.warn('[FD/RD/SC] Sidebar initialization complete');
+    }
+    
+    function handleDataEntryClick(childKey) {
+      console.warn('[FD/RD/SC] handleDataEntryClick called with:', childKey);
+      
+      if (childKey === 'product-gl-interface') {
+        const productID = document.getElementById('ProductID').value;
+        console.warn('[FD/RD/SC] Product ID:', productID);
+        
+        if (!productID) {
+          alert('Please enter a Product ID first');
+          return;
+        }
+        
+        const requestData = {
+          RequestID: 'dbo.p_GetGLInterface',
+          FormId: 'dbo.p_GetGLInterface',
+          RequestData: {
+            OurBranchID: '0101',
+            BankID: '00',
+            RelevantID: productID,
+            ModuleID: 2525,
+            OperatorID: 'ADMIN'
+          },
+          RequestTime: new Date().toLocaleString(),
+          AppName: 'PROJECT_KAIRO',
+          Checksum: ''
+        };
+        
+        console.warn('[FD/RD/SC] Request Data:', requestData);
+        
+        // Store and open overlay
+        window.childFormRequestData = requestData;
+        openChildForm(childKey);
+      } else {
+        openChildForm(childKey);
+      }
+    }
+    
+    function openChildForm(childKey) {
+      console.warn('[FD/RD/SC] Opening child form:', childKey);
+      
+      const CHILD_FORMS = {
+        'product-gl-interface': 'product-gl-interface.html',
+        'product-documents': 'product-documents.html',
+        'user-defined-fields': 'user-defined-fields.html',
+        'product-charges': 'product-charges.html',
+        'product-notification': 'product-notification.html'
+      };
+      
+      const path = CHILD_FORMS[childKey];
+      const overlay = document.querySelector('[data-child-overlay]');
+      const iframe = document.querySelector('[data-child-iframe]');
+      
+      if (!path || !iframe) {
+        console.error('[FD/RD/SC] Path or iframe not found');
+        return;
+      }
+      
+      iframe.src = path;
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      
+      console.warn('[FD/RD/SC] Overlay opened, iframe src set to:', path);
+      
+      setTimeout(() => {
+        console.warn('[FD/RD/SC] Attempting postMessage...');
+        try {
+          iframe.contentWindow.postMessage({
+            type: 'init',
+            data: window.childFormRequestData
+          }, '*');
+          console.warn('[FD/RD/SC] PostMessage sent successfully');
+        } catch (error) {
+          console.error('[FD/RD/SC] Error sending postMessage:', error);
+        }
+      }, 500);
+    }
+    
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeForm);
+    } else {
+      initializeForm();
+    }
+    
+    console.warn('=== Product FD/RD/SC Script Loaded ===');
+  </script>
 </body>
 
 </html>

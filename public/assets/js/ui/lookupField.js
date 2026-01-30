@@ -28,6 +28,7 @@
     languages: "getLanguages",
     documents: "getDocuments",
     documentTypes: "getDocumentTypes",
+    documentLocations: "getDocumentLocations",
     occupations: "getOccupations",
     designations: "getDesignations",
     companyTypes: "getCompanyTypes",

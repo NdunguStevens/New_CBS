@@ -64,15 +64,15 @@
             <div class="card-header">
               <span>Application Details</span>
             </div>
-            <div class="card-body form-grid two-col tf-header-grid">
+            <div class="card-body form-grid two-col">
+              <!-- Row 1: Branch ID & Application ID -->
               <div class="form-control-group">
-                <label class="form-label"><span>Branch ID</span></label>
+                <label class="form-label"><span>Branch ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" id="BranchID" name="BranchID" placeholder="Branch ID">
-                  <button type="button" class="btn-inline-search" data-branch-search><i
-                      class="bi bi-search"></i></button>
-                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name"
-                    readonly>
+                  <input type="text" class="form-control segment-id" id="BranchID" name="BranchID" placeholder="e.g. 0101">
+                  <div class="segment-divider"></div>
+                  <input type="text" class="form-control segment-desc" name="BranchName" placeholder="Branch Name" readonly>
+                  <button type="button" class="btn-inline-search" data-branch-search title="Search Branch"><i class="bi bi-search"></i></button>
                   <span id="branch-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -81,31 +81,21 @@
                 </div>
               </div>
               <div class="form-control-group">
-                <label class="form-label"><span>Application ID</span></label>
+                <label class="form-label"><span>Application ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="ApplicationID" placeholder="App ID">
-                  <button type="button" class="btn-inline-search" data-application-search><i
-                      class="bi bi-search"></i></button>
-                  <input type="text" class="form-control segment-desc" name="ApplicationName" placeholder="" readonly aria-label="Application Name">
+                  <input type="text" class="form-control segment-id" name="ApplicationID" placeholder="Application ID">
+                  <button type="button" class="btn-inline-search" data-application-search title="Search Application"><i class="bi bi-search"></i></button>
                 </div>
               </div>
+
+              <!-- Row 2: Client ID & Product ID -->
               <div class="form-control-group">
-                <label class="form-label"><span>Application Date</span></label>
-                <input type="date" class="form-control" name="ApplicationDate">
-              </div>
-              <div class="form-control-group">
-                <label class="form-label"><span>Application Status</span></label>
-                <input type="text" class="form-control" name="ApplicationStatus" placeholder="Application Status"
-                  readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label"><span>Client ID</span></label>
+                <label class="form-label"><span>Client ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="ClientID" placeholder="Client ID">
-                  <button type="button" class="btn-inline-search" data-client-search><i
-                      class="bi bi-search"></i></button>
-                  <input type="text" class="form-control segment-desc" name="ClientName" placeholder="Client Name"
-                    readonly>
+                  <div class="segment-divider"></div>
+                  <input type="text" class="form-control segment-desc" name="ClientName" placeholder="Client Name" readonly>
+                  <button type="button" class="btn-inline-search" data-client-search title="Search Client"><i class="bi bi-search"></i></button>
                   <span id="client-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -114,13 +104,12 @@
                 </div>
               </div>
               <div class="form-control-group">
-                <label class="form-label"><span>Product ID</span></label>
+                <label class="form-label"><span>Product ID</span><span class="text-danger">*</span></label>
                 <div class="input-segmented">
                   <input type="text" class="form-control segment-id" name="ProductID" placeholder="Product ID">
-                  <button type="button" class="btn-inline-search" data-product-search><i
-                      class="bi bi-search"></i></button>
-                  <input type="text" class="form-control segment-desc" name="ProductName" placeholder="Product Name"
-                    readonly>
+                  <div class="segment-divider"></div>
+                  <input type="text" class="form-control segment-desc" name="ProductName" placeholder="Product Name" readonly>
+                  <button type="button" class="btn-inline-search" data-product-search title="Search Product"><i class="bi bi-search"></i></button>
                   <span id="product-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -128,15 +117,15 @@
                   </span>
                 </div>
               </div>
+
+              <!-- Row 3: Account ID & Application Date -->
               <div class="form-control-group">
-                <label class="form-label"><span style="color: black; font-weight: normal;">Account ID</span></label>
+                <label class="form-label"><span>Account ID</span></label>
                 <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="AccountID" placeholder="Account ID"
-                    maxlength="16">
-                  <button type="button" class="btn-inline-search" data-account-search><i
-                      class="bi bi-search"></i></button>
-                  <input type="text" class="form-control segment-desc" name="AccountName" placeholder="Account Name"
-                    readonly>
+                  <input type="text" class="form-control segment-id" name="AccountID" placeholder="Account ID" maxlength="16">
+                  <div class="segment-divider"></div>
+                  <input type="text" class="form-control segment-desc" name="AccountName" placeholder="Account Name" readonly>
+                  <button type="button" class="btn-inline-search" data-account-search title="Search Account"><i class="bi bi-search"></i></button>
                   <span id="account-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
                     <div class="spinner-border spinner-border-sm text-primary" role="status">
                       <span class="visually-hidden">Loading...</span>
@@ -144,9 +133,21 @@
                   </span>
                 </div>
               </div>
+              <div class="form-control-group">
+                <label class="form-label"><span>Application Date</span></label>
+                <input type="text" class="form-control" name="ApplicationDate" data-format-date placeholder="DD/MMM/YYYY" style="max-width: 150px;">
+              </div>
+
+              <!-- Row 4: Application Status -->
+              <div class="form-control-group">
+                <label class="form-label"><span>Application Status</span></label>
+                <input type="text" class="form-control" name="ApplicationStatus" placeholder="Application Status" readonly>
+              </div>
+
+              <!-- Row 5: Remarks (Full Width) -->
               <div class="form-control-group full-row">
-                <label class="form-label"><span style="color: black; font-weight: normal;">Remarks</span></label>
-                <textarea class="form-control" name="Remarks" rows="1" placeholder="Enter remarks..."></textarea>
+                <label class="form-label"><span>Remarks</span></label>
+                <textarea class="form-control" name="Remarks" rows="2" placeholder="Enter remarks..."></textarea>
               </div>
             </div>
           </section>
@@ -162,24 +163,24 @@
                 <input type="text" name="CreatedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
-                <label class="form-label text-muted small">Created On</label>
-                <input type="text" name="CreatedOn" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group">
                 <label class="form-label text-muted small">Modified By</label>
                 <input type="text" name="ModifiedBy" class="form-control form-control-sm" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small">Modified On</label>
-                <input type="text" name="ModifiedOn" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
                 <label class="form-label text-muted small">Supervised By</label>
                 <input type="text" name="SupervisedBy" class="form-control form-control-sm" readonly>
               </div>
               <div class="form-control-group">
+                <label class="form-label text-muted small">Created On</label>
+                <input type="text" name="CreatedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+              </div>
+              <div class="form-control-group">
+                <label class="form-label text-muted small">Modified On</label>
+                <input type="text" name="ModifiedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
+              </div>
+              <div class="form-control-group">
                 <label class="form-label text-muted small">Supervised On</label>
-                <input type="text" name="SupervisedOn" class="form-control form-control-sm" readonly>
+                <input type="text" name="SupervisedOn" class="form-control form-control-sm" data-format-date placeholder="DD/MMM/YYYY" readonly>
               </div>
             </div>
           </section>
@@ -242,6 +243,6 @@
   <script src="../js/bill-account-application.js"></script>
 
   <script src="../../../assets/js/pages/BillDiscounting/form/bill-account-application.embedded.js"></script>
-</body>
+  <script src="date-formatter.js"></script>  <script src="amount-formatter.js"></script>  <script src="rate-formatter.js"></script></body>
 
 </html>

@@ -11,175 +11,148 @@
   <link rel="stylesheet" href="./static-data.css" />
 </head>
 
-<body class="client-maintenance third-party-service-providers copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="cm-workspace">
-    <form id="third-party-service-providers-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off"
-      novalidate>
-
-      <section class="cm-legacy-content">
-        <section class="card-surface p-3">
-          <header class="d-flex align-items-center justify-content-between mb-2">
-            <h3 class="section-title mb-0">Third Party Service Providers</h3>
+<body class="third-party-service-providers copilot-theme">
+  <div class="window">
+    <div class="main-container">
+      <div class="form-content">
+        <form id="third-party-service-providers-form" autocomplete="off" novalidate>
+          <div class="d-flex align-items-center justify-content-between">
+            <div class="section-header mb-0">Third Party Service Providers</div>
             <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
-          </header>
+          </div>
 
-          <div class="cp-panel">
-            <div class="tpsp-panel">
-              <div class="tpsp-top">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="ServiceProvider">Service Provider</label>
-                  <div class="tpsp-search-row">
-                    <input type="text" class="form-control" id="ServiceProvider" name="ServiceProvider"
-                      data-always-enabled />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search service provider"
-                      data-always-enabled data-tpsp-action="search">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
+          <div class="form-row mt-2">
+            <label class="bs-label bs-label-mand" for="ServiceProvider">Service Provider</label>
+            <input type="text" class="bs-input-text" id="ServiceProvider" name="ServiceProvider" data-always-enabled
+              style="width: 180px;" />
+            <button class="bs-btn" type="button" aria-label="Search service provider" data-always-enabled
+              data-tpsp-action="search">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
 
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="Description">Description</label>
-                  <input type="text" class="form-control" id="Description" name="Description" />
-                </div>
+          <div class="form-row">
+            <label class="bs-label bs-label-mand" for="AccountId">Account ID</label>
+            <div class="d-flex gap-1" style="width: 100%; max-width: 500px;">
+              <input type="text" class="bs-input-text" id="AccountId" name="AccountId" style="width: 100px;" />
+              <input type="text" class="bs-input-text flex-grow-1" id="AccountName" name="AccountName" readonly />
+              <button class="bs-btn" type="button" aria-label="Search account" data-always-enabled>
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="WebService">Web Service</label>
+              <input type="text" class="bs-input-text" id="WebService" name="WebService" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="ValidationMethod">Validation Method</label>
+              <input type="text" class="bs-input-text" id="ValidationMethod" name="ValidationMethod" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="PostingMethod">Posting Method</label>
+              <input type="text" class="bs-input-text" id="PostingMethod" name="PostingMethod" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="Description">Description</label>
+              <input type="text" class="bs-input-text" id="Description" name="Description" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="IsLiveValidation">Is Live Validation</label>
+              <div class="d-flex align-items-center gap-2">
+                <input class="bs-checkbox" type="checkbox" id="IsLiveValidation" name="IsLiveValidation" />
               </div>
-
-              <hr class="tpsp-sep" />
-
-              <div class="tpsp-body">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="AccountId">Account ID</label>
-                  <div class="tpsp-account-row">
-                    <input type="text" class="form-control tpsp-code" id="AccountId" name="AccountId" />
-                    <input type="text" class="form-control tpsp-name" id="AccountName" name="AccountName" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search account"
-                      data-always-enabled>
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="WebService">Web Service</label>
-                  <input type="text" class="form-control" id="WebService" name="WebService" />
-                </div>
-
-                <div class="tpsp-live-row">
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="IsLiveValidation">Is Live Validation</label>
-                    <div class="form-check m-0 cp-toggle-check">
-                      <input class="form-check-input" type="checkbox" id="IsLiveValidation" name="IsLiveValidation" />
-                      <label class="form-check-label" for="IsLiveValidation">Is Live Validation</label>
-                    </div>
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="ValidationMethod">Validation Method</label>
-                    <input type="text" class="form-control" id="ValidationMethod" name="ValidationMethod" />
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="PostingMethod">Posting Method</label>
-                  <input type="text" class="form-control" id="PostingMethod" name="PostingMethod" />
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="IsExport">Is Export</label>
-                  <div class="form-check m-0 cp-toggle-check">
-                    <input class="form-check-input" type="checkbox" id="IsExport" name="IsExport" />
-                    <label class="form-check-label" for="IsExport">Is Export</label>
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="ExportFormat">Export Format</label>
-                  <div class="tpsp-search-row">
-                    <input type="text" class="form-control" id="ExportFormat" name="ExportFormat" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search export format"
-                      data-always-enabled>
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="CurrencyId">Currency ID</label>
-                  <div class="tpsp-account-row">
-                    <input type="text" class="form-control tpsp-code" id="CurrencyId" name="CurrencyId" />
-                    <input type="text" class="form-control tpsp-name" id="CurrencyName" name="CurrencyName" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search currency"
-                      data-always-enabled>
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="IsExport">Is Export</label>
+              <div class="d-flex align-items-center gap-2">
+                <input class="bs-checkbox" type="checkbox" id="IsExport" name="IsExport" />
               </div>
             </div>
           </div>
-        </section>
 
-        <div class="cm-scroll-region">
-          <section class="card-surface p-3 mt-2">
-            <header class="d-flex align-items-center justify-content-between mb-2">
-              <h3 class="section-title mb-0">Behind The Scene</h3>
-            </header>
-
-            <div class="tpsp-audit-split">
-              <div class="tpsp-audit-col" aria-label="Created">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="CreatedBy">Created By</label>
-                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="CreatedOn">Created On</label>
-                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
-                </div>
-              </div>
-
-              <div class="tpsp-audit-col" aria-label="Supervised">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                  <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
-                </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="ExportFormat">Export Format</label>
+              <div class="d-flex gap-1" style="width: 100%;">
+                <input type="text" class="bs-input-text me-1" id="ExportFormat" name="ExportFormat"
+                  style="max-width: 160px;" />
+                <button class="bs-btn" type="button" aria-label="Search export format" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
             </div>
-
-            <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
-          </section>
-        </div>
-      </section>
-
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-tpsp-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-tpsp-action="save"
-              disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-tpsp-action="cancel">Cancel</button>
+            <div class="col">
+              <label class="bs-label" for="CurrencyId">Currency ID</label>
+              <div class="d-flex gap-1" style="width: 100%;">
+                <input type="text" class="bs-input-text" id="CurrencyId" name="CurrencyId" style="width: 80px;" />
+                <input type="text" class="bs-input-text flex-grow-1" id="CurrencyName" name="CurrencyName" readonly />
+                <button class="bs-btn" type="button" aria-label="Search currency" data-always-enabled>
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
           </div>
+
+          <div class="section-header mt-4">Behind The Scene</div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="CreatedBy">Created By</label>
+              <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" disabled />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="SupervisedBy">Supervised By</label>
+              <input type="text" class="bs-input-text audit-input" id="SupervisedBy" name="SupervisedBy" disabled />
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="CreatedOn">Created On</label>
+              <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" disabled />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="SupervisedOn">Supervised On</label>
+              <input type="text" class="bs-input-text audit-input" id="SupervisedOn" name="SupervisedOn" disabled />
+            </div>
+          </div>
+
+          <div id="formToast"
+            class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4 d-none"
+            role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 9999; min-width: 260px;">
+            <div class="d-flex">
+              <div class="toast-body" id="formToastBody"></div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <aside class="action-panel" aria-label="Actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+          <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
+          <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i>
+            Edit</button>
+          <button type="button" class="btn-action" data-tpsp-action="delete"><i class="bi bi-trash"></i> Delete</button>
+          <button type="button" class="btn-action" data-tpsp-action="save"><i class="bi bi-save"></i> Save</button>
+          <button type="button" class="btn-action" data-tpsp-action="cancel"><i class="bi bi-x-circle"></i>
+            Cancel</button>
         </div>
       </aside>
-    </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>

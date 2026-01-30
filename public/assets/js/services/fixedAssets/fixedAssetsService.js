@@ -1,5 +1,6 @@
 (function (global) {
   const CoreApi = global.CoreApi;
+  const Environment = global.Environment || {};
   const BASE_URL = (Environment.baseUrlFixedAssets || Environment.baseUrlCommon || "http://localhost:3306").replace(/\/+$/, "");
 
   const FixedAssetsService = {
@@ -54,6 +55,26 @@
     },
     deleteFASubTypes(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteFASubTypes", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getFA(requestData) {
+      const appName = Environment.appName || "PROJECT_KAIRO";
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetFA", requestData, appName);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getGLInterface(requestData) {
+      const appName = Environment.appName || "PROJECT_KAIRO";
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGLInterface", requestData, appName);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    addEditGLInterface(requestData) {
+      const appName = Environment.appName || "PROJECT_KAIRO";
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGLInterface", requestData, appName);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    deleteGLInterface(requestData) {
+      const appName = Environment.appName || "PROJECT_KAIRO";
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGLInterface", requestData, appName);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };

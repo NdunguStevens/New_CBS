@@ -62,6 +62,8 @@
      * Wire up button event listeners based on data attributes
      */
     function wireButtonListeners() {
+      console.log('🔧 wireButtonListeners called');
+      
       // Mode buttons (View, Add, Edit, Delete)
       document.querySelectorAll('[data-shell-mode]').forEach((btn) => {
         btn.addEventListener('click', function (e) {
@@ -85,6 +87,134 @@
           else if (action === 'cancel') handleCancel();
         });
       });
+
+      // Product search button
+      const productSearchBtn = document.getElementById('productSearchBtn');
+      console.log('🔍 Looking for productSearchBtn:', productSearchBtn);
+      
+      if (productSearchBtn) {
+        productSearchBtn.addEventListener('click', handleProductSearch);
+        console.log('✓ Product search button event attached');
+      } else {
+        console.warn('⚠ Product search button not found - DOM might not be ready yet');
+        // Retry after a short delay
+        setTimeout(() => {
+          const retryBtn = document.getElementById('productSearchBtn');
+          if (retryBtn) {
+            retryBtn.addEventListener('click', handleProductSearch);
+            console.log('✓ Product search button event attached (retry)');
+          } else {
+            console.error('❌ Product search button still not found after retry');
+          }
+        }, 500);
+      }
+
+      // Add F2 key handler to Product field
+      const productField = document.getElementById('Product');
+      if (productField) {
+        productField.addEventListener('keydown', function(e) {
+          if (e.key === 'F2') {
+            e.preventDefault();
+            console.log('🔍 F2 pressed on Product field - opening search');
+            handleProductSearch();
+          }
+        });
+        console.log('✓ F2 key handler attached to Product field');
+      } else {
+        console.warn('⚠ Product field not found for F2 handler');
+      }
+    }
+
+    /**
+     * Handle product search
+     */
+    function handleProductSearch() {
+      console.log('[Product Maintenance Loan] Product search button clicked');
+      
+      // Create modal overlay and iframe
+      const overlay = document.createElement('div');
+      overlay.className = 'product-search-modal-overlay';
+      overlay.style.cssText = `
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+        z-index: 9999; display: flex; align-items: center; justify-content: center;
+        padding: 20px;
+      `;
+
+      const modal = document.createElement('div');
+      modal.style.cssText = `
+        width: 900px; height: 600px; background: white;
+        border-radius: 16px; overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        display: flex; flex-direction: column;
+      `;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = '../common/product-search.html';
+      iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+      const header = document.createElement('div');
+      header.style.cssText = `
+        padding: 10px 20px; border-bottom: 1px solid #eee; 
+        display: flex; justify-content: space-between; align-items: center;
+        background: #f8fafc;
+      `;
+      header.innerHTML = `
+        <span style="font-weight:600">Product Search</span>
+        <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
+      `;
+
+      header.querySelector('.close-btn').addEventListener('click', () => {
+        overlay.remove();
+        messageHandler.remove();
+      });
+
+      modal.appendChild(header);
+      modal.appendChild(iframe);
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          overlay.remove();
+          messageHandler.remove();
+        }
+      });
+
+      // Create a one-time message handler
+      const messageHandler = {
+        handler: function(event) {
+          console.log('🔔 Message received in Product Loan:', event.data);
+          
+          if (event.data && event.data.type === 'PRODUCT_SELECTED') {
+            console.log('✓ Product selected:', event.data);
+            const { productId, productTypeId } = event.data;
+            
+            const productField = document.getElementById('Product');
+            if (productField) {
+              const newValue = productId ? String(productId).trim() : '';
+              productField.value = newValue;
+              console.log('✓ Product field updated to:', newValue);
+            } else {
+              console.error('❌ Product field not found');
+            }
+            
+            overlay.remove();
+            messageHandler.remove();
+          } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
+            overlay.remove();
+            messageHandler.remove();
+          }
+        },
+        remove: function() {
+          window.removeEventListener('message', this.handler);
+          console.log('🗑️ Message listener removed');
+        }
+      };
+      
+      // Add the listener
+      window.addEventListener('message', messageHandler.handler);
+      console.log('👂 Message listener added for product selection');
     }
 
     /**
