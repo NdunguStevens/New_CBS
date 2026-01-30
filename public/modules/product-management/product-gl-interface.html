@@ -102,37 +102,40 @@
     }
 
     .behind-scene-section {
-      margin-top: 10px;
-      padding: 15px;
+      margin-top: 8px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--white);
     }
 
     .behind-scene-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 15px;
     }
 
     .behind-scene-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .behind-scene-item label {
-      min-width: 100px;
+      min-width: 85px;
       text-align: right;
       font-size: 10px;
       color: var(--primary);
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
     }
 
     .behind-scene-item input {
       flex: 1;
       min-width: 0;
+      padding: 4px 6px;
+      font-size: 10px;
+      height: 22px;
     }
 
     /* Hide sidebar for child form */
@@ -281,9 +284,14 @@
     </div>
   </div>
 
-  <script src="../../assets/js/config.js"></script>
-  <script src="../../assets/js/app.js"></script>
-  <script src="../../assets/js/pages/product-management/product-gl-interface.embedded.js"></script>
+  <script src="../../assets/js/config.js?v=2"></script>
+  <script src="../../assets/js/environment.js?v=2"></script>
+  <script src="../../assets/js/services/shared/coreApi.js?v=2"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js?v=2"></script>
+  <script src="../../assets/js/services/shared/searchService.js?v=2"></script>
+  <script src="../../assets/js/shared/search-modal.js?v=2"></script>
+  <script src="../../assets/js/app.js?v=2"></script>
+  <script src="../../assets/js/pages/product-management/product-gl-interface.embedded.js?v=2"></script>
 </body>
 
 </html>

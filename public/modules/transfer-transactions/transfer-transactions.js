@@ -252,8 +252,17 @@ function handleNowAction() {
   console.log('Now action triggered');
   // Set current date/time
   const now = new Date();
-  document.getElementById('valueDateField').valueAsDate = now;
-  document.getElementById('instrumentDateField').valueAsDate = now;
+  const toYMD = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const valueDateEl = document.getElementById('valueDateField');
+  const instrumentDateEl = document.getElementById('instrumentDateField');
+  if (valueDateEl) valueDateEl.value = toYMD(now);
+  if (instrumentDateEl) instrumentDateEl.value = toYMD(now);
 }
 
 function handleRemoveAction() {

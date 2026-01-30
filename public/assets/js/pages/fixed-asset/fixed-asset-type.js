@@ -1,3 +1,180 @@
+function qs(sel, root = document) {
+  return root.querySelector(sel);
+}
+
+function qsa(sel, root = document) {
+  return Array.from(root.querySelectorAll(sel));
+}
+
+// --- Account ID Search Modal Logic ---
+function openAccountIdSearchModal() {
+  // Create modal HTML if not present
+  let modal = document.getElementById('fa-type-accountid-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'fa-type-accountid-modal';
+    modal.innerHTML = `
+        <style>
+          @media (max-width: 700px) {
+            #fa-type-accountid-modal .modal-dialog {
+              min-width: 95vw !important;
+              padding: 0.5rem !important;
+            }
+            #fa-type-accountid-modal .modal-dialog form > div {
+              flex-direction: column !important;
+              gap: 0.5rem !important;
+              align-items: stretch !important;
+            }
+          }
+        </style>
+        <div class="modal-backdrop" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.2);z-index:10000;"></div>
+        <div class="modal-dialog" style="position:fixed;top:10vh;left:50%;transform:translateX(-50%);z-index:10001;background:#fff;padding:1.5rem;border-radius:8px;min-width:600px;max-width:98vw;box-shadow:0 2px 16px #0002;">
+          <h5>GL Active</h5>
+          <form id="fa-type-search-form" autocomplete="off" style="margin-bottom:1rem;">
+            <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
+              <label style="min-width:110px;">Account ID <select id="fa-type-search-accountid-op"><option value="Like">Like</option></select></label>
+              <input type="text" id="fa-type-search-accountid" style="width:120px;max-width:100%;" />
+              <label style="min-width:110px;">Description <select id="fa-type-search-desc-op"><option value="Like">Like</option></select></label>
+              <input type="text" id="fa-type-search-desc" style="width:180px;max-width:100%;" />
+              <label style="min-width:130px;">GL Account Type <select id="fa-type-search-type-op"><option value="Like">Like</option></select></label>
+              <input type="text" id="fa-type-search-type" style="width:120px;max-width:100%;" />
+              <button type="submit" id="fa-type-search-btn">Search</button>
+            </div>
+          </form>
+          <div id="fa-type-search-results" style="max-height:250px;overflow:auto;border:1px solid #eee;"></div>
+          <div style="text-align:right;margin-top:1rem;">
+            <button id="fa-type-search-ok" disabled>OK</button>
+            <button id="fa-type-search-cancel">Cancel</button>
+          </div>
+        </div>
+      `;
+    document.body.appendChild(modal);
+
+  } else {
+    modal.style.display = '';
+  }
+
+  // Ensure all modal input fields and the search button are enabled (in case global logic disables them)
+  const modalInputs = modal.querySelectorAll('input, select, textarea, button');
+  modalInputs.forEach(input => { input.disabled = false; });
+  // Specifically ensure the search button is enabled
+  const searchBtn = modal.querySelector('#fa-type-search-btn');
+  if (searchBtn) searchBtn.disabled = false;
+
+  // Cancel button closes modal
+  modal.querySelector('#fa-type-search-cancel').onclick = () => { modal.style.display = 'none'; };
+
+  // Search logic
+  const form = modal.querySelector('#fa-type-search-form');
+  const resultsDiv = modal.querySelector('#fa-type-search-results');
+  let selectedRow = null;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    resultsDiv.innerHTML = 'Searching...';
+    const accountId = modal.querySelector('#fa-type-search-accountid').value.trim();
+    const desc = modal.querySelector('#fa-type-search-desc').value.trim();
+    const type = modal.querySelector('#fa-type-search-type').value.trim();
+    // Build AdvFilterString as per sample
+    let advFilter = `BankID='00' AND GLCategoryID<>''Main'' AND GLCategoryID='CONT'`;
+    if (accountId) advFilter += ` AND AccountID LIKE '%${accountId}%'`;
+    if (desc) advFilter += ` AND Description LIKE '%${desc}%'`;
+    if (type) advFilter += ` AND GLAccountTypeID LIKE '%${type}%'`;
+
+    const request = {
+      RequestID: "dbo.p_GetSearchResult",
+      FormId: "dbo.p_GetSearchResult",
+      RequestData: {
+        TableID: "GLActiveID",
+        AdvFilterString: advFilter,
+        WhereStmt: '',
+        PrevOrNext: 0,
+        RefID: null,
+        OperatorID: window.AuthService?.getSession?.().operatorId || 'TERESA_NYAATA',
+        ModuleID: 8155,
+        OurBranchID: window.Environment?.defaultOurBranchId || '0101',
+        SearchKey: '',
+        LanguageID: 'en'
+      },
+      RequestTime: new Date().toLocaleString("en-GB", { hour12: false }),
+      AppName: "PROJECT_KAIRO",
+      Checksum: ''
+    };
+
+    try {
+      if (!window.SearchService) {
+        resultsDiv.innerHTML = '<span style="color:red">SearchService not loaded</span>';
+        return;
+      }
+      const resp = await window.SearchService.search(request.RequestData);
+      if (resp && resp.success && resp.data && Array.isArray(resp.data.Details)) {
+        const rows = resp.data.Details;
+        if (rows.length === 0) {
+          resultsDiv.innerHTML = '<div style="padding:1rem;color:#888;">No results found.</div>';
+        } else {
+          let html = `<table style="width:100%;border-collapse:collapse;">`;
+          html += `<thead><tr style="background:#f5f5f5;"><th>AccountID</th><th>Description</th><th>GLAccountTypeID</th></tr></thead><tbody>`;
+          rows.forEach((row, idx) => {
+            html += `<tr data-row="${idx}" tabindex="0" style="cursor:pointer;">
+                <td>${row.AccountID || ''}</td>
+                <td>${row.Description || ''}</td>
+                <td>${row.GLAccountTypeID || ''}</td>
+              </tr>`;
+          });
+          html += `</tbody></table>`;
+          resultsDiv.innerHTML = html;
+          // Row selection
+          resultsDiv.querySelectorAll('tr[data-row]').forEach(tr => {
+            tr.onclick = () => {
+              if (selectedRow) selectedRow.classList.remove('selected');
+              selectedRow = tr;
+              selectedRow.classList.add('selected');
+              modal.querySelector('#fa-type-search-ok').disabled = false;
+            };
+          });
+        }
+      } else {
+        resultsDiv.innerHTML = '<span style="color:red">No results or error in response</span>';
+      }
+    } catch (err) {
+      resultsDiv.innerHTML = `<span style="color:red">Error: ${err.message}</span>`;
+    }
+  };
+
+  // OK button populates Account ID and Account Name fields on the main form
+  modal.querySelector('#fa-type-search-ok').onclick = () => {
+    if (!selectedRow) return;
+    const tds = selectedRow.querySelectorAll('td');
+
+    const pickedAccountId = tds[0] ? tds[0].textContent.trim() : '';
+    const pickedDescription = tds[1] ? tds[1].textContent.trim() : '';
+
+    const accountIdInput = qs('#AccountId');
+    if (accountIdInput) {
+      accountIdInput.value = pickedAccountId;
+      accountIdInput.dispatchEvent(new Event('input', { bubbles: true }));
+      accountIdInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    const accountNameInput = qs('#AccountName');
+    if (accountNameInput) {
+      accountNameInput.value = pickedDescription;
+      accountNameInput.dispatchEvent(new Event('input', { bubbles: true }));
+      accountNameInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    modal.style.display = 'none';
+  };
+}
+// Bind Account ID search button if present
+window.addEventListener("load", () => {
+  const accountIdSearchBtn = qs('.fa-gl-search');
+  if (accountIdSearchBtn) {
+    accountIdSearchBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openAccountIdSearchModal();
+    });
+  }
+});
 (() => {
   if (window.__kairoFixedAssetTypeLoaded) return;
   window.__kairoFixedAssetTypeLoaded = true;
@@ -27,14 +204,6 @@
     return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
-  function qs(sel, root = document) {
-    return root.querySelector(sel);
-  }
-
-  function qsa(sel, root = document) {
-    return Array.from(root.querySelectorAll(sel));
-  }
-
   function setToast(message, variant = "info") {
     const toast = qs("#fatToast");
     if (!toast) return;
@@ -53,23 +222,24 @@
     const form = qs("#fa-type-form");
     if (!form) return;
 
-    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
+      // Only Edit, Delete, and Back buttons should be enabled; all others disabled
+      const editBtn = qs('[data-fa-type-action="edit"]');
+      const deleteBtn = qs('[data-fa-type-action="delete"]');
+      const backBtn = qs('[data-fa-type-action="back"]');
+      const saveBtn = qs('[data-fa-type-action="save"]');
+      const cancelBtn = qs('[data-fa-type-action="cancel"]');
+      const addBtn = qs('[data-fa-type-action="add"]');
+      const updateBtn = qs('[data-fa-type-action="update"]');
 
-    qsa("input, select, textarea", form).forEach((el) => {
-      if (el.hasAttribute("data-always-enabled")) {
-        el.disabled = false;
-        return;
-      }
-      el.disabled = !isEditable;
-    });
+      // Disable all action buttons first
+      [editBtn, deleteBtn, backBtn, saveBtn, cancelBtn, addBtn, updateBtn].forEach(btn => {
+        if (btn) btn.disabled = true;
+      });
 
-    const saveBtn = qs('[data-fa-type-action="save"]');
-    const cancelBtn = qs('[data-fa-type-action="cancel"]');
-    const deleteBtn = qs('[data-fa-type-action="delete"]');
-
-    if (saveBtn) saveBtn.disabled = !isEditable;
-    if (cancelBtn) cancelBtn.disabled = false; // Always allow clearing the screen
-    if (deleteBtn) deleteBtn.disabled = (nextMode === MODES.ADD); // Disable delete only in Add mode
+      // Enable only Edit, Delete, Back
+      if (editBtn) editBtn.disabled = false;
+      if (deleteBtn) deleteBtn.disabled = false;
+      if (backBtn) backBtn.disabled = false;
   }
 
   function bindModeButtons() {
@@ -92,6 +262,12 @@
         const target = btn.getAttribute("data-fa-type-nav") || "";
         const label = btn.textContent?.trim() || target;
         if (target === "gl-interface") {
+          const typeId = (qs("#FixedAssetType")?.value || "").trim();
+          if (typeId) {
+            sessionStorage.setItem("kairo_fa_gl_relevant_id", typeId);
+          } else {
+            sessionStorage.removeItem("kairo_fa_gl_relevant_id");
+          }
           window.location.href = "fixed-asset-gl-interface.html";
           return;
         }

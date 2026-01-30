@@ -233,6 +233,20 @@
       const BASE_URL = "http://172.16.2.31:3306";
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
+
+    addEditClientAddress(requestData) {
+      const formId = "dbo.p_AddEditClientAddress";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    deleteClientAddress(requestData) {
+      const formId = "dbo.p_DeleteClientAddress";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
   };
 
   global.ClientService = ClientService;

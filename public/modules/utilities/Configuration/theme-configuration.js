@@ -1,200 +1,326 @@
 (function () {
+  // ==================== DOM ELEMENT SELECTORS ====================
   const resetBtn = document.querySelector("[data-action='reset']");
+  const cancelBtn = document.querySelector("[data-action='cancel']");
+  const applyThemeBtn = document.querySelector("[data-action='apply-theme-model']");
+  const sectionButtons = document.querySelectorAll("[data-section]");
+  const sections = document.querySelectorAll(".theme-config-section");
+
+  // Typography
   const fontFamilyEl = document.querySelector("[data-font-family]");
   const fontSizeEl = document.querySelector("[data-font-size]");
-  const unifiedCssEl = document.querySelector("[data-unified-css]");
-  const applyThemeBtn = document.querySelector("[data-action='apply-theme-model']");
+  const fontSizeDisplay = document.querySelector("[data-font-size-display]");
+  const headingLgEl = document.querySelector("[data-heading-lg]");
+  const headingLgDisplay = document.querySelector("[data-heading-lg-display]");
+  const headingSmEl = document.querySelector("[data-heading-sm]");
+  const headingSmDisplay = document.querySelector("[data-heading-sm-display]");
 
-  const formCanvasBgEl = document.querySelector("[data-color-form-canvas]");
-<<<<<<< HEAD
-=======
-  const pageBgEl = document.querySelector("[data-color-page-bg]");
-  const primaryColorEl = document.querySelector("[data-color-primary]");
-  const previewEl = document.getElementById("themePreview");
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
+  // Colors
+  const colorPrimaryEl = document.querySelector("[data-color-primary]");
+  const colorSecondaryEl = document.querySelector("[data-color-secondary]");
+  const colorAccentEl = document.querySelector("[data-color-accent]");
+  const colorTextEl = document.querySelector("[data-color-text]");
+  const colorPreviews = document.querySelectorAll("[data-color-preview]");
+
+  // Dashboard Background
+  const dashboardBgFileEl = document.querySelector("[data-dashboard-bg-file]");
+  const dashboardBgPreviewEl = document.querySelector("[data-dashboard-bg-preview]");
+  const dashboardBgColorEl = document.querySelector("[data-dashboard-bg-color]");
+  const dashboardBgTileEl = document.querySelector("[data-dashboard-bg-tile]");
+  const dashboardBgOpacityEl = document.querySelector("[data-dashboard-bg-opacity]");
+  const dashboardBgOpacityDisplay = document.querySelector("[data-dashboard-bg-opacity-display]");
+
+  // Client Icon
+  const clientIconFileEl = document.querySelector("[data-client-icon-file]");
+  const clientIconPreviewEl = document.querySelector("[data-client-icon-preview]");
+  const clientIconRetinaEl = document.querySelector("[data-client-icon-retina]");
+
+  // Label Alignment
+  const labelPositionEls = document.querySelectorAll("[data-label-position]");
+
+  // Background Image
+  const bgImageUrlEl = document.querySelector("[data-bg-image-url]");
+  const bgImageOpacityEl = document.querySelector("[data-bg-image-opacity]");
+  const bgImageTileEl = document.querySelector("[data-bg-image-tile]");
+  const opacityDisplay = document.querySelector("[data-opacity-display]");
+
+  // General
+  const unifiedCssEl = document.querySelector("[data-unified-css]");
+
+  // ==================== UTILITY FUNCTIONS ====================
 
   function getThemeApi() {
-    // Prefer the dashboard (parent) theme engine so changes apply system-wide.
-    if (window.parent && window.parent !== window && window.parent.KairoTheme) return window.parent.KairoTheme;
+    if (window.parent && window.parent !== window && window.parent.KairoTheme) {
+      return window.parent.KairoTheme;
+    }
     return window.KairoTheme;
   }
 
-  function getThemeEventTarget() {
-    return window.parent && window.parent !== window ? window.parent : window;
-  }
-
-  function syncTypography(fontFamily, fontSize) {
-    if (fontFamilyEl) fontFamilyEl.value = fontFamily;
-    if (fontSizeEl) fontSizeEl.value = fontSize;
-  }
-
-  function syncAccountMaintenance(model) {
-    if (!model) return;
-    if (formCanvasBgEl) {
-      const raw = model.formCanvasBg || "#f4f5f7";
-      formCanvasBgEl.value = String(raw).trim().toLowerCase();
+  function setCSSVariable(varName, value) {
+    if (value) {
+      document.documentElement.style.setProperty(varName, value);
     }
-<<<<<<< HEAD
-=======
-    if (pageBgEl) {
-      const raw = model.bgStart || "#ffffff";
-      pageBgEl.value = String(raw).trim().toLowerCase();
-    }
-    if (primaryColorEl) {
-      const raw = model.primary || "#27ae60";
-      primaryColorEl.value = String(raw).trim().toLowerCase();
-    }
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
   }
 
   function getDefaultThemeModel() {
-    const core = window.KairoThemeCore || (window.parent && window.parent.KairoThemeCore);
-    if (!core || typeof core.normalizeThemeModel !== "function") {
-      return { formCanvasBg: "#f4f5f7", fontFamily: "Montserrat, sans-serif", fontSize: "14px" };
+    return {
+      fontFamily: "system-ui, -apple-system, sans-serif",
+      fontSize: "14px",
+      headingLg: "32px",
+      headingSm: "20px",
+      primaryColor: "#27ae60",
+      secondaryColor: "#2980b9",
+      accentColor: "#e74c3c",
+      textColor: "#2c3e50",
+      dashboardBgColor: "#ffffff",
+      dashboardBgTile: false,
+      dashboardBgOpacity: 100,
+      clientIconRetina: false,
+      labelPosition: "top",
+      bgImageUrl: "",
+      bgImageOpacity: 30,
+      bgImageTile: false,
+      unifiedCss: true
+    };
+  }
+
+  // ==================== SECTION NAVIGATION ====================
+
+  function showSection(sectionName) {
+    // Hide all sections
+    sections.forEach(section => {
+      section.style.display = 'none';
+      section.classList.remove('active');
+    });
+
+    // Show selected section
+    const selected = document.querySelector(`[data-section="${sectionName}"][class*="theme-config-section"]`);
+    if (selected) {
+      selected.style.display = 'block';
+      selected.classList.add('active');
     }
 
-    return core.normalizeThemeModel({}, { presetId: "nimble" });
+    // Update button styling
+    sectionButtons.forEach(btn => {
+      if (btn.dataset.section === sectionName && !btn.dataset.action) {
+        btn.classList.add('active');
+      } else if (!btn.dataset.action) {
+        btn.classList.remove('active');
+      }
+    });
   }
 
-  function syncUnifiedCss(enabled) {
-    if (unifiedCssEl) unifiedCssEl.checked = !!enabled;
+  // ==================== FILE UPLOAD HANDLERS ====================
+
+  function handleFileUpload(fileInput, previewEl) {
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const dataURL = event.target.result;
+          previewEl.src = dataURL;
+          previewEl.classList.add("show");
+          sessionStorage.setItem(fileInput.dataset.clientIconFile || "bgFile", dataURL);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
   }
+
+  // ==================== UPDATE DISPLAY VALUES ====================
+
+  function updateDisplayValues() {
+    if (fontSizeEl && fontSizeDisplay) {
+      fontSizeDisplay.textContent = fontSizeEl.value;
+    }
+    if (headingLgEl && headingLgDisplay) {
+      headingLgDisplay.textContent = headingLgEl.value;
+    }
+    if (headingSmEl && headingSmDisplay) {
+      headingSmDisplay.textContent = headingSmEl.value;
+    }
+    if (dashboardBgOpacityEl && dashboardBgOpacityDisplay) {
+      dashboardBgOpacityDisplay.textContent = dashboardBgOpacityEl.value;
+    }
+    if (bgImageOpacityEl && opacityDisplay) {
+      opacityDisplay.textContent = bgImageOpacityEl.value;
+    }
+  }
+
+  // ==================== SYNC UI TO MODEL ====================
+
+  function syncUI(model) {
+    if (!model) return;
+
+    // Typography
+    if (fontFamilyEl) fontFamilyEl.value = model.fontFamily || "system-ui, -apple-system, sans-serif";
+    if (fontSizeEl) fontSizeEl.value = model.fontSize ? parseInt(model.fontSize) : 14;
+    if (headingLgEl) headingLgEl.value = model.headingLg ? parseInt(model.headingLg) : 32;
+    if (headingSmEl) headingSmEl.value = model.headingSm ? parseInt(model.headingSm) : 20;
+
+    // Colors
+    if (colorPrimaryEl) colorPrimaryEl.value = model.primaryColor || "#27ae60";
+    if (colorSecondaryEl) colorSecondaryEl.value = model.secondaryColor || "#2980b9";
+    if (colorAccentEl) colorAccentEl.value = model.accentColor || "#e74c3c";
+    if (colorTextEl) colorTextEl.value = model.textColor || "#2c3e50";
+
+    // Dashboard Background
+    if (dashboardBgColorEl) dashboardBgColorEl.value = model.dashboardBgColor || "#ffffff";
+    if (dashboardBgTileEl) dashboardBgTileEl.checked = model.dashboardBgTile || false;
+    if (dashboardBgOpacityEl) dashboardBgOpacityEl.value = model.dashboardBgOpacity || 100;
+
+    // Client Icon
+    if (clientIconRetinaEl) clientIconRetinaEl.checked = model.clientIconRetina || false;
+
+    // Label Position
+    if (model.labelPosition && labelPositionEls.length > 0) {
+      labelPositionEls.forEach(el => {
+        el.checked = el.value === model.labelPosition;
+      });
+    }
+
+    // Background Image
+    if (bgImageUrlEl && model.bgImageUrl) bgImageUrlEl.value = model.bgImageUrl;
+    if (bgImageOpacityEl && model.bgImageOpacity !== undefined) bgImageOpacityEl.value = model.bgImageOpacity;
+    if (bgImageTileEl) bgImageTileEl.checked = model.bgImageTile || false;
+
+    // General
+    if (unifiedCssEl) unifiedCssEl.checked = model.unifiedCss !== false;
+
+    updateDisplayValues();
+  }
+
+  // ==================== INITIALIZE ====================
 
   async function init() {
+    const defaults = getDefaultThemeModel();
     const api = getThemeApi();
 
-    const defaults = getDefaultThemeModel();
-
-    if (api && typeof api.getTypography === "function") {
-      const t = api.getTypography();
-      syncTypography(t.fontFamily || defaults.fontFamily || "Montserrat, sans-serif", t.fontSize || defaults.fontSize || "14px");
-    } else {
-      syncTypography(defaults.fontFamily || "Montserrat, sans-serif", defaults.fontSize || "14px");
-    }
-
+    // Load current theme if available
+    let currentModel = defaults;
     if (api && typeof api.getThemeModel === "function") {
-      const model = api.getThemeModel();
-      syncAccountMaintenance(model || defaults);
-    } else {
-      syncAccountMaintenance(defaults);
+      const saved = api.getThemeModel();
+      if (saved) {
+        currentModel = { ...defaults, ...saved };
+      }
     }
 
-    if (api && typeof api.getUnifiedCssEnabled === "function") {
-      syncUnifiedCss(api.getUnifiedCssEnabled());
+    // Sync UI to model
+    syncUI(currentModel);
+
+    // ==================== SIDEBAR NAVIGATION ====================
+    sectionButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = btn.dataset.section;
+        if (section && !btn.dataset.action) {
+          showSection(section);
+        }
+      });
+    });
+
+    // ==================== FILE UPLOAD HANDLERS ====================
+    if (dashboardBgFileEl) {
+      handleFileUpload(dashboardBgFileEl, dashboardBgPreviewEl);
+    }
+    if (clientIconFileEl) {
+      handleFileUpload(clientIconFileEl, clientIconPreviewEl);
     }
 
+    // ==================== LIVE DISPLAY UPDATES ====================
+    if (fontSizeEl) fontSizeEl.addEventListener("input", updateDisplayValues);
+    if (headingLgEl) headingLgEl.addEventListener("input", updateDisplayValues);
+    if (headingSmEl) headingSmEl.addEventListener("input", updateDisplayValues);
+    if (dashboardBgOpacityEl) dashboardBgOpacityEl.addEventListener("input", updateDisplayValues);
+    if (bgImageOpacityEl) bgImageOpacityEl.addEventListener("input", updateDisplayValues);
+
+    // ==================== APPLY THEME BUTTON ====================
     if (applyThemeBtn) {
-      applyThemeBtn.addEventListener("click", () => {
+      applyThemeBtn.addEventListener("click", async () => {
         const themeApi = getThemeApi();
-        if (!themeApi) return;
-
-        if (typeof themeApi.setUnifiedCssEnabled === "function") {
-          themeApi.setUnifiedCssEnabled(unifiedCssEl ? unifiedCssEl.checked : true);
+        if (!themeApi) {
+          alert("Theme API not available");
+          return;
         }
 
-        if (typeof themeApi.setThemeModel === "function") {
-          const next = themeApi.setThemeModel({
-            fontFamily: fontFamilyEl ? fontFamilyEl.value : undefined,
-            fontSize: fontSizeEl ? fontSizeEl.value : undefined,
+        const selectedLabel = Array.from(labelPositionEls).find(el => el.checked);
 
-            // Account Maintenance + embedded Data Entry/View
-<<<<<<< HEAD
-            formCanvasBg: formCanvasBgEl ? formCanvasBgEl.value : undefined
-=======
-            formCanvasBg: formCanvasBgEl ? formCanvasBgEl.value : undefined,
-            // Map page background to bg stops for gradient
-            bgStart: pageBgEl ? pageBgEl.value : undefined,
-            bgMid: pageBgEl ? pageBgEl.value : undefined,
-            bgEnd: pageBgEl ? pageBgEl.value : undefined,
-            // Primary button color
-            primary: primaryColorEl ? primaryColorEl.value : undefined
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
-          });
-          syncTypography(next.fontFamily || "Montserrat, sans-serif", next.fontSize || "14px");
-          syncAccountMaintenance(next);
-        } else if (typeof themeApi.setTypography === "function") {
-          // Backward compatible fallback
-          themeApi.setTypography({
-            fontFamily: fontFamilyEl ? fontFamilyEl.value : undefined,
-            fontSize: fontSizeEl ? fontSizeEl.value : undefined
-          });
+        const themeModel = {
+          fontFamily: fontFamilyEl ? fontFamilyEl.value : undefined,
+          fontSize: fontSizeEl ? (fontSizeEl.value + "px") : undefined,
+          headingLg: headingLgEl ? (headingLgEl.value + "px") : undefined,
+          headingSm: headingSmEl ? (headingSmEl.value + "px") : undefined,
+          primaryColor: colorPrimaryEl ? colorPrimaryEl.value : undefined,
+          secondaryColor: colorSecondaryEl ? colorSecondaryEl.value : undefined,
+          accentColor: colorAccentEl ? colorAccentEl.value : undefined,
+          textColor: colorTextEl ? colorTextEl.value : undefined,
+          dashboardBgColor: dashboardBgColorEl ? dashboardBgColorEl.value : undefined,
+          dashboardBgOpacity: dashboardBgOpacityEl ? parseInt(dashboardBgOpacityEl.value) : undefined,
+          dashboardBgTile: dashboardBgTileEl ? dashboardBgTileEl.checked : undefined,
+          clientIconRetina: clientIconRetinaEl ? clientIconRetinaEl.checked : undefined,
+          labelPosition: selectedLabel ? selectedLabel.value : "top",
+          bgImageUrl: bgImageUrlEl ? bgImageUrlEl.value : undefined,
+          bgImageOpacity: bgImageOpacityEl ? parseInt(bgImageOpacityEl.value) : undefined,
+          bgImageTile: bgImageTileEl ? bgImageTileEl.checked : undefined,
+          unifiedCss: unifiedCssEl ? unifiedCssEl.checked : true
+        };
+
+        try {
+          // Use local KairoTheme API
+          if (typeof themeApi.setThemeModel === "function") {
+            themeApi.setThemeModel(themeModel);
+            alert("Theme settings applied successfully!");
+            
+            // Update CSS variables for immediate visual feedback
+            setCSSVariable('--primary-color', themeModel.primaryColor);
+            setCSSVariable('--secondary-color', themeModel.secondaryColor);
+            setCSSVariable('--accent-color', themeModel.accentColor);
+            setCSSVariable('--text-color', themeModel.textColor);
+            setCSSVariable('--dashboard-bg', themeModel.dashboardBgColor);
+          } else {
+            alert("Theme API setThemeModel method not available");
+          }
+        } catch (error) {
+          console.error("Theme apply error:", error);
+          alert("Error applying theme: " + error.message);
         }
       });
     }
-<<<<<<< HEAD
-=======
-    // Live preview updates
-    const applyPreview = () => {
-      if (!previewEl) return;
-      const fontFamily = fontFamilyEl ? fontFamilyEl.value : undefined;
-      const fontSize = fontSizeEl ? fontSizeEl.value : undefined;
-      const pageBg = pageBgEl ? pageBgEl.value : undefined;
-      const primary = primaryColorEl ? primaryColorEl.value : undefined;
-      if (fontFamily) previewEl.style.fontFamily = fontFamily;
-      if (fontSize) previewEl.style.fontSize = fontSize;
-      if (pageBg) previewEl.style.background = pageBg;
-      if (primary) {
-        // Update primary button color within preview
-        previewEl.querySelectorAll('.btn-primary').forEach(btn => {
-          btn.style.backgroundColor = primary;
-          btn.style.borderColor = primary;
-          btn.style.color = '#ffffff';
-        });
-      }
-    };
-    [fontFamilyEl, fontSizeEl, pageBgEl, primaryColorEl, formCanvasBgEl].forEach(el => {
-      if (!el) return;
-      el.addEventListener('input', applyPreview);
-      el.addEventListener('change', applyPreview);
-    });
-    applyPreview();
->>>>>>> d5a041ff34cb0b1512ae1104e1ef03a5405924c0
 
-    resetBtn.addEventListener("click", () => {
-      if (api && typeof api.setTypography === "function") {
-        api.setTypography({
-          fontFamily: api.DEFAULT_FONT_FAMILY || "Montserrat, sans-serif",
-          fontSize: api.DEFAULT_FONT_SIZE || "14px"
-        });
-      }
+    // ==================== RESET BUTTON ====================
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        syncUI(defaults);
+        const api = getThemeApi();
+        if (api && typeof api.setThemeModel === "function") {
+          api.setThemeModel(defaults);
+        }
+        alert("Theme reset to default");
+      });
+    }
 
-      if (api && typeof api.setThemeModel === "function") {
-        // Reset colors to the default model
-        const next = api.setThemeModel({});
-        syncAccountMaintenance(next);
-      } else {
-        syncAccountMaintenance(defaults);
-      }
+    // ==================== CANCEL BUTTON ====================
+    if (cancelBtn) {
+      cancelBtn.addEventListener("click", () => {
+        if (window.parent && window.parent !== window) {
+          const modal = window.parent.bootstrap?.Modal.getInstance(
+            window.parent.document.getElementById("themeConfigurationModal")
+          );
+          if (modal) modal.hide();
+        }
+      });
+    }
 
-      if (api && typeof api.setUnifiedCssEnabled === "function") {
-        api.setUnifiedCssEnabled(api.DEFAULT_UNIFIED_CSS !== undefined ? api.DEFAULT_UNIFIED_CSS : true);
-      }
-
-      syncTypography(api && api.DEFAULT_FONT_FAMILY ? api.DEFAULT_FONT_FAMILY : "Montserrat, sans-serif", api && api.DEFAULT_FONT_SIZE ? api.DEFAULT_FONT_SIZE : "14px");
-      syncUnifiedCss(api && api.DEFAULT_UNIFIED_CSS !== undefined ? api.DEFAULT_UNIFIED_CSS : true);
-    });
-
-    const evtTarget = getThemeEventTarget();
-
-    evtTarget.addEventListener("kairo-typography-changed", (event) => {
-      if (event && event.detail) {
-        syncTypography(event.detail.fontFamily || "Montserrat, sans-serif", event.detail.fontSize || "14px");
-      }
-    });
-
-    evtTarget.addEventListener("kairo-unified-css-changed", (event) => {
-      if (event && event.detail) {
-        syncUnifiedCss(event.detail.enabled);
-      }
-    });
-
-    evtTarget.addEventListener("kairo-theme-model-changed", (event) => {
-      if (event && event.detail && event.detail.model) {
-        syncTypography(event.detail.model.fontFamily || "Montserrat, sans-serif", event.detail.model.fontSize || "14px");
-        syncAccountMaintenance(event.detail.model);
-      }
-    });
+    // Show first section by default
+    showSection('typography');
   }
 
-  init();
+  // Initialize on DOM ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();
+
