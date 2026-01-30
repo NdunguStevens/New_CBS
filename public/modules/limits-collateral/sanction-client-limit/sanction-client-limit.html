@@ -42,9 +42,10 @@
           <div class="form-row two-col">
             <div class="col">
               <label class="label-blue">Sanctioned Date</label>
-              <select id="SanctionedDate" class="input-full">
-                <option value="">--Select--</option>
-              </select>
+              <div class="lookup-group">
+                <input type="text" id="SanctionedDate" class="input-full" data-date-picker>
+                <button class="btn-lookup btn-calendar" type="button"><i class="bi bi-calendar3"></i></button>
+              </div>
             </div>
             <div class="col">
               <label class="label-blue">Sanctioned Limit</label>
@@ -130,15 +131,17 @@
             </div>
             <div class="col">
               <label>Effective Date</label>
-              <select id="EffectiveDate" class="input-full">
-                <option value="">--Select--</option>
-              </select>
+              <div class="lookup-group">
+                <input type="text" id="EffectiveDate" class="input-full" data-date-picker>
+                <button class="btn-lookup btn-calendar" type="button"><i class="bi bi-calendar3"></i></button>
+              </div>
             </div>
             <div class="col">
               <label>Expiry Date</label>
-              <select id="ExpiryDate" class="input-full">
-                <option value="">--Select--</option>
-              </select>
+              <div class="lookup-group">
+                <input type="text" id="ExpiryDate" class="input-full" data-date-picker>
+                <button class="btn-lookup btn-calendar" type="button"><i class="bi bi-calendar3"></i></button>
+              </div>
             </div>
           </div>
 

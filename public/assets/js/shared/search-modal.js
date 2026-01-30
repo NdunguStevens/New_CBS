@@ -38,17 +38,17 @@
         const closeBtn = document.getElementById(`${this.prefix}-close`);
         const okBtn = document.getElementById(`${this.prefix}-ok`);
         const searchBtn = document.getElementById(`${this.prefix}-search-btn`);
-        
+
         console.log(`[SearchModal] Wiring buttons - close: ${!!closeBtn}, ok: ${!!okBtn}, search: ${!!searchBtn}`);
-        
+
         if (closeBtn) closeBtn.addEventListener('click', () => this.close());
         if (okBtn) okBtn.addEventListener('click', () => this.close());
         if (searchBtn) searchBtn.addEventListener('click', () => this.executeSearch());
-        
+
         this.modalEl.addEventListener('click', (e) => {
           if (e.target === this.modalEl) this.close();
         });
-        
+
         console.log(`[SearchModal] Modal created successfully with prefix: ${this.prefix}`);
       } catch (error) {
         console.error('[SearchModal] Failed to create modal:', error);
@@ -82,18 +82,18 @@
 
     async open(config) {
       console.log('[SearchModal] open() called with config:', config?.tableID);
-      
+
       // Wait for modal to be ready before opening
       await this.modalReady;
-      
+
       if (!this.modalEl) {
         console.error('[SearchModal] Modal element not available after waiting');
         this.onError('Search modal failed to initialize');
         return;
       }
-      
+
       console.log('[SearchModal] Modal element ready:', this.modalEl.id);
-      
+
       this.currentConfig = config;
       // Set modal title if provided in config
       const titleEl = document.getElementById(`${this.prefix}-title`);
@@ -155,13 +155,14 @@
     }
 
     buildWhereStmt(baseWhere) {
-      const criteriaInputs = document.querySelectorAll(`[data-search-field]`);
+      if (!this.modalEl) return baseWhere || '';
+      const criteriaInputs = this.modalEl.querySelectorAll(`[data-search-field]`);
       const filters = [];
       criteriaInputs.forEach(input => {
         const value = input.value?.trim();
         if (value) {
           const column = input.dataset.searchColumn;
-          const mode = document.querySelector(`[data-search-mode="${input.dataset.searchField}"]`)?.value || 'Like';
+          const mode = this.modalEl.querySelector(`[data-search-mode="${input.dataset.searchField}"]`)?.value || 'Like';
           const sanitized = value.replace(/'/g, "''");
           filters.push(mode === 'Exact' ? `${column} = '${sanitized}'` : `${column} LIKE '%${sanitized}%'`);
         }

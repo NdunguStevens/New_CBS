@@ -27,7 +27,7 @@
      * @returns {Promise} API response
      */
     createCollateralType(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_CreateCollateralType", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditCollateralTypes", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -37,7 +37,17 @@
      * @returns {Promise} API response
      */
     updateCollateralType(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_UpdateCollateralType", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditCollateralTypes", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Add supervision data
+     * @param {Object} requestData - Supervision data
+     * @returns {Promise} API response
+     */
+    addSupervisionData(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddSupervionData", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -47,7 +57,7 @@
      * @returns {Promise} API response
      */
     deleteCollateralType(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteCollateralType", requestData);
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteCollateralTypes", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -74,6 +84,9 @@
      */
     createLimitClient(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClients", requestData);
+      if (requestData.OurBranchID) envelope.OurBranchID = requestData.OurBranchID;
+      if (requestData.ClientID) envelope.ClientID = requestData.ClientID;
+      if (requestData.LimitID) envelope.LimitID = requestData.LimitID;
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -84,6 +97,9 @@
      */
     addClientLimit(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClients", requestData);
+      if (requestData.OurBranchID) envelope.OurBranchID = requestData.OurBranchID;
+      if (requestData.ClientID) envelope.ClientID = requestData.ClientID;
+      if (requestData.LimitID) envelope.LimitID = requestData.LimitID;
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -94,6 +110,9 @@
      */
     updateLimitClient(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClients", requestData);
+      if (requestData.OurBranchID) envelope.OurBranchID = requestData.OurBranchID;
+      if (requestData.ClientID) envelope.ClientID = requestData.ClientID;
+      if (requestData.LimitID) envelope.LimitID = requestData.LimitID;
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
@@ -199,6 +218,23 @@
      */
     getNextLimitId(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetNextLimitID", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Update limit client details (product-wise limits) using JSON array
+     * @param {Object} requestData - Request parameters
+     * @param {string} requestData.OurBranchID - Branch ID
+     * @param {string} requestData.ClientID - Client ID
+     * @param {string} requestData.LimitID - Limit ID
+     * @param {number} requestData.RefNo - Reference Number
+     * @param {string} requestData.LimitDetails - JSON string array of product limits
+     * @param {string} requestData.OperatorID - Operator ID
+     * @param {number} requestData.NewRecord - 0 for update, 1 for new
+     * @returns {Promise} API response
+     */
+    updateLimitClientDetails(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLimitClientsDetails", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };

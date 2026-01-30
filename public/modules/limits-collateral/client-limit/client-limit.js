@@ -272,6 +272,62 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function clearForm() {
+        // Clear all input fields
+        setElValue(els.limitId, '');
+        setElValue(els.referenceNo, '');
+        setElValue(els.clientId, '');
+        setElValue(els.clientName, '');
+        setElValue(els.currencyId, '');
+        setElValue(els.currencyName, '');
+        setElValue(els.limitLevel, '');
+        setElValue(els.effectiveDate, '');
+        setElValue(els.expiryDate, '');
+        setElValue(els.sanctionedDate, '');
+        setElValue(els.sanctionedLimit, '');
+        setElValue(els.drawingPower, '');
+        setElValue(els.remarks, '');
+
+        // Reset dropdowns to default
+        if (els.limitType) els.limitType.selectedIndex = 0;
+        if (els.dpDefinition) els.dpDefinition.selectedIndex = 0;
+
+        // Clear BTS fields
+        setElValue(els.netCollateral, '');
+        setElValue(els.status, '');
+        setElValue(els.totalApportioned, '');
+        setElValue(els.withdrawnDate, '');
+        setElValue(els.withdrawnReason, '');
+        setElValue(els.createdBy, '');
+        setElValue(els.modifiedBy, '');
+        setElValue(els.supervisedBy, '');
+        setElValue(els.createdOn, '');
+        setElValue(els.modifiedOn, '');
+        setElValue(els.supervisedOn, '');
+
+        // Clear grids
+        const limitDetailsBody = document.getElementById('LimitDetailsTableBody');
+        if (limitDetailsBody) limitDetailsBody.innerHTML = '';
+
+        const collateralDetailsBody = document.getElementById('CollateralDetailsTableBody');
+        if (collateralDetailsBody) collateralDetailsBody.innerHTML = '';
+
+        // Clear collateral form fields
+        clearCollateralForm();
+
+        // Reset state
+        currentData = null;
+        currentGridRows = [];
+        collateralRecords = [];
+
+        // Hide containers
+        if (els.limitDetailsContainer) els.limitDetailsContainer.style.display = 'none';
+        if (els.limitDetailsActions) els.limitDetailsActions.style.display = 'none';
+        if (els.collateralContainer) els.collateralContainer.style.display = 'none';
+
+        console.log('[ClientLimit] Form cleared');
+    }
+
     function populateFormAndGrid(respData) {
         if (!respData) return;
 
@@ -303,8 +359,10 @@ document.addEventListener('DOMContentLoaded', function () {
         setElValue(els.sanctionedDate, parseDate(coalesceValue(d.SanctionedDate, d.sanctioneddate)));
         setDropdownValue(els.dpDefinition, coalesceValue(d.DPDefinitionID, d.DpDefinitionID, d.DPDefinition, d.dpdefinitionid, "Sanctioned Limit"));
 
-        // After setting DP Definition, trigger the UI state logic
-        void handleDerivedCollateralGeneration();
+        // After setting DP Definition, trigger the change event to show/hide appropriate grids
+        if (els.dpDefinition) {
+            els.dpDefinition.dispatchEvent(new Event('change'));
+        }
 
         // Amounts
         setElValue(els.sanctionedLimit, formatNum(coalesceValue(d.Sanctionedlimit, d.SanctionedLimit, d.sanctionedlimit)));
@@ -323,21 +381,18 @@ document.addEventListener('DOMContentLoaded', function () {
         setElValue(els.modifiedOn, coalesceValue(d.ModifiedOn, d.modifiedon, ""));
 
         // Limit Details Table (The Grid)
-        // Usually, Details01 contains the full list for the grid
-        const gridRows = (Array.isArray(details01) && details01.length > 0) ? details01 :
-            (Array.isArray(details) && details.length > 1) ? details : [];
-
-
-        if (gridRows.length > 0) {
-            renderLimitDetailsGrid(gridRows);
-        } else {
-            void loadLimitClientDetails();
-        }
+        // We always fetch the specific details for the grid because the main 'getLimitClients' 
+        // response often contains incomplete or summary data in Details01.
+        // This ensures we match the legacy application's behavior.
+        void loadLimitClientDetails();
 
         currentData = d;
     }
 
-    function renderLimitDetailsGrid(rows) {
+    let currentGridRows = [];
+
+    function renderLimitDetailsGrid(rows, isEditable = false) {
+        currentGridRows = rows || []; // Update global store
         const tbody = document.getElementById('LimitDetailsTableBody');
         if (!tbody) return;
         tbody.innerHTML = '';
@@ -346,20 +401,74 @@ document.addEventListener('DOMContentLoaded', function () {
             tbody.innerHTML = '<tr><td colspan="8" class="text-center">No limit details found.</td></tr>';
             return;
         }
-        list.forEach(row => {
+
+        const getVal = (obj, key) => {
+            if (!obj) return '';
+            return obj[key] ||
+                obj[key.toLowerCase()] ||
+                obj[key.toUpperCase()] ||
+                obj[key.charAt(0).toLowerCase() + key.slice(1)] ||
+                '';
+        };
+
+        const getNum = (obj, key) => formatNum(getVal(obj, key));
+
+        list.forEach((row, index) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${row.LimitID || ''}</td>
-                <td>${row.ProductID || ''}</td>
-                <td class="text-right">${formatNum(row.LimitAmount)}</td>
-                <td class="text-right">${formatNum(row.UtilizedAmount)}</td>
-                <td class="text-center">${row.LimitTypeID || ''}</td>
-                <td class="text-center">${row.LimitStatusID || ''}</td>
-                <td>${row.WithdrawnBy || ''}</td>
-                <td>${row.WithdrawnReason || ''}</td>
-            `;
+
+            if (!isEditable) {
+                // Read-only mode
+                tr.innerHTML = `
+                    <td>${getVal(row, 'LimitID')}</td>
+                    <td>${getVal(row, 'ProductID')}</td>
+                    <td class="text-right">${getNum(row, 'LimitAmount')}</td>
+                    <td class="text-right">${getNum(row, 'UtilizedAmount')}</td>
+                    <td class="text-center">${getVal(row, 'LimitTypeID')}</td>
+                    <td class="text-center">${getVal(row, 'LimitStatusID')}</td>
+                    <td>${getVal(row, 'WithdrawnBy')}</td>
+                    <td>${getVal(row, 'WithdrawnReason')}</td>
+                `;
+            } else {
+                // Editable mode
+                const limitAmount = getVal(row, 'LimitAmount');
+                const limitType = getVal(row, 'LimitTypeID');
+                const limitStatus = getVal(row, 'LimitStatusID');
+
+                tr.innerHTML = `
+                    <td>${getVal(row, 'LimitID')}</td>
+                    <td>${getVal(row, 'ProductID')}</td>
+                    <td class="text-right">
+                        <input type="text" class="form-control form-control-sm text-right money-field" 
+                               value="${formatNum(limitAmount)}" 
+                               data-row-index="${index}" data-field="LimitAmount">
+                    </td>
+                    <td class="text-right">${getNum(row, 'UtilizedAmount')}</td>
+                    <td class="text-center">
+                        <select class="form-select form-select-sm" data-row-index="${index}" data-field="LimitTypeID">
+                            <option value="Revolving" ${limitType === 'Revolving' || limitType === 'R' ? 'selected' : ''}>Revolving</option>
+                            <option value="Non Revolving" ${limitType === 'Non Revolving' || limitType === 'N' ? 'selected' : ''}>Non Revolving</option>
+                        </select>
+                    </td>
+                    <td class="text-center">
+                        <select class="form-select form-select-sm" data-row-index="${index}" data-field="LimitStatusID">
+                            <option value="A" ${limitStatus === 'A' || limitStatus === 'Active' || limitStatus === 'Activate' ? 'selected' : ''}>Activate</option>
+                            <option value="I" ${limitStatus === 'I' || limitStatus === 'Inactive' || limitStatus === 'Deactivate' ? 'selected' : ''}>Deactivate</option>
+                        </select>
+                    </td>
+                    <td>${getVal(row, 'WithdrawnBy')}</td>
+                    <td>${getVal(row, 'WithdrawnReason')}</td>
+                `;
+            }
             tbody.appendChild(tr);
         });
+
+        // Re-attach money field listeners if editable
+        if (isEditable) {
+            tbody.querySelectorAll('.money-field').forEach(f => {
+                f.addEventListener('blur', function () { if (this.value) this.value = formatNum(this.value); });
+                f.addEventListener('focus', function () { if (this.value) this.value = this.value.replace(/,/g, ''); });
+            });
+        }
     }
 
     async function loadLimitClientDetails() {
@@ -375,20 +484,31 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         try {
-            const resp = await LimitsCollateralService.getLimitClientDetails({
+            const requestData = {
                 OurBranchID: els.branchId?.value || getCurrentBranchId(),
                 ClientID: clientId,
                 LimitID: (els.limitId?.value || '').trim() || 'N',
                 OperatorID: getCurrentOperatorId()
-            });
+            };
 
+            const resp = await LimitsCollateralService.getLimitClientDetails(requestData);
 
             if (resp.success) {
-                const rows = resp.data || resp.Details || [];
+                // Handle various response structures
+                let rows = [];
+                if (Array.isArray(resp.data)) {
+                    rows = resp.data;
+                } else if (resp.data) {
+                    rows = resp.data.Details || resp.data.Details01 || resp.data.details || [];
+                }
                 renderLimitDetailsGrid(rows);
             } else {
+                console.warn('[ClientLimit] getLimitClientDetails failed:', resp.message);
+                renderLimitDetailsGrid([]);
             }
         } catch (err) {
+            console.error('[ClientLimit] Error loading details:', err);
+            renderLimitDetailsGrid([]);
         }
     }
 
@@ -499,7 +619,30 @@ document.addEventListener('DOMContentLoaded', function () {
         btnNext: document.getElementById('btnNext'),
 
         // UI Helpers
-        toast: document.getElementById('formToast')
+        toast: document.getElementById('formToast'),
+
+        // Limit Details Actions
+        btnAlterLimit: document.getElementById('btnAlterLimit'),
+        btnUpdateLimit: document.getElementById('btnUpdateLimit'),
+        limitDetailsContainer: document.getElementById('LimitDetailsContainer'),
+        limitDetailsActions: document.getElementById('LimitDetailsActions'),
+
+        // Collateral Details Elements
+        collateralId: document.getElementById('CollateralId'),
+        collateralRefNo: document.getElementById('CollateralRefNo'),
+        apportionedRatio: document.getElementById('ApportionedRatio'),
+        collateralMargin: document.getElementById('CollateralMargin'),
+        apportionedValue: document.getElementById('ApportionedValue'),
+        apportionedCollateralValue: document.getElementById('ApportionedCollateralValue'),
+        assignedDate: document.getElementById('AssignedDate'),
+        limitCollateralValue: document.getElementById('LimitCollateralValue'),
+
+        btnCollateralNew: document.getElementById('btnCollateralNew'),
+        btnCollateralAlter: document.getElementById('btnCollateralAlter'),
+        btnCollateralUpdate: document.getElementById('btnCollateralUpdate'),
+        btnCollateralRemove: document.getElementById('btnCollateralRemove'),
+        btnCollateralClear: document.getElementById('btnCollateralClear'),
+        btnCollateralWithdraw: document.getElementById('btnCollateralWithdraw')
     };
 
     // --- Data Logic ---
@@ -522,12 +665,23 @@ document.addEventListener('DOMContentLoaded', function () {
         if (els.btnCancel) els.btnCancel.disabled = isView;
         if (els.btnWithdraw) els.btnWithdraw.disabled = isAdd || !currentData;
 
+        // Collateral Buttons
+        const colButtons = [
+            els.btnCollateralNew, els.btnCollateralAlter, els.btnCollateralRemove,
+            els.btnCollateralClear, els.btnCollateralWithdraw
+        ];
+        colButtons.forEach(btn => { if (btn) btn.disabled = isView; });
+
         // Form Fields
         const fields = [
             els.branchId, els.limitId, els.referenceNo, els.clientId, els.currencyId,
             els.limitLevel, els.limitType, els.effectiveDate, els.expiryDate,
             els.sanctionedDate, els.dpDefinition, els.sanctionedLimit,
-            els.drawingPower, els.remarks
+            els.drawingPower, els.remarks,
+            // Collateral fields
+            els.collateralId, els.collateralRefNo, els.apportionedRatio,
+            els.collateralMargin, els.apportionedValue, els.apportionedCollateralValue,
+            els.assignedDate, els.limitCollateralValue
         ];
 
         const editableInView = new Set([
@@ -1201,6 +1355,191 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ═══════════════════════════════════════════════════════════════
+    // COLLATERAL DETAILS TABLE MANAGEMENT
+    // ═══════════════════════════════════════════════════════════════
+
+    let collateralRecords = [];
+    let selectedCollateralIndex = null;
+
+    function addCollateralToTable() {
+        // Validate required fields
+        if (!els.collateralId?.value?.trim()) {
+            showMessage('Please enter a Collateral ID', 'warning');
+            els.collateralId?.focus();
+            return;
+        }
+
+        // Get values from form
+        const collateralData = {
+            CollateralID: els.collateralId.value.trim(),
+            ReferenceNo: els.collateralRefNo?.value?.trim() || '',
+            ApportionedRatio: els.apportionedRatio?.value?.trim() || '0',
+            ApportionedValue: els.apportionedValue?.value?.trim() || '0',
+            Margin: els.collateralMargin?.value?.trim() || '0',
+            ApportionedCollateralValue: els.apportionedCollateralValue?.value?.trim() || '0',
+            AssignedDate: els.assignedDate?.value || '',
+            LimitCollateralValue: els.limitCollateralValue?.value?.trim() || '0'
+        };
+
+        // Add to records array
+        collateralRecords.push(collateralData);
+
+        // Render the table
+        renderCollateralTable();
+
+        // Clear the form fields
+        clearCollateralForm();
+
+        showMessage('Collateral added to table', 'success');
+    }
+
+    function renderCollateralTable() {
+        const tbody = document.getElementById('CollateralDetailsTableBody');
+        if (!tbody) return;
+
+        if (collateralRecords.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="color: #999;">No records to display.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = collateralRecords.map((record, index) => `
+            <tr data-index="${index}" style="cursor: pointer;" class="${selectedCollateralIndex === index ? 'selected-row' : ''}">
+                <td>${record.CollateralID}</td>
+                <td>${record.ReferenceNo}</td>
+                <td class="text-right">${record.ApportionedRatio}</td>
+                <td class="text-right">${formatNum(record.ApportionedValue)}</td>
+                <td class="text-right">${record.Margin}</td>
+                <td class="text-right">${formatNum(record.ApportionedCollateralValue)}</td>
+            </tr>
+        `).join('');
+
+        // Add click handlers to rows
+        tbody.querySelectorAll('tr[data-index]').forEach(row => {
+            row.addEventListener('click', function () {
+                const index = parseInt(this.dataset.index);
+                selectCollateralRow(index);
+            });
+        });
+    }
+
+    function selectCollateralRow(index) {
+        selectedCollateralIndex = index;
+        const record = collateralRecords[index];
+
+        // Populate form with selected record
+        if (els.collateralId) els.collateralId.value = record.CollateralID;
+        if (els.collateralRefNo) els.collateralRefNo.value = record.ReferenceNo;
+        if (els.apportionedRatio) els.apportionedRatio.value = record.ApportionedRatio;
+        if (els.apportionedValue) els.apportionedValue.value = record.ApportionedValue;
+        if (els.collateralMargin) els.collateralMargin.value = record.Margin;
+        if (els.apportionedCollateralValue) els.apportionedCollateralValue.value = record.ApportionedCollateralValue;
+        if (els.assignedDate) els.assignedDate.value = record.AssignedDate;
+        if (els.limitCollateralValue) els.limitCollateralValue.value = record.LimitCollateralValue;
+
+        // Enable Update button
+        if (els.btnCollateralUpdate) els.btnCollateralUpdate.disabled = false;
+
+        // Re-render to show selection
+        renderCollateralTable();
+    }
+
+    function updateCollateralInTable() {
+        if (selectedCollateralIndex === null) {
+            showMessage('Please select a row to update', 'warning');
+            return;
+        }
+
+        if (!els.collateralId?.value?.trim()) {
+            showMessage('Please enter a Collateral ID', 'warning');
+            return;
+        }
+
+        // Update the record
+        collateralRecords[selectedCollateralIndex] = {
+            CollateralID: els.collateralId.value.trim(),
+            ReferenceNo: els.collateralRefNo?.value?.trim() || '',
+            ApportionedRatio: els.apportionedRatio?.value?.trim() || '0',
+            ApportionedValue: els.apportionedValue?.value?.trim() || '0',
+            Margin: els.collateralMargin?.value?.trim() || '0',
+            ApportionedCollateralValue: els.apportionedCollateralValue?.value?.trim() || '0',
+            AssignedDate: els.assignedDate?.value || '',
+            LimitCollateralValue: els.limitCollateralValue?.value?.trim() || '0'
+        };
+
+        renderCollateralTable();
+        clearCollateralForm();
+        selectedCollateralIndex = null;
+        if (els.btnCollateralUpdate) els.btnCollateralUpdate.disabled = true;
+
+        showMessage('Collateral updated', 'success');
+    }
+
+    function removeCollateralFromTable() {
+        if (selectedCollateralIndex === null) {
+            showMessage('Please select a row to remove', 'warning');
+            return;
+        }
+
+        if (confirm('Are you sure you want to remove this collateral record?')) {
+            collateralRecords.splice(selectedCollateralIndex, 1);
+            selectedCollateralIndex = null;
+            renderCollateralTable();
+            clearCollateralForm();
+            if (els.btnCollateralUpdate) els.btnCollateralUpdate.disabled = true;
+            showMessage('Collateral removed', 'success');
+        }
+    }
+
+    function clearCollateralForm() {
+        if (els.collateralId) els.collateralId.value = '';
+        if (els.collateralRefNo) els.collateralRefNo.value = '';
+        if (els.apportionedRatio) els.apportionedRatio.value = '';
+        if (els.apportionedValue) els.apportionedValue.value = '';
+        if (els.collateralMargin) els.collateralMargin.value = '';
+        if (els.apportionedCollateralValue) els.apportionedCollateralValue.value = '';
+        if (els.assignedDate) els.assignedDate.value = '';
+        if (els.limitCollateralValue) els.limitCollateralValue.value = '';
+        selectedCollateralIndex = null;
+        if (els.btnCollateralUpdate) els.btnCollateralUpdate.disabled = true;
+    }
+
+    // Wire up collateral buttons
+    if (els.btnCollateralNew) {
+        els.btnCollateralNew.addEventListener('click', addCollateralToTable);
+    }
+
+    if (els.btnCollateralUpdate) {
+        els.btnCollateralUpdate.addEventListener('click', updateCollateralInTable);
+    }
+
+    if (els.btnCollateralRemove) {
+        els.btnCollateralRemove.addEventListener('click', removeCollateralFromTable);
+    }
+
+    if (els.btnCollateralClear) {
+        els.btnCollateralClear.addEventListener('click', clearCollateralForm);
+    }
+
+    if (els.btnCollateralAlter) {
+        els.btnCollateralAlter.addEventListener('click', () => {
+            if (selectedCollateralIndex === null) {
+                showMessage('Please select a row to alter', 'warning');
+            } else {
+                showMessage('Alter mode enabled - modify the fields and click Update', 'info');
+            }
+        });
+    }
+
+    if (els.btnCollateralWithdraw) {
+        els.btnCollateralWithdraw.addEventListener('click', () => {
+            showMessage('Withdraw functionality not yet implemented', 'info');
+        });
+    }
+
+    // Initialize empty table
+    renderCollateralTable();
+
+    // ═══════════════════════════════════════════════════════════════
     // SEARCH MODAL INITIALIZATION
     // ═══════════════════════════════════════════════════════════════
 
@@ -1230,6 +1569,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Search Configurations
     const searchConfigs = {
         branch: {
+            title: 'Branch Search',
             tableID: 'BranchID',
             allBranches: true,
             whereStmt: '',
@@ -1251,8 +1591,8 @@ document.addEventListener('DOMContentLoaded', function () {
         },
 
         limit: {
-            title: 'Limit Client',
-            tableID: 'LimitID',
+            title: 'Limit Search',
+            tableID: 'ApplicationClientLimitID',
             uniqueBy: 'LimitID',
             allBranches: true,
             whereStmt: '',
@@ -1282,8 +1622,8 @@ document.addEventListener('DOMContentLoaded', function () {
         },
 
         client: {
-            title: 'Limit Client',
-            tableID: 'ClientAccountID',
+            title: 'Client Search',
+            tableID: 'Client',
             uniqueBy: 'ClientID',
             allBranches: true,
             whereStmt: '',
@@ -1293,8 +1633,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ],
             displayFields: [
                 { key: 'ClientID', label: 'ClientID' },
-                { key: 'Name', label: 'ClientName' },
-                { key: 'LimitID', label: 'LimitID' }
+                { key: 'Name', label: 'ClientName' }
             ],
             onSelect: (record) => {
                 const clientId = record.ClientID || record.clientId || record.clientid || '';
@@ -1308,6 +1647,7 @@ document.addEventListener('DOMContentLoaded', function () {
         },
 
         currency: {
+            title: 'Currency Search',
             tableID: 'MastCurrencyID',
             whereStmt: '',
             searchFields: [
@@ -1324,6 +1664,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 setElValue(els.currencyId, currencyId);
                 setElValue(els.currencyName, currencyName);
                 showMessage('Currency selected', 'success');
+            }
+        },
+
+        collateral: {
+            title: 'Collateral Search',
+            tableID: 'CollateralID',
+            whereStmt: '',
+            searchFields: [
+                { name: 'collateralId', label: 'Collateral ID', column: 'CollateralID' },
+                { name: 'referenceNo', label: 'Reference No', column: 'ReferenceNo' }
+            ],
+            displayFields: [
+                { key: 'CollateralID', label: 'Collateral ID' },
+                { key: 'ReferenceNo', label: 'Reference No' },
+                { key: 'Owner', label: 'Owner' }
+            ],
+            onSelect: (record) => {
+                const collateralId = record.CollateralID || record.collateralid || '';
+                const refNo = record.ReferenceNo || record.referenceno || record.RefNo || '';
+                setElValue(els.collateralId, collateralId);
+                setElValue(els.collateralRefNo, refNo);
+                showMessage('Collateral selected', 'success');
             }
         }
     };
@@ -1371,6 +1733,15 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
+        // Collateral search button
+        const collateralSearchBtn = document.querySelector('#CollateralId')?.parentElement?.querySelector('.btn-lookup');
+        if (collateralSearchBtn) {
+            collateralSearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                searchModal.open(searchConfigs.collateral);
+            });
+        }
+
     }
 
     // Initialize search modal and wire buttons after a short delay to ensure DOM is ready
@@ -1380,6 +1751,112 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 100);
 
     wireDatePickerButtons();
+
+    // Limit Details Action Buttons
+    if (els.btnAlterLimit) {
+        els.btnAlterLimit.addEventListener('click', () => {
+            // Logic to enable editing of the grid
+            if (currentGridRows && currentGridRows.length > 0) {
+                renderLimitDetailsGrid(currentGridRows, true); // Render in editable mode
+                if (els.btnUpdateLimit) els.btnUpdateLimit.disabled = false;
+                // Scroll to table to make it obvious
+                // document.getElementById('LimitDetailsContainer')?.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showMessage('No limit details to alter.', 'warning');
+            }
+        });
+    }
+
+    if (els.btnUpdateLimit) {
+        els.btnUpdateLimit.addEventListener('click', () => {
+            void updateLimitDetails();
+        });
+    }
+
+    async function updateLimitDetails() {
+        if (isBusy) {
+            console.warn('[ClientLimit] Update already in progress, ignoring duplicate call');
+            return;
+        }
+
+        if (!currentGridRows || currentGridRows.length === 0) return;
+
+        showMessage('Updating limit details...', 'info');
+        setBusyState(true);
+
+        const limitDetailsArray = [];
+        const tbody = document.getElementById('LimitDetailsTableBody');
+        const rows = tbody.querySelectorAll('tr');
+
+        // Build JSON array of all product limits
+        rows.forEach((tr, index) => {
+            const rowData = currentGridRows[index];
+            if (!rowData) return;
+
+            // Get edited values from the form
+            const amountInput = tr.querySelector(`input[data-field="LimitAmount"]`);
+            const typeSelect = tr.querySelector(`select[data-field="LimitTypeID"]`);
+            const statusSelect = tr.querySelector(`select[data-field="LimitStatusID"]`);
+
+            const limitAmount = amountInput ? parseFloat(amountInput.value.replace(/,/g, '')) : (parseFloat(rowData.LimitAmount) || 0);
+            const limitType = typeSelect ? typeSelect.value : (rowData.LimitTypeID || 'R');
+            const limitStatus = statusSelect ? statusSelect.value : (rowData.LimitStatusID || 'A');
+
+            // Build the detail object matching the legacy format
+            const detailObj = {
+                OurBranchID: rowData.OurBranchID || els.branchId?.value || getCurrentBranchId(),
+                LimitID: rowData.LimitID || els.limitId?.value,
+                ClientID: rowData.ClientID || els.clientId?.value,
+                AccountID: rowData.AccountID || null,
+                ProductID: rowData.ProductID || rowData.productid || "",
+                LimitAmount: limitAmount.toFixed(2),
+                LimitTypeID: limitType,
+                UtilizedAmount: rowData.UtilizedAmount || "0.00",
+                LimitStatusID: limitStatus,
+                WithdrawnBy: rowData.WithdrawnBy || "",
+                WithdrawnDate: rowData.WithdrawnDate || "",
+                WithdrawnReason: rowData.WithdrawnReason || ""
+            };
+
+            console.log(`[ClientLimit] Row ${index} detail:`, detailObj);
+            limitDetailsArray.push(detailObj);
+        });
+
+        try {
+            // Call the correct stored procedure with JSON array
+            const payload = {
+                OurBranchID: els.branchId?.value || getCurrentBranchId(),
+                ClientID: els.clientId?.value,
+                LimitID: els.limitId?.value,
+                RefNo: 0,
+                LimitDetails: JSON.stringify(limitDetailsArray),
+                OperatorID: getCurrentOperatorId(),
+                NewRecord: 0
+            };
+
+            console.log('[ClientLimit] Updating all product limits with payload:', payload);
+            console.log('[ClientLimit] LimitDetails JSON:', payload.LimitDetails);
+
+            const result = await LimitsCollateralService.updateLimitClientDetails(payload);
+            console.log('[ClientLimit] Update result:', result);
+
+            setBusyState(false);
+
+            if (result.success) {
+                showMessage('Successfully updated all limit details.', 'success');
+                if (els.btnUpdateLimit) els.btnUpdateLimit.disabled = true;
+                // Reload to show updated values
+                setTimeout(() => void loadLimitClientDetails(), 500);
+            } else {
+                showMessage(`Failed to update limit details: ${result.message || 'Unknown error'}`, 'error');
+                console.error('[ClientLimit] Update failed:', result);
+            }
+        } catch (err) {
+            setBusyState(false);
+            showMessage(`Error updating limit details: ${err.message}`, 'error');
+            console.error('[ClientLimit] Update error:', err);
+        }
+    }
 
     // Default state: View mode (Save/Cancel disabled; fields read-only)
     switchMode('VIEW');
@@ -1398,4 +1875,75 @@ document.addEventListener('DOMContentLoaded', function () {
         els.clientId.addEventListener('blur', loadLimitClientDetails);
         els.clientId.addEventListener('change', loadLimitClientDetails);
     }
+
+    // Wire DP Definition dropdown to show/hide Collateral Details and Limit Details
+    if (els.dpDefinition) {
+        els.dpDefinition.addEventListener('change', function () {
+            const selectedText = this.options[this.selectedIndex]?.text || '';
+            const selectedValue = this.value || '';
+
+            // Show collateral container if "Derived from Linked Collaterals" is selected
+            // Check both the text and common value patterns
+            const showCollateral = selectedText.toLowerCase().includes('derived from linked collateral') ||
+                selectedText.toLowerCase().includes('linked collateral') ||
+                selectedValue === '2' || // Common value for this option
+                selectedValue.toLowerCase().includes('collateral');
+
+            // Show limit details if "Sanction Limit" or similar is selected
+            const showLimitDetails = selectedText.toLowerCase().includes('sanction') ||
+                selectedText.toLowerCase().includes('limit') ||
+                selectedValue === '1' || // Common value for sanction limit
+                (selectedValue && !showCollateral); // Show for any non-collateral option
+
+            // Toggle Collateral Details
+            if (els.collateralContainer) {
+                els.collateralContainer.style.display = showCollateral ? 'block' : 'none';
+            }
+
+            // Toggle Limit Details
+            if (els.limitDetailsContainer) {
+                els.limitDetailsContainer.style.display = showLimitDetails ? 'block' : 'none';
+            }
+            if (els.limitDetailsActions) {
+                els.limitDetailsActions.style.display = showLimitDetails ? 'flex' : 'none';
+            }
+
+            console.log('[ClientLimit] DP Definition changed:', selectedText,
+                '| Show collateral:', showCollateral,
+                '| Show limit details:', showLimitDetails);
+        });
+
+        // Trigger on page load to set initial state
+        els.dpDefinition.dispatchEvent(new Event('change'));
+    }
+
+    // Listen for messages from parent frame (for button actions)
+    window.addEventListener('message', function (event) {
+        if (!event.data || event.data.type !== 'kairo-button-action') return;
+
+        const action = event.data.action;
+        console.log('[ClientLimit] Received button action from parent:', action);
+
+        switch (action) {
+            case 'cancel':
+                clearForm();
+                switchMode('VIEW');
+                showMessage('Cancelled', 'info');
+                break;
+            case 'view':
+                clearForm();
+                switchMode('VIEW');
+                break;
+            case 'save':
+                // After save completes successfully, clear the form
+                // This will be called by the parent after save succeeds
+                clearForm();
+                switchMode('VIEW');
+                showMessage('Saved successfully', 'success');
+                break;
+        }
+    });
+
+    // Expose clearForm globally for parent frame to call directly
+    window.clientLimitClearForm = clearForm;
 });
