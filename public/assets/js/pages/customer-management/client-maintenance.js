@@ -5244,59 +5244,34 @@
         }
       };
       
-      // Status
-      const statusField = document.getElementById('auditStatus');
-      if (statusField) {
-        statusField.value = details.ClientStatusDescription || details.ClientStatusID || '';
-      }
-      
-      // Open Date
-      const openDateField = document.getElementById('auditOpenDate');
-      if (openDateField) {
-        openDateField.value = formatAuditDate(details.OpenedDate);
-      }
-      
-      // Closed Date
-      const closedDateField = document.getElementById('auditClosedDate');
-      if (closedDateField) {
-        closedDateField.value = formatAuditDate(details.CloseDate);
-      }
+      // Helper to set audit panel value (works with both input and span elements)
+      const setAuditValue = (elementId, value) => {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.value = value;
+        } else {
+          el.textContent = value;
+        }
+      };
       
       // Created By
-      const createdByField = document.getElementById('auditCreatedBy');
-      if (createdByField) {
-        createdByField.value = details.CreatedBy || '';
-      }
+      setAuditValue('auditCreatedBy', details.CreatedBy || '');
       
       // Modified By
-      const modifiedByField = document.getElementById('auditModifiedBy');
-      if (modifiedByField) {
-        modifiedByField.value = details.ModifiedBy || '';
-      }
+      setAuditValue('auditModifiedBy', details.ModifiedBy || '');
       
       // Supervised By
-      const supervisedByField = document.getElementById('auditSupervisedBy');
-      if (supervisedByField) {
-        supervisedByField.value = details.SupervisedBy || '';
-      }
+      setAuditValue('auditSupervisedBy', details.SupervisedBy || '');
       
       // Created On
-      const createdOnField = document.getElementById('auditCreatedOn');
-      if (createdOnField) {
-        createdOnField.value = formatAuditDate(details.CreatedOn);
-      }
+      setAuditValue('auditCreatedOn', formatAuditDate(details.CreatedOn));
       
       // Modified On
-      const modifiedOnField = document.getElementById('auditModifiedOn');
-      if (modifiedOnField) {
-        modifiedOnField.value = formatAuditDate(details.ModifiedOn);
-      }
+      setAuditValue('auditModifiedOn', formatAuditDate(details.ModifiedOn));
       
       // Supervised On
-      const supervisedOnField = document.getElementById('auditSupervisedOn');
-      if (supervisedOnField) {
-        supervisedOnField.value = formatAuditDate(details.SupervisedOn);
-      }
+      setAuditValue('auditSupervisedOn', formatAuditDate(details.SupervisedOn));
     }
 
     applyIndividualStepper(row) {
