@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Write-off Recovery Search Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .test-section { background: white; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        h1 { color: #333; }
+        h2 { color: #666; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .test-result { background: #f9f9f9; padding: 15px; margin: 10px 0; border-left: 4px solid #28a745; border-radius: 4px; }
+        .test-result.error { border-left-color: #dc3545; }
+        .test-result.info { border-left-color: #17a2b8; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; border-radius: 4px; font-size: 12px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { padding: 8px; width: 100%; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
+        .console-output { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 4px; max-height: 400px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Write-off Recovery Search Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Configuration</h2>
+        <div class="form-group">
+            <label for="branchId">Branch ID:</label>
+            <input type="text" id="branchId" value="001" />
+        </div>
+        <div class="form-group">
+            <label for="clientId">Client ID:</label>
+            <input type="text" id="clientId" value="" />
+        </div>
+        <div class="form-group">
+            <label for="operatorId">Operator ID:</label>
+            <input type="text" id="operatorId" value="" />
+        </div>
+        <button onclick="testAccountSearch()">Test Account ID Search</button>
+        <button onclick="testGLSearch()">Test GL Search</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="results"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Form Fields (Test Target)</h2>
+        <div class="form-group">
+            <label for="TrxAccountID">Account ID:</label>
+            <input type="text" id="TrxAccountID" placeholder="Should be populated from search" readonly />
+        </div>
+        <div class="form-group">
+            <label for="TrxAccountName">Account Name:</label>
+            <input type="text" id="TrxAccountName" placeholder="Should be populated from search" readonly />
+        </div>
+        <div class="form-group">
+            <label for="RecoveryGL">Recovery GL:</label>
+            <input type="text" id="RecoveryGL" placeholder="Should be populated from search" readonly />
+        </div>
+        <div class="form-group">
+            <label for="RecoveryGLName">Recovery GL Name:</label>
+            <input type="text" id="RecoveryGLName" placeholder="Should be populated from search" readonly />
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Console Output</h2>
+        <div class="console-output" id="console"></div>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+
+    <script>
+        // Capture console.log
+        const originalLog = console.log;
+        const consoleEl = document.getElementById('console');
+        console.log = function(...args) {
+            originalLog(...args);
+            const msg = args.map(arg => typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)).join(' ');
+            const line = document.createElement('div');
+            line.textContent = msg;
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        };
+
+        function clearConsole() {
+            consoleEl.innerHTML = '';
+        }
+
+        // Mock WriteOffRecoveryService
+        class MockWriteOffRecoveryService {
+            selectSearchResult(fieldName, result) {
+                console.log('[WriteOffRecoveryService] selectSearchResult called for', fieldName);
+                console.log('[WriteOffRecoveryService] Result object:', result);
+                console.log('[WriteOffRecoveryService] Result keys:', Object.keys(result || {}));
+                
+                if (!result) {
+                    console.error('[WriteOffRecoveryService] No result provided');
+                    return;
+                }
+
+                if (fieldName === 'RecoveryAccountID') {
+                    // Extract account ID - try multiple field name variations
+                    const accountID = String(result.AccountID || result.accountID || result.id || '');
+                    
+                    // Extract account name with multiple fallback options
+                    // Try: Description, AccountName, Name (in that order)
+                    const accountName = String(
+                        result.Description || 
+                        result.description || 
+                        result.AccountName || 
+                        result.accountName || 
+                        result.Name || 
+                        result.name || 
+                        ''
+                    );
+
+                    const trxAccountEl = document.getElementById('TrxAccountID');
+                    const trxAccountNameEl = document.getElementById('TrxAccountName');
+                    
+                    if (trxAccountEl) {
+                        trxAccountEl.value = accountID;
+                        trxAccountEl.dispatchEvent(new Event('change', { bubbles: true }));
+                        console.log('[WriteOffRecoveryService] Set TrxAccountID to:', accountID);
+                    }
+                    if (trxAccountNameEl) {
+                        trxAccountNameEl.value = accountName;
+                        trxAccountNameEl.dispatchEvent(new Event('change', { bubbles: true }));
+                        console.log('[WriteOffRecoveryService] Set TrxAccountName to:', accountName);
+                    }
+                } else if (fieldName === 'RecoveryGL') {
+                    // Extract GL ID - try multiple field name variations
+                    const glID = String(result.GLID || result.glid || result.GLId || result.glId || result.id || '');
+                    
+                    // Extract GL name with multiple fallback options
+                    // Try: Description, GLName, Name (in that order)
+                    const glName = String(
+                        result.Description || 
+                        result.description || 
+                        result.GLName || 
+                        result.glName || 
+                        result.Name || 
+                        result.name || 
+                        ''
+                    );
+
+                    const recoveryGLEl = document.getElementById('RecoveryGL');
+                    const recoveryGLNameEl = document.getElementById('RecoveryGLName');
+                    
+                    if (recoveryGLEl) {
+                        recoveryGLEl.value = glID;
+                        recoveryGLEl.dispatchEvent(new Event('change', { bubbles: true }));
+                        console.log('[WriteOffRecoveryService] Set RecoveryGL to:', glID);
+                    }
+                    if (recoveryGLNameEl) {
+                        recoveryGLNameEl.value = glName;
+                        recoveryGLNameEl.dispatchEvent(new Event('change', { bubbles: true }));
+                        console.log('[WriteOffRecoveryService] Set RecoveryGLName to:', glName);
+                    }
+                }
+            }
+        }
+
+        const service = new MockWriteOffRecoveryService();
+        const resultsEl = document.getElementById('results');
+
+        function testAccountSearch() {
+            clearConsole();
+            resultsEl.innerHTML = '';
+            
+            console.log('=== Testing Account ID Search ===');
+            
+            // Simulate search result from API
+            const mockResult = {
+                AccountID: 'ACC001',
+                Description: 'Savings Account - John Doe',
+                OurBranchID: '001',
+                ClientID: document.getElementById('clientId').value || 'CLIENT123',
+                Balance: 5000.00
+            };
+
+            console.log('Mock API Response:', mockResult);
+            console.log('');
+            console.log('Calling selectSearchResult...');
+            
+            service.selectSearchResult('RecoveryAccountID', mockResult);
+
+            const result = document.createElement('div');
+            result.className = 'test-result';
+            result.innerHTML = `
+                <strong>✓ Test Completed</strong><br>
+                <strong>Result Object Keys:</strong> ${Object.keys(mockResult).join(', ')}<br>
+                <strong>Populated Fields:</strong><br>
+                - TrxAccountID: ${document.getElementById('TrxAccountID').value || '(empty)'}<br>
+                - TrxAccountName: ${document.getElementById('TrxAccountName').value || '(empty)'}
+            `;
+            resultsEl.appendChild(result);
+        }
+
+        function testGLSearch() {
+            clearConsole();
+            resultsEl.innerHTML = '';
+            
+            console.log('=== Testing GL Search ===');
+            
+            // Simulate search result from API
+            const mockResult = {
+                GLID: 'GL001',
+                Description: 'Expense - Write-off Clearing',
+                ProductID: 'BMGL'
+            };
+
+            console.log('Mock API Response:', mockResult);
+            console.log('');
+            console.log('Calling selectSearchResult...');
+            
+            service.selectSearchResult('RecoveryGL', mockResult);
+
+            const result = document.createElement('div');
+            result.className = 'test-result';
+            result.innerHTML = `
+                <strong>✓ Test Completed</strong><br>
+                <strong>Result Object Keys:</strong> ${Object.keys(mockResult).join(', ')}<br>
+                <strong>Populated Fields:</strong><br>
+                - RecoveryGL: ${document.getElementById('RecoveryGL').value || '(empty)'}<br>
+                - RecoveryGLName: ${document.getElementById('RecoveryGLName').value || '(empty)'}
+            `;
+            resultsEl.appendChild(result);
+        }
+
+        console.log('Write-off Recovery Search Test Page Loaded');
+        console.log('Ready to test Account and GL search field mapping');
+    </script>
+</body>
+</html>

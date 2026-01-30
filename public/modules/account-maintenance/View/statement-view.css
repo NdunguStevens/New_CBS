@@ -1,40 +1,516 @@
-﻿/* ============================================================================
-   STATEMENT VIEW - Module-specific CSS
-   Uses dataentry-base.css as the foundation
-   Version: 1.0.0 - January 2026
+/* ============================================================================
+   STATEMENT VIEW - Professional Grid & UI Enhancement
+   Uses view-base.css as the foundation
+   Version: 2.0.0 - January 2026
    ============================================================================ */
 
-/* Datepicker button */
-.de-date-btn {
-   background: transparent;
-   border: none;
-   margin-left: 4px;
-   cursor: pointer;
-   color: var(--de-primary);
-   font-size: 16px;
-   vertical-align: middle;
+/* ============================================================================
+   DATE PICKER STYLING
+   ============================================================================ */
+.de-date-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0;
 }
 
-/* Statement grid professional look */
-#statementGrid th, #statementGrid td {
-   font-size: 12px;
-   padding: 6px 8px;
-   border-bottom: 1px solid var(--de-border-light);
+.de-date-wrapper .de-input {
+  flex: 1;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
+
+.de-date-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: var(--de-input-height, 30px);
+  background: var(--de-bg-section);
+  border: 1px solid var(--de-border-light);
+  border-left: none;
+  border-radius: 0 var(--de-radius-sm) var(--de-radius-sm) 0;
+  color: var(--de-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.de-date-btn:hover {
+  background: var(--de-primary);
+  color: white;
+  border-color: var(--de-primary);
+}
+
+.de-date-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--de-bg-disabled);
+  color: var(--de-text-muted);
+}
+
+/* ============================================================================
+   GRID CARD LAYOUT
+   ============================================================================ */
+.de-card--grid {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.de-card--grid .de-card__header {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  color: white;
+  border-radius: var(--de-radius-md) var(--de-radius-md) 0 0;
+}
+
+.de-card--grid .de-card__title {
+  font-weight: 600;
+  font-size: var(--de-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.de-card--grid .de-record-count {
+  font-size: var(--de-font-size-sm);
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+.de-card--grid .de-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   STATEMENT GRID CONTAINER
+   ============================================================================ */
+.sv-grid-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--de-bg-card);
+  border: 1px solid var(--de-border-light);
+  border-top: none;
+  border-radius: 0 0 var(--de-radius-md) var(--de-radius-md);
+}
+
+.sv-grid-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* ============================================================================
+   PROFESSIONAL TABLE STYLING
+   ============================================================================ */
+#statementGrid {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  table-layout: fixed;
+}
+
+/* Sticky Header */
+#statementGrid thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+#statementGrid thead tr {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
 #statementGrid th {
-   background: var(--de-bg-section);
-   font-weight: 600;
-   color: var(--de-text-primary);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--de-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--de-primary);
+  white-space: nowrap;
+  background: inherit;
+  position: relative;
 }
-#statementGrid tr.de-table__empty td {
-   text-align: center;
-   color: var(--de-text-muted);
+
+#statementGrid th::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 25%;
+  height: 50%;
+  width: 1px;
+  background: var(--de-border-light);
 }
-#statementGrid td.de-text-danger {
-   color: var(--de-danger);
-   font-weight: 600;
+
+#statementGrid th:last-child::after {
+  display: none;
 }
-#statementGrid td.de-text-success {
-   color: var(--de-success);
-   font-weight: 600;
+
+/* Column Widths */
+#statementGrid th:nth-child(1),
+#statementGrid td:nth-child(1) {
+  width: 40px;
+  text-align: center;
+}
+
+#statementGrid th:nth-child(2),
+#statementGrid td:nth-child(2),
+#statementGrid th:nth-child(3),
+#statementGrid td:nth-child(3) {
+  width: 100px;
+}
+
+#statementGrid th:nth-child(4),
+#statementGrid td:nth-child(4) {
+  width: auto;
+  min-width: 180px;
+}
+
+#statementGrid th:nth-child(5),
+#statementGrid td:nth-child(5),
+#statementGrid th:nth-child(6),
+#statementGrid td:nth-child(6),
+#statementGrid th:nth-child(7),
+#statementGrid td:nth-child(7) {
+  width: 110px;
+  text-align: right;
+}
+
+/* Numeric column headers */
+#statementGrid th:nth-child(5),
+#statementGrid th:nth-child(6),
+#statementGrid th:nth-child(7) {
+  text-align: right;
+  padding-right: 16px;
+}
+
+/* Table Body */
+#statementGrid tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+#statementGrid tbody tr:nth-child(even) {
+  background: rgba(74, 124, 149, 0.02);
+}
+
+#statementGrid tbody tr:hover {
+  background: rgba(74, 124, 149, 0.06);
+}
+
+#statementGrid tbody tr.selected {
+  background: rgba(74, 124, 149, 0.1);
+}
+
+#statementGrid td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--de-border-light);
+  color: var(--de-text-primary);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+/* Checkbox column */
+#statementGrid td:first-child {
+  text-align: center;
+}
+
+#statementGrid td:first-child input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--de-primary);
+}
+
+/* Date columns */
+#statementGrid td:nth-child(2),
+#statementGrid td:nth-child(3) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 10px;
+  color: var(--de-text-secondary);
+  white-space: nowrap;
+}
+
+/* Particulars column - text wrapping with ellipsis */
+#statementGrid td:nth-child(4) {
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#statementGrid td:nth-child(4):hover {
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+/* Numeric columns */
+#statementGrid td:nth-child(5),
+#statementGrid td:nth-child(6),
+#statementGrid td:nth-child(7) {
+  text-align: right;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding-right: 16px;
+}
+
+/* Debit - Red styling */
+#statementGrid td.sv-debit {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+#statementGrid td.sv-debit:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #dc2626;
+  border-radius: 50%;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+/* Credit - Green styling */
+#statementGrid td.sv-credit {
+  color: #059669;
+  font-weight: 600;
+}
+
+#statementGrid td.sv-credit:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #059669;
+  border-radius: 50%;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+/* Balance column */
+#statementGrid td.sv-balance {
+  font-weight: 700;
+  color: var(--de-text-primary);
+}
+
+/* ============================================================================
+   EMPTY STATE
+   ============================================================================ */
+#statementGrid tr.sv-empty-row td {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.sv-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--de-text-muted);
+  text-align: center;
+}
+
+.sv-empty-state__icon {
+  font-size: 48px;
+  color: var(--de-border-medium);
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.sv-empty-state__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--de-text-secondary);
+  margin-bottom: 6px;
+}
+
+.sv-empty-state__text {
+  font-size: 12px;
+  color: var(--de-text-muted);
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   LOADING STATE
+   ============================================================================ */
+.sv-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--de-text-muted);
+}
+
+.sv-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--de-border-light);
+  border-top-color: var(--de-primary);
+  border-radius: 50%;
+  animation: sv-spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes sv-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sv-loading-text {
+  font-size: 12px;
+  color: var(--de-text-secondary);
+}
+
+/* ============================================================================
+   GRID FOOTER / PAGINATION INFO
+   ============================================================================ */
+.sv-grid-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--de-bg-section);
+  border-top: 1px solid var(--de-border-light);
+  font-size: 11px;
+  color: var(--de-text-secondary);
+}
+
+.sv-grid-footer__info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sv-grid-footer__count {
+  font-weight: 500;
+}
+
+.sv-grid-footer__summary {
+  color: var(--de-text-muted);
+}
+
+.sv-grid-footer__totals {
+  display: flex;
+  gap: 20px;
+}
+
+.sv-total-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sv-total-item__label {
+  color: var(--de-text-muted);
+}
+
+.sv-total-item__value {
+  font-weight: 600;
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+.sv-total-item__value--debit {
+  color: #dc2626;
+}
+
+.sv-total-item__value--credit {
+  color: #059669;
+}
+
+/* ============================================================================
+   SELECT ALL CHECKBOX STYLING
+   ============================================================================ */
+#statementGrid th:first-child {
+  text-align: center;
+}
+
+#selectAll {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+  accent-color: var(--de-primary);
+}
+
+/* ============================================================================
+   SCROLLBAR STYLING
+   ============================================================================ */
+.sv-grid-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.sv-grid-scroll::-webkit-scrollbar-track {
+  background: var(--de-bg-section);
+  border-radius: 4px;
+}
+
+.sv-grid-scroll::-webkit-scrollbar-thumb {
+  background: var(--de-border-medium);
+  border-radius: 4px;
+}
+
+.sv-grid-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--de-primary);
+}
+
+.sv-grid-scroll::-webkit-scrollbar-corner {
+  background: var(--de-bg-section);
+}
+
+/* ============================================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================================ */
+@media (max-width: 900px) {
+  #statementGrid {
+    font-size: 10px;
+  }
+
+  #statementGrid th,
+  #statementGrid td {
+    padding: 6px 8px;
+  }
+
+  #statementGrid td:nth-child(4) {
+    max-width: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .de-card--grid .de-card__header {
+    padding: 8px 12px;
+  }
+
+  .sv-grid-footer {
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .sv-grid-footer__totals {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }

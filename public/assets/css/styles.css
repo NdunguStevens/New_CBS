@@ -1831,8 +1831,13 @@ input[data-format="currency"] {
   color: var(--white);
 }
 
-.action-buttons .btn-action:nth-child(5):hover:not(:disabled) {
-  background: var(--danger);
+.action-buttons .btn-action:nth-child(7) {
+  border-color: var(--secondary-dark);
+  color: var(--secondary-dark);
+}
+
+.action-buttons .btn-action:nth-child(7):hover:not(:disabled) {
+  background: var(--secondary-dark);
   color: var(--white);
 }
 
@@ -9045,6 +9050,18 @@ body[data-page="client-maintenance"] .cm-shell__action {
 body[data-page="client-maintenance"] .cm-shell__action--ghost {
   background: rgba(255, 255, 255, 0.15);
   color: #0f172a;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--primary {
+  background: #3b82f6;
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--primary:hover {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
 }
 
 body[data-page="client-maintenance"] .cm-shell__action--success {
