@@ -8,10 +8,24 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../../assets/css/styles.css">
     <link rel="stylesheet" href="../account-maintenance/modern-account-maintenance.css">
-    <link rel="stylesheet" href="cost-center.css">
+    <link rel="stylesheet" href="cost-center.css?v=20260130_4">
 </head>
 <body>
-    <div class="window">
+    <!-- Toast Message (match Exit Types) -->
+    <div aria-live="polite" aria-atomic="true" class="position-relative">
+        <div id="statusToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+            <div id="statusToast" class="toast align-items-center text-bg-info border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-info-circle me-2"></i><span class="status-text">Status message appears here</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="window" data-module="cost-center">
         <div class="main-container">
             <!-- Left Sidebar -->
             <div class="sidebar">
@@ -29,146 +43,154 @@
 
             <!-- Form Content -->
             <div class="form-content">
-                <div id="ccTabDetails">
-                    <!-- Cost Center Details Section -->
-                    <div class="section-header">
-                        <i class="bi bi-ui-checks-grid"></i>
-                        <span>Cost Center Details</span>
-                    </div>
-                    <div class="form-grid two-col">
-                        <div class="cbs-field">
-                            <label class="cbs-label required" for="BranchID">Branch ID</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="BranchID" name="BranchID" title="Branch ID" value="0101">
-                                <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch" title="Lookup Branch">
-                                    <i class="bi bi-search"></i>
-                                </button>
+                <div class="cost-center-surface">
+                    <div id="ccTabDetails">
+                        <!-- Cost Center Details Section -->
+                        <div class="section-header">
+                            <i class="bi bi-ui-checks-grid"></i>
+                            <span>Cost Center Details</span>
+                        </div>
+                        <div class="form-grid two-col">
+                            <div class="cbs-field">
+                                <label class="cbs-label required" for="BranchID">Branch ID</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="BranchID" name="BranchID" title="Branch ID" value="0101">
+                                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch" title="Lookup Branch">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="cbs-field">
+                                <label class="cbs-label" for="BranchName">Branch Name</label>
+                                <input type="text" class="form-control" id="BranchName" readonly title="Branch Name" aria-label="Branch Name" value="Head Office">
+                            </div>
+                            <div class="cbs-field">
+                                <label class="cbs-label required" for="CostCenterID">CostCenter ID</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="CostCenterID" name="CostCenterID" title="CostCenter ID" placeholder="Enter CostCenter ID">
+                                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup CostCenter" title="Lookup CostCenter">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="cbs-field">
+                                <label class="cbs-label required" for="Name">Name</label>
+                                <input type="text" class="form-control" id="Name" name="Name" title="Name" placeholder="Enter Name">
                             </div>
                         </div>
                         <div class="cbs-field">
-                            <label class="cbs-label" for="BranchName">Branch Name</label>
-                            <input type="text" class="form-control" id="BranchName" readonly title="Branch Name" aria-label="Branch Name" value="Head Office">
+                            <label class="cbs-label" for="Status">Status</label>
+                            <select class="form-control" id="Status" name="Status" title="Status">
+                                <option value="">~Select Status~</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
                         </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label required" for="CostCenterID">CostCenter ID</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="CostCenterID" name="CostCenterID" title="CostCenter ID" placeholder="Enter CostCenter ID">
-                                <button class="btn btn-outline-primary" type="button" aria-label="Lookup CostCenter" title="Lookup CostCenter">
-                                    <i class="bi bi-search"></i>
-                                </button>
+
+                        <!-- Behind The Scene Section -->
+                        <div class="section-header section-header--spaced">
+                            <i class="bi bi-info-circle"></i>
+                            <span>Behind The Scene</span>
+                        </div>
+
+                        <div class="behind-scene-audit">
+                            <div class="behind-audit-row">
+                                <div class="mini-form-row">
+                                    <label class="mini-label" for="CreatedBy">Created By</label>
+                                    <input type="text" class="form-control mini-input" id="CreatedBy" readonly title="Created By">
+                                </div>
+                                <div class="mini-form-row">
+                                    <label class="mini-label" for="ModifiedBy">Modified By</label>
+                                    <input type="text" class="form-control mini-input" id="ModifiedBy" readonly title="Modified By">
+                                </div>
+                                <div class="mini-form-row">
+                                    <label class="mini-label" for="SupervisedBy">Supervised By</label>
+                                    <input type="text" class="form-control mini-input" id="SupervisedBy" readonly title="Supervised By">
+                                </div>
+                            </div>
+                            <div class="behind-audit-row">
+                                <div class="mini-form-row">
+                                    <label class="mini-label" for="CreatedOn">Created On</label>
+                                    <input type="text" class="form-control mini-input" id="CreatedOn" readonly title="Created On">
+                                </div>
+                                <div class="mini-form-row">
+                                    <label class="mini-label" for="ModifiedOn">Modified On</label>
+                                    <input type="text" class="form-control mini-input" id="ModifiedOn" readonly title="Modified On">
+                                </div>
+                                <div class="mini-form-row">
+                                    <label class="mini-label" for="SupervisedOn">Supervised On</label>
+                                    <input type="text" class="form-control mini-input" id="SupervisedOn" readonly title="Supervised On">
+                                </div>
                             </div>
                         </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label required" for="Name">Name</label>
-                            <input type="text" class="form-control" id="Name" name="Name" title="Name" placeholder="Enter Name">
-                        </div>
-                    </div>
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="Status">Status</label>
-                        <select class="form-control" id="Status" name="Status" title="Status">
-                            <option value="">~Select Status~</option>
-                            <option value="Active">Active</option>
-                            <option value="Inactive">Inactive</option>
-                        </select>
                     </div>
 
-                    <!-- Behind The Scene Section -->
-                    <div class="section-header">
-                        <i class="bi bi-info-circle"></i>
-                        <span>Behind The Scene</span>
-                    </div>
-                    <div class="form-grid two-col">
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="CreatedBy">Created By</label>
-                            <input type="text" class="form-control" id="CreatedBy" readonly title="Created By">
+                    <div id="ccTabStatement" style="display: none;">
+                        <!-- Cost Center Statement Section -->
+                        <div class="section-header">
+                            <i class="bi bi-file-earmark-bar-graph"></i>
+                            <span>Cost Center Statement For</span>
                         </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                            <input type="text" class="form-control" id="ModifiedBy" readonly title="Modified By">
+                        <div class="form-grid two-col">
+                            <div class="cbs-field">
+                                <label class="cbs-label" for="StatementFor">Statement For</label>
+                                <select class="form-control" id="StatementFor" name="StatementFor">
+                                    <option value="">~Select~</option>
+                                    <option>Cost Center 1</option>
+                                    <option>Cost Center 2</option>
+                                </select>
+                            </div>
+                            <div class="cbs-field">
+                                <label class="cbs-label" for="ReportCurrency">Report Currency</label>
+                                <select class="form-control" id="ReportCurrency" name="ReportCurrency">
+                                    <option value="">~Select~</option>
+                                    <option>UGX</option>
+                                    <option>USD</option>
+                                </select>
+                            </div>
+                            <div class="cbs-field">
+                                <label class="cbs-label" for="FromDate">From Date</label>
+                                <input type="date" class="form-control" id="FromDate" name="FromDate">
+                            </div>
+                            <div class="cbs-field">
+                                <label class="cbs-label" for="ToDate">To Date</label>
+                                <input type="date" class="form-control" id="ToDate" name="ToDate">
+                            </div>
                         </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                            <input type="text" class="form-control" id="SupervisedBy" readonly title="Supervised By">
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="CreatedOn">Created On</label>
-                            <input type="text" class="form-control" id="CreatedOn" readonly title="Created On">
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                            <input type="text" class="form-control" id="ModifiedOn" readonly title="Modified On">
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                            <input type="text" class="form-control" id="SupervisedOn" readonly title="Supervised On">
-                        </div>
-                    </div>
-                </div>
-                <div id="ccTabStatement" style="display: none;">
-                    <!-- Cost Center Statement Section -->
-                    <div class="section-header">
-                        <i class="bi bi-file-earmark-bar-graph"></i>
-                        <span>Cost Center Statement For</span>
-                    </div>
-                    <div class="form-grid two-col">
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="StatementFor">Statement For</label>
-                            <select class="form-control" id="StatementFor" name="StatementFor">
-                                <option value="">~Select~</option>
-                                <option>Cost Center 1</option>
-                                <option>Cost Center 2</option>
-                            </select>
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="ReportCurrency">Report Currency</label>
-                            <select class="form-control" id="ReportCurrency" name="ReportCurrency">
-                                <option value="">~Select~</option>
-                                <option>UGX</option>
-                                <option>USD</option>
-                            </select>
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="FromDate">From Date</label>
-                            <input type="date" class="form-control" id="FromDate" name="FromDate">
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="ToDate">To Date</label>
-                            <input type="date" class="form-control" id="ToDate" name="ToDate">
-                        </div>
-                    </div>
 
-                    <!-- Statement Table -->
-                    <div style="overflow-x: auto; margin-top: 20px;">
-                        <table class="table table-bordered table-sm" style="font-size: 13px; margin-bottom: 0;">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Tx Date</th>
-                                    <th>Particulars</th>
-                                    <th>Debit</th>
-                                    <th>Credit</th>
-                                    <th>Balance</th>
-                                    <th>Tr.Ref</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted">No records to display.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <!-- Statement Table -->
+                        <div class="cost-center-table" style="overflow-x: auto; margin-top: 20px;">
+                            <table class="table table-bordered table-sm" style="font-size: 13px; margin-bottom: 0;">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tx Date</th>
+                                        <th>Particulars</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                        <th>Balance</th>
+                                        <th>Tr.Ref</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">No records to display.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Action Panel -->
-            <div class="action-panel" style="align-self: flex-end; height: auto;">
+            <div class="action-panel">
                 <div class="action-buttons">
-                    <button class="btn-action underline" type="button" data-action="view">
+                    <button class="btn-action" type="button" data-action="view">
                         <i class="bi bi-eye"></i>
                         View
                     </button>
-                    <button class="btn-action underline" type="button" data-action="add">
-                        <i class="bi bi-plus-lg"></i>
+                    <button class="btn-action" type="button" data-action="add">
+                        <i class="bi bi-plus-circle"></i>
                         Add
                     </button>
                     <button class="btn-action" type="button" data-action="edit">
@@ -180,11 +202,11 @@
                         Delete
                     </button>
                     <button class="btn-action" type="button" data-action="save">
-                        <i class="bi bi-check-lg"></i>
+                        <i class="bi bi-floppy"></i>
                         Save
                     </button>
                     <button class="btn-action" type="button" data-action="cancel">
-                        <i class="bi bi-x-lg"></i>
+                        <i class="bi bi-x-circle"></i>
                         Cancel
                     </button>
                     <button class="btn-action" type="button" data-action="activate">
