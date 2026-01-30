@@ -17,6 +17,9 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     await ServiceLoader.loadLookupService();
     await ServiceLoader.loadSearchService();
     console.log('✅ Services loaded');
+    console.log('✅ GeneralLedgerService available:', !!window.GeneralLedgerService);
+    console.log('✅ LookupService available:', !!window.LookupService);
+    console.log('✅ SearchService available:', !!window.SearchService);
   } catch (error) {
     console.error('❌ Service loading failed:', error);
   }
@@ -318,7 +321,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
       
       console.log('📤 Sending request:', requestParams);
       
-      const result = await GeneralLedgerService.getGL(requestParams);
+      const result = await window.GeneralLedgerService.getGL(requestParams);
       
       console.log('🔍 Full API Response:', JSON.stringify(result, null, 2));
       
@@ -578,7 +581,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
       };
       
       console.log('📤 Request:', requestData);
-      const result = await GeneralLedgerService.getGL(requestData);
+      const result = await window.GeneralLedgerService.getGL(requestData);
       console.log('📥 Response:', result);
       
       if (buttons.view) buttons.view.textContent = originalText;
@@ -677,8 +680,8 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
       }
       
       const formData = getFormData();
-      const saveFn = GeneralLedgerService.addEditGL || GeneralLedgerService.saveGL;
-      const result = await saveFn.call(GeneralLedgerService, formData);
+      const saveFn = window.GeneralLedgerService.addEditGL || window.GeneralLedgerService.saveGL;
+      const result = await saveFn.call(window.GeneralLedgerService, formData);
       
       if (result.success) {
         alert('GL Account saved successfully!');
@@ -710,7 +713,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     }
     
     try {
-      const result = await GeneralLedgerService.deleteGL({
+      const result = await window.GeneralLedgerService.deleteGL({
         BankID: sessionData.BankID,
         AccountID: fields.glAccountId.value,
         NewRecord: currentRecord?.UpdateCount || 0
@@ -840,6 +843,8 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
    */
   async function performGLSearch() {
     console.log('🔍 ===== STARTING GL SEARCH =====');
+    console.log('🔍 Checking window.GeneralLedgerService:', window.GeneralLedgerService);
+    console.log('🔍 ServiceLoader available:', !!window.ServiceLoader);
 
     const escapeSqlLiteral = (value) => String(value ?? '').replace(/'/g, "''");
     
@@ -859,16 +864,31 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     // Show loading message
     tbody.innerHTML = '<tr><td colspan="2" class="text-center"><em>Loading...</em></td></tr>';
     
-    // Check if service is available
-    if (!GeneralLedgerService) {
+    // Check if service is available (always check window.GeneralLedgerService to get latest value)
+    if (!window.GeneralLedgerService) {
       console.error('❌ GeneralLedgerService is not available!');
-      tbody.innerHTML = '<tr><td colspan="2" class="text-danger text-center">Service not loaded. Please refresh the page.</td></tr>';
-      return;
+      console.log('🔄 Attempting to load service now...');
+      
+      // Try to load the service now as a fallback
+      try {
+        if (window.ServiceLoader) {
+          await window.ServiceLoader.loadGeneralLedgerService();
+          console.log('✅ Service loaded successfully on retry');
+        }
+      } catch (err) {
+        console.error('❌ Failed to load service:', err);
+      }
+      
+      // Check again
+      if (!window.GeneralLedgerService) {
+        tbody.innerHTML = '<tr><td colspan="2" class="text-danger text-center">Service not loaded. Please refresh the page.</td></tr>';
+        return;
+      }
     }
     
     console.log('✅ GeneralLedgerService is available');
     
-    if (!GeneralLedgerService.getSearchResult) {
+    if (!window.GeneralLedgerService.getSearchResult) {
       console.error('❌ getSearchResult method not found!');
       tbody.innerHTML = '<tr><td colspan="2" class="text-danger text-center">Search method not available.</td></tr>';
       return;
@@ -910,7 +930,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     try {
       const searchFn = SearchService?.searchClients
         ? SearchService.searchClients.bind(SearchService)
-        : GeneralLedgerService.getSearchResult.bind(GeneralLedgerService);
+        : window.GeneralLedgerService.getSearchResult.bind(window.GeneralLedgerService);
 
       console.log('🌐 Calling API...', SearchService?.searchClients ? '(via SearchService)' : '(via GeneralLedgerService)');
       const result = await searchFn(requestData);
@@ -1087,7 +1107,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
     }
     
     try {
-      const result = await GeneralLedgerService.getGLTypeGroup({
+      const result = await window.GeneralLedgerService.getGLTypeGroup({
         BankID: sessionData.BankID,
         OurBranchID: sessionData.OurBranchID,
         GLAccountTypeID: glType,
@@ -1130,7 +1150,7 @@ console.log(`🚀🚀🚀 GL Maintenance JavaScript file is loading... (v${GL_MA
       };
       
       console.log('📤 Fetching GL Sub Types with:', requestData);
-      const result = await GeneralLedgerService.getGLSubAccountType(requestData);
+      const result = await window.GeneralLedgerService.getGLSubAccountType(requestData);
       console.log('📥 GL Sub Type API result:', result);
       
       if (result.success && result.data) {

@@ -1,19 +1,18 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Signatories</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-signatories.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="account-signatories.css?v=20250128g" />
 </head>
 <body>
   <div class="asg-window">
     <div class="asg-title-bar" role="banner" aria-label="Window title bar">
       <div class="asg-title-bar__left">
-        <span class="asg-title-bar__icon" aria-hidden="true">☰</span>
-        <span class="asg-title-bar__text">1010 ::</span>
+        <i class="bi bi-people asg-title-bar__icon" aria-hidden="true"></i>
+        <span class="asg-title-bar__text">Account Signatories</span>
       </div>
       <div class="asg-title-bar__right" aria-label="Window controls">
         <button class="asg-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
@@ -22,159 +21,246 @@
       </div>
     </div>
 
-    <div class="asg-main">
+    <main class="asg-main">
       <div class="asg-form-shell" role="region" aria-label="Signatories form">
-        <div class="asg-section-header">Signatories</div>
+        <!-- Form Section -->
+        <section class="asg-card">
+          <header class="asg-card__header">
+            <span class="asg-card__title">Signatory Details</span>
+            <div class="asg-card__actions">
+              <button class="asg-btn-icon" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
+                <i class="bi bi-eraser"></i>
+              </button>
+            </div>
+          </header>
 
-        <form class="asg-form" autocomplete="off">
-          <div class="asg-grid">
-            <div class="asg-field">
-              <label class="asg-label asg-label--blue" for="signatoryId">Signatory ID</label>
-              <input id="signatoryId" name="signatoryId" type="text" class="asg-input asg-input--id" />
-              <button class="asg-btn-lookup" type="button" data-lookup="signatoryId" aria-label="Lookup"><i class="bi bi-search"></i></button>
+          <form class="asg-card__body" autocomplete="off">
+            <div class="asg-form-grid">
+              <div class="asg-field">
+                <label class="asg-label asg-label--blue" for="signatoryId">Signatory ID</label>
+                <div class="asg-input-group">
+                  <input id="signatoryId" name="signatoryId" type="text" class="asg-input bs-input-text" />
+                  <button class="asg-btn-lookup" type="button" data-lookup="signatoryId" title="Lookup Signatory" aria-label="Lookup Signatory"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+
+              <div class="asg-field">
+                <label class="asg-label" for="groupId">Group ID</label>
+                <div class="asg-input-group">
+                  <input id="groupId" name="groupId" type="text" class="asg-input bs-input-text" />
+                  <button class="asg-btn-lookup" type="button" data-lookup="groupId" title="Lookup Group" aria-label="Lookup Group"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+
+              <div class="asg-field">
+                <label class="asg-label asg-label--blue" for="signatoryType">Signatory Type</label>
+                <select id="signatoryType" name="signatoryType" class="asg-select bs-select">
+                  <option value="">Select...</option>
+                </select>
+              </div>
+
+              <div class="asg-field">
+                <label class="asg-label" for="sequenceNo">Sequence No</label>
+                <input id="sequenceNo" name="sequenceNo" type="text" class="asg-input bs-input-text" />
+              </div>
+
+              <div class="asg-field">
+                <label class="asg-label" for="limit">Limit</label>
+                <input id="limit" name="limit" type="text" class="asg-input bs-input-text" />
+              </div>
+
+              <div class="asg-field asg-field--checkbox">
+                <label class="asg-checkbox-label">
+                  <input id="isMandatory" name="isMandatory" type="checkbox" class="asg-checkbox bs-checkbox" />
+                  <span>Is Mandatory</span>
+                </label>
+              </div>
+
+              <div class="asg-field asg-field--span2">
+                <label class="asg-label" for="mandates">Mandates</label>
+                <div class="asg-multiselect" id="mandatesContainer">
+                  <button type="button" class="asg-multiselect__trigger" id="mandatesTrigger">
+                    <span class="asg-multiselect__text">Select mandates...</span>
+                    <i class="bi bi-chevron-down"></i>
+                  </button>
+                  <div class="asg-multiselect__dropdown" id="mandatesDropdown" hidden>
+                    <div class="asg-multiselect__list" id="mandatesList">
+                      <!-- Checkboxes populated by JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="asg-field asg-field--full">
+                <label class="asg-label asg-label--blue" for="signatoryName">Signatory Name</label>
+                <input id="signatoryName" name="signatoryName" type="text" class="asg-input bs-input-text" readonly />
+              </div>
             </div>
 
-            <div class="asg-field">
-              <label class="asg-label" for="groupId">Group ID</label>
-              <input id="groupId" name="groupId" type="text" class="asg-input asg-input--mid" />
-              <button class="asg-btn-lookup" type="button" data-lookup="groupId" aria-label="Lookup"><i class="bi bi-search"></i></button>
-            </div>
+            </form>
+        </section>
 
-            <div class="asg-field">
-              <label class="asg-label asg-label--blue" for="signatoryType">Signatory Type</label>
-              <select id="signatoryType" name="signatoryType" class="asg-select bs-select bs-select">
-                <option></option>
-              </select>
+        <!-- Grid Section -->
+        <section class="asg-card asg-card--grid">
+          <header class="asg-card__header">
+            <span class="asg-card__title">Signatories List</span>
+            <div class="asg-card__toolbar">
+              <button class="asg-btn-tool" type="button" data-action="add" title="Add New Signatory" aria-label="Add New Signatory">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+              <button class="asg-btn-tool" type="button" data-action="refresh" title="Refresh List" aria-label="Refresh List">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
             </div>
+          </header>
 
-            <div class="asg-field">
-              <label class="asg-label" for="sequenceNo">Sequence No</label>
-              <input id="sequenceNo" name="sequenceNo" type="text" class="asg-input asg-input--mid" />
-            </div>
-
-            <div class="asg-field">
-              <label class="asg-label" for="limit">Limit</label>
-              <input id="limit" name="limit" type="text" class="asg-input asg-input--mid" />
-            </div>
-
-            <div class="asg-field asg-field--mandatory">
-              <label class="asg-label" for="isMandatory">Is Mandatory</label>
-              <input id="isMandatory" name="isMandatory" type="checkbox" class="asg-checkbox" />
-            </div>
-
-            <div class="asg-field">
-              <label class="asg-label" for="mandates">Mandates</label>
-              <select id="mandates" name="mandates" class="asg-select asg-select--mandates bs-select bs-select">
-                <option>--Select--</option>
-              </select>
-            </div>
-
-            <div class="asg-field asg-field--name">
-              <label class="asg-label asg-label--blue" for="signatoryName">Signatory Name</label>
-              <input id="signatoryName" name="signatoryName" type="text" class="asg-input asg-input--name" />
+          <div class="asg-card__body asg-card__body--table">
+            <div class="asg-table-wrap" role="region" aria-label="Signatories table" tabindex="0">
+              <table class="asg-table" role="grid">
+                <thead class="asg-table__head">
+                  <tr>
+                    <th scope="col">Signatory Id</th>
+                    <th scope="col">Signatory Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Group Id</th>
+                    <th scope="col">Seq</th>
+                    <th scope="col">Mandatory</th>
+                    <th scope="col" class="asg-table__col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="asg-table__body" id="signatoryTableBody">
+                  <tr class="asg-table__empty">
+                    <td colspan="7">
+                      <div class="asg-empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <span>No signatories found</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
+        </section>
 
-          <div class="asg-toolbar" role="group" aria-label="Grid actions">
-            <button class="asg-toolbar-btn" type="button" data-action="new"><i class="bi bi-plus-circle me-1"></i>New</button>
-            <button class="asg-toolbar-btn" type="button" data-action="alter"><i class="bi bi-pencil me-1"></i>Alter</button>
-            <button class="asg-toolbar-btn" type="button" data-action="remove"><i class="bi bi-trash me-1"></i>Remove</button>
-            <button class="asg-toolbar-btn" type="button" data-action="update"><i class="bi bi-arrow-repeat me-1"></i>Update</button>
-            <button class="asg-toolbar-btn" type="button" data-action="clear"><i class="bi bi-eraser me-1"></i>Clear</button>
-            <button class="asg-toolbar-btn" type="button" data-action="close"><i class="bi bi-x-circle me-1"></i>Close</button>
-          </div>
+        <!-- Behind The Scene Section -->
+        <section class="asg-card asg-card--bts" id="btsSection">
+          <header class="asg-card__header asg-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
+            <span class="asg-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="asg-bts-toggle" aria-label="Toggle Behind The Scene">
+              <i class="bi bi-chevron-up"></i>
+            </button>
+          </header>
 
-          <div class="asg-gridbox" role="region" aria-label="Signatories grid">
-            <div class="asg-table">
-              <div class="asg-thead">
-                <div>Signatory ID</div>
-                <div>Signatory Name</div>
-                <div>Signatory Type</div>
-                <div>Group ID</div>
-                <div>Sequence No</div>
-                <div>Is Manc</div>
+          <div class="asg-card__body asg-card__body--bts" id="btsBody">
+            <div class="asg-bts-values">
+              <div class="asg-bts-item">
+                <label>Operating Mode</label>
+                <span class="asg-bts-value" id="operatingMode">-</span>
               </div>
-              <div class="asg-tbody">
-                <div class="asg-empty">No records to display.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="asg-section-header asg-section-header--bts">Behind The Scene</div>
-
-          <div class="asg-bts" role="group" aria-label="Behind the scene">
-            <div class="asg-bts-top">
-              <div class="asg-bts-row">
-                <label class="asg-label" for="operatingMode">Operating Mode</label>
-                <input id="operatingMode" name="operatingMode" type="text" class="asg-input asg-input--bts" readonly />
-              </div>
-              <div class="asg-bts-row">
-                <label class="asg-label" for="operatingInstruction">Operating Instruction</label>
-                <input id="operatingInstruction" name="operatingInstruction" type="text" class="asg-input asg-input--bts" readonly />
+              <div class="asg-bts-item">
+                <label>Operating Instruction</label>
+                <span class="asg-bts-value" id="operatingInstruction">-</span>
               </div>
             </div>
 
-            <div class="asg-bts-sep" aria-hidden="true"></div>
-
-            <div class="asg-bts-audit">
+            <div class="asg-audit-grid">
               <div class="asg-audit-cell">
-                <label class="asg-label" for="createdBy">Created By</label>
-                <input id="createdBy" name="createdBy" type="text" class="asg-input asg-input--audit" readonly />
+                <span class="asg-audit-label">Created By</span>
+                <span class="asg-audit-value" id="createdBy">-</span>
               </div>
               <div class="asg-audit-cell">
-                <label class="asg-label" for="modifiedBy">Modified By</label>
-                <input id="modifiedBy" name="modifiedBy" type="text" class="asg-input asg-input--audit" readonly />
+                <span class="asg-audit-label">Created On</span>
+                <span class="asg-audit-value" id="createdOn">-</span>
               </div>
               <div class="asg-audit-cell">
-                <label class="asg-label" for="supervisedBy">Supervised By</label>
-                <input id="supervisedBy" name="supervisedBy" type="text" class="asg-input asg-input--audit" readonly />
-              </div>
-
-              <div class="asg-audit-cell">
-                <label class="asg-label" for="createdOn">Created On</label>
-                <input id="createdOn" name="createdOn" type="text" class="asg-input asg-input--audit" readonly />
+                <span class="asg-audit-label">Modified By</span>
+                <span class="asg-audit-value" id="modifiedBy">-</span>
               </div>
               <div class="asg-audit-cell">
-                <label class="asg-label" for="modifiedOn">Modified On</label>
-                <input id="modifiedOn" name="modifiedOn" type="text" class="asg-input asg-input--audit" readonly />
+                <span class="asg-audit-label">Modified On</span>
+                <span class="asg-audit-value" id="modifiedOn">-</span>
               </div>
               <div class="asg-audit-cell">
-                <label class="asg-label" for="supervisedOn">Supervised On</label>
-                <input id="supervisedOn" name="supervisedOn" type="text" class="asg-input asg-input--audit" readonly />
+                <span class="asg-audit-label">Supervised By</span>
+                <span class="asg-audit-value" id="supervisedBy">-</span>
+              </div>
+              <div class="asg-audit-cell">
+                <span class="asg-audit-label">Supervised On</span>
+                <span class="asg-audit-value" id="supervisedOn">-</span>
               </div>
             </div>
           </div>
-        </form>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="asg-action-group" role="group" aria-label="Image options">
-          <button class="btn-action" type="button" data-action="signature"><i class="bi bi-pen me-1"></i>Signature</button>
-          <button class="btn-action" type="button" data-action="photo"><i class="bi bi-camera me-1"></i>Photo</button>
-          <button class="btn-action" type="button" data-action="both"><i class="bi bi-collection me-1"></i>Both</button>
+      <!-- Right Action Panel -->
+      <aside class="asg-action-panel" aria-label="Actions">
+        <div class="asg-action-group">
+          <button class="asg-action-btn asg-action-btn--standard" type="button" data-action="signature" title="Capture Signature">
+            <i class="bi bi-pen"></i><span>Signature</span>
+          </button>
+          <button class="asg-action-btn asg-action-btn--standard" type="button" data-action="photo" title="Capture Photo">
+            <i class="bi bi-camera"></i><span>Photo</span>
+          </button>
+          <button class="asg-action-btn asg-action-btn--standard" type="button" data-action="both" title="Capture Both">
+            <i class="bi bi-collection"></i><span>Both</span>
+          </button>
         </div>
 
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+        <div class="asg-action-group asg-action-group--bottom">
+          <button class="asg-action-btn" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i><span>View</span>
+          </button>
+          <button class="asg-action-btn" type="button" data-action="add" title="Add New">
+            <i class="bi bi-plus-circle"></i><span>Add</span>
+          </button>
+          <button class="asg-action-btn" type="button" data-action="edit" title="Edit">
+            <i class="bi bi-pencil-square"></i><span>Edit</span>
+          </button>
+          <button class="asg-action-btn asg-action-btn--save" type="button" data-action="save" title="Save">
+            <i class="bi bi-check-lg"></i><span>Save</span>
+          </button>
+          <button class="asg-action-btn asg-action-btn--delete" type="button" data-action="delete" title="Delete">
+            <i class="bi bi-trash3"></i><span>Delete</span>
+          </button>
+          <button class="asg-action-btn asg-action-btn--cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i><span>Cancel</span>
+          </button>
+          <button class="asg-action-btn asg-action-btn--close" type="button" data-action="close" title="Close">
+            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+          </button>
         </div>
       </aside>
-    </div>
+    </main>
 
-    <div class="asg-message-bar" role="status" aria-live="polite">
+    <div class="asg-message-bar" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
       <span class="asg-message"></span>
     </div>
 
-    <div class="asg-status-bar" role="status"><span></span></div>
+    <footer class="asg-status-bar" role="status">
+      <span class="asg-status-text">Ready</span>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="asg-loading-overlay" id="loadingOverlay" hidden>
+      <div class="asg-loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading signatories...</span>
+      </div>
+    </div>
   </div>
 
+  <!-- Service Scripts -->
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
+  <script src="../../../assets/js/services/account/AccountService.js"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-signatories.js"></script>
+  <script src="account-signatories.js?v=20250128n"></script>
 </body>
 </html>
-
-

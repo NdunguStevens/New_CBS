@@ -1,209 +1,156 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reminders</title>
-  <link rel="stylesheet" href="account-reminders.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="account-reminders.css?v=20250128" />
 </head>
 <body>
-  <div class="rd-window" data-rd-window>
-    <div class="rd-title-bar" role="banner" aria-label="Window title bar">
-      <div class="rd-title-bar__left">
-        <span class="rd-title-bar__icon" aria-hidden="true">☰</span>
-        <span class="rd-title-bar__text">1010 ::</span>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left">
+        <i class="bi bi-alarm de-title-bar__icon"></i>
+        <span class="de-title-bar__text">Reminders</span>
       </div>
-      <div class="rd-title-bar__right" aria-label="Window controls">
-        <button class="rd-title-btn" type="button" data-rd-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="rd-title-btn" type="button" data-rd-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="rd-title-btn close" type="button" data-rd-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right">
+        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <div class="rd-main">
-      <div class="rd-content" role="region" aria-label="Reminders">
-        <div class="rd-scroll">
-          <div class="rd-header" role="group" aria-label="Identifiers">
-            <div class="rd-field">
-              <label class="rd-label rd-label--blue" for="branchId">Branch ID</label>
-              <div class="rd-input-group">
-                <input id="branchId" class="rd-input rd-input--short" type="text" value="1010" />
-                <input class="rd-input" type="text" value="Aela" />
-                <button class="rd-lookup" type="button" data-rd-branch-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Account Identification</span></header>
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid de-form-grid--3col">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="branchId">Branch ID</label>
+                <div class="de-input-group">
+                  <input id="branchId" name="branchId" type="text" class="de-input bs-input-text" />
+                  <input id="branchName" type="text" class="de-input bs-input-text" readonly />
+                  <button class="de-btn-lookup" type="button" data-lookup="branchId"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="accountId">Account ID</label>
+                <div class="de-input-group">
+                  <input id="accountId" name="accountId" type="text" class="de-input bs-input-text" />
+                  <input id="accountName" type="text" class="de-input bs-input-text" readonly />
+                  <button class="de-btn-lookup" type="button" data-lookup="accountId"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="reminderId">Reminder ID</label>
+                <div class="de-input-group">
+                  <input id="reminderId" name="reminderId" type="text" class="de-input bs-input-text" />
+                  <button class="de-btn-lookup" type="button" data-lookup="reminderId"><i class="bi bi-search"></i></button>
+                </div>
               </div>
             </div>
+          </form>
+        </section>
 
-            <div class="rd-field">
-              <label class="rd-label rd-label--blue" for="accountId">Account ID</label>
-              <div class="rd-input-group">
-                <input id="accountId" class="rd-input" type="text" />
-                <input id="accountName" class="rd-input" type="text" readonly />
-                <button
-                  class="rd-lookup"
-                  type="button"
-                  data-rd-account-lookup
-                  data-lookup-type="account"
-                  data-lookup-target="accountId"
-                  data-lookup-target-name="accountName"
-                  aria-label="Lookup account"
-                >🔍</button>
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Reminder Details</span></header>
+          <div class="de-card__body">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field de-field--full">
+                <label class="de-label de-label--blue" for="reminder">Reminder</label>
+                <textarea id="reminder" name="reminder" class="de-textarea bs-textarea" rows="3"></textarea>
               </div>
-            </div>
-
-            <div class="rd-field">
-              <label class="rd-label" for="reminderId">Reminder ID</label>
-              <div class="rd-input-group">
-                <input id="reminderId" class="rd-input rd-input--ref" type="text" />
-                <button class="rd-lookup" type="button" data-rd-reminder-lookup aria-label="Lookup"><i class="bi bi-search"></i></button>
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="reminderColor">Reminder Color</label>
+                <select id="reminderColor" name="reminderColor" class="de-select bs-select"><option>--Select--</option></select>
               </div>
-            </div>
-          </div>
-
-          <div class="rd-section" role="group" aria-label="Recommendation details">
-            <div class="rd-section-title">Recommendation Details</div>
-            <div class="rd-section-body">
-              <div class="rd-rec-grid">
-                <div class="rd-row rd-row--reminder">
-                  <label class="rd-label rd-label--blue" for="reminder">Reminder</label>
-                  <textarea id="reminder" class="rd-textarea"></textarea>
-                </div>
-                <div class="rd-row">
-                  <label class="rd-label rd-label--blue" for="reminderColor">Reminder Color</label>
-                  <select id="reminderColor" class="rd-select">
-                    <option>--Select--</option>
-                  </select>
-                </div>
-                <div class="rd-row">
-                  <label class="rd-label" for="fromDate">From Date</label>
-                  <select id="fromDate" class="rd-select">
-                    <option>--Select--</option>
-                  </select>
-                </div>
-                <div class="rd-row">
-                  <label class="rd-label" for="toDate">To Date</label>
-                  <select id="toDate" class="rd-select">
-                    <option>--Select--</option>
-                  </select>
-                </div>
+              <div class="de-field">
+                <label class="de-label" for="fromDate">From Date</label>
+                <select id="fromDate" name="fromDate" class="de-select bs-select"><option>--Select--</option></select>
+              </div>
+              <div class="de-field">
+                <label class="de-label" for="toDate">To Date</label>
+                <select id="toDate" name="toDate" class="de-select bs-select"><option>--Select--</option></select>
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="rd-section" role="group" aria-label="Behind the scene">
-            <div class="rd-section-title">Behind The Scene</div>
-            <div class="rd-section-body">
-              <div class="rd-bts-grid">
-                <div class="rd-bts-col">
-                  <div class="rd-row">
-                    <label class="rd-label" for="clientId">Client ID</label>
-                    <div class="rd-input-group">
-                      <input id="clientId" class="rd-input rd-input--fixed" type="text" />
-                      <input id="clientName" class="rd-input rd-input--fixed" type="text" readonly />
-                      <button
-                        class="rd-lookup"
-                        type="button"
-                        data-lookup-type="client"
-                        data-lookup-target="clientId"
-                        data-lookup-target-name="clientName"
-                        aria-label="Lookup client"
-                      >🔍</button>
-                    </div>
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="address2">Address 2</label>
-                    <input id="address2" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="country">Country</label>
-                    <input id="country" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="phoneWork">Phone(Work)</label>
-                    <input id="phoneWork" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="mobile">Mobile</label>
-                    <input id="mobile" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                </div>
-
-                <div class="rd-bts-col">
-                  <div class="rd-row">
-                    <label class="rd-label" for="address1">Address 1</label>
-                    <input id="address1" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="city">City</label>
-                    <input id="city" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="phoneHome">Phone(Home)</label>
-                    <input id="phoneHome" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="faxNo">Fax No</label>
-                    <input id="faxNo" class="rd-input rd-input--fixed" type="text" />
-                  </div>
-                  <div class="rd-row">
-                    <label class="rd-label" for="emailId">Email ID</label>
-                    <input id="emailId" class="rd-input rd-input--fixed" type="text" />
-                  </div>
+        <section class="de-card de-card--collapsible">
+          <header class="de-card__header" role="button" data-collapse="clientDetails">
+            <span class="de-card__title">Client Details</span><i class="bi bi-chevron-down"></i>
+          </header>
+          <div class="de-card__body" id="clientDetails">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field">
+                <label class="de-label" for="clientId">Client ID</label>
+                <div class="de-input-group">
+                  <input id="clientId" type="text" class="de-input bs-input-text" />
+                  <input id="clientName" type="text" class="de-input bs-input-text" readonly />
                 </div>
               </div>
-
-              <div class="rd-audit" role="group" aria-label="Audit">
-                <div class="rd-audit-row">
-                  <div class="rd-audit-item">
-                    <label class="rd-label" for="createdBy">Created By</label>
-                    <input id="createdBy" class="rd-input rd-input--small" type="text" readonly />
-                  </div>
-                  <div class="rd-audit-item">
-                    <label class="rd-label" for="modifiedBy">Modified By</label>
-                    <input id="modifiedBy" class="rd-input rd-input--small" type="text" readonly />
-                  </div>
-                  <div class="rd-audit-item">
-                    <label class="rd-label" for="supervisedBy">Supervised By</label>
-                    <input id="supervisedBy" class="rd-input rd-input--small" type="text" readonly />
-                  </div>
-                </div>
-                <div class="rd-audit-row">
-                  <div class="rd-audit-item">
-                    <label class="rd-label" for="createdOn">Created On</label>
-                    <input id="createdOn" class="rd-input rd-input--small" type="text" readonly />
-                  </div>
-                  <div class="rd-audit-item">
-                    <label class="rd-label" for="modifiedOn">Modified On</label>
-                    <input id="modifiedOn" class="rd-input rd-input--small" type="text" readonly />
-                  </div>
-                  <div class="rd-audit-item">
-                    <label class="rd-label" for="supervisedOn">Supervised On</label>
-                    <input id="supervisedOn" class="rd-input rd-input--small" type="text" readonly />
-                  </div>
-                </div>
-              </div>
+              <div class="de-field"><label class="de-label" for="address1">Address 1</label><input id="address1" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="address2">Address 2</label><input id="address2" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="city">City</label><input id="city" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="country">Country</label><input id="country" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="phoneHome">Phone(Home)</label><input id="phoneHome" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="phoneWork">Phone(Work)</label><input id="phoneWork" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="faxNo">Fax No</label><input id="faxNo" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="mobile">Mobile</label><input id="mobile" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="emailId">Email ID</label><input id="emailId" type="text" class="de-input bs-input-text" /></div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+          </header>
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-audit-grid">
+              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="rd-actions-spacer" aria-hidden="true"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
-          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
-          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
-          <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash me-1"></i>Delete</button>
-          <button class="btn-action" type="button" data-action="save"><i class="bi bi-save2 me-1"></i>Save</button>
-          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
+          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
+            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+          </button>
         </div>
       </aside>
-    </div>
-  </div>
+    </main>
 
-  <script src="../../../coreApi.js"></script>
-  <script src="../../../clientService.js"></script>
+    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+  </div>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../../assets/js/shared/search-modal.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
-  <script src="account-reminders.js"></script>
+  <script src="account-reminders.js?v=20250128"></script>
 </body>
 </html>

@@ -30,11 +30,11 @@
               </div>
               <div>
                 <label class="lmstmt-label" for="FromDate">FROM DATE</label>
-                <input type="text" class="form-control form-control-sm" id="FromDate" name="FromDate" placeholder="DD-MM-YYYY" />
+                <input type="date" class="form-control form-control-sm" id="FromDate" name="FromDate" placeholder="DD-MM-YYYY" />
               </div>
               <div>
                 <label class="lmstmt-label" for="ToDate">TO DATE</label>
-                <input type="text" class="form-control form-control-sm" id="ToDate" name="ToDate" placeholder="DD-MM-YYYY" />
+                <input type="date" class="form-control form-control-sm" id="ToDate" name="ToDate" placeholder="DD-MM-YYYY" />
               </div>
             </div>
 
@@ -84,7 +84,7 @@
     </section>
   </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
       min-width: 120px;
       text-align: right;
     }
@@ -161,7 +161,70 @@
   <script src="../../../../assets/js/app.js"></script>
 
   <!-- Page Scripts -->
-  <script src="../../../../assets/js/pages/loans/loan-maintenance/View/loan-statement-view.js"></script>
+  <script src="../../../../assets/js/pages/loans/loan-maintenance/view/loan-statement-view.js"></script>
+  <script>
+document.addEventListener('DOMContentLoaded', function() {
+  const statementFor = document.getElementById('StatementFor');
+  const fromDate = document.getElementById('FromDate');
+  const toDate = document.getElementById('ToDate');
+  const viewBtn = document.querySelector('[data-action="view"]');
+  if (statementFor && fromDate && toDate) {
+    statementFor.value = 'CM';
+    setDatesForType('CM');
+    statementFor.addEventListener('change', function() {
+      setDatesForType(statementFor.value);
+    });
+  }
+  function setDatesForType(type) {
+    const today = new Date();
+    function pad(n) { return String(n).padStart(2, '0'); }
+    if (type === 'CM') {
+      const yyyy = today.getFullYear();
+      const mm = pad(today.getMonth() + 1);
+      fromDate.value = `${yyyy}-${mm}-01`;
+      toDate.value = `${yyyy}-${mm}-${pad(today.getDate())}`;
+      fromDate.disabled = true;
+      toDate.disabled = true;
+    } else if (type === 'LM') {
+      const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      const yyyy = prevMonth.getFullYear();
+      const mm = pad(prevMonth.getMonth() + 1);
+      fromDate.value = `${yyyy}-${mm}-01`;
+      toDate.value = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+      fromDate.disabled = true;
+      toDate.disabled = true;
+    } else if (type === 'DR') {
+      fromDate.value = '';
+      toDate.value = '';
+      fromDate.disabled = false;
+      toDate.disabled = false;
+    } else {
+      fromDate.value = '';
+      toDate.value = '';
+      fromDate.disabled = true;
+      toDate.disabled = true;
+    }
+  }
+  if (viewBtn) {
+    viewBtn.addEventListener('click', function() {
+      const fromVal = fromDate.value;
+      const toVal = toDate.value;
+      if (!fromVal || !toVal) {
+        alert('From Date and To Date are required.');
+        return;
+      }
+      // Accept YYYY-MM-DD only, and ensure value is not empty
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dateRegex.test(fromVal) || !dateRegex.test(toVal)) {
+        alert('Please select valid dates using the date picker.');
+        return;
+      }
+      // Proceed to call the database/API here
+      // ...
+    });
+  }
+});
+</script>
 </body>
 
 </html>

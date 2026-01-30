@@ -1,4 +1,5 @@
 (function (global) {
+  console.log('[CoreApi] Script loading...');
   const CONFIG = global.CoreBankingConfig || {};
   const Environment = global.Environment || {};
 
@@ -407,4 +408,6 @@
   };
 
   global.CoreApi = CoreApi;
+  
+  console.log('✅ CoreApi loaded');
 })(window);

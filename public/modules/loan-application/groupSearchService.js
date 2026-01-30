@@ -32,18 +32,18 @@ const GroupSearchService = (function() {
             // Build WhereStmt
             let whereConditions = [];
             if (criteria.groupId) {
-                 whereConditions.push(`GroupID LIKE '%${criteria.groupId}%'`);
+                 whereConditions.push(`SubGroupID LIKE '%${criteria.groupId}%'`);
             }
             if (criteria.groupName) {
-                 whereConditions.push(`GroupName LIKE '%${criteria.groupName}%'`);
+                 whereConditions.push(`SubGroupName LIKE '%${criteria.groupName}%'`);
             }
             if (criteria.exactGroupId) {
-                 whereConditions.push(`GroupID='${criteria.exactGroupId}'`);
+                 whereConditions.push(`SubGroupID='${criteria.exactGroupId}'`);
             }
 
             // Build request data matching the exact API structure
             const requestData = {
-                TableID: 'GroupID',
+                TableID: 'SubGroupID',
                 AdvFilterString: '',
                 WhereStmt: whereConditions.join(' AND '),
                 PrevOrNext: '1',
@@ -89,7 +89,13 @@ const GroupSearchService = (function() {
 
             // Extract results from response
             if (response && response.Details) {
-                return response.Details;
+                return response.Details.map(item => ({
+                    ...item,
+                    GroupID: item.SubGroupID,
+                    GroupName: item.SubGroupName,
+                    groupId: item.SubGroupID,
+                    groupName: item.SubGroupName
+                }));
             }
 
             return [];

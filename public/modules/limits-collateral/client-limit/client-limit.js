@@ -46,6 +46,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 e.preventDefault();
                 const id = btn.getAttribute('data-open-date');
                 if (!id) return;
+
+                const input = document.getElementById(id);
+                if (!input) return;
+
+                // Check if input is disabled
+                if (input.disabled || input.hasAttribute('readonly')) {
+                    showMessage('Please click Add or Edit to modify dates', 'warning');
+                    return;
+                }
+
                 openDatePickerById(id);
             });
         });
@@ -97,6 +107,8 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             await ServiceLoader.loadCore();
             await ServiceLoader.loadLimitsCollateralService();
+            await ServiceLoader.loadSearchService(); // Load search service for search modals
+            await ServiceLoader.loadLookupService(); // Load lookup service for system codes
 
             // Wait briefly for the global LimitsCollateralService to be registered
             try {
@@ -107,6 +119,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
             LimitsCollateralService = window.LimitsCollateralService || null;
             servicesReady = !!LimitsCollateralService;
+
+            // Populate system dropdowns
+            if (servicesReady) {
+                void loadSystemDropdowns();
+            }
+
             notifyParent('services-ready', { ok: servicesReady });
             if (!servicesReady) {
                 serviceLoadError = new Error('LimitsCollateralService not found after loading scripts');
@@ -123,15 +141,78 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function getCurrentOperatorId() {
-        return (
-            window.Environment?.operatorID ||
-            window.Environment?.OperatorID ||
-            window.Environment?.CurrentOperatorID ||
-            window.Environment?.CurrentOperator ||
-            window.CurrentOperatorID ||
-            window.OperatorID ||
-            'STEVE'  // Default fallback as used in saveRecord
-        );
+        const nimbleSessionStr = localStorage.getItem('nimble_auth_session');
+        const nimbleSession = JSON.parse(nimbleSessionStr || '{}');
+        return nimbleSession.operatorID ||
+            nimbleSession.operatorId ||
+            nimbleSession.userId ||
+            'ADMIN';
+    }
+
+    function getCurrentOperatorName() {
+        const nimbleSessionStr = localStorage.getItem('nimble_auth_session');
+        const nimbleSession = JSON.parse(nimbleSessionStr || '{}');
+        return nimbleSession.fullName ||
+            nimbleSession.operatorName ||
+            'System Admin';
+    }
+
+    function getCurrentBranchId() {
+        const nimbleSessionStr = localStorage.getItem('nimble_auth_session');
+        const nimbleSession = JSON.parse(nimbleSessionStr || '{}');
+        return nimbleSession.branchID ||
+            nimbleSession.branchId ||
+            '000';
+    }
+
+    function getCurrentBranchName() {
+        const nimbleSessionStr = localStorage.getItem('nimble_auth_session');
+        const nimbleSession = JSON.parse(nimbleSessionStr || '{}');
+        return nimbleSession.branchName ||
+            'HEAD OFFICE-ADMIN';
+    }
+
+    async function loadSystemDropdowns() {
+        if (!window.LookupService) {
+            return;
+        }
+
+        try {
+            const dpOptions = await window.LookupService.getSystemCodeOptions('DPDefinitionID');
+
+            if (dpOptions && dpOptions.length > 0) {
+                const select = els.dpDefinition;
+                if (select) {
+                    // Keep the default --Select--
+                    select.innerHTML = '<option value="">--Select--</option>';
+                    dpOptions.forEach(opt => {
+                        const o = document.createElement('option');
+                        o.value = opt.value;
+                        o.textContent = opt.label;
+                        select.appendChild(o);
+                    });
+                }
+            } else {
+                console.warn('[ClientLimit] No options returned for DPDefinitionID');
+            }
+        } catch (err) {
+            console.error('[ClientLimit] Error loading dynamic dropdowns:', err);
+        }
+    }
+
+    const branchMap = {
+        '000': 'HEAD OFFICE-ADMIN',
+        '0325': 'Tillil',
+        '000001': 'BANCHAMLEAK TADLLEL',
+        '0101': 'Head Office',
+        '0603': 'Main Branch'
+    };
+
+    function updateBranchName() {
+        if (!els.branchId || !els.branchName) return;
+        const code = els.branchId.value.trim();
+        const name = branchMap[code] || (code === getCurrentBranchId() ? getCurrentBranchName() : '');
+        els.branchName.value = name;
     }
 
     function requireValue(value, label) {
@@ -167,112 +248,173 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function setDropdownValue(selectEl, value) {
-        if (!selectEl) return;
+        if (!selectEl || value == null) return;
+        const valStr = String(value).trim();
+        if (valStr === '') return;
+
         let found = false;
-        for (let i = 0; i < selectEl.options.length; i++) {
-            if (selectEl.options[i].value == value) {
+        const opts = selectEl.options;
+        for (let i = 0; i < opts.length; i++) {
+            // Check value or label (case insensitive for label)
+            if (opts[i].value === valStr || opts[i].textContent.trim().toLowerCase() === valStr.toLowerCase()) {
                 selectEl.selectedIndex = i;
                 found = true;
                 break;
             }
         }
-        if (!found) {
-            // If not found, add it as a new option and select it
+
+        if (!found && valStr !== '--Select--') {
             const opt = document.createElement('option');
-            opt.value = value;
-            opt.textContent = value;
+            opt.value = valStr;
+            opt.textContent = valStr;
             selectEl.appendChild(opt);
-            selectEl.value = value;
+            selectEl.value = valStr;
         }
     }
 
-    function populateFromApiSets(details, details01, details02) {
-        const d = details02 || {};
-        const s = details01 || {};
-        const a = details || {};
+    function populateFormAndGrid(respData) {
+        if (!respData) return;
+
+        // CoreApi.normalizeResponse puts details in data, details01, etc.
+        const details = respData.Details || [];
+        const details01 = respData.Details01 || [];
+        const details02 = respData.Details02 || [];
+
+        // Primary record object (for header fields)
+        const d = (Array.isArray(details02) ? details02[0] : details02) ||
+            (Array.isArray(details01) ? details01[0] : details01) ||
+            (Array.isArray(details) ? details[0] : details) || {};
+
 
         // Search / Header
-        setElValue(els.branchId, coalesceValue(d.OurBranchID, s.OurBranchID, a.OurBranchID, els.branchId?.value));
-        setElValue(els.limitId, coalesceValue(d.LimitID, s.LimitID, a.LimitID, els.limitId?.value));
-        setElValue(els.referenceNo, coalesceValue(d.RefNo, s.RefNo, a.RefNo, els.referenceNo?.value));
-        setElValue(els.clientId, coalesceValue(d.ClientID, s.ClientID, a.ClientID, els.clientId?.value));
-        setElValue(els.clientName, coalesceValue(d.ClientName, s.ClientName, a.ClientName));
-        setElValue(els.currencyId, coalesceValue(d.CurrencyID, s.CurrencyID, a.CurrencyID));
-        setElValue(els.currencyName, coalesceValue(d.CurrencyName, s.CurrencyName, a.CurrencyName));
+        setElValue(els.branchId, coalesceValue(d.OurBranchID, d.OurBranchId, d.BranchID, els.branchId?.value));
+        setElValue(els.limitId, coalesceValue(d.LimitID, d.LimitId, d.limitid, els.limitId?.value));
+        setElValue(els.referenceNo, coalesceValue(d.RefNo, d.referenceNo, d.Refno, 0));
+        setElValue(els.clientId, coalesceValue(d.ClientID, d.ClientId, d.clientid));
+        setElValue(els.clientName, coalesceValue(d.ClientName, d.Name, d.clientname));
+        setElValue(els.currencyId, coalesceValue(d.CurrencyID, d.CurrencyId, d.currencyid));
+        setElValue(els.currencyName, coalesceValue(d.CurrencyName, d.Description, d.currencyname));
 
         // Dropdowns / Dates
-        setElValue(els.limitLevel, coalesceValue(d.LimitLevel, s.LimitLevel, a.LimitLevel));
-        setDropdownValue(els.limitType, coalesceValue(d.LimitTypeID, d.LimitType, s.LimitTypeID, s.LimitType, a.LimitTypeID, a.LimitType));
-        setElValue(els.effectiveDate, parseDate(coalesceValue(d.EffectiveDate, s.EffectiveDate, a.EffectiveDate)));
-        setElValue(els.expiryDate, parseDate(coalesceValue(d.ExpiryDate, s.ExpiryDate, a.ExpiryDate)));
-        setElValue(els.sanctionedDate, parseDate(coalesceValue(d.SanctionedDate, s.SanctionedDate, a.SanctionedDate)));
-        setDropdownValue(els.dpDefinition, coalesceValue(d.DPDefinitionID, d.DpDefinitionID, d.DPDefinition, s.DPDefinitionID, s.DpDefinitionID, a.DPDefinitionID));
+        setElValue(els.limitLevel, coalesceValue(d.LimitLevel, d.limitLevel, "0000"));
+        setDropdownValue(els.limitType, coalesceValue(d.LimitTypeID, d.LimitType, d.limittypeid, "Revolving"));
+        setElValue(els.effectiveDate, parseDate(coalesceValue(d.EffectiveDate, d.effectivedate)));
+        setElValue(els.expiryDate, parseDate(coalesceValue(d.ExpiryDate, d.expirydate)));
+        setElValue(els.sanctionedDate, parseDate(coalesceValue(d.SanctionedDate, d.sanctioneddate)));
+        setDropdownValue(els.dpDefinition, coalesceValue(d.DPDefinitionID, d.DpDefinitionID, d.DPDefinition, d.dpdefinitionid, "Sanctioned Limit"));
+
+        // After setting DP Definition, trigger the UI state logic
+        void handleDerivedCollateralGeneration();
 
         // Amounts
-        setElValue(els.sanctionedLimit, formatNum(coalesceValue(d.Sanctionedlimit, d.SanctionedLimit, s.Sanctionedlimit, s.SanctionedLimit, a.Sanctionedlimit, a.SanctionedLimit)));
-        setElValue(els.drawingPower, formatNum(coalesceValue(d.DrawingPower, s.DrawingPower, a.DrawingPower)));
-        setElValue(els.remarks, coalesceValue(d.Remarks, s.Remarks, a.Remarks));
+        setElValue(els.sanctionedLimit, formatNum(coalesceValue(d.Sanctionedlimit, d.SanctionedLimit, d.sanctionedlimit)));
+        setElValue(els.drawingPower, formatNum(coalesceValue(d.DrawingPower, d.drawingpower, 0)));
+        setElValue(els.remarks, coalesceValue(d.Remarks, d.remarks, ""));
 
         // Status / Totals
-        setElValue(els.status, coalesceValue(d.Status, s.Status, a.Status));
-        setElValue(els.netCollateral, formatNum(coalesceValue(d.NetCollateralValue, d.NetCollateral, s.NetCollateralValue, s.NetCollateral, a.NetCollateralValue)));
-        setElValue(els.totalApportioned, formatNum(coalesceValue(d.TotalApportionedValue, d.TotalApportioned, s.TotalApportionedValue, s.TotalApportioned, a.TotalApportionedValue)));
+        setElValue(els.status, coalesceValue(d.Status, d.status, "Active"));
+        setElValue(els.netCollateral, formatNum(coalesceValue(d.NetCollateralValue, d.NetCollateral, d.netcollateral, 0)));
+        setElValue(els.totalApportioned, formatNum(coalesceValue(d.TotalApportionedValue, d.TotalApportioned, d.totalapportioned, 0)));
 
-        // Limit Details Table
-        const limitDetails = (details && Array.isArray(details) ? details : (Array.isArray(details01) ? details01 : []));
+        // BTS / Audit
+        setElValue(els.createdBy, coalesceValue(d.CreatedBy, d.createdby, ""));
+        setElValue(els.createdOn, coalesceValue(d.CreatedOn, d.createdon, ""));
+        setElValue(els.modifiedBy, coalesceValue(d.ModifiedBy, d.modifiedby, ""));
+        setElValue(els.modifiedOn, coalesceValue(d.ModifiedOn, d.modifiedon, ""));
+
+        // Limit Details Table (The Grid)
+        // Usually, Details01 contains the full list for the grid
+        const gridRows = (Array.isArray(details01) && details01.length > 0) ? details01 :
+            (Array.isArray(details) && details.length > 1) ? details : [];
+
+
+        if (gridRows.length > 0) {
+            renderLimitDetailsGrid(gridRows);
+        } else {
+            void loadLimitClientDetails();
+        }
+
+        currentData = d;
+    }
+
+    function renderLimitDetailsGrid(rows) {
         const tbody = document.getElementById('LimitDetailsTableBody');
-        if (tbody) {
-            tbody.innerHTML = '';
-            if (Array.isArray(limitDetails) && limitDetails.length > 0) {
-                limitDetails.forEach(row => {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td>${row.LimitID || ''}</td>
-                        <td>${row.ProductID || ''}</td>
-                        <td>${row.LimitAmount != null ? row.LimitAmount : ''}</td>
-                        <td>${row.UtilizedAmount != null ? row.UtilizedAmount : ''}</td>
-                        <td>${row.LimitTypeID || ''}</td>
-                        <td>${row.LimitStatusID || ''}</td>
-                        <td>${row.WithdrawnBy || ''}</td>
-                        <td>${row.WithdrawnReason || ''}</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const list = Array.isArray(rows) ? rows : [];
+        if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center">No limit details found.</td></tr>';
+            return;
+        }
+        list.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.LimitID || ''}</td>
+                <td>${row.ProductID || ''}</td>
+                <td class="text-right">${formatNum(row.LimitAmount)}</td>
+                <td class="text-right">${formatNum(row.UtilizedAmount)}</td>
+                <td class="text-center">${row.LimitTypeID || ''}</td>
+                <td class="text-center">${row.LimitStatusID || ''}</td>
+                <td>${row.WithdrawnBy || ''}</td>
+                <td>${row.WithdrawnReason || ''}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function loadLimitClientDetails() {
+        const clientId = (els.clientId?.value || '').trim();
+        if (!clientId) {
+            renderLimitDetailsGrid([]);
+            return;
+        }
+
+        if (!LimitsCollateralService) {
+            console.warn('[ClientLimit] LimitsCollateralService not ready for details fetch');
+            return;
+        }
+
+        try {
+            const resp = await LimitsCollateralService.getLimitClientDetails({
+                OurBranchID: els.branchId?.value || getCurrentBranchId(),
+                ClientID: clientId,
+                LimitID: (els.limitId?.value || '').trim() || 'N',
+                OperatorID: getCurrentOperatorId()
+            });
+
+
+            if (resp.success) {
+                const rows = resp.data || resp.Details || [];
+                renderLimitDetailsGrid(rows);
+            } else {
             }
+        } catch (err) {
         }
     }
 
     async function viewRecord() {
         if (isBusy) return;
-
-        // Ensure core + service are available
-        if (!servicesReady) {
-            await startServiceLoading();
-        }
-
+        if (!servicesReady) await startServiceLoading();
         if (!LimitsCollateralService) {
             showMessage('Services not ready (cannot view record).', 'error');
             return;
         }
 
-        const OurBranchID = requireValue(els.branchId?.value, 'OurBranchID');
-        const LimitID = requireValue(els.limitId?.value, 'LimitID');
-        // Reference No. is NOT mandatory
-        const RefNo = els.referenceNo?.value || '';
-        const ClientID = requireValue(els.clientId?.value, 'ClientID');
+        const OurBranchID = els.branchId?.value || getCurrentBranchId();
+        const LimitID = (els.limitId?.value || '').trim();
+        const ClientID = (els.clientId?.value || '').trim();
         const OperatorID = getCurrentOperatorId();
 
-        if (!OurBranchID || !LimitID || !ClientID) return;
-        if (!OperatorID) {
-            showMessage('OperatorID not found in environment.', 'error');
+        if (!LimitID) {
+            showMessage('Please enter a Limit ID', 'warning');
             return;
         }
 
         const requestData = {
             OurBranchID,
             LimitID,
-            RefNo,
-            ClientID,
+            RefNo: els.referenceNo?.value || '0',
+            ClientID: ClientID || 'N', // 'N' for search-all-by-limit if needed
             OperatorID,
             Direction: '0'
         };
@@ -286,33 +428,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            // Always populate DP Definition and Limit Type if present
-            const details = result.data?.Details?.[0] || null;
-            const details01 = result.data?.Details01?.[0] || null;
-            const details02 = result.data?.Details02?.[0] || null;
-
-            if (!details02 && !details01 && !details) {
+            if (!result.data) {
                 showMessage('No record found.', 'warning');
                 return;
             }
 
-            populateFromApiSets(details, details01, details02);
-            // Defensive: explicitly set DP Definition and Limit Type if present
-            if (details02?.DPDefinitionID || details01?.DPDefinitionID || details?.DPDefinitionID) {
-                setElValue(els.dpDefinition, details02?.DPDefinitionID || details01?.DPDefinitionID || details?.DPDefinitionID);
-            }
-            if (details02?.LimitTypeID || details01?.LimitTypeID || details?.LimitTypeID) {
-                setElValue(els.limitType, details02?.LimitTypeID || details01?.LimitTypeID || details?.LimitTypeID);
-            }
-            currentData = details02 || details01 || details;
+            populateFormAndGrid(result.data);
             switchMode('VIEW');
             showMessage('Record loaded.', 'success');
         } catch (err) {
             console.error('[ClientLimit] View error:', err);
-            showMessage('Error loading data.', 'error');
+            showMessage(`Error loading data: ${err.message || err}`, 'error');
         } finally {
             setBusyState(false);
-            switchMode('VIEW');
         }
     }
 
@@ -345,6 +473,7 @@ document.addEventListener('DOMContentLoaded', function () {
         sanctionedLimit: document.getElementById('SanctionedLimit'),
         drawingPower: document.getElementById('DrawingPower'),
         remarks: document.getElementById('Remarks'),
+        collateralContainer: document.getElementById('CollateralDetailsContainer'),
 
         // BTS
         netCollateral: document.getElementById('NetCollateralValue'),
@@ -377,7 +506,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function switchMode(mode) {
         currentMode = mode.toUpperCase();
-        console.log(`📋 Logic switched to mode: ${currentMode}`);
         notifyParent('mode', { mode: currentMode });
 
         const isView = currentMode === 'VIEW';
@@ -428,7 +556,22 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        if (isAdd) clearForm();
+        if (isAdd) {
+            clearForm();
+            // Pre-populate BranchId and CreatedBy from the current session
+            const brId = getCurrentBranchId();
+            const opName = getCurrentOperatorName();
+
+
+            if (els.branchId) {
+                els.branchId.value = brId;
+                updateBranchName();
+            }
+            if (els.createdBy) {
+                els.createdBy.value = opName;
+            } else {
+            }
+        }
     }
 
     function clearForm() {
@@ -443,37 +586,37 @@ document.addEventListener('DOMContentLoaded', function () {
         currentData = null;
     }
 
-    async function loadRecord() {
+    async function loadRecord(silent = false) {
         const id = (els.limitId?.value || '').trim();
         if (!id) {
-            showMessage('Please enter a Limit ID', 'warning');
+            if (!silent) showMessage('Please enter a Limit ID', 'warning');
             return;
         }
 
         if (!LimitsCollateralService) {
-            showMessage('Services not ready (cannot load record).', 'error');
+            if (!silent) showMessage('Services not ready (cannot load record).', 'error');
             return;
         }
 
-        showMessage('Fetching record...', 'info');
+        if (!silent) showMessage('Fetching record...', 'info');
         try {
             const resp = await LimitsCollateralService.getLimitClients({
                 OurBranchID: els.branchId.value,
                 LimitID: id,
+                OperatorID: getCurrentOperatorId(),
                 Direction: "1"
             });
 
-            if (resp.success && resp.data?.Details02?.[0]) {
-                const data = resp.data.Details02[0];
-                currentData = data;
-                mapToUI(data);
+
+            if (resp.success && resp.data) {
+                populateFormAndGrid(resp.data);
                 switchMode('VIEW');
-                showMessage('Record loaded.', 'success');
+                if (!silent) showMessage('Record loaded.', 'success');
             } else {
-                showMessage('No record found.', 'warning');
+                if (!silent) showMessage('No record found.', 'warning');
             }
         } catch (err) {
-            showMessage('Error loading data.', 'error');
+            if (!silent) showMessage(`Error loading data: ${err.message || err}`, 'error');
         }
     }
 
@@ -498,26 +641,24 @@ document.addEventListener('DOMContentLoaded', function () {
             const resp = await LimitsCollateralService.getLimitClients({
                 OurBranchID: els.branchId.value,
                 LimitID: currentId,
+                OperatorID: getCurrentOperatorId(),
                 Direction: dir
             });
 
-            if (resp.success && resp.data?.Details02?.[0]) {
-                const data = resp.data.Details02[0];
-                currentData = data;
-                mapToUI(data);
+            if (resp.success && resp.data) {
+                populateFormAndGrid(resp.data);
                 switchMode('VIEW');
                 showMessage('Record loaded.', 'success');
             } else {
                 showMessage('No more records found.', 'warning');
             }
         } catch (err) {
-            console.error('[ClientLimit] Navigation error:', err);
-            showMessage('Error loading record.', 'error');
+            console.error('[ClientLimit] Navigate error:', err);
+            showMessage(`Error loading data: ${err.message || err}`, 'error');
         }
     }
 
     async function saveRecord() {
-        console.log('[ClientLimit] Save button clicked, mode:', currentMode);
         if (currentMode === 'VIEW') {
             console.warn('[ClientLimit] Save ignored: in VIEW mode');
             return;
@@ -546,8 +687,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Prepare data according to API specification
         const data = {
-            OurBranchID: els.branchId.value || window.Environment?.branchID || "0325",
-            LimitID: currentMode === 'ADD' ? "0" : els.limitId.value,
+            OurBranchID: els.branchId.value || getCurrentBranchId(),
+            LimitID: currentMode === 'ADD' ? null : els.limitId.value,
             RefNo: els.referenceNo.value || 0,
             ClientID: els.clientId.value,
             CurrencyID: els.currencyId.value,
@@ -555,35 +696,49 @@ document.addEventListener('DOMContentLoaded', function () {
             ExpiryDate: els.expiryDate.value || null,
             LimitTypeID: els.limitType.value,
             SanctionedDate: els.sanctionedDate.value || null,
-            Sanctionedlimit: parseFloat(els.sanctionedLimit.value.replace(/,/g, '')) || 0,
+            SanctionedLimit: parseFloat(els.sanctionedLimit.value.replace(/,/g, '')) || 0,
             DPDefinitionID: els.dpDefinition.value || null,
             DrawingPower: parseFloat(els.drawingPower.value.replace(/,/g, '')) || 0,
             Remarks: els.remarks.value || "",
             WorkingDate: new Date().toISOString().split('T')[0] + " 00:00:00",
-            IsChildLimit: null,
+            IsChildLimit: 0,
             ParentLimitID: null,
-            LimitLevel: els.limitLevel.value || null,
-            CreatedBy: window.Environment?.operatorID || "STEVE",
+            LimitLevel: els.limitLevel.value || "0000",
+            CreatedBy: getCurrentOperatorId(),
             CreatedOn: null,
             SupervisedBy: null,
             NewRecord: currentMode === 'ADD' ? 1 : 0
         };
 
-        console.log('[ClientLimit] Save: prepared data', data);
 
         try {
             // Use addClientLimit for ADD operation
             const result = await LimitsCollateralService.addClientLimit(data);
-            console.log('[ClientLimit] Save: API response', result);
 
             if (result.success) {
-                showMessage('Record saved successfully.', 'success');
+                // Extract the generated LimitID from response (for new records)
+                if (currentMode === 'ADD') {
+                    const resData = result.data;
+                    const details01 = resData?.Details01?.[0];
+                    const details = resData?.Details?.[0];
+                    const topLevel = resData;
 
-                // Extract the generated LimitID from response
-                if (result.data?.Details?.[0]?.LimitID) {
-                    const generatedLimitID = result.data.Details[0].LimitID;
-                    els.limitId.value = generatedLimitID;
-                    console.log('✅ Generated LimitID:', generatedLimitID);
+                    const generatedLimitID =
+                        details01?.LimitID || details01?.LimitId || details01?.limitid ||
+                        details?.LimitID || details?.LimitId || details?.limitid ||
+                        topLevel?.LimitID || topLevel?.LimitId || topLevel?.limitid ||
+                        (Array.isArray(resData) ? (resData[0]?.LimitID || resData[0]?.LimitId) : null);
+
+                    if (generatedLimitID) {
+                        els.limitId.value = generatedLimitID;
+                        showMessage(`Record saved successfully. Limit ID: ${generatedLimitID}`, 'success');
+                    } else {
+                        console.warn('[ClientLimit] LimitID not found in response:', result);
+                        // Fallback: If we don't have a LimitID, we can't loadRecord, but we might still be okay if the user provides one?
+                        // showMessage('Record saved but LimitID not returned.', 'warning');
+                    }
+                } else {
+                    showMessage('Record updated successfully.', 'success');
                 }
 
                 currentData = data;
@@ -591,7 +746,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 // Reload to get complete record with server-generated fields
                 if (els.limitId.value) {
-                    await loadRecord();
+                    await loadRecord(true);
                 }
             } else {
                 showMessage(result.message || 'Failed to save record', 'error');
@@ -612,7 +767,6 @@ document.addEventListener('DOMContentLoaded', function () {
             { field: els.branchId, name: 'Branch ID' },
             { field: els.clientId, name: 'Client ID' },
             { field: els.currencyId, name: 'Currency ID' },
-            { field: els.limitLevel, name: 'Limit Level' },
             { field: els.limitType, name: 'Limit Type' },
             { field: els.sanctionedLimit, name: 'Sanctioned Limit' }
         ];
@@ -628,14 +782,19 @@ document.addEventListener('DOMContentLoaded', function () {
         // Validate each field
         let isValid = true;
         let firstInvalidField = null;
+        const invalidFields = [];
 
         for (const { field, name } of requiredFields) {
-            if (!field) continue;
+            if (!field) {
+                console.warn(`[ClientLimit] Validation: Field element not found for ${name}`);
+                continue;
+            }
 
             const value = field.value ? field.value.trim() : '';
 
             if (!value || value === '' || value === '--Select--') {
                 field.classList.add('is-invalid');
+                invalidFields.push(name);
                 if (!firstInvalidField) {
                     firstInvalidField = field;
                     showMessage(`${name} is required`, 'error');
@@ -648,8 +807,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (firstInvalidField) {
             firstInvalidField.focus();
+            console.error(`[ClientLimit] Validation failed. Missing fields:`, invalidFields);
+        } else {
         }
-
         return isValid;
     }
 
@@ -673,20 +833,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function mapToUI(d) {
         if (!d) return;
-        setElValue(els.limitId, d.LimitID || '');
-        setElValue(els.referenceNo, d.RefNo || '');
-        setElValue(els.clientId, d.ClientID || '');
-        setElValue(els.clientName, d.ClientName || '');
-        setElValue(els.currencyId, d.CurrencyID || '');
-        setElValue(els.currencyName, d.CurrencyName || '');
-        setElValue(els.sanctionedLimit, formatNum(d.Sanctionedlimit));
-        setElValue(els.drawingPower, formatNum(d.DrawingPower));
-        setElValue(els.remarks, d.Remarks || '');
+
+        // Helper to find value regardless of case
+        const getVal = (key) => {
+            const lowerKey = key.toLowerCase();
+            const actualKey = Object.keys(d).find(k => k.toLowerCase() === lowerKey);
+            return actualKey ? d[actualKey] : null;
+        };
+
+        setElValue(els.limitId, getVal('LimitID') || '');
+        setElValue(els.referenceNo, getVal('RefNo') || '');
+        setElValue(els.clientId, getVal('ClientID') || '');
+        setElValue(els.clientName, getVal('ClientName') || '');
+        setElValue(els.currencyId, getVal('CurrencyID') || '');
+        setElValue(els.currencyName, getVal('CurrencyName') || '');
+        setElValue(els.sanctionedLimit, formatNum(getVal('SanctionedLimit')));
+        setElValue(els.drawingPower, formatNum(getVal('DrawingPower')));
+        setElValue(els.remarks, getVal('Remarks') || '');
 
         // BTS
-        setElValue(els.status, d.Status || '');
-        setElValue(els.createdBy, d.CreatedBy || '');
-        setElValue(els.createdOn, d.CreatedOn || '');
+        setElValue(els.status, getVal('Status') || '');
+        setElValue(els.createdBy, getVal('CreatedBy') || '');
+        setElValue(els.createdOn, getVal('CreatedOn') || '');
     }
 
     function formatNum(v) {
@@ -694,6 +862,57 @@ document.addEventListener('DOMContentLoaded', function () {
         const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
         if (Number.isNaN(n)) return '0.00';
         return n.toLocaleString('en-US', { minimumFractionDigits: 2 });
+    }
+
+    /**
+     * Auto-generate the next Limit ID
+     * Calls p_GetNextLimitID stored procedure
+     */
+    async function generateNextLimitId() {
+        if (!servicesReady || !LimitsCollateralService) {
+            showMessage('Services not ready. Please wait...', 'warning');
+            return null;
+        }
+
+        try {
+            showMessage('Generating Limit ID...', 'info');
+
+            const requestData = {
+                OurBranchID: els.branchId?.value || getCurrentBranchId(),
+                OperatorID: getCurrentOperatorId()
+            };
+
+            const response = await LimitsCollateralService.getNextLimitId(requestData);
+
+            if (response.success && response.data) {
+                // Try different possible response formats
+                const nextLimitId = response.data.LimitID ||
+                    response.data.NextLimitID ||
+                    response.data.limitid ||
+                    response.data.nextlimitid ||
+                    (response.data.Details && response.data.Details[0]?.LimitID) ||
+                    (response.data.Details && response.data.Details[0]?.NextLimitID);
+
+                if (nextLimitId) {
+                    setElValue(els.limitId, nextLimitId);
+                    showMessage(`Limit ID generated: ${nextLimitId}`, 'success');
+                    return nextLimitId;
+                } else {
+                    console.warn('[ClientLimit] Limit ID not found in response:', response.data);
+                    showMessage('Limit ID generated but format unexpected. Check console.', 'warning');
+                    return null;
+                }
+            } else {
+                const errorMsg = response.message || 'Failed to generate Limit ID';
+                showMessage(errorMsg, 'error');
+                console.error('[ClientLimit] Generate Limit ID failed:', response);
+                return null;
+            }
+        } catch (error) {
+            console.error('[ClientLimit] Error generating Limit ID:', error);
+            showMessage('Error generating Limit ID: ' + (error.message || error), 'error');
+            return null;
+        }
     }
 
     function showMessage(msg, type = 'info') {
@@ -760,62 +979,133 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // --- Collateral Details Auto-Generation Logic ---
-    function handleDerivedCollateralGeneration() {
-        const derivedValue = Array.from(els.dpDefinition.options).find(
-            o => o.textContent.trim().toLowerCase().includes('derived')
-        )?.value;
-        const selected = els.dpDefinition.value;
-        const isDerived = selected && derivedValue && selected === derivedValue;
+    // --- Collateral Details Logic ---
 
-        if (isDerived) {
-            // Auto-generate Collateral Details rows (simulate, no API call)
-            autoPopulateCollateralDetails();
-            setCollateralManualEntryEnabled(false);
+    async function handleDerivedCollateralGeneration() {
+        const select = els.dpDefinition;
+        if (!select) return;
+
+        const selectedOption = select.options[select.selectedIndex];
+        const selectedText = (selectedOption?.textContent || '').trim();
+        const sanctionedLimitVal = parseFloat((els.sanctionedLimit.value || '0').replace(/,/g, '')) || 0;
+
+
+        if (selectedText === 'Sanctioned Limit') {
+            // State 1: Sanctioned Limit
+            if (els.collateralContainer) els.collateralContainer.style.display = 'none';
+            setElValue(els.drawingPower, formatNum(sanctionedLimitVal));
+            renderCollateralDetailsGrid([]);
+        } else if (selectedText === 'Derived from Linked Collaterals') {
+            // State 2: Derived From Linked Collaterals
+            if (els.collateralContainer) els.collateralContainer.style.display = 'block';
+            await loadLinkedCollaterals();
         } else {
-            clearCollateralDetails();
-            setCollateralManualEntryEnabled(true);
+            // Default/Other: Hidden
+            if (els.collateralContainer) els.collateralContainer.style.display = 'none';
         }
     }
 
-    function autoPopulateCollateralDetails() {
-        // No longer auto-populate Limit Details here
-        // If Collateral Details auto-generation is required, implement here
-        // For now, do nothing
-    }
+    async function loadLinkedCollaterals() {
+        const LimitID = (els.limitId?.value || '').trim();
+        const ClientID = (els.clientId?.value || '').trim();
+        const OurBranchID = els.branchId?.value || getCurrentBranchId();
 
-    function clearCollateralDetails() {
-        const tbody = document.querySelector('#CollateralDetailsTable tbody') || document.getElementById('CollateralDetailsTableBody');
-        if (tbody) tbody.innerHTML = '';
-    }
+        if (!LimitID || !ClientID || LimitID === 'N') {
+            renderCollateralDetailsGrid([]);
+            return;
+        }
 
-    function setCollateralManualEntryEnabled(enabled) {
-        // Disable/enable manual entry actions (New, Alter, Update, Remove, Clear, Withdraw)
-        const btnLabels = ['New', 'Alter', 'Update', 'Remove', 'Clear', 'Withdraw'];
-        btnLabels.forEach(label => {
-            const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().toLowerCase() === label.toLowerCase());
-            if (btn) btn.disabled = !enabled;
-        });
-        // Optionally, disable input fields in Collateral Details section
-        // Find the section by looking for the label 'Collateral ID'
-        const label = Array.from(document.querySelectorAll('label')).find(l => l.textContent.trim() === 'Collateral ID');
-        if (label) {
-            const section = label.closest('.form-row')?.parentElement;
-            if (section) {
-                section.querySelectorAll('input,select').forEach(el => {
-                    el.disabled = !enabled;
-                });
+        if (!LimitsCollateralService) {
+            console.warn('[ClientLimit] LimitsCollateralService not ready for collaterals');
+            return;
+        }
+
+        try {
+            const resp = await LimitsCollateralService.getLimitCollaterals({
+                OurBranchID,
+                LimitID,
+                OperatorID: getCurrentOperatorId(),
+                Direction: '0'
+            });
+
+            if (resp.success) {
+                const rows = resp.data || resp.Details || [];
+                renderCollateralDetailsGrid(rows);
+                calculateDPFromCollaterals(rows);
             }
+        } catch (err) {
+            console.error('[ClientLimit] Failed to load collaterals:', err);
         }
     }
 
-    // Wire event listener to DPDefinitionID field
+    function renderCollateralDetailsGrid(rows) {
+        const tbody = document.getElementById('CollateralDetailsTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        const list = Array.isArray(rows) ? rows : [];
+
+        if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">No linked collaterals found.</td></tr>';
+            return;
+        }
+
+        list.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.CollateralID || row.collateralid || ''}</td>
+                <td>${row.ReferenceNo || row.RefNo || row.refno || ''}</td>
+                <td class="text-right">${formatNum(row.ApportionedRatio || row.apportionedratio || 0)}</td>
+                <td class="text-right">${formatNum(row.ApportionedValue || row.apportionedvalue || 0)}</td>
+                <td class="text-right">${formatNum(row.Margin || row.margin || 0)}</td>
+                <td class="text-right">${formatNum(row.NetCollateralValue || row.netcollateralvalue || 0)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function calculateDPFromCollaterals(rows) {
+        let totalVal = 0;
+        rows.forEach(row => {
+            totalVal += parseFloat(row.ApportionedValue || row.apportionedvalue || 0) || 0;
+        });
+        setElValue(els.drawingPower, formatNum(totalVal));
+    }
+
+    // Wire listeners
     els.dpDefinition?.addEventListener('change', handleDerivedCollateralGeneration);
+
+    els.sanctionedLimit?.addEventListener('input', () => {
+        const select = els.dpDefinition;
+        if (!select) return;
+        const selectedOption = select.options[select.selectedIndex];
+        const selectedText = (selectedOption?.textContent || '').trim();
+
+        if (selectedText === 'Sanctioned Limit') {
+            const val = parseFloat((els.sanctionedLimit.value || '0').replace(/,/g, '')) || 0;
+            setElValue(els.drawingPower, formatNum(val));
+        }
+    });
+
+    els.sanctionedLimit?.addEventListener('blur', () => {
+        const select = els.dpDefinition;
+        if (!select) return;
+        const selectedOption = select.options[select.selectedIndex];
+        const selectedText = (selectedOption?.textContent || '').trim();
+
+        if (selectedText === 'Sanctioned Limit') {
+            const val = parseFloat((els.sanctionedLimit.value || '0').replace(/,/g, '')) || 0;
+            setElValue(els.drawingPower, formatNum(val));
+        }
+    });
 
     // --- Init ---
 
     if (!BASIC_WIRING_ONLY) {
         // Mode Switches
-        if (els.btnAdd) els.btnAdd.addEventListener('click', () => { notifyParent('add'); switchMode('ADD'); });
+        if (els.btnAdd) els.btnAdd.addEventListener('click', () => {
+            notifyParent('add');
+            switchMode('ADD');
+        });
         if (els.btnView) els.btnView.addEventListener('click', () => { notifyParent('view'); void viewRecord(); });
         if (els.btnEdit) els.btnEdit.addEventListener('click', () => { notifyParent('edit'); switchMode('EDIT'); });
         if (els.btnCancel) els.btnCancel.addEventListener('click', () => { notifyParent('cancel'); switchMode('VIEW'); });
@@ -827,7 +1117,6 @@ document.addEventListener('DOMContentLoaded', function () {
         // Basic wiring with normal flow UI rules.
         if (els.btnAdd) {
             els.btnAdd.addEventListener('click', () => {
-                console.log('[ClientLimit] Add clicked');
                 notifyParent('add');
                 switchMode('ADD');
             });
@@ -835,7 +1124,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnView) {
             els.btnView.addEventListener('click', () => {
-                console.log('[ClientLimit] View clicked');
                 notifyParent('view');
                 void viewRecord();
             });
@@ -843,7 +1131,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnEdit) {
             els.btnEdit.addEventListener('click', () => {
-                console.log('[ClientLimit] Edit clicked');
                 notifyParent('edit');
                 switchMode('EDIT');
             });
@@ -851,7 +1138,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnCancel) {
             els.btnCancel.addEventListener('click', () => {
-                console.log('[ClientLimit] Cancel clicked');
                 notifyParent('cancel');
                 if (currentMode === 'VIEW') {
                     showMessage('Warning: Nothing to cancel in View mode.', 'warning');
@@ -864,7 +1150,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnSave) {
             els.btnSave.addEventListener('click', () => {
-                console.log('[ClientLimit] Save clicked');
                 notifyParent('save');
                 if (currentMode === 'VIEW') {
                     showMessage('Warning: Click Add/Edit before Save.', 'warning');
@@ -877,7 +1162,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnWithdraw) {
             els.btnWithdraw.addEventListener('click', () => {
-                console.log('[ClientLimit] Withdraw clicked');
                 notifyParent('withdraw');
                 if (!currentData) {
                     showMessage('Warning: Load a record before Withdraw.', 'warning');
@@ -889,7 +1173,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnPrevious) {
             els.btnPrevious.addEventListener('click', () => {
-                console.log('[ClientLimit] Previous clicked');
                 notifyParent('previous');
                 showMessage('Warning: Previous/Next navigation is not wired (basic wiring only).', 'warning');
             });
@@ -897,7 +1180,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (els.btnNext) {
             els.btnNext.addEventListener('click', () => {
-                console.log('[ClientLimit] Next clicked');
                 notifyParent('next');
                 showMessage('Warning: Previous/Next navigation is not wired (basic wiring only).', 'warning');
             });
@@ -907,9 +1189,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Load Record on Enter
     els.limitId?.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
-            console.log('[ClientLimit] Action clicked: load');
             notifyParent('load');
-            // Do not auto-populate; require explicit View click
+            void viewRecord();
         }
     });
 
@@ -919,35 +1200,202 @@ document.addEventListener('DOMContentLoaded', function () {
         f.addEventListener('focus', function () { if (this.value) this.value = this.value.replace(/,/g, ''); });
     });
 
+    // ═══════════════════════════════════════════════════════════════
+    // SEARCH MODAL INITIALIZATION
+    // ═══════════════════════════════════════════════════════════════
+
+    let searchModal = null;
+
+    // Initialize SearchModal after services are loaded
+    function initializeSearchModal() {
+        if (!window.SearchModal) {
+            console.warn('[ClientLimit] SearchModal class not available');
+            return;
+        }
+
+        searchModal = new window.SearchModal({
+            prefix: 'client-limit',
+            moduleID: '1000', // Limits & Collateral module ID
+            getOperatorId: getCurrentOperatorId,
+            getOurBranchId: () => {
+                const config = searchModal?.currentConfig;
+                if (config && config.allBranches) return '';
+                return els.branchId?.value || getCurrentBranchId();
+            },
+            onError: (err) => showMessage(String(err), 'error')
+        });
+
+    }
+
+    // Search Configurations
+    const searchConfigs = {
+        branch: {
+            tableID: 'BranchID',
+            allBranches: true,
+            whereStmt: '',
+            searchFields: [
+                { name: 'branchId', label: 'Branch ID', column: 'OurBranchID' },
+                { name: 'branchName', label: 'Branch Name', column: 'BranchName' }
+            ],
+            displayFields: [
+                { key: 'OurBranchID', label: 'Branch ID' },
+                { key: 'BranchName', label: 'Branch Name' }
+            ],
+            onSelect: (record) => {
+                const branchId = record.OurBranchID || record.ourbranchid || record.BranchID || record.branchid || '';
+                const branchName = record.BranchName || record.branchname || '';
+                setElValue(els.branchId, branchId);
+                setElValue(els.branchName, branchName);
+                showMessage('Branch selected', 'success');
+            }
+        },
+
+        limit: {
+            title: 'Limit Client',
+            tableID: 'LimitID',
+            uniqueBy: 'LimitID',
+            allBranches: true,
+            whereStmt: '',
+            searchFields: [
+                { name: 'limitId', label: 'Limit ID', column: 'LimitID' }
+            ],
+            displayFields: [
+                { key: 'ClientID', label: 'ClientID' },
+                { key: 'Name', label: 'ClientName' },
+                { key: 'LimitID', label: 'LimitID' }
+            ],
+            onSelect: (record) => {
+                const limitId = record.LimitID || record.limitid || '';
+                setElValue(els.limitId, limitId);
+
+                // Optionally populate other fields from the record
+                if (record.ClientID || record.clientid) {
+                    setElValue(els.clientId, record.ClientID || record.clientid);
+                }
+                if (record.ClientName || record.clientname) {
+                    setElValue(els.clientName, record.ClientName || record.clientname);
+                }
+                showMessage('Limit selected', 'success');
+                // Automatically fetch full record details
+                void viewRecord();
+            }
+        },
+
+        client: {
+            title: 'Limit Client',
+            tableID: 'ClientAccountID',
+            uniqueBy: 'ClientID',
+            allBranches: true,
+            whereStmt: '',
+            searchFields: [
+                { name: 'clientId', label: 'Client ID', column: 'ClientID' },
+                { name: 'clientName', label: 'Client Name', column: 'Name' }
+            ],
+            displayFields: [
+                { key: 'ClientID', label: 'ClientID' },
+                { key: 'Name', label: 'ClientName' },
+                { key: 'LimitID', label: 'LimitID' }
+            ],
+            onSelect: (record) => {
+                const clientId = record.ClientID || record.clientId || record.clientid || '';
+                const clientName = record.Name || record.name || record.ClientName || record.clientname || record.fullName || '';
+                setElValue(els.clientId, clientId);
+                setElValue(els.clientName, clientName);
+                showMessage('Client selected', 'success');
+                // Auto-generate Limit Details for this client
+                void loadLimitClientDetails();
+            }
+        },
+
+        currency: {
+            tableID: 'MastCurrencyID',
+            whereStmt: '',
+            searchFields: [
+                { name: 'currencyId', label: 'Currency ID', column: 'CurrencyID' },
+                { name: 'currencyDescription', label: 'Description', column: 'Description' }
+            ],
+            displayFields: [
+                { key: 'CurrencyID', label: 'Currency ID' },
+                { key: 'Description', label: 'Description' }
+            ],
+            onSelect: (record) => {
+                const currencyId = record.CurrencyID || record.currencyid || '';
+                const currencyName = record.Description || record.description || record.CurrencyName || record.currencyname || '';
+                setElValue(els.currencyId, currencyId);
+                setElValue(els.currencyName, currencyName);
+                showMessage('Currency selected', 'success');
+            }
+        }
+    };
+
+    // Wire Search Buttons
+    function wireSearchButtons() {
+        if (!searchModal) {
+            console.warn('[ClientLimit] SearchModal not initialized, cannot wire search buttons');
+            return;
+        }
+
+        // Branch search button
+        const branchSearchBtn = document.querySelector('#BranchId')?.parentElement?.querySelector('.btn-lookup');
+        if (branchSearchBtn) {
+            branchSearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                searchModal.open(searchConfigs.branch);
+            });
+        }
+
+        // Limit ID search button
+        const limitSearchBtn = document.querySelector('#LimitId')?.parentElement?.querySelector('.btn-lookup');
+        if (limitSearchBtn) {
+            limitSearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                searchModal.open(searchConfigs.limit);
+            });
+        }
+
+        // Client search button
+        const clientSearchBtn = document.querySelector('#ClientId')?.parentElement?.querySelector('.btn-lookup');
+        if (clientSearchBtn) {
+            clientSearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                searchModal.open(searchConfigs.client);
+            });
+        }
+
+        // Currency search button
+        const currencySearchBtn = document.querySelector('#CurrencyId')?.parentElement?.querySelector('.btn-lookup');
+        if (currencySearchBtn) {
+            currencySearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                searchModal.open(searchConfigs.currency);
+            });
+        }
+
+    }
+
+    // Initialize search modal and wire buttons after a short delay to ensure DOM is ready
+    setTimeout(() => {
+        initializeSearchModal();
+        wireSearchButtons();
+    }, 100);
+
     wireDatePickerButtons();
 
     // Default state: View mode (Save/Cancel disabled; fields read-only)
     switchMode('VIEW');
-    console.log('[ClientLimit] Initialized');
 
     if (!BASIC_WIRING_ONLY) {
         // Kick off service loading in the background (do NOT block wiring)
         void startServiceLoading();
     }
+    // Final wiring for branch name auto-population
+    if (els.branchId) {
+        els.branchId.addEventListener('change', updateBranchName);
+        els.branchId.addEventListener('blur', updateBranchName);
+        if (els.branchId.value) updateBranchName();
+    }
+    if (els.clientId) {
+        els.clientId.addEventListener('blur', loadLimitClientDetails);
+        els.clientId.addEventListener('change', loadLimitClientDetails);
+    }
 });
-
-// --- Branch Name Auto-Population ---
-const els = {
-  branchId: document.getElementById('branchId'),
-};
- branchMap = {
-    '0325': 'Tillil',
-    '000001': 'BANCHAMLEAK TADLLEL',
-    // Add more mappings as needed
-};
-function updateBranchName() {
-    const code = els.branchId.value.trim();
-    els.branchName.value = branchMap[code] || '';
-}
-if (els.branchId) {
-    els.branchId.addEventListener('change', updateBranchName);
-    els.branchId.addEventListener('blur', updateBranchName);
-
-    // Also update on page load if value is present
-    if (els.branchId.value) updateBranchName();
-}

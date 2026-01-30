@@ -24,9 +24,9 @@
     if (popout === "lc-banks") {
       const branchId = document.getElementById("branchId")?.value || "";
       const applicationId = document.getElementById("applicationId")?.value || "";
-      
+
       dlog("[LC-PO] Opening LC Banks with:", { branchId, applicationId });
-      
+
       const iframe = modalEl.querySelector("iframe");
       if (iframe && iframe.contentWindow) {
         // Send data to iframe when it loads
@@ -43,7 +43,7 @@
             }, "*");
           }, 100);
         };
-        
+
         // If iframe is already loaded, send immediately
         if (iframe.contentDocument?.readyState === "complete") {
           dlog("[LC-PO] Iframe already loaded, sending data");
@@ -60,9 +60,9 @@
     if (popout === "lc-more-info") {
       const branchId = document.getElementById("branchId")?.value || "";
       const applicationId = document.getElementById("applicationId")?.value || "";
-      
+
       dlog("[LC-PO] Opening LC More Info with:", { branchId, applicationId });
-      
+
       const iframe = modalEl.querySelector("iframe");
       if (iframe && iframe.contentWindow) {
         // Send data to iframe when it loads
@@ -79,7 +79,7 @@
             }, "*");
           }, 100);
         };
-        
+
         // If iframe is already loaded, send immediately
         if (iframe.contentDocument?.readyState === "complete") {
           dlog("[LC-PO] Iframe already loaded, sending data");
@@ -100,12 +100,12 @@
 
     // Also send data when modal is shown (as a backup)
     if (popout === "lc-banks") {
-      modalEl.addEventListener('shown.bs.modal', function() {
+      modalEl.addEventListener('shown.bs.modal', function () {
         const branchId = document.getElementById("branchId")?.value || "";
         const applicationId = document.getElementById("applicationId")?.value || "";
         const branchName = document.getElementById("branchName")?.value || "";
         const iframe = modalEl.querySelector("iframe");
-        
+
         if (iframe && iframe.contentWindow && (branchId || applicationId)) {
           dlog("Sending LC Banks data on modal shown:", { branchId, applicationId, branchName });
           iframe.contentWindow.postMessage({
@@ -120,12 +120,12 @@
 
     // Also send data when modal is shown (as a backup) for more info
     if (popout === "lc-more-info") {
-      modalEl.addEventListener('shown.bs.modal', function() {
+      modalEl.addEventListener('shown.bs.modal', function () {
         const branchId = document.getElementById("branchId")?.value || "";
         const applicationId = document.getElementById("applicationId")?.value || "";
         const branchName = document.getElementById("branchName")?.value || "";
         const iframe = modalEl.querySelector("iframe");
-        
+
         if (iframe && iframe.contentWindow && (branchId || applicationId)) {
           dlog("Sending LC More Info data on modal shown:", { branchId, applicationId, branchName });
           iframe.contentWindow.postMessage({
@@ -187,11 +187,11 @@
     const applicationId = document.getElementById("applicationId");
     const accountId = document.getElementById("accountId");
     const currentMode = document.documentElement.dataset.lcpoMode;
-    
+
     if (applicationId) {
       applicationId.disabled = (currentMode === "add");
     }
-    
+
     if (accountId && currentMode === "add") {
       accountId.disabled = true;
     }
@@ -307,6 +307,16 @@
         el.value = fieldMap[fieldId];
       }
     });
+
+    // Populate the applicationName display (show client name next to Application ID)
+    try {
+      const appNameEl = document.getElementById('applicationName');
+      if (appNameEl) {
+        appNameEl.value = fieldMap.clientName || '';
+      }
+    } catch (e) {
+      // ignore
+    }
 
     // If ProductName is missing but ProductID exists, fetch product details
     if (data.ProductID && !data.ProductName) {
@@ -424,7 +434,7 @@
 
       // Handle successful response - data is in Details01[0]
       let applicationData = null;
-      
+
       if (response.data?.Details01 && response.data.Details01.length > 0) {
         applicationData = response.data.Details01[0];
       } else if (response.Details01 && response.Details01.length > 0) {
@@ -435,6 +445,11 @@
         dlog("Application data fields:", Object.keys(applicationData));
         dlog("Application data:", applicationData);
         populateForm(applicationData);
+        // Ensure ApplicationID field is always set after fetch
+        const appIdField = document.getElementById("applicationId");
+        if (appIdField && !appIdField.value) {
+          appIdField.value = applicationId;
+        }
         toast("Application loaded successfully.", "success");
         setMode("view-with-data");
       } else {
@@ -448,7 +463,7 @@
 
   async function saveLCApplication() {
     dlog("[LC-PO] saveLCApplication called");
-    
+
     const form = document.getElementById("lcpo-form");
     if (!form) {
       toast("Form not found.", "danger");
@@ -457,7 +472,7 @@
 
     const operatorId = window.sessionStorage?.getItem?.("operatorId") || "SYSTEM";
     const currentMode = document.documentElement.dataset.lcpoMode || "view";
-    
+
     // Get form values
     const branchId = document.getElementById("branchId")?.value?.trim() || "";
     const applicationId = document.getElementById("applicationId")?.value?.trim() || "";
@@ -468,13 +483,13 @@
     const purposeId = document.getElementById("purposeId")?.value?.trim() || "";
     const referenceNo = document.getElementById("referenceNo")?.value?.trim() || "";
     const remarks = document.getElementById("remarks")?.value?.trim() || "";
-    
+
     // Get behind-the-scenes fields
     const createdBy = document.getElementById("createdBy")?.value || operatorId;
     const createdOn = document.getElementById("createdOn")?.value || "";
     const modifiedBy = document.getElementById("modifiedBy")?.value || "";
     const modifiedOn = document.getElementById("modifiedOn")?.value || "";
-    
+
     // Format dates for API (MM/DD/YYYY HH:mm:ss)
     const formatApiDateTime = (dateStr) => {
       if (!dateStr) return "";
@@ -574,27 +589,37 @@
 
       // Extract the generated ApplicationID from response
       let generatedAppId = null;
-      if (response.data?.Details01 && response.data.Details01.length > 0) {
+      if (response.data?.Details01 && response.data.Details01.length > 0 && response.data.Details01[0].ApplicationID) {
         generatedAppId = response.data.Details01[0].ApplicationID;
       } else if (response.data?.ApplicationID) {
         generatedAppId = response.data.ApplicationID;
+      } else if (response.data?.Details && response.data.Details.length > 0 && response.data.Details[0].ApplicationID) {
+        generatedAppId = response.data.Details[0].ApplicationID;
       }
 
-      // Show success message with ApplicationID
+
+      // Debug: Always log and show a toast, even if ApplicationID is missing
       if (generatedAppId) {
+        dlog("[LC-PO] Showing toast with ApplicationID:", generatedAppId);
         toast(`Application saved successfully. ApplicationID: ${generatedAppId}`, "success");
         // Update the ApplicationID field
         const appIdField = document.getElementById("applicationId");
         if (appIdField) appIdField.value = generatedAppId;
       } else {
-        toast("Application saved successfully.", "success");
+        dlog("[LC-PO] Showing fallback toast: Application saved successfully, no ApplicationID returned");
+        toast("Application saved successfully (no ApplicationID returned).", "success");
       }
 
       setMode("view");
-      
-      // Reload the data if we have an application ID
-      if (generatedAppId || applicationId) {
-        fetchLCApplication();
+
+      // Always fetch the latest application data using the generated ApplicationID if present
+      const fetchId = generatedAppId || applicationId;
+      if (fetchId) {
+        // Temporarily set the ApplicationID field to the correct value for fetch
+        const appIdField = document.getElementById("applicationId");
+        if (appIdField) appIdField.value = fetchId;
+        await fetchLCApplication();
+        // After fetch, AccountID field will be updated by populateForm
       }
     } catch (error) {
       console.error("[LC-PO] Error saving application:", error);
@@ -615,7 +640,16 @@
       btn.addEventListener("click", async () => {
         const lookupType = btn.getAttribute("data-lookup");
         const config = lookupMapping[lookupType];
-        
+
+        // If Application lookup in add mode, show info and do nothing
+        if (lookupType === "application") {
+          const mode = document.documentElement.dataset.lcpoMode;
+          if (mode === "add") {
+            toast("ApplicationID autogenerated", "info");
+            return;
+          }
+        }
+
         if (!config) {
           toast("Invalid lookup type.", "danger");
           return;
@@ -642,7 +676,7 @@
             });
           } else {
             // Other lookups use the standard search endpoint - fetch all pages
-            const whereStmt = searchValue 
+            const whereStmt = searchValue
               ? `${config.valueField} like '%${searchValue}%'`
               : "";
 
@@ -677,7 +711,7 @@
 
               dlog(`Fetching page ${pageCount} with RefID:`, refId);
               const pageResponse = await window.tradeFinanceService.search(requestData);
-              
+
               // Extract results from this page
               let pageResults = [];
               if (pageResponse?.data?.Details && Array.isArray(pageResponse.data.Details)) {
@@ -733,11 +767,11 @@
 
           // Extract search results - handle multiple response formats
           let results = [];
-          
+
           // Try normalized response format first (from coreApi.js normalizeResponse)
           if (response.data) {
             dlog(`Checking response.data:`, response.data);
-            
+
             // Check for Details property
             if (response.data.Details && Array.isArray(response.data.Details)) {
               results = response.data.Details;
@@ -754,7 +788,7 @@
               dlog(`Found results in response.data.Details01:`, results.length);
             }
           }
-          
+
           // Try direct Details property
           if (results.length === 0 && response.Details) {
             if (Array.isArray(response.Details)) {
@@ -762,7 +796,7 @@
               dlog(`Found results in response.Details:`, results.length);
             }
           }
-          
+
           // Try ResponseData
           if (results.length === 0 && response.ResponseData) {
             if (Array.isArray(response.ResponseData)) {
@@ -787,6 +821,47 @@
         }
       });
     });
+
+    // Auto-fetch application when user types ID and presses Tab or leaves the field
+    const appIdInput = document.getElementById("applicationId");
+    if (appIdInput) {
+      appIdInput.addEventListener("keydown", (e) => {
+        if (e.key === "Tab" || e.keyCode === 9) {
+          const mode = document.documentElement.dataset.lcpoMode;
+          if (mode === "add") {
+            toast("ApplicationID autogenerated", "info");
+            return;
+          }
+          // Defer so the field value is updated after the key event
+          setTimeout(() => {
+            const val = (appIdInput.value || "").trim();
+            if (val) {
+              try {
+                fetchLCApplication();
+              } catch (err) {
+                console.error("Error fetching application on Tab:", err);
+              }
+            }
+          }, 0);
+        }
+      });
+
+      appIdInput.addEventListener("blur", () => {
+        const mode = document.documentElement.dataset.lcpoMode;
+        if (mode === "add") {
+          toast("ApplicationID autogenerated", "info");
+          return;
+        }
+        const val = (appIdInput.value || "").trim();
+        if (val) {
+          try {
+            fetchLCApplication();
+          } catch (err) {
+            console.error("Error fetching application on blur:", err);
+          }
+        }
+      });
+    }
   }
 
   function populateLookupFields(lookupType, data) {
@@ -859,6 +934,8 @@
     modalEl._config = config;
     modalEl._lookupType = lookupType;
     modalEl._currentFilters = {};
+    modalEl._pageIndex = 0;
+    modalEl._pageSize = 10;
 
     // Set modal title
     if (titleEl) {
@@ -873,7 +950,7 @@
 
     // Wire search button
     if (searchButton) {
-      searchButton.onclick = function() {
+      searchButton.onclick = function () {
         performFilteredSearch(modalEl);
       };
     }
@@ -881,7 +958,7 @@
     modal.show();
 
     // Focus first filter input when modal is shown
-    modalEl.addEventListener('shown.bs.modal', function() {
+    modalEl.addEventListener('shown.bs.modal', function () {
       const firstInput = searchFiltersContainer.querySelector('input');
       if (firstInput) firstInput.focus();
     }, { once: true });
@@ -943,19 +1020,19 @@
   function performFilteredSearch(modalEl) {
     const allResults = modalEl._allResults;
     const searchFiltersContainer = document.getElementById("searchFiltersContainer");
-    
+
     if (!allResults || !searchFiltersContainer) return;
 
     // Collect filter values
     const filters = [];
     const filterInputs = searchFiltersContainer.querySelectorAll('[data-filter-field]');
-    
+
     filterInputs.forEach(input => {
       const field = input.getAttribute('data-filter-field');
       const value = input.value.trim();
       const operatorSelect = searchFiltersContainer.querySelector(`[data-filter-operator="${field}"]`);
       const operator = operatorSelect ? operatorSelect.value : 'Like';
-      
+
       if (value) {
         filters.push({ field, value, operator });
       }
@@ -963,16 +1040,16 @@
 
     // Apply filters
     let filtered = allResults;
-    
+
     if (filters.length > 0) {
       filtered = allResults.filter(result => {
         return filters.every(filter => {
           const fieldValue = result[filter.field];
           if (fieldValue === null || fieldValue === undefined) return false;
-          
+
           const resultStr = String(fieldValue).toLowerCase();
           const filterStr = filter.value.toLowerCase();
-          
+
           switch (filter.operator) {
             case 'Equal':
               return resultStr === filterStr;
@@ -1023,10 +1100,16 @@
     if (containerEl) containerEl.style.display = "block";
     if (emptyEl) emptyEl.style.display = "none";
 
+    // Paging logic
+    const pageSize = modalEl._pageSize || 10;
+    const pageIndex = modalEl._pageIndex || 0;
+    const totalPages = Math.ceil(results.length / pageSize);
+    const pagedResults = results.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize);
+
     // Build table header dynamically from first result
-    const firstResult = results[0];
-    const columns = Object.keys(firstResult);
-    
+    const firstResult = pagedResults[0];
+    const columns = firstResult ? Object.keys(firstResult) : [];
+
     let headerHtml = "<tr>";
     columns.forEach(col => {
       headerHtml += `<th>${col}</th>`;
@@ -1036,7 +1119,7 @@
 
     // Build table body with double-click support
     let bodyHtml = "";
-    results.forEach((result, index) => {
+    pagedResults.forEach((result, index) => {
       bodyHtml += `<tr style="cursor: pointer;" data-select-index="${index}">`;
       columns.forEach(col => {
         const value = result[col] !== null && result[col] !== undefined ? result[col] : "";
@@ -1046,19 +1129,26 @@
     });
     if (bodyEl) bodyEl.innerHTML = bodyHtml;
 
-    // Store filtered results for selection
-    modalEl._filteredResults = results;
+    // Store filtered results for selection (paged)
+    modalEl._filteredResults = pagedResults;
+    modalEl._filteredResultsAll = results;
+
+    // Update next/prev button state
+    const prevBtn = document.getElementById("prevPageBtn");
+    const nextBtn = document.getElementById("nextPageBtn");
+    if (prevBtn) prevBtn.disabled = pageIndex <= 0;
+    if (nextBtn) nextBtn.disabled = pageIndex >= totalPages - 1;
 
     // Wire up double-click and single-click row selection
     bodyEl.querySelectorAll("tr[data-select-index]").forEach(row => {
       // Single click for highlighting
-      row.addEventListener("click", function() {
+      row.addEventListener("click", function () {
         bodyEl.querySelectorAll("tr").forEach(r => r.classList.remove("table-active"));
         this.classList.add("table-active");
       });
 
       // Double click for selection
-      row.addEventListener("dblclick", function() {
+      row.addEventListener("dblclick", function () {
         const index = parseInt(this.getAttribute("data-select-index"));
         populateLookupFields(lookupType, results[index]);
         const modal = bootstrap.Modal.getInstance(modalEl);
@@ -1079,12 +1169,12 @@
       okBtn.addEventListener("click", () => {
         const bodyEl = document.getElementById("searchResultsBody");
         const selectedRow = bodyEl?.querySelector("tr.table-active");
-        
+
         if (selectedRow) {
           const index = parseInt(selectedRow.getAttribute("data-select-index"));
           const results = modalEl._filteredResults || modalEl._allResults || [];
           const lookupType = modalEl._lookupType;
-          
+
           if (results[index] && lookupType) {
             populateLookupFields(lookupType, results[index]);
             const modal = bootstrap.Modal.getInstance(modalEl);
@@ -1100,13 +1190,22 @@
     // Pagination support (for future multi-page results)
     if (prevBtn) {
       prevBtn.addEventListener("click", () => {
-        toast("Previous page functionality coming soon.", "info");
+        const modalEl = document.getElementById("searchResultsModal");
+        if (modalEl._pageIndex > 0) {
+          modalEl._pageIndex--;
+          renderFilteredResults(modalEl._allResults, modalEl._config, modalEl._lookupType);
+        }
       });
     }
 
     if (nextBtn) {
       nextBtn.addEventListener("click", () => {
-        toast("Next page functionality coming soon.", "info");
+        const modalEl = document.getElementById("searchResultsModal");
+        const totalPages = Math.ceil((modalEl._allResults?.length || 0) / (modalEl._pageSize || 10));
+        if (modalEl._pageIndex < totalPages - 1) {
+          modalEl._pageIndex++;
+          renderFilteredResults(modalEl._allResults, modalEl._config, modalEl._lookupType);
+        }
       });
     }
   }
@@ -1129,7 +1228,7 @@
           form.reset();
           form.classList.remove("was-validated");
         }
-        
+
         // Reset date to today
         const dateEl = document.getElementById("applicationDate");
         if (dateEl) {
@@ -1155,25 +1254,25 @@
     if (addBtn) {
       addBtn.addEventListener("click", () => {
         if (form) form.classList.remove("was-validated");
-        
+
         // Disable applicationId field since it's auto-generated
         const applicationIdField = document.getElementById("applicationId");
         if (applicationIdField) {
           applicationIdField.disabled = true;
         }
-        
+
         // Disable accountId field since it's auto-generated in add mode
         const accountIdField = document.getElementById("accountId");
         if (accountIdField) {
           accountIdField.disabled = true;
         }
-        
+
         // Set application status to Pending
         const applicationStatusField = document.getElementById("applicationStatus");
         if (applicationStatusField) {
           applicationStatusField.value = "Pending";
         }
-        
+
         toast("ApplicationID generated automatically", "info");
         setMode("add");
       });
@@ -1208,9 +1307,24 @@
 
     if (cancelBtn) {
       cancelBtn.addEventListener("click", () => {
-        if (form) form.classList.remove("was-validated");
+        if (form) {
+          form.reset();
+          form.classList.remove("was-validated");
+        }
+
+        // Reset date to today
+        const dateEl = document.getElementById("applicationDate");
+        if (dateEl) {
+          const now = new Date();
+          const yyyy = now.getFullYear();
+          const mm = String(now.getMonth() + 1).padStart(2, "0");
+          const dd = String(now.getDate()).padStart(2, "0");
+          dateEl.value = `${yyyy}-${mm}-${dd}`;
+        }
+
         toast("Cancelled.", "info");
         setMode("view");
+        setEditable(true);
       });
     }
 
@@ -1219,7 +1333,7 @@
         const currentMode = document.documentElement.dataset.lcpoMode || "view";
         setButtons(currentMode);
       });
-      
+
       // Helpers adapted from LCApplication.js to robustly bind API records
       const normalizeToken = (s) => {
         if (s === null || s === undefined) return '';
@@ -1283,11 +1397,11 @@
 
           const toYMD = (d) => {
             const pad = (n) => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
           };
           const toYMDhm = (d) => {
             const pad = (n) => String(n).padStart(2, '0');
-            return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
           };
 
           if (t === 'date') {
@@ -1391,9 +1505,9 @@
         const branchIdEl = document.getElementById("branchId");
         const branchIdValue = branchIdEl?.value?.trim();
         const appIdValue = applicationId.value.trim();
-        
+
         if (branchIdValue && appIdValue) {
-          
+
           // Prefer the LCApplicationService used by the working View flow; fallback to tradeFinanceService
           let service = null;
           try {
@@ -1409,7 +1523,7 @@
             try {
               toast("Loading application...", "info");
               const operatorId = window.sessionStorage?.getItem?.("operatorId") || "SYSTEM";
-              
+
               const response = await service.getLCApplication({
                 ApplicationID: appIdValue,
                 OurBranchID: branchIdValue,
@@ -1417,7 +1531,7 @@
                 Direction: 0,
                 BankID: ""
               });
-              
+
               // Extract the most relevant record using tolerant logic
               const record = getBestRecord(response) || getBestRecord(response?.data) || null;
 
@@ -1447,7 +1561,7 @@
                 } catch (e) { /* ignore */ }
 
                 toast('Application loaded successfully.', 'success');
-                setMode('view');
+                setMode('view-with-data');
               } else { toast('No application data found.', 'warning'); }
             } catch (error) {
               console.error("[LC-PO] Error loading application:", error);
@@ -1456,41 +1570,41 @@
           }
         }
       };
-      
+
       // Load application data when Tab is pressed after entering ApplicationID
       applicationId.addEventListener("keydown", async (e) => {
         if (e.key === "Tab" && applicationId.value.trim()) {
           await loadApplicationData();
         }
       });
-      
+
       // Also trigger on blur (when field loses focus)
       applicationId.addEventListener("blur", loadApplicationData);
     }
-    
+
     // Lookup branch name when Tab is pressed after entering BranchID
     const branchIdEl = document.getElementById("branchId");
     const branchNameEl = document.getElementById("branchName");
-    
+
     if (branchIdEl && branchNameEl) {
       // Function to fetch and populate branch name
       const fetchBranchName = async () => {
         const branchId = branchIdEl.value.trim();
         if (!branchId) return;
-        
-        
-        
+
+
+
         const service = window.tradeFinanceService;
         if (!service?.searchBranches) {
           console.error("[LC-PO] tradeFinanceService.searchBranches not available");
           return;
         }
-        
+
         try {
           const response = await service.searchBranches({
             BankID: "00" // Get all branches
           });
-          
+
           // API returns branches in response.data (which is an array)
           let branches = [];
           if (Array.isArray(response?.data)) {
@@ -1498,21 +1612,21 @@
           } else if (Array.isArray(response?.Details)) {
             branches = response.Details;
           }
-          
+
           if (branches.length > 0) {
             // Try to match by BranchID or OurBranchID
-            const matchedBranch = branches.find(b => 
+            const matchedBranch = branches.find(b =>
               b.BranchID === branchId || b.OurBranchID === branchId || b.BranchCode === branchId
             );
-            
+
             if (matchedBranch) {
               // Try different field names for branch description
-              const branchName = matchedBranch.BranchName || 
-                                matchedBranch.BranchDescription || 
-                                matchedBranch.Description || 
-                                matchedBranch.Name || 
-                                matchedBranch.BranchDesc || "";
-              
+              const branchName = matchedBranch.BranchName ||
+                matchedBranch.BranchDescription ||
+                matchedBranch.Description ||
+                matchedBranch.Name ||
+                matchedBranch.BranchDesc || "";
+
               if (branchName) {
                 branchNameEl.value = branchName;
               } else {
@@ -1528,21 +1642,65 @@
           console.error("[LC-PO] Error looking up branch:", error);
         }
       };
-      
+
       // Trigger on Tab key
       branchIdEl.addEventListener("keydown", async (e) => {
         if (e.key === "Tab" && branchIdEl.value.trim()) {
           await fetchBranchName();
         }
       });
-      
+
       // Also trigger on blur (when field loses focus)
       branchIdEl.addEventListener("blur", fetchBranchName);
     }
 
     document.querySelectorAll("[data-lcpo-nav]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        toast("Navigation is not wired yet.");
+      btn.addEventListener("click", async () => {
+        const navType = btn.getAttribute("data-lcpo-nav");
+        const branchId = document.getElementById("branchId")?.value?.trim();
+        const applicationId = document.getElementById("applicationId")?.value?.trim();
+        if (!branchId || !applicationId) {
+          toast("Branch ID and Application ID required for navigation.", "warning");
+          return;
+        }
+        const operatorId = window.sessionStorage?.getItem?.("operatorId") || "SYSTEM";
+        let direction = 0;
+        if (navType === "next") direction = 1;
+        else if (navType === "prev") direction = -1;
+        else {
+          toast("Unknown navigation type.", "danger");
+          return;
+        }
+        try {
+          toast("Loading application...", "info");
+          // Use the same backend as fetchLCApplication, but set Direction
+          const requestData = {
+            ApplicationID: applicationId,
+            OurBranchID: branchId,
+            OperatorID: operatorId,
+            Direction: direction,
+            BankID: ""
+          };
+          const response = await window.tradeFinanceService.getLCApplication(requestData);
+          let nextAppId = null;
+          if (response.data?.Details01 && response.data.Details01.length > 0 && response.data.Details01[0].ApplicationID) {
+            nextAppId = response.data.Details01[0].ApplicationID;
+          } else if (response.data?.ApplicationID) {
+            nextAppId = response.data.ApplicationID;
+          } else if (response.data?.Details && response.data.Details.length > 0 && response.data.Details[0].ApplicationID) {
+            nextAppId = response.data.Details[0].ApplicationID;
+          }
+          if (nextAppId && nextAppId !== applicationId) {
+            const appIdField = document.getElementById("applicationId");
+            if (appIdField) appIdField.value = nextAppId;
+            await fetchLCApplication();
+          } else {
+            toast("No more applications in this direction.", "info");
+          }
+        } catch (err) {
+          console.error("[LC-PO] Navigation error:", err);
+          toast("Navigation failed.", "danger");
+        }
       });
     });
   }

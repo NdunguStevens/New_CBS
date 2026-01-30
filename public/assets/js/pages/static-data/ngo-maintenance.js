@@ -10,6 +10,11 @@
 
   const state = {
     mode: MODES.VIEW,
+    hasLoaded: false,
+    canAddFromId: false,
+    lastLoadedRow: null,
+    updateCount: 0,
+    isBusy: false,
   };
 
   function qs(sel, root = document) {
@@ -20,8 +25,598 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
+  async function ensureServicesLoaded() {
+    if (!window.ServiceLoader) throw new Error("ServiceLoader missing");
+    await window.ServiceLoader.loadCore();
+    if (!window.AuthService) await window.ServiceLoader.loadAuthService?.();
+    if (!window.LookupService) await window.ServiceLoader.loadLookupService?.();
+    await window.ServiceLoader.loadStaticDataService();
+  }
+
+  function setToast(message, variant = "success") {
+    if (window.Swal) {
+      const icon =
+        variant === "success"
+          ? "success"
+          : variant === "danger"
+            ? "error"
+            : variant === "warning"
+              ? "warning"
+              : "info";
+
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2200,
+        showConfirmButton: false,
+        position: "top-end",
+        toast: true,
+        timerProgressBar: true,
+      });
+      return;
+    }
+
+    // Minimal fallback
+    console.log(`[NGO] ${variant}: ${message}`);
+  }
+
+  function setButtonDisabled(buttonEl, disabled) {
+    if (!buttonEl) return;
+    buttonEl.disabled = !!disabled;
+    if (disabled) {
+      buttonEl.setAttribute("disabled", "");
+      buttonEl.setAttribute("aria-disabled", "true");
+      buttonEl.classList.add("is-disabled");
+    } else {
+      buttonEl.removeAttribute("disabled");
+      buttonEl.setAttribute("aria-disabled", "false");
+      buttonEl.classList.remove("is-disabled");
+    }
+  }
+
+  function getActionButtons() {
+    return {
+      view: qs('[data-shell-mode="View"]'),
+      add: qs('[data-shell-mode="Add"]'),
+      edit: qs('[data-shell-mode="Update"]'),
+      search: qs('[data-nmo-action="search"]'),
+      del: qs('[data-nmo-action="delete"]'),
+      save: qs('[data-nmo-action="save"]'),
+      cancel: qs('[data-nmo-action="cancel"]'),
+    };
+  }
+
+  function updateActionButtons() {
+    const { view, add, edit, del, save, cancel } = getActionButtons();
+    const isEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
+
+    // View: disabled once a record is loaded or in edit mode
+    setButtonDisabled(view, isEditable || (state.mode === MODES.VIEW && state.hasLoaded));
+
+    // Add: ONLY enabled when in VIEW mode AND record was not found (canAddFromId = true)
+    setButtonDisabled(add, !(state.mode === MODES.VIEW && state.canAddFromId && !state.hasLoaded));
+
+    // Edit: enabled when record is loaded in VIEW mode
+    setButtonDisabled(edit, !state.hasLoaded || state.mode === MODES.UPDATE);
+
+    // Save: only in Add/Edit modes
+    setButtonDisabled(save, !isEditable);
+
+    // Cancel: enabled in edit modes or when there's something to clear
+    setButtonDisabled(cancel, !(isEditable || state.hasLoaded || state.canAddFromId));
+
+    // Delete: only when record is loaded in VIEW mode
+    setButtonDisabled(del, !state.hasLoaded);
+  }
+
+  function getRowNgoId(row) {
+    if (!row || typeof row !== "object") return "";
+    const id =
+      row.NGOID ??
+      row.NgoId ??
+      row.NGOId ??
+      row.NgoID ??
+      row.Ngoid;
+    return id == null ? "" : String(id).trim();
+  }
+
+  function isValidNgoRow(row) {
+    if (!row || typeof row !== "object") return false;
+    // Avoid treating meta/envelope objects as data rows.
+    // A valid NGO row must contain at least an ID or a name.
+    const id = getRowNgoId(row);
+    const name = row.NGOName ?? row.NgoName ?? row.Name;
+    return !!id || (name != null && String(name).trim().length > 0);
+  }
+
+  function normalizeNgoIdForCompare(id) {
+    const s = String(id ?? "").trim();
+    if (!s) return "";
+    // Common OldAPI behavior: numeric IDs may come back without leading zeros.
+    if (/^\d+$/.test(s)) {
+      try {
+        return BigInt(s).toString();
+      } catch {
+        // Fallback if BigInt not available (very old browsers).
+        return String(parseInt(s, 10));
+      }
+    }
+    return s.toUpperCase();
+  }
+
+  async function loadNgoById({ showNotFoundToast = true } = {}) {
+    if (state.isBusy) return { found: false };
+
+    const id = getNgoId();
+    if (!id) {
+      setToast("NGO ID is required.", "warning");
+      return { found: false };
+    }
+
+    state.isBusy = true;
+    updateActionButtons();
+
+    try {
+      await ensureServicesLoaded();
+      const bankId = getBankId();
+      const ourBranchId = getBranchId();
+      const operatorId = getOperatorId();
+
+      const resp = await window.StaticDataService.getNGO({
+        BankID: bankId,
+        OurBranchID: ourBranchId,
+        NGOID: id,
+        OperatorID: operatorId,
+        Direction: 0,
+      });
+
+      const row = pickFirstRow(resp);
+      if (row) {
+        const returnedId = getRowNgoId(row);
+        const requestedId = id;
+        const ok =
+          normalizeNgoIdForCompare(returnedId) ===
+          normalizeNgoIdForCompare(requestedId);
+
+        if (!ok) {
+          // Treat as not found rather than loading a different record.
+          clearForm({ keepId: true });
+          state.hasLoaded = false;
+          state.canAddFromId = true;
+          state.lastLoadedRow = null;
+          state.updateCount = 0;
+          setMode(MODES.VIEW);
+          if (showNotFoundToast) setToast("Record not found. You can Add.", "info");
+          return { found: false };
+        }
+
+        state.hasLoaded = true;
+        state.canAddFromId = false;
+        state.lastLoadedRow = row;
+        state.updateCount = Number(row.UpdateCount ?? row.updateCount ?? 0) || 0;
+        clearForm({ keepId: false });
+        fillForm(row);
+        setMode(MODES.VIEW);
+        return { found: true, row };
+      }
+
+      // Not found
+      clearForm({ keepId: true });
+      state.hasLoaded = false;
+      state.canAddFromId = true;
+      state.lastLoadedRow = null;
+      state.updateCount = 0;
+      setMode(MODES.VIEW);
+      if (showNotFoundToast) setToast("Record not found. You can Add.", "info");
+      return { found: false };
+    } catch (e) {
+      console.error("[NGO] Load failed", e);
+      setToast(e?.message || "Load failed.", "danger");
+      return { found: false, error: e };
+    } finally {
+      state.isBusy = false;
+      updateActionButtons();
+    }
+  }
+
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.() || {};
+      return (
+        session?.operatorID ||
+        session?.operatorId ||
+        window.Config?.OperatorID ||
+        localStorage.getItem("OperatorID") ||
+        session?.name ||
+        "web_portal"
+      );
+    } catch {
+      return "web_portal";
+    }
+  }
+
+  function getBranchId() {
+    try {
+      const session = window.AuthService?.getSession?.() || {};
+      return (
+        session.branchId ||
+        session.branchID ||
+        session.OurBranchID ||
+        window.Config?.BranchID ||
+        localStorage.getItem("BranchID") ||
+        ""
+      );
+    } catch {
+      return "";
+    }
+  }
+
+  function getBankId() {
+    try {
+      const env = window.Environment || {};
+      const session = window.AuthService?.getSession?.() || {};
+      return (
+        session.BankID ||
+        session.bankId ||
+        session.bankID ||
+        env.defaultBankId ||
+        env.defaultBankID ||
+        window.Config?.BankID ||
+        localStorage.getItem("BankID") ||
+        "00"
+      ).toString().trim();
+    } catch {
+      return "00";
+    }
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  // OldAPI-friendly: MM/DD/YYYY HH:mm:ss
+  function formatMDYHMS(date) {
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+    return `${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}/${date.getFullYear()} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
+
+  function isoDateToMdy(value) {
+    const s = String(value || "").trim();
+    // Expect yyyy-mm-dd
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return s;
+    const [, yyyy, mm, dd] = m;
+    return `${mm}/${dd}/${yyyy}`;
+  }
+
+  function toIsoDate(value) {
+    if (value == null) return "";
+
+    // If it is already YYYY-MM-DD...
+    const raw = String(value).trim();
+    if (!raw) return "";
+
+    // ISO with time
+    const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+
+    // MM/DD/YYYY (optionally with time)
+    const mdy = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (mdy) return `${mdy[3]}-${pad2(mdy[1])}-${pad2(mdy[2])}`;
+
+    // YYYY/MM/DD
+    const ymdSlashes = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})/);
+    if (ymdSlashes) return `${ymdSlashes[1]}-${pad2(ymdSlashes[2])}-${pad2(ymdSlashes[3])}`;
+
+    return "";
+  }
+
+  function rebuildSelectOptions(selectEl, options, selectedValue = "") {
+    if (!selectEl) return;
+    const keep = selectEl.value;
+    selectEl.innerHTML = "";
+
+    const ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = "--Select--";
+    selectEl.appendChild(ph);
+
+    (options || []).forEach((opt) => {
+      const o = document.createElement("option");
+      o.value = opt.value;
+      o.textContent = opt.label;
+      selectEl.appendChild(o);
+    });
+
+    const v = (selectedValue || keep || "").toString();
+    selectEl.value = v;
+    // If the value doesn't exist in options, don't keep phantom values.
+    if (v && selectEl.value !== v) selectEl.value = "";
+  }
+
+  async function initLookups() {
+    try {
+      await ensureServicesLoaded();
+      const lookup = window.LookupService;
+      if (!lookup) return;
+
+      const [cities, countries] = await Promise.all([
+        lookup.getCities?.(),
+        lookup.getCountries?.(),
+      ]);
+
+      rebuildSelectOptions(qs("#City"), cities || [], qs("#City")?.value || "");
+      rebuildSelectOptions(qs("#Country"), countries || [], qs("#Country")?.value || "");
+    } catch (e) {
+      console.warn("[NGO] Failed to init lookups", e);
+    }
+  }
+
+  function extractOldApiRows(resp) {
+    const candidates = [
+      resp?.data?.Details01,
+      resp?.Details01,
+      resp?.data?.Details,
+      resp?.Details,
+      resp?.data?.SearchResults,
+      resp?.SearchResults,
+    ];
+
+    const toRows = (value) => {
+      if (!value) return [];
+      if (Array.isArray(value)) return value.filter((x) => isValidNgoRow(x));
+      if (typeof value === "object") return isValidNgoRow(value) ? [value] : [];
+      return [];
+    };
+
+    for (const c of candidates) {
+      const rows = toRows(c);
+      if (rows.length) return rows;
+    }
+
+    return [];
+  }
+
+  function pickFirstRow(resp) {
+    const rows = extractOldApiRows(resp);
+    return rows.length ? rows[0] : null;
+  }
+
+  function getNgoId() {
+    return (qs("#NgoId")?.value || "").trim();
+  }
+
+  function clearForm({ keepId = false } = {}) {
+    const form = qs("#ngo-maintenance-form");
+    if (!form) return;
+
+    const keepNgoId = keepId ? getNgoId() : "";
+    qsa("input, select, textarea", form).forEach((el) => {
+      const id = el.getAttribute("id") || "";
+      if (id === "NgoId") return;
+
+      if (el.tagName === "INPUT" && el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+
+      if (el.tagName === "SELECT") {
+        el.value = "";
+        return;
+      }
+
+      el.value = "";
+    });
+
+    if (keepId) {
+      const idEl = qs("#NgoId");
+      if (idEl) idEl.value = keepNgoId;
+    } else {
+      const idEl = qs("#NgoId");
+      if (idEl) idEl.value = "";
+    }
+  }
+
+  function readFormRow() {
+    const operatorId = getOperatorId();
+    const current = state.lastLoadedRow || {};
+    const createdBy = current.CreatedBy || current.CreatedBY || operatorId;
+
+    return {
+      BankID: getBankId(),
+      NGOID: getNgoId(),
+      NGOName: (qs("#NgoName")?.value || "").trim(),
+      EstablishedDate: isoDateToMdy(qs("#EstablishedDate")?.value || ""),
+      RegistrationNo: (qs("#RegistrationNo")?.value || "").trim(),
+      RegistrationDetail: (qs("#RegistrationDetail")?.value || "").trim(),
+      AffiliatedDate: isoDateToMdy(qs("#AffiliatedDate")?.value || ""),
+      ContactPerson: (qs("#ContactPerson")?.value || "").trim(),
+      ByLawDetails: (qs("#ByLawDetails")?.value || "").trim(),
+      Address1: (qs("#Address1")?.value || "").trim(),
+      Address2: (qs("#Address2")?.value || "").trim(),
+      CityID: (qs("#City")?.value || "").trim(),
+      CountryID: (qs("#Country")?.value || "").trim(),
+      ZipCode: (qs("#ZipCode")?.value || "").trim(),
+      Phone1: (qs("#PhoneHome")?.value || "").trim(),
+      Phone2: (qs("#PhoneWork")?.value || "").trim(),
+      Fax: (qs("#FaxNo")?.value || "").trim(),
+      Mobile: (qs("#Mobile")?.value || "").trim(),
+      Email: (qs("#EmailId")?.value || "").trim(),
+      CreatedBy: createdBy,
+      ModifiedBy: operatorId,
+      SupervisedBy: current.SupervisedBy || current.SupervisedBY || "",
+    };
+  }
+
+  function fillForm(row) {
+    if (!row || typeof row !== "object") return;
+    const id = getRowNgoId(row);
+    if (id != null) {
+      const el = qs("#NgoId");
+      if (el) el.value = String(id).trim();
+    }
+
+    const name = row.NGOName ?? row.NgoName ?? row.Name;
+    if (name != null) {
+      const el = qs("#NgoName");
+      if (el) el.value = String(name).trim();
+    }
+
+    const est = row.EstablishedDate ?? row.EstablishedOn;
+    if (est != null) {
+      const el = qs("#EstablishedDate");
+      if (el) el.value = toIsoDate(est);
+    }
+
+    const regNo = row.RegistrationNo ?? row.RegistrationNO;
+    if (regNo != null) {
+      const el = qs("#RegistrationNo");
+      if (el) el.value = String(regNo).trim();
+    }
+
+    const regDetail = row.RegistrationDetail ?? row.Remarks;
+    if (regDetail != null) {
+      const el = qs("#RegistrationDetail");
+      if (el) el.value = String(regDetail).trim();
+    }
+
+    const aff = row.AffiliatedDate;
+    if (aff != null) {
+      const el = qs("#AffiliatedDate");
+      if (el) el.value = toIsoDate(aff);
+    }
+
+    const contact = row.ContactPerson;
+    if (contact != null) {
+      const el = qs("#ContactPerson");
+      if (el) el.value = String(contact).trim();
+    }
+
+    const bylaws = row.ByLawDetails;
+    if (bylaws != null) {
+      const el = qs("#ByLawDetails");
+      if (el) el.value = String(bylaws).trim();
+    }
+
+    const addr1 = row.Address1;
+    if (addr1 != null) {
+      const el = qs("#Address1");
+      if (el) el.value = String(addr1).trim();
+    }
+
+    const addr2 = row.Address2;
+    if (addr2 != null) {
+      const el = qs("#Address2");
+      if (el) el.value = String(addr2).trim();
+    }
+
+    const cityId = row.CityID ?? row.CityId ?? row.City;
+    if (cityId != null) {
+      const el = qs("#City");
+      if (el) el.value = String(cityId).trim();
+    }
+
+    const countryId = row.CountryID ?? row.CountryId ?? row.Country;
+    if (countryId != null) {
+      const el = qs("#Country");
+      if (el) el.value = String(countryId).trim();
+    }
+
+    const zip = row.ZipCode;
+    if (zip != null) {
+      const el = qs("#ZipCode");
+      if (el) el.value = String(zip).trim();
+    }
+
+    const email = row.Email ?? row.EmailId ?? row.EmailID;
+    if (email != null) {
+      const el = qs("#EmailId");
+      if (el) el.value = String(email).trim();
+    }
+
+    const phone1 = row.Phone1;
+    if (phone1 != null) {
+      const el = qs("#PhoneHome");
+      if (el) el.value = String(phone1).trim();
+    }
+
+    const phone2 = row.Phone2;
+    if (phone2 != null) {
+      const el = qs("#PhoneWork");
+      if (el) el.value = String(phone2).trim();
+    }
+
+    const mobile = row.Mobile;
+    if (mobile != null) {
+      const el = qs("#Mobile");
+      if (el) el.value = String(mobile).trim();
+    }
+
+    const fax = row.Fax;
+    if (fax != null) {
+      const el = qs("#FaxNo");
+      if (el) el.value = String(fax).trim();
+    }
+
+    const createdBy = row.CreatedBy;
+    if (createdBy != null) {
+      const el = qs("#CreatedBy");
+      if (el) el.value = String(createdBy).trim();
+    }
+
+    const createdOn = row.CreatedOn ?? row.CreatedDate;
+    if (createdOn != null) {
+      const el = qs("#CreatedOn");
+      if (el) el.value = String(createdOn).trim();
+    }
+
+    const modifiedBy = row.ModifiedBy;
+    if (modifiedBy != null) {
+      const el = qs("#ModifiedBy");
+      if (el) el.value = String(modifiedBy).trim();
+    }
+
+    const modifiedOn = row.ModifiedOn ?? row.ModifiedDate;
+    if (modifiedOn != null) {
+      const el = qs("#ModifiedOn");
+      if (el) el.value = String(modifiedOn).trim();
+    }
+
+    const supervisedBy = row.SupervisedBy;
+    if (supervisedBy != null) {
+      const el = qs("#SupervisedBy");
+      if (el) el.value = String(supervisedBy).trim();
+    }
+
+    const supervisedOn = row.SupervisedOn;
+    if (supervisedOn != null) {
+      const el = qs("#SupervisedOn");
+      if (el) el.value = String(supervisedOn).trim();
+    }
+  }
+
+  function lockAuditFields(form) {
+    const auditIds = [
+      "CreatedBy",
+      "CreatedOn",
+      "ModifiedBy",
+      "ModifiedOn",
+      "SupervisedBy",
+      "SupervisedOn",
+    ];
+
+    auditIds.forEach((id) => {
+      const el = form.querySelector(`#${CSS.escape(id)}`);
+      if (el) el.disabled = true;
+    });
+  }
+
   function setMode(nextMode) {
     state.mode = nextMode;
+
+    if (nextMode === MODES.ADD) {
+      state.updateCount = 0;
+    }
 
     const pill = qs("[data-page-function-pill]");
     if (pill) pill.textContent = `Mode · ${nextMode}`;
@@ -44,13 +639,16 @@
       el.disabled = false;
     });
 
-    const saveBtn = qs('[data-nmo-action="save"]');
-    if (saveBtn) saveBtn.disabled = !isEditable;
+    // Audit fields are always read-only.
+    lockAuditFields(form);
+
+    updateActionButtons();
   }
 
   function bindModeButtons() {
     qsa("[data-shell-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.disabled) return;
         const next = btn.getAttribute("data-shell-mode");
         if (!next || !MODES[next.toUpperCase()]) return;
         setMode(MODES[next.toUpperCase()]);
@@ -58,23 +656,217 @@
     });
   }
 
+  function bindFormIdWatcher() {
+    const idEl = qs("#NgoId");
+    if (!idEl) return;
+
+    idEl.addEventListener("input", () => {
+      if (state.mode !== MODES.VIEW) return;
+      const hasId = !!getNgoId();
+
+      // When ID is cleared, reset state
+      if (!hasId) {
+        state.canAddFromId = false;
+        state.hasLoaded = false;
+        state.lastLoadedRow = null;
+        state.updateCount = 0;
+      }
+      // When ID is typed, do NOT enable Add - user must search first
+
+      updateActionButtons();
+    });
+  }
+
   function bindActions() {
-    const saveBtn = qs('[data-nmo-action="save"]');
-    const cancelBtn = qs('[data-nmo-action="cancel"]');
-    const deleteBtn = qs('[data-nmo-action="delete"]');
+    const { save, cancel, del, search, add, edit, view } = getActionButtons();
 
-    saveBtn?.addEventListener("click", () => {
-      if (state.mode === MODES.VIEW) return;
+    search?.addEventListener("click", () => {
+      loadNgoById({ showNotFoundToast: true }).then((r) => {
+        if (r?.found) setToast("Record loaded.", "success");
+      });
+    });
+
+    add?.addEventListener("click", () => {
+      if (add.disabled) return;
+      setMode(MODES.ADD);
+    });
+
+    edit?.addEventListener("click", () => {
+      if (edit.disabled) return;
+      setMode(MODES.UPDATE);
+    });
+
+    view?.addEventListener("click", () => {
+      // Expected behavior: View fetches + populates all fields.
+      loadNgoById({ showNotFoundToast: true }).then((r) => {
+        if (r?.found) setToast("Record loaded.", "success");
+      });
+    });
+
+    save?.addEventListener("click", () => {
+      (async () => {
+        if (save.disabled) return;
+        if (state.mode === MODES.VIEW) return;
+        if (state.isBusy) return;
+
+        const id = getNgoId();
+        const name = (qs("#NgoName")?.value || "").trim();
+        if (!id) {
+          setToast("NGO ID is required.", "warning");
+          return;
+        }
+        if (!name) {
+          setToast("NGO Name is required.", "warning");
+          return;
+        }
+
+        state.isBusy = true;
+        updateActionButtons();
+
+        try {
+          await ensureServicesLoaded();
+          const payload = {
+            ...readFormRow(),
+            UpdateCount: state.mode === MODES.ADD ? 1 : (state.updateCount || 0)
+          };
+
+          console.log("[NGO] Saving payload:", payload);
+
+          // If the backend says "too many arguments", it usually means it doesn't want audit fields.
+          // We'll pass a pruned version if we haven't already.
+          const resp = await window.StaticDataService.addEditNGO(payload);
+
+          if (!resp.success) {
+            console.error("[NGO] Save failed with response:", resp);
+            let msg = resp.message || "Save failed.";
+
+            // CONCURRENCY ERROR HANDLING
+            if (resp.code === '091' || msg.includes("already done")) {
+              if (state.mode === MODES.ADD) {
+                // ID exists in database - offer to load and edit it
+                if (window.Swal) {
+                  const result = await window.Swal.fire({
+                    icon: "warning",
+                    title: "Record Already Exists",
+                    html: `<p>NGO ID <strong>${getNgoId()}</strong> already exists in the database.</p><p>Would you like to load it and switch to Edit mode?</p>`,
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, Load & Edit",
+                    cancelButtonText: "No, Choose Different ID",
+                  });
+
+                  if (result.isConfirmed) {
+                    const loaded = await loadNgoById({ showNotFoundToast: false });
+                    if (loaded.found) {
+                      setMode(MODES.UPDATE);
+                      setToast("Record loaded. You can now edit it.", "info");
+                    } else {
+                      setToast("Could not load the existing record. Please try searching manually.", "warning");
+                    }
+                  } else {
+                    setToast("Please enter a different NGO ID.", "info");
+                  }
+                  return;
+                }
+                msg = "This NGO ID already exists in the database. Please search for it first, then click Edit.";
+              } else {
+                // Update mode - version mismatch, reload to sync
+                await loadNgoById({ showNotFoundToast: false });
+                msg = "Version mismatch detected. We've synchronized your form with the latest server data. Please click Save again.";
+              }
+            }
+
+            setToast(msg, "danger");
+            return;
+          }
+
+          setToast("Saved.", "success");
+
+          // Clear all fields after successful save
+          clearForm({ keepId: false });
+          state.hasLoaded = false;
+          state.canAddFromId = false;
+          state.lastLoadedRow = null;
+          state.updateCount = 0;
+          setMode(MODES.VIEW);
+        } catch (e) {
+          console.error("[NGO] Save failed", e);
+          setToast(e?.message || "Save failed.", "danger");
+        } finally {
+          state.isBusy = false;
+          updateActionButtons();
+        }
+      })();
+    });
+
+    cancel?.addEventListener("click", () => {
+      if (cancel.disabled) return;
+
+      if (state.mode === MODES.ADD || state.mode === MODES.UPDATE) {
+        // Revert to last loaded state (or keep ID for add flow).
+        if (state.lastLoadedRow) {
+          clearForm({ keepId: false });
+          fillForm(state.lastLoadedRow);
+          state.hasLoaded = true;
+          state.canAddFromId = false;
+          state.updateCount = Number(state.lastLoadedRow.UpdateCount ?? state.lastLoadedRow.updateCount ?? 0) || 0;
+        } else {
+          clearForm({ keepId: true });
+          state.hasLoaded = false;
+          state.canAddFromId = !!getNgoId();
+          state.updateCount = 0;
+        }
+        setMode(MODES.VIEW);
+        return;
+      }
+
+      // View-mode cancel clears.
+      clearForm({ keepId: false });
+      state.hasLoaded = false;
+      state.canAddFromId = false;
+      state.lastLoadedRow = null;
+      state.updateCount = 0;
       setMode(MODES.VIEW);
     });
 
-    cancelBtn?.addEventListener("click", () => {
-      setMode(MODES.VIEW);
+    del?.addEventListener("click", () => {
+      (async () => {
+        if (del.disabled) return;
+        if (state.isBusy) return;
+        const id = getNgoId();
+        if (!id) return;
+
+        state.isBusy = true;
+        updateActionButtons();
+
+        try {
+          await ensureServicesLoaded();
+          const bankId = getBankId();
+          const resp = await window.StaticDataService.deleteNGO({
+            BankID: bankId,
+            NGOID: id,
+            UpdateCount: Number(state.updateCount || state.lastLoadedRow?.UpdateCount || 0) || 0,
+          });
+
+          // Some procs return meta-only; treat success if no throw.
+          void resp;
+
+          clearForm({ keepId: false });
+          state.hasLoaded = false;
+          state.canAddFromId = false;
+          state.lastLoadedRow = null;
+          state.updateCount = 0;
+          setMode(MODES.VIEW);
+          setToast("Deleted.", "success");
+        } catch (e) {
+          console.error("[NGO] Delete failed", e);
+          setToast(e?.message || "Delete failed.", "danger");
+        } finally {
+          state.isBusy = false;
+          updateActionButtons();
+        }
+      })();
     });
 
-    deleteBtn?.addEventListener("click", () => {
-      setMode(MODES.VIEW);
-    });
   }
 
   function bindNav() {
@@ -92,8 +884,10 @@
 
   window.addEventListener("load", () => {
     bindModeButtons();
+    bindFormIdWatcher();
     bindActions();
     bindNav();
+    initLookups();
     setMode(MODES.VIEW);
   });
 })();
