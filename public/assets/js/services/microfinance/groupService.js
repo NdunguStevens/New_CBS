@@ -87,6 +87,10 @@
     deleteGroupBankAccounts(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGroupBankAccounts", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getGroupMemberList(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupMemberList", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   

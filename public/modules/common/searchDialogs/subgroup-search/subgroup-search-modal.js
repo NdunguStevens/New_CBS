@@ -68,28 +68,43 @@
      */
     function getParentContext() {
         try {
-            // This search dialog is in an iframe inside group-details.html
-            // which is itself in an iframe inside center-maintenance-new.html
-            // So we need to go up two levels to get the context
+            // This search dialog is in an iframe which can be in various parent contexts:
+            // 1. group-details.html (inside center-maintenance-new.html)
+            // 2. change-center-group.html (direct modal)
             
             let targetWindow = window.parent;
             
-            // Try to get from immediate parent (group-details)
+            // Try to get from immediate parent (group-details or change-center-group)
             if (targetWindow && targetWindow !== window) {
                 try {
-                    const parentContext = targetWindow.parentContext;
-                    if (parentContext && parentContext.branchId && parentContext.centerId) {
-                        console.log('[SubGroup Search] Got context from parent iframe:', parentContext);
+                    const parentCtx = targetWindow.parentContext;
+                    if (parentCtx && parentCtx.centerId) {
+                        console.log('[SubGroup Search] Got context from parent iframe:', parentCtx);
                         return { 
-                            branchId: parentContext.branchId, 
-                            centerId: parentContext.centerId 
+                            branchId: parentCtx.branchId || '0603', 
+                            centerId: parentCtx.centerId 
                         };
                     }
                 } catch (e) {
                     console.warn('[SubGroup Search] Could not access parent context variable:', e);
                 }
+
+                // Try to get from parent document directly (change-center-group scenario)
+                try {
+                    const parentDoc = targetWindow.document;
+                    const centerId = parentDoc.getElementById('CenterId')?.value?.trim() || 
+                                     parentDoc.getElementById('centerId')?.value?.trim() || '';
+                    const branchId = parentDoc.getElementById('branchId')?.value?.trim() || '0603';
+                    
+                    if (centerId) {
+                        console.log('[SubGroup Search] Got context from parent document - BranchId:', branchId, 'CenterId:', centerId);
+                        return { branchId, centerId };
+                    }
+                } catch (e) {
+                    console.warn('[SubGroup Search] Could not access parent document:', e);
+                }
                 
-                // Try to get from parent's parent (center-maintenance)
+                // Try to get from parent's parent (center-maintenance scenario)
                 if (targetWindow.parent && targetWindow.parent !== targetWindow) {
                     try {
                         const grandParentDoc = targetWindow.parent.document;
