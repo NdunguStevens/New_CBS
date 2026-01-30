@@ -122,6 +122,10 @@ document.addEventListener('DOMContentLoaded', function () {
               }
               overlay.remove();
               messageHandler.remove();
+            } else if (event.data && event.data.type === 'closeAccountSearch') {
+              console.log('[GL Interface] Close button clicked in modal');
+              overlay.remove();
+              messageHandler.remove();
             }
           },
           remove: () => {
