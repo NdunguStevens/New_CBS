@@ -162,16 +162,69 @@ body {
   padding: 10px;
 }
 
-/* Right Action Sidebar - 100px */
-.kairo-actions {
+/* Right Action Sidebar - Match Loan Application */
+.action-sidebar {
   width: 100px;
-  background: #FFFFFF;
-  border-left: 1px solid #DDE6ED;
-  padding: 10px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  justify-content: flex-end;
 }
+
+.btn-sidebar {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+  justify-content: flex-start;
+}
+
+.btn-sidebar i {
+  font-size: 12px;
+  width: 14px;
+  text-align: center;
+}
+
+.btn-sidebar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sidebar:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -6px rgb(15 23 42 / 0.18);
+  background: #f8fafc;
+}
+
+.btn-info { color: #3b82f6; }
+.btn-primary { color: #2563eb; }
+.btn-success { color: #10b981; }
+.btn-warning { color: #f59e0b; }
+.btn-danger { color: #ef4444; }
+.btn-secondary { color: #64748b; }
+
+.btn-info:hover:not(:disabled) { border-color: rgba(59, 130, 246, 0.35); }
+.btn-primary:hover:not(:disabled) { border-color: rgba(37, 99, 235, 0.35); }
+.btn-success:hover:not(:disabled) { border-color: rgba(16, 185, 129, 0.35); }
+.btn-warning:hover:not(:disabled) { border-color: rgba(245, 158, 11, 0.35); }
+.btn-danger:hover:not(:disabled) { border-color: rgba(239, 68, 68, 0.35); }
+.btn-secondary:hover:not(:disabled) { border-color: rgba(100, 116, 139, 0.35); }
 
 /* ========== CARDS ========== */
 .kairo-card {

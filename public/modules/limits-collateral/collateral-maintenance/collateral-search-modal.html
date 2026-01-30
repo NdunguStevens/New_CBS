@@ -1,0 +1,102 @@
+<!-- Collateral Search Modal -->
+<link rel="stylesheet" href="collateral-search-modal.css">
+<div class="modal fade" id="collateralSearchModal" tabindex="-1" aria-labelledby="collateralSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="collateralSearchModalLabel">
+                    <i class="bi bi-search"></i> Search Collateral
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Search Criteria -->
+                <div class="search-section">
+                    <div class="search-row">
+                        <div class="search-field">
+                            <label class="search-label">Collateral ID</label>
+                            <div class="search-input-group">
+                                <select id="searchCollateralIdOperator" class="search-select">
+                                    <option value="like" selected>Like</option>
+                                    <option value="equals">Equals</option>
+                                    <option value="startswith">Starts With</option>
+                                </select>
+                                <input type="text" id="searchCollateralIdFilter" class="search-input" placeholder="Enter Collateral ID">
+                            </div>
+                        </div>
+                        <div class="search-field">
+                            <label class="search-label">Description</label>
+                            <div class="search-input-group">
+                                <select id="searchDescriptionOperator" class="search-select">
+                                    <option value="like" selected>Like</option>
+                                    <option value="equals">Equals</option>
+                                    <option value="startswith">Starts With</option>
+                                </select>
+                                <input type="text" id="searchDescriptionFilter" class="search-input" placeholder="Enter Description">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="search-actions">
+                        <button type="button" class="search-btn search-btn-primary" id="btnSearchCollaterals">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        <button type="button" class="search-btn search-btn-secondary" id="btnClearCollateralSearch">
+                            <i class="bi bi-x-circle"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div class="results-header">
+                    <i class="bi bi-table"></i> Search Results
+                </div>
+
+                <!-- Results Table -->
+                <div class="results-table-wrapper">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">#</th>
+                                <th style="width: 180px;">CollateralID</th>
+                                <th>Description</th>
+                                <th style="width: 150px;">OwnerClientID</th>
+                                <th style="width: 150px;">CollateralTypeID</th>
+                            </tr>
+                        </thead>
+                        <tbody id="collateralSearchResults">
+                            <tr>
+                                <td colspan="5" class="no-results">
+                                    <i class="bi bi-search"></i> No results. Click Search to find collaterals.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-bar">
+                    <div class="pagination-buttons">
+                        <button type="button" class="pagination-btn" id="btnPrevCollateralPage" disabled>
+                            <i class="bi bi-arrow-left"></i> Previous
+                        </button>
+                        <button type="button" class="pagination-btn" id="btnNextCollateralPage" disabled>
+                            Next <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="pagination-info">
+                        <span id="collateralPageInfo">Page 1 of 1 (0 results)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn modal-btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </button>
+                <button type="button" class="modal-btn modal-btn-success" id="btnSelectCollateral" disabled>
+                    <i class="bi bi-check-circle"></i> OK
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
