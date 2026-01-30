@@ -428,7 +428,7 @@ function initializeProductMaintenancePage() {
         if (!select) return;
 
         try {
-          const options = await LookupService.getSystemCodeOptions('CustomerRestrictionID');
+          const options = await LookupService.getSystemCodeOptions('ClientTypeID');
           if (Array.isArray(options)) {
             select.innerHTML = '<option value="">--Select--</option>';
             for (const opt of options) {
@@ -441,6 +441,7 @@ function initializeProductMaintenancePage() {
               optionEl.textContent = String(label);
               select.appendChild(optionEl);
             }
+            console.log(`  ✓ CustomerRestriction dropdown populated with ${options.length} options from ClientTypeID`);
           }
         } catch (error) {
           console.warn('⚠ Could not load CustomerRestrictions:', error.message);
@@ -612,6 +613,31 @@ function initializeProductMaintenancePage() {
         });
       }
 
+      function showToast(message, type = 'success') {
+        // Remove any existing toast
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) {
+          existingToast.remove();
+        }
+
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast-notification toast-${type}`;
+        toast.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        
+        // Add to body
+        document.body.appendChild(toast);
+        
+        // Show toast with animation
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        // Hide and remove after 4 seconds
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+
       async function handleView() {
         console.log('🔍 View button clicked');
         const productIDRaw = document.getElementById('ProductID').value;
@@ -637,24 +663,30 @@ function initializeProductMaintenancePage() {
           console.log('  Data:', result.data);
           console.log('  Message:', result.message);
 
-          // Check if product data exists
-          const hasData = result.data && (
-            (Array.isArray(result.data) && result.data.length > 0) ||
-            (result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) ||
-            (result.data.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) ||
-            (result.data.ProductID && result.data.ProductID.trim() !== '')
-          );
+          // Check if product data exists - Details01 is the primary indicator
+          const hasData = result.data && 
+            result.data.Details01 && 
+            Array.isArray(result.data.Details01) && 
+            result.data.Details01.length > 0;
+
+          console.log('  Has Data (Details01 check):', hasData);
+          console.log('  Details01 length:', result.data?.Details01?.length);
 
           if (result.success && hasData) {
             currentProduct = result.data;
             displayProductDetails(result.data);
             enableFormFields(false);
             isEditMode = false;
+            
+            // Enable Edit button after successful view
+            const editBtn = document.querySelector('[data-shell-mode="Update"]');
+            if (editBtn) editBtn.disabled = false;
+            
             console.log('✓ Product loaded successfully');
           } else {
-            // Product does not exist
-            console.warn('⚠ Product does not exist');
-            alert(`Product ID "${productID}" does not exist. Please add a new product.`);
+            // Product does not exist or no details found
+            console.warn('⚠ Product does not exist or has no details');
+            showToast('No details found for that product', 'error');
             clearForm();
             currentProduct = null;
             document.getElementById('ProductID').value = productID; // Keep the typed ID
@@ -672,7 +704,7 @@ function initializeProductMaintenancePage() {
           console.error("Error loading product:", error);
           console.error("  Error message:", error.message);
           console.error("  Error stack:", error.stack);
-          alert("Error loading product details: " + error.message);
+          showToast("Error loading product details: " + error.message, 'error');
         }
       }
 
@@ -752,6 +784,20 @@ function initializeProductMaintenancePage() {
           return;
         }
 
+        // Validate Valid From and Valid To
+        const validFrom = document.getElementById('ValidFrom')?.value;
+        const validTo = document.getElementById('ValidTo')?.value;
+
+        if (!validFrom) {
+          showToast('Please enter Valid From', 'error');
+          return;
+        }
+
+        if (!validTo) {
+          showToast('Please enter Valid To', 'error');
+          return;
+        }
+
         const formData = getFormData();
         console.log('  Saving in', isEditMode ? 'UPDATE' : 'CREATE', 'mode');
         console.log('  Form data:', formData);
@@ -764,15 +810,15 @@ function initializeProductMaintenancePage() {
           console.log('  📦 Save response:', result);
 
           if (result.success) {
-            const message = isEditMode ? "Product updated successfully!" : "Product created successfully!";
+            const message = isEditMode ? "Data saved successfully" : "Product created successfully!";
             
-            // Show green success notification
-            showNotification(message, 'success');
+            // Show toast notification
+            showToast(message, 'success');
             
             console.log('  ✓', message);
             
-            // If we just created a product, load it to display
-            if (!isEditMode && productID) {
+            // Reload product data to reflect saved changes
+            if (productID) {
               try {
                 const viewResult = await ProductSBCACSService.getProductSB({
                   BankID: "00",
@@ -787,7 +833,7 @@ function initializeProductMaintenancePage() {
                   displayProductDetails(viewResult.data);
                 }
               } catch (err) {
-                console.warn('Could not reload product after creation:', err);
+                console.warn('Could not reload product after save:', err);
               }
             }
             
