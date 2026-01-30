@@ -40,6 +40,11 @@ body {
     color: var(--text-dark);
 }
 
+/* Prevent upstream layout CSS (e.g., modern-account-maintenance.css) from overriding this module's backdrop */
+.window {
+    background: transparent;
+}
+
 /* Validation */
 
 .kairo-invalid {
@@ -291,6 +296,96 @@ body {
     width: 200px;
     max-width: 200px;
     text-align: left !important;
+}
+
+/* Date picker button placed beside the date input */
+.window[data-module="bank-account-maintenance"] .bam-date-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.window[data-module="bank-account-maintenance"] .bam-date-row .form-control {
+    flex: 1 1 auto;
+}
+
+.window[data-module="bank-account-maintenance"] .bam-date-row .form-control[readonly] {
+    background: var(--white);
+    color: var(--text-dark);
+    cursor: default;
+}
+
+/* Flatpickr calendar popup (smaller) - scoped to this module via appendTo */
+.window[data-module="bank-account-maintenance"] .flatpickr-calendar {
+    width: 230px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+    padding: 6px 6px 8px !important;
+    box-shadow: 0 10px 26px rgba(44, 62, 80, 0.16) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-months {
+    margin-bottom: 4px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-months .flatpickr-month,
+.window[data-module="bank-account-maintenance"] .flatpickr-current-month {
+    font-size: 12px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-current-month {
+    padding-top: 2px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-prev-month,
+.window[data-module="bank-account-maintenance"] .flatpickr-next-month {
+    padding: 2px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-weekdays {
+    height: 22px !important;
+}
+
+.window[data-module="bank-account-maintenance"] span.flatpickr-weekday {
+    font-size: 10px !important;
+    line-height: 22px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-days {
+    width: 218px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .dayContainer {
+    min-width: 218px !important;
+    max-width: 218px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .flatpickr-day {
+    width: 28px !important;
+    max-width: 28px !important;
+    height: 26px !important;
+    line-height: 26px !important;
+    margin: 1px !important;
+    border-radius: 6px !important;
+    font-size: 11px !important;
+}
+
+.window[data-module="bank-account-maintenance"] .bam-date-btn {
+    padding: 0 0.5rem;
+    min-height: 1.65rem;
+    height: 1.65rem;
+    border-radius: var(--radius);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--primary);
+}
+
+.window[data-module="bank-account-maintenance"] .bam-date-btn:hover {
+    background: rgba(74, 144, 226, 0.08);
+    border-color: rgba(74, 144, 226, 0.35);
 }
 
 .input-group .btn {
@@ -625,4 +720,144 @@ body {
     background: transparent;
     border: none;
     height: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Collision overrides (scoped)
+   - public/assets/css/styles.css applies .form-control/.form-select with !important
+   - account-maintenance/modern-account-maintenance.css applies .action-panel .btn-action with !important
+   These rules restore this module's intended compact sizing/visuals.
+----------------------------------------------------------------------------*/
+
+.window[data-module="bank-account-maintenance"] .form-control,
+.window[data-module="bank-account-maintenance"] .form-select {
+    height: auto !important;
+    min-height: 1.65rem !important;
+    padding: 0.2rem 0.45rem !important;
+    border: 1px solid var(--border) !important;
+    background: var(--white) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    outline: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.window[data-module="bank-account-maintenance"] .cbs-field .form-control:focus,
+.window[data-module="bank-account-maintenance"] .cbs-field .form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18) !important;
+}
+
+/* Split-input pieces should stay borderless inside the outer split-input shell */
+.window[data-module="bank-account-maintenance"] .split-part.form-control {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Keep input-group seam rules despite global .form-control !important border */
+.window[data-module="bank-account-maintenance"] .input-group .form-control {
+    border-right: none !important;
+}
+
+.window[data-module="bank-account-maintenance"] .input-group .btn {
+    border-left: none !important;
+}
+
+/* Action buttons: override modern-account-maintenance's tile buttons */
+.window[data-module="bank-account-maintenance"] .action-panel .btn-action {
+    padding: 8px 10px !important;
+    background: var(--white) !important;
+    border: 1px solid var(--primary) !important;
+    color: var(--primary) !important;
+    border-radius: var(--radius) !important;
+    cursor: pointer;
+    font-size: 11px !important;
+    font-family: inherit;
+    transition: var(--transition) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: row !important;
+    gap: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.2 !important;
+    box-shadow: none !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel .btn-action:hover:not(:disabled) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel .btn-action.underline {
+    text-decoration: underline;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.16) !important;
+}
+
+/* Action button color mapping (ID-based, defeats upstream !important rules) */
+.window[data-module="bank-account-maintenance"] .action-panel #viewBtn.btn-action {
+    border-color: var(--info) !important;
+    color: var(--info) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #viewBtn.btn-action:hover:not(:disabled) {
+    background: var(--info) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel #addBtn.btn-action {
+    border-color: var(--success) !important;
+    color: var(--success) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #addBtn.btn-action:hover:not(:disabled) {
+    background: var(--success) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel #synchronizeBtn.btn-action {
+    border-color: var(--warning) !important;
+    color: var(--warning) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #synchronizeBtn.btn-action:hover:not(:disabled) {
+    background: var(--warning) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel #editBtn.btn-action {
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #editBtn.btn-action:hover:not(:disabled) {
+    background: var(--primary) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel #deleteBtn.btn-action {
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #deleteBtn.btn-action:hover:not(:disabled) {
+    background: var(--danger) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel #saveBtn.btn-action {
+    border-color: var(--success) !important;
+    color: var(--success) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #saveBtn.btn-action:hover:not(:disabled) {
+    background: var(--success) !important;
+    color: var(--white) !important;
+}
+
+.window[data-module="bank-account-maintenance"] .action-panel #cancelBtn.btn-action {
+    border-color: var(--text-gray) !important;
+    color: var(--text-gray) !important;
+}
+.window[data-module="bank-account-maintenance"] .action-panel #cancelBtn.btn-action:hover:not(:disabled) {
+    background: var(--text-gray) !important;
+    color: var(--white) !important;
 }
