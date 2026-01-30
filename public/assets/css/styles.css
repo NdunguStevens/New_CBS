@@ -1,3 +1,8 @@
+/* Sanction Details modal: enforce compact width */
+#billSanctionDetailsModal .modal-dialog {
+  max-width: 35vw !important;
+  width: 35vw !important;
+}
 :root {
   /* Copilot / Nimble Theme Palette */
   /* Kairo Theme Variables - PATCHED */
