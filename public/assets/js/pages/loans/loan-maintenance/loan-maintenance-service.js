@@ -604,7 +604,7 @@
         },
         'AccountID': { 
           id: 'AccountID', idColumn: 'AccountID', 
-          name: 'LoanSeries', nameColumn: 'LoanSeries' 
+          name: 'AccountName', nameColumn: 'AccountName' 
         },
         'LoanSeries': { 
           id: 'LoanSeries', idColumn: 'LoanSeries', 
@@ -631,24 +631,40 @@
       const mapping = fieldMapping[this.currentSearchField];
       
       if (mapping) {
-        // Extract values from result using column names
+        // Extract values from result using column names, with sensible fallbacks
         const idValue = String(result[mapping.idColumn] || '');
-        const nameValue = String(result[mapping.nameColumn] || '');
-        
+        let nameValue = '';
+        if (this.currentSearchField === 'ClientID') {
+          nameValue = String(result.ClientName || result.Name || result[mapping.nameColumn] || '');
+        } else if (this.currentSearchField === 'AccountID') {
+          nameValue = String(result.AccountName || result.Name || result[mapping.nameColumn] || '');
+        } else {
+          nameValue = String(result[mapping.nameColumn] || '');
+        }
+
         // Populate ID field
         const idElement = document.getElementById(mapping.id);
         if (idElement) {
           idElement.value = idValue;
           idElement.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        
+
         // Populate Name field if it exists
         const nameElement = document.getElementById(mapping.name);
         if (nameElement) {
           nameElement.value = nameValue;
           nameElement.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        
+
+        // Additional bindings for specific fields
+        if (this.currentSearchField === 'AccountID') {
+          const loanSeriesEl = document.getElementById('LoanSeries');
+          if (loanSeriesEl && (result.LoanSeries != null)) {
+            loanSeriesEl.value = String(result.LoanSeries);
+            loanSeriesEl.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+
         console.log(`[LoanMaintenanceService] Selected ${this.currentSearchField}: ID=${idValue}, Name=${nameValue}`);
       } else {
         // Fallback: populate the current field with first column value

@@ -7,6 +7,102 @@
   flex-direction: column;
 }
 
+/* Grid layout for form fields - 2 columns like Account Maintenance */
+.gl-maintenance .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  padding: 12px;
+}
+
+/* Override form-row for vertical layout (labels on top) */
+.gl-maintenance .form-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.gl-maintenance .form-row label {
+  min-width: auto;
+  width: auto;
+  text-align: left;
+  padding-right: 0;
+  font-size: 12px;
+  color: var(--text-gray);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.gl-maintenance .form-row:hover {
+  background: transparent;
+  padding: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Full width rows */
+.gl-maintenance .form-row-full {
+  grid-column: 1 / -1;
+}
+
+/* Input fields sizing - Match Account Maintenance */
+.gl-maintenance .form-row input[type="text"],
+.gl-maintenance .form-row input[type="number"],
+.gl-maintenance .form-row select,
+.gl-maintenance .form-row textarea {
+  display: block !important;
+  width: 100% !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 3px 8px !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+  background: #fefefe !important;
+  color: #334155 !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+}
+
+.gl-maintenance .form-row textarea {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 60px !important;
+}
+
+.gl-maintenance .form-row .input-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.gl-maintenance .form-row input[type="text"]:hover,
+.gl-maintenance .form-row input[type="number"]:hover,
+.gl-maintenance .form-row select:hover {
+  border-color: #b8c0ca !important;
+}
+
+.gl-maintenance .form-row input[type="text"]:focus,
+.gl-maintenance .form-row input[type="number"]:focus,
+.gl-maintenance .form-row select:focus {
+  outline: none !important;
+  border-color: #7ba3b8 !important;
+  box-shadow: 0 0 0 2px rgba(123, 163, 184, 0.15) !important;
+}
+
+.gl-maintenance .form-row input[readonly],
+.gl-maintenance .form-row input[disabled] {
+  background: #f5f6f7 !important;
+  color: #6b7280 !important;
+  cursor: default;
+  border-color: #e5e7eb !important;
+}
+
 /* Form Controls - Standard Styling */
 .gl-maintenance .form-control,
 .gl-maintenance .form-select {
@@ -128,7 +224,8 @@
 }
 
 /* Section Headers */
-.gl-maintenance .glm-section-header {
+.gl-maintenance .glm-section-header,
+.gl-maintenance .section-header {
   background-color: #5b9fd9;
   color: white;
   padding: 10px 12px;

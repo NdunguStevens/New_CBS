@@ -158,14 +158,29 @@
 
     async function updateName(idFieldName, nameFieldName, resolveFn) {
         const input = form?.querySelector(`[name="${idFieldName}"]`);
+        const nameInput = form?.querySelector(`[name="${nameFieldName}"]`);
         const id = (input?.value || '').trim();
+
         if (!id) {
-            setFieldValue(nameFieldName, '');
+            if (nameInput) nameInput.value = "";
             return;
         }
-        setFieldValue(nameFieldName, 'Resolving...');
-        const name = await resolveFn(id);
-        setFieldValue(nameFieldName, name || '');
+
+        try {
+            renderSearchFeedback(`Resolving ${idFieldName}...`, "info");
+            const name = await resolveFn(id);
+
+            if (name) {
+                if (nameInput) nameInput.value = name;
+                renderSearchFeedback(`${idFieldName} resolved`, "success");
+            } else {
+                renderSearchFeedback(`${idFieldName} not found`, "warning");
+                if (nameInput) nameInput.value = "";
+            }
+        } catch (err) {
+            console.error(`[BillContractMaintenance] updateName error:`, err);
+            renderSearchFeedback(`Failed to resolve ${idFieldName}`, "danger");
+        }
     }
 
     // ============================================
@@ -194,9 +209,9 @@
 
         const tableHeaders = displayKeys.slice(0, 5).map(key => `<th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">${key}</th>`).join('');
 
-        const modalHTML = `
-      <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-xl">
+                const modalHTML = `
+            <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="--bs-modal-width: 50vw;">
           <div class="modal-content">
             <div class="modal-header d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); color: white;">
               <div class="d-flex align-items-center gap-3">
@@ -507,14 +522,14 @@
     // ============================================
     async function loadContractDataByApplicationId(applicationId) {
         console.log("[BillContractMaintenance] Loading contract data for ApplicationID:", applicationId);
-        
+
         try {
             setToast("Loading contract data...", "info");
-            
+
             // Get form values
             const branchId = form?.querySelector('[name="BranchID"]')?.value || "";
             const accountId = form?.querySelector('[name="AccountID"]')?.value || "";
-            
+
             // Build API request
             const requestData = {
                 OurBranchID: branchId,
@@ -523,7 +538,7 @@
                 OperatorID: "",  // Will be filled by backend
                 BankID: ""       // Will be filled by backend
             };
-            
+
             const apiRequest = {
                 RequestID: "dbo.p_GetBillMaintenance",
                 FormId: "dbo.p_GetBillMaintenance",
@@ -540,17 +555,17 @@
                 AppName: "PROJECT_KAIRO",
                 Checksum: ""
             };
-            
+
             console.log("[BillContractMaintenance] Sending API request:", apiRequest);
-            
+
             const CoreApi = global.CoreApi || window.CoreApi;
             if (!CoreApi) {
                 throw new Error("CoreApi not available");
             }
-            
+
             const response = await CoreApi.post("/api/OldAPI", apiRequest);
             console.log("[BillContractMaintenance] API response:", response);
-            
+
             if (response?.success && response?.data) {
                 // Parse and populate the form
                 populateFormFromData(response.data);
@@ -559,17 +574,17 @@
             } else {
                 throw new Error(response?.message || "Failed to load contract data");
             }
-            
+
         } catch (error) {
             console.error("[BillContractMaintenance] Error loading contract data:", error);
             setToast("Error loading contract data: " + error.message, "danger");
         }
     }
-    
+
     // Populate form from API response data
     function populateFormFromData(data) {
         console.log("[BillContractMaintenance] Populating form with data:", data);
-        
+
         // Extract data - could be in data.Details, data.Details01, or directly in data
         let contractData = data;
         if (data.Details01 && Array.isArray(data.Details01) && data.Details01.length > 0) {
@@ -577,9 +592,9 @@
         } else if (data.Details && typeof data.Details === 'object') {
             contractData = Array.isArray(data.Details) ? data.Details[0] : data.Details;
         }
-        
+
         console.log("[BillContractMaintenance] Using contract data:", contractData);
-        
+
         // Populate all fields using exact column names from stored procedure
         if (contractData.ApplicationID) setFieldValue("ApplicationID", contractData.ApplicationID);
         if (contractData.ClientID) setFieldValue("ClientID", contractData.ClientID);
@@ -631,7 +646,7 @@
         if (contractData.LoanAmount) setFieldValue("LoanAmount", contractData.LoanAmount);
         if (contractData.LoanAccountID) setFieldValue("LoanAccountID", contractData.LoanAccountID);
         if (contractData.LoanAccountName) setFieldValue("LoanAccountName", contractData.LoanAccountName);
-        
+
         // Audit fields
         if (contractData.SanctionBy) setFieldValue("SanctionBy", contractData.SanctionBy);
         if (contractData.SanctionOn) setFieldValue("SanctionOn", contractData.SanctionOn);
@@ -643,7 +658,7 @@
         if (contractData.ModifiedOn) setFieldValue("ModifiedOn", contractData.ModifiedOn);
         if (contractData.SuperVisedBy) setFieldValue("SuperVisedBy", contractData.SuperVisedBy);
         if (contractData.SuperVisedOn) setFieldValue("SuperVisedOn", contractData.SuperVisedOn);
-        
+
         console.log("[BillContractMaintenance] Form populated with all fields");
     }
 
@@ -657,16 +672,16 @@
         // Title bar button handlers - with debugging
         const titleBtns = document.querySelectorAll(".tf-title-btn");
         console.log("[BillContractMaintenance] Found title buttons:", titleBtns.length);
-        
+
         titleBtns.forEach((btn, index) => {
             const action = btn.dataset.action;
             console.log(`[BillContractMaintenance] Attaching handler for button ${index}: action=${action}`);
-            
+
             btn.addEventListener("click", (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 console.log(`[BillContractMaintenance] Button clicked: action=${action}`);
-                
+
                 if (action === "refresh") {
                     console.log("[BillContractMaintenance] Refresh clicked");
                     const iframe = window.parent?.document?.querySelector(".legacy-modal__iframe");
@@ -745,19 +760,19 @@
 
         // Auto-load Handlers with Blur, Double-click, and Enter key support
         const attachIdFieldHandlers = (idFieldName, nameFieldName, resolveFn) => {
-          const idInput = form?.querySelector(`[name="${idFieldName}"]`);
-          if (!idInput) return;
-          
-          const triggerResolve = () => updateName(idFieldName, nameFieldName, resolveFn);
-          
-          idInput.addEventListener("blur", triggerResolve);
-          idInput.addEventListener("dblclick", triggerResolve);
-          idInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              triggerResolve();
-            }
-          });
+            const idInput = form?.querySelector(`[name="${idFieldName}"]`);
+            if (!idInput) return;
+
+            const triggerResolve = () => updateName(idFieldName, nameFieldName, resolveFn);
+
+            idInput.addEventListener("blur", triggerResolve);
+            idInput.addEventListener("dblclick", triggerResolve);
+            idInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    triggerResolve();
+                }
+            });
         };
 
         attachIdFieldHandlers("BranchID", "BranchName", resolveBranchName);
@@ -776,7 +791,7 @@
         if (global.BillDiscountingAutoLoadUtil && dependenciesReady) {
             const BillAccountService = global.BillAccountService;
             const ChargeService = global.ChargeService;
-            
+
             // ApplicationID: load full application data (would need a dedicated fetch function)
             // For now, this resolves the name field
             const appIdInput = form?.querySelector('[name="ApplicationID"]');
@@ -800,40 +815,40 @@
         // Manual ApplicationID entry should auto-load the contract when the user tabs out
         const applicationIdInput = form?.querySelector('[name="ApplicationID"]');
         if (applicationIdInput) {
-          const triggerLoad = () => {
-            const appId = (applicationIdInput.value || '').toString().trim();
-            if (!appId) return;
-            
-            // Call the getContractData function to load full application data
-            if (global.BillAccountService && dependenciesReady) {
-              loadContractDataByApplicationId(appId);
-            }
-          };
+            const triggerLoad = () => {
+                const appId = (applicationIdInput.value || '').toString().trim();
+                if (!appId) return;
 
-          applicationIdInput.addEventListener('change', triggerLoad);
-          applicationIdInput.addEventListener('blur', triggerLoad);
-          applicationIdInput.addEventListener('dblclick', triggerLoad);
-          applicationIdInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              triggerLoad();
-            }
-          });
+                // Call the getContractData function to load full application data
+                if (global.BillAccountService && dependenciesReady) {
+                    loadContractDataByApplicationId(appId);
+                }
+            };
+
+            applicationIdInput.addEventListener('change', triggerLoad);
+            applicationIdInput.addEventListener('blur', triggerLoad);
+            applicationIdInput.addEventListener('dblclick', triggerLoad);
+            applicationIdInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    triggerLoad();
+                }
+            });
         }
 
         // Mode switcher with focus management for Add button
         document.querySelectorAll("[data-shell-mode]").forEach(btn => {
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            const mode = (btn.dataset.shellMode || "").toLowerCase();
-            
-            // UX: focus should start in ClientID when adding
-            if (mode === "add") {
-              setTimeout(() => {
-                form?.querySelector('[name="ClientID"]')?.focus();
-              }, 50);
-            }
-          });
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                const mode = (btn.dataset.shellMode || "").toLowerCase();
+
+                // UX: focus should start in ClientID when adding
+                if (mode === "add") {
+                    setTimeout(() => {
+                        form?.querySelector('[name="ClientID"]')?.focus();
+                    }, 50);
+                }
+            });
         });
 
         console.log("[BillContractMaintenance] Initialization complete");

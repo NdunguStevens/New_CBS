@@ -17,7 +17,7 @@
     }
 
     /* Match action button width to overdraft application */
-    .cm-legacy-actions__group .lcpo-legacy-action {
+    .cm-legacy-actions__group .elc-legacy-action {
       width: 120px;
       min-width: 120px;
       max-width: 120px;
@@ -180,51 +180,60 @@
             </div>
 
             <section class="lcpo-behind" aria-label="Behind the scene">
-              <div class="lcpo-behind__title">Behind The Scene</div>
-              <div class="lcpo-behind__body">
+              <button type="button" class="lcpo-behind__title w-100 text-start border-0"
+                data-bs-toggle="collapse" data-bs-target="#lcpoBehindCollapse" aria-expanded="false"
+                aria-controls="lcpoBehindCollapse">
+                <i class="bi bi-eye-fill me-2" aria-hidden="true"></i>
+                <span>Behind The Scene</span>
+                <span class="lcpo-bts-caret" aria-hidden="true">
+                  <i class="bi bi-caret-down-fill"></i>
+                  <i class="bi bi-caret-up-fill"></i>
+                </span>
+              </button>
+              <div id="lcpoBehindCollapse" class="lcpo-behind__body collapse">
                 <div class="form-grid two-col">
                   <div class="form-control-group">
-                    <label class="form-label" for="rejectedBy"><span>Rejected By</span></label>
+                    <label class="form-label" for="rejectedBy"><i class="bi bi-person" aria-hidden="true"></i><span>Rejected By</span></label>
                     <input id="rejectedBy" name="RejectedBy" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="rejectedOn"><span>Rejected On</span></label>
+                    <label class="form-label" for="rejectedOn"><i class="bi bi-calendar" aria-hidden="true"></i><span>Rejected On</span></label>
                     <input id="rejectedOn" name="RejectedOn" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group full-row">
-                    <label class="form-label" for="rejectionReason"><span>Rejection Reason</span></label>
+                    <label class="form-label" for="rejectionReason"><i class="bi bi-x-octagon" aria-hidden="true"></i><span>Rejection Reason</span></label>
                     <input id="rejectionReason" name="RejectionReason" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="createdBy"><span>Created By</span></label>
+                    <label class="form-label" for="createdBy"><i class="bi bi-person" aria-hidden="true"></i><span>Created By</span></label>
                     <input id="createdBy" name="CreatedBy" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="modifiedBy"><span>Modified By</span></label>
+                    <label class="form-label" for="modifiedBy"><i class="bi bi-person" aria-hidden="true"></i><span>Modified By</span></label>
                     <input id="modifiedBy" name="ModifiedBy" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="supervisedBy"><span>Supervised By</span></label>
+                    <label class="form-label" for="supervisedBy"><i class="bi bi-person" aria-hidden="true"></i><span>Supervised By</span></label>
                     <input id="supervisedBy" name="SupervisedBy" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="createdOn"><span>Created On</span></label>
+                    <label class="form-label" for="createdOn"><i class="bi bi-calendar" aria-hidden="true"></i><span>Created On</span></label>
                     <input id="createdOn" name="CreatedOn" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="modifiedOn"><span>Modified On</span></label>
+                    <label class="form-label" for="modifiedOn"><i class="bi bi-calendar" aria-hidden="true"></i><span>Modified On</span></label>
                     <input id="modifiedOn" name="ModifiedOn" type="text" class="form-control" readonly />
                   </div>
 
                   <div class="form-control-group">
-                    <label class="form-label" for="supervisedOn"><span>Supervised On</span></label>
+                    <label class="form-label" for="supervisedOn"><i class="bi bi-calendar" aria-hidden="true"></i><span>Supervised On</span></label>
                     <input id="supervisedOn" name="SupervisedOn" type="text" class="form-control" readonly />
                   </div>
                 </div>
@@ -249,27 +258,27 @@
           </div>
         </div>
         <div class="cm-legacy-actions__group" style="position: absolute; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
-          <button type="button" class="lcpo-legacy-action" data-lcpo-action="view">
+          <button type="button" class="elc-legacy-action" data-lcpo-action="view">
             <i class="bi bi-eye-fill" aria-hidden="true"></i>
             <span>View</span>
           </button>
-          <button type="button" class="lcpo-legacy-action" data-lcpo-action="add">
+          <button type="button" class="elc-legacy-action" data-lcpo-action="add">
             <i class="bi bi-plus-circle" aria-hidden="true"></i>
             <span>Add</span>
           </button>
-          <button type="button" class="lcpo-legacy-action" data-lcpo-action="edit" disabled>
+          <button type="button" class="elc-legacy-action" data-lcpo-action="edit" disabled>
             <i class="bi bi-pencil-fill" aria-hidden="true"></i>
             <span>Edit</span>
           </button>
-          <button type="button" class="lcpo-legacy-action" data-lcpo-action="delete" disabled>
+          <button type="button" class="elc-legacy-action" data-lcpo-action="delete" disabled>
             <i class="bi bi-trash-fill" aria-hidden="true"></i>
             <span>Delete</span>
           </button>
-          <button type="button" class="lcpo-legacy-action" data-lcpo-action="save" disabled>
+          <button type="button" class="elc-legacy-action" data-lcpo-action="save" disabled>
             <i class="bi bi-save-fill" aria-hidden="true"></i>
             <span>Save</span>
           </button>
-          <button type="button" class="lcpo-legacy-action" data-lcpo-action="cancel" disabled>
+          <button type="button" class="elc-legacy-action" data-lcpo-action="cancel" disabled>
             <i class="bi bi-x-circle" aria-hidden="true"></i>
             <span>Cancel</span>
           </button>
@@ -283,8 +292,14 @@
     <div class="modal-dialog modal-dialog-centered lcpo-popout-dialog">
       <div class="modal-content">
         <div class="modal-header py-2">
-          <h5 class="modal-title mb-0">LC Banks</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 class="modal-title mb-0 me-auto"><i class="bi bi-bank me-2" aria-hidden="true"></i>LC Banks</h5>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-lcpo-popout-control="maximize"
+              aria-label="Maximize window" aria-pressed="false">
+              <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
         </div>
         <div class="modal-body p-0 lcpo-popout-body">
           <iframe class="lcpo-popout-iframe" src="lc-banks.html" title="LC Banks"></iframe>
@@ -297,8 +312,14 @@
     <div class="modal-dialog modal-dialog-centered lcpo-popout-dialog">
       <div class="modal-content">
         <div class="modal-header py-2">
-          <h5 class="modal-title mb-0">LC More Info</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          <h5 class="modal-title mb-0 me-auto"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>LC More Info</h5>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-lcpo-popout-control="maximize"
+              aria-label="Maximize window" aria-pressed="false">
+              <i class="bi bi-arrows-fullscreen" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
         </div>
         <div class="modal-body p-0 lcpo-popout-body">
           <iframe class="lcpo-popout-iframe" src="lc-more-info.html" title="LC More Info"></iframe>
