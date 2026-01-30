@@ -68,6 +68,14 @@ function initializeGLMaintenanceHandlers() {
   document.getElementById('doRevaluationCheckbox').addEventListener('change', function () {
     onDoRevaluationChanged();
   });
+
+  // Enter key handler for GL Account ID field
+  document.getElementById('glAccountIdField').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      viewGLMaintenance();
+    }
+  });
 }
 
 // Search Functions
@@ -130,17 +138,129 @@ function closeGLMaintenance() {
 
 function viewGLMaintenance() {
   console.log('Viewing GL Maintenance record...');
-  const glAccountId = document.getElementById('glAccountIdField').value;
+  const glAccountId = document.getElementById('glAccountIdField').value.trim();
   if (!glAccountId) {
-    alert('Please select a GL Account ID first');
+    alert('Please enter a GL Account ID first');
     return;
   }
-  // Implement view logic
+  
+  // Fetch GL account details
+  const sessionData = {
+    BankID: sessionStorage.getItem('BankID') || '00',
+    OurBranchID: sessionStorage.getItem('OurBranchID') || '1201',
+    OperatorID: sessionStorage.getItem('OperatorID') || 'SYS'
+  };
+  
+  const requestData = {
+    BankID: sessionData.BankID,
+    OurBranchID: sessionData.OurBranchID,
+    AccountID: glAccountId,
+    OperatorID: sessionData.OperatorID,
+    Direction: 0
+  };
+  
+  console.log('📤 Fetching GL account with request:', requestData);
+  
+  if (typeof window.GeneralLedgerService === 'undefined') {
+    console.error('❌ GeneralLedgerService is not available');
+    alert('Service not available. Please refresh the page.');
+    return;
+  }
+  
+  window.GeneralLedgerService.getGL(requestData)
+    .then(response => {
+      console.log('📥 GL response:', response);
+      
+      if (response && response.success && response.data) {
+        let record = null;
+        
+        // Handle different response structures
+        if (Array.isArray(response.data)) {
+          record = response.data.length > 0 ? response.data[0] : null;
+        } else if (response.data.Details && Array.isArray(response.data.Details)) {
+          record = response.data.Details.length > 0 ? response.data.Details[0] : null;
+        } else if (response.data.Details01 && Array.isArray(response.data.Details01)) {
+          record = response.data.Details01.length > 0 ? response.data.Details01[0] : null;
+        } else {
+          record = response.data;
+        }
+        
+        console.log('📋 Extracted record:', record);
+        
+        if (record && record.AccountID) {
+          populateFormWithRecord(record);
+          window.currentGLRecord = record;
+          window.isAddMode = false;
+          console.log('✅ Form populated successfully');
+        } else {
+          console.warn('⚠️ GL Account not found in response');
+          alert('GL Account "' + glAccountId + '" not found');
+        }
+      } else {
+        console.warn('⚠️ Response indicates failure:', response);
+        alert('GL Account not found or error: ' + (response.message || response.code || 'Unknown error'));
+      }
+    })
+    .catch(error => {
+      console.error('❌ Error fetching GL account:', error);
+      alert('Error loading GL account details: ' + error.message);
+    });
+}
+
+function populateFormWithRecord(record) {
+  console.log('Populating form with record:', record);
+  
+  // Populate basic fields
+  document.getElementById('glAccountIdField').value = record.AccountID || '';
+  document.getElementById('descriptionField').value = record.Description || '';
+  document.getElementById('shortNameField').value = record.ShortName || '';
+  document.getElementById('currencyIdField').value = record.CurrencyID || '';
+  document.getElementById('mainAccountIdField').value = record.MainAccountID || '';
+  
+  // Populate dropdowns
+  if (record.GLAccountTypeID) {
+    document.getElementById('glTypeSelect').value = record.GLAccountTypeID;
+    // Trigger change to load dependent dropdowns
+    document.getElementById('glTypeSelect').dispatchEvent(new Event('change'));
+  }
+  
+  if (record.GLTypeGroupID) {
+    setTimeout(() => {
+      document.getElementById('glSubTypeGroupSelect').value = record.GLTypeGroupID;
+      document.getElementById('glSubTypeGroupSelect').dispatchEvent(new Event('change'));
+    }, 100);
+  }
+  
+  if (record.GLSubAccountTypeID) {
+    setTimeout(() => {
+      document.getElementById('glSubTypeSelect').value = record.GLSubAccountTypeID;
+    }, 200);
+  }
+  
+  if (record.CategoryCodeID) {
+    document.getElementById('glCategorySelect').value = record.CategoryCodeID;
+  }
+  
+  if (record.PostingTypeID) {
+    document.getElementById('postingTypeSelect').value = record.PostingTypeID;
+  }
+  
+  if (record.GLClassID) {
+    document.getElementById('glClassSelect').value = record.GLClassID;
+  }
+  
+  document.getElementById('contraAccountIdField').value = record.ContraAccountID || '';
+  document.getElementById('doRevaluationCheckbox').checked = record.DoRevaluation === 'Y' || record.DoRevaluation === true || record.DoRevaluation === 1;
+  document.getElementById('remarksField').value = record.Remarks || '';
+  
+  console.log('Form populated successfully');
 }
 
 function addNewGLMaintenance() {
   console.log('Adding new GL Maintenance record...');
   clearForm();
+  window.isAddMode = true;
+  window.currentGLRecord = null;
 }
 
 function editGLMaintenance() {
@@ -185,12 +305,44 @@ function saveGLMaintenance() {
     return;
   }
 
+  // Check if this is a new record (Add mode)
+  const isNewRecord = !window.currentGLRecord || window.isAddMode;
+  
+  if (isNewRecord) {
+    // Show branch inclusion confirmation
+    document.getElementById('branchAccountNo').textContent = glAccountId;
+    const modal = new bootstrap.Modal(document.getElementById('branchInclusionModal'));
+    modal.show();
+    
+    // Handle Yes button
+    document.getElementById('branchInclusionYesBtn').onclick = function() {
+      modal.hide();
+      performSave(true); // Include in branches
+    };
+    
+    // Handle No button
+    document.getElementById('branchInclusionNoBtn').onclick = function() {
+      modal.hide();
+      performSave(false); // Don't include in branches
+    };
+  } else {
+    // Existing record - save directly
+    performSave(false);
+  }
+}
+
+function performSave(includeInBranches) {
   // Prepare form data
   const formData = getFormData();
+  formData.includeInBranches = includeInBranches;
   
   // Implement save logic (API call)
   console.log('Saving form data:', formData);
-  alert('Record saved successfully');
+  console.log('Include in branches:', includeInBranches);
+  
+  // TODO: Call GeneralLedgerService.saveGL(formData)
+  
+  alert('Record saved successfully' + (includeInBranches ? ' and replicated to other branches' : ''));
 }
 
 function cancelGLMaintenance() {

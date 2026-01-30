@@ -39,7 +39,8 @@
           <!-- Row 4: Currency ID -->
           <div class="form-row">
             <label class="label-blue">Currency ID</label>
-            <input type="text" class="input-full" id="currencyIdField" />
+            <input type="text" id="currencyIdField" style="width: 80px;" />
+            <input type="text" id="currencyDescField" readonly style="width: 220px;" />
             <button class="btn-lookup" id="currencyIdSearchBtn" onclick="window.openCurrencySearch()"><i class="bi bi-search"></i></button>
           </div>
 
@@ -190,6 +191,25 @@
         <button class="btn-action" id="deleteBtn"><i class="bi bi-trash3 me-1"></i>Delete</button>
         <button class="btn-action" id="cancelBtn"><i class="bi bi-x-circle me-1"></i>Cancel</button>
         <button class="btn-action" id="closeBtn"><i class="bi bi-x-lg me-1"></i>Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Include in Branches Confirmation Modal -->
+<div class="modal fade" id="branchInclusionModal" tabindex="-1" aria-labelledby="branchInclusionModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="branchInclusionModalLabel">Confirm</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="mb-3">Do you wish to Include the Account in the Branches Also? [No:<span id="branchAccountNo"></span>]</p>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary btn-sm px-4" id="branchInclusionYesBtn">Yes</button>
+        <button type="button" class="btn btn-secondary btn-sm px-4" id="branchInclusionNoBtn">No</button>
       </div>
     </div>
   </div>
@@ -517,7 +537,9 @@
           // Double click - select and close
           tr.addEventListener('dblclick', function() {
             const currencyId = this.children[0].textContent;
+            const currencyDesc = this.children[1].textContent;
             document.getElementById('currencyIdField').value = currencyId;
+            document.getElementById('currencyDescField').value = currencyDesc;
             bootstrap.Modal.getInstance(modal).hide();
           });
           
@@ -532,7 +554,9 @@
           const selectedRow = tbody.querySelector('tr.table-active');
           if (selectedRow) {
             const currencyId = selectedRow.children[0].textContent;
+            const currencyDesc = selectedRow.children[1].textContent;
             document.getElementById('currencyIdField').value = currencyId;
+            document.getElementById('currencyDescField').value = currencyDesc;
             bootstrap.Modal.getInstance(modal).hide();
           } else {
             alert('Please select a currency first');
@@ -1100,6 +1124,8 @@
 
 <!-- Service Layer Pattern: Only 2 scripts needed! -->
 <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+<script src="../../assets/js/services/shared/coreApi.js"></script>
+<script src="../../assets/js/services/branchesService.js"></script>
 <script src="../../assets/js/pages/generalLedger/gl-maintenance.js?v=20260130-1"></script>
 </body>
 </html>

@@ -24,7 +24,6 @@
         <div class="cm-scroll-region">
           <!-- Filters -->
           <section class="card-surface gcpc-filters">
-            <h3 class="section-title d-inline-flex align-items-center gap-2 mb-2"><i class="bi bi-upc"></i> GL Category Prefix Codes</h3>
             <div class="row g-2">
               <div class="col-xl-6">
                 <div class="cbs-field">
@@ -106,10 +105,13 @@
       <!-- Right action rail -->
       <aside class="cm-legacy-actions card-surface">
         <div class="cm-legacy-actions__group">
-          <button type="button" class="cm-shell__action" id="viewBtn" data-action="view">View</button>
+          <button type="button" class="cm-shell__action cm-shell__action--primary" id="viewBtn" data-action="view">View</button>
           <button type="button" class="cm-shell__action" id="editBtn" data-action="edit">Edit</button>
+        </div>
+
+        <div class="cm-legacy-actions__group">
           <button type="button" class="cm-shell__action cm-shell__action--success" id="saveBtn" data-action="save">Save</button>
-          <button type="button" class="cm-shell__action" id="cancelBtn" data-action="cancel">Cancel</button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger" id="cancelBtn" data-action="cancel">Cancel</button>
         </div>
       </aside>
     </form>
