@@ -29,11 +29,11 @@
               </div>
               <div>
                 <label class="lmstmt-label" for="LIWFromDate">FROM DATE</label>
-                <input type="date" class="form-control form-control-sm" id="LIWFromDate" name="LIWFromDate" placeholder="DD-MM-YYYY" />
+                <input type="date" class="form-control form-control-sm" id="LIWFromDate" name="LIWFromDate" data-no-flatpickr />
               </div>
               <div>
                 <label class="lmstmt-label" for="LIWToDate">TO DATE</label>
-                <input type="date" class="form-control form-control-sm" id="LIWToDate" name="LIWToDate" placeholder="DD-MM-YYYY" />
+                <input type="date" class="form-control form-control-sm" id="LIWToDate" name="LIWToDate" data-no-flatpickr />
               </div>
             </div>
             <div class="lmstmt-grid" aria-label="Loan Interest Worksheet Grid">
@@ -91,68 +91,110 @@
 
   <!-- Page Scripts -->
   <script src="../../../../../assets/js/pages/loans/loan-maintenance/view/loan-interest-worksheet-view.js"></script>
+  
+  <!-- Date Pickers -->
+  <script src="../../../../../assets/js/ui/date-pickers.js"></script>
   <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const statementFor = document.getElementById('StatementFor');
-  const fromDate = document.getElementById('LIWFromDate');
-  const toDate = document.getElementById('LIWToDate');
-  const viewBtn = document.querySelector('[data-action="view"]');
-  if (statementFor && fromDate && toDate) {
+(function initializeDropdown() {
+  function setUpDropdown() {
+    const statementFor = document.getElementById('StatementFor');
+    const fromDate = document.getElementById('LIWFromDate');
+    const toDate = document.getElementById('LIWToDate');
+    
+    if (!statementFor || !fromDate || !toDate) {
+      setTimeout(setUpDropdown, 100);
+      return;
+    }
+    
+    // Wait for flatpickr to initialize
+    if (!fromDate._flatpickr || !toDate._flatpickr) {
+      setTimeout(setUpDropdown, 100);
+      return;
+    }
+    
+    function toYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    
+    function setDateValue(input, dateStr) {
+      if (input._flatpickr) {
+        input._flatpickr.setDate(dateStr, true);
+      } else {
+        input.value = dateStr;
+      }
+    }
+    
+    function clearDateValue(input) {
+      if (input._flatpickr) {
+        input._flatpickr.clear();
+      } else {
+        input.value = '';
+      }
+    }
+    
+    function setInputEnabled(input, enabled) {
+      if (input._flatpickr) {
+        const visibleInput = input._flatpickr.altInput || input._flatpickr._input;
+        if (visibleInput && visibleInput !== input) {
+          if (enabled) {
+            visibleInput.removeAttribute('readonly');
+            visibleInput.style.pointerEvents = 'auto';
+          } else {
+            visibleInput.setAttribute('readonly', 'readonly');
+            visibleInput.style.pointerEvents = 'none';
+          }
+        }
+        // Enable/disable the calendar trigger
+        if (enabled) {
+          input._flatpickr.set('clickOpens', true);
+        } else {
+          input._flatpickr.set('clickOpens', false);
+        }
+      }
+    }
+    
+    function setDatesForType(type) {
+      const now = new Date();
+      
+      if (type === 'CM') {
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        setDateValue(fromDate, toYMD(firstDay));
+        setDateValue(toDate, toYMD(now));
+        setInputEnabled(fromDate, false);
+        setInputEnabled(toDate, false);
+      } else if (type === 'LM') {
+        const prevMonthFirstDay = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        setDateValue(fromDate, toYMD(prevMonthFirstDay));
+        setDateValue(toDate, toYMD(now));
+        setInputEnabled(fromDate, false);
+        setInputEnabled(toDate, false);
+      } else if (type === 'DR') {
+        clearDateValue(fromDate);
+        clearDateValue(toDate);
+        setInputEnabled(fromDate, true);
+        setInputEnabled(toDate, true);
+      } else {
+        clearDateValue(fromDate);
+        clearDateValue(toDate);
+        setInputEnabled(fromDate, false);
+        setInputEnabled(toDate, false);
+      }
+    }
+    
     statementFor.value = 'CM';
     setDatesForType('CM');
+    
     statementFor.addEventListener('change', function() {
       setDatesForType(statementFor.value);
     });
   }
-  function setDatesForType(type) {
-    const today = new Date();
-    function pad(n) { return String(n).padStart(2, '0'); }
-    if (type === 'CM') {
-      const yyyy = today.getFullYear();
-      const mm = pad(today.getMonth() + 1);
-      fromDate.value = `${yyyy}-${mm}-01`;
-      toDate.value = `${yyyy}-${mm}-${pad(today.getDate())}`;
-      fromDate.disabled = true;
-      toDate.disabled = true;
-    } else if (type === 'LM') {
-      const prevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      const yyyy = prevMonth.getFullYear();
-      const mm = pad(prevMonth.getMonth() + 1);
-      fromDate.value = `${yyyy}-${mm}-01`;
-      toDate.value = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
-      fromDate.disabled = true;
-      toDate.disabled = true;
-    } else if (type === 'DR') {
-      fromDate.value = '';
-      toDate.value = '';
-      fromDate.disabled = false;
-      toDate.disabled = false;
-    } else {
-      fromDate.value = '';
-      toDate.value = '';
-      fromDate.disabled = true;
-      toDate.disabled = true;
-    }
-  }
-  if (viewBtn) {
-    viewBtn.addEventListener('click', function() {
-      const fromVal = fromDate.value;
-      const toVal = toDate.value;
-      if (!fromVal || !toVal) {
-        alert('From Date and To Date are required.');
-        return;
-      }
-      // Accept YYYY-MM-DD only, and ensure value is not empty
-      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-      if (!dateRegex.test(fromVal) || !dateRegex.test(toVal)) {
-        alert('Please select valid dates using the date picker.');
-        return;
-      }
-      // Proceed to call the database/API here
-      // ...
-    });
-  }
-});
+  
+  // Start checking after a delay to allow flatpickr to initialize
+  setTimeout(setUpDropdown, 300);
+})();
 </script>
 </body>
 

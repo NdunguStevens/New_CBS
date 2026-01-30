@@ -266,4 +266,43 @@ svc.addEditCustodian = function addEditCustodian(payload) {
   svc.deleteGuarantors = function deleteGuarantors(payload) {
     return postOldApi("dbo.p_DeleteGuarantors", payload || {}, APP_NAME);
   };
+
+  // ============================
+  // Account Officers (Officers Maintenance)
+  // ============================
+  svc.getAccountOfficers = function getAccountOfficers(payload) {
+    return postOldApi("dbo.p_GetAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.addEditAccountOfficers = function addEditAccountOfficers(payload) {
+    return postOldApi("dbo.p_AddEditAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.addEditAccountOfficerDetail = function addEditAccountOfficerDetail(payload) {
+    return postOldApi("dbo.p_AddEditAccountOfficerDetail", payload || {}, APP_NAME);
+  };
+
+  svc.deleteAccountOfficers = function deleteAccountOfficers(payload) {
+    return postOldApi("dbo.p_DeleteAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.resignAccountOfficers = function resignAccountOfficers(payload) {
+    return postOldApi("dbo.p_ResignAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  // ============================
+  // Insurance Companies
+  // ============================
+  svc.getInsurances = function getInsurances(payload) {
+    return postOldApi("dbo.p_GetInsurances", payload || {}, APP_NAME);
+  };
+
+  svc.addEditInsurance = function addEditInsurance(payload) {
+    // IMPORTANT: The actual proc is p_AddEditInsurances (plural) and takes individual parameters, not XML.
+    return postOldApi("dbo.p_AddEditInsurances", payload || {}, APP_NAME);
+  };
+
+  svc.deleteInsurance = function deleteInsurance(payload) {
+    return postOldApi("dbo.p_DeleteInsurances", payload || {}, APP_NAME);
+  };
 })(window);

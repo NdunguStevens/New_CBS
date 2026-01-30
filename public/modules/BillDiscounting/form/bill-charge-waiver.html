@@ -95,6 +95,10 @@
             <aside class="action-bar border-start">
                 <div class="mt-auto d-flex flex-column gap-2">
                     <p class="small fw-bold text-muted mb-2 px-2">Workflow</p>
+                    <button type="button" class="action-btn" data-bs-toggle="modal" data-bs-target="#billSanctionDetailsInline">
+                        <i class="bi bi-info-circle"></i>
+                        <span>Sanction Details</span>
+                    </button>
                     <button type="button" class="action-btn view">
                         <i class="bi bi-eye-fill"></i>
                         <span>View</span>
@@ -126,5 +130,20 @@
     <script src="../js/bill-discounting-auto-load.js"></script>
     <script src="../js/bill-charge-waiver.js"></script>
 </body>
+
+<!-- Inline Sanction Details Modal -->
+<div class="modal fade tf-inline-modal--md" id="billSanctionDetailsInline" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Account Sanction Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe src="bill-sanction-details.html" title="Account Sanction Details" class="w-100 h-100 border-0"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
 
 </html>
