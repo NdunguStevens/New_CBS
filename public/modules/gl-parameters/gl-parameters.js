@@ -24,21 +24,45 @@
     async function init() {
         console.log('🚀 Initializing GL Parameters module');
         
+        // Initialize Branch ID from localStorage or use default
+        const branchIdInput = document.getElementById('branchId');
+        const branchNameInput = document.getElementById('branchName');
+        
+        if (branchIdInput && !branchIdInput.value) {
+            const storedBranchId = localStorage.getItem('BranchID') || '0101';
+            branchIdInput.value = storedBranchId;
+            console.log('📍 Set Branch ID to:', storedBranchId);
+        }
+        
+        if (branchNameInput && !branchNameInput.value) {
+            const storedBranchName = localStorage.getItem('BranchName') || 'Head Office';
+            branchNameInput.value = storedBranchName;
+            console.log('📍 Set Branch Name to:', storedBranchName);
+        }
+        
         initializeEventListeners();
         // Don't load data automatically - wait for View button click
         
         console.log('✅ GL Parameters module initialized');
+        console.log('✅ Branch ID:', document.getElementById('branchId')?.value);
     }
 
     /**
      * Initialize event listeners
      */
     function initializeEventListeners() {
+        console.log('🔧 Setting up event listeners...');
+        
         // Sidebar action panel buttons
         const btnView = document.getElementById('btnView');
         const btnEdit = document.getElementById('btnEdit');
         const btnSave = document.getElementById('btnSave');
         const btnCancel = document.getElementById('btnCancel');
+        
+        console.log('🔍 btnView found:', !!btnView);
+        console.log('🔍 btnEdit found:', !!btnEdit);
+        console.log('🔍 btnSave found:', !!btnSave);
+        console.log('🔍 btnCancel found:', !!btnCancel);
         
         if (btnView) btnView.addEventListener('click', handleView);
         if (btnEdit) btnEdit.addEventListener('click', handleEdit);
@@ -347,6 +371,7 @@
                 OperatorID: localStorage.getItem('OperatorID') || 'SYS'
             };
 
+            console.log('� RELOADING GL Parameters...');
             console.log('🔧 Session Data:', sessionData);
             console.log('📤 Sending request to getGLParameters');
 
@@ -354,6 +379,7 @@
 
             console.log('🔍 Full API Response:', result);
             console.log('🔍 Response data structure:', result.data);
+            console.log('🔍 Response Details01:', result.data?.Details01);
 
             if (result.success) {
                 // Details01 contains the GL Parameters data grid
@@ -402,21 +428,18 @@
 
         tbody.innerHTML = '';
         
-        console.log(`📋 Populating table with ${parametersData.length} records from Details01`);
+        console.log(`📋 Populating table with ${parametersData.length} records`);
 
         parametersData.forEach((param, index) => {
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${param.GLParameterID || ''}</td>
-                <td>${param.GLParameter || ''}</td>
                 <td>${param.GLName || ''}</td>
                 <td>${param.AccountID || ''}</td>
             `;
-            
             // Store full parameter data in row dataset
             row.dataset.paramData = JSON.stringify(param);
             row.dataset.index = index;
-            
             // Add click event to select row and populate form
             row.addEventListener('click', function() {
                 document.querySelectorAll('#glParametersTable tbody tr').forEach(r => {
@@ -425,20 +448,17 @@
                 });
                 this.classList.add('selected');
                 this.style.backgroundColor = '#b0d4e3';
-                
                 // Auto-populate form when row is selected
                 populateFormFields(param);
             });
-            
             // Add double-click event to view
             row.addEventListener('dblclick', function() {
                 handleView();
             });
-
             tbody.appendChild(row);
         });
         
-        console.log(`✅ Table populated with ${parametersData.length} GL Parameters`);
+        console.log(`✅ Table populated with ${parametersData.length} rows`);
     }
 
     /**
@@ -453,14 +473,15 @@
         const descriptionInput = document.getElementById('glDescription');
         const glIdInput = document.getElementById('glAccountId');
         
-        if (branchIdInput) branchIdInput.value = param.OurBranchID || '';
-        if (branchNameInput) branchNameInput.value = param.BranchName || '';
+        // Only update branch fields if param has valid branch data, otherwise keep existing
+        if (branchIdInput && param.OurBranchID) branchIdInput.value = param.OurBranchID;
+        if (branchNameInput && param.BranchName) branchNameInput.value = param.BranchName;
         if (descriptionInput) {
             descriptionInput.value = param.GLParameter || param.Remarks || '';
             descriptionInput.removeAttribute('readonly');
         }
         if (glIdInput) {
-            glIdInput.value = param.GLParameterID || param.AccountID || '';
+            glIdInput.value = param.AccountID || param.GLParameterID || '';
             glIdInput.removeAttribute('readonly');
         }
 
@@ -506,10 +527,11 @@
      */
     async function handleView() {
         try {
+            console.log('� VIEW BUTTON CLICKED!');
             console.log('📤 View button clicked - Loading GL Parameters...');
             await loadGLParameters();
         } catch (error) {
-            console.error('Error loading GL Parameters:', error);
+            console.error('❌ Error in handleView:', error);
             showNotification('Error loading GL Parameters', 'error');
         }
     }
@@ -558,11 +580,17 @@
      */
     async function handleSave() {
         try {
-            const glParameterId = document.getElementById('glAccountId')?.value?.trim();
             const accountId = document.getElementById('glAccountId')?.value?.trim();
             const remarks = document.getElementById('glDescription')?.value?.trim();
             const branchId = document.getElementById('branchId')?.value || localStorage.getItem('BranchID') || '0101';
             const operatorId = localStorage.getItem('OperatorID') || 'SYS';
+            
+            // Determine if this is a new record or editing existing
+            const isNewRecord = !selectedParameterForEdit || currentMode === 'add';
+            
+            // For editing: GLParameterID stays the same (the key), AccountID is what we're changing
+            // For new: Both GLParameterID and AccountID come from the form
+            const glParameterId = isNewRecord ? accountId : (selectedParameterForEdit?.GLParameterID || accountId);
             
             // Validation
             if (!glParameterId) {
@@ -583,10 +611,8 @@
             const year = now.getFullYear();
             const formattedDate = `${month}/${day}/${year}`;
             
-            // Determine if this is a new record or editing existing
-            const isNewRecord = !selectedParameterForEdit || currentMode === 'add';
-            
             // Prepare request data according to API structure
+            // For NewRecord parameter: Use 1 for new records, UpdateCount for edits (matches Account Maintenance pattern)
             const requestData = {
                 OurBranchID: branchId,
                 GLParameterID: glParameterId,
@@ -597,12 +623,17 @@
                 ModifiedBy: operatorId,
                 ModifiedOn: formattedDate,
                 SupervisedBy: operatorId,
-                NewRecord: isNewRecord ? 1 : 0  // tinyint - 1 for new, 0 for update
+                NewRecord: isNewRecord ? 1 : (selectedParameterForEdit?.UpdateCount || 0)  // Use UpdateCount from loaded record for edits
             };
 
             console.log('💾 Saving GL Parameter:', requestData);
             console.log('💾 Is New Record:', isNewRecord);
             console.log('💾 Current Mode:', currentMode);
+            console.log('💾 Selected Parameter for Edit:', selectedParameterForEdit);
+            console.log('💾 UpdateCount from record:', selectedParameterForEdit?.UpdateCount);
+            console.log('💾 Description/Remarks being sent:', remarks);
+            console.log('💾 GLParameterID being sent:', glParameterId);
+            console.log('💾 AccountID being sent:', accountId);
 
             const result = await GeneralLedgerService.editGLParameters(requestData);
             
@@ -614,6 +645,13 @@
             console.log('📥 Response data.Status:', result?.data?.Status);
             console.log('📥 Response data.Message:', result?.data?.Message);
             console.log('📥 Response keys:', result ? Object.keys(result) : 'No result');
+            
+            // Log what we're about to send to the database
+            console.log('🔍 Data being saved to DB:');
+            console.log('  - GLParameterID:', glParameterId);
+            console.log('  - AccountID:', accountId);
+            console.log('  - Remarks:', remarks);
+            console.log('  - NewRecord (UpdateCount):', isNewRecord ? 1 : (selectedParameterForEdit?.UpdateCount || 0));
 
             // Handle various response formats
             if (!result) {
@@ -630,10 +668,14 @@
                 selectedParameterForEdit = null;
                 currentMode = 'view';
                 
-                // Reload data from server to refresh grid with updated values
-                await loadGLParameters();
+                // Clear form first
                 clearForm();
                 setMode('view');
+                
+                // Add small delay to ensure database commit, then reload
+                setTimeout(async () => {
+                    await loadGLParameters();
+                }, 500);
             } else if (result.success === false) {
                 // Explicit failure - extract actual error message
                 const dbError = result.data?.Message || result.data?.message;
@@ -641,11 +683,39 @@
                 console.error('❌ API returned error:', errorMsg);
                 console.error('❌ Full error data:', result.data);
                 
-                // Show user-friendly error
-                if (dbError) {
-                    showNotification(`Database Error: ${dbError}`, 'error');
+                // Check for concurrency errors - offer to reload and retry
+                if (dbError && (dbError.toLowerCase().includes('another user') || 
+                                dbError.toLowerCase().includes('already done') ||
+                                dbError.toLowerCase().includes('already updated'))) {
+                    console.log('⚠️ Concurrency conflict detected');
+                    const retry = confirm('This record was modified by another user. Click OK to reload the latest data and try again, or Cancel to abort.');
+                    
+                    if (retry) {
+                        // Reload the latest data
+                        await loadGLParameters();
+                        showNotification('Data reloaded. Please review and try saving again.', 'info');
+                        
+                        // If we were editing a specific parameter, reload it
+                        if (selectedParameterForEdit && selectedParameterForEdit.GLParameterID) {
+                            const fresh = await loadGLParameterById(selectedParameterForEdit.GLParameterID);
+                            if (fresh) {
+                                selectedParameterForEdit = fresh;
+                                populateFormFields(fresh);
+                                showNotification('Latest data loaded. Please review and click Save again.', 'info');
+                            }
+                        }
+                    } else {
+                        // User cancelled - reset to view mode
+                        clearForm();
+                        setMode('view');
+                    }
                 } else {
-                    showNotification(errorMsg, 'error');
+                    // Show other errors
+                    if (dbError) {
+                        showNotification(`Database Error: ${dbError}`, 'error');
+                    } else {
+                        showNotification(errorMsg, 'error');
+                    }
                 }
             } else {
                 // Unexpected response format
@@ -685,7 +755,7 @@
     }
 
     /**
-     * Handle Update button click - Fetches and populates parameter data by GL ID
+     * Handle Update button click - Captures form values when in alter mode, ready for save
      */
     async function handleUpdate() {
         if (!isAlterModeActive) {
@@ -695,39 +765,38 @@
         
         try {
             const glIdInput = document.getElementById('glAccountId');
+            const descriptionInput = document.getElementById('glDescription');
             const glParameterId = glIdInput?.value?.trim();
+            const description = descriptionInput?.value?.trim();
             
             if (!glParameterId) {
-                showNotification('Please enter GL Parameter ID', 'warning');
+                showNotification('Please enter GL Account ID', 'warning');
                 glIdInput?.focus();
                 return;
             }
             
-            // Fetch the parameter data by ID
-            console.log('📥 Fetching parameter data for ID:', glParameterId);
-            const parameterData = await loadGLParameterById(glParameterId);
+            // In alter mode, we're CHANGING the AccountID, not looking it up
+            // Just capture the new values and prepare for save
+            console.log('📝 Update: Capturing new Account ID:', glParameterId);
+            console.log('📝 Update: Description:', description);
             
-            console.log('📥 Parameter data received:', parameterData);
-            
-            if (!parameterData) {
-                console.error('⚠️ No parameter data returned for ID:', glParameterId);
-                showNotification('GL Parameter not found with ID: ' + glParameterId, 'error');
-                return;
+            // Update the selectedParameterForEdit with new AccountID but keep other fields
+            if (selectedParameterForEdit) {
+                // We're updating an existing parameter's AccountID
+                selectedParameterForEdit.AccountID = glParameterId;
+                selectedParameterForEdit.GLParameter = description;
+                console.log('✅ Updated parameter ready for save:', selectedParameterForEdit);
+            } else {
+                console.warn('⚠️ No parameter selected for edit');
             }
             
-            // Store the fetched parameter for saving later
-            selectedParameterForEdit = parameterData;
-            
-            // Populate all form fields with fetched data
-            populateFormFields(parameterData);
-            
-            // Enable form fields for editing
+            // Enable form fields for any additional edits
             setMode('edit');
             
-            showNotification('Parameter loaded. Make changes and click Save', 'success');
+            showNotification('Account ID updated to ' + glParameterId + '. Click Save to commit changes', 'success');
         } catch (error) {
-            console.error('❌ Error fetching GL Parameter:', error);
-            showNotification('Error fetching GL Parameter: ' + error.message, 'error');
+            console.error('❌ Error updating GL Parameter:', error);
+            showNotification('Error updating GL Parameter: ' + error.message, 'error');
         }
     }
 
@@ -739,25 +808,10 @@
         isAlterModeActive = false;
         selectedParameterForEdit = null;
 
-        // Clear all form fields including BranchID
-        const form = document.querySelector('.gl-parameters-form');
-        if (form) {
-            Array.from(form.querySelectorAll('input, select, textarea')).forEach(field => {
-                if (field.type === 'checkbox' || field.type === 'radio') {
-                    field.checked = false;
-                } else {
-                    field.value = '';
-                }
-            });
-        }
-        // Explicitly clear BranchID and Branch Name fields if present
-        const branchIdInput = document.getElementById('branchId');
-        if (branchIdInput) branchIdInput.value = '';
-        const branchNameInput = document.getElementById('branchName');
-        if (branchNameInput) branchNameInput.value = '';
+        // Clear form fields but preserve Branch ID
         clearForm();
         setMode('view');
-        showNotification('Operation cancelled. All fields cleared.', 'info');
+        showNotification('Operation cancelled.', 'info');
     }
 
     /**
@@ -800,11 +854,11 @@
         document.getElementById('createdOn').value = '';
         document.getElementById('modifiedOn').value = '';
         document.getElementById('supervisedOn').value = '';
-        // Clear branch fields
-        const branchIdInput = document.getElementById('branchId');
-        if (branchIdInput) branchIdInput.value = '';
-        const branchNameInput = document.getElementById('branchName');
-        if (branchNameInput) branchNameInput.value = '';
+        // DON'T clear branch fields - they're needed for View operations
+        // const branchIdInput = document.getElementById('branchId');
+        // if (branchIdInput) branchIdInput.value = '';
+        // const branchNameInput = document.getElementById('branchName');
+        // if (branchNameInput) branchNameInput.value = '';
         // Clear table selection
         document.querySelectorAll('#glParametersTable tbody tr').forEach(r => {
             r.classList.remove('selected');
