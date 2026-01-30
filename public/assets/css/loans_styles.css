@@ -7349,6 +7349,12 @@ body[data-page="module-dashboard"] .desktop-window {
   width: 90vw;
 }
 
+/* Specific: make Sanction Details modal truly half-width */
+body[data-page="module-dashboard"] #billSanctionDetailsModal .modal-dialog {
+  max-width: 35vw !important;
+  width: 35vw !important;
+}
+
 :root {
   --legacy-taskbar-reserve: 56px;
   --legacy-workspace-modal-width: min(1880px, 96vw);
