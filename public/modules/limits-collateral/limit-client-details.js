@@ -16,6 +16,17 @@ let collateralRecords = [];
 let selectedRecordIndex = -1;
 
 /**
+ * Toggle sidebar submenu visibility
+ */
+function toggleSubmenu(button) {
+  const submenu = button.nextElementSibling;
+  if (submenu) {
+    button.classList.toggle('collapsed');
+    submenu.classList.toggle('collapsed');
+  }
+}
+
+/**
  * Initialize the limit client details module
  */
 function initializeLimitClientDetails() {

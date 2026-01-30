@@ -40,6 +40,18 @@
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSubGroupDetails", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
+    addEditSubGroup(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditSubGroup", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getSubGroup(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetSubGroup", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    deleteSubGroup(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteSubGroup", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
     getGRTDetails(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGRTDetails", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
@@ -58,6 +70,30 @@
     },
     getGroupBankAccounts(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupBankAccounts", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    searchClearingBanks(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.pc_SearchClearingBanks", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getBankBranches(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_rw_GetBranches", requestData={});
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    addEditGroupBankAccounts(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGroupBankAccounts", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    deleteGroupBankAccounts(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGroupBankAccounts", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getGroupMemberList(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupMemberList", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    changeMemberGroupID(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_ChangeMemberGroupID", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };

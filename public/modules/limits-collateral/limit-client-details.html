@@ -9,7 +9,27 @@
 </head>
 <body>
   <div class="kairo-container">
-    <!-- Main Content Area (No left sidebar) -->
+    <!-- Left Sidebar Navigation -->
+    <aside class="kairo-sidebar">
+      <div class="sidebar-section">
+        <button type="button" class="sidebar-toggle" onclick="toggleSubmenu(this)">
+          <i class="bi bi-caret-down-fill"></i>
+          <span>DataEntry</span>
+        </button>
+        <div class="sidebar-submenu">
+          <button type="button" class="sidebar-subitem active">
+            <i class="bi bi-clipboard-check"></i>
+            <span>Collateral Limit Details</span>
+          </button>
+          <button type="button" class="sidebar-subitem">
+            <i class="bi bi-clock-history"></i>
+            <span>Recent Activities</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
     <main class="kairo-content">
       <div id="statusMessage" class="status-message"></div>
       
@@ -253,30 +273,32 @@
 
     <!-- Right Action Sidebar -->
     <aside class="kairo-actions">
-      <button type="button" class="btn-action btn-add" onclick="handleAdd()" title="Add (Alt+A)">
-        <i class="bi bi-plus-circle"></i>
-        <span>Add</span>
-      </button>
+      <div class="actions-bottom">
+        <button type="button" class="btn-action btn-add" onclick="handleAdd()" title="Add (Alt+A)">
+          <i class="bi bi-plus-circle"></i>
+          <span>Add</span>
+        </button>
 
-      <button type="button" class="btn-action btn-edit" onclick="handleEdit()" title="Edit (Alt+E)">
-        <i class="bi bi-pencil"></i>
-        <span>Edit</span>
-      </button>
+        <button type="button" class="btn-action btn-edit" onclick="handleEdit()" title="Edit (Alt+E)">
+          <i class="bi bi-pencil-fill"></i>
+          <span>Edit</span>
+        </button>
 
-      <button type="button" class="btn-action btn-save" onclick="handleSave()" title="Save (Ctrl+S)">
-        <i class="bi bi-save"></i>
-        <span>Save</span>
-      </button>
+        <button type="button" class="btn-action btn-save" onclick="handleSave()" title="Save (Ctrl+S)">
+          <i class="bi bi-save-fill"></i>
+          <span>Save</span>
+        </button>
 
-      <button type="button" class="btn-action btn-cancel" onclick="handleCancel()" title="Cancel (ESC)">
-        <i class="bi bi-x-circle"></i>
-        <span>Cancel</span>
-      </button>
+        <button type="button" class="btn-action btn-cancel" onclick="handleCancel()" title="Cancel (ESC)">
+          <i class="bi bi-x-circle"></i>
+          <span>Cancel</span>
+        </button>
 
-      <button type="button" class="btn-action btn-back" onclick="handleBack()" title="Back (Alt+B)">
-        <i class="bi bi-arrow-left-circle"></i>
-        <span>Back</span>
-      </button>
+        <button type="button" class="btn-action btn-back" onclick="handleBack()" title="Back (Alt+B)">
+          <i class="bi bi-arrow-left-circle"></i>
+          <span>Back</span>
+        </button>
+      </div>
     </aside>
   </div>
 

@@ -218,7 +218,15 @@ function calculateCollateralAge() {
 
 // ========== SEARCH FUNCTIONS ==========
 function searchCollateral() {
-  // Open the collateral search modal
+  // Check if Branch ID is entered first
+  const branchId = document.getElementById('branchId')?.value.trim();
+  if (!branchId) {
+    showStatusMessage('Please enter Branch ID first before searching collaterals.', 'warning');
+    document.getElementById('branchId')?.focus();
+    return;
+  }
+  
+  // Open the collateral search modal - it will auto-load all collaterals for this branch
   const modalElement = document.getElementById('collateralSearchModal');
   if (modalElement) {
     const modal = new bootstrap.Modal(modalElement);
@@ -301,8 +309,14 @@ async function fetchBranchDetails(branchId) {
 }
 
 function searchOwner() {
-  showStatusMessage('Search functionality requires backend connection', 'info');
-  console.log('Search Owner triggered');
+  // Open the owner search modal
+  const modalElement = document.getElementById('ownerSearchModal');
+  if (modalElement) {
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+  } else {
+    showStatusMessage('Owner search modal not loaded yet. Please try again.', 'warning');
+  }
 }
 
 // ========== CRUD OPERATIONS ==========
