@@ -184,10 +184,10 @@
     
     console.log('📝 Selected record:', selectedRecord);
     
-    // Populate form fields
+    // Populate form fields - use CategoryCodeID for the code field
     if (selectedRecord) {
       qs('#description').value = selectedRecord.Description || selectedRecord.CategoryDescription || '';
-      qs('#code').value = selectedRecord.AccountTypeID || selectedRecord.CategoryCodeID || selectedRecord.PrefixCode || '';
+      qs('#code').value = selectedRecord.CategoryCodeID?.trim() || selectedRecord.PrefixCode || selectedRecord.AccountTypeID || '';
       // Populate audit fields
       qs('#createdBy').value = selectedRecord.CreatedBy || '';
       qs('#createdOn').value = selectedRecord.CreatedOn || '';
@@ -249,9 +249,22 @@
       toast('Click Edit and Alter first', 'warning');
       return;
     }
+
+    // Validate inputs
+    const description = qs('#description').value.trim();
+    const code = qs('#code').value.trim();
+
+    if (!description || !code) {
+      toast('Description and Code cannot be empty', 'warning');
+      return;
+    }
+
     // Update selectedRecord with form values
-    selectedRecord.Description = qs('#description').value;
-    selectedRecord.PrefixCode = qs('#code').value;
+    if (selectedRecord) {
+      selectedRecord.Description = description;
+      selectedRecord.PrefixCode = code;
+    }
+
     setFormEditable(false); // Lock fields after update
     setToolbarState({ alter: false, update: false, save: true });
     toast('Ready to save changes', 'success');
@@ -265,29 +278,56 @@
       toast('No record selected', 'warning');
       return;
     }
-    // Build XML for DetailRecord
-    const xml = `<Details>\n  <Detail>\n    <GLCategoryID>${selectedRecord.GLCategoryID || ''}</GLCategoryID>\n    <PrefixCode>${selectedRecord.PrefixCode || ''}</PrefixCode>\n    <Description>${selectedRecord.Description || ''}</Description>\n  </Detail>\n</Details>`;
+
+    // Get values from form
+    const description = qs('#description').value.trim();
+    const code = qs('#code').value.trim();
+
+    if (!description || !code) {
+      toast('Description and Code are required', 'warning');
+      return;
+    }
+
+    // Get the category ID from various possible field names
+    const categoryID = selectedRecord.GLCategoryID 
+      || selectedRecord.CategoryID 
+      || selectedRecord.AccountTypeID 
+      || selectedRecord.CategoryCodeID 
+      || '';
+
+    console.log('📝 Selected Record:', selectedRecord);
+    console.log('📝 Category ID:', categoryID);
+    console.log('📝 New Code:', code);
+    console.log('📝 New Description:', description);
+
+    // Build XML - use AccountTypeID as the key, only update Description
+    // The CategoryCodeID field appears to not be used (all are just spaces)
+    const xml = `<Details>
+  <Detail>
+    <AccountTypeID>${selectedRecord.AccountTypeID || ''}</AccountTypeID>
+    <Description>${description}</Description>
+  </Detail>
+</Details>`;
+
     const payload = {
       BankID: sessionData.BankID,
       DetailRecord: xml,
       OperatorID: sessionData.OperatorID
     };
+
+    console.log('📤 Saving GL Category Code with XML:', xml);
+    console.log('📤 Full Payload:', JSON.stringify(payload, null, 2));
+
     try {
-      if (!GeneralLedgerService.addEditGLCategoryPrefixCode) {
-        // Add the method dynamically if not present
-        GeneralLedgerService.addEditGLCategoryPrefixCode = function(requestData) {
-          const envelope = {
-            RequestID: "dbo.p_AddEditGLCategoryCodes",
-            FormId: "dbo.p_AddEditGLCategoryCodes",
-            RequestData: requestData,
-            RequestTime: new Date().toLocaleString('en-US', { hour12: false }),
-            AppName: "PROJECT_KAIRO",
-            Checksum: ""
-          };
-          return window.CoreApi.post(`${GeneralLedgerService.BASE_URL || ''}/api/OldAPI`, envelope);
-        };
+      if (!GeneralLedgerService) {
+        toast('Service not available. Please refresh the page.', 'error');
+        return;
       }
+
       const result = await GeneralLedgerService.addEditGLCategoryPrefixCode(payload);
+      
+      console.log('📥 Save response:', result);
+
       if (result.success) {
         toast('Saved successfully', 'success');
         await loadGLCategoryCodes();
@@ -297,9 +337,11 @@
         setToolbarState({ alter: false, update: false, save: false });
       } else {
         toast(result.message || 'Save failed', 'error');
+        console.error('❌ Save failed:', result);
       }
-    } catch (e) {
-      toast('Error saving: ' + e.message, 'error');
+    } catch (error) {
+      console.error('❌ Error saving:', error);
+      toast('Error saving: ' + error.message, 'error');
     }
   }
 

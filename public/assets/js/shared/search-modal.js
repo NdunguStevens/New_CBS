@@ -102,6 +102,9 @@
       }
       this.renderCriteria(config.searchFields || []);
       this.show();
+      
+      // Always execute search when modal opens
+      // This shows all records if fields are blank, or filtered records if fields have values
       setTimeout(() => this.executeSearch(), 80);
     }
 
@@ -148,7 +151,7 @@
               <option value="Like">Like</option>
               <option value="Exact">Exact</option>
             </select>
-            <input type="text" data-search-field="${field.name}" data-search-column="${field.column}" placeholder="Enter ${field.label}" style="flex:1; padding:4px 8px; border:1px solid #ccc; border-radius:3px; font-size:13px;" />
+            <input type="text" data-search-field="${field.name}" data-search-column="${field.column}" placeholder="Enter ${field.label}" value="${field.value || ''}" style="flex:1; padding:4px 8px; border:1px solid #ccc; border-radius:3px; font-size:13px;" />
           </div>
         </div>
       `).join('');
@@ -208,7 +211,9 @@
         RefID: '',
         OperatorID: this.getOperatorId(),
         ModuleID: this.moduleID,
-        OurBranchID: this.getOurBranchId()
+        OurBranchID: this.getOurBranchId(),
+        AdvFilterString: this.currentConfig.advFilterString || '',
+        SearchKey: this.currentConfig.searchKey || ''
       };
 
       try {
