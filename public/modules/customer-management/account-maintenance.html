@@ -75,24 +75,6 @@
               </div>
             </div>
 
-            <div class="cbs-field cm-compact-field cbs-inline">
-              <label class="cbs-label" for="ExemptPassBook">Exempt PassBook</label>
-              <div class="form-check form-switch m-0">
-                <input class="form-check-input" type="checkbox" role="switch" id="ExemptPassBook"
-                  name="ExemptPassBook" />
-              </div>
-            </div>
-
-            <div class="cbs-field">
-              <label class="cbs-label" for="PassbookSerialID">Passbook Serial ID</label>
-              <div class="input-group">
-                <input type="text" class="form-control" id="PassbookSerialID" name="PassbookSerialID" />
-                <button class="btn btn-outline-primary" type="button" aria-label="Search passbook serial">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
             <div class="cbs-field">
               <label class="cbs-label required" for="AccountID">Account ID</label>
               <div class="input-group">
@@ -100,6 +82,26 @@
                 <button class="btn btn-outline-primary" type="button" aria-label="Search account">
                   <i class="bi bi-search"></i>
                 </button>
+              </div>
+            </div>
+
+            <div class="cm-top-identifiers__pair" role="group" aria-label="Passbook details">
+              <div class="cbs-field">
+                <label class="cbs-label" for="PassbookSerialID">Passbook Serial ID</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="PassbookSerialID" name="PassbookSerialID" />
+                  <button class="btn btn-outline-primary" type="button" aria-label="Search passbook serial">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="cbs-field cm-compact-field cbs-inline">
+                <label class="cbs-label" for="ExemptPassBook">Exempt PassBook</label>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" role="switch" id="ExemptPassBook"
+                    name="ExemptPassBook" />
+                </div>
               </div>
             </div>
           </div>
@@ -435,8 +437,8 @@
 
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
+          <button type="button" class="cm-shell__action cm-shell__action--primary" data-shell-mode="View">View</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Add" disabled>Add</button>
           <button type="button" class="cm-shell__action" data-shell-mode="Update" disabled>Edit</button>
         </div>
 

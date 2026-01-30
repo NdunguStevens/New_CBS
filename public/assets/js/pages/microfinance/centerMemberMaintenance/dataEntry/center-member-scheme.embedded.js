@@ -1,8 +1,29 @@
 (function () {
-			const close = () => window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+			const close = () => {
+				// Primary: Send postMessage to parent
+				window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+				
+				// Fallback: If parent is a Bootstrap modal iframe, try to close the modal directly
+				try {
+					const modalEl = window.frameElement?.closest?.('.modal');
+					if (modalEl) {
+						const modal = window.parent?.bootstrap?.Modal.getInstance(modalEl);
+						if (modal) {
+							modal.hide();
+							return;
+						}
+					}
+				} catch (e) {
+					// Silently fail if fallback doesn't work
+				}
+			};
 
 			document.querySelectorAll('[data-dataentry-close]').forEach((btn) => {
-				btn.addEventListener('click', () => close());
+				btn.addEventListener('click', (e) => {
+					e.preventDefault();
+					e.stopPropagation();
+					close();
+				});
 			});
 
 			document.querySelectorAll('[data-cms-lookup]').forEach((btn) => {
