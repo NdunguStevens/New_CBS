@@ -143,6 +143,32 @@
   }
 
   /**
+   * Load client document service (multipart/form-data API)
+   * @returns {Promise} Resolves when client document service is loaded
+   */
+  async function loadClientDocumentService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/clientDocumentService.js'));
+  }
+
+  /**
+   * Load temp image service (Photo & Signature uploads)
+   * @returns {Promise} Resolves when temp image service is loaded
+   */
+  async function loadTempImageService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/tempImageService.js'));
+  }
+
+  /**
+   * Load file service (Base64 conversions, file handling)
+   * @returns {Promise} Resolves when file service is loaded
+   */
+  async function loadFileService() {
+    return loadScript(assetUrl('services/shared/fileService.js'));
+  }
+
+  /**
    * Load lookup service
    * @returns {Promise} Resolves when lookup service is loaded
    */
@@ -172,6 +198,42 @@
   async function loadSearchService() {
     await loadCore();
     await loadScript(assetUrl('services/shared/searchService.js'));
+  }
+
+  /**
+   * Load branch service
+   * @returns {Promise} Resolves when branch service is loaded
+   */
+  async function loadBranchService() {
+    await loadCore();
+    await loadScript(assetUrl('services/branch/branchService.js'));
+  }
+
+  /**
+   * Load center service
+   * @returns {Promise} Resolves when center service is loaded
+   */
+  async function loadCenterService() {
+    await loadCore();
+    await loadScript(assetUrl('services/center/centerService.js'));
+  }
+
+  /**
+   * Load group collection service
+   * @returns {Promise} Resolves when group collection service is loaded
+   */
+  async function loadGroupCollectionService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupCollection/groupCollectionService.js'));
+  }
+
+  /**
+   * Load till service
+   * @returns {Promise} Resolves when till service is loaded
+   */
+  async function loadTillService() {
+    await loadCore();
+    await loadScript(assetUrl('services/till/tillService.js'));
   }
 
   /**
@@ -220,6 +282,15 @@
   }
 
   /**
+   * Load Group service
+   * @returns {Promise} Resolves when group service is loaded
+   */
+  async function loadGroupService() {
+    await loadCore();
+    await loadScript('/assets/js/services/microfinance/groupService.js');
+  }
+
+  /**
    * Load Product service (FD, RD, SC)
    * @returns {Promise} Resolves when Product service is loaded
    */
@@ -244,6 +315,15 @@
   async function loadProductLoanService() {
     await loadCore();
     await loadScript(assetUrl('services/products/productLoanService.js'));
+  }
+
+  /**
+   * Load exit type service
+   * @returns {Promise} Resolves when exit type service is loaded
+   */
+  async function loadExitTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/microfinance/exitTypeService.js'));
   }
 
   /**
@@ -363,8 +443,13 @@
     try {
       await loadScript(assetUrl('services/otherModules/otherModulesService.js'));
     } catch (error) {
-      // Some branches use a hyphenated folder name.
-      await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
+      try {
+        // Some branches use a hyphenated folder name.
+        await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
+      } catch (error2) {
+        // Some branches use a singular folder name.
+        await loadScript(assetUrl('services/otherModuleService/otherModuleService.js'));
+      }
     }
   }
 
@@ -524,6 +609,15 @@
   }
 
   /**
+   * Load branches service (branchesService.js)
+   * @returns {Promise}
+   */
+  async function loadBranchesService() {
+    await loadCore();
+    await loadScript(assetUrl('services/branchesService.js'));
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -616,14 +710,22 @@
     loadCore,
     loadAuthService,
     loadClientService,
+    loadClientDocumentService,
+    loadTempImageService,
+    loadFileService,
     loadBillAccountService,
     loadLookupService,
     loadCustomCodesLookUPSERCH,
     loadCustomCodesLookupService,
     loadSearchService,
+    loadBranchService,
+    loadCenterService,
+    loadGroupCollectionService,
+    loadTillService,
     loadLoansService,
     loadCustomerBalanceService,
     loadSystemBranchesService,
+    loadBranchesService,
     loadLimitsCollateralService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
@@ -654,12 +756,14 @@
     loadSystemUtilitiesService,
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
+    loadGroupService,
     loadGeneralLedgerService,
     loadCollateralService,
     loadLetterOfGuaranteeService,
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
+    loadExitTypeService,
     
     loadCommonServices,
     loadUIComponents,

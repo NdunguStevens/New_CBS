@@ -1,135 +1,119 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Signature / Photo</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="signature-photo.css" />
-   <link rel="stylesheet" href="view-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="view-base.css?v=20250129" />
+  <link rel="stylesheet" href="signature-photo.css?v=20250129b" />
 </head>
 <body>
-  <div class="sp-window" data-sp-window>
-    <div class="sp-title-bar" role="banner" aria-label="Window title bar">
-      <div class="sp-title-bar__left">
-        <span class="sp-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="sp-title-bar__text">1010 ::</span>
-      </div>
-      <div class="sp-title-bar__right" aria-label="Window controls">
-        <button class="sp-title-btn" type="button" data-sp-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="sp-title-btn" type="button" data-sp-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="sp-title-btn close" type="button" data-sp-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left"><i class="bi bi-person-badge de-title-bar__icon"></i><span class="de-title-bar__text">Signature / Photo</span></div>
+      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
-
-    <div class="sp-main">
-      <div class="sp-content" role="region" aria-label="Signature and Photo">
-        <div class="sp-scroll">
-          <section class="sp-section" aria-label="Signatories">
-            <div class="sp-section-title">Signatories</div>
-            <div class="sp-section-body">
-              <div class="sp-grid" role="table" aria-label="Signatories table">
-                <div class="sp-grid-header" role="row">
-                  <div class="sp-col sp-col--id" role="columnheader">Signatory ID</div>
-                  <div class="sp-col sp-col--name" role="columnheader">Signatory Name</div>
-                  <div class="sp-col sp-col--type" role="columnheader">Signatory Type</div>
-                  <div class="sp-col sp-col--limit" role="columnheader">Limit</div>
-                </div>
-                <div class="sp-grid-body" role="rowgroup">
-                  <div class="sp-no-records">No records to display.</div>
-                </div>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Signatories</span></header>
+          <div class="de-card__body">
+            <div class="de-table-wrap" style="max-height: 140px;">
+              <table class="de-table" id="signatoriesGrid">
+                <thead><tr><th>Signatory ID</th><th>Signatory Name</th><th>Signatory Type</th><th>Limit</th></tr></thead>
+                <tbody><tr class="de-table__empty"><td colspan="4">No records to display.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="de-form-grid de-form-grid--2col" style="margin-top: 1rem;">
+              <div class="de-field">
+                <label class="de-label de-label--blue" for="operatingMode">Operating Mode</label>
+                <select id="operatingMode" name="operatingMode" class="de-select bs-select"><option>--Select--</option></select>
               </div>
-
-              <div class="sp-oper" role="group" aria-label="Operating">
-                <div class="sp-oper-row">
-                  <label class="sp-label sp-label--blue" for="operatingMode">Operating Mode</label>
-                  <select id="operatingMode" class="sp-select bs-select">
-                    <option>--Select--</option>
-                  </select>
-                </div>
-                <div class="sp-oper-row">
-                  <label class="sp-label" for="operatingInstruction">Operating Instruction</label>
-                  <input id="operatingInstruction" class="sp-input bs-input-text" type="text" />
-                </div>
+              <div class="de-field">
+                <label class="de-label" for="operatingInstruction">Operating Instruction</label>
+                <input id="operatingInstruction" name="operatingInstruction" type="text" class="de-input bs-input-text" readonly />
               </div>
+            </div>
+          </div>
+        </section>
+        <div class="de-panel-row">
+          <section class="de-card de-card--half">
+            <header class="de-card__header">
+              <span class="de-card__title">Signature</span>
+              <span class="de-card__tools">
+                <button class="de-tool-btn" type="button" data-action="zoom-sig"><i class="bi bi-zoom-in"></i></button>
+                <button class="de-tool-btn" type="button" data-action="download-sig"><i class="bi bi-download"></i></button>
+              </span>
+            </header>
+            <div class="de-card__body de-card__body--image">
+              <div class="de-image-placeholder" id="signatureImage">No signature available</div>
             </div>
           </section>
-
-          <section class="sp-panels" aria-label="Signature and Photo panels">
-            <div class="sp-panel" aria-label="Signature">
-              <div class="sp-panel-title">
-                <span>Signature</span>
-                <span class="sp-panel-tools" aria-label="Signature tools">
-                  <button class="sp-tool" type="button" data-sp-sig-tool-1 aria-label="Signature tool 1">Ã°Å¸â€Â</button>
-                  <button class="sp-tool" type="button" data-sp-sig-tool-2 aria-label="Signature tool 2">Ã°Å¸â€Å½</button>
-                </span>
-              </div>
-              <div class="sp-panel-body" aria-label="Signature image area"></div>
-              <div class="sp-panel-audit" aria-label="Signature audit">
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="sigScannedBy">Scanned By</label>
-                  <input id="sigScannedBy" class="sp-input sp-input--audit bs-input-text" type="text" readonly />
-                </div>
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="sigScannedOn">Scanned On</label>
-                  <input id="sigScannedOn" class="sp-input sp-input--audit bs-input-date" type="text" readonly />
-                </div>
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="sigSupervisedBy">Supervised By</label>
-                  <input id="sigSupervisedBy" class="sp-input sp-input--audit bs-input-text" type="text" readonly />
-                </div>
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="sigSupervisedOn">Supervised On</label>
-                  <input id="sigSupervisedOn" class="sp-input sp-input--audit bs-input-date" type="text" readonly />
-                </div>
-              </div>
-            </div>
-
-            <div class="sp-panel" aria-label="Photo">
-              <div class="sp-panel-title">
-                <span>Photo</span>
-                <span class="sp-panel-tools" aria-label="Photo tools">
-                  <button class="sp-tool" type="button" data-sp-photo-tool-1 aria-label="Photo tool 1">Ã°Å¸â€Â</button>
-                  <button class="sp-tool" type="button" data-sp-photo-tool-2 aria-label="Photo tool 2">Ã°Å¸â€Å½</button>
-                </span>
-              </div>
-              <div class="sp-panel-body" aria-label="Photo image area"></div>
-              <div class="sp-panel-audit" aria-label="Photo audit">
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="photoScannedBy">Scanned By</label>
-                  <input id="photoScannedBy" class="sp-input sp-input--audit bs-input-text" type="text" readonly />
-                </div>
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="photoScannedOn">Scanned On</label>
-                  <input id="photoScannedOn" class="sp-input sp-input--audit bs-input-date" type="text" readonly />
-                </div>
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="photoSupervisedBy">Supervised By</label>
-                  <input id="photoSupervisedBy" class="sp-input sp-input--audit bs-input-text" type="text" readonly />
-                </div>
-                <div class="sp-audit-row">
-                  <label class="sp-label" for="photoSupervisedOn">Supervised On</label>
-                  <input id="photoSupervisedOn" class="sp-input sp-input--audit bs-input-date" type="text" readonly />
-                </div>
-              </div>
+          <section class="de-card de-card--half">
+            <header class="de-card__header">
+              <span class="de-card__title">Photo</span>
+              <span class="de-card__tools">
+                <button class="de-tool-btn" type="button" data-action="zoom-photo"><i class="bi bi-zoom-in"></i></button>
+                <button class="de-tool-btn" type="button" data-action="download-photo"><i class="bi bi-download"></i></button>
+              </span>
+            </header>
+            <div class="de-card__body de-card__body--image">
+              <div class="de-image-placeholder" id="photoImage">No photo available</div>
             </div>
           </section>
         </div>
+        <!-- Audit Info Card -->
+        <section class="de-card sp-audit-card">
+          <div class="sp-audit-grid">
+            <div class="sp-audit-item">
+              <span class="sp-audit-label">Created By</span>
+              <span class="sp-audit-value" id="createdBy">-</span>
+            </div>
+            <div class="sp-audit-item">
+              <span class="sp-audit-label">Modified By</span>
+              <span class="sp-audit-value" id="modifiedBy">-</span>
+            </div>
+            <div class="sp-audit-item">
+              <span class="sp-audit-label">Supervised By</span>
+              <span class="sp-audit-value" id="supervisedBy">-</span>
+            </div>
+            <div class="sp-audit-item">
+              <span class="sp-audit-label">Created On</span>
+              <span class="sp-audit-value" id="createdOn">-</span>
+            </div>
+            <div class="sp-audit-item">
+              <span class="sp-audit-label">Modified On</span>
+              <span class="sp-audit-value" id="modifiedOn">-</span>
+            </div>
+            <div class="sp-audit-item">
+              <span class="sp-audit-label">Supervised On</span>
+              <span class="sp-audit-value" id="supervisedOn">-</span>
+            </div>
+          </div>
+        </section>
       </div>
-
-      <aside class="action-panel" aria-label="Actions">
-        <div class="sp-actions-spacer" aria-hidden="true"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="print"><i class="bi bi-printer me-1"></i>Print</button>
-          <button class="btn-action" type="button" data-action="export"><i class="bi bi-download me-1"></i>Export</button>
-          <button class="btn-action" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-          <button class="btn-action" type="button" data-action="close"><i class="bi bi-x-circle me-1"></i>Close</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="print"><i class="bi bi-printer"></i><span>Print</span></button>
+          <button class="de-action-btn" type="button" data-action="export"><i class="bi bi-download"></i><span>Export</span></button>
+          <button class="de-action-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i><span>Refresh</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="close"><i class="bi bi-x-lg"></i><span>Close</span></button>
         </div>
       </aside>
-    </div>
+    </main>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
-
-  <script src="signature-photo.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/account/AccountService.js"></script>
+  <script src="view-base.js?v=20250128"></script>
+  <script src="signature-photo.js?v=20250129"></script>
 </body>
 </html>

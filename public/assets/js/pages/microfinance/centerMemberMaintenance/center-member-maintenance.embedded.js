@@ -33,8 +33,21 @@
 
         window.addEventListener('message', (event) => {
           if (event?.data?.type !== 'kairo-dataentry-close') return;
-          if (event.source !== popupFrame.contentWindow) return;
-          closePopup();
+          // Accept close message from the popup iframe
+          // Validate that message comes from a child iframe (could be from popupFrame or nested iframes)
+          try {
+            // Check if event source is our popup frame or a frame within our popup
+            if (event.source === popupFrame.contentWindow || 
+                (popupFrame.contentWindow && event.source?.parent === popupFrame.contentWindow)) {
+              closePopup();
+            }
+          } catch (e) {
+            // If source validation fails due to cross-origin, still close if message type matches
+            // This is safe because we already checked the message type above
+            if (event.origin === window.location.origin) {
+              closePopup();
+            }
+          }
         });
       }
 
@@ -51,6 +64,27 @@
         e.preventDefault();
         const src = btn.getAttribute('data-cmm-open');
         if (!src) return;
+
+        // Validation: Check if master screen is in View Mode and has valid Series & Reference No
+        // Access parent window's form state and field values
+        const referenceNoInput = window.parent?.document?.getElementById('ReferenceNo');
+        const seriesInput = window.parent?.document?.getElementById('Series');
+
+        const referenceNo = String(referenceNoInput?.value || '').trim();
+        const series = String(seriesInput?.value || '').trim();
+        
+        // Get the parent window's currentFormState (exposed via window object)
+        const parentFormState = window.parent?.currentFormState;
+
+        // Only allow opening child screens if:
+        // 1. Master is in 'edit' mode (which means a record is loaded and viewed)
+        // 2. AND Reference No is not blank
+        // 3. AND Series is not blank
+        if (parentFormState !== 'edit' || !referenceNo || !series) {
+          window.alert('Master record must be in View Mode with valid Reference No and Series to access this screen.');
+          return;
+        }
+
         setActiveNavItem(btn);
         openPopup(src);
       });
@@ -65,7 +99,21 @@
       form.querySelectorAll('[data-cmm-nav]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const which = btn.getAttribute('data-cmm-nav');
-          window.alert('Navigate (' + which + ') is a UI stub in this prototype.');
+          
+          // Determine direction: previous = -1, next = 1
+          let direction = 0;
+          if (which === 'previous') {
+            direction = -1;
+          } else if (which === 'next') {
+            direction = 1;
+          }
+          
+          // Call the parent window's viewMemberMaintence function with direction
+          if (window.parent?.viewMemberMaintence) {
+            window.parent.viewMemberMaintence(direction);
+          } else {
+            window.alert('Navigate (' + which + ') is not yet fully integrated.');
+          }
         });
       });
 
@@ -76,10 +124,23 @@
             const modalEl = window.frameElement?.closest?.('.modal');
             const modal = modalEl ? window.parent.bootstrap?.Modal.getOrCreateInstance(modalEl) : null;
             modal?.hide?.();
+            
+            // Disable navigation and reinstate buttons on cancel
+            const previousBtn = form.querySelector('[data-cmm-nav="previous"]');
+            const nextBtn = form.querySelector('[data-cmm-nav="next"]');
+            const reinstateBtn = form.querySelector('[data-cmm-action="reinstate"]');
+            if (previousBtn) previousBtn.disabled = true;
+            if (nextBtn) nextBtn.disabled = true;
+            if (reinstateBtn) reinstateBtn.disabled = true;
+            
             return;
           }
 
-          if (type === 'view' || type === 'add' || type === 'reinstate') {
+          if (type === 'view') {
+            return; // handled by main page script
+          }
+
+          if (type === 'add' || type === 'reinstate') {
             window.alert(type.charAt(0).toUpperCase() + type.slice(1) + ' is a UI stub in this prototype.');
             return;
           }

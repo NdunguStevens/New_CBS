@@ -20,6 +20,40 @@
     next: document.querySelector('[data-nav="next"]')
   };
 
+    // ==================== THEME INITIALIZATION ====================
+    function loadTheme() {
+      // Get KairoTheme API from parent window or current window
+      const themeApi = (window.parent && window.parent !== window && window.parent.KairoTheme) 
+        ? window.parent.KairoTheme 
+        : window.KairoTheme;
+    
+      if (themeApi && typeof themeApi.getThemeModel === 'function') {
+        try {
+          const themeModel = themeApi.getThemeModel();
+          console.log('[AccountDocuments] Theme model loaded:', themeModel);
+        } catch (err) {
+          console.warn('[AccountDocuments] Failed to load theme model:', err);
+        }
+      }
+    }
+
+    function setupThemeListener() {
+      // Listen for theme changes and reload theme
+      window.addEventListener('kairo-theme-model-changed', (event) => {
+        console.log('[AccountDocuments] Theme changed, reloading...', event.detail);
+        loadTheme();
+      });
+    
+      window.addEventListener('kairo-typography-changed', (event) => {
+        console.log('[AccountDocuments] Typography changed:', event.detail);
+        loadTheme();
+      });
+    }
+
+    // Initialize theme on module load
+    loadTheme();
+    setupThemeListener();
+
   // State variables
   const state = {
     editMode: "NONE", // NONE, ADD, EDIT, DELETE
@@ -86,24 +120,167 @@
     navButtons.next && (navButtons.next.disabled = !isNone);
   };
 
+  // ============================================================================
+  // INLINE VALIDATION FUNCTIONS (Enterprise-grade)
+  // ============================================================================
+
+  /** Clear all inline field errors and validation summary */
+  const clearAllFieldErrors = () => {
+    form.querySelectorAll('.acd-field-invalid').forEach(el => {
+      el.classList.remove('acd-field-invalid');
+    });
+    form.querySelectorAll('.acd-field-error').forEach(el => el.remove());
+    const summary = form.querySelector('.acd-validation-summary');
+    if (summary) summary.classList.remove('is-visible');
+  };
+
+  /** Mark a single field as invalid with inline error message */
+  const showFieldError = (el, message) => {
+    if (!el) return;
+    el.classList.add('acd-field-invalid');
+    
+    // Remove existing error message if any
+    const existingError = el.parentElement?.querySelector('.acd-field-error');
+    if (existingError) existingError.remove();
+    
+    // Create inline error message
+    const errorSpan = document.createElement('span');
+    errorSpan.className = 'acd-field-error';
+    errorSpan.textContent = message;
+    
+    // Insert after the input element
+    el.parentElement?.appendChild(errorSpan);
+  };
+
+  /** Clear error state from a single field */
+  const clearFieldError = (el) => {
+    if (!el) return;
+    el.classList.remove('acd-field-invalid');
+    const errorMsg = el.parentElement?.querySelector('.acd-field-error');
+    if (errorMsg) errorMsg.remove();
+    
+    // Hide summary if no more errors
+    const remainingErrors = form.querySelectorAll('.acd-field-invalid');
+    if (remainingErrors.length === 0) {
+      const summary = form.querySelector('.acd-validation-summary');
+      if (summary) summary.classList.remove('is-visible');
+    }
+  };
+
+  /** Show validation summary banner */
+  const showValidationSummary = (message) => {
+    let summary = form.querySelector('.acd-validation-summary');
+    if (!summary) {
+      summary = document.createElement('div');
+      summary.className = 'acd-validation-summary';
+      // Insert at top of form after section header
+      const sectionHeader = form.querySelector('.acd-section-header');
+      if (sectionHeader && sectionHeader.nextSibling) {
+        sectionHeader.parentNode.insertBefore(summary, sectionHeader.nextSibling);
+      } else {
+        form.prepend(summary);
+      }
+    }
+    summary.innerHTML = `<i class="bi bi-exclamation-circle"></i><span>${message}</span>`;
+    summary.classList.add('is-visible');
+  };
+
+  /** Display validation errors with inline field messages */
+  const displayValidationErrors = (errors) => {
+    clearAllFieldErrors();
+    if (!errors || errors.length === 0) return;
+    
+    errors.forEach(({ el, message }) => {
+      showFieldError(el, message);
+    });
+    
+    const summaryMsg = errors.length === 1
+      ? 'Please complete the required field highlighted below.'
+      : `Please complete the ${errors.length} required fields highlighted below.`;
+    showValidationSummary(summaryMsg);
+    
+    // Focus first invalid field
+    if (errors[0]?.el?.focus) errors[0].el.focus();
+  };
+
   const clearForm = () => {
     getEditableControls().forEach((el) => (el.value = el.tagName === "SELECT" ? "" : ""));
+    // Clear audit fields - use textContent since they're now spans
     const auditFields = ["createdBy", "createdOn", "modifiedBy", "modifiedOn", "supervisedBy", "supervisedOn"];
     auditFields.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) el.value = "";
+      if (el) el.textContent = "—";
     });
     state.documentData = null;
     state.documentClassData = [];
     state.imageID = 0;
+    
+    // Clear all validation errors on form clear/refresh
+    clearAllFieldErrors();
   };
 
-  const showMessage = (message, type = "info") => {
+  /** Show system toast (for non-validation messages only) */
+  const showSystemToast = (message, type = "info") => {
     console.log(`[AccountDocuments] ${type.toUpperCase()}: ${message}`);
-    // TODO: Implement toast/alert notification if available
-    if (type === "error" || type === "warning") {
-      alert(message);
+    
+    // Create toast container if it doesn't exist
+    let toastContainer = document.querySelector(".acd-toast-container");
+    if (!toastContainer) {
+      toastContainer = document.createElement("div");
+      toastContainer.className = "acd-toast-container";
+      document.body.appendChild(toastContainer);
     }
+    
+    // Remove existing toasts to avoid stacking
+    toastContainer.querySelectorAll('.acd-toast').forEach(t => t.remove());
+    
+    // Create toast element
+    const toast = document.createElement("div");
+    toast.className = `acd-toast acd-toast--${type}`;
+    
+    // Icon based on type
+    const icons = {
+      success: "bi-check-circle-fill",
+      warning: "bi-exclamation-triangle-fill",
+      error: "bi-x-circle-fill",
+      info: "bi-info-circle-fill"
+    };
+    
+    toast.innerHTML = `
+      <i class="bi ${icons[type] || icons.info} acd-toast__icon"></i>
+      <span class="acd-toast__message">${message}</span>
+      <button class="acd-toast__close" aria-label="Close"><i class="bi bi-x"></i></button>
+    `;
+    
+    // Add close functionality
+    toast.querySelector(".acd-toast__close").addEventListener("click", () => {
+      toast.classList.add("acd-toast--hiding");
+      setTimeout(() => toast.remove(), 300);
+    });
+    
+    // Add to container
+    toastContainer.appendChild(toast);
+    
+    // Trigger animation
+    requestAnimationFrame(() => {
+      toast.classList.add("acd-toast--visible");
+    });
+    
+    // Auto-remove after delay (shorter for success)
+    const delay = type === "success" ? 3000 : type === "error" ? 6000 : 4000;
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.classList.add("acd-toast--hiding");
+        setTimeout(() => toast.remove(), 300);
+      }
+    }, delay);
+  };
+
+  // Keep legacy showMessage for backward compatibility, route validation to inline
+  const showMessage = (message, type = "info") => {
+    // For validation warnings, use inline display instead of toast
+    // This is a fallback - prefer using displayValidationErrors directly
+    showSystemToast(message, type);
   };
 
   const bindFormData = (data) => {
@@ -128,12 +305,13 @@
     document.getElementById("documentImage") && (document.getElementById("documentImage").value = getValue(["DocumentImage", "ImagePath"]));
     document.getElementById("remarks") && (document.getElementById("remarks").value = getValue(["Remarks"]));
 
-    document.getElementById("createdBy") && (document.getElementById("createdBy").value = getValue(["CreatedBy"]));
-    document.getElementById("createdOn") && (document.getElementById("createdOn").value = getValue(["CreatedOn"]));
-    document.getElementById("modifiedBy") && (document.getElementById("modifiedBy").value = getValue(["ModifiedBy"]));
-    document.getElementById("modifiedOn") && (document.getElementById("modifiedOn").value = getValue(["ModifiedOn"]));
-    document.getElementById("supervisedBy") && (document.getElementById("supervisedBy").value = getValue(["SupervisedBy"]));
-    document.getElementById("supervisedOn") && (document.getElementById("supervisedOn").value = getValue(["SupervisedOn"]));
+    // Audit fields - use textContent since they're now spans
+    document.getElementById("createdBy") && (document.getElementById("createdBy").textContent = getValue(["CreatedBy"]) || "—");
+    document.getElementById("createdOn") && (document.getElementById("createdOn").textContent = getValue(["CreatedOn"]) || "—");
+    document.getElementById("modifiedBy") && (document.getElementById("modifiedBy").textContent = getValue(["ModifiedBy"]) || "—");
+    document.getElementById("modifiedOn") && (document.getElementById("modifiedOn").textContent = getValue(["ModifiedOn"]) || "—");
+    document.getElementById("supervisedBy") && (document.getElementById("supervisedBy").textContent = getValue(["SupervisedBy"]) || "—");
+    document.getElementById("supervisedOn") && (document.getElementById("supervisedOn").textContent = getValue(["SupervisedOn"]) || "—");
 
     // Store metadata
     state.imageID = parseInt(getValue(["ImageID", "ImageId"])) || 0;
@@ -165,19 +343,27 @@
   };
 
   const isFormValid = () => {
-    const documentId = document.getElementById("documentId")?.value?.trim();
-    const documentType = document.getElementById("documentType")?.value?.trim();
+    const documentIdEl = document.getElementById("documentId");
+    const documentTypeEl = document.getElementById("documentType");
+    const documentId = documentIdEl?.value?.trim();
+    const documentType = documentTypeEl?.value?.trim();
+    
+    const errors = [];
     
     if (!documentId) {
-      showMessage("Document ID is required.", "warning");
-      return false;
+      errors.push({ el: documentIdEl, message: 'Document ID is required' });
     }
     
     if (!documentType) {
-      showMessage("Document Type is required.", "warning");
+      errors.push({ el: documentTypeEl, message: 'Document Type is required' });
+    }
+    
+    if (errors.length > 0) {
+      displayValidationErrors(errors);
       return false;
     }
     
+    clearAllFieldErrors();
     return true;
   };
 
@@ -187,25 +373,30 @@
   };
 
   const handleViewOrNavigate = async (direction = 0) => {
-    if (!window.AccountService?.getAccountDocuments) {
-      showMessage("AccountService not available.", "error");
-      console.error("[AccountDocuments] AccountService.getAccountDocuments not found");
+    const svc = window.accountservice || window.parent?.accountservice;
+
+    if (!svc?.getAccountDocuments) {
+      showSystemToast("accountservice not available.", "error");
+      console.error("[AccountDocuments] accountservice.getAccountDocuments not found");
       return;
     }
 
-    const documentId = document.getElementById("documentId")?.value?.trim() || "";
+    const documentIdEl = document.getElementById("documentId");
+    const documentId = documentIdEl?.value?.trim() || "";
     if (!documentId) {
-      showMessage("Enter Document ID to view.", "warning");
-      document.getElementById("documentId")?.focus();
+      displayValidationErrors([{ el: documentIdEl, message: 'Enter Document ID to view' }]);
       return;
     }
+    
+    // Clear validation errors before proceeding
+    clearAllFieldErrors();
 
     state.direction = direction;
     
     try {
       console.log("[AccountDocuments] Calling getAccountDocuments with:", { DocumentID: documentId, Direction: direction });
       
-      const result = await window.AccountService.getAccountDocuments({
+      const result = await svc.getAccountDocuments({
         DocumentID: documentId,
         Direction: direction
       });
@@ -269,9 +460,11 @@
       return;
     }
 
-    if (!window.AccountService?.addEditAccountDocuments) {
-      showMessage("AccountService not available.", "error");
-      console.error("[AccountDocuments] AccountService.addEditAccountDocuments not found");
+    const svc = window.accountservice || window.parent?.accountservice;
+
+    if (!svc?.addEditAccountDocuments) {
+      showMessage("accountservice not available.", "error");
+      console.error("[AccountDocuments] accountservice.addEditAccountDocuments not found");
       return;
     }
 
@@ -293,7 +486,7 @@
 
       console.log("[AccountDocuments] Saving with mode:", state.editMode, "Data:", formData);
       
-      const result = await window.AccountService.addEditAccountDocuments({
+      const result = await svc.addEditAccountDocuments({
         ...formData,
         Mode: state.editMode
       });
@@ -334,11 +527,11 @@
 
   // Log initialization
   console.log("[AccountDocuments] Initialized with state:", state);
-  console.log("[AccountDocuments] AccountService available:", !!window.AccountService);
-  if (window.AccountService) {
+  console.log("[AccountDocuments] accountservice available:", !!window.accountservice);
+  if (window.accountservice) {
     console.log("[AccountDocuments] Service methods:", {
-      getAccountDocuments: !!window.AccountService.getAccountDocuments,
-      addEditAccountDocuments: !!window.AccountService.addEditAccountDocuments
+      getAccountDocuments: !!window.accountservice.getAccountDocuments,
+      addEditAccountDocuments: !!window.accountservice.addEditAccountDocuments
     });
   }
 
@@ -532,8 +725,8 @@
             const idx = Number(btn.getAttribute('data-result-index'));
             const row = rows[idx];
             const docId = row?.DocumentID || row?.DocID || row?.docId || '';
-            const docInput = document.getElementById('documentId2');
-            if (docInput) docInput.value = docId;
+            const docIdInput = document.getElementById('documentId');
+            if (docIdInput) docIdInput.value = docId;
             closeDocumentSearchPanel();
           });
         });
@@ -542,8 +735,8 @@
             const idx = Number(tr.getAttribute('data-result-index'));
             const row = rows[idx];
             const docId = row?.DocumentID || row?.DocID || row?.docId || '';
-            const docInput = document.getElementById('documentId2');
-            if (docInput) docInput.value = docId;
+            const docIdInput = document.getElementById('documentId');
+            if (docIdInput) docIdInput.value = docId;
             closeDocumentSearchPanel();
           });
         });
@@ -588,24 +781,57 @@
   }
 
   // Lookup buttons
-  document.querySelectorAll(".acd-btn-lookup").forEach((btn) => {
-    btn.addEventListener("click", () => {
+  const lookupButtons = [
+    ...document.querySelectorAll(".acd-btn-lookup"),
+    ...document.querySelectorAll('[data-kairo-document-control] .btn-lookup'),
+    ...document.querySelectorAll('[data-kairo-document-control] [data-lookup]')
+  ];
+  [...new Set(lookupButtons)].forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       openDocumentSearchPanel();
     });
   });
 
   wireDocumentSearchPanel();
 
-  // Title bar buttons (refresh, minimize, close)
-  document.querySelectorAll(".acd-title-btn").forEach((btn) => {
+  // Real-time validation clearing - when user types in a validated field, clear its error
+  const validatedFieldIds = ['documentId', 'documentType'];
+  validatedFieldIds.forEach((fieldId) => {
+    const el = document.getElementById(fieldId);
+    if (!el) return;
+    
+    const handleClear = () => clearFieldError(el);
+    el.addEventListener('input', handleClear);
+    el.addEventListener('change', handleClear);
+  });
+
+  // Title bar buttons (refresh, maximize, close)
+  document.querySelectorAll(".de-title-btn[data-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.getAttribute("data-action");
-      if (action === "refresh") window.location.reload();
-      if (action === "minimize") {
-        windowEl?.classList.toggle("acd-window--minimized");
-      }
-      if (action === "close") {
-        window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
+      const deWindow = document.querySelector('.de-window');
+      
+      switch(action) {
+        case "refresh":
+          // Clear all validation errors before refresh
+          clearAllFieldErrors();
+          window.location.reload();
+          break;
+        case "maximize":
+          const isMaximized = deWindow?.classList.toggle("de-window--maximized");
+          // Toggle icon between square and restore
+          const maxIcon = btn.querySelector('i');
+          if (maxIcon) {
+            maxIcon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+          }
+          btn.title = isMaximized ? 'Restore' : 'Maximize';
+          btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+          break;
+        case "close":
+          window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
+          break;
       }
     });
   });

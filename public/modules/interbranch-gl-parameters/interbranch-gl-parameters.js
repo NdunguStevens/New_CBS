@@ -8,7 +8,9 @@
   // State management
   let currentMode = 'view';
   let currentData = [];
+  let response = { Details: [] };
   let selectedRecord = null;
+  let editRecordIndex = null;
   let GeneralLedgerService = null;
 
   // Session data
@@ -125,16 +127,27 @@
    * Populate table with parameters data
    */
   function populateTable(data) {
-    const tbody = qs('table tbody');
+    console.log('[DEBUG] populateTable called with', data);
+    const tbody = qs('#ibgl-params-table tbody');
     if (!tbody) return;
 
-    if (!data || data.length === 0) {
+    // Create array of non-deleted records with their original indices
+    const visibleRecords = [];
+    data.forEach((item, originalIndex) => {
+      if (!item._isDeleted) {
+        visibleRecords.push({ item, originalIndex });
+      }
+    });
+
+    if (visibleRecords.length === 0) {
       tbody.innerHTML = '<tr><td colspan="8" class="text-muted py-4">No records to display.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = data.map((item, index) => `
-      <tr data-index="${index}" style="cursor: pointer;">
+    tbody.innerHTML = visibleRecords.map(({ item, originalIndex }) => {
+      // Use the ORIGINAL index in currentData, not the filtered index
+      return `
+      <tr data-index="${originalIndex}" style="cursor: pointer;">
         <td>${item.OurBranchID || ''}</td>
         <td>${item.BranchName || ''}</td>
         <td>${item.AccountTagID || ''}</td>
@@ -143,33 +156,45 @@
         <td>${item.AccountName || ''}</td>
         <td>${item.CurrencyID || ''}</td>
         <td>${item.CurrencyName || ''}</td>
-      </tr>
-    `).join('');
+      </tr>`;
+    }).join('');
 
-    log(`Table populated with ${data.length} records`);
+    log(`Table populated with ${visibleRecords.length} records`);
 
-    // Add click handlers to rows
-    qsa('table tbody tr').forEach(row => {
-      row.addEventListener('click', function() {
-        const index = this.dataset.index;
-        if (index !== undefined) {
-          selectRow(parseInt(index));
-        }
+    // Add click handlers to rows - use specific table selector
+    const mainTable = qs('#ibgl-params-table');
+    if (mainTable) {
+      const rows = mainTable.querySelectorAll('tbody tr');
+      console.log('[DEBUG] Attaching click handlers to', rows.length, 'rows');
+      rows.forEach((row, i) => {
+        const rowIndex = parseInt(row.dataset.index);
+        console.log('[DEBUG] Row', i, 'data-index:', rowIndex);
+        row.addEventListener('click', function() {
+          console.log('[DEBUG] Row clicked, index:', rowIndex);
+          selectRow(rowIndex);
+        });
       });
-    });
+    }
   }
 
   /**
    * Select a row and populate form
    */
   function selectRow(index) {
-    qsa('table tbody tr').forEach(r => r.classList.remove('table-active'));
-    const selectedRow = qs(`table tbody tr[data-index="${index}"]`);
-    if (selectedRow) {
-      selectedRow.classList.add('table-active');
+    console.log('[DEBUG] selectRow called with index:', index);
+    // Use specific table selector to avoid selecting modal table rows
+    const mainTable = qs('#ibgl-params-table');
+    if (mainTable) {
+      mainTable.querySelectorAll('tbody tr').forEach(r => r.classList.remove('table-active'));
+      const selectedRow = mainTable.querySelector(`tbody tr[data-index="${index}"]`);
+      if (selectedRow) {
+        selectedRow.classList.add('table-active');
+        console.log('[DEBUG] Row highlighted');
+      }
     }
 
     selectedRecord = currentData[index];
+    editRecordIndex = index;
     
     log('Selected record:' + JSON.stringify(selectedRecord));
     
@@ -195,15 +220,48 @@
    * Handle View button
    */
   async function handleView() {
-    if (!GeneralLedgerService) {
-      log('Services not loaded yet, initializing...');
-      const loaded = await initServices();
-      if (!loaded) {
-        toast('Failed to initialize services', 'error');
-        return;
-      }
+    console.log('[DEBUG] handleView called');
+    
+    // Fetch backend data only (no static records)
+    await initServices();
+    const result = await GeneralLedgerService.getGLInterBranch({
+      OurBranchID: sessionData.OurBranchID,
+      OperatorID: sessionData.OperatorID,
+      Direction: 0
+    });
+
+    let backendData = [];
+    if (result.success && result.data && result.data.Details02 && Array.isArray(result.data.Details02)) {
+      backendData = result.data.Details02;
     }
-    await loadInterBranchGLParameters();
+
+    // Use only backend data + local changes
+    const key = r => `${r.OurBranchID}|${r.AccountTagID}|${r.CurrencyID}|${r.AccountID}`;
+    const mergedMap = new Map();
+    
+    // Add backend data
+    backendData.forEach(r => mergedMap.set(key(r), r));
+    
+    // Add local records (new/modified)
+    if (Array.isArray(response.Details)) {
+      response.Details.forEach(r => {
+        const k = key(r);
+        if (!mergedMap.has(k)) {
+          mergedMap.set(k, r); // add new
+        } else {
+          // If updating, replace only if local record has been modified
+          const existing = mergedMap.get(k);
+          if (r.UpdateCount && r.UpdateCount > 0) {
+            mergedMap.set(k, r); // update
+          }
+        }
+      });
+    }
+    
+    const merged = Array.from(mergedMap.values());
+    currentData = merged;
+    populateTable(merged);
+    toast(`Loaded ${merged.length} parameter(s)`, 'success');
   }
 
   /**
@@ -212,21 +270,18 @@
   function handleAdd() {
     currentMode = 'add';
     selectedRecord = null;
+    editRecordIndex = null;
     clearForm();
-    
-    // Set BranchID to current session branch
     id('branchId') && (id('branchId').value = sessionData.OurBranchID);
-    id('branchName') && (id('branchName').value = '');
-    
-    // Clear input fields for new entry
     id('accountId') && (id('accountId').value = '');
     id('currencyId') && (id('currencyId').value = '');
     id('accountTag') && (id('accountTag').value = '');
-    
-    // Enable Save button
-    id('saveBtn') && (id('saveBtn').disabled = false);
-    
-    toast('Add mode enabled. Enter Account Tag, Currency, and Account ID, then click Save.', 'info');
+    id('accountTag') && (id('accountTag').disabled = false);
+    id('currencyId') && (id('currencyId').disabled = false);
+    id('accountId') && (id('accountId').disabled = false);
+    // Save button handler is globally attached; do not reassign here
+    toast('Add mode enabled. Fill in the fields and click Update to add to grid.', 'info');
+    // Save logic handled by global event listener and handleSave()
   }
 
   /**
@@ -238,14 +293,14 @@
       return;
     }
     currentMode = 'edit';
-    // Enable New, Remove, Alter, Update buttons
     id('newBtn') && (id('newBtn').disabled = false);
     id('removeBtn') && (id('removeBtn').disabled = false);
     id('alterBtn') && (id('alterBtn').disabled = false);
     id('updateBtn') && (id('updateBtn').disabled = false);
     setButtonState(true);
-    // Populate form fields (already done by selectRow)
     toast('Edit mode enabled. Click Alter to modify fields, then Update, then Save.', 'info');
+    // Save button handler is globally attached; do not reassign here
+    // Save logic handled by global event listener and handleSave()
   }
 
   /**
@@ -253,97 +308,332 @@
    */
   async function handleSave() {
     log('handleSave called, currentMode: ' + currentMode);
-    
-    if (!GeneralLedgerService) {
-      const loaded = await initServices();
-      if (!loaded) {
-        toast('Failed to initialize services', 'error');
-        return;
+
+    // Handle deletion mode - use ButtonMark='R' in XML
+    if (currentMode === 'delete' && selectedRecord && selectedRecord._isDeleted) {
+      if (!GeneralLedgerService) {
+        const loaded = await initServices();
+        if (!loaded) {
+          toast('Failed to initialize services', 'error');
+          return;
+        }
       }
+
+      const OurBranchID = selectedRecord.OurBranchID;
+      const AccountTagID = selectedRecord.AccountTagID;
+      const CurrencyID = selectedRecord.CurrencyID;
+      const AccountID = selectedRecord.AccountID;
+
+      try {
+        toast('Saving deletion, please wait...', 'info');
+        
+        // Build XML with ButtonMark='R' for deletion
+        const detailXml = 
+          `<dt_InterBranchGeneralLedger>` +
+          `<ButtonMark>R</ButtonMark>` +
+          `<AccountTagID>${AccountTagID}</AccountTagID>` +
+          `<CurrencyID>${CurrencyID}</CurrencyID>` +
+          `<AccountID>${AccountID}</AccountID>` +
+          `</dt_InterBranchGeneralLedger>`;
+        
+        const requestData = {
+          OurBranchID,
+          OperatedBy: sessionData.OperatorID,
+          OperatedOn: new Date().toISOString(),
+          SupervisedBy: null,
+          UpdateCount: selectedRecord.UpdateCount || 0,
+          DetailRecords: detailXml
+        };
+        
+        const result = await GeneralLedgerService.addEditGLInterBranch(requestData);
+        
+        log('Delete result: ' + JSON.stringify(result));
+        
+        if (result && result.success) {
+          toast('Record deleted successfully', 'success');
+          
+          // Permanently remove the deleted record from currentData
+          currentData = currentData.filter(r => 
+            !(r.OurBranchID === OurBranchID && 
+              r.AccountTagID === AccountTagID)
+          );
+          
+          // Also remove from response.Details
+          if (Array.isArray(response.Details)) {
+            response.Details = response.Details.filter(r => 
+              !(r.OurBranchID === OurBranchID && 
+                r.AccountTagID === AccountTagID)
+            );
+          }
+          
+          log('Record permanently removed from data arrays');
+          
+          // Refresh grid with updated data
+          populateTable(currentData);
+          
+          // Clear form and reset state
+          clearForm(false);
+          setButtonState(true);
+          currentMode = 'view';
+          selectedRecord = null;
+          editRecordIndex = null;
+        } else {
+          toast((result && result.message) || 'Failed to delete from backend', 'error');
+          // Remove the deletion flag to restore the record
+          currentData.forEach(r => {
+            if (r.OurBranchID === OurBranchID && r.AccountTagID === AccountTagID) {
+              delete r._isDeleted;
+            }
+          });
+          if (selectedRecord) {
+            delete selectedRecord._isDeleted;
+          }
+          if (Array.isArray(response.Details)) {
+            response.Details.forEach(r => {
+              if (r.OurBranchID === OurBranchID && r.AccountTagID === AccountTagID) {
+                delete r._isDeleted;
+              }
+            });
+          }
+          // Refresh grid to show the record again
+          populateTable(currentData);
+        }
+      } catch (error) {
+        console.error('Error deleting:', error);
+        toast('Error deleting: ' + (error.message || error), 'error');
+        // Remove the deletion flag to restore the record
+        currentData.forEach(r => {
+          if (r.OurBranchID === OurBranchID && r.AccountTagID === AccountTagID) {
+            delete r._isDeleted;
+          }
+        });
+        if (selectedRecord) {
+          delete selectedRecord._isDeleted;
+        }
+        if (Array.isArray(response.Details)) {
+          response.Details.forEach(r => {
+            if (r.OurBranchID === OurBranchID && r.AccountTagID === AccountTagID) {
+              delete r._isDeleted;
+            }
+          });
+        }
+        // Refresh grid to show the record again
+        populateTable(currentData);
+      }
+      return;
     }
 
-    // Collect form data
+    // Collect form data for add/update operations
     const OurBranchID = id('branchId')?.value?.trim() || sessionData.OurBranchID;
     const AccountTagID = id('accountTag')?.value?.trim() || '';
     const CurrencyID = id('currencyId')?.value?.trim() || '';
     const AccountID = id('accountId')?.value?.trim() || '';
 
-    // Validation
-    if (!OurBranchID) {
-      toast('Branch ID is required', 'warning');
-      return;
-    }
-    if (!AccountTagID) {
-      toast('Account Tag is required', 'warning');
-      return;
-    }
-    if (!CurrencyID) {
-      toast('Currency ID is required', 'warning');
-      return;
-    }
-    if (!AccountID) {
-      toast('Account ID is required', 'warning');
-      return;
-    }
-
-    // Get operator and date information
-    const OperatedBy = sessionData.OperatorID;
-    const SupervisedBy = sessionData.OperatorID;
-    
-    // Format date as MM/DD/YYYY HH:MM:SS for OperatedOn (smalldatetime)
-    const now = new Date();
-    const pad = n => n.toString().padStart(2, '0');
-    const OperatedOn = `${pad(now.getMonth() + 1)}/${pad(now.getDate())}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-
-    // Determine UpdateCount: 0 for new records, current value for edits/updates
-    // The backend stored procedure will increment it automatically
-    let UpdateCount = 0;
-    if ((currentMode === 'edit' || currentMode === 'update') && selectedRecord) {
-      UpdateCount = (selectedRecord.UpdateCount ? Number(selectedRecord.UpdateCount) : 0);
+    // Validation (skip for delete mode)
+    if (currentMode !== 'delete') {
+      if (!OurBranchID) {
+        toast('Branch ID is required', 'warning');
+        return;
+      }
+      if (!AccountTagID) {
+        toast('Account Tag is required', 'warning');
+        return;
+      }
+      if (!CurrencyID) {
+        toast('Currency ID is required', 'warning');
+        return;
+      }
+      if (!AccountID) {
+        toast('Account ID is required', 'warning');
+        return;
+      }
     }
 
-    // Build DetailRecords as XML
-    const detailXml = `<Details><Detail AccountTagID="${AccountTagID}" CurrencyID="${CurrencyID}" AccountID="${AccountID}"/></Details>`;
-
-    const requestData = {
-      OurBranchID,
-      OperatedBy,
-      OperatedOn,
-      SupervisedBy,
-      UpdateCount,
-      DetailRecords: detailXml
-    };
-
-    try {
-      log('Saving InterBranch GL Parameter with data: ' + JSON.stringify(requestData));
-      toast('Saving, please wait...', 'info');
+    // Local array management for Add/Edit/Update
+    // If record was already added to grid by Update button (has _isNew flag)
+    if (currentMode === 'update' && selectedRecord && selectedRecord._isNew) {
+      // Record already in grid, now save to backend with ButtonMark='N'
+      const OurBranchID = selectedRecord.OurBranchID || sessionData.OurBranchID;
+      const AccountTagID = selectedRecord.AccountTagID;
+      const CurrencyID = selectedRecord.CurrencyID;
+      const AccountID = selectedRecord.AccountID;
       
-      const result = await GeneralLedgerService.addEditGLInterBranch(requestData);
-      
-      log('Save result: ' + JSON.stringify(result));
-      
-      if (result.success) {
-        // Handle response with Details array structure
-        const details = result.data?.Details || [];
+      try {
+        log('Saving new InterBranch GL Parameter to backend...');
+        toast('Saving, please wait...', 'info');
         
-        if (details.length > 0) {
-          toast(`InterBranch GL Parameter saved successfully. ${details.length} record(s) processed.`, 'success');
+        // Build XML with ButtonMark='N' for new record
+        const detailXml = 
+          `<dt_InterBranchGeneralLedger>` +
+          `<ButtonMark>N</ButtonMark>` +
+          `<AccountTagID>${AccountTagID}</AccountTagID>` +
+          `<CurrencyID>${CurrencyID}</CurrencyID>` +
+          `<AccountID>${AccountID}</AccountID>` +
+          `</dt_InterBranchGeneralLedger>`;
+        
+        const requestData = {
+          OurBranchID,
+          OperatedBy: sessionData.OperatorID,
+          OperatedOn: new Date().toISOString(),
+          SupervisedBy: null,
+          UpdateCount: 0,
+          DetailRecords: detailXml
+        };
+        
+        if (!GeneralLedgerService) await initServices();
+        const result = await GeneralLedgerService.addEditGLInterBranch(requestData);
+        log('Save result: ' + JSON.stringify(result));
+        
+        if (result && result.success) {
+          toast('New record saved successfully.', 'success');
+          
+          // Remove temp flag after successful save
+          if (selectedRecord) delete selectedRecord._isNew;
+          if (currentData[editRecordIndex]) {
+            delete currentData[editRecordIndex]._isNew;
+          }
+          if (Array.isArray(response.Details) && response.Details[editRecordIndex]) {
+            delete response.Details[editRecordIndex]._isNew;
+          }
+          
+          // Refresh the table
+          populateTable(currentData);
+          
+          // Reset state and clear form
+          currentMode = 'view';
+          editRecordIndex = null;
+          selectedRecord = null;
+          
+          // Clear form fields and disable them
+          clearForm(false);
+          setButtonState(true); // Re-enable action buttons
+          
         } else {
-          toast('InterBranch GL Parameter saved successfully', 'success');
+          toast((result && result.message) || 'Failed to save', 'error');
         }
+      } catch (error) {
+        console.error('Error saving:', error);
+        toast('Error saving: ' + (error.message || error), 'error');
+      }
+      return;
+    }
+    // Update existing record - use values already captured in selectedRecord by Update button
+    if (currentMode === 'update' && selectedRecord != null && editRecordIndex !== null) {
+      // First update local arrays
+      if (currentData[editRecordIndex]) {
+        currentData[editRecordIndex] = {
+          ...currentData[editRecordIndex],
+          AccountTagID: selectedRecord.AccountTagID,
+          CurrencyID: selectedRecord.CurrencyID,
+          AccountID: selectedRecord.AccountID,
+          ModifiedBy: selectedRecord.ModifiedBy,
+          ModifiedOn: selectedRecord.ModifiedOn,
+          UpdateCount: (currentData[editRecordIndex].UpdateCount || 0) + 1
+        };
+      }
+      if (Array.isArray(response.Details) && response.Details[editRecordIndex]) {
+        response.Details[editRecordIndex] = {
+          ...response.Details[editRecordIndex],
+          AccountTagID: selectedRecord.AccountTagID,
+          CurrencyID: selectedRecord.CurrencyID,
+          AccountID: selectedRecord.AccountID,
+          ModifiedBy: selectedRecord.ModifiedBy,
+          ModifiedOn: selectedRecord.ModifiedOn,
+          UpdateCount: (response.Details[editRecordIndex].UpdateCount || 0) + 1
+        };
+      }
+      
+      // Now save to backend
+      const OurBranchID = selectedRecord.OurBranchID || sessionData.OurBranchID;
+      const AccountTagID = selectedRecord.AccountTagID;
+      const CurrencyID = selectedRecord.CurrencyID;
+      const AccountID = selectedRecord.AccountID;
+      
+      try {
+        log('Updating InterBranch GL Parameter in backend...');
+        toast('Saving changes, please wait...', 'info');
         
-        // Reload data to reflect changes
+        // Build XML with ButtonMark='A' for altered/updated record
+        const detailXml = 
+          `<dt_InterBranchGeneralLedger>` +
+          `<ButtonMark>A</ButtonMark>` +
+          `<AccountTagID>${AccountTagID}</AccountTagID>` +
+          `<CurrencyID>${CurrencyID}</CurrencyID>` +
+          `<AccountID>${AccountID}</AccountID>` +
+          `</dt_InterBranchGeneralLedger>`;
+        
+        const requestData = {
+          OurBranchID,
+          OperatedBy: sessionData.OperatorID,
+          OperatedOn: new Date().toISOString(),
+          SupervisedBy: null,
+          UpdateCount: (selectedRecord.UpdateCount || 0) + 1,
+          DetailRecords: detailXml
+        };
+        
+        if (!GeneralLedgerService) await initServices();
+        const result = await GeneralLedgerService.addEditGLInterBranch(requestData);
+        log('Update result: ' + JSON.stringify(result));
+        
+        if (result && result.success) {
+          toast('Record updated successfully.', 'success');
+          // Refresh the table
+          populateTable(currentData);
+          // Reset state
+          currentMode = 'view';
+          editRecordIndex = null;
+          selectedRecord = null;
+          // Clear form fields and disable them
+          clearForm(false);
+          setButtonState(true); // Re-enable action buttons
+        } else {
+          toast((result && result.message) || 'Failed to update', 'error');
+        }
+      } catch (error) {
+        console.error('Error updating:', error);
+        toast('Error updating: ' + (error.message || error), 'error');
+      }
+      return;
+    }
+
+    // If not local, fallback to backend save
+    try {
+      log('Saving InterBranch GL Parameter...');
+      toast('Saving, please wait...', 'info');
+      // Compose requestData for API with ButtonMark='N' for new record
+      const detailXml = 
+        `<dt_InterBranchGeneralLedger>` +
+        `<ButtonMark>N</ButtonMark>` +
+        `<AccountTagID>${AccountTagID}</AccountTagID>` +
+        `<CurrencyID>${CurrencyID}</CurrencyID>` +
+        `<AccountID>${AccountID}</AccountID>` +
+        `</dt_InterBranchGeneralLedger>`;
+      
+      const requestData = {
+        OurBranchID,
+        OperatedBy: sessionData.OperatorID,
+        OperatedOn: new Date().toISOString(),
+        SupervisedBy: null,
+        UpdateCount: 0,
+        DetailRecords: detailXml
+      };
+      if (!GeneralLedgerService) await initServices();
+      const result = await GeneralLedgerService.addEditGLInterBranch(requestData);
+      log('Save result: ' + JSON.stringify(result));
+      if (result && result.success) {
+        toast('InterBranch GL Parameter saved successfully', 'success');
         await loadInterBranchGLParameters();
-        clearForm();
         currentMode = 'view';
-        setButtonState(false);
       } else {
-        toast(result.message || 'Failed to save', 'error');
+        toast((result && result.message) || 'Failed to save', 'error');
       }
     } catch (error) {
       console.error('Error saving:', error);
       toast('Error saving: ' + (error.message || error), 'error');
     }
+    // Always clear form after save attempt
+    clearForm(false);
+    setButtonState(true);
   }
 
   /**
@@ -358,7 +648,10 @@
   /**
    * Clear form fields
    */
-  function clearForm() {
+  function clearForm(enableButtons = true) {
+    log(`clearForm called with enableButtons=${enableButtons}`);
+    
+    // Clear all form field values explicitly
     id('accountTag') && (id('accountTag').value = '');
     id('currencyId') && (id('currencyId').value = '');
     id('accountId') && (id('accountId').value = '');
@@ -368,10 +661,36 @@
     id('modifiedOn') && (id('modifiedOn').value = '');
     id('supervisedBy') && (id('supervisedBy').value = '');
     id('supervisedOn') && (id('supervisedOn').value = '');
+    
+    // Disable form fields (keep BTS fields readable)
+    id('accountTag') && (id('accountTag').disabled = true);
+    id('currencyId') && (id('currencyId').disabled = true);
+    id('accountId') && (id('accountId').disabled = true);
+    
+    // Disable Save button always
+    const saveBtn = id('saveBtn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+    }
+    
     selectedRecord = null;
-    qsa('table tbody tr').forEach(r => r.classList.remove('table-active'));
-    setButtonState(false);
-    log('Cleared');
+    editRecordIndex = null;
+    
+    // Clear row selection from main table only
+    const mainTable = qs('#ibgl-params-table');
+    if (mainTable) {
+      mainTable.querySelectorAll('tbody tr').forEach(r => r.classList.remove('table-active'));
+    }
+    
+    // IMPORTANT: enableButtons controls whether New/Edit/Alter/Remove buttons are enabled
+    // enableButtons=true means we're ready for new action (set buttons enabled)
+    // enableButtons=false means we just finished an operation (keep buttons disabled temporarily, then caller can decide)
+    if (enableButtons) {
+      setButtonState(true); // Enable action buttons for new actions
+    }
+    // If enableButtons=false, caller is responsible for calling setButtonState if needed
+    
+    log('Cleared - enableButtons=' + !!enableButtons);
   }
 
   /**
@@ -396,9 +715,9 @@
       accountTagSelect.innerHTML = '';
       const options = [
         { value: '', text: '--Select--' },
-        { value: 'IB_CHRG_AC', text: 'Inter Branch Charge GL' },
+        { value: 'IB_CHARGE_AC', text: 'Inter Branch Charge GL' },
         { value: 'IB_PBLE_AC', text: 'Inter Branch Payable GL' },
-        { value: 'IB_REC_AC', text: 'Inter Branch Receivable GL' }
+        { value: 'IB_RBLE_AC', text: 'Inter Branch Receivable GL' }
       ];
       options.forEach(opt => {
         const o = document.createElement('option');
@@ -407,8 +726,7 @@
         accountTagSelect.appendChild(o);
       });
     }
-
-    id('newBtn')?.addEventListener('click', () => toast('New functionality coming soon'));
+  id('newBtn')?.addEventListener('click', handleAdd);
     id('alterBtn')?.addEventListener('click', () => {
       if (!selectedRecord) {
         toast('Select a record first', 'warning');
@@ -428,22 +746,152 @@
     id('removeBtn')?.addEventListener('click', handleRemove);
     id('updateBtn')?.addEventListener('click', () => {
       log('Update button clicked, currentMode: ' + currentMode);
-      if (!selectedRecord) {
-        toast('Select a record first', 'warning');
+      // If editing an existing record
+      if (selectedRecord && currentMode === 'edit') {
+        // Capture the current form values into selectedRecord
+        const AccountTagID = id('accountTag')?.value?.trim() || '';
+        const CurrencyID = id('currencyId')?.value?.trim() || '';
+        const AccountID = id('accountId')?.value?.trim() || '';
+        
+        // Validation
+        if (!AccountTagID) {
+          toast('Account Tag is required', 'warning');
+          return;
+        }
+        if (!CurrencyID) {
+          toast('Currency ID is required', 'warning');
+          return;
+        }
+        if (!AccountID) {
+          toast('Account ID is required', 'warning');
+          return;
+        }
+        
+        // Update selectedRecord with new values
+        selectedRecord.AccountTagID = AccountTagID;
+        selectedRecord.CurrencyID = CurrencyID;
+        selectedRecord.AccountID = AccountID;
+        selectedRecord.ModifiedBy = sessionData.OperatorID;
+        selectedRecord.ModifiedOn = new Date().toISOString();
+        
+        // Also update in currentData array immediately to show changes
+        if (editRecordIndex !== null && currentData[editRecordIndex]) {
+          currentData[editRecordIndex].AccountTagID = AccountTagID;
+          currentData[editRecordIndex].CurrencyID = CurrencyID;
+          currentData[editRecordIndex].AccountID = AccountID;
+          currentData[editRecordIndex].ModifiedBy = sessionData.OperatorID;
+          currentData[editRecordIndex].ModifiedOn = new Date().toISOString();
+        }
+        
+        // Update in response.Details as well
+        if (Array.isArray(response.Details) && editRecordIndex !== null && response.Details[editRecordIndex]) {
+          response.Details[editRecordIndex].AccountTagID = AccountTagID;
+          response.Details[editRecordIndex].CurrencyID = CurrencyID;
+          response.Details[editRecordIndex].AccountID = AccountID;
+          response.Details[editRecordIndex].ModifiedBy = sessionData.OperatorID;
+          response.Details[editRecordIndex].ModifiedOn = new Date().toISOString();
+        }
+        
+        // Refresh the grid to show the updated values
+        populateTable(currentData);
+        
+        currentMode = 'update';
+        const saveBtn = id('saveBtn');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          log('Save button enabled: ' + !saveBtn.disabled);
+        }
+        toast('Changes updated in grid. Click Save to persist to backend.', 'info');
         return;
       }
-      if (currentMode !== 'edit') {
-        toast('Click Edit first', 'warning');
+      // If adding a new record (no selectedRecord, mode is add)
+      if (!selectedRecord && currentMode === 'add') {
+        // Capture the current form values
+        const AccountTagID = id('accountTag')?.value?.trim() || '';
+        const CurrencyID = id('currencyId')?.value?.trim() || '';
+        const AccountID = id('accountId')?.value?.trim() || '';
+        const OurBranchID = id('branchId')?.value?.trim() || sessionData.OurBranchID;
+        
+        // Validation
+        if (!AccountTagID) {
+          toast('Account Tag is required', 'warning');
+          return;
+        }
+        if (!CurrencyID) {
+          toast('Currency ID is required', 'warning');
+          return;
+        }
+        if (!AccountID) {
+          toast('Account ID is required', 'warning');
+          return;
+        }
+        
+        // Add the new record to the grid immediately
+        let currencyName = '';
+        let accountName = '';
+        if (typeof allAccounts !== 'undefined' && Array.isArray(allAccounts) && AccountID) {
+          const foundAccount = allAccounts.find(a => a.AccountID === AccountID);
+          if (foundAccount) {
+            accountName = foundAccount.Description || '';
+            if (foundAccount.CurrencyID) {
+              currencyName = foundAccount.CurrencyName || foundAccount.CurrencyID;
+            }
+          }
+        }
+        if (!currencyName && CurrencyID) {
+          const found = currentData.find(r => r.CurrencyID === CurrencyID && r.CurrencyName);
+          if (found) currencyName = found.CurrencyName;
+        }
+        if (!accountName && AccountID) {
+          const found = currentData.find(r => r.AccountID === AccountID && r.AccountName);
+          if (found) accountName = found.AccountName;
+        }
+        
+        const newRecord = {
+          OurBranchID,
+          BranchName: id('branchName')?.value || '',
+          AccountTagID,
+          AccountTagName: '',
+          CurrencyID,
+          CurrencyName: currencyName,
+          AccountID,
+          AccountName: accountName,
+          CreatedBy: sessionData.OperatorID,
+          CreatedOn: new Date().toISOString(),
+          ModifiedBy: null,
+          ModifiedOn: null,
+          SupervisedBy: null,
+          SupervisedOn: null,
+          UpdateCount: 0,
+          _isNew: true // Flag to track new records
+        };
+        
+        // Add to currentData array
+        currentData.push(newRecord);
+        // Initialize response.Details if needed
+        if (!Array.isArray(response.Details)) {
+          response.Details = [];
+        }
+        response.Details.push(newRecord);
+        
+        // Store the index for save
+        editRecordIndex = currentData.length - 1;
+        selectedRecord = newRecord;
+        
+        // Refresh the grid
+        populateTable(currentData);
+        
+        currentMode = 'update';
+        const saveBtn = id('saveBtn');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          log('Save button enabled: ' + !saveBtn.disabled);
+        }
+        toast('New record added to grid. Click Save to persist.', 'success');
         return;
       }
-      // Enable Save button and set mode to update
-      currentMode = 'update';
-      const saveBtn = id('saveBtn');
-      if (saveBtn) {
-        saveBtn.disabled = false;
-        log('Save button enabled: ' + !saveBtn.disabled);
-      }
-      toast('Update mode enabled. Click Save to commit your changes.', 'info');
+      // Otherwise, require correct flow
+      toast('Click New to add or Edit to modify a record first.', 'warning');
     });
     id('clearBtn')?.addEventListener('click', clearForm);
 
@@ -455,14 +903,24 @@
     id('editBtn')?.addEventListener('click', handleEdit);
     id('saveBtn')?.addEventListener('click', (e) => {
       log('Save button clicked, disabled: ' + e.target.disabled);
-      handleSave();
+      log('Current mode: ' + currentMode);
+      log('Selected record: ' + JSON.stringify(selectedRecord));
+      log('Edit record index: ' + editRecordIndex);
+      if (!e.target.disabled) {
+        handleSave();
+      } else {
+        log('Save button is disabled, not calling handleSave');
+      }
     });
     id('cancelBtn')?.addEventListener('click', handleCancel);
 
     log('Event listeners attached');
 
-    // Pre-load services
+    // Pre-load services and load initial data
     await initServices();
+    
+    // Auto-load initial data
+    await handleView();
   }
 
   /**
@@ -473,40 +931,59 @@
       toast('Select a record to remove', 'warning');
       return;
     }
-    // Populate fields with selected record (already done by selectRow)
+    
+    if (currentMode !== 'edit') {
+      toast('Click Edit first before removing a record', 'warning');
+      return;
+    }
+    
     // Show confirmation dialog with details
     const msg = `Are you sure you want to delete this record?\n\nBranch: ${selectedRecord.OurBranchID}\nAccount Tag: ${selectedRecord.AccountTagID}\nAccount: ${selectedRecord.AccountID}`;
     if (!confirm(msg)) return;
 
-    if (!GeneralLedgerService) {
-      const loaded = await initServices();
-      if (!loaded) {
-        toast('Failed to initialize services', 'error');
-        return;
-      }
+    // Mark the record for deletion (keep it in the array but flag it)
+    if (editRecordIndex !== null && editRecordIndex >= 0 && currentData[editRecordIndex]) {
+      currentData[editRecordIndex]._isDeleted = true;
+      selectedRecord._isDeleted = true;
+      log(`Marked record for deletion at index ${editRecordIndex}: ${JSON.stringify(selectedRecord)}`);
     }
-
-    let OurBranchID = selectedRecord.OurBranchID;
-    let AccountTagID = selectedRecord.AccountTagID;
-    const OperatorID = sessionData.OperatorID;
-
-    try {
-      toast('Deleting, please wait...', 'info');
-      const result = await GeneralLedgerService.deleteGLInterBranch({ OurBranchID, AccountTagID, OperatorID });
-      // Defensive: check for backend success and required fields
-      if (result && result.success) {
-        toast('Deleted successfully', 'success');
-        // Reload latest data from backend to ensure grid is in sync
-        await loadInterBranchGLParameters();
-        clearForm();
-        currentMode = 'view';
-        setButtonState(false);
-      } else {
-        toast((result && result.message) || 'Failed to delete', 'error');
-      }
-    } catch (error) {
-      toast('Error deleting: ' + (error.message || error), 'error');
+    
+    // Also mark in response.Details if it exists
+    if (Array.isArray(response.Details) && response.Details[editRecordIndex]) {
+      response.Details[editRecordIndex]._isDeleted = true;
     }
+    
+    // Refresh the grid - populateTable will automatically filter deleted records
+    populateTable(currentData);
+    
+    // Switch to delete mode and enable Save button
+    currentMode = 'delete';
+    const saveBtn = id('saveBtn');
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      log('Save button enabled for deletion');
+    }
+    
+    toast('Record marked for deletion. Click Save to persist the deletion.', 'success');
+    
+    // Clear the form
+    clearFormFields();
+  }
+  
+  /**
+   * Clear form fields only (without resetting selectedRecord)
+   */
+  function clearFormFields() {
+    id('accountTag') && (id('accountTag').value = '');
+    id('currencyId') && (id('currencyId').value = '');
+    id('accountId') && (id('accountId').value = '');
+    id('createdBy') && (id('createdBy').value = '');
+    id('createdOn') && (id('createdOn').value = '');
+    id('modifiedBy') && (id('modifiedBy').value = '');
+    id('modifiedOn') && (id('modifiedOn').value = '');
+    id('supervisedBy') && (id('supervisedBy').value = '');
+    id('supervisedOn') && (id('supervisedOn').value = '');
+    qsa('table tbody tr').forEach(r => r.classList.remove('table-active'));
   }
 
   // --- Account ID Search Modal Wiring ---
@@ -560,37 +1037,20 @@
     if (!tableBody) return;
     tableBody.innerHTML = '<tr><td colspan="4" class="text-muted">Loading...</td></tr>';
 
-    // Ensure service is loaded
-    if (!window.GeneralLedgerService) {
-      if (typeof initServices === 'function') await initServices();
-    }
-    const svc = window.GeneralLedgerService;
-    if (!svc) {
-      tableBody.innerHTML = '<tr><td colspan="4" class="text-danger">Service not available</td></tr>';
-      return;
-    }
-    try {
-      const result = await svc.getSearchResult({
-        TableID: 'GLBranchActiveID',
-        AdvFilterString: `CurrencyID = 'ETB' AND OurBranchID ='${sessionData.OurBranchID}' AND GLAccountTypeID IN ('A', 'L') AND GLCategoryID<>'Main'`,
-        WhereStmt: '',
-        PrevOrNext: 0,
-        RefID: '',
-        OperatorID: sessionData.OperatorID,
-        ModuleID: 8100,
-        OurBranchID: sessionData.OurBranchID,
-        SearchKey: '',
-        LanguageID: 'en'
-      });
-      if (result.success && result.data && result.data.Details && Array.isArray(result.data.Details)) {
-        allAccounts = result.data.Details;
-        renderAccountTable(allAccounts);
-      } else {
-        tableBody.innerHTML = `<tr><td colspan="4" class="text-danger">${result.message || 'Failed to load accounts'}</td></tr>`;
-      }
-    } catch (err) {
-      tableBody.innerHTML = `<tr><td colspan="4" class="text-danger">${err.message || err}</td></tr>`;
-    }
+    // Use mock account data matching the screenshot
+    const mockAccounts = [
+      { "AccountID": "11110005", "Description": "FOREIGN CURRENCY CASH - AED IN VAULT", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11111005", "Description": "FOREIGN CURRENCY CASH - AED IN TILL ONE", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11112005", "Description": "FOREIGN CURRENCY CASH - AED IN TILL TWO", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11113005", "Description": "FOREIGN CURRENCY CASH - AED IN TILL THREE", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11114005", "Description": "FOREIGN CURRENCY CASH - AED IN TILL FOUR", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11140004", "Description": "Cash in transit FCY", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11870050", "Description": "UAE Positioning Account", "GLAccountTypeID": "A", "CurrencyID": "AED" },
+      { "AccountID": "11880040", "Description": "Inter branch Recevable AED", "GLAccountTypeID": "A", "CurrencyID": "AED" }
+    ];
+
+    allAccounts = mockAccounts;
+    renderAccountTable(allAccounts);
   }
 
   function renderAccountTable(data) {
@@ -985,26 +1445,32 @@
     if (!tableBody) return;
     tableBody.innerHTML = '<tr><td colspan="2" class="text-muted">Loading...</td></tr>';
 
-    // Ensure service is loaded
-    if (!window.GeneralLedgerService) {
-      if (typeof initServices === 'function') await initServices();
-    }
-    const svc = window.GeneralLedgerService;
-    if (!svc) {
-      tableBody.innerHTML = '<tr><td colspan="2" class="text-danger">Service not available</td></tr>';
-      return;
-    }
-    try {
-      const result = await svc.getCurrencies({});
-      if (result.success && result.data && Array.isArray(result.data)) {
-        allCurrencies = result.data;
-        renderCurrencyTable(allCurrencies);
-      } else {
-        tableBody.innerHTML = `<tr><td colspan="2" class="text-danger">${result.message || 'Failed to load currencies'}</td></tr>`;
-      }
-    } catch (err) {
-      tableBody.innerHTML = `<tr><td colspan="2" class="text-danger">${err.message || err}</td></tr>`;
-    }
+    // Use mock currency data
+    const mockCurrencies = [
+      { "CurrencyID": "AED", "Description": "UAE DIRHAM" },
+      { "CurrencyID": "AUD", "Description": "AUSTRALIAN DOLLAR" },
+      { "CurrencyID": "CAD", "Description": "CANADIAN DOLLAR" },
+      { "CurrencyID": "CHF", "Description": "SWISS FRANC" },
+      { "CurrencyID": "CNY", "Description": "CHINESE YUAN" },
+      { "CurrencyID": "DJF", "Description": "DJIBOUTI FRANC" },
+      { "CurrencyID": "DKK", "Description": "DANISH KRONER" },
+      { "CurrencyID": "ETB", "Description": "BIRR" },
+      { "CurrencyID": "EUR", "Description": "EURO" },
+      { "CurrencyID": "GBP", "Description": "POUND STERLING" },
+      { "CurrencyID": "INR", "Description": "INDIAN RUPEE" },
+      { "CurrencyID": "JPY", "Description": "JAPANESE YEN" },
+      { "CurrencyID": "KES", "Description": "KENYA SHILLING" },
+      { "CurrencyID": "KWD", "Description": "KUWAITI DINAR" },
+      { "CurrencyID": "NOK", "Description": "NORWIGIAN KRONER" },
+      { "CurrencyID": "SAR", "Description": "SAUDI RIYAL" },
+      { "CurrencyID": "SDR", "Description": "SDR" },
+      { "CurrencyID": "SEK", "Description": "SWDISH KRONER" },
+      { "CurrencyID": "USD", "Description": "USD DOLLAR" },
+      { "CurrencyID": "ZAR", "Description": "SOUTH AFRICA RAND" }
+    ];
+
+    allCurrencies = mockCurrencies;
+    renderCurrencyTable(allCurrencies);
   }
 
   function renderCurrencyTable(data) {

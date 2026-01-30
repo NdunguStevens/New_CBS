@@ -8,97 +8,157 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../../assets/css/styles.css" />
-  <link rel="stylesheet" href="../center-maintenance-new.css" />
+  <link rel="stylesheet" href="group-details.css" />
 </head>
 
 <body class="center-maintenance copilot-theme" data-page="center-maintenance">
-  <div class="mcs-dataentry-shell" aria-label="Group Details">
-    <div class="cm-lookup">
-      <div class="de-topbar cm-lookup__header" role="banner">
-        <div class="de-topbar__title">Group Details</div>
-        <button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
+  <div class="cu-window" aria-label="Group Details">
+    <div class="cu-title-bar">
+      <div class="cu-title-bar__left">
+        <i class="cu-title-bar__icon bi bi-person-lines-fill" aria-hidden="true"></i>
+        <span class="cu-title-bar__text">Group Details</span>
+      </div>
+      <div class="cu-title-bar__right">
+        <button type="button" class="cu-title-btn close" data-dataentry-close aria-label="Close">
           <i class="bi bi-x-lg" aria-hidden="true"></i>
         </button>
       </div>
+    </div>
 
-      <div class="cm-lookup__body">
-        <div class="clm-layout">
-          <div class="clm-main">
-            <section class="card-surface" aria-label="Group details">
-              <div class="mcn-section-band">Group Details</div>
-              <div class="p-2">
-                <div class="de-grid-2">
-                  <label class="cbs-label de-label" for="SubGroupId">Sub Group ID</label>
-                  <div class="de-control">
-                    <div class="input-group">
-                      <input class="form-control" id="SubGroupId" name="SubGroupId" autocomplete="off" />
-                      <button class="btn btn-outline-secondary" type="button" data-mcn-lookup="subGroupId" aria-label="Lookup Sub Group ID">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="mt-2 de-grid-2" style="--de-control-max: 100%;">
-                  <label class="cbs-label de-label" for="GroupDescription">Description</label>
-                  <div class="de-control">
-                    <input class="form-control" id="GroupDescription" name="GroupDescription" autocomplete="off" />
-                  </div>
-                </div>
+    <div class="cu-main">
+      <div class="cu-content-shell">
+        <div class="cu-scroll">
+          <div class="cu-top-box">
+            <div class="cu-row">
+              <label class="cu-label cu-label--blue" for="SubGroupId">Sub Group ID</label>
+              <div class="cu-input-group">
+                <input class="cu-input" id="SubGroupId" name="SubGroupId" autocomplete="off" />
+                <button class="cu-lookup-btn" type="button" data-mcn-lookup="subGroupId" aria-label="Lookup Sub Group ID">
+                  <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
               </div>
-            </section>
+            </div>
 
-            <section class="card-surface mt-3" aria-label="Behind the scene">
-              <div class="mcn-section-band">Behind The Scene</div>
-              <div class="p-2">
-                <div class="de-grid-4" style="--de-control-max: 240px;">
-                  <label class="cbs-label de-label" for="NoOfMembers">No. Of Members</label>
-                  <div class="de-control"><input class="form-control" id="NoOfMembers" name="NoOfMembers" readonly /></div>
-
-                  <label class="cbs-label de-label" for="LoanCycleRequired">Loan Cycle Required</label>
-                  <div class="de-control"><input class="form-control" id="LoanCycleRequired" name="LoanCycleRequired" readonly /></div>
-
-                  <label class="cbs-label de-label" for="CreatedBy">Created By</label>
-                  <div class="de-control"><input class="form-control" id="CreatedBy" name="CreatedBy" readonly /></div>
-
-                  <label class="cbs-label de-label" for="ModifiedBy">Modified By</label>
-                  <div class="de-control"><input class="form-control" id="ModifiedBy" name="ModifiedBy" readonly /></div>
-
-                  <label class="cbs-label de-label" for="SupervisedBy">Supervised By</label>
-                  <div class="de-control"><input class="form-control" id="SupervisedBy" name="SupervisedBy" readonly /></div>
-
-                  <label class="cbs-label de-label" for="CreatedOn">Created On</label>
-                  <div class="de-control"><input class="form-control" id="CreatedOn" name="CreatedOn" readonly /></div>
-
-                  <label class="cbs-label de-label" for="ModifiedOn">Modified On</label>
-                  <div class="de-control"><input class="form-control" id="ModifiedOn" name="ModifiedOn" readonly /></div>
-
-                  <label class="cbs-label de-label" for="SupervisedOn">Supervised On</label>
-                  <div class="de-control"><input class="form-control" id="SupervisedOn" name="SupervisedOn" readonly /></div>
-                </div>
-              </div>
-            </section>
+            <div class="cu-row">
+              <label class="cu-label cu-label--blue" for="GroupDescription">Description</label>
+              <input class="cu-input" id="GroupDescription" name="GroupDescription" autocomplete="off" />
+            </div>
           </div>
 
-          <aside class="clm-actions" aria-label="Actions">
-            <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action" data-mcn-de-action="view">View</button>
-              <button type="button" class="cm-shell__action" data-mcn-de-action="add">Add</button>
-              <button type="button" class="cm-shell__action" data-mcn-de-action="edit" disabled>Edit</button>
-              <button type="button" class="cm-shell__action" data-mcn-de-action="delete" disabled>Delete</button>
-              <hr class="my-2" />
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-mcn-de-action="save" disabled>Save</button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-dataentry-close>Cancel</button>
-              <hr class="my-2" />
-              <button type="button" class="cm-shell__action" data-dataentry-close>Back</button>
+          <div class="cu-section-header">Behind The Scene</div>
+          <div class="cu-bts">
+            <div class="cu-bts-grid">
+              <div class="cu-bts-row">
+                <label class="cu-label" for="NoOfMembers">No. Of Members</label>
+                <input class="cu-input cu-input--short" id="NoOfMembers" name="NoOfMembers" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="LoanCycleRequired">Loan Cycle Required</label>
+                <input class="cu-input cu-input--short" id="LoanCycleRequired" name="LoanCycleRequired" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="CreatedBy">Created By</label>
+                <input class="cu-input cu-input--short" id="CreatedBy" name="CreatedBy" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="ModifiedBy">Modified By</label>
+                <input class="cu-input cu-input--short" id="ModifiedBy" name="ModifiedBy" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="SupervisedBy">Supervised By</label>
+                <input class="cu-input cu-input--short" id="SupervisedBy" name="SupervisedBy" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="CreatedOn">Created On</label>
+                <input class="cu-input cu-input--short" id="CreatedOn" name="CreatedOn" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="ModifiedOn">Modified On</label>
+                <input class="cu-input cu-input--short" id="ModifiedOn" name="ModifiedOn" readonly />
+              </div>
+
+              <div class="cu-bts-row">
+                <label class="cu-label" for="SupervisedOn">Supervised On</label>
+                <input class="cu-input cu-input--short" id="SupervisedOn" name="SupervisedOn" readonly />
+              </div>
             </div>
-          </aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="cu-action-panel">
+        <div class="cu-preview">
+          <!-- Preview content would go here -->
+        </div>
+
+        <div class="cu-actions">
+          <button type="button" class="cu-action-btn" data-mcn-de-action="view">
+            <i class="bi bi-eye" aria-hidden="true"></i>
+            View
+          </button>
+          <button type="button" class="cu-action-btn" data-mcn-de-action="add">
+            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+            Add
+          </button>
+          <button type="button" class="cu-action-btn" data-mcn-de-action="edit" disabled>
+            <i class="bi bi-pencil" aria-hidden="true"></i>
+            Edit
+          </button>
+          <button type="button" class="cu-action-btn" data-mcn-de-action="delete" disabled>
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            Delete
+          </button>
+
+          <button type="button" class="cu-action-btn" data-cu-save data-mcn-de-action="save" disabled>
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
+            Save
+          </button>
+          <button type="button" class="cu-action-btn" data-cu-cancel data-dataentry-close>
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
+            Cancel
+          </button>
+
+          <button type="button" class="cu-action-btn" data-cu-back data-dataentry-close>
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cu-status-bar">
+      <!-- Status messages would appear here -->
+    </div>
+  </div>
+
+  <!-- Search Dialog Modal -->
+  <div class="modal fade" id="groupDetailsSearchModal" tabindex="-1" aria-labelledby="groupDetailsSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="groupDetailsSearchModalLabel">Search</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <iframe id="groupDetailsSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="../../../../assets/js/pages/microfinance/centerMaintenance/dataEntry/group-details.embedded.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../../assets/js/environment.js"></script>
+  <script src="../../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../../assets/js/services/microfinance/groupService.js"></script>
+  <script src="../../../common/confirmationDialog/confirmation-dialog.js"></script>
+  <script src="group-details.js"></script>
 </body>
 
 </html>

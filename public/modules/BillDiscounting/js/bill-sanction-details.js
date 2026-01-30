@@ -28,28 +28,26 @@
     const action = (button.dataset.billSanctionAction || "").trim().toLowerCase();
     if (action !== "back" && action !== "cancel" && action !== "close") return;
 
-    // Prefer closing the parent dashboard modal if this page is hosted in one.
+    // Prefer closing an inline modal if present, else close parent dashboard modal.
     try {
       const parent = window.parent;
-      const modalId = "billSanctionDetailsModal";
-      const modalEl = parent?.document?.getElementById(modalId);
-
-      if (modalEl) {
-        // Try Bootstrap 5 standard way first
-        const bootstrapLib = parent?.bootstrap || window.bootstrap || parent?.parent?.bootstrap;
-        if (bootstrapLib?.Modal) {
-          const instance = bootstrapLib.Modal.getInstance(modalEl) || bootstrapLib.Modal.getOrCreateInstance(modalEl);
-          if (instance) {
-            instance.hide();
+      const candidates = ["billSanctionDetailsInline", "billSanctionDetailsModal"];
+      const bootstrapLib = parent?.bootstrap || window.bootstrap || parent?.parent?.bootstrap;
+      for (const id of candidates) {
+        const el = parent?.document?.getElementById(id);
+        if (el) {
+          if (bootstrapLib?.Modal) {
+            const instance = bootstrapLib.Modal.getInstance(el) || bootstrapLib.Modal.getOrCreateInstance(el);
+            if (instance) {
+              instance.hide();
+              return;
+            }
+          }
+          const closeBtn = el.querySelector('[data-window-action="close"], [data-bs-dismiss="modal"]');
+          if (closeBtn) {
+            closeBtn.click();
             return;
           }
-        }
-
-        // Fallback: Trigger the close button in the modal header if it exists
-        const closeBtn = modalEl.querySelector('[data-window-action="close"], [data-bs-dismiss="modal"]');
-        if (closeBtn) {
-          closeBtn.click();
-          return;
         }
       }
     } catch (e) {

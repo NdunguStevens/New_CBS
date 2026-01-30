@@ -11,224 +11,195 @@
   <link rel="stylesheet" href="./static-data.css" />
 </head>
 
-<body class="client-maintenance ngo-maintenance copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="cm-workspace">
-    <form id="ngo-maintenance-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
-      <section class="cm-legacy-content">
-        <section class="card-surface p-3">
-          <header class="d-flex align-items-center justify-content-between mb-2">
-            <h3 class="section-title mb-0">NGO Maintenance</h3>
-            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
-          </header>
-
-          <div class="cp-panel">
-            <section class="nmo-panel" aria-label="NGO Details">
-              <div class="nmo-top">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="NgoId">NGO ID</label>
-                  <div class="nmo-id-row">
-                    <input type="text" class="form-control" id="NgoId" name="NgoId" data-always-enabled />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Search NGO" data-always-enabled>
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="NgoName">NGO Name</label>
-                  <input type="text" class="form-control" id="NgoName" name="NgoName" />
-                </div>
-
-                <div class="nmo-pairs-grid" aria-label="Registration">
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="EstablishedDate">Established Date</label>
-                    <div class="input-group">
-                      <input type="date" class="form-control" id="EstablishedDate" name="EstablishedDate" />
-                      <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
-                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="RegistrationNo">Registration No.</label>
-                    <input type="text" class="form-control" id="RegistrationNo" name="RegistrationNo" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field nmo-field--wide">
-                    <label class="cbs-label" for="RegistrationDetail">Registration Detail</label>
-                    <input type="text" class="form-control" id="RegistrationDetail" name="RegistrationDetail" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="AffiliatedDate">Affiliated Date</label>
-                    <div class="input-group">
-                      <input type="date" class="form-control" id="AffiliatedDate" name="AffiliatedDate" />
-                      <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
-                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="ContactPerson">Contact Person</label>
-                  <input type="text" class="form-control" id="ContactPerson" name="ContactPerson" />
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="ByLawDetails">By Law Details</label>
-                  <textarea class="form-control" id="ByLawDetails" name="ByLawDetails" rows="4"></textarea>
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="Address1">Address 1</label>
-                  <input type="text" class="form-control" id="Address1" name="Address1" />
-                </div>
-
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="Address2">Address 2</label>
-                  <input type="text" class="form-control" id="Address2" name="Address2" />
-                </div>
-
-                <div class="nmo-contact-grid" aria-label="Contact">
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="City">City</label>
-                    <select class="form-select" id="City" name="City">
-                      <option value="" selected>--Select--</option>
-                      <option>Nairobi</option>
-                      <option>Mombasa</option>
-                      <option>Kampala</option>
-                    </select>
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="Country">Country</label>
-                    <select class="form-select" id="Country" name="Country">
-                      <option value="" selected>--Select--</option>
-                      <option>Kenya</option>
-                      <option>Uganda</option>
-                      <option>Tanzania</option>
-                    </select>
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="ZipCode">Zip Code</label>
-                    <input type="text" class="form-control" id="ZipCode" name="ZipCode" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="EmailId">Email ID</label>
-                    <input type="text" class="form-control" id="EmailId" name="EmailId" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="PhoneHome">Phone(Home)</label>
-                    <input type="text" class="form-control" id="PhoneHome" name="PhoneHome" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="PhoneWork">Phone(Work)</label>
-                    <input type="text" class="form-control" id="PhoneWork" name="PhoneWork" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="Mobile">Mobile</label>
-                    <input type="text" class="form-control" id="Mobile" name="Mobile" />
-                  </div>
-
-                  <div class="cbs-field cm-compact-field">
-                    <label class="cbs-label" for="FaxNo">Fax No</label>
-                    <input type="text" class="form-control" id="FaxNo" name="FaxNo" />
-                  </div>
-                </div>
-              </div>
-            </section>
+<body class="device-maintenance ngo-maintenance copilot-theme">
+  <div class="window">
+    <div class="main-container">
+      <section class="form-content" aria-label="NGO Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
+        <form id="ngo-maintenance-form" autocomplete="off" novalidate>
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-building"></i> NGO Information</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
           </div>
-        </section>
 
-        <div class="cm-scroll-region">
-          <section class="card-surface p-3 mt-2">
-            <header class="d-flex align-items-center justify-content-between mb-2">
-              <h3 class="section-title mb-0">Behind The Scene</h3>
-            </header>
+          <div class="collapsible-section" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px 0 rgba(60, 60, 60, 0.06); padding: 32px 24px;">
 
-            <div class="nmo-audit-grid">
-              <div class="nmo-audit-col" aria-label="Created">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="CreatedBy">Created By</label>
-                  <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
-                </div>
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="CreatedOn">Created On</label>
-                  <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
-                </div>
-              </div>
-
-              <div class="nmo-audit-col" aria-label="Modified">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                  <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
-                </div>
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                  <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
-                </div>
-              </div>
-
-              <div class="nmo-audit-col" aria-label="Supervised">
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                  <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" />
-                </div>
-                <div class="cbs-field cm-compact-field">
-                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                  <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" />
-                </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="NgoId">NGO ID</label>
+              <div class="d-flex gap-1 flex-grow-1">
+                <input type="text" class="bs-input-text" id="NgoId" name="NgoId" data-always-enabled />
+                <button class="btn-lookup" type="button" aria-label="Search NGO" data-always-enabled data-nmo-action="search">
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
             </div>
-          </section>
-        </div>
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="NgoName">NGO Name</label>
+              <input type="text" class="bs-input-text" id="NgoName" name="NgoName" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="EstablishedDate">Established Date</label>
+              <input type="text" class="bs-input-date" id="EstablishedDate" name="EstablishedDate" data-native-date />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="RegistrationNo">Registration No.</label>
+              <input type="text" class="bs-input-text" id="RegistrationNo" name="RegistrationNo" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="RegistrationDetail">Registration Detail</label>
+              <input type="text" class="bs-input-text" id="RegistrationDetail" name="RegistrationDetail" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="AffiliatedDate">Affiliated Date</label>
+              <input type="text" class="bs-input-date" id="AffiliatedDate" name="AffiliatedDate" data-native-date />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="ContactPerson">Contact Person</label>
+              <input type="text" class="bs-input-text" id="ContactPerson" name="ContactPerson" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="City">City</label>
+              <select class="bs-select" id="City" name="City">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="Country">Country</label>
+              <select class="bs-select" id="Country" name="Country">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="ZipCode">Zip Code</label>
+              <input type="text" class="bs-input-text" id="ZipCode" name="ZipCode" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="Address1">Address 1</label>
+              <input type="text" class="bs-input-text" id="Address1" name="Address1" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="Address2">Address 2</label>
+              <input type="text" class="bs-input-text" id="Address2" name="Address2" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="EmailId">Email ID</label>
+              <input type="text" class="bs-input-text" id="EmailId" name="EmailId" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="PhoneHome">Phone(Home)</label>
+              <input type="text" class="bs-input-text" id="PhoneHome" name="PhoneHome" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="PhoneWork">Phone(Work)</label>
+              <input type="text" class="bs-input-text" id="PhoneWork" name="PhoneWork" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="Mobile">Mobile</label>
+              <input type="text" class="bs-input-text" id="Mobile" name="Mobile" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="FaxNo">Fax No</label>
+              <input type="text" class="bs-input-text" id="FaxNo" name="FaxNo" />
+            </div>
+            <div class="col">
+              <!-- Empty column for spacing -->
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="bs-label" for="ByLawDetails">By Law Details</label>
+            <textarea class="bs-textarea" id="ByLawDetails" name="ByLawDetails" rows="4"></textarea>
+          </div>
+
+          </div>
+
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-eye"></i> Behind The Scene</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
+          </div>
+
+          <div class="collapsible-section audit-section">
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="CreatedBy">Created By</label>
+                <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" disabled />
+              </div>
+              <div class="col">
+                <label class="bs-label" for="ModifiedBy">Modified By</label>
+                <input type="text" class="bs-input-text audit-input" id="ModifiedBy" name="ModifiedBy" disabled />
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="SupervisedBy">Supervised By</label>
+                <input type="text" class="bs-input-text audit-input" id="SupervisedBy" name="SupervisedBy" disabled />
+              </div>
+              <div class="col">
+                <label class="bs-label" for="CreatedOn">Created On</label>
+                <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" disabled />
+              </div>
+            </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="ModifiedOn">Modified On</label>
+                <input type="text" class="bs-input-text audit-input" id="ModifiedOn" name="ModifiedOn" disabled />
+              </div>
+              <div class="col">
+                <label class="bs-label" for="SupervisedOn">Supervised On</label>
+                <input type="text" class="bs-input-text audit-input" id="SupervisedOn" name="SupervisedOn" disabled />
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <aside class="action-panel" aria-label="Actions">
+          <div class="action-buttons">
+            <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+            <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
+            <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i> Edit</button>
+            <button type="button" class="btn-action" data-nmo-action="delete"><i class="bi bi-trash"></i> Delete</button>
+            <button type="button" class="btn-action" data-nmo-action="save" disabled><i class="bi bi-save"></i> Save</button>
+            <button type="button" class="btn-action" data-nmo-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
+          </div>
+        </aside>
       </section>
-
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <div class="nmo-nav-actions" aria-label="Navigate">
-            <button type="button" class="cm-shell__action nmo-nav-action" data-nmo-nav="prev" aria-label="Previous">
-              <i class="bi bi-arrow-left"></i>
-            </button>
-            <button type="button" class="cm-shell__action nmo-nav-action" data-nmo-nav="next" aria-label="Next">
-              <i class="bi bi-arrow-right"></i>
-            </button>
-          </div>
-
-          <p class="cm-legacy-actions__title">Actions</p>
-          <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-nmo-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-nmo-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action" data-nmo-action="cancel">Cancel</button>
-          </div>
-        </div>
-      </aside>
-    </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
-  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <!-- <script src="../../assets/js/ui/date-picker-trigger.js"></script> -->
   <script src="../../assets/js/pages/static-data/ngo-maintenance.js"></script>
 </body>
 

@@ -7080,6 +7080,12 @@ body[data-page="lcpo-amendment-extension-application"] .lcpo-nav-item {
   padding: 0.45rem 0.55rem;
 }
 
+body[data-page="lcpo-amendment-extension-application"] .lcpo-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 body[data-page="lcpo-account-application"] .lcpo-dataentry-item:hover,
 body[data-page="lcpo-amendment-extension-application"] .lcpo-nav-item:hover {
   background: #f6f8fb;
@@ -7134,6 +7140,14 @@ body[data-page="lcpo-account-application"] .lcpo-control {
   min-width: 0;
 }
 
+/* Sky-blue textbox borders (LC/PO Account Application + its data-entry popouts) */
+body[data-page="lcpo-account-application"],
+body[data-page="lc-banks"],
+body[data-page="lc-more-info"] {
+  --tf-skyblue-border: #87ceeb;
+  --bs-input-border: var(--tf-skyblue-border);
+}
+
 /* ===================================================================
    OVERDRAFT-STYLE FORM CONTROLS FOR LC FORMS
    Mimicking the overdraft application form styling
@@ -7141,7 +7155,9 @@ body[data-page="lcpo-account-application"] .lcpo-control {
 
 /* Apply to main LC application form */
 body[data-page="lcpo-account-application"] .form-control,
-body[data-page="lcpo-account-application"] .form-select {
+body[data-page="lcpo-account-application"] .form-select,
+body[data-page="lcpo-amendment-extension-application"] .form-control,
+body[data-page="lcpo-amendment-extension-application"] .form-select {
   padding: var(--bs-input-padding, 4px 8px);
   font-size: var(--bs-input-font-size, 11px);
   font-weight: var(--bs-input-font-weight, 600);
@@ -7156,24 +7172,30 @@ body[data-page="lcpo-account-application"] .form-select {
 }
 
 body[data-page="lcpo-account-application"] .form-control:focus,
-body[data-page="lcpo-account-application"] .form-select:focus {
-  border-color: var(--od-primary);
-  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+body[data-page="lcpo-account-application"] .form-select:focus,
+body[data-page="lcpo-amendment-extension-application"] .form-control:focus,
+body[data-page="lcpo-amendment-extension-application"] .form-select:focus {
+  border-color: var(--bs-input-border, var(--od-primary));
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.22);
   outline: none;
 }
 
-body[data-page="lcpo-account-application"] .form-control[readonly] {
+body[data-page="lcpo-account-application"] .form-control[readonly],
+body[data-page="lcpo-amendment-extension-application"] .form-control[readonly] {
   background: var(--od-secondary);
   color: var(--od-text-gray);
 }
 
 body[data-page="lcpo-account-application"] .form-control:disabled,
-body[data-page="lcpo-account-application"] .form-select:disabled {
+body[data-page="lcpo-account-application"] .form-select:disabled,
+body[data-page="lcpo-amendment-extension-application"] .form-control:disabled,
+body[data-page="lcpo-amendment-extension-application"] .form-select:disabled {
   background-color: var(--od-secondary);
   color: var(--od-text-light);
 }
 
-body[data-page="lcpo-account-application"] .form-label {
+body[data-page="lcpo-account-application"] .form-label,
+body[data-page="lcpo-amendment-extension-application"] .form-label {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -7184,7 +7206,8 @@ body[data-page="lcpo-account-application"] .form-label {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body[data-page="lcpo-account-application"] .form-label i {
+body[data-page="lcpo-account-application"] .form-label i,
+body[data-page="lcpo-amendment-extension-application"] .form-label i {
   font-size: 12px;
 }
 
@@ -7234,8 +7257,8 @@ body[data-page="lc-banks"] .form-control:focus,
 body[data-page="lc-banks"] .form-select:focus,
 body[data-page="lc-more-info"] .form-control:focus,
 body[data-page="lc-more-info"] .form-select:focus {
-  border-color: var(--od-primary);
-  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+  border-color: var(--bs-input-border, var(--od-primary));
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.22);
   outline: none;
 }
 
@@ -7329,15 +7352,9 @@ body[data-page="lc-more-info"] .card-header {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* Sales Contract Registration - Modern Header Styles */
+/* Sales Contract Registration - hide in-form header (dashboard modal already provides window header) */
 body[data-page="sales-contract-registration"] .elc-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  color: #ffffff;
-  border-radius: 0.5rem 0.5rem 0 0;
+  display: none !important;
 }
 
 body[data-page="sales-contract-registration"] .elc-title {
@@ -7361,10 +7378,21 @@ body[data-page="sales-contract-registration"] .elc-fields {
 }
 
 body[data-page="sales-contract-registration"] .elc-row {
-  display: grid;
-  grid-template-columns: 155px minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: stretch;
+}
+
+body[data-page="sales-contract-registration"] .elc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+body[data-page="sales-contract-registration"] .elc-field--span-all {
+  grid-column: 1 / -1;
 }
 
 body[data-page="sales-contract-registration"] .elc-label {
@@ -7401,6 +7429,201 @@ body[data-page="sales-contract-registration"] .elc-desc {
   min-width: 0;
 }
 
+body[data-page="sales-contract-registration"] .documents-panel #RequestedBy.elc-id {
+  max-width: 100px;
+  flex: 0 0 100px;
+}
+
+body[data-page="sales-contract-registration"] .documents-panel #RequestedByName.elc-desc {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Behind The Scene field width consistency */
+body[data-page="sales-contract-registration"] .elc-bts #CreatedBy,
+body[data-page="sales-contract-registration"] .elc-bts #ModifiedBy,
+body[data-page="sales-contract-registration"] .elc-bts #ApprovedBy,
+body[data-page="sales-contract-registration"] .elc-bts #RejectedBy {
+  width: 100%;
+  max-width: 320px;
+}
+
+body[data-page="sales-contract-registration"] .elc-bts #CreatedOn,
+body[data-page="sales-contract-registration"] .elc-bts #ModifiedOn,
+body[data-page="sales-contract-registration"] .elc-bts #ApprovedOn,
+body[data-page="sales-contract-registration"] .elc-bts #RejectedOn {
+  width: 100%;
+  max-width: 220px;
+}
+
+/* Sales Contract Registration - match LCPO overdraft-style form controls */
+body[data-page="sales-contract-registration"] .form-control,
+body[data-page="sales-contract-registration"] .form-select {
+  padding: var(--bs-input-padding, 4px 8px);
+  font-size: var(--bs-input-font-size, 11px);
+  font-weight: var(--bs-input-font-weight, 600);
+  border: 1px solid var(--bs-input-border, var(--od-border));
+  border-radius: var(--bs-input-radius, var(--od-radius));
+  color: var(--od-text-dark);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.4;
+  transition: var(--od-transition);
+  min-height: var(--bs-input-height, 0);
+  text-transform: none;
+}
+
+body[data-page="sales-contract-registration"] .form-control:focus,
+body[data-page="sales-contract-registration"] .form-select:focus {
+  border-color: var(--od-primary);
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+  outline: none;
+}
+
+body[data-page="sales-contract-registration"] .form-control[readonly] {
+  background: var(--od-secondary);
+  color: var(--od-text-gray);
+}
+
+body[data-page="sales-contract-registration"] .form-control:disabled,
+body[data-page="sales-contract-registration"] .form-select:disabled {
+  background-color: var(--od-secondary);
+  color: var(--od-text-light);
+}
+
+body[data-page="sales-contract-registration"] .elc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--od-primary);
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="sales-contract-registration"] .form-label.elc-label {
+  margin-bottom: 0;
+}
+
+body[data-page="sales-contract-registration"] .elc-label i {
+  font-size: 12px;
+  width: 12px;
+  text-align: center;
+}
+
+body[data-page="sales-contract-registration"] .elc-input-group .btn {
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: var(--od-radius);
+  line-height: 1.4;
+}
+
+/* Sales Contract Registration uses no left nav: switch to a 2-column shell (content/actions) */
+body[data-page="sales-contract-registration"] .cm-shell-form {
+  grid-template-columns: minmax(0, 1fr) clamp(160px, 13vw, 200px);
+}
+
+body[data-page="sales-contract-registration"] .cm-legacy-content {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body[data-page="sales-contract-registration"] .cm-legacy-actions {
+  grid-column: 2;
+  align-self: stretch;
+}
+
+/* Keep Workflow (Approve/Reject) in place; move the main action group to bottom-right */
+body[data-page="sales-contract-registration"] .cm-legacy-actions__group:nth-of-type(2) {
+  margin-top: auto;
+  align-items: flex-end;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action {
+  width: 100%;
+  padding: 7px 10.4px;
+  border-radius: var(--od-radius);
+  font-size: 12px;
+  font-weight: bold;
+  border: 1px solid var(--od-border);
+  background: var(--od-white);
+  color: var(--od-text-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: var(--od-transition);
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--od-shadow-sm);
+}
+
+/* Match LC/PO action button color coding */
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="view"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="show-image"] {
+  color: #3498DB;
+  border-color: #3498DB;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="view"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="show-image"]:hover:not(:disabled) {
+  background: #3498DB;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="add"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="save"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="approve"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="add"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="save"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="approve"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="edit"] {
+  color: #F39C12;
+  border-color: #F39C12;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="edit"]:hover:not(:disabled) {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="delete"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="cancel"],
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="reject"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="delete"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-action="cancel"]:hover:not(:disabled),
+body[data-page="sales-contract-registration"] .elc-legacy-action[data-scr-workflow="reject"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+body[data-page="sales-contract-registration"] .elc-legacy-action .bi {
+  width: 12px;
+  text-align: center;
+  color: currentColor;
+}
+
 /* Modern Label Styling with Icons for LC Forms */
 body[data-page="lcpo-account-application"] .lcpo-label,
 body[data-page="lc-banks"] .lc-label,
@@ -7424,6 +7647,7 @@ body[data-page="lc-more-info"] .lc-label i {
 
 /* Overdraft-like layout primitives for LC forms */
 body[data-page="lcpo-account-application"] .form-grid.two-col,
+body[data-page="lcpo-amendment-extension-application"] .form-grid.two-col,
 body[data-page="lc-banks"] .form-grid.two-col,
 body[data-page="lc-more-info"] .form-grid.two-col {
   display: grid;
@@ -7431,7 +7655,62 @@ body[data-page="lc-more-info"] .form-grid.two-col {
   gap: 12px 16px;
 }
 
+body[data-page="lcpo-amendment-extension-application"] .form-grid.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+}
+
+/* Legacy ELC grids: after JS wraps label/control pairs into .elc-field, render as a 3-column panel grid */
+body[data-page="lcpo-amendment-extension-application"] .elc-form-grid.elc-form-grid--two {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+}
+
+@media (max-width: 992px) {
+  body[data-page="lcpo-amendment-extension-application"] .elc-form-grid.elc-form-grid--two {
+    grid-template-columns: 1fr;
+  }
+}
+
+body[data-page="lcpo-amendment-extension-application"] .elc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .elc-field--span-all {
+  grid-column: 1 / -1;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .elc-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--od-primary);
+  margin: 0 0 3px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .elc-label i {
+  font-size: 12px;
+  color: var(--od-primary);
+}
+
+@media (max-width: 992px) {
+  body[data-page="lcpo-amendment-extension-application"] .form-grid.three-col {
+    grid-template-columns: 1fr;
+  }
+}
+
 body[data-page="lcpo-account-application"] .form-control-group,
+body[data-page="lcpo-amendment-extension-application"] .form-control-group,
 body[data-page="lc-banks"] .form-control-group,
 body[data-page="lc-more-info"] .form-control-group {
   display: flex;
@@ -7440,24 +7719,27 @@ body[data-page="lc-more-info"] .form-control-group {
 }
 
 body[data-page="lcpo-account-application"] .form-control-group.full-row,
+body[data-page="lcpo-amendment-extension-application"] .form-control-group.full-row,
 body[data-page="lc-banks"] .form-control-group.full-row,
 body[data-page="lc-more-info"] .form-control-group.full-row {
   grid-column: 1 / -1;
 }
 
 body[data-page="lcpo-account-application"] .input-segmented,
+body[data-page="lcpo-amendment-extension-application"] .input-segmented,
 body[data-page="lc-banks"] .input-segmented,
 body[data-page="lc-more-info"] .input-segmented {
   display: flex;
   align-items: center;
   gap: 0;
-  border: 1px solid var(--od-border);
+  border: 1px solid var(--bs-input-border, var(--od-border));
   border-radius: var(--od-radius);
   overflow: hidden;
   background: var(--od-white);
 }
 
 body[data-page="lcpo-account-application"] .input-segmented .segment-id,
+body[data-page="lcpo-amendment-extension-application"] .input-segmented .segment-id,
 body[data-page="lc-banks"] .input-segmented .segment-id,
 body[data-page="lc-more-info"] .input-segmented .segment-id {
   flex: 0 0 120px;
@@ -7468,6 +7750,7 @@ body[data-page="lc-more-info"] .input-segmented .segment-id {
 }
 
 body[data-page="lcpo-account-application"] .input-segmented .segment-desc,
+body[data-page="lcpo-amendment-extension-application"] .input-segmented .segment-desc,
 body[data-page="lc-banks"] .input-segmented .segment-desc,
 body[data-page="lc-more-info"] .input-segmented .segment-desc {
   flex: 1;
@@ -7478,15 +7761,17 @@ body[data-page="lc-more-info"] .input-segmented .segment-desc {
 }
 
 body[data-page="lcpo-account-application"] .input-segmented .segment-divider,
+body[data-page="lcpo-amendment-extension-application"] .input-segmented .segment-divider,
 body[data-page="lc-banks"] .input-segmented .segment-divider,
 body[data-page="lc-more-info"] .input-segmented .segment-divider {
   width: 1px;
   height: 20px;
-  background: var(--od-border);
+  background: var(--bs-input-border, var(--od-border));
   flex: none;
 }
 
 body[data-page="lcpo-account-application"] .btn-inline-search,
+body[data-page="lcpo-amendment-extension-application"] .btn-inline-search,
 body[data-page="lc-banks"] .btn-inline-search,
 body[data-page="lc-more-info"] .btn-inline-search {
   background: var(--od-primary);
@@ -7503,6 +7788,7 @@ body[data-page="lc-more-info"] .btn-inline-search {
 }
 
 body[data-page="lcpo-account-application"] .btn-inline-search:hover,
+body[data-page="lcpo-amendment-extension-application"] .btn-inline-search:hover,
 body[data-page="lc-banks"] .btn-inline-search:hover,
 body[data-page="lc-more-info"] .btn-inline-search:hover {
   background: var(--od-primary-dark);
@@ -7510,18 +7796,20 @@ body[data-page="lc-more-info"] .btn-inline-search:hover {
 }
 
 body[data-page="lcpo-account-application"] .input-segmented .btn-inline-search,
+body[data-page="lcpo-amendment-extension-application"] .input-segmented .btn-inline-search,
 body[data-page="lc-banks"] .input-segmented .btn-inline-search,
 body[data-page="lc-more-info"] .input-segmented .btn-inline-search {
   border-radius: 0;
   border: none;
-  border-left: 1px solid var(--od-border);
+  border-left: 1px solid var(--bs-input-border, var(--od-border));
 }
 
 body[data-page="lcpo-account-application"] .input-segmented:focus-within,
+body[data-page="lcpo-amendment-extension-application"] .input-segmented:focus-within,
 body[data-page="lc-banks"] .input-segmented:focus-within,
 body[data-page="lc-more-info"] .input-segmented:focus-within {
-  border-color: var(--od-primary);
-  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+  border-color: var(--bs-input-border, var(--od-primary));
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.22);
 }
 
 /* Buttons for LC forms */
@@ -7549,6 +7837,21 @@ body[data-page="lc-banks"] .btn-primary:hover,
 body[data-page="lc-more-info"] .btn-primary:hover {
   background-color: var(--od-primary-dark);
   border-color: var(--od-primary-dark);
+}
+
+/* LC/PO Account Application popout maximize support */
+body[data-page="lcpo-account-application"] .modal-dialog.is-maximized .lcpo-popout-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  display: flex;
+}
+
+body[data-page="lcpo-account-application"] .modal-dialog.is-maximized .lcpo-popout-iframe {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
 }
 
 /* Checkboxes */
@@ -7622,7 +7925,9 @@ body[data-page="lc-banks"] input[readonly] {
    =================================================================== */
 
 /* Main application action buttons */
-body[data-page="lcpo-account-application"] .lcpo-legacy-action {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action,
+body[data-page="lcpo-account-application"] .elc-legacy-action,
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action {
   width: 100%;
   padding: 7px 10.4px;
   border-radius: var(--od-radius);
@@ -7640,78 +7945,160 @@ body[data-page="lcpo-account-application"] .lcpo-legacy-action {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action:hover:not(:disabled) {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: var(--od-shadow-sm);
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="view"] {
+/* Amendment/Extension uses data-elc-action instead of data-lcpo-action; map colors to match LCPO */
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="view"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="show-image"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="print"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="swift-message"] {
   color: #3498DB;
   border-color: #3498DB;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="view"]:hover:not(:disabled) {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="view"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="show-image"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="print"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="swift-message"]:hover:not(:disabled) {
   background: #3498DB;
   color: #FFFFFF;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="add"] {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="add"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="save"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="amend"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="extension"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="charges"] {
   color: #27AE60;
   border-color: #27AE60;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="add"]:hover:not(:disabled) {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="add"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="save"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="amend"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="extension"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="charges"]:hover:not(:disabled) {
   background: #27AE60;
   color: #FFFFFF;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="edit"] {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="edit"] {
   color: #F39C12;
   border-color: #F39C12;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="edit"]:hover:not(:disabled) {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="edit"]:hover:not(:disabled) {
   background: #F39C12;
   color: #FFFFFF;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="delete"] {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="delete"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="cancel"],
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="cancel-amendment"] {
   color: #E74C3C;
   border-color: #E74C3C;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="delete"]:hover:not(:disabled) {
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="delete"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="cancel"]:hover:not(:disabled),
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action[data-elc-action="cancel-amendment"]:hover:not(:disabled) {
   background: #E74C3C;
   color: #FFFFFF;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="save"] {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="view"],
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="view"] {
+  color: #3498DB;
+  border-color: #3498DB;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="view"]:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="view"]:hover:not(:disabled) {
+  background: #3498DB;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="add"],
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="add"] {
   color: #27AE60;
   border-color: #27AE60;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="save"]:hover:not(:disabled) {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="add"]:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="add"]:hover:not(:disabled) {
   background: #27AE60;
   color: #FFFFFF;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="cancel"] {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="edit"],
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="edit"] {
+  color: #F39C12;
+  border-color: #F39C12;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="edit"]:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="edit"]:hover:not(:disabled) {
+  background: #F39C12;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="delete"],
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="delete"] {
   color: #E74C3C;
   border-color: #E74C3C;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="cancel"]:hover:not(:disabled) {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="delete"]:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="delete"]:hover:not(:disabled) {
   background: #E74C3C;
   color: #FFFFFF;
 }
 
-body[data-page="lcpo-account-application"] .lcpo-legacy-action:disabled {
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="save"],
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="save"] {
+  color: #27AE60;
+  border-color: #27AE60;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="save"]:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="save"]:hover:not(:disabled) {
+  background: #27AE60;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="cancel"],
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="cancel"] {
+  color: #E74C3C;
+  border-color: #E74C3C;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action[data-lcpo-action="cancel"]:hover:not(:disabled),
+body[data-page="lcpo-account-application"] .elc-legacy-action[data-lcpo-action="cancel"]:hover:not(:disabled) {
+  background: #E74C3C;
+  color: #FFFFFF;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-legacy-action:disabled,
+body[data-page="lcpo-account-application"] .elc-legacy-action:disabled,
+body[data-page="lcpo-amendment-extension-application"] .lcpo-legacy-action:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+body[data-page="lcpo-account-application"] .elc-legacy-action .bi {
+  width: 12px;
+  text-align: center;
+  color: currentColor;
 }
 
 /* LC More Info action buttons */
-body[data-page="lc-more-info"] .lc-actions .btn {
+body[data-page="lc-more-info"] .lc-actions .btn,
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action {
   width: 100%;
   padding: 7px 8px;
   border-radius: var(--od-radius);
@@ -7729,78 +8116,99 @@ body[data-page="lc-more-info"] .lc-actions .btn {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: var(--od-shadow-sm);
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="add"] {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="add"],
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="add"] {
   color: #27AE60;
   border-color: #27AE60;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="add"]:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="add"]:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="add"]:hover:not(:disabled) {
   background: #27AE60;
   color: #FFFFFF;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="edit"] {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="edit"],
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="edit"] {
   color: #F39C12;
   border-color: #F39C12;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="edit"]:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="edit"]:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="edit"]:hover:not(:disabled) {
   background: #F39C12;
   color: #FFFFFF;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="delete"] {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="delete"],
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="delete"] {
   color: #E74C3C;
   border-color: #E74C3C;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="delete"]:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="delete"]:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="delete"]:hover:not(:disabled) {
   background: #E74C3C;
   color: #FFFFFF;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="save"] {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="save"],
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="save"] {
   color: #27AE60;
   border-color: #27AE60;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="save"]:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="save"]:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="save"]:hover:not(:disabled) {
   background: #27AE60;
   color: #FFFFFF;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="cancel"] {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="cancel"],
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="cancel"] {
   color: #E74C3C;
   border-color: #E74C3C;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="cancel"]:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="cancel"]:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="cancel"]:hover:not(:disabled) {
   background: #E74C3C;
   color: #FFFFFF;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="back"] {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="back"],
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="back"] {
   color: #2C3E50;
   border-color: #2C3E50;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn[data-action="back"]:hover:not(:disabled) {
+body[data-page="lc-more-info"] .lc-actions .btn[data-action="back"]:hover:not(:disabled),
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action[data-action="back"]:hover:not(:disabled) {
   background: #2C3E50;
   color: #FFFFFF;
 }
 
-body[data-page="lc-more-info"] .lc-actions .btn:disabled {
+body[data-page="lc-more-info"] .lc-actions .btn:disabled,
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+body[data-page="lc-more-info"] .lc-actions .elc-legacy-action .bi {
+  width: 12px;
+  text-align: center;
+  color: currentColor;
 }
 
 /* LC Banks action buttons */
-body[data-page="lc-banks"] .lc-actions .btn {
+body[data-page="lc-banks"] .lc-actions .btn,
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action {
   width: 100%;
   padding: 7px 8px;
   border-radius: var(--od-radius);
@@ -7818,74 +8226,94 @@ body[data-page="lc-banks"] .lc-actions .btn {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: var(--od-shadow-sm);
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="add"] {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="add"],
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="add"] {
   color: #27AE60;
   border-color: #27AE60;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="add"]:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="add"]:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="add"]:hover:not(:disabled) {
   background: #27AE60;
   color: #FFFFFF;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="edit"] {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="edit"],
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="edit"] {
   color: #F39C12;
   border-color: #F39C12;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="edit"]:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="edit"]:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="edit"]:hover:not(:disabled) {
   background: #F39C12;
   color: #FFFFFF;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="delete"] {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="delete"],
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="delete"] {
   color: #E74C3C;
   border-color: #E74C3C;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="delete"]:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="delete"]:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="delete"]:hover:not(:disabled) {
   background: #E74C3C;
   color: #FFFFFF;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="save"] {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="save"],
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="save"] {
   color: #27AE60;
   border-color: #27AE60;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="save"]:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="save"]:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="save"]:hover:not(:disabled) {
   background: #27AE60;
   color: #FFFFFF;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="cancel"] {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="cancel"],
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="cancel"] {
   color: #E74C3C;
   border-color: #E74C3C;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="cancel"]:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="cancel"]:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="cancel"]:hover:not(:disabled) {
   background: #E74C3C;
   color: #FFFFFF;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="back"] {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="back"],
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="back"] {
   color: #2C3E50;
   border-color: #2C3E50;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn[data-action="back"]:hover:not(:disabled) {
+body[data-page="lc-banks"] .lc-actions .btn[data-action="back"]:hover:not(:disabled),
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action[data-action="back"]:hover:not(:disabled) {
   background: #2C3E50;
   color: #FFFFFF;
 }
 
-body[data-page="lc-banks"] .lc-actions .btn:disabled {
+body[data-page="lc-banks"] .lc-actions .btn:disabled,
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+body[data-page="lc-banks"] .lc-actions .elc-legacy-action .bi {
+  width: 12px;
+  text-align: center;
+  color: currentColor;
 }
 
 /* Export Letter Of Credit (Trade Finance) */
@@ -8193,6 +8621,43 @@ body[data-page="purchase-order-application"] .elc-sectionbar {
   padding: 0.2rem 0.55rem;
   margin: 0.3rem 0;
 }
+
+/* SCR: collapsible BTS header (button) */
+body[data-page="sales-contract-registration"] .elc-sectionbar.elc-sectionbar--toggle {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+body[data-page="sales-contract-registration"] .elc-sectionbar.elc-sectionbar--toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 2px;
+}
+
+body[data-page="sales-contract-registration"] .elc-sectionbar.elc-sectionbar--toggle .scr-bts-caret {
+  display: inline-flex;
+  align-items: center;
+}
+
+body[data-page="sales-contract-registration"] .elc-sectionbar.elc-sectionbar--toggle .scr-bts-caret .bi-caret-up-fill {
+  display: none;
+}
+
+body[data-page="sales-contract-registration"] button.elc-sectionbar--toggle[aria-expanded="true"] .scr-bts-caret .bi-caret-down-fill {
+  display: none;
+}
+
+body[data-page="sales-contract-registration"] button.elc-sectionbar--toggle[aria-expanded="true"] .scr-bts-caret .bi-caret-up-fill {
+  display: inline-block;
+}
+
+body[data-page="sales-contract-registration"] .elc-sectionbar.elc-sectionbar--toggle .bi {
+  color: #ffffff;
+}
 body[data-page="export-letter-of-credit"] .elc-form-grid,
 body[data-page="lcpo-amendment-extension-application"] .elc-form-grid,
 body[data-page="forex-permit-request"] .elc-form-grid,
@@ -8211,6 +8676,16 @@ body[data-page="advance-payment-maintenance"] .elc-form-grid--two,
 body[data-page="sales-contract-registration"] .elc-form-grid--two,
 body[data-page="purchase-order-application"] .elc-form-grid--two {
   grid-template-columns: 155px minmax(0, 1fr) 155px minmax(0, 1fr);
+}
+
+/* SCR: stacked labels (override the shared 4-col label/control grid) */
+body[data-page="sales-contract-registration"] .elc-form-grid {
+  align-items: start;
+}
+
+body[data-page="sales-contract-registration"] .elc-form-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
 }
 
 body[data-page="export-letter-of-credit"] .elc-form-grid--one,
@@ -8834,6 +9309,37 @@ body[data-page="lcpo-account-application"] .lcpo-behind__title {
   font-weight: 700;
   padding: 0.35rem 0.75rem;
   font-size: 0.86rem;
+}
+
+body[data-page="lcpo-account-application"] button.lcpo-behind__title {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+body[data-page="lcpo-account-application"] button.lcpo-behind__title:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-bts-caret {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #ffffff;
+}
+
+body[data-page="lcpo-account-application"] .lcpo-bts-caret .bi-caret-up-fill {
+  display: none;
+}
+
+body[data-page="lcpo-account-application"] button.lcpo-behind__title[aria-expanded="true"] .lcpo-bts-caret .bi-caret-down-fill {
+  display: none;
+}
+
+body[data-page="lcpo-account-application"] button.lcpo-behind__title[aria-expanded="true"] .lcpo-bts-caret .bi-caret-up-fill {
+  display: inline-block;
 }
 
 body[data-page="lcpo-account-application"] .lcpo-behind__body {

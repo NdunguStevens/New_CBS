@@ -11,111 +11,119 @@
   <link rel="stylesheet" href="./static-data.css" />
 </head>
 
-<body class="client-maintenance custodian copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body class="custodian copilot-theme">
+  <div class="window">
+    <div class="main-container">
+      <section class="form-content" aria-label="Custodian Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
+        <form id="custodian-form" autocomplete="off" novalidate>
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-shield-person"></i> Custodian Information</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
+          </div>
 
-  <div class="cm-workspace">
-    <form id="custodian-form" class="cm-shell-form cm-shell-form--two-column" autocomplete="off" novalidate>
+          <div class="collapsible-section" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px 0 rgba(60, 60, 60, 0.06); padding: 32px 24px;">
 
-      <section class="cm-legacy-content">
-        <section class="card-surface p-3">
-          <header class="d-flex align-items-center justify-content-between mb-2">
-            <h3 class="section-title mb-0">Custodian</h3>
-            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
-          </header>
-
-          <div class="cp-panel">
-            <div class="cp-fields-grid" style="grid-template-columns: 1fr;">
-              <div class="cbs-field cm-compact-field">
-                <label class="cbs-label required" for="CustodianID">Custodian ID</label>
-                <div class="d-flex align-items-center gap-2">
-                  <input type="text" class="form-control" id="CustodianID" name="CustodianID" required data-always-enabled
-                    style="max-width: 180px;" />
-                  <input type="text" class="form-control" id="CustodianName" name="CustodianName" data-always-enabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Search custodian" data-always-enabled data-custodian-action="search">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="CustodianID">Custodian ID</label>
+              <div class="d-flex gap-1 flex-grow-1">
+                <input type="text" class="bs-input-text" id="CustodianID" name="CustodianID" required data-always-enabled />
+                <button class="btn-lookup" type="button" aria-label="Search custodian" data-always-enabled data-custodian-action="search">
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
-
-              <div class="cbs-field cm-compact-field" style="max-width: 520px;">
-                <label class="cbs-label required" for="Department">Department</label>
-                <select class="form-select" id="Department" name="Department" required>
-                  <option value="" selected>--Select--</option>
-                  <option>Operations</option>
-                  <option>Finance</option>
-                  <option>IT</option>
-                </select>
-              </div>
-
-              <div class="cbs-field cm-compact-field" style="max-width: 520px;">
-                <label class="cbs-label" for="Section">Section</label>
-                <select class="form-select" id="Section" name="Section">
-                  <option value="" selected>--Select--</option>
-                  <option>Section A</option>
-                  <option>Section B</option>
-                </select>
-              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="CustodianName">Custodian Name</label>
+              <input type="text" class="bs-input-text" id="CustodianName" name="CustodianName" data-always-enabled />
             </div>
           </div>
-        </section>
 
-        <div class="cm-scroll-region">
-          <section class="card-surface p-3 mt-2">
-            <header class="d-flex align-items-center justify-content-between mb-2">
-              <h3 class="section-title mb-0">Behind The Scene</h3>
-            </header>
-
-            <div class="cp-fields-grid cp-fields-grid--audit">
-              <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="CreatedBy">Created By</label>
-                <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" />
-              </div>
-              <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" />
-              </div>
-              <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="CreatedOn">Created On</label>
-                <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" />
-              </div>
-              <div class="cbs-field cm-compact-field">
-                <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" />
-              </div>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="Department">Department</label>
+              <select class="bs-select" id="Department" name="Department" required>
+                <option value="" selected>--Select--</option>
+              </select>
             </div>
+            <div class="col">
+              <label class="bs-label" for="Section">Section</label>
+              <select class="bs-select" id="Section" name="Section">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+          </div>
 
-            <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
-          </section>
-        </div>
+          </div>
+
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-eye"></i> Behind The Scene</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
+          </div>
+
+          <div class="collapsible-section audit-section" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px 0 rgba(60, 60, 60, 0.06); padding: 32px 24px;">
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="CreatedBy">Created By</label>
+              <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" disabled />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="ModifiedBy">Modified By</label>
+              <input type="text" class="bs-input-text audit-input" id="ModifiedBy" name="ModifiedBy" disabled />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="CreatedOn">Created On</label>
+              <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" disabled />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="ModifiedOn">Modified On</label>
+              <input type="text" class="bs-input-text audit-input" id="ModifiedOn" name="ModifiedOn" disabled />
+            </div>
+          </div>
+
+          </div>
+
+          <div id="formToast"
+            class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4 d-none"
+            role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 9999; min-width: 260px;">
+            <div class="d-flex">
+              <div class="toast-body" id="formToastBody"></div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"
+                aria-label="Close"></button>
+            </div>
+          </div>
+        </form>
+
+        <aside class="action-panel" aria-label="Actions">
+          <div class="action-buttons">
+            <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+            <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
+            <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i> Edit</button>
+            <button type="button" class="btn-action" data-custodian-action="delete"><i class="bi bi-trash"></i> Delete</button>
+            <button type="button" class="btn-action" data-custodian-action="save" disabled><i class="bi bi-save"></i> Save</button>
+            <button type="button" class="btn-action" data-custodian-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
+          </div>
+        </aside>
+
       </section>
-
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <div class="cp-actions">
-            <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Add">Add</button>
-            <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
-            <button type="button" class="cm-shell__action" data-custodian-action="delete">Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-custodian-action="save">Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" data-custodian-action="cancel">Cancel</button>
-          </div>
-        </div>
-      </aside>
-    </form>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>
   <script src="../../assets/js/auth/auth.service.js"></script>
   <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/services/static-data/staticDataService.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/pages/static-data/custodian.js"></script>
 </body>

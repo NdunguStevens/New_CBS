@@ -1,190 +1,749 @@
-/* Client Limit Verification - strictly mapping Image fields */
-(async function () {
-    const { ServiceLoader } = window;
+// Client Limit Verification - Kairo Banking Application
 
-    // Load necessary services
-    await ServiceLoader.loadCore();
-    await ServiceLoader.loadLimitsCollateralService();
+// ========== STATE MANAGEMENT ==========
+let currentRecord = null;
+let isVerified = false;
+let branchMap = {}; // Cache for branch lookups
 
-    const LimitsCollateralService = window.LimitsCollateralService;
+// ========== INITIALIZATION ==========
+document.addEventListener('DOMContentLoaded', function() {
+  initializeForm();
+  setupEventListeners();
+  enableActionButtons();
+  loadWorkflowTypeId();
+});
 
-    // Form State
-    let currentMode = 'VIEW';
-    let currentData = null;
+function initializeForm() {
+  // Clear all fields on initialization
+  clearForm();
+  
+  // Load current user's branch
+  loadUserBranch();
+}
 
-    // DOM References
-    const els = {
-        branchId: document.getElementById('branchId'),
-        branchName: document.getElementById('branchName'),
-        workflowTypeId: document.getElementById('workflowTypeId'),
-        workflowTypeName: document.getElementById('workflowTypeName'),
-        applicationId: document.getElementById('applicationId'),
-        applicationDate: document.getElementById('applicationDate'),
-        clientId: document.getElementById('clientId'),
+function loadUserBranch() {
+  // Auto-populate branch from session
+  const branchId = getCurrentBranchId();
+  const branchName = getCurrentBranchName();
+  
+  document.getElementById('branchId').value = branchId;
+  document.getElementById('branchName').value = branchName;
+  
+  // Cache the current branch
+  branchMap[branchId] = branchName;
+  
+  showStatus('Branch loaded from session', 'success');
+}
 
-        // BTS
-        loanType: document.getElementById('loanType'),
-        createdBy: document.getElementById('createdBy'),
-        verifiedBy: document.getElementById('verifiedBy'),
-        createdOn: document.getElementById('createdOn'),
-        verifiedOn: document.getElementById('verifiedOn'),
+function loadWorkflowTypeId() {
+  // This would typically come from a configuration or API
+  // Leaving blank to be populated dynamically
+  document.getElementById('workflowTypeId').value = '';
+}
 
-        // Actions
-        btnView: document.getElementById('btnView'),
-        btnVerify: document.getElementById('btnVerify'),
-        btnCancel: document.getElementById('btnCancel'),
-        btnPrevious: document.getElementById('btnPrevious'),
-        btnNext: document.getElementById('btnNext'),
+function setupEventListeners() {
+  // Form submit prevention
+  document.getElementById('clientLimitVerificationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+  });
 
-        // UI Helpers
-        toast: document.getElementById('formToast')
-    };
-
-    // --- Logic ---
-
-    function switchMode(mode) {
-        currentMode = mode.toUpperCase();
-        console.log(`📋 Mode switched to: ${currentMode}`);
-
-        const isView = currentMode === 'VIEW';
-        const hasData = !!currentData;
-        const isVerified = els.verifiedBy?.value && els.verifiedOn?.value;
-
-        // Button States
-        if (els.btnVerify) els.btnVerify.disabled = !hasData || isVerified;
-        if (els.btnCancel) els.btnCancel.disabled = !hasData;
-
-        // Field editability (based on legacy image, usually view mode is for loading)
-        const fields = [els.workflowTypeId, els.applicationId, els.applicationDate, els.clientId];
-        fields.forEach(f => {
-            if (!f) return;
-            if (isVerified) {
-                f.setAttribute('readonly', 'true');
-            } else {
-                f.removeAttribute('readonly');
-            }
-        });
+  // Auto-populate fields when application is selected
+  document.getElementById('applicationId').addEventListener('blur', function() {
+    if (this.value.trim()) {
+      loadApplicationDetails(this.value.trim());
     }
+  });
 
-    async function loadApplicationData() {
-        const appId = els.applicationId.value.trim();
-        if (!appId) {
-            showMessage('Please enter an Application ID', 'warning');
-            return;
-        }
-
-        showMessage('Loading application data...', 'info');
-
-        const requestData = {
-            ModuleID: els.workflowTypeId.value || "7240",
-            OurBranchID: els.branchId.value || "0325",
-            LogInBranchID: els.branchId.value || "0325",
-            ApplicationID: appId,
-            OperatorID: "WEB_PORTAL"
-        };
-
-        try {
-            const result = await LimitsCollateralService.getWFAdvAppVerification(requestData);
-            if (result.success && result.data) {
-                const details = result.data.Details || [];
-                const details01 = result.data.Details01 || [];
-
-                if (details.length > 0 || details01.length > 0) {
-                    const data = details[0] || details01[0];
-                    currentData = data;
-                    mapToUI(data);
-                    switchMode('VIEW');
-                    showMessage('Data loaded.', 'success');
-                } else {
-                    showMessage('No data found for this ID.', 'warning');
-                    clearBTS();
-                }
-            } else {
-                showMessage(result.message || 'Failed to load data.', 'error');
-                clearBTS();
-            }
-        } catch (err) {
-            showMessage('Error loading application: ' + err.message, 'error');
-            clearBTS();
-        }
-    }
-
-    function mapToUI(d) {
-        if (els.applicationId) els.applicationId.value = d.ApplicationID || '';
-        if (els.applicationDate) els.applicationDate.value = d.ApplicationDate || d.AppDate || '';
-        if (els.clientId) els.clientId.value = d.ClientID || d.CustID || '';
-        if (els.loanType) els.loanType.value = d.LoanType || d.ProductName || '';
-        if (els.createdBy) els.createdBy.value = d.CreatedBy || d.MakerID || '';
-        if (els.createdOn) els.createdOn.value = formatDT(d.CreatedOn || d.MakerDate);
-        if (els.verifiedBy) els.verifiedBy.value = d.VerifiedBy || d.CheckerID || '';
-        if (els.verifiedOn) els.verifiedOn.value = formatDT(d.VerifiedOn || d.CheckerDate);
-    }
-
-    function clearBTS() {
-        currentData = null;
-        [els.loanType, els.createdBy, els.verifiedBy, els.createdOn, els.verifiedOn].forEach(f => {
-            if (f) f.value = '';
-        });
-        switchMode('VIEW');
-    }
-
-    function formatDT(str) {
-        if (!str) return '';
-        const d = new Date(str);
-        if (isNaN(d.getTime())) return str;
-        return d.toLocaleString('en-US', {
-            year: 'numeric', month: '2-digit', day: '2-digit',
-            hour: '2-digit', minute: '2-digit', second: '2-digit'
-        });
-    }
-
-    function showMessage(msg, type = 'info') {
-        if (!els.toast) return;
-        els.toast.innerText = msg;
-        els.toast.className = `alert-message ${type}`;
-        els.toast.style.display = 'block';
-        setTimeout(() => els.toast.style.display = 'none', 3000);
-    }
-
-    async function handleVerify() {
-        if (!currentData) return;
-        if (!confirm('Verify this application?')) return;
-
-        showMessage('Verifying...', 'info');
-        // Logic for verification API call...
-        setTimeout(() => {
-            const now = new Date();
-            els.verifiedBy.value = "SYSTEM";
-            els.verifiedOn.value = formatDT(now);
-            switchMode('VIEW');
-            showMessage('Verified successfully.', 'success');
-        }, 1000);
-    }
-
-    function handleCancel() {
-        if (currentData && !confirm('Clear form?')) return;
-        currentData = null;
-        document.querySelectorAll('.form-content input:not([readonly])').forEach(i => i.value = '');
-        [els.loanType, els.createdBy, els.verifiedBy, els.createdOn, els.verifiedOn].forEach(f => {
-            if (f) f.value = '';
-        });
-        els.branchId.value = "0325";
-        els.workflowTypeId.value = "7240";
-        switchMode('VIEW');
-    }
-
-    // --- Init ---
-
-    document.addEventListener('DOMContentLoaded', () => {
-        if (els.btnView) els.btnView.addEventListener('click', loadApplicationData);
-        if (els.btnVerify) els.btnVerify.addEventListener('click', handleVerify);
-        if (els.btnCancel) els.btnCancel.addEventListener('click', handleCancel);
-
-        els.applicationId?.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') loadApplicationData();
-        });
-
-        switchMode('VIEW');
+  // Branch lookup on branchId input (LC/PO pattern)
+  const branchIdInput = document.getElementById('branchId');
+  const branchNameInput = document.getElementById('branchName');
+  
+  if (branchIdInput && branchNameInput) {
+    // Auto-populate branch name on blur
+    branchIdInput.addEventListener('blur', fetchBranchName);
+    
+    // Also trigger on Tab key
+    branchIdInput.addEventListener('keydown', async (e) => {
+      if (e.key === 'Tab' && branchIdInput.value.trim()) {
+        await fetchBranchName();
+      }
     });
+  }
 
-})();
+  // Setup search button click handlers
+  document.querySelectorAll('[data-lookup]').forEach(button => {
+    button.addEventListener('click', function(e) {
+      e.preventDefault();
+      const lookupType = this.getAttribute('data-lookup');
+      handleLookup(lookupType);
+    });
+  });
+
+  // Modal keyboard support
+  document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('branchSearchModal');
+    if (modal && modal.style.display === 'flex') {
+      // ESC to close
+      if (e.key === 'Escape') {
+        closeBranchSearch();
+      }
+      // Enter to search
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        searchBranches();
+      }
+    }
+  });
+
+  // Enter key in search inputs
+  const searchInputs = ['searchBranchId', 'searchBranchName'];
+  searchInputs.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          searchBranches();
+        }
+      });
+    }
+  });
+
+  // Close modal when clicking outside
+  const modal = document.getElementById('branchSearchModal');
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeBranchSearch();
+      }
+    });
+  }
+}
+
+// ========== SEARCH FUNCTIONS ==========
+
+/**
+ * Get current user's branch ID from session
+ * @returns {string} Branch ID
+ */
+function getCurrentBranchId() {
+  const nimbleSessionStr = localStorage.getItem('nimble_auth_session');
+  const nimbleSession = JSON.parse(nimbleSessionStr || '{}');
+  return nimbleSession.branchID || nimbleSession.branchId || '000';
+}
+
+/**
+ * Get current user's branch name from session
+ * @returns {string} Branch name
+ */
+function getCurrentBranchName() {
+  const nimbleSessionStr = localStorage.getItem('nimble_auth_session');
+  const nimbleSession = JSON.parse(nimbleSessionStr || '{}');
+  return nimbleSession.branchName || 'HEAD OFFICE-ADMIN';
+}
+
+/**
+ * Fetch and populate branch name when branchId is entered (LC/PO pattern)
+ */
+async function fetchBranchName() {
+  const branchIdInput = document.getElementById('branchId');
+  const branchNameInput = document.getElementById('branchName');
+  
+  if (!branchIdInput || !branchNameInput) return;
+  
+  const branchId = branchIdInput.value.trim();
+  
+  if (!branchId) {
+    branchNameInput.value = '';
+    return;
+  }
+
+  // Check if it's the current user's branch
+  if (branchId === getCurrentBranchId()) {
+    branchNameInput.value = getCurrentBranchName();
+    return;
+  }
+
+  // Check cache first
+  if (branchMap[branchId]) {
+    branchNameInput.value = branchMap[branchId];
+    return;
+  }
+
+  // Fetch from API using tradeFinanceService pattern
+  try {
+    // Ensure service is available
+    if (!window.LookupService && !window.tradeFinanceService) {
+      console.error('[ClientLimitVerification] No branch lookup service available');
+      return;
+    }
+
+    let response;
+    
+    // Try tradeFinanceService first (matches LC/PO pattern)
+    if (window.tradeFinanceService?.searchBranches) {
+      response = await window.tradeFinanceService.searchBranches({
+        BankID: "00" // Get all branches
+      });
+    } 
+    // Fallback to LookupService
+    else if (window.LookupService?.getBranches) {
+      response = await window.LookupService.getBranches({ BankID: "00" });
+    }
+
+    console.log('[ClientLimitVerification] Branch lookup response:', response);
+
+    // Extract branches array from response
+    let branches = [];
+    if (Array.isArray(response)) {
+      branches = response;
+    } else if (Array.isArray(response?.data)) {
+      branches = response.data;
+    } else if (Array.isArray(response?.Details)) {
+      branches = response.Details;
+    }
+
+    console.log('[ClientLimitVerification] Extracted branches count:', branches.length);
+
+    if (branches.length > 0) {
+      // Try to match by BranchID or OurBranchID
+      const matchedBranch = branches.find(b =>
+        b.BranchID === branchId || 
+        b.OurBranchID === branchId || 
+        b.BranchCode === branchId
+      );
+
+      if (matchedBranch) {
+        // Try different field names for branch description
+        const branchName = matchedBranch.BranchName ||
+          matchedBranch.BranchDescription ||
+          matchedBranch.Description ||
+          matchedBranch.Name ||
+          matchedBranch.BranchDesc || "";
+
+        if (branchName) {
+          branchNameInput.value = branchName;
+          // Cache for future use
+          branchMap[branchId] = branchName;
+        }
+      } else {
+        console.warn('[ClientLimitVerification] No matching branch found for ID:', branchId);
+        showStatus(`Branch ${branchId} not found`, 'warning');
+      }
+    } else {
+      console.warn('[ClientLimitVerification] No branches returned from API');
+    }
+  } catch (error) {
+    console.error('[ClientLimitVerification] Error looking up branch:', error);
+    showStatus('Error loading branch details', 'error');
+  }
+}
+
+/**
+ * Handle lookup button clicks
+ * @param {string} lookupType - Type of lookup (branch, application)
+ */
+function handleLookup(lookupType) {
+  console.log('[ClientLimitVerification] Lookup requested:', lookupType);
+  
+  if (lookupType === 'branch') {
+    openBranchSearch();
+  } else if (lookupType === 'application') {
+    showStatus('Application search dialog would open here', 'info');
+    // TODO: Open application search modal
+  }
+}
+
+/**
+ * Open branch search modal
+ */
+function openBranchSearch() {
+  const modal = document.getElementById('branchSearchModal');
+  if (modal) {
+    modal.style.display = 'flex';
+    // Clear previous search
+    document.getElementById('searchBranchId').value = '';
+    document.getElementById('searchBranchName').value = '';
+    // Auto-load all branches
+    searchBranches();
+  }
+}
+
+/**
+ * Close branch search modal
+ */
+function closeBranchSearch() {
+  const modal = document.getElementById('branchSearchModal');
+  if (modal) {
+    modal.style.display = 'none';
+  }
+}
+
+/**
+ * Search branches in modal
+ */
+async function searchBranches() {
+  const resultsBody = document.getElementById('branchResultsBody');
+  const searchBranchId = document.getElementById('searchBranchId').value.trim();
+  const searchBranchName = document.getElementById('searchBranchName').value.trim();
+
+  // Show loading
+  resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">Searching...</td></tr>';
+
+  try {
+    // Ensure service is available
+    if (!window.tradeFinanceService?.searchBranches && !window.LookupService?.getBranches) {
+      resultsBody.innerHTML = '<tr><td colspan="3" class="no-results" style="color: #E74C3C;">Service not available</td></tr>';
+      return;
+    }
+
+    let response;
+    
+    // Try tradeFinanceService first
+    if (window.tradeFinanceService?.searchBranches) {
+      response = await window.tradeFinanceService.searchBranches({ BankID: "00" });
+    } else if (window.LookupService?.getBranches) {
+      response = await window.LookupService.getBranches({ BankID: "00" });
+    }
+
+    console.log('[ClientLimitVerification] Branch search response:', response);
+
+    // Extract branches array
+    let branches = [];
+    if (Array.isArray(response)) {
+      branches = response;
+    } else if (Array.isArray(response?.data)) {
+      branches = response.data;
+    } else if (Array.isArray(response?.Details)) {
+      branches = response.Details;
+    }
+
+    // Filter by search criteria
+    if (searchBranchId) {
+      const lowerSearchId = searchBranchId.toLowerCase();
+      branches = branches.filter(b => 
+        (b.OurBranchID || '').toLowerCase().includes(lowerSearchId) ||
+        (b.BranchID || '').toLowerCase().includes(lowerSearchId)
+      );
+    }
+
+    if (searchBranchName) {
+      const lowerSearchName = searchBranchName.toLowerCase();
+      branches = branches.filter(b => 
+        (b.BranchName || '').toLowerCase().includes(lowerSearchName)
+      );
+    }
+
+    // Render results
+    if (branches.length === 0) {
+      resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">No branches found</td></tr>';
+      return;
+    }
+
+    resultsBody.innerHTML = branches.map(branch => {
+      const branchId = branch.OurBranchID || branch.BranchID || '';
+      const branchName = branch.BranchName || '';
+      const regionId = branch.RegionID || '';
+      
+      return `
+        <tr onclick="selectBranch('${escapeHtml(branchId)}', '${escapeHtml(branchName)}')">
+          <td>${escapeHtml(branchId)}</td>
+          <td>${escapeHtml(branchName)}</td>
+          <td>${escapeHtml(regionId)}</td>
+        </tr>
+      `;
+    }).join('');
+
+  } catch (error) {
+    console.error('[ClientLimitVerification] Error searching branches:', error);
+    resultsBody.innerHTML = '<tr><td colspan="3" class="no-results" style="color: #E74C3C;">Error loading branches</td></tr>';
+  }
+}
+
+/**
+ * Select a branch from search results
+ * @param {string} branchId - Selected branch ID
+ * @param {string} branchName - Selected branch name
+ */
+function selectBranch(branchId, branchName) {
+  // Populate form fields
+  document.getElementById('branchId').value = branchId;
+  document.getElementById('branchName').value = branchName;
+  
+  // Cache the selection
+  branchMap[branchId] = branchName;
+  
+  // Close modal
+  closeBranchSearch();
+  
+  // Show success message
+  showStatus(`Branch ${branchId} selected`, 'success');
+}
+
+/**
+ * Escape HTML to prevent XSS
+ * @param {string} text - Text to escape
+ * @returns {string} Escaped text
+ */
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function searchBranch() {
+  showStatus('Searching for branch...', 'info');
+  
+  // In a real application, this would open a branch search modal
+  // For demonstration, simulating a branch selection
+  setTimeout(() => {
+    // Simulate branch selection
+    const sampleBranches = [
+      { id: '0101', name: 'Head Office' },
+      { id: '0102', name: 'Nairobi Branch' },
+      { id: '0103', name: 'Mombasa Branch' }
+    ];
+    
+    // For now, just show the message
+    showStatus('Branch search dialog would open here', 'info');
+    
+    // In production, a modal would open and user would select
+    // Then populate: document.getElementById('branchId').value and document.getElementById('branchName').value
+  }, 500);
+}
+
+function searchApplication() {
+  const applicationId = document.getElementById('applicationId').value.trim();
+  
+  if (!applicationId) {
+    showStatus('Please enter an Application ID', 'error');
+    return;
+  }
+  
+  showStatus('Searching for application...', 'info');
+  
+  // Simulate API call to search application
+  setTimeout(() => {
+    loadApplicationDetails(applicationId);
+  }, 500);
+}
+
+function loadApplicationDetails(applicationId) {
+  // In a real application, this would be an API call
+  // Simulating the response
+  showStatus('Loading application details...', 'info');
+  
+  // Simulate API call
+  setTimeout(() => {
+    // Sample data - in production this comes from API
+    const applicationData = {
+      applicationId: applicationId,
+      clientId: 'CL' + applicationId.substring(0, 6),
+      applicationDate: formatDate(new Date()),
+      loanType: 'Term Loan',
+      createdBy: 'ADMIN001',
+      createdOn: formatDateTime(new Date(Date.now() - 86400000)), // Yesterday
+      workflowTypeId: '7240'
+    };
+    
+    // Populate form fields
+    populateApplicationData(applicationData);
+    
+    showStatus('Application details loaded successfully', 'success');
+  }, 800);
+}
+
+function populateApplicationData(data) {
+  if (data.clientId) {
+    document.getElementById('clientId').value = data.clientId;
+  }
+  
+  if (data.applicationDate) {
+    document.getElementById('applicationDate').value = data.applicationDate;
+  }
+  
+  if (data.loanType) {
+    document.getElementById('loanType').value = data.loanType;
+  }
+  
+  if (data.createdBy) {
+    document.getElementById('createdBy').value = data.createdBy;
+  }
+  
+  if (data.createdOn) {
+    document.getElementById('createdOn').value = data.createdOn;
+  }
+  
+  if (data.workflowTypeId) {
+    document.getElementById('workflowTypeId').value = data.workflowTypeId;
+  }
+  
+}
+
+// ========== ACTION FUNCTIONS ==========
+function handleView() {
+  const applicationId = document.getElementById('applicationId').value.trim();
+  
+  if (!applicationId) {
+    showStatus('Please enter an Application ID to view', 'error');
+    return;
+  }
+  
+  showStatus('View mode activated', 'info');
+  disableFields();
+  isVerified = false;
+  
+  // Load the application details
+  loadApplicationDetails(applicationId);
+}
+
+function handleVerify() {
+  if (!validateForm()) {
+    showStatus('Please fill all required fields before verifying', 'error');
+    return;
+  }
+  
+  if (isVerified) {
+    showStatus('This application has already been verified', 'warning');
+    return;
+  }
+  
+  if (!confirm('Are you sure you want to verify this client limit application?')) {
+    return;
+  }
+  
+  showStatus('Verifying client limit application...', 'info');
+  
+  // Simulate API call for verification
+  setTimeout(() => {
+    const now = formatDateTime(new Date());
+    const currentUser = 'VERIFIER001'; // In production, get from session
+    
+    document.getElementById('verifiedBy').value = currentUser;
+    document.getElementById('verifiedOn').value = now;
+    
+    isVerified = true;
+    
+    showStatus('Client limit application verified successfully', 'success');
+    
+    // Optionally disable form after verification
+    disableFields();
+  }, 1000);
+}
+
+function handleCancel() {
+  if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+    clearForm();
+    isVerified = false;
+    showStatus('Form cleared', 'info');
+  }
+}
+
+function handleClose() {
+  if (currentRecord && !isVerified) {
+    if (!confirm('You have unverified data. Are you sure you want to close?')) {
+      return;
+    }
+  }
+  
+  // Close the window/form
+  if (window.opener) {
+    window.close();
+  } else {
+    // If opened in iframe or modal, post message to parent
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ action: 'closeModal' }, '*');
+    } else {
+      // Redirect to dashboard or previous page
+      window.history.back();
+    }
+  }
+}
+
+// ========== FORM MANAGEMENT ==========
+function enableFields() {
+  const form = document.getElementById('clientLimitVerificationForm');
+  const inputs = form.querySelectorAll('input:not([readonly])');
+  
+  inputs.forEach(input => {
+    input.disabled = false;
+  });
+  
+  // Enable search buttons
+  const searchButtons = form.querySelectorAll('.btn-search');
+  searchButtons.forEach(btn => {
+    btn.disabled = false;
+  });
+}
+
+function disableFields() {
+  const form = document.getElementById('clientLimitVerificationForm');
+  const inputs = form.querySelectorAll('input:not([readonly])');
+  
+  inputs.forEach(input => {
+    // Only disable non-readonly fields that are not search fields
+    if (!input.readOnly && input.id !== 'branchId' && input.id !== 'applicationId') {
+      input.disabled = true;
+    }
+  });
+}
+
+function enableActionButtons() {
+  // Enable all action buttons (View, Verify, Cancel, Close)
+  const actionButtons = document.querySelectorAll('.btn-action');
+  actionButtons.forEach(btn => {
+    btn.disabled = false;
+  });
+}
+
+function clearForm() {
+  const form = document.getElementById('clientLimitVerificationForm');
+  form.reset();
+  
+  // Clear all fields explicitly
+  document.getElementById('branchId').value = '';
+  document.getElementById('branchName').value = '';
+  document.getElementById('workflowTypeId').value = '';
+  document.getElementById('applicationId').value = '';
+  document.getElementById('clientId').value = '';
+  document.getElementById('applicationDate').value = '';
+  
+  // Clear Behind The Scene fields
+  document.getElementById('loanType').value = '';
+  document.getElementById('createdBy').value = '';
+  document.getElementById('createdOn').value = '';
+  document.getElementById('verifiedBy').value = '';
+  document.getElementById('verifiedOn').value = '';
+  
+  currentRecord = null;
+  isVerified = false;
+}
+
+function validateForm() {
+  const branchId = document.getElementById('branchId').value.trim();
+  const applicationId = document.getElementById('applicationId').value.trim();
+  const clientId = document.getElementById('clientId').value.trim();
+  
+  if (!branchId) {
+    showStatus('Branch ID is required', 'error');
+    return false;
+  }
+  
+  if (!applicationId) {
+    showStatus('Application ID is required', 'error');
+    return false;
+  }
+  
+  if (!clientId) {
+    showStatus('Client ID is required', 'error');
+    return false;
+  }
+  
+  return true;
+}
+
+// ========== UTILITY FUNCTIONS ==========
+function formatDate(date) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = months[date.getMonth()];
+  const year = date.getFullYear();
+  
+  return `${day} ${month} ${year}`;
+}
+
+function formatDateTime(date) {
+  const formattedDate = formatDate(date);
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  
+  return `${formattedDate} ${hours}:${minutes}`;
+}
+
+// ========== STATUS MESSAGES ==========
+function showStatus(message, type = 'info') {
+  const statusDiv = document.getElementById('statusMessage');
+  statusDiv.textContent = message;
+  statusDiv.className = `status-message ${type} show`;
+  
+  setTimeout(() => {
+    statusDiv.classList.remove('show');
+  }, 3000);
+}
+
+// ========== KEYBOARD SHORTCUTS ==========
+document.addEventListener('keydown', function(e) {
+  // Ctrl+V for Verify
+  if (e.ctrlKey && e.key === 'v') {
+    e.preventDefault();
+    handleVerify();
+  }
+  
+  // Escape to Cancel
+  if (e.key === 'Escape') {
+    handleCancel();
+  }
+  
+  // F5 for View (prevent default refresh)
+  if (e.key === 'F5') {
+    e.preventDefault();
+    handleView();
+  }
+});
+
+// ========== API INTEGRATION HELPERS ==========
+// These would be used in production to interact with backend
+
+/**
+ * Fetch application details from API
+ * @param {string} applicationId - The application ID to fetch
+ * @returns {Promise<Object>} Application data
+ */
+async function fetchApplicationFromAPI(applicationId) {
+  try {
+    // Example API call structure
+    // const response = await fetch(`/api/limits/applications/${applicationId}`);
+    // const data = await response.json();
+    // return data;
+    
+    // For now, return mock data
+    return {
+      applicationId: applicationId,
+      clientId: 'CL' + applicationId.substring(0, 6),
+      applicationDate: formatDate(new Date()),
+      loanType: 'Term Loan',
+      createdBy: 'ADMIN001',
+      createdOn: formatDateTime(new Date(Date.now() - 86400000)),
+      workflowTypeId: '7240'
+    };
+  } catch (error) {
+    console.error('Error fetching application:', error);
+    showStatus('Error loading application details', 'error');
+    return null;
+  }
+}
+
+/**
+ * Submit verification to API
+ * @param {Object} verificationData - The verification data to submit
+ * @returns {Promise<boolean>} Success status
+ */
+async function submitVerificationToAPI(verificationData) {
+  try {
+    // Example API call structure
+    // const response = await fetch('/api/limits/verify', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify(verificationData)
+    // });
+    // const result = await response.json();
+    // return result.success;
+    
+    // For now, simulate success
+    return true;
+  } catch (error) {
+    console.error('Error submitting verification:', error);
+    showStatus('Error submitting verification', 'error');
+    return false;
+  }
+}

@@ -1,36 +1,83 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
-
 <head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>User Defined Fields</title>
-	<link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-	<link rel="stylesheet" href="user-defined-fields.css" />
-	<link rel="stylesheet" href="dataentry-theme.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Defined Fields</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="user-defined-fields.css?v=20250128" />
 </head>
-
 <body>
-	<div class="udf-window" data-udf-window>
-		<div class="udf-title-bar" role="banner" aria-label="Window title bar">
-			<div class="udf-title-bar__left">
-				<span class="udf-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-				<span class="udf-title-bar__text">User Defined Fields</span>
-			</div>
-			<div class="udf-title-bar__right" aria-label="Window controls">
-				<button class="udf-title-btn" type="button" aria-label="Refresh">Ã°Å¸â€â€ž</button>
-				<button class="udf-title-btn" type="button" aria-label="Minimize">Ã¢â‚¬â€</button>
-				<button class="udf-title-btn close" type="button" aria-label="Close">Ã¢Å“â€¢</button>
-			</div>
-		</div>
-
-		<div class="udf-main" role="region" aria-label="User Defined Fields">
-			<div style="padding: 12px; color: var(--text-gray);">UDF screen placeholder.</div>
-		</div>
-	</div>
-	<script src="dataentry-utils.js"></script>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left"><i class="bi bi-sliders de-title-bar__icon"></i><span class="de-title-bar__text">User Defined Fields</span></div>
+      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">User Defined Fields</span></header>
+          <form class="de-card__body" autocomplete="off">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field"><label class="de-label" for="udf1">UDF 1</label><input id="udf1" name="udf1" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf2">UDF 2</label><input id="udf2" name="udf2" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf3">UDF 3</label><input id="udf3" name="udf3" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf4">UDF 4</label><input id="udf4" name="udf4" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf5">UDF 5</label><input id="udf5" name="udf5" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf6">UDF 6</label><input id="udf6" name="udf6" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf7">UDF 7</label><input id="udf7" name="udf7" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf8">UDF 8</label><input id="udf8" name="udf8" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf9">UDF 9</label><input id="udf9" name="udf9" type="text" class="de-input bs-input-text" /></div>
+              <div class="de-field"><label class="de-label" for="udf10">UDF 10</label><input id="udf10" name="udf10" type="text" class="de-input bs-input-text" /></div>
+            </div>
+          </form>
+        </section>
+        <section class="de-card de-card--bts" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+          </header>
+          <div class="de-card__body de-card__body--bts" id="btsBody">
+            <div class="de-audit-grid">
+              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
+              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn de-action-btn--default" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
+          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
+            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+  </div>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="dataentry-base.js?v=20250128"></script>
+  <script src="dataentry-utils.js"></script>
+  <script src="user-defined-fields.js?v=20250128"></script>
 </body>
-
 </html>
-
-

@@ -19,6 +19,18 @@
   const OLD_API_ENDPOINT = `${BASE_URL}/api/OldAPI`;
   const APP_NAME = "PROJECT_KAIRO";
 
+  // OldAPI samples commonly show: MM/DD/YYYY HH:mm:ss
+  function formatLegacyRequestTime(d = new Date()) {
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const mm = pad2(d.getMonth() + 1);
+    const dd = pad2(d.getDate());
+    const yyyy = d.getFullYear();
+    const hh = pad2(d.getHours());
+    const mi = pad2(d.getMinutes());
+    const ss = pad2(d.getSeconds());
+    return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+  }
+
   /**
    * Generic helper for Static Data screens that talk to OldAPI.
    * @param {string} formID Backend form/procedure ID (e.g. "dbo.p_SomeProc")
@@ -27,6 +39,13 @@
    */
   function postOldApi(formID, requestData = {}, appName = null) {
     const envelope = CoreApi.makeRequestEnvelope(formID, requestData, appName);
+
+    // Some procedures expect these legacy fields to be present/consistent.
+    envelope.RequestID = formID;
+    envelope.FormID = formID;
+    envelope.FormId = formID;
+    envelope.RequestTime = formatLegacyRequestTime();
+
     return CoreApi.post(OLD_API_ENDPOINT, envelope);
   }
 
@@ -122,6 +141,29 @@
     return postOldApi("dbo.p_GetThirdPartyProvider", requestData || {}, APP_NAME);
   };
 
+  svc.addEditThirdPartyProvider = function addEditThirdPartyProvider(payload) {
+    return postOldApi("dbo.p_AddEditThirdPartyProvider", payload || {}, APP_NAME);
+  };
+
+  svc.deleteThirdPartyProvider = function deleteThirdPartyProvider(payload) {
+    return postOldApi("dbo.p_DeleteThirdPartyProvider", payload || {}, APP_NAME);
+  };
+
+  // ============================
+  // Device Maintenance
+  // ============================
+  svc.getDevice = function getDevice(payload) {
+    return postOldApi("dbo.p_GetDevice", payload || {}, APP_NAME);
+  };
+
+  svc.addEditDevice = function addEditDevice(payload) {
+    return postOldApi("dbo.p_AddEditDevice", payload || {}, APP_NAME);
+  };
+
+  svc.deleteDevice = function deleteDevice(payload) {
+    return postOldApi("dbo.p_DeleteDevice", payload || {}, APP_NAME);
+  };
+
   // ============================
   // Custodian
   // ============================
@@ -132,7 +174,13 @@
       APP_NAME
     );
   };
-  
+svc.addEditCustodian = function addEditCustodian(payload) {
+    return postOldApi("dbo.P_AddEditCustodian", payload || {}, APP_NAME);
+  };
+
+  svc.deleteCustodian = function deleteCustodian(CustodianID) {
+    return postOldApi("dbo.P_DeleteCustodian", { CustodianID }, APP_NAME);
+  };
   // ============================
   // Insurance Code
   // ============================
@@ -156,5 +204,105 @@
 
   svc.deleteInsuranceCode = function deleteInsuranceCode(InsuranceCode) {
     return postOldApi("dbo.P_DeleteInsuranceCode", { InsuranceCode }, APP_NAME);
+  };
+
+  // ============================
+  // Transaction Descriptions
+  // ============================
+  svc.getTrxDescriptions = function getTrxDescriptions(requestData) {
+    return postOldApi("dbo.p_GetTrxDescriptions", requestData || {}, APP_NAME);
+  };
+
+  svc.addEditTrxDescription = function addEditTrxDescription(payload) {
+    return postOldApi("dbo.p_AddEditTrxDescriptions", payload || {}, APP_NAME);
+  };
+
+  svc.deleteTrxDescription = function deleteTrxDescription(payload) {
+    return postOldApi("dbo.p_DeleteTrxDescriptions", payload || {}, APP_NAME);
+  };
+
+  /**
+   * Fetch Transaction Types for dropdown (SystemCodes)
+   * @returns {Promise}
+   */
+  svc.getTransactionTypes = function getTransactionTypes() {
+    return postOldApi("dbo.p_v1_GetSystemCodes", { CodeID: "TransactionTypeID" }, APP_NAME);
+  };
+
+  /**
+   * Fetch Transaction Categories for dropdown (SystemCodes/UserCodeDetail)
+   * @returns {Promise}
+   */
+  svc.getTransactionCategories = function getTransactionCategories() {
+    return postOldApi("dbo.p_v1_GetSystemCodes", { CodeID: "TrxCategoryID" }, APP_NAME);
+  };
+
+  // ============================
+  // NGO Maintenance
+  // ============================
+  svc.getNGO = function getNGO(payload) {
+    return postOldApi("dbo.p_GetNGO", payload || {}, APP_NAME);
+  };
+
+  svc.addEditNGO = function addEditNGO(payload) {
+    return postOldApi("dbo.p_AddEditNGO", payload || {}, APP_NAME);
+  };
+
+  svc.deleteNGO = function deleteNGO(payload) {
+    return postOldApi("dbo.p_DeleteNGO", payload || {}, APP_NAME);
+  };
+
+  // ============================
+  // Guarantors
+  // ============================
+  svc.getGuarantors = function getGuarantors(payload) {
+    return postOldApi("dbo.p_GetGuarantors", payload || {}, APP_NAME);
+  };
+
+  svc.addEditGuarantors = function addEditGuarantors(payload) {
+    return postOldApi("dbo.p_AddEditGuarantors", payload || {}, APP_NAME);
+  };
+
+  svc.deleteGuarantors = function deleteGuarantors(payload) {
+    return postOldApi("dbo.p_DeleteGuarantors", payload || {}, APP_NAME);
+  };
+
+  // ============================
+  // Account Officers (Officers Maintenance)
+  // ============================
+  svc.getAccountOfficers = function getAccountOfficers(payload) {
+    return postOldApi("dbo.p_GetAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.addEditAccountOfficers = function addEditAccountOfficers(payload) {
+    return postOldApi("dbo.p_AddEditAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.addEditAccountOfficerDetail = function addEditAccountOfficerDetail(payload) {
+    return postOldApi("dbo.p_AddEditAccountOfficerDetail", payload || {}, APP_NAME);
+  };
+
+  svc.deleteAccountOfficers = function deleteAccountOfficers(payload) {
+    return postOldApi("dbo.p_DeleteAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  svc.resignAccountOfficers = function resignAccountOfficers(payload) {
+    return postOldApi("dbo.p_ResignAccountOfficers", payload || {}, APP_NAME);
+  };
+
+  // ============================
+  // Insurance Companies
+  // ============================
+  svc.getInsurances = function getInsurances(payload) {
+    return postOldApi("dbo.p_GetInsurances", payload || {}, APP_NAME);
+  };
+
+  svc.addEditInsurance = function addEditInsurance(payload) {
+    // IMPORTANT: The actual proc is p_AddEditInsurances (plural) and takes individual parameters, not XML.
+    return postOldApi("dbo.p_AddEditInsurances", payload || {}, APP_NAME);
+  };
+
+  svc.deleteInsurance = function deleteInsurance(payload) {
+    return postOldApi("dbo.p_DeleteInsurances", payload || {}, APP_NAME);
   };
 })(window);

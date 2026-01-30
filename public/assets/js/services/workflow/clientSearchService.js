@@ -12,8 +12,41 @@
         return;
     }
 
-    const BASE_URL = (Environment.baseUrl || "http://172.16.2.31:3306").replace(/\/+$/, "");
+    const BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
     const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
+
+    function getContext() {
+        const session = global.AuthService?.getSession?.() || {};
+
+        const operatorFromSessionStorage =
+            global.sessionStorage?.getItem?.('operatorID') ||
+            global.sessionStorage?.getItem?.('operatorId') ||
+            global.sessionStorage?.getItem?.('OperatorID') ||
+            global.sessionStorage?.getItem?.('OperatorId') ||
+            "";
+
+        const branchFromSessionStorage =
+            global.sessionStorage?.getItem?.('branchID') ||
+            global.sessionStorage?.getItem?.('branchId') ||
+            global.sessionStorage?.getItem?.('BranchID') ||
+            global.sessionStorage?.getItem?.('BranchId') ||
+            "";
+
+        return {
+            OperatorID:
+                session.operatorID ||
+                session.operatorId ||
+                operatorFromSessionStorage ||
+                "web_portal",
+            OurBranchID:
+                session.branchID ||
+                session.branchId ||
+                Environment.OurBranchID ||
+                Environment.ourBranchId ||
+                branchFromSessionStorage ||
+                "0101"
+        };
+    }
 
     const ClientSearchService = {
         /**
@@ -24,17 +57,22 @@
         async searchClients(searchCriteria = {}) {
             // Build WhereStmt based on criteria
             let whereConditions = [];
-            
+
+            const sanitizeSqlLiteral = (value) => String(value || "").replace(/'/g, "''");
+
             if (searchCriteria.clientId) {
                 const operator = searchCriteria.clientIdOperator || 'like';
-                if (operator === 'like') whereConditions.push(`ClientID LIKE '%${searchCriteria.clientId}%'`);
-                else if (operator === 'equals') whereConditions.push(`ClientID='${searchCriteria.clientId}'`);
+                const safeId = sanitizeSqlLiteral(searchCriteria.clientId);
+                if (operator === 'like') whereConditions.push(`ClientID LIKE '%${safeId}%'`);
+                else if (operator === 'equals') whereConditions.push(`ClientID='${safeId}'`);
             }
-            
+
             if (searchCriteria.clientName) {
                 const operator = searchCriteria.clientNameOperator || 'like';
-                if (operator === 'like') whereConditions.push(`Name LIKE '%${searchCriteria.clientName}%'`);
-                else if (operator === 'equals') whereConditions.push(`Name='${searchCriteria.clientName}'`);
+                const safeName = sanitizeSqlLiteral(searchCriteria.clientName);
+                // Match on common name columns; first-name searches like "james" will match "James ..." in Like mode.
+                if (operator === 'like') whereConditions.push(`(Name LIKE '%${safeName}%' OR Names LIKE '%${safeName}%' OR FullName LIKE '%${safeName}%')`);
+                else if (operator === 'equals') whereConditions.push(`(Name='${safeName}' OR Names='${safeName}' OR FullName='${safeName}')`);
             }
 
             const requestData = {
@@ -43,9 +81,9 @@
                 WhereStmt: whereConditions.join(' AND '),
                 PrevOrNext: "1",
                 RefID: "",
-                OperatorID: sessionStorage.getItem('operatorId') || "web_portal",
+                OperatorID: getContext().OperatorID,
                 ModuleID: 7035,
-                OurBranchID: sessionStorage.getItem('branchId') || Environment.OurBranchID || "0603"
+                OurBranchID: getContext().OurBranchID
             };
 
             // Create envelope using CoreApi helper
@@ -58,14 +96,32 @@
 
             try {
                 console.log('[ClientSearchService] Calling API with:', envelope);
-                
+
                 const result = await Promise.race([
                     CoreApi.post(SEARCH_ENDPOINT, envelope),
                     timeoutPromise
                 ]);
 
-                console.log('[ClientSearchService] Response:', result);
-                return result.Details || [];
+                console.log('[ClientSearchService] Full response:', result);
+                console.log('[ClientSearchService] Response.Details:', result.Details);
+                console.log('[ClientSearchService] Response.data:', result.data);
+                console.log('[ClientSearchService] Response.data keys:', Object.keys(result.data || {}));
+                console.log('[ClientSearchService] Response.Details01:', result.Details01);
+                
+                // Check if data is an array or object with Details property
+                let details = [];
+                if (Array.isArray(result.Details) && result.Details.length > 0) {
+                    details = result.Details;
+                } else if (Array.isArray(result.data)) {
+                    details = result.data;
+                } else if (result.data && typeof result.data === 'object') {
+                    // If data is an object, check for Details, Details01, or other arrays
+                    details = result.data.Details || result.data.Details01 || result.data.data || [];
+                }
+                
+                console.log('[ClientSearchService] Using details array:', details);
+                
+                return details;
             } catch (error) {
                 console.error('[ClientSearchService] Request error:', error.message);
                 throw error;

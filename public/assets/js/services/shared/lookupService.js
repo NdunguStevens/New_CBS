@@ -10,9 +10,10 @@
   // Per project convention, route OldAPI calls through baseUrlCommon when available.
   // Fallback to baseUrlSystemCodes for older deployments.
   const SYSTEM_CODES_BASE_URL = (
+    Environment.baseUrl ||
     Environment.baseUrlCommon ||
     Environment.baseUrlSystemCodes ||
-    "http://localhost:5059"
+    "http://172.16.2.31:3306"
   ).replace(/\/+$/, "");
 
   // Optional overrides for system-code IDs (lets backend differ by env without UI hardcoding)
@@ -29,11 +30,23 @@
   const cache = new Map();
 
   const mapSystemCodeDetails = (details = []) =>
-    details.map((row) => ({
-      value: row.SubCodeID,
-      label: row.CodeDescription,
-      order: row.DisplayOrder ?? 0
-    }))
+    details.map((row) => {
+      // Case-insensitive field lookup helper
+      const getField = (obj, ...keys) => {
+        for (const key of keys) {
+          const lowerKey = key.toLowerCase();
+          const actualKey = Object.keys(obj).find(k => k.toLowerCase() === lowerKey);
+          if (actualKey && obj[actualKey] != null) return obj[actualKey];
+        }
+        return null;
+      };
+      
+      return {
+        value: getField(row, 'SubCodeID', 'subcodeid', 'SubCode', 'Value', 'ID', 'CodeID') || '',
+        label: getField(row, 'CodeDescription', 'codedescription', 'Description', 'Label', 'Name') || '',
+        order: getField(row, 'DisplayOrder', 'displayorder', 'Order', 'SortOrder') ?? 0
+      };
+    })
       .sort((a, b) => a.order - b.order);
 
   /**
@@ -44,6 +57,7 @@
   async function getSystemCodeOptions(codeId) {
     const cacheKey = `code:${codeId}`;
     if (cache.has(cacheKey)) {
+      console.log(`[LookupService] Cache hit for ${codeId}`);
       return cache.get(cacheKey);
     }
 
@@ -52,14 +66,36 @@
 
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
+      
+      console.log(`[LookupService] Response for ${codeId}:`, response);
+
+      console.log(`[LookupService] Raw response for ${codeId}:`, response);
 
       if (!response.success) {
         console.error("SystemCode lookup failed for", codeId, response.message);
         return [];
       }
 
-      const rows = response.data || [];
+      // Handle various response structures
+      let rows = response.data || response.Details || response.Details01 || [];
+      
+      // If data is nested (e.g., response.data.Details or response.data.Details01)
+      if (rows && rows.Details) {
+        rows = rows.Details;
+      } else if (rows && rows.Details01) {
+        rows = rows.Details01;
+      }
+      
+      console.log(`[LookupService] Rows for ${codeId}:`, rows);
+      
+      // Log first row structure for debugging
+      if (Array.isArray(rows) && rows.length > 0) {
+        console.log(`[LookupService] First row keys for ${codeId}:`, Object.keys(rows[0]));
+      }
+
       const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
+      console.log(`[LookupService] Mapped options for ${codeId}:`, options);
+      
       cache.set(cacheKey, options);
       return options;
     } catch (error) {
@@ -160,6 +196,14 @@
       return getSystemCodeOptions("BloodGroupID");
     }
 
+    async getDepartments() {
+      return getSystemCodeOptions("DepartmentID");
+    }
+
+    async getSections() {
+      return getSystemCodeOptions("SectionID");
+    }
+
     async getIndustries() {
       return getSystemCodeOptions("IndustryID");
     }
@@ -192,6 +236,10 @@
       return getSystemCodeOptions(resolveCodeId("groupTypes", "GroupTypeID"));
     }
 
+    async getGuarantorTypes() {
+      return getSystemCodeOptions("GuarantorClientTypeID");
+    }
+
     async getMeetingDays() {
       return getSystemCodeOptions(resolveCodeId("meetingDays", "MeetingDayID"));
     }
@@ -206,6 +254,26 @@
 
     async getBusinessLines() {
       return getSystemCodeOptions("BusinessLineID");
+    }
+
+    async getLoanPurposes() {
+      return getSystemCodeOptions("PurposeCodeID");
+    }
+
+    async getBusinessStatuses() {
+      return getSystemCodeOptions("BusinessStatus");
+    }
+
+    async getCollateralTypes() {
+      return getSystemCodeOptions("CollateralType");
+    }
+
+    async getStartupTypes() {
+      return getSystemCodeOptions("StartupType");
+    }
+
+    async getLimitTypes() {
+      return getSystemCodeOptions("LimitTypeID");
     }
 
     async getAddressTypes() {
@@ -227,6 +295,10 @@
 
     async getDocumentTypes() {
       return getSystemCodeOptions("DocumentTypeID");
+    }
+
+    async getDocumentLocations() {
+      return getSystemCodeOptions("DocumentLocationID");
     }
 
     async getDepreciationMethods() {
@@ -298,6 +370,17 @@
       return getSystemCodeOptions("BuySellID");
     }
 
+      async getSignatoryTypes() {
+      return getSystemCodeOptions("SignatoryTypeID");
+    }
+
+          async getClientPortfolioTypes() {
+      return getSystemCodeOptions("ClientPortfolioType");
+    }
+
+         async getMandates() {
+      return getSystemCodeOptions("AgentMandateID");
+    }
     // Treasury: Buy/Sell dropdown (data-lookup="BuySell" => LookupService.getBuySell)
     async getBuySell() {
       // Prefer an env-specific CodeID, but fall back to generic BuySellID.
@@ -312,6 +395,14 @@
 
     async getTransactionModes() {
       return getSystemCodeOptions("TrxModeID");
+    }
+
+    async getTransactionTypes() {
+      return getSystemCodeOptions("TransactionTypeID");
+    }
+
+    async getTransactionCategories() {
+      return getSystemCodeOptions("TrxCategoryID");
     }
 
     // Treasury: FX Transfer Mode dropdown (data-lookup="FXTransferMode" => LookupService.getFXTransferMode)
@@ -410,10 +501,20 @@
     async getBranches(requestData = {}) {
       const formId = "dbo.pc_SearchSystemBranches";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
-      
+
       envelope.RequestID = formId;
       envelope.FormId = formId;
-      
+
+      return CoreApi.post(endpoints.getSystemSearch, envelope);
+    }
+
+    /**
+     * Generic search result method
+     * @param {object} requestData - Search criteria { TableID, WhereStmt, AdvFilterString, etc. }
+     * @returns {Promise} Search results
+     */
+    async getSearchResult(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 

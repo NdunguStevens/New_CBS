@@ -4437,6 +4437,12 @@ body[data-page="module-dashboard"] .desktop-window {
   width: 90vw;
 }
 
+/* Specific: Sanction Details modal half-width override */
+body[data-page="module-dashboard"] #billSanctionDetailsModal .modal-dialog {
+  max-width: 35vw !important;
+  width: 35vw !important;
+}
+
 /* Deposit DataEntry popup should not be full-screen */
 #depositDataEntryModal .modal-dialog {
   max-width: 1100px;
