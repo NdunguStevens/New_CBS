@@ -1977,11 +1977,11 @@ body[data-page="loan-maintenance"] .cm-react-orbs {
 }
 
 body[data-page="loan-maintenance"] .cm-workspace {
-  max-width: 1400px;
+  max-width: clamp(340px, 95vw, 1400px);
   width: 100%;
   min-width: 340px;
   margin: 2.5vh auto;
-  padding-inline: clamp(0.5rem, 4vw, 2.5rem);
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
   position: relative;
   z-index: 1;
   transition: max-width 0.2s, padding-inline 0.2s;
@@ -1992,7 +1992,7 @@ body[data-page="loan-maintenance"] .cm-shell-form {
   border-radius: 0.7rem;
   border: 1px solid rgba(91, 159, 217, 0.18);
   box-shadow: 0 4px 32px 0 rgba(91, 159, 217, 0.10);
-  padding: clamp(0.5rem, 2vw, 2rem);
+  padding: clamp(0.5rem, 1.5vw, 1.5rem);
   min-height: 90vh;
   max-height: 98vh;
   overflow-y: auto;
@@ -2675,10 +2675,28 @@ body[data-page="loan-maintenance-view"] .lmis-grid {
   overflow: auto;
 }
 
+  body[data-page="loan-maintenance-view"] .lmis-grid .table-responsive {
+    overflow-x: auto;
+    overflow-y: visible;
+    width: 100%;
+  }
+
+  body[data-page="loan-maintenance-view"] .lmis-table {
+    min-width: 100%;
+    width: max-content;
+  }
+
 body[data-page="loan-maintenance-view"] .lmis-table th {
   background: #f1f5f9;
   font-weight: 700;
   color: #0f1d40;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+body[data-page="loan-maintenance-view"] .lmis-table td {
+  font-weight: 700;
 }
 
 body[data-page="loan-maintenance-view"] .lmis-col-rate { min-width: 110px; }
@@ -5316,6 +5334,10 @@ body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-col-mon
   min-width: 140px;
 }
 
+body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-grid table tbody td {
+  font-weight: 700;
+}
+
 body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-status {
   padding: 2px 2px 0;
   font-weight: 800;
@@ -5330,10 +5352,14 @@ body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-lh-footer 
   font-size: 12px;
   color: rgba(15, 23, 42, 0.85);
 }
-
 body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-view-actions {
   background: #ffffff;
   border-left: 1px solid rgba(74, 163, 223, 0.55);
+}
+
+/* Hide all action buttons except the Back button */
+body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-view-action-btn:not([data-action="back"]) {
+  display: none !important;
 }
 
 body[data-page="loan-maintenance-view"][data-view="loan-history"] .lm-view-action-btn {
@@ -5689,7 +5715,7 @@ body {
 }
 
 .auth-page .input-group .form-control {
-  border-radius: 0 12px 12px 0;
+  position: relative;
 }
 
 
@@ -5699,19 +5725,19 @@ body {
   flex-wrap: nowrap;
   align-items: flex-end;
   gap: 0.15rem;
-  padding: 0 0.35rem;
-  border-bottom: 2px solid rgba(15, 23, 42, 0.08);
   background: transparent;
   overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
   white-space: nowrap;
 }
 
 .cm-stepper__trigger {
   flex: 1 1 0;
   min-width: 90px;
-  border-radius: 0.4rem 0.4rem 0 0;
-  border: 1px solid transparent;
-  border-bottom: none;
+  position: sticky;
+  top: 0;
+  z-index: 3;
   background: rgba(255, 255, 255, 0.7);
   color: #15223f;
   padding: 0.2rem 0.75rem 0.25rem;
@@ -10575,4 +10601,371 @@ body[data-page="loan-maintenance"] .cbs-field {
 
 body[data-page="loan-maintenance"] .loan-maintenance-card {
   max-width: 1400px;
+}
+/* Loan Statement View - New Implementation */
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-shell {
+  background: #dff0fb;
+  border: 1px solid rgba(91, 159, 217, 0.35);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+  padding: 8px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-body {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  min-height: 0;
+  gap: 8px;
+  flex: 1;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+  flex: 1;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-bar {
+  height: 8px;
+  background: linear-gradient(90deg, #2563eb, #1d4ed8);
+  border-radius: 2px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 12px;
+  padding: 8px;
+  background: #f8fafc;
+  border: 1px solid rgba(74, 163, 223, 0.35);
+  border-radius: 2px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-grid {
+  background: #ffffff;
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-grid .table-responsive {
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100%;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  width: max-content;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f1d40;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-col-date {
+  min-width: 120px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-col-particulars {
+  min-width: 200px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-col-money {
+  min-width: 130px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-status {
+  padding: 6px 8px;
+  background: #dff0fb;
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  color: #d32f2f;
+  font-weight: 600;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-footer {
+  padding: 6px 8px;
+  background: transparent;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-actions {
+  border-left: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-actions__spacer {
+  flex: 1;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-actions__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-action-btn {
+  width: 100%;
+  border: 1px solid #9aa9bb;
+  background: #e5e7eb;
+  color: #111827;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 2px;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-action-btn:hover {
+  background: #dbe4ee;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-action-btn--primary {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+  text-decoration: none;
+}
+
+body[data-page="loan-maintenance-view"][data-view="loan-statement"] .lm-stmt-action-btn--primary:hover {
+  background: #1d4ed8;
+}
+
+/* Loan Statement Styling - Match Installment Schedule Look and Feel */
+body[data-page="loan-maintenance-view"] .lm-view-root > .lmstmt-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-shell {
+  height: 100%;
+  min-height: 0;
+  background: #dff0fb;
+  border: 1px solid rgba(91, 159, 217, 0.35);
+  box-shadow: none;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible;
+  border-radius: 0;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-body {
+  display: grid;
+  grid-template-columns: 1fr 185px;
+  height: 100%;
+  min-height: 0;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-content {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-panel {
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-bar {
+  height: 18px;
+  background: #0b63b5;
+  margin: -10px -10px 10px;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-filters {
+  display: grid;
+  grid-template-columns: 220px 220px 220px;
+  gap: 10px 12px;
+  padding-bottom: 8px;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #0f1d40;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-filters > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-grid {
+  background: #ffffff;
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+  body[data-page="loan-maintenance-view"] .lmstmt-grid .table-responsive {
+    overflow: visible;
+    width: 100%;
+    height: 100%;
+  }
+
+  body[data-page="loan-maintenance-view"] .lmstmt-table {
+    min-width: 100%;
+    width: max-content;
+  }
+
+body[data-page="loan-maintenance-view"] .lmstmt-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: #0f1d40;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-col-date { min-width: 130px; }
+body[data-page="loan-maintenance-view"] .lmstmt-col-particulars { min-width: 200px; }
+body[data-page="loan-maintenance-view"] .lmstmt-col-money { min-width: 120px; }
+body[data-page="loan-maintenance-view"] .lmstmt-col-id { min-width: 110px; }
+
+body[data-page="loan-maintenance-view"] .lmstmt-status {
+  padding: 6px 8px;
+  background: #dff0fb;
+  border: 1px solid rgba(74, 163, 223, 0.55);
+  color: #dc2626;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-footer {
+  margin-top: -4px;
+  padding: 4px 6px;
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  color: rgba(15, 23, 42, 0.85);
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-actions {
+  border-left: 1px solid rgba(74, 163, 223, 0.55);
+  background: #eef8ff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-actions__spacer {
+  flex: 1;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-actions__stack {
+  display: grid;
+  gap: 10px;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-action-btn {
+  width: 100%;
+  height: 36px;
+  border: 1px solid #b6c7da;
+  background: #d7d7d7;
+  color: #6b7280;
+  font-weight: 700;
+  border-radius: 0;
+  text-decoration: underline;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-action-btn:not([disabled]) {
+  color: #111827;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-action-btn:hover {
+  background: #cfd6df;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-action-btn--primary {
+  background: #d7d7d7;
+  border: 2px solid #0b63b5;
+}
+
+body[data-page="loan-maintenance-view"] .lmstmt-panel .form-control,
+body[data-page="loan-maintenance-view"] .lmstmt-panel .form-select {
+  border-radius: 0.15rem;
+  border: 1px solid #9db7d7;
+  box-shadow: none;
+  height: 30px;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
+@media (max-width: 980px) {
+  body[data-page="loan-maintenance-view"] .lmstmt-body {
+    grid-template-columns: 1fr;
+  }
+  body[data-page="loan-maintenance-view"] .lmstmt-actions {
+    border-left: none;
+    border-top: 1px solid rgba(74, 163, 223, 0.55);
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  body[data-page="loan-maintenance-view"] .lmstmt-actions__spacer {
+    display: none;
+  }
+  body[data-page="loan-maintenance-view"] .lmstmt-actions__stack {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(120px, 1fr);
+  }
 }

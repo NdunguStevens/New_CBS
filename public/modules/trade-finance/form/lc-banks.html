@@ -33,6 +33,8 @@
 
     body {
       margin: 0;
+      font-family: "Segoe UI", "Poppins", system-ui, -apple-system, sans-serif;
+      color: #0f2e4f;
     }
 
     .lc-popout-root {
@@ -102,8 +104,8 @@
     }
 
     .lc-label {
-      font-weight: 600;
-      color: #0a3a66;
+      font-weight: 700;
+      color: #4169E1;
       font-size: 0.9rem;
       text-align: right;
       padding-right: 6px;
@@ -112,14 +114,29 @@
 
     .lc-input,
     .lc-select {
-      height: 26px;
-      border: 1px solid #96bfe2;
-      border-radius: 2px;
-      padding: 2px 6px;
-      font-size: 0.9rem;
+      height: 34px;
+      border: 1px solid #b9cff1;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
       background: #fff;
       width: 100%;
       min-width: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Bold only the main form fields, not the Behind The Scene section */
+    .lc-fields .lc-input,
+    .lc-fields .lc-select {
+      font-weight: 700;
+    }
+
+    .lc-input:focus,
+    .lc-select:focus {
+      outline: none;
+      border-color: #2f67ff;
+      box-shadow: 0 0 0 3px rgba(47, 103, 255, 0.18);
     }
 
     .lc-input[disabled],
@@ -136,19 +153,50 @@
       max-width: 220px;
     }
 
+    .lc-input--span2 {
+      grid-column: 3 / span 2;
+    }
+
     .lc-input--wide {
       grid-column: 2 / span 3;
     }
 
     .lc-lookup {
-      width: 28px;
-      height: 26px;
-      border: 1px solid #96bfe2;
-      border-radius: 2px;
-      background: #fff;
-      display: grid;
-      place-items: center;
+      width: 38px;
+      height: 34px;
+      border: none;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #2f7bff, #2a63ff);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(33, 82, 200, 0.35);
       justify-self: start;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .lc-lookup i {
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .lc-lookup:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(33, 82, 200, 0.4);
+    }
+
+    .lc-lookup:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(33, 82, 200, 0.35);
+    }
+
+    .lc-lookup:disabled {
+      opacity: 0.6;
+      filter: grayscale(0.1);
+      box-shadow: none;
     }
 
     .lc-lookup:disabled {
@@ -257,18 +305,14 @@
           <section class="lc-section" aria-label="LC Banks details">
             <div class="lc-fields">
               <label class="lc-label" for="BranchID">Branch ID</label>
-              <input class="lc-input lc-input--id" id="BranchID" name="BranchID" type="text" value="0104" required data-editable="true" />
-              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="IBO" readonly aria-label="Branch name" />
-              <button class="lc-lookup" type="button" data-lookup="branch" aria-label="Search branch">
-                <i class="bi bi-search"></i>
-              </button>
+              <input class="lc-input lc-input--id" id="BranchID" name="BranchID" type="text" value="" required data-editable="true" />
+              <input class="lc-input" id="BranchName" name="BranchName" type="text" value="" readonly aria-label="Branch name" />
+              <div></div>
 
               <label class="lc-label" for="ApplicationID">Application ID</label>
               <input class="lc-input lc-input--id" id="ApplicationID" name="ApplicationID" type="text" value="" required data-editable="true" />
-              <input class="lc-input" id="ApplicationCode" name="ApplicationCode" type="text" value="" readonly aria-label="Application code" />
-              <button class="lc-lookup" type="button" data-lookup="application" aria-label="Search application">
-                <i class="bi bi-search"></i>
-              </button>
+              <div></div>
+              <div></div>
 
               <label class="lc-label" for="BankType">Bank Type</label>
               <select class="lc-select lc-input--short" id="BankType" name="BankType" required data-editable="true">
@@ -285,14 +329,14 @@
               <label class="lc-label" for="BankID">Bank</label>
               <input class="lc-input lc-input--id" id="BankID" name="BankID" type="text" required data-editable="true" />
               <input class="lc-input" id="BankName" name="BankName" type="text" readonly aria-label="Bank name" />
-              <button class="lc-lookup" type="button" data-lookup="bank" aria-label="Search bank">
+              <button class="lc-lookup btn btn-primary" type="button" data-lookup="bank" aria-label="Search bank">
                 <i class="bi bi-search"></i>
               </button>
 
               <label class="lc-label" for="Branch">Branch</label>
               <input class="lc-input lc-input--id" id="Branch" name="Branch" type="text" data-editable="true" />
               <input class="lc-input" id="BranchDesc" name="BranchDesc" type="text" readonly aria-label="Branch description" />
-              <button class="lc-lookup" type="button" data-lookup="bankBranch" aria-label="Search bank branch">
+              <button class="lc-lookup btn btn-primary" type="button" data-lookup="bankBranch" aria-label="Search bank branch">
                 <i class="bi bi-search"></i>
               </button>
 

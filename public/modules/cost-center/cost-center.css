@@ -1,3 +1,263 @@
+/* --- Overdraft Application Style Mimic --- */
+:root {
+    --primary: #4A90E2;
+    --primary-dark: #357ABD;
+    --secondary: #F5F7FA;
+    --border: #DDE6ED;
+    --text-dark: #2C3E50;
+    --text-gray: #5A6C7D;
+    --text-light: #8B98A5;
+    --white: #FFFFFF;
+    --success: #27AE60;
+    --warning: #F39C12;
+    --danger: #E74C3C;
+    --info: #3498DB;
+    --radius: 3px;
+    --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+    --transition: all 0.2s ease;
+}
+
+body, .cc-container {
+    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    color: var(--text-dark);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 13px;
+}
+
+.cc-main-content {
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    padding: 24px 32px 24px 32px;
+    margin: 24px 0;
+}
+
+section.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-body {
+    padding: 16px 12px;
+}
+
+.form-grid {
+    display: grid;
+    row-gap: 12px;
+    column-gap: 18px;
+}
+.form-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.form-grid.three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.form-control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.cc-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.form-control, .cc-input, .cc-input-full, .cc-input-large, .cc-input-readonly, .cc-audit-input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text-dark);
+    background: var(--white);
+    transition: var(--transition);
+}
+
+.form-control:focus, .cc-input:focus, .cc-input-full:focus, .cc-input-large:focus, .cc-audit-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.18);
+}
+
+.cc-input-readonly, .cc-audit-input[readonly] {
+    background: var(--secondary);
+    color: var(--text-gray);
+    cursor: not-allowed;
+}
+
+.cc-btn-lookup {
+    padding: 6px 10px;
+    background-color: var(--white);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 12px;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cc-btn-lookup:hover {
+    background-color: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.25);
+}
+.cc-btn-lookup:active {
+    transform: scale(0.98);
+}
+
+.cc-action-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+.cc-action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* Overdraft-style action buttons */
+.cc-btn-action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border-radius: 5px;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 0 4px 0;
+    height: 32px;
+    min-width: 90px;
+    justify-content: center;
+    transition: var(--transition);
+    box-shadow: none;
+    margin-bottom: 8px;
+}
+.cc-btn-action i {
+    font-size: 16px;
+    margin-right: 2px;
+}
+.cc-btn-action[data-action="view"] {
+    border-color: var(--info);
+    color: var(--info);
+}
+.cc-btn-action[data-action="add"] {
+    border-color: var(--success);
+    color: var(--success);
+}
+.cc-btn-action[data-action="edit"] {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+.cc-btn-action[data-action="delete"] {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.cc-btn-action[data-action="save"] {
+    border-color: var(--success);
+    color: var(--success);
+}
+.cc-btn-action[data-action="cancel"] {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.cc-btn-action[data-action="activate"] {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+.cc-btn-action:hover, .cc-btn-action:focus {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+.cc-btn-action[data-action="view"]:hover, .cc-btn-action[data-action="view"]:focus {
+    background: var(--info);
+    color: #fff;
+    border-color: var(--info);
+}
+.cc-btn-action[data-action="add"]:hover, .cc-btn-action[data-action="add"]:focus {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+}
+.cc-btn-action[data-action="edit"]:hover, .cc-btn-action[data-action="edit"]:focus {
+    background: var(--warning);
+    color: #fff;
+    border-color: var(--warning);
+}
+.cc-btn-action[data-action="delete"]:hover, .cc-btn-action[data-action="delete"]:focus {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+}
+.cc-btn-action[data-action="save"]:hover, .cc-btn-action[data-action="save"]:focus {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+}
+.cc-btn-action[data-action="cancel"]:hover, .cc-btn-action[data-action="cancel"]:focus {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+}
+.cc-btn-action[data-action="activate"]:hover, .cc-btn-action[data-action="activate"]:focus {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+.cc-section-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.cc-label i {
+    font-size: 14px;
+    margin-right: 4px;
+}
+@media (max-width: 900px) {
+    .cc-main-content {
+        padding: 12px 4px;
+    }
+    section.card, .cc-header-section, .cc-audit-section {
+        padding: 10px 6px 6px 6px;
+    }
+    .form-grid {
+        column-gap: 8px;
+    }
+}
 /* Cost Center Module - Modern Client Maintenance Styling */
 
 * {

@@ -367,19 +367,38 @@ document.head.appendChild(style);
     }
 
     const setActiveNavItem = (btn) => {
-        const items = btn.closest('.cm-nav-items');
+        const items = btn.closest('.menu-items');
         if (!items) return;
-        items.querySelectorAll('.cm-legacy-nav__item').forEach((el) => el.classList.remove('is-active'));
+        items.querySelectorAll('.menu-item').forEach((el) => el.classList.remove('is-active'));
         btn.classList.add('is-active');
     };
 
+    // Handle menu toggle (matching center loan scheme pattern)
+    document.querySelectorAll('.menu-arrow').forEach((arrow) => {
+        arrow.addEventListener('click', (e) => {
+            const menuSection = e.currentTarget.closest('.menu-section');
+            const menuItems = menuSection.querySelector('.menu-items');
+            const isExpanded = e.currentTarget.getAttribute('aria-expanded') === 'true';
+            
+            if (isExpanded) {
+                menuItems.setAttribute('hidden', '');
+                e.currentTarget.setAttribute('aria-expanded', 'false');
+                e.currentTarget.querySelector('i').className = 'bi bi-chevron-down';
+            } else {
+                menuItems.removeAttribute('hidden');
+                e.currentTarget.setAttribute('aria-expanded', 'true');
+                e.currentTarget.querySelector('i').className = 'bi bi-chevron-up';
+            }
+        });
+    });
+
     document.querySelector('.cm-legacy-nav')?.addEventListener('click', (e) => {
-        const btn = e.target.closest?.('button[data-mcn-open]');
+        const btn = e.target.closest?.('[data-mcn-open]');
         if (!btn) return;
         e.preventDefault();
         const src = btn.getAttribute('data-mcn-open');
         if (!src) return;
-        const title = btn.querySelector('span')?.textContent || 'Data Entry';
+        const title = btn.textContent?.trim() || 'Data Entry';
         setActiveNavItem(btn);
         openPopup(src, title);
     });

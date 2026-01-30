@@ -1,8 +1,16 @@
+  /**
+   * Load base rates service
+   * @returns {Promise} Resolves when base rates service is loaded
+   */
+  async function loadBaseRatesService() {
+    await loadCore();
+    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+  }
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-(function (global) {
+;(function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -176,12 +184,57 @@
   }
 
   /**
+   * Load treasury service
+   * @returns {Promise} Resolves when treasury service is loaded
+   */
+  async function loadTreasuryService() {
+    await loadCore();
+    await loadScript(assetUrl('services/treasury/treasuryService.js'));
+  }
+
+  /**
+   * Load deposit service
+   * @returns {Promise} Resolves when deposit service is loaded
+   */
+  async function loadDepositService() {
+    await loadCore();
+    await loadScript(assetUrl('services/deposit/depositService.js'));
+  }
+
+  /**
+   * Load General Ledger service
+   * @returns {Promise} Resolves when GL service is loaded
+   */
+  async function loadGeneralLedgerService() {
+    await loadCore();
+    await loadScript(assetUrl('services/generalLedger/generalLedgerService.js'));
+  }
+
+  /**
+   * Load Group Insurance Type service
+   * @returns {Promise} Resolves when group insurance type service is loaded
+   */
+  async function loadGroupInsuranceTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
+  }
+
+  /**
    * Load Product service (FD, RD, SC)
    * @returns {Promise} Resolves when Product service is loaded
    */
   async function loadProductService() {
     await loadCore();
     await loadScript(assetUrl('services/products/productService.js'));
+  }
+
+  /**
+   * Load Product LG/LC service
+   * @returns {Promise} Resolves when product LG/LC service is loaded
+   */
+  async function loadProductLgLcService() {
+    await loadCore();
+    await loadScript(assetUrl('services/product/productLgLcService.js'));
   }
 
   /**
@@ -316,6 +369,15 @@
   }
 
   /**
+   * Load cost center service
+   * @returns {Promise} Resolves when cost center service is loaded
+   */
+  async function loadCostCenterService() {
+    await loadCore();
+    return loadScript(`${getBasePath()}services/cost-center/costCenterService.js?v=20260122`);
+  }
+
+  /**
    * Load bill account service
    * @returns {Promise} Resolves when bill account service is loaded
    */
@@ -435,6 +497,33 @@
   }
 
   /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
+   * Load letter of guarantee service
+   * @returns {Promise} Resolves when letter of guarantee service is loaded
+   */
+  async function loadLetterOfGuaranteeService() {
+    await loadCore();
+    await loadScript('/assets/js/services/letterOfGuarantee/letterOfGuaranteeService.js');
+  }
+
+  /**
+   * Load collateral service
+   * @returns {Promise} Resolves when collateral service is loaded
+   */
+  async function loadCollateralService() {
+    await loadCore();
+    await loadScript('/assets/js/services/collateral/collateralService.js');
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -460,6 +549,24 @@
   async function loadFixedAssetsService() {
     await loadCore();
     await loadScript(assetUrl('services/fixedAssets/fixedAssetsService.js'));
+  }
+
+  /**
+   * Load group insurance type service
+   * @returns {Promise} Resolves when group insurance type service is loaded
+   */
+  async function loadGroupInsuranceTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
+  }
+
+  /**
+   * Load general ledger service
+   * @returns {Promise} Resolves when general ledger service is loaded
+   */
+  async function loadGeneralLedgerService() {
+    await loadCore();
+    await loadScript(assetUrl('services/generalLedger/generalLedgerService.js'));
   }
 
   async function loadUIComponents(components = []) {
@@ -532,10 +639,13 @@
     loadProductLoanService,
     loadProductBillContractService,
     loadProductSBCACSService,
+    loadSystemAuditService,
     loadUserService,
+    loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
     loadOtherModulesService,
+    loadCostCenterService,
     loadTransactionSupervisionService,
     loadChargeService,
     loadOverdraftService,
@@ -545,12 +655,21 @@
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
     loadGeneralLedgerService,
+    loadCollateralService,
+    loadLetterOfGuaranteeService,
+    loadDepositService,
+    loadTreasuryService,
+    loadProductLgLcService,
+    
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,
     waitForService,
-    getBasePath
+
+
+    getBasePath,
   };
 
   global.ServiceLoader = ServiceLoader;
+  console.log('[ServiceLoader] Registered on window:', !!global.ServiceLoader);
 })(window);

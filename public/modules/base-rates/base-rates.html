@@ -1,207 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Base Rates - Kairo Banking Application</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="base-rates.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Base Rates</title>
+
+    <!-- Reuse Account Maintenance theme -->
+    <link rel="stylesheet" href="../account-maintenance/modern-account-maintenance.css?v=20260123" />
+    <link rel="stylesheet" href="base-rates.css?v=20260123" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 </head>
-<body>
-    <div class="kairo-container">
-        <!-- Header -->
-        <header class="kairo-header">
-            <div class="header-title">
-                <i class="bi bi-percent"></i>
-                <h1>Base Rates</h1>
+<body class="copilot-theme">
+    <div class="window base-rates-window">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-left">
+                <span class="title-icon" aria-hidden="true"><i class="bi bi-percent"></i></span>
+                <span class="title-text">Base Rates</span>
             </div>
-            <div class="header-actions">
-                <button class="header-btn" title="Minimize">
-                    <i class="bi bi-dash-lg"></i>
+            <div class="title-bar-right">
+                <button type="button" class="title-btn refresh" id="btnRefresh" aria-label="Refresh">
+                    <i class="bi bi-arrow-clockwise"></i>
                 </button>
-                <button class="header-btn" title="Maximize">
-                    <i class="bi bi-square"></i>
-                </button>
-                <button class="header-btn" title="Close">
+                <button type="button" class="title-btn close" id="btnClose" aria-label="Close">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-        </header>
-
-        <!-- Main Layout -->
-        <div class="kairo-layout">
-            <!-- Main Content -->
-            <main class="kairo-content">
-                <!-- Status Message -->
-                <div id="statusMessage" class="status-message"></div>
-
-                <!-- Base Rate Detail Form -->
-                <section class="form-section">
-                    <form id="baseRateForm" class="kairo-form">
-                        <div class="form-grid">
-                            <div class="form-field">
-                                <label class="form-label">Base Rate ID</label>
-                                <input type="text" id="baseRateId" class="form-input" placeholder="01" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Currency ID</label>
-                                <input type="text" id="currencyId" class="form-input" placeholder="ETB" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Base Rate Type</label>
-                                <select id="baseRateType" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="Deposit Type">Deposit Type</option>
-                                    <option value="Advance Type">Advance Type</option>
-                                    <option value="Fixed Type">Fixed Type</option>
-                                    <option value="Variable Type">Variable Type</option>
-                                    <option value="Floating Type">Floating Type</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Effective Date</label>
-                                <input type="date" id="effectiveDate" class="form-input" disabled>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">Base Rate</label>
-                                <input type="number" id="baseRate" class="form-input" placeholder="5.0000" step="0.0001" disabled>
-                            </div>
-                        </div>
-
-                        <!-- Action Buttons Above Datagrid -->
-                        <div class="form-actions">
-                            <button type="button" class="btn-action" onclick="handleNew()">New</button>
-                            <button type="button" class="btn-action" onclick="handleAlter()">Alter</button>
-                            <button type="button" class="btn-action" onclick="handleRemove()">Remove</button>
-                            <button type="button" class="btn-action" onclick="handleUpdate()">Update</button>
-                            <button type="button" class="btn-action" onclick="handleClear()">Clear</button>
-                        </div>
-                    </form>
-                </section>
-
-                <!-- Data Table -->
-                <section class="table-section">
-                    <div class="table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Effective Date</th>
-                                    <th>Base Rate</th>
-                                </tr>
-                            </thead>
-                            <tbody id="baseRateTableBody">
-                                <tr>
-                                    <td>13/Jul/2015</td>
-                                    <td>5</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- Behind The Scene -->
-                <section class="audit-section">
-                    <div class="audit-header">
-                        <h3>Behind The Scene</h3>
-                    </div>
-                    <div class="audit-grid">
-                        <div class="audit-field">
-                            <label>Created By</label>
-                            <span id="createdBy">SEBLEWONGIEL</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Modified By</label>
-                            <span id="modifiedBy"></span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Supervised By</label>
-                            <span id="supervisedBy"></span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Created On</label>
-                            <span id="createdOn">05/Aug/2015</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Modified On</label>
-                            <span id="modifiedOn"></span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Supervised On</label>
-                            <span id="supervisedOn">01/Jan/1900</span>
-                        </div>
-                    </div>
-                </section>
-            </main>
-
-            <!-- Right Actions -->
-            <aside class="kairo-actions">
-                <button class="action-btn btn-view" onclick="handleView()" title="View">
-                    <i class="bi bi-eye"></i>
-                    <span>View</span>
-                </button>
-                <button class="action-btn btn-add" onclick="handleAdd()" title="Add New">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>Add</span>
-                </button>
-                <button class="action-btn btn-edit" onclick="handleEdit()" title="Edit">
-                    <i class="bi bi-pencil"></i>
-                    <span>Edit</span>
-                </button>
-                <button class="action-btn btn-delete" onclick="handleDelete()" title="Delete">
-                    <i class="bi bi-trash"></i>
-                    <span>Delete</span>
-                </button>
-                <button class="action-btn btn-save" onclick="handleSave()" title="Save" disabled>
-                    <i class="bi bi-check-circle"></i>
-                    <span>Save</span>
-                </button>
-                <button class="action-btn btn-cancel" onclick="handleCancel()" title="Cancel" disabled>
-                    <i class="bi bi-x-circle"></i>
-                    <span>Cancel</span>
-                </button>
-                <button class="action-btn btn-back" onclick="handleBack()" title="Back">
-                    <i class="bi bi-arrow-left-circle"></i>
-                    <span>Back</span>
-                </button>
-            </aside>
         </div>
-    </div>
 
-    <!-- Modal Overlays -->
-    <!-- Rate History Modal -->
-    <div id="rateHistoryModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Rate History</h2>
-                <button class="modal-close" onclick="closeModal('rateHistoryModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
+        <div class="main-container base-rates-layout">
+            <!-- Form Content -->
+            <div class="form-content">
+                <div class="section-header">Base Rate</div>
+
+                <div class="panel panel--base-rate">
+                    <div class="form-row">
+                        <label class="label-blue" for="BaseRateID">Base Rate ID</label>
+                        <div class="kairo-code-control" data-kairo-code-control>
+                            <input type="text" id="BaseRateID" class="kairo-code-control__id" autocomplete="off" />
+                            <input type="text" id="BaseRateName" class="kairo-code-control__name" readonly tabindex="-1" />
+                            <button type="button" class="btn-lookup" id="btnLookupBaseRate" aria-label="Lookup Base Rate">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue" for="CurrencyID">Currency ID</label>
+                        <div class="kairo-code-control" data-kairo-code-control>
+                            <input type="text" id="CurrencyID" class="kairo-code-control__id" autocomplete="off" />
+                            <input type="text" id="CurrencyName" class="kairo-code-control__name" readonly tabindex="-1" />
+                            <button type="button" class="btn-lookup" id="btnLookupCurrency" aria-label="Lookup Currency">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue" for="BaseRateType">Base Rate Type</label>
+                        <select id="BaseRateType" class="input-full">
+                            <option value="ADVANCE">Advance Type</option>
+                            <option value="FIXED">Fixed</option>
+                            <option value="FLOATING">Floating</option>
+                            <option value="VARIABLE">Variable</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue" for="EffectiveDate">Effective Date</label>
+                        <div class="date-picker" data-date-picker>
+                            <input type="text" id="EffectiveDate" class="input-full date-display" placeholder="dd / mm / yyyy" inputmode="numeric" autocomplete="off" />
+                            <button type="button" class="btn-date" id="btnEffectiveDatePicker" aria-label="Open date picker">
+                                <i class="bi bi-caret-down-fill"></i>
+                            </button>
+                            <input type="date" id="EffectiveDateNative" class="date-native" tabindex="-1" aria-hidden="true" />
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label class="label-blue" for="BaseRateValue">Base Rate</label>
+                        <input type="text" id="BaseRateValue" class="input-full money-field" autocomplete="off" placeholder="0.00" />
+                    </div>
+                </div>
+
+                <!-- Command Buttons Row -->
+                <div class="command-bar" role="group" aria-label="Base Rate Commands">
+                    <button type="button" class="btn-action" id="cmdNew">New</button>
+                    <button type="button" class="btn-action" id="cmdAlter" disabled>Alter</button>
+                    <button type="button" class="btn-action" id="cmdRemove" disabled>Remove</button>
+                    <button type="button" class="btn-action" id="cmdUpdate" disabled>Update</button>
+                    <button type="button" class="btn-action" id="cmdClear">Clear</button>
+                </div>
+
+                <!-- Data Grid -->
+                <div class="grid-wrap" aria-label="Effective date rates">
+                    <table class="data-grid" id="ratesGrid">
+                        <thead>
+                            <tr>
+                                <th style="width: 50%">Effective Date</th>
+                                <th style="width: 50%">Base Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ratesGridBody">
+                            <tr class="grid-empty-row">
+                                <td colspan="2">No records to display.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Behind the Scene -->
+                <div class="section-header">Behind The Scene</div>
+                <div class="behind-scene">
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label for="CreatedBy">Created By</label>
+                            <input type="text" id="CreatedBy" readonly />
+                        </div>
+                        <div class="col">
+                            <label for="ModifiedBy">Modified By</label>
+                            <input type="text" id="ModifiedBy" readonly />
+                        </div>
+                        <div class="col">
+                            <label for="SupervisedBy">Supervised By</label>
+                            <input type="text" id="SupervisedBy" readonly />
+                        </div>
+                    </div>
+
+                    <div class="form-row two-col">
+                        <div class="col">
+                            <label for="CreatedOn">Created On</label>
+                            <input type="text" id="CreatedOn" readonly />
+                        </div>
+                        <div class="col">
+                            <label for="ModifiedOn">Modified On</label>
+                            <input type="text" id="ModifiedOn" readonly />
+                        </div>
+                        <div class="col">
+                            <label for="SupervisedOn">Supervised On</label>
+                            <input type="text" id="SupervisedOn" readonly />
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="modal-body">
-                <iframe src="rate-history.html" frameborder="0"></iframe>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel base-rates-actions">
+                <div class="nav-group" aria-label="Navigation">
+                    <button type="button" class="btn-nav green" id="btnPrev" aria-label="Previous">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button type="button" class="btn-nav green" id="btnNext" aria-label="Next">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="action-spacer" aria-hidden="true"></div>
+
+                <div class="action-buttons base-rates-action-buttons" aria-label="Actions">
+                    <button type="button" class="btn-action underline" id="btnView">View</button>
+                    <button type="button" class="btn-action underline" id="btnAdd">Add</button>
+                    <button type="button" class="btn-action underline" id="btnEdit" disabled>Edit</button>
+                    <button type="button" class="btn-action underline" id="btnDelete" disabled>Delete</button>
+                    <button type="button" class="btn-action underline" id="btnSave" disabled>Save</button>
+                    <button type="button" class="btn-action underline" id="btnCancel" disabled>Cancel</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Currency Rates Modal -->
-    <div id="currencyRatesModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Currency Rates</h2>
-                <button class="modal-close" onclick="closeModal('currencyRatesModal')">
+    <!-- Lookup Popup (Base Rate / Currency) -->
+    <div class="lookup-overlay" id="lookupOverlay" hidden>
+        <div class="lookup-dialog" role="dialog" aria-modal="true" aria-labelledby="lookupTitle">
+            <div class="lookup-header">
+                <div class="lookup-title" id="lookupTitle">Lookup</div>
+                <button type="button" class="title-btn close" id="btnLookupClose" aria-label="Close lookup">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-            <div class="modal-body">
-                <iframe src="currency-rates.html" frameborder="0"></iframe>
+
+            <div class="lookup-body">
+                <div class="lookup-form">
+                    <div class="form-row">
+                        <label class="label-blue" for="lookupId">ID</label>
+                        <input type="text" id="lookupId" class="input-large" autocomplete="off" />
+                    </div>
+                    <div class="form-row">
+                        <label class="label-blue" for="lookupDesc">Name</label>
+                        <input type="text" id="lookupDesc" class="input-full" autocomplete="off" />
+                    </div>
+
+                    <div class="lookup-form-actions" aria-label="Lookup actions">
+                        <button type="button" class="btn-action underline" id="btnLookupSearch">Search</button>
+                        <button type="button" class="btn-action" id="btnLookupClear">Clear</button>
+                    </div>
+                </div>
+
+                <div class="lookup-results" aria-label="Lookup results">
+                    <table class="data-grid lookup-grid" id="lookupGrid">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%">ID</th>
+                                <th style="width: 70%">Name</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lookupGridBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="lookup-footer" aria-label="Lookup footer">
+                <button type="button" class="btn-action underline" id="btnLookupSelect">Select</button>
+                <button type="button" class="btn-action" id="btnLookupCancel">Cancel</button>
             </div>
         </div>
     </div>
 
-    <script src="base-rates.js"></script>
+    <script src="base-rates.js?v=20260123"></script>
 </body>
 </html>

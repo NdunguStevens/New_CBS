@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Loan Repayment Details</title>
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="loan-repayment-details.css" />
    <link rel="stylesheet" href="view-theme.css" />
 </head>
@@ -15,9 +16,9 @@
         <span class="lrd-title-bar__text">1010 ::</span>
       </div>
       <div class="lrd-title-bar__right" aria-label="Window controls">
-        <button class="lrd-title-btn" type="button" data-lrd-refresh title="Refresh" aria-label="Refresh">🔄</button>
-        <button class="lrd-title-btn" type="button" data-lrd-minimize title="Minimize" aria-label="Minimize">—</button>
-        <button class="lrd-title-btn close" type="button" data-lrd-close title="Close" aria-label="Close">✕</button>
+        <button class="lrd-title-btn" type="button" data-lrd-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="lrd-title-btn" type="button" data-lrd-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="lrd-title-btn close" type="button" data-lrd-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -26,10 +27,10 @@
         <div class="lrd-scroll">
           <div class="lrd-filters" role="group" aria-label="Filters">
             <div class="lrd-filter-row">
-              <select class="lrd-select" aria-label="Filter 1">
+              <select class="lrd-select bs-select" aria-label="Filter 1">
                 <option>--Select--</option>
               </select>
-              <select class="lrd-select" aria-label="Filter 2">
+              <select class="lrd-select bs-select" aria-label="Filter 2">
                 <option>--Select--</option>
               </select>
             </div>
@@ -59,13 +60,14 @@
         </div>
       </div>
 
-      <aside class="lrd-actions" aria-label="Actions">
+      <aside class="action-panel" aria-label="Actions">
         <div class="lrd-actions-spacer" aria-hidden="true"></div>
 
-        <div class="lrd-actions-bottom" role="group" aria-label="Form actions">
-          <button class="lrd-btn" type="button" data-lrd-print disabled><span class="lrd-underline">Print</span></button>
-          <button class="lrd-btn" type="button" data-lrd-reverse disabled><span class="lrd-underline">Reverse</span></button>
-          <button class="lrd-btn lrd-btn--blue" type="button" data-lrd-back><span class="lrd-underline">Back</span></button>
+        <div class="action-buttons" role="group" aria-label="Form actions">
+          <button class="btn-action" type="button" data-action="print"><i class="bi bi-printer me-1"></i>Print</button>
+          <button class="btn-action" type="button" data-action="export"><i class="bi bi-download me-1"></i>Export</button>
+          <button class="btn-action" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+          <button class="btn-action" type="button" data-action="close"><i class="bi bi-x-circle me-1"></i>Close</button>
         </div>
       </aside>
     </div>
