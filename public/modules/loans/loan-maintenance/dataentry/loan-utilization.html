@@ -19,8 +19,8 @@
             <div class="lutil-topbar" aria-hidden="true"></div>
 
             <div class="lutil-head-grid">
-              <div class="lutil-row">
-                <label class="lutil-label lutil-label--em" for="BranchID">Branch ID</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="BranchID">Branch ID</label>
                 <div class="input-group input-group-sm">
                   <input class="form-control lutil-code" id="BranchID" name="BranchID" type="text" value="0101" readonly />
                   <input class="form-control" id="BranchName" name="BranchName" type="text" value="Head Office" readonly aria-label="Branch Name" />
@@ -29,9 +29,8 @@
                   </button>
                 </div>
               </div>
-
-              <div class="lutil-row">
-                <label class="lutil-label lutil-label--em" for="ClientID">Client ID</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="ClientID">Client ID</label>
                 <div class="input-group input-group-sm">
                   <input class="form-control" id="ClientID" name="ClientID" type="text" />
                   <button class="btn btn-outline-primary" type="button" aria-label="Lookup client" data-lookup="client">
@@ -39,9 +38,8 @@
                   </button>
                 </div>
               </div>
-
-              <div class="lutil-row">
-                <label class="lutil-label lutil-label--em" for="AccountID">Account ID</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="AccountID">Account ID</label>
                 <div class="input-group input-group-sm">
                   <input class="form-control" id="AccountID" name="AccountID" type="text" />
                   <button class="btn btn-outline-primary" type="button" aria-label="Lookup account" data-lookup="account">
@@ -49,12 +47,11 @@
                   </button>
                 </div>
               </div>
-
-              <div class="lutil-row">
-                <label class="lutil-label" for="LoanSeries">Loan Series</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="LoanSeries">Loan Series</label>
                 <div class="lutil-loanseries">
                   <input class="form-control form-control-sm" id="LoanSeries" name="LoanSeries" type="text" />
-                  <label class="lutil-label lutil-label--inline" for="CenterID">Center ID</label>
+                  <label class="cbs-label" for="CenterID">Center ID</label>
                   <input class="form-control form-control-sm lutil-center" id="CenterID" name="CenterID" type="text" />
                 </div>
               </div>
@@ -62,21 +59,21 @@
 
             <div class="lutil-sep" aria-hidden="true"></div>
 
-            <div class="lutil-form" role="form" aria-label="Utilization Details">
-              <div class="lutil-row2">
-                <label class="lutil-label" for="SLNo">SL No</label>
+            <div class="cbs-grid cbs-grid--two" role="form" aria-label="Utilization Details">
+              <div class="cbs-field">
+                <label class="cbs-label" for="SLNo">SL No</label>
                 <input class="form-control form-control-sm" id="SLNo" name="SLNo" type="text" />
               </div>
 
-              <div class="lutil-row2">
-                <label class="lutil-label lutil-label--em" for="UtilizeDate">Date</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="UtilizeDate">Date</label>
                 <select class="form-select form-select-sm" id="UtilizeDate" name="UtilizeDate">
                   <option value="">--Select--</option>
                 </select>
               </div>
 
-              <div class="lutil-row2 lutil-row2--wide">
-                <label class="lutil-label lutil-label--em" for="VerifiedBy">Verified By</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="VerifiedBy">Verified By</label>
                 <div class="input-group input-group-sm">
                   <input class="form-control" id="VerifiedBy" name="VerifiedBy" type="text" />
                   <button class="btn btn-outline-primary" type="button" aria-label="Lookup verified by" data-lookup="verified-by">
@@ -84,22 +81,21 @@
                   </button>
                 </div>
               </div>
-
-              <div class="lutil-row2">
-                <label class="lutil-label lutil-label--em" for="UtilizationType">Utilization Type</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="UtilizationType">Utilization Type</label>
                 <select class="form-select form-select-sm" id="UtilizationType" name="UtilizationType">
                   <option value="">--Select--</option>
                   <option value="Stock">Stock</option>
                 </select>
               </div>
 
-              <div class="lutil-row2">
-                <label class="lutil-label lutil-label--em" for="UtilizationAmount">Utilization Amount</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="UtilizationAmount">Utilization Amount</label>
                 <input class="form-control form-control-sm" id="UtilizationAmount" name="UtilizationAmount" type="text" />
               </div>
 
-              <div class="lutil-row2 lutil-row2--wide">
-                <label class="lutil-label" for="Description">Description</label>
+              <div class="cbs-field">
+                <label class="cbs-label" for="Description">Description</label>
                 <input class="form-control form-control-sm" id="Description" name="Description" type="text" />
               </div>
             </div>

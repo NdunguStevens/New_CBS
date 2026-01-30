@@ -143,6 +143,32 @@
   }
 
   /**
+   * Load client document service (multipart/form-data API)
+   * @returns {Promise} Resolves when client document service is loaded
+   */
+  async function loadClientDocumentService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/clientDocumentService.js'));
+  }
+
+  /**
+   * Load temp image service (Photo & Signature uploads)
+   * @returns {Promise} Resolves when temp image service is loaded
+   */
+  async function loadTempImageService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/tempImageService.js'));
+  }
+
+  /**
+   * Load file service (Base64 conversions, file handling)
+   * @returns {Promise} Resolves when file service is loaded
+   */
+  async function loadFileService() {
+    return loadScript(assetUrl('services/shared/fileService.js'));
+  }
+
+  /**
    * Load lookup service
    * @returns {Promise} Resolves when lookup service is loaded
    */
@@ -661,6 +687,9 @@
     loadCore,
     loadAuthService,
     loadClientService,
+    loadClientDocumentService,
+    loadTempImageService,
+    loadFileService,
     loadBillAccountService,
     loadLookupService,
     loadCustomCodesLookUPSERCH,

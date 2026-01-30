@@ -91,6 +91,10 @@
     getGroupMemberList(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupMemberList", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    changeMemberGroupID(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_ChangeMemberGroupID", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   

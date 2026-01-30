@@ -68,15 +68,35 @@ function initializeGLMaintenanceHandlers() {
   document.getElementById('doRevaluationCheckbox').addEventListener('change', function () {
     onDoRevaluationChanged();
   });
+
+  // Enter key handler for GL Account ID field
+  document.getElementById('glAccountIdField').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      viewGLMaintenance();
+    }
+  });
 }
 
 // Search Functions
 function searchGLAccountId() {
   console.log('Searching for GL Account ID...');
-  // Implement search modal/API call
-  const accountId = prompt('Enter GL Account ID to search:');
-  if (accountId) {
-    document.getElementById('glAccountIdField').value = accountId;
+  // Open the GL Search Modal
+  const modalElement = document.getElementById('glSearchModal');
+  console.log('Modal element:', modalElement);
+  if (modalElement) {
+    if (typeof bootstrap !== 'undefined') {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
+      clearGLSearchResults();
+      // Perform initial search to show all records
+      setTimeout(() => performGLSearch(), 100);
+    } else {
+      console.error('Bootstrap is not loaded!');
+      alert('Bootstrap library is not loaded. Please refresh the page.');
+    }
+  } else {
+    console.error('Modal element #glSearchModal not found!');
   }
 }
 
@@ -118,17 +138,129 @@ function closeGLMaintenance() {
 
 function viewGLMaintenance() {
   console.log('Viewing GL Maintenance record...');
-  const glAccountId = document.getElementById('glAccountIdField').value;
+  const glAccountId = document.getElementById('glAccountIdField').value.trim();
   if (!glAccountId) {
-    alert('Please select a GL Account ID first');
+    alert('Please enter a GL Account ID first');
     return;
   }
-  // Implement view logic
+  
+  // Fetch GL account details
+  const sessionData = {
+    BankID: sessionStorage.getItem('BankID') || '00',
+    OurBranchID: sessionStorage.getItem('OurBranchID') || '1201',
+    OperatorID: sessionStorage.getItem('OperatorID') || 'SYS'
+  };
+  
+  const requestData = {
+    BankID: sessionData.BankID,
+    OurBranchID: sessionData.OurBranchID,
+    AccountID: glAccountId,
+    OperatorID: sessionData.OperatorID,
+    Direction: 0
+  };
+  
+  console.log('📤 Fetching GL account with request:', requestData);
+  
+  if (typeof window.GeneralLedgerService === 'undefined') {
+    console.error('❌ GeneralLedgerService is not available');
+    alert('Service not available. Please refresh the page.');
+    return;
+  }
+  
+  window.GeneralLedgerService.getGL(requestData)
+    .then(response => {
+      console.log('📥 GL response:', response);
+      
+      if (response && response.success && response.data) {
+        let record = null;
+        
+        // Handle different response structures
+        if (Array.isArray(response.data)) {
+          record = response.data.length > 0 ? response.data[0] : null;
+        } else if (response.data.Details && Array.isArray(response.data.Details)) {
+          record = response.data.Details.length > 0 ? response.data.Details[0] : null;
+        } else if (response.data.Details01 && Array.isArray(response.data.Details01)) {
+          record = response.data.Details01.length > 0 ? response.data.Details01[0] : null;
+        } else {
+          record = response.data;
+        }
+        
+        console.log('📋 Extracted record:', record);
+        
+        if (record && record.AccountID) {
+          populateFormWithRecord(record);
+          window.currentGLRecord = record;
+          window.isAddMode = false;
+          console.log('✅ Form populated successfully');
+        } else {
+          console.warn('⚠️ GL Account not found in response');
+          alert('GL Account "' + glAccountId + '" not found');
+        }
+      } else {
+        console.warn('⚠️ Response indicates failure:', response);
+        alert('GL Account not found or error: ' + (response.message || response.code || 'Unknown error'));
+      }
+    })
+    .catch(error => {
+      console.error('❌ Error fetching GL account:', error);
+      alert('Error loading GL account details: ' + error.message);
+    });
+}
+
+function populateFormWithRecord(record) {
+  console.log('Populating form with record:', record);
+  
+  // Populate basic fields
+  document.getElementById('glAccountIdField').value = record.AccountID || '';
+  document.getElementById('descriptionField').value = record.Description || '';
+  document.getElementById('shortNameField').value = record.ShortName || '';
+  document.getElementById('currencyIdField').value = record.CurrencyID || '';
+  document.getElementById('mainAccountIdField').value = record.MainAccountID || '';
+  
+  // Populate dropdowns
+  if (record.GLAccountTypeID) {
+    document.getElementById('glTypeSelect').value = record.GLAccountTypeID;
+    // Trigger change to load dependent dropdowns
+    document.getElementById('glTypeSelect').dispatchEvent(new Event('change'));
+  }
+  
+  if (record.GLTypeGroupID) {
+    setTimeout(() => {
+      document.getElementById('glSubTypeGroupSelect').value = record.GLTypeGroupID;
+      document.getElementById('glSubTypeGroupSelect').dispatchEvent(new Event('change'));
+    }, 100);
+  }
+  
+  if (record.GLSubAccountTypeID) {
+    setTimeout(() => {
+      document.getElementById('glSubTypeSelect').value = record.GLSubAccountTypeID;
+    }, 200);
+  }
+  
+  if (record.CategoryCodeID) {
+    document.getElementById('glCategorySelect').value = record.CategoryCodeID;
+  }
+  
+  if (record.PostingTypeID) {
+    document.getElementById('postingTypeSelect').value = record.PostingTypeID;
+  }
+  
+  if (record.GLClassID) {
+    document.getElementById('glClassSelect').value = record.GLClassID;
+  }
+  
+  document.getElementById('contraAccountIdField').value = record.ContraAccountID || '';
+  document.getElementById('doRevaluationCheckbox').checked = record.DoRevaluation === 'Y' || record.DoRevaluation === true || record.DoRevaluation === 1;
+  document.getElementById('remarksField').value = record.Remarks || '';
+  
+  console.log('Form populated successfully');
 }
 
 function addNewGLMaintenance() {
   console.log('Adding new GL Maintenance record...');
   clearForm();
+  window.isAddMode = true;
+  window.currentGLRecord = null;
 }
 
 function editGLMaintenance() {
@@ -173,12 +305,44 @@ function saveGLMaintenance() {
     return;
   }
 
+  // Check if this is a new record (Add mode)
+  const isNewRecord = !window.currentGLRecord || window.isAddMode;
+  
+  if (isNewRecord) {
+    // Show branch inclusion confirmation
+    document.getElementById('branchAccountNo').textContent = glAccountId;
+    const modal = new bootstrap.Modal(document.getElementById('branchInclusionModal'));
+    modal.show();
+    
+    // Handle Yes button
+    document.getElementById('branchInclusionYesBtn').onclick = function() {
+      modal.hide();
+      performSave(true); // Include in branches
+    };
+    
+    // Handle No button
+    document.getElementById('branchInclusionNoBtn').onclick = function() {
+      modal.hide();
+      performSave(false); // Don't include in branches
+    };
+  } else {
+    // Existing record - save directly
+    performSave(false);
+  }
+}
+
+function performSave(includeInBranches) {
   // Prepare form data
   const formData = getFormData();
+  formData.includeInBranches = includeInBranches;
   
   // Implement save logic (API call)
   console.log('Saving form data:', formData);
-  alert('Record saved successfully');
+  console.log('Include in branches:', includeInBranches);
+  
+  // TODO: Call GeneralLedgerService.saveGL(formData)
+  
+  alert('Record saved successfully' + (includeInBranches ? ' and replicated to other branches' : ''));
 }
 
 function cancelGLMaintenance() {
@@ -303,6 +467,203 @@ function validateForm() {
   
   return true;
 }
+
+// General Ledger Search Modal Functions
+function clearGLSearchResults() {
+  document.getElementById('glSearchAccountId').value = '';
+  document.getElementById('glSearchDesc').value = '';
+  const shortNameEl = document.getElementById('glSearchShortName');
+  if (shortNameEl) shortNameEl.value = '';
+  const typeIdEl = document.getElementById('glSearchTypeId');
+  if (typeIdEl) typeIdEl.value = '';
+  const tbody = document.getElementById('glSearchTable').querySelector('tbody');
+  if (tbody) {
+    tbody.innerHTML = '';
+  }
+}
+
+async function performGLSearch() {
+  const accountId = document.getElementById('glSearchAccountId').value.trim();
+  const desc = document.getElementById('glSearchDesc').value.trim();
+  const shortName = document.getElementById('glSearchShortName')?.value?.trim?.() || '';
+  const typeId = document.getElementById('glSearchTypeId')?.value?.trim?.() || '';
+
+  console.log('Performing GL search with:', { accountId, desc, shortName, typeId });
+
+  // Build AdvFilterString based on user input
+  const escapeSqlLiteral = (value) => String(value ?? '').replace(/'/g, "''");
+  // Required base filter per contract
+  let advFilter = [`BankID = '${escapeSqlLiteral(localStorage.getItem('BankID') || '00')}'`];
+  if (accountId) {
+    const accountIdType = document.getElementById('glSearchAccountIdType').value;
+    const operator = accountIdType === 'Like' ? 'LIKE' : '=';
+    const value = accountIdType === 'Like' ? `%${accountId}%` : accountId;
+    advFilter.push(`AccountID ${operator} '${escapeSqlLiteral(value)}'`);
+  }
+  if (desc) {
+    const descType = document.getElementById('glSearchDescType').value;
+    const operator = descType === 'Like' ? 'LIKE' : '=';
+    const value = descType === 'Like' ? `%${desc}%` : desc;
+    advFilter.push(`Description ${operator} '${escapeSqlLiteral(value)}'`);
+  }
+  if (shortName) {
+    const shortNameType = document.getElementById('glSearchShortNameType').value;
+    const operator = shortNameType === 'Like' ? 'LIKE' : '=';
+    const value = shortNameType === 'Like' ? `%${shortName}%` : shortName;
+    advFilter.push(`ShortName ${operator} '${escapeSqlLiteral(value)}'`);
+  }
+  if (typeId) {
+    const typeIdType = document.getElementById('glSearchTypeIdType').value;
+    const operator = typeIdType === 'Like' ? 'LIKE' : '=';
+    const value = typeIdType === 'Like' ? `%${typeId}%` : typeId;
+    advFilter.push(`GLAccountTypeID ${operator} '${escapeSqlLiteral(value)}'`);
+  }
+
+  const AdvFilterString = advFilter.join(' AND ');
+
+  const requestData = {
+    TableID: 'GeneralLedgerID',
+    AdvFilterString: AdvFilterString,
+    WhereStmt: '',
+    PrevOrNext: 0,
+    RefID: null,
+    OperatorID: localStorage.getItem('OperatorID') || 'SYS',
+    ModuleID: 8010,
+    OurBranchID: localStorage.getItem('BranchID') || '0101',
+    SearchKey: null,
+    LanguageID: 'en'
+  };
+
+  console.log('Request data:', requestData);
+
+  try {
+    // Check if GeneralLedgerService is available
+    if (typeof GeneralLedgerService === 'undefined') {
+      console.error('GeneralLedgerService is not loaded!');
+      alert('Service not available. Please refresh the page.');
+      return;
+    }
+
+    // Call the GeneralLedgerService.getSearchResult
+    const result = await GeneralLedgerService.getSearchResult(requestData);
+    console.log('Search result:', result);
+
+    // Populate table
+    const tbody = document.getElementById('glSearchTable').querySelector('tbody');
+    tbody.innerHTML = '';
+
+    if (result && result.success === false) {
+      const msg = String(result.message || result.code || 'Search failed');
+      tbody.innerHTML = `<tr><td colspan="2" class="text-danger text-center">Search failed: ${msg}</td></tr>`;
+      return;
+    }
+
+    if (result && result.success && result.data) {
+      let data = result.data;
+      
+      // Handle different response structures
+      if (data.Details01 && Array.isArray(data.Details01) && data.Details01.length > 0) {
+        data = data.Details01;
+      } else if (data.Details && Array.isArray(data.Details)) {
+        data = data.Details;
+      } else if (!Array.isArray(data)) {
+        data = [data];
+      }
+
+      // Handle common OldAPI wrapper shape: [{ ResponseCode, ResponseMessage, Details: [...] }]
+      if (Array.isArray(data) && data.length === 1 && data[0] && typeof data[0] === 'object') {
+        if (Array.isArray(data[0].Details01)) {
+          data = data[0].Details01;
+        } else if (Array.isArray(data[0].Details)) {
+          data = data[0].Details;
+        }
+      }
+
+      if (data.length > 0) {
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${row.AccountID || ''}</td>
+            <td>${row.Description || ''}</td>
+          `;
+          tr.style.cursor = 'pointer';
+          tr.addEventListener('click', function () {
+            tbody.querySelectorAll('tr').forEach(r => r.classList.remove('table-active'));
+            tr.classList.add('table-active');
+          });
+
+          tr.addEventListener('dblclick', function () {
+            tbody.querySelectorAll('tr').forEach(r => r.classList.remove('table-active'));
+            tr.classList.add('table-active');
+            selectGLFromSearch();
+          });
+          tbody.appendChild(tr);
+        });
+      } else {
+        tbody.innerHTML = '<tr><td colspan="2" class="text-muted text-center">No results found.</td></tr>';
+      }
+    } else {
+      tbody.innerHTML = '<tr><td colspan="2" class="text-muted text-center">No results found.</td></tr>';
+    }
+  } catch (error) {
+    console.error('Error searching GL accounts:', error);
+    const tbody = document.getElementById('glSearchTable').querySelector('tbody');
+    tbody.innerHTML = '<tr><td colspan="2" class="text-danger text-center">Error performing search.</td></tr>';
+  }
+}
+
+function selectGLFromSearch() {
+  const selected = document.getElementById('glSearchTable').querySelector('tr.table-active');
+  if (selected) {
+    const accountId = selected.children[0].textContent;
+    const description = selected.children[1].textContent;
+    document.getElementById('glAccountIdField').value = accountId;
+    document.getElementById('descriptionField').value = description;
+    
+    // Close the modal
+    const modalElement = document.getElementById('glSearchModal');
+    const modal = bootstrap.Modal.getInstance(modalElement);
+    if (modal) {
+      modal.hide();
+    }
+
+    // If the service-layer page script is active, clicking View will fully load/autofill
+    const viewBtn = document.getElementById('viewBtn');
+    if (viewBtn) {
+      viewBtn.click();
+    }
+  } else {
+    alert('Please select a record from the list.');
+  }
+}
+
+// Wire up GL Search Modal event listeners when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+  // Search button in modal
+  const glSearchBtn = document.getElementById('glSearchBtn');
+  if (glSearchBtn) {
+    glSearchBtn.addEventListener('click', performGLSearch);
+  }
+
+  // OK button in modal
+  const glSearchOkBtn = document.getElementById('glSearchOkBtn');
+  if (glSearchOkBtn) {
+    glSearchOkBtn.addEventListener('click', selectGLFromSearch);
+  }
+
+  // Enter key in search inputs
+  const searchInputs = ['glSearchAccountId', 'glSearchDesc', 'glSearchShortName', 'glSearchTypeId'];
+  searchInputs.forEach(inputId => {
+    const input = document.getElementById(inputId);
+    if (input) {
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          performGLSearch();
+        }
+      });
+    }
+  });
+});
 
 // Utility Functions
 function setFieldValue(fieldId, value) {

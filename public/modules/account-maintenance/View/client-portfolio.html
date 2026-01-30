@@ -1,114 +1,80 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Client Portfolio</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />`n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="client-portfolio.css" />
-   <link rel="stylesheet" href="view-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="view-base.css?v=20250128" />
+  <link rel="stylesheet" href="client-portfolio.css?v=20250128" />
 </head>
 <body>
-  <div class="cp-window" data-cp-window>
-    <div class="cp-title-bar" role="banner" aria-label="Window title bar">
-      <div class="cp-title-bar__left">
-        <span class="cp-title-bar__icon" aria-hidden="true">Ã¢ËœÂ°</span>
-        <span class="cp-title-bar__text">1010 ::</span>
-      </div>
-      <div class="cp-title-bar__right" aria-label="Window controls">
-        <button class="cp-title-btn" type="button" data-cp-refresh title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="cp-title-btn" type="button" data-cp-minimize title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="cp-title-btn close" type="button" data-cp-close title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+  <div class="de-window">
+    <div class="de-title-bar" role="banner">
+      <div class="de-title-bar__left"><i class="bi bi-briefcase de-title-bar__icon"></i><span class="de-title-bar__text">Client Portfolio</span></div>
+      <div class="de-title-bar__right">
+        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
-
-    <div class="cp-main">
-      <div class="cp-content" role="region" aria-label="Client Portfolio">
-        <div class="cp-scroll">
-          <div class="cp-top" role="group" aria-label="Portfolio type">
-            <label class="cp-label" for="portfolioType">Client Portfolio Type</label>
-            <select id="portfolioType" class="cp-select bs-select">
-              <option></option>
-            </select>
-          </div>
-
-          <div class="cp-grid" role="group" aria-label="Portfolio grid">
-            <div class="cp-grid-header">
-              <div class="cp-col cp-col--branch">Branch ID</div>
-              <div class="cp-col cp-col--account">Account ID</div>
-              <div class="cp-col cp-col--deposit">Deposit</div>
-              <div class="cp-col cp-col--advance">Advance</div>
-              <div class="cp-col cp-col--nonfund">Non Fud Advance</div>
-              <div class="cp-col cp-col--intrec">Interest Receivable</div>
-              <div class="cp-col cp-col--intpay">Interest Payable</div>
-              <div class="cp-col cp-col--pen">Pe</div>
-            </div>
-            <div class="cp-grid-body">
-              <div class="cp-no-records">No records to display.</div>
-            </div>
-            <div class="cp-grid-footer" aria-hidden="true">
-              <div class="cp-scrollbar"></div>
-            </div>
-          </div>
-
-          <div class="cp-section" role="group" aria-label="Consolidated values">
-            <div class="cp-section-title">Consolidated Values</div>
-            <div class="cp-section-body">
-              <div class="cp-cons">
-                <div class="cp-cons-col">
-                  <div class="cp-row">
-                    <label class="cp-label" for="totalDeposits">Total Deposits</label>
-                    <input id="totalDeposits" class="cp-input bs-input-text" type="text" />
-                  </div>
-                  <div class="cp-row">
-                    <label class="cp-label" for="totalAdvances">Total Advances</label>
-                    <input id="totalAdvances" class="cp-input bs-input-text" type="text" />
-                  </div>
-                  <div class="cp-row">
-                    <label class="cp-label" for="totalNonFund">Total Non-Fund Advances</label>
-                    <input id="totalNonFund" class="cp-input bs-input-text" type="text" />
-                  </div>
-                  <div class="cp-row">
-                    <label class="cp-label" for="netFundsUsed">Net Funds Used</label>
-                    <input id="netFundsUsed" class="cp-input bs-input-text" type="text" />
-                  </div>
-                </div>
-
-                <div class="cp-cons-col">
-                  <div class="cp-row">
-                    <label class="cp-label" for="totalInterestPayable">Total Interest Payable</label>
-                    <input id="totalInterestPayable" class="cp-input bs-input-text" type="text" />
-                  </div>
-                  <div class="cp-row">
-                    <label class="cp-label" for="totalInterestReceivable">Total Interest Receivable</label>
-                    <input id="totalInterestReceivable" class="cp-input bs-input-text" type="text" />
-                  </div>
-
-                  <div class="cp-row cp-row--account">
-                    <label class="cp-label" for="accountId">Account ID</label>
-                    <input id="accountId" class="cp-input cp-input--short bs-input-text" type="text" />
-                  </div>
-                </div>
+    <main class="de-main de-main--with-panel">
+      <div class="de-form-shell" role="region">
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Portfolio Type</span></header>
+          <div class="de-card__body">
+            <div class="de-form-grid de-form-grid--1col">
+              <div class="de-field">
+                <label class="de-label" for="portfolioType">Client Portfolio Type</label>
+                <select id="portfolioType" name="portfolioType" class="de-select bs-select"><option>--Select--</option></select>
               </div>
-              <div class="cp-note" aria-hidden="true"></div>
             </div>
           </div>
-        </div>
+        </section>
+        <section class="de-card de-card--grid">
+          <header class="de-card__header"><span class="de-card__title">Portfolio Grid</span><span class="de-record-count" id="recordCount">0 records</span></header>
+          <div class="de-card__body de-card__body--grid">
+            <div class="de-table-wrap">
+              <table class="de-table" id="portfolioGrid">
+                <thead><tr><th>Branch ID</th><th>Account ID</th><th>Deposit</th><th>Advance</th><th>Non Fund Advance</th><th>Interest Receivable</th><th>Interest Payable</th></tr></thead>
+                <tbody><tr class="de-table__empty"><td colspan="7">No records to display.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <section class="de-card">
+          <header class="de-card__header"><span class="de-card__title">Consolidated Values</span></header>
+          <div class="de-card__body">
+            <div class="de-form-grid de-form-grid--2col">
+              <div class="de-field"><label class="de-label" for="totalDeposits">Total Deposits</label><input id="totalDeposits" name="totalDeposits" type="text" class="de-input bs-input-text" readonly /></div>
+              <div class="de-field"><label class="de-label" for="totalInterestPayable">Total Interest Payable</label><input id="totalInterestPayable" name="totalInterestPayable" type="text" class="de-input bs-input-text" readonly /></div>
+              <div class="de-field"><label class="de-label" for="totalAdvances">Total Advances</label><input id="totalAdvances" name="totalAdvances" type="text" class="de-input bs-input-text" readonly /></div>
+              <div class="de-field"><label class="de-label" for="totalInterestReceivable">Total Interest Receivable</label><input id="totalInterestReceivable" name="totalInterestReceivable" type="text" class="de-input bs-input-text" readonly /></div>
+              <div class="de-field"><label class="de-label" for="totalNonFund">Total Non-Fund Advances</label><input id="totalNonFund" name="totalNonFund" type="text" class="de-input bs-input-text" readonly /></div>
+              <div class="de-field"><label class="de-label" for="accountId">Account ID</label><input id="accountId" name="accountId" type="text" class="de-input bs-input-text" readonly /></div>
+              <div class="de-field"><label class="de-label" for="netFundsUsed">Net Funds Used</label><input id="netFundsUsed" name="netFundsUsed" type="text" class="de-input bs-input-text" readonly /></div>
+            </div>
+          </div>
+        </section>
       </div>
-
-      <aside class="action-panel" aria-label="Actions">
-        <div class="cp-actions-spacer" aria-hidden="true"></div>
-        <div class="action-buttons" role="group" aria-label="Form actions">
-          <button class="btn-action" type="button" data-action="print"><i class="bi bi-printer me-1"></i>Print</button>
-          <button class="btn-action" type="button" data-action="export"><i class="bi bi-download me-1"></i>Export</button>
-          <button class="btn-action" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-          <button class="btn-action" type="button" data-action="close"><i class="bi bi-x-circle me-1"></i>Close</button>
+      <aside class="de-action-panel">
+        <div class="de-action-group de-action-group--bottom">
+          <button class="de-action-btn" type="button" data-action="print"><i class="bi bi-printer"></i><span>Print</span></button>
+          <button class="de-action-btn" type="button" data-action="export"><i class="bi bi-download"></i><span>Export</span></button>
+          <button class="de-action-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i><span>Refresh</span></button>
+          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="close"><i class="bi bi-x-lg"></i><span>Close</span></button>
         </div>
       </aside>
-    </div>
+    </main>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
-
-  <script src="client-portfolio.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../assets/js/services/account/AccountService.js"></script>
+  <script src="view-base.js?v=20250128"></script>
+  <script src="client-portfolio.js?v=20250129"></script>
 </body>
 </html>

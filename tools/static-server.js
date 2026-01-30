@@ -43,7 +43,7 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const defaultPort = Number(args.port || process.env.PORT || 8086);
+const defaultPort = Number(args.port || process.env.PORT || 8087);
 const root = path.resolve(process.cwd(), args.root || process.env.ROOT || 'public');
 
 const oldApiProxyTarget = parseProxyTarget(args.proxyOldApi || process.env.PROXY_OLDAPI || '');

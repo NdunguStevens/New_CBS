@@ -71,11 +71,26 @@
             // This search dialog is in an iframe which can be in various parent contexts:
             // 1. group-details.html (inside center-maintenance-new.html)
             // 2. change-center-group.html (direct modal)
+            // 3. change-center-group.html (new group section - uses newGroupContext)
             
             let targetWindow = window.parent;
             
             // Try to get from immediate parent (group-details or change-center-group)
             if (targetWindow && targetWindow !== window) {
+                // First check for newGroupContext (for new group section in change-center-group)
+                try {
+                    if (targetWindow.isNextStepActive && targetWindow.newGroupContext && targetWindow.newGroupContext.centerId) {
+                        console.log('[SubGroup Search] Got context from newGroupContext:', targetWindow.newGroupContext);
+                        return { 
+                            branchId: targetWindow.newGroupContext.branchId || '0603', 
+                            centerId: targetWindow.newGroupContext.centerId 
+                        };
+                    }
+                } catch (e) {
+                    console.warn('[SubGroup Search] Could not access newGroupContext:', e);
+                }
+
+                // Check for parentContext (regular scenario)
                 try {
                     const parentCtx = targetWindow.parentContext;
                     if (parentCtx && parentCtx.centerId) {
@@ -92,6 +107,17 @@
                 // Try to get from parent document directly (change-center-group scenario)
                 try {
                     const parentDoc = targetWindow.document;
+                    
+                    // Check NewCenterId first if in new group section
+                    if (targetWindow.isNextStepActive) {
+                        const newCenterId = parentDoc.getElementById('NewCenterId')?.value?.trim() || '';
+                        const branchId = parentDoc.getElementById('branchId')?.value?.trim() || '0603';
+                        if (newCenterId) {
+                            console.log('[SubGroup Search] Got new center context from parent document - BranchId:', branchId, 'NewCenterId:', newCenterId);
+                            return { branchId, centerId: newCenterId };
+                        }
+                    }
+                    
                     const centerId = parentDoc.getElementById('CenterId')?.value?.trim() || 
                                      parentDoc.getElementById('centerId')?.value?.trim() || '';
                     const branchId = parentDoc.getElementById('branchId')?.value?.trim() || '0603';

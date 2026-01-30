@@ -111,6 +111,55 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- New Group Section (hidden by default) -->
+                <div class="card d-none" id="newGroupSection">
+                    <div class="card-header">
+                        <i class="bi bi-arrow-right-circle"></i>
+                        New Group (Transfer To)
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid two-col">
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <i class="bi bi-building"></i>
+                                    New Center ID
+                                </label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="NewCenterId" placeholder="Center ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="NewCenterName" placeholder="Center Name" disabled>
+                                    </div>
+                                    <button type="button" class="search-btn" data-search="newCenter" aria-label="Search New Center">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-control-group">
+                                <label class="form-label">
+                                    <i class="bi bi-people"></i>
+                                    New Group ID
+                                </label>
+                                <div class="segmented-input">
+                                    <div class="id-part">
+                                        <input type="text" id="NewGroupId" placeholder="Group ID">
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div class="description-part">
+                                        <input type="text" id="NewGroupName" placeholder="Group Name" disabled>
+                                    </div>
+                                    <button type="button" class="search-btn" data-search="newGroup" aria-label="Search New Group">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </main>
 
             <!-- Action Panel -->

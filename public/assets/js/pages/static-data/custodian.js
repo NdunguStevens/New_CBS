@@ -14,6 +14,7 @@
     canAddFromId: false,
     isBusy: false,
     lastLoadedRow: null,
+    currentUpdateCount: 0,
   };
 
   function qs(sel, root = document) {
@@ -22,6 +23,12 @@
 
   function qsa(sel, root = document) {
     return Array.from(root.querySelectorAll(sel));
+  }
+
+  function formatSmallDateTime(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    // Format: MM/DD/YYYY HH:MM:SS
+    return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
   function setToast(message, variant = "success") {
@@ -50,9 +57,9 @@
   function getOperatorId() {
     try {
       const session = window.AuthService?.getSession?.();
-      return session?.operatorId || session?.operatorID || session?.name || "web_portal";
+      return session?.operatorId || session?.operatorID || session?.name || "CSADM";
     } catch {
-      return "web_portal";
+      return "CSADM";
     }
   }
 
@@ -68,8 +75,259 @@
     };
   }
 
+  // --- Staff ID Search Modal Logic ---
+  function ensureStaffSearchModal() {
+    const id = 'staffSearchModal';
+    let modalEl = document.getElementById(id);
+    if (modalEl) return modalEl;
+
+    modalEl = document.createElement('div');
+    modalEl.id = id;
+    modalEl.className = 'modal fade';
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.innerHTML = `
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header py-2">
+            <h6 class="modal-title mb-0">StaffID Search</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-lg-3 text-lg-end">
+                <label class="form-label mb-0" for="staffSearchId">StaffID</label>
+              </div>
+              <div class="col-12 col-lg-3">
+                <select class="form-select form-select-sm" id="staffSearchIdOp">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+              </div>
+              <div class="col-12 col-lg-6">
+                <input type="text" class="form-control form-control-sm" id="staffSearchId" />
+              </div>
+
+              <div class="col-12 col-lg-3 text-lg-end">
+                <label class="form-label mb-0" for="staffSearchName">Staff Name</label>
+              </div>
+              <div class="col-12 col-lg-3">
+                <select class="form-select form-select-sm" id="staffSearchNameOp">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+              </div>
+              <div class="col-12 col-lg-6">
+                <input type="text" class="form-control form-control-sm" id="staffSearchName" />
+              </div>
+
+              <div class="col-12 text-center mt-3">
+                <button type="button" class="btn btn-sm btn-primary px-4" id="staffSearchGo">
+                  Search
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="small text-muted mb-2" id="staffSearchStatus">&nbsp;</div>
+              <div class="table-responsive" style="max-height: 350px;">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 50px;">#</th>
+                      <th>StaffID</th>
+                      <th>Staff Name</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staffSearchResults">
+                    <tr><td colspan="3" class="text-muted">Click Search to load results.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between py-2">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="staffSearchPrev" aria-label="Previous">
+                <i class="bi bi-arrow-left"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="staffSearchNext" aria-label="Next">
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary px-4" id="staffSearchOk">OK</button>
+          </div>
+        </div>
+      </div>`;
+
+    document.body.appendChild(modalEl);
+
+    // Bind events
+    qs('#staffSearchGo', modalEl).addEventListener('click', runStaffSearch);
+    qs('#staffSearchOk', modalEl).addEventListener('click', () => confirmSelectedStaff(modalEl));
+
+    // Allow enter key to trigger search
+    [qs('#staffSearchId', modalEl), qs('#staffSearchName', modalEl)].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runStaffSearch();
+        }
+      });
+    });
+
+    qs('#staffSearchResults', modalEl).addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-idx]');
+      if (tr) setSelectedStaffIndex(modalEl, Number(tr.getAttribute('data-idx')));
+    });
+
+    qs('#staffSearchResults', modalEl).addEventListener('dblclick', (e) => {
+      const tr = e.target.closest('tr[data-idx]');
+      if (tr) {
+        setSelectedStaffIndex(modalEl, Number(tr.getAttribute('data-idx')));
+        confirmSelectedStaff(modalEl);
+      }
+    });
+
+    return modalEl;
+  }
+
+  async function runStaffSearch() {
+    const modalEl = document.getElementById('staffSearchModal');
+    const status = qs('#staffSearchStatus', modalEl);
+    const tbody = qs('#staffSearchResults', modalEl);
+
+    status.textContent = 'Searching...';
+    tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Searching...</td></tr>';
+
+    try {
+      if (!window.SearchService && window.ServiceLoader?.loadSearchService) {
+        await window.ServiceLoader.loadSearchService();
+      }
+      if (!window.SearchService) throw new Error("SearchService not available.");
+
+      const env = window.Environment || {};
+      const session = window.AuthService?.getSession?.() || {};
+
+      const searchId = qs('#staffSearchId', modalEl).value.trim();
+      const searchName = qs('#staffSearchName', modalEl).value.trim();
+      const idOp = qs('#staffSearchIdOp', modalEl).value;
+      const nameOp = qs('#staffSearchNameOp', modalEl).value;
+
+      const conditions = [];
+      const esc = (s) => String(s).replace(/'/g, "''");
+
+      if (searchId) {
+        if (idOp === 'Exact') conditions.push(`StaffID = '${esc(searchId)}'`);
+        else conditions.push(`StaffID LIKE '%${esc(searchId)}%'`);
+      }
+      if (searchName) {
+        if (nameOp === 'Exact') conditions.push(`Name = '${esc(searchName)}'`);
+        else conditions.push(`Name LIKE '%${esc(searchName)}%'`);
+      }
+
+      const requestData = {
+        TableID: "StaffID",
+        AdvFilterString: "ClientTypeId = 'E'",
+        WhereStmt: conditions.join(' AND '),
+        PrevOrNext: 0,
+        RefID: "",
+        OperatorID: session.operatorId || env.OperatorID || "CSADM",
+        ModuleID: 2098,
+        OurBranchID: session.branchId || env.OurBranchID || env.defaultOurBranchId || "0101",
+        SearchKey: searchId || "",
+        LanguageID: "en"
+      };
+
+      const resp = await window.SearchService.searchClients(requestData);
+      modalEl.__rows = [];
+
+      if (resp && resp.success) {
+        // Data can be in Details or Details01
+        let rows = resp.data?.Details01 || resp.data?.Details || resp.Details || (Array.isArray(resp.data) ? resp.data : []);
+
+        // Handle nested Details if present
+        if (rows.length === 1 && rows[0].Details) {
+          rows = rows[0].Details;
+        }
+
+        modalEl.__rows = Array.isArray(rows) ? rows : [];
+        renderStaffSearchResults(modalEl.__rows);
+      } else {
+        status.textContent = resp?.message || 'Search failed.';
+        tbody.innerHTML = `<tr><td colspan="3" class="text-danger">${resp?.message || 'Search failed.'}</td></tr>`;
+      }
+    } catch (err) {
+      console.error(err);
+      status.textContent = 'Error: ' + err.message;
+      tbody.innerHTML = `<tr><td colspan="3" class="text-danger">Search error.</td></tr>`;
+    }
+  }
+
+  function renderStaffSearchResults(rows) {
+    const modalEl = document.getElementById('staffSearchModal');
+    const tbody = qs('#staffSearchResults', modalEl);
+    const status = qs('#staffSearchStatus', modalEl);
+
+    if (!rows.length) {
+      status.textContent = 'No results found.';
+      tbody.innerHTML = '<tr><td colspan="3" class="text-muted">No results found.</td></tr>';
+      return;
+    }
+
+    status.textContent = `${rows.length} record(s) found.`;
+    tbody.innerHTML = rows.map((row, idx) => {
+      const id = row.StaffID || row.StaffId || row.ID || "";
+      const name = row.StaffName || row.Name || row.Name1 || "";
+      return `
+        <tr style="cursor:pointer;" data-idx="${idx}">
+          <td>${idx + 1}</td>
+          <td>${id}</td>
+          <td>${name}</td>
+        </tr>`;
+    }).join('');
+
+    setSelectedStaffIndex(modalEl, 0);
+  }
+
+  function setSelectedStaffIndex(modalEl, idx) {
+    const rows = qsa('#staffSearchResults tr[data-idx]', modalEl);
+    rows.forEach(r => r.classList.remove('table-active'));
+
+    const target = rows.find(r => Number(r.getAttribute('data-idx')) === idx);
+    if (target) {
+      target.classList.add('table-active');
+      modalEl.__selectedIdx = idx;
+      modalEl.__selectedRow = modalEl.__rows[idx];
+    }
+  }
+
+  function confirmSelectedStaff(modalEl) {
+    const row = modalEl.__selectedRow;
+    if (!row) return;
+
+    const id = row.StaffID || row.StaffId || row.ID || "";
+    const name = row.StaffName || row.Name || row.Name1 || "";
+
+    const idInput = qs("#CustodianID");
+    const nameInput = qs("#CustodianName");
+
+    if (idInput) idInput.value = id;
+    if (nameInput) nameInput.value = name;
+
+    if (window.bootstrap?.Modal) {
+      const instance = window.bootstrap.Modal.getInstance(modalEl);
+      instance?.hide();
+    }
+
+    // After selecting an ID, we should attempt to load if in view mode
+    if (state.mode === MODES.VIEW) {
+      handleViewOrSearch();
+    }
+  }
+
   function updateActionButtons() {
-    const { view, add, edit, del, save, cancel } = getActionButtons();
+    const { view, add, edit, del, save, cancel, search } = getActionButtons();
     setButtonDisabled(view, false);
 
     const isEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
@@ -81,6 +339,9 @@
     setButtonDisabled(del, !(state.mode === MODES.VIEW && state.hasLoaded));
     setButtonDisabled(save, !isEditable);
     setButtonDisabled(cancel, !(isEditable || (state.mode === MODES.VIEW && canCancelInView)));
+
+    // Always disable the main custodian search button
+    setButtonDisabled(search, true);
   }
 
   function normKey(s) {
@@ -203,6 +464,7 @@
     if (modifiedBy != null) qs("#ModifiedBy") && (qs("#ModifiedBy").value = String(modifiedBy));
     if (modifiedOn != null) qs("#ModifiedOn") && (qs("#ModifiedOn").value = String(modifiedOn));
 
+    state.currentUpdateCount = row.UpdateCount ?? row.updateCount ?? 0;
     state.lastLoadedRow = { ...row };
   }
 
@@ -210,8 +472,9 @@
     const form = qs("#custodian-form");
     if (!form) return;
     const keepId = opts.keepId !== false;
+    const clearAlwaysEnabled = opts.clearAlwaysEnabled === true;
     qsa("input, select, textarea", form).forEach((el) => {
-      if (el.hasAttribute("data-always-enabled")) {
+      if (el.hasAttribute("data-always-enabled") && !clearAlwaysEnabled) {
         if (!keepId && (el.id === "CustodianID" || el.name === "CustodianID")) {
           el.value = "";
         }
@@ -241,9 +504,43 @@
   async function ensureServicesLoaded() {
     if (!window.ServiceLoader) throw new Error("ServiceLoader missing");
     await window.ServiceLoader.loadCore();
+    await window.ServiceLoader.loadLookupService();
     await window.ServiceLoader.loadStaticDataService();
     if (!window.StaticDataService?.getCustodian) {
       throw new Error("StaticDataService.getCustodian is not available");
+    }
+  }
+
+  async function populateDropdowns() {
+    try {
+      await ensureServicesLoaded();
+      if (!window.LookupService) return;
+
+      const deptSelect = qs("#Department");
+      if (deptSelect) {
+        const departments = await window.LookupService.getDepartments();
+        deptSelect.innerHTML = '<option value="" selected>--Select--</option>';
+        departments.forEach((dept) => {
+          const opt = document.createElement("option");
+          opt.value = dept.value;
+          opt.textContent = dept.label;
+          deptSelect.appendChild(opt);
+        });
+      }
+
+      const sectionSelect = qs("#Section");
+      if (sectionSelect) {
+        const sections = await window.LookupService.getSections();
+        sectionSelect.innerHTML = '<option value="" selected>--Select--</option>';
+        sections.forEach((sec) => {
+          const opt = document.createElement("option");
+          opt.value = sec.value;
+          opt.textContent = sec.label;
+          sectionSelect.appendChild(opt);
+        });
+      }
+    } catch (e) {
+      console.warn("[Custodian] Dropdown population failed:", e);
     }
   }
 
@@ -323,6 +620,269 @@
     updateActionButtons();
   }
 
+  // --- Staff ID Search Modal Logic ---
+  function ensureStaffSearchModal() {
+    const id = 'staffSearchModal';
+    let modalEl = document.getElementById(id);
+    if (modalEl) return modalEl;
+
+    modalEl = document.createElement('div');
+    modalEl.id = id;
+    modalEl.className = 'modal fade';
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.innerHTML = `
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header py-2">
+            <h6 class="modal-title mb-0">StaffID Search</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 align-items-center">
+              <div class="col-12 col-lg-3 text-lg-end">
+                <label class="form-label mb-0" for="staffSearchId">StaffID</label>
+              </div>
+              <div class="col-12 col-lg-3">
+                <select class="form-select form-select-sm" id="staffSearchIdOp">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+              </div>
+              <div class="col-12 col-lg-6">
+                <input type="text" class="form-control form-control-sm" id="staffSearchId" />
+              </div>
+
+              <div class="col-12 col-lg-3 text-lg-end">
+                <label class="form-label mb-0" for="staffSearchName">Staff Name</label>
+              </div>
+              <div class="col-12 col-lg-3">
+                <select class="form-select form-select-sm" id="staffSearchNameOp">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+              </div>
+              <div class="col-12 col-lg-6">
+                <input type="text" class="form-control form-control-sm" id="staffSearchName" />
+              </div>
+
+              <div class="col-12 text-center mt-3">
+                <button type="button" class="btn btn-sm btn-primary px-4" id="staffSearchGo">
+                  Search
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4">
+              <div class="small text-muted mb-2" id="staffSearchStatus">&nbsp;</div>
+              <div class="table-responsive" style="max-height: 350px;">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th style="width: 50px;">#</th>
+                      <th>StaffID</th>
+                      <th>Staff Name</th>
+                    </tr>
+                  </thead>
+                  <tbody id="staffSearchResults">
+                    <tr><td colspan="3" class="text-muted">Click Search to load results.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between py-2">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="staffSearchPrev" aria-label="Previous">
+                <i class="bi bi-arrow-left"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="staffSearchNext" aria-label="Next">
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary px-4" id="staffSearchOk">OK</button>
+          </div>
+        </div>
+      </div>`;
+
+    document.body.appendChild(modalEl);
+
+    // Bind events
+    qs('#staffSearchGo', modalEl).addEventListener('click', runStaffSearch);
+    qs('#staffSearchOk', modalEl).addEventListener('click', () => confirmSelectedStaff(modalEl));
+
+    // Allow enter key to trigger search
+    [qs('#staffSearchId', modalEl), qs('#staffSearchName', modalEl)].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runStaffSearch();
+        }
+      });
+    });
+
+    qs('#staffSearchResults', modalEl).addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-idx]');
+      if (tr) setSelectedStaffIndex(modalEl, Number(tr.getAttribute('data-idx')));
+    });
+
+    qs('#staffSearchResults', modalEl).addEventListener('dblclick', (e) => {
+      const tr = e.target.closest('tr[data-idx]');
+      if (tr) {
+        setSelectedStaffIndex(modalEl, Number(tr.getAttribute('data-idx')));
+        confirmSelectedStaff(modalEl);
+      }
+    });
+
+    return modalEl;
+  }
+
+  async function runStaffSearch() {
+    const modalEl = document.getElementById('staffSearchModal');
+    const status = qs('#staffSearchStatus', modalEl);
+    const tbody = qs('#staffSearchResults', modalEl);
+
+    status.textContent = 'Searching...';
+    tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Searching...</td></tr>';
+
+    try {
+      if (!window.SearchService && window.ServiceLoader?.loadSearchService) {
+        await window.ServiceLoader.loadSearchService();
+      }
+      if (!window.SearchService) throw new Error("SearchService not available.");
+
+      const env = window.Environment || {};
+      const session = window.AuthService?.getSession?.() || {};
+
+      const searchId = qs('#staffSearchId', modalEl).value.trim();
+      const searchName = qs('#staffSearchName', modalEl).value.trim();
+      const idOp = qs('#staffSearchIdOp', modalEl).value;
+      const nameOp = qs('#staffSearchNameOp', modalEl).value;
+
+      const conditions = [];
+      const esc = (s) => String(s).replace(/'/g, "''");
+
+      if (searchId) {
+        if (idOp === 'Exact') conditions.push(`ID = '${esc(searchId)}'`);
+        else conditions.push(`ID LIKE '%${esc(searchId)}%'`);
+      }
+      if (searchName) {
+        if (nameOp === 'Exact') conditions.push(`Name = '${esc(searchName)}'`);
+        else conditions.push(`Name LIKE '%${esc(searchName)}%'`);
+      }
+
+      // Resolve parameters with Environment.js priority
+      const branchId = session.branchId ||
+        session.OurBranchID ||
+        env.OurBranchID ||
+        env.defaultOurBranchId ||
+        "0101";
+
+      const operatorId = session.operatorId ||
+        session.OperatorID ||
+        env.OperatorID ||
+        "CSADM";
+
+      const requestData = {
+        TableID: "StaffID",
+        AdvFilterString: "ClientTypeId = 'E'",
+        WhereStmt: conditions.join(' AND '),
+        PrevOrNext: 0,
+        RefID: "",
+        OperatorID: operatorId,
+        ModuleID: 2098,
+        OurBranchID: branchId,
+        SearchKey: searchId || "",
+        LanguageID: "en"
+      };
+
+      const resp = await window.SearchService.searchClients(requestData);
+      modalEl.__rows = [];
+
+      if (resp && resp.success) {
+        // Data can be in Details or Details01
+        let rows = resp.data?.Details01 || resp.data?.Details || resp.Details || (Array.isArray(resp.data) ? resp.data : []);
+
+        // Handle nested Details if present
+        if (rows.length === 1 && rows[0].Details) {
+          rows = rows[0].Details;
+        }
+
+        modalEl.__rows = Array.isArray(rows) ? rows : [];
+        renderStaffSearchResults(modalEl.__rows);
+      } else {
+        status.textContent = resp?.message || 'Search failed.';
+        tbody.innerHTML = `<tr><td colspan="3" class="text-danger">${resp?.message || 'Search failed.'}</td></tr>`;
+      }
+    } catch (err) {
+      console.error(err);
+      status.textContent = 'Error: ' + err.message;
+      tbody.innerHTML = `<tr><td colspan="3" class="text-danger">Search error.</td></tr>`;
+    }
+  }
+
+  function renderStaffSearchResults(rows) {
+    const modalEl = document.getElementById('staffSearchModal');
+    const tbody = qs('#staffSearchResults', modalEl);
+    const status = qs('#staffSearchStatus', modalEl);
+
+    if (!rows.length) {
+      status.textContent = 'No results found.';
+      tbody.innerHTML = '<tr><td colspan="3" class="text-muted">No results found.</td></tr>';
+      return;
+    }
+
+    status.textContent = `${rows.length} record(s) found.`;
+    tbody.innerHTML = rows.map((row, idx) => {
+      const id = row.StaffID || row.StaffId || row.ID || "";
+      const name = row.StaffName || row.Name || row.Name1 || "";
+      return `
+        <tr style="cursor:pointer;" data-idx="${idx}">
+          <td>${idx + 1}</td>
+          <td>${id}</td>
+          <td>${name}</td>
+        </tr>`;
+    }).join('');
+
+    setSelectedStaffIndex(modalEl, 0);
+  }
+
+  function setSelectedStaffIndex(modalEl, idx) {
+    const rows = qsa('#staffSearchResults tr[data-idx]', modalEl);
+    rows.forEach(r => r.classList.remove('table-active'));
+
+    const target = rows.find(r => Number(r.getAttribute('data-idx')) === idx);
+    if (target) {
+      target.classList.add('table-active');
+      modalEl.__selectedIdx = idx;
+      modalEl.__selectedRow = modalEl.__rows[idx];
+    }
+  }
+
+  function confirmSelectedStaff(modalEl) {
+    const row = modalEl.__selectedRow;
+    if (!row) return;
+
+    const id = row.StaffID || row.StaffId || row.ID || "";
+    const name = row.StaffName || row.Name || row.Name1 || "";
+
+    const idInput = qs("#CustodianID");
+    const nameInput = qs("#CustodianName");
+
+    if (idInput) idInput.value = id;
+    if (nameInput) nameInput.value = name;
+
+    if (window.bootstrap?.Modal) {
+      const instance = window.bootstrap.Modal.getInstance(modalEl);
+      instance?.hide();
+    }
+
+    // After selecting an ID, we should attempt to load if in view mode
+    if (state.mode === MODES.VIEW) {
+      handleViewOrSearch();
+    }
+  }
+
   function bindModeButtons() {
     qsa("[data-shell-mode]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -334,9 +894,9 @@
           const id = qs("#CustodianID")?.value?.trim() || "";
           if (id) {
             await handleViewOrSearch();
-            return;
+          } else {
+            setMode(MODES.VIEW);
           }
-          setMode(MODES.VIEW);
           return;
         }
 
@@ -352,7 +912,6 @@
           }
           clearFormForAdd();
           setMode(MODES.ADD);
-          setToast("Add mode (save not wired yet).", "info");
           return;
         }
 
@@ -362,7 +921,6 @@
             return;
           }
           setMode(MODES.UPDATE);
-          setToast("Edit mode (save not wired yet).", "info");
           return;
         }
 
@@ -374,8 +932,24 @@
   function bindActions() {
     const { save, cancel, del, search, view } = getActionButtons();
 
-    search?.addEventListener("click", () => void handleViewOrSearch());
-    view?.addEventListener("click", () => void handleViewOrSearch());
+    search?.addEventListener("click", () => {
+      const modalEl = ensureStaffSearchModal();
+
+      // Pre-fill search ID if exists
+      const currentId = (qs("#CustodianID")?.value || "").trim();
+      const idSearchInput = qs("#staffSearchId", modalEl);
+      if (idSearchInput) idSearchInput.value = currentId;
+
+      if (window.bootstrap?.Modal) {
+        const instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+        instance.show();
+      }
+    });
+
+    // view listener is already handled in bindModeButtons via [data-shell-mode="View"]
+    // so we don't need a second listener here to avoid double-loading.
+
+
 
     qs("#CustodianID")?.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -384,40 +958,111 @@
       }
     });
 
-    save?.addEventListener("click", () => {
+    save?.addEventListener("click", async () => {
       if (state.mode === MODES.VIEW) {
         setToast("Switch to Add/Edit before saving.", "warning");
         return;
       }
-      setToast("Save not wired yet for this screen.", "warning");
+      await handleSave();
     });
 
     cancel?.addEventListener("click", () => {
-      if (state.mode === MODES.ADD) {
-        clearFormForAdd();
-        setMode(MODES.VIEW);
-        setToast("Cancelled.", "info");
-        return;
-      }
-
-      if (state.mode === MODES.UPDATE) {
-        if (state.lastLoadedRow) {
-          applyDataToForm(state.lastLoadedRow);
-          state.hasLoaded = true;
-        }
-        setMode(MODES.VIEW);
-        setToast("Cancelled.", "info");
-        return;
-      }
-
-      clearFormData({ keepId: false });
+      // Always clear all fields when Cancel is clicked
+      clearFormData({ keepId: false, clearAlwaysEnabled: true });
+      state.currentUpdateCount = 0;
       setMode(MODES.VIEW);
       setToast("Cleared.", "info");
     });
 
-    del?.addEventListener("click", () => {
-      setToast("Delete not wired yet for this screen.", "warning");
+    del?.addEventListener("click", async () => {
+      if (!state.hasLoaded) {
+        setToast("Load a record first.", "warning");
+        return;
+      }
+      if (confirm("Are you sure you want to delete this custodian?")) {
+        await handleDelete();
+      }
     });
+  }
+
+  async function handleSave() {
+    if (state.isBusy) return;
+    const id = qs("#CustodianID")?.value?.trim() || "";
+    if (!id) {
+      setToast("Custodian ID is required.", "warning");
+      return;
+    }
+
+    const dept = qs("#Department")?.value || "";
+    if (!dept) {
+      setToast("Department is required.", "warning");
+      return;
+    }
+
+    const operatorId = getOperatorId();
+    const now = formatSmallDateTime();
+
+    const requestData = {
+      CustodianID: id,
+      Name: qs("#CustodianName")?.value || "",
+      Department: qs("#Department")?.value || "",
+      Section: qs("#Section")?.value || "",
+      CreatedBy: state.mode === MODES.ADD ? operatorId : (qs("#CreatedBy")?.value || operatorId),
+      CreatedOn: state.mode === MODES.ADD ? now : (qs("#CreatedOn")?.value || now),
+      ModifiedBy: operatorId,
+      ModifiedOn: now,
+      NewRecord: state.mode === MODES.ADD ? 1 : (state.currentUpdateCount || 0)
+    };
+
+    state.isBusy = true;
+    setToast("Saving...", "info");
+    try {
+      await ensureServicesLoaded();
+      const resp = await window.StaticDataService.addEditCustodian(requestData);
+
+      if (resp && resp.success) {
+        setToast("Saved successfully.", "success");
+        state.currentUpdateCount = 0;
+        setMode(MODES.VIEW);
+        await handleViewOrSearch(); // Reload to get fresh audit info/UpdateCount
+      } else {
+        setToast(resp?.message || "Failed to save.", "danger");
+      }
+    } catch (e) {
+      console.error(e);
+      setToast(e?.message || "Save error.", "danger");
+    } finally {
+      state.isBusy = false;
+      updateActionButtons();
+    }
+  }
+
+  async function handleDelete() {
+    if (state.isBusy) return;
+    const id = qs("#CustodianID")?.value?.trim() || "";
+    if (!id) return;
+
+    state.isBusy = true;
+    setToast("Deleting...", "info");
+    try {
+      await ensureServicesLoaded();
+      const resp = await window.StaticDataService.deleteCustodian(id);
+
+      if (resp && resp.success) {
+        setToast("Deleted successfully.", "success");
+        clearFormData({ keepId: false });
+        state.currentUpdateCount = 0;
+        setMode(MODES.VIEW);
+      } else {
+        setToast(resp?.message || "Failed to delete.", "danger");
+      }
+    } catch (e) {
+      console.error(e);
+      setToast(e?.message || "Delete error.", "danger");
+    } finally {
+      state.isBusy = false;
+      updateActionButtons();
+    }
   }
 
   window.addEventListener("load", () => {
@@ -425,6 +1070,7 @@
     bindActions();
     setMode(MODES.VIEW);
     updateActionButtons();
+    populateDropdowns();
 
     // Best-effort preload.
     try {

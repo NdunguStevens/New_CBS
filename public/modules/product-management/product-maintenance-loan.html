@@ -7,7 +7,30 @@
   <title>Product Maintenance - Loan</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../modules/shared/search-modal.css">
   <style>
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOutRight {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+
     /* Compact spacing */
     .form-row {
       margin-top: 4px;
@@ -20,37 +43,40 @@
     }
 
     .behind-scene-section {
-      margin-top: 6px;
-      padding: 10px 15px;
+      margin-top: 8px;
+      padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--white);
     }
 
     .behind-scene-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 15px;
     }
 
     .behind-scene-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .behind-scene-item label {
-      min-width: 100px;
+      min-width: 85px;
       text-align: right;
       font-size: 10px;
       color: var(--primary);
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
     }
 
     .behind-scene-item input {
       flex: 1;
       min-width: 0;
+      padding: 4px 6px;
+      font-size: 10px;
+      height: 22px;
     }
 
     .tab-navigation {
@@ -160,13 +186,10 @@
 
       <!-- Form Content -->
       <div class="form-content">
-        <!-- Product Section -->
-        <div class="section-header">Product</div>
-
         <div class="form-row">
           <label class="label-blue">Product</label>
           <input type="text" id="Product" name="Product" class="bs-input-text">
-          <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+          <button class="btn-lookup" id="productSearchBtn" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
         </div>
 
         <div class="form-row">
@@ -760,8 +783,12 @@
   </div>
 
   <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/services/shared/searchService.js"></script>
+  <script src="../../assets/js/shared/search-modal.js"></script>
   <script src="../../assets/js/pages/modules/product-management/product-maintenance-loan.js"></script>
   <script src="product-maintenance-loan.js"></script>
   <script src="../../assets/js/pages/product-management/product-maintenance-loan.embedded.js"></script>
