@@ -216,7 +216,11 @@
     createDocument,
     getDocumentsByClientId,
     getDocumentFileUrl,
+<<<<<<< HEAD
     getImageDownloadUrl,
+=======
+    getImageDownloadUrl: (imageId) => imageId ? `${BASE_URL}/api/Images/${imageId}/download` : null,
+>>>>>>> b71e1e1a1b6e9001b168a9b7c0df41f4ce77be02
     BASE_URL,
     ENDPOINT
   };
