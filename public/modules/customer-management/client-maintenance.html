@@ -9,6 +9,679 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css?v=20260127a" />
   <link rel="stylesheet" href="../../assets/css/client-maintenance-compact.css?v=20260127j" />
+  <style>
+    /* ============================================================================
+       CLIENT MAINTENANCE - MODERN STYLING (BLUE THEME)
+       Matching modern-account-maintenance patterns
+       ============================================================================ */
+    
+    /* Modal z-index fix - ensure modals appear above backdrop */
+    #clientLookupModal,
+    #applicationLookupModal,
+    #glAccountLookupModal {
+      z-index: 1060 !important;
+    }
+    
+    .modal-backdrop {
+      z-index: 1050 !important;
+    }
+    
+    /* Hide react orbs */
+    .cm-react-orbs {
+      display: none !important;
+    }
+    
+    /* Checkbox styling */
+    .client-maintenance input[type="checkbox"],
+    .client-maintenance .form-check-input {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
+      border: 2px solid #4A90E2 !important;
+      border-radius: 4px !important;
+      background-color: #fff !important;
+      cursor: pointer !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      position: relative !important;
+      flex-shrink: 0 !important;
+    }
+    
+    .client-maintenance input[type="checkbox"]:checked,
+    .client-maintenance .form-check-input:checked {
+      background-color: #4A90E2 !important;
+      border-color: #4A90E2 !important;
+    }
+    
+    .client-maintenance input[type="checkbox"]:checked::before,
+    .client-maintenance .form-check-input:checked::before {
+      content: '✓' !important;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      color: white !important;
+      font-size: 12px !important;
+      font-weight: bold !important;
+    }
+    
+    /* ============================================================================
+       SIDEBAR - Collapsible with Search
+       ============================================================================ */
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav {
+      transition: width 0.25s ease !important;
+      overflow: hidden !important;
+      flex-shrink: 0 !important;
+      width: 200px !important;
+      min-width: 200px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed {
+      width: 60px !important;
+      min-width: 60px !important;
+      max-width: 60px !important;
+    }
+    
+    /* Main content should expand when sidebar collapses */
+    .client-maintenance[data-page="client-maintenance"] .cm-shell-form {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 4px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-content {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      transition: all 0.25s ease !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed + .cm-legacy-content {
+      flex: 1 1 auto !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .sidebar-header {
+      justify-content: center !important;
+      padding: 12px 8px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .sidebar-header__title {
+      display: none !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .sidebar-toggle {
+      margin: 0 !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .sidebar-search {
+      display: none !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .sidebar-content {
+      padding: 4px !important;
+      overflow-x: hidden !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-section {
+      margin: 4px 6px !important;
+      border-radius: 6px !important;
+      background: transparent !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-section:hover {
+      background: rgba(100, 116, 139, 0.08) !important;
+    }
+    
+    /* Remove blue background when collapsed - show plain icons */
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-section {
+      margin: 2px 4px !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle {
+      padding: 10px 8px !important;
+      justify-content: center !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 6px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle:hover {
+      background: rgba(74, 144, 226, 0.1) !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__label span,
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__chevron,
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-badge {
+      display: none !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__label {
+      background: transparent !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__label i {
+      font-size: 20px !important;
+      color: #64748b !important;
+      margin: 0 !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-items {
+      display: none !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-legacy-nav__item {
+      display: none !important;
+    }
+    
+    /* Sidebar Header */
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px 6px;
+      background: transparent;
+      border-bottom: 1px solid #e5e9ee;
+      min-height: 36px;
+    }
+    
+    .sidebar-header__title {
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #4A90E2;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    
+    .sidebar-header__title i {
+      font-size: 12px;
+      color: #4A90E2;
+    }
+    
+    .sidebar-toggle {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    
+    .sidebar-toggle:hover {
+      background: rgba(74, 144, 226, 0.1);
+      color: #4A90E2;
+    }
+    
+    .sidebar-toggle i {
+      transition: transform 0.25s ease;
+    }
+    
+    /* Sidebar Search */
+    .client-maintenance[data-page="client-maintenance"] .sidebar-search {
+      padding: 6px 10px;
+      position: relative;
+      background: transparent;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .sidebar-search__input {
+      width: 100% !important;
+      height: 28px !important;
+      padding: 5px 10px 5px 30px !important;
+      border: 1px solid #dce1e8 !important;
+      border-radius: 4px !important;
+      font-size: 11px !important;
+      background: #ffffff !important;
+      color: #475569 !important;
+      transition: all 0.15s ease;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .sidebar-search__input::placeholder {
+      color: #94a3b8 !important;
+      font-size: 11px !important;
+      padding-left: 0 !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .sidebar-search__input:focus {
+      outline: none;
+      border-color: #4A90E2 !important;
+      background: #fff !important;
+      box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.15) !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .sidebar-search__icon {
+      position: absolute !important;
+      left: 18px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      color: #94a3b8 !important;
+      font-size: 12px !important;
+      pointer-events: none !important;
+      z-index: 1 !important;
+    }
+    
+    /* Sidebar Content Scrolling */
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 12px;
+    }
+    
+    /* Hide nav badge counters */
+    .client-maintenance[data-page="client-maintenance"] .nav-badge {
+      display: none !important;
+    }
+    
+    /* ============================================================================
+       COLLAPSIBLE SECTIONS - Compact Blue Headers
+       Higher specificity to override client-maintenance-compact.css
+       ============================================================================ */
+    .client-maintenance[data-page="client-maintenance"] .form-section {
+      background: #fff !important;
+      border-radius: 0 !important;
+      overflow: hidden !important;
+      margin-bottom: 0 !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .form-section:first-child {
+      border-radius: 8px 8px 0 0 !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-header {
+      background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%) !important;
+      color: #fff !important;
+      padding: 0 14px !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      max-height: 28px !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      margin: 0 !important;
+      border: none !important;
+      border-left: 3px solid #2563eb !important;
+      cursor: pointer !important;
+      transition: background 0.2s ease !important;
+      user-select: none !important;
+      width: 100% !important;
+      clear: none !important;
+      font-size: 11px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-header:hover {
+      background: linear-gradient(135deg, #357ABD 0%, #2968A8 100%) !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-header__title {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      text-transform: uppercase !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.5px !important;
+      color: #fff !important;
+      line-height: 28px !important;
+      white-space: nowrap !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-header__title i {
+      font-size: 12px !important;
+      color: #fff !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-toggle-btn {
+      background: transparent !important;
+      border: none !important;
+      color: #fff !important;
+      padding: 4px 8px !important;
+      cursor: pointer !important;
+      border-radius: 4px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin-left: auto !important;
+      transition: background 0.2s ease !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.15) !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .section-toggle-btn i {
+      font-size: 14px !important;
+      color: #fff !important;
+      transition: transform 0.3s ease !important;
+    }
+    
+    /* Collapsed state - rotate chevron */
+    .client-maintenance[data-page="client-maintenance"] .form-section.collapsed .section-toggle-btn i {
+      transform: rotate(-90deg) !important;
+    }
+    
+    /* Section content */
+    .client-maintenance[data-page="client-maintenance"] .form-section .section-content {
+      background: #f8fafc !important;
+      padding: 12px 14px !important;
+      display: block !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .form-section.collapsed .section-content {
+      display: none !important;
+    }
+    
+    /* ============================================================================
+       BACKGROUND SHADE DIFFERENCES
+       ============================================================================ */
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-content {
+      background: #f4f8f9 !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers,
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper,
+    .client-maintenance[data-page="client-maintenance"] .audit-wrapper {
+      background: #fff !important;
+      border: 1px solid #e5e8ec !important;
+    }
+    
+    /* Client Search section - ensure full visibility */
+    .client-maintenance[data-page="client-maintenance"] .form-section[data-section="client-search"] {
+      overflow: visible !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .form-section[data-section="client-search"] .section-content {
+      padding: 12px 14px !important;
+      overflow: visible !important;
+      height: auto !important;
+      min-height: auto !important;
+    }
+    
+    /* Client Search top grid layout - proper display */
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 10px 16px !important;
+      background: transparent !important;
+      padding: 0 !important;
+      align-items: start !important;
+      overflow: visible !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 3px !important;
+      overflow: visible !important;
+    }
+    
+    /* Inputs in Client Search - ensure height */
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field input,
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field select,
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field .input-group {
+      height: 32px !important;
+      min-height: 32px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field .input-group input,
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field .input-group select {
+      height: 100% !important;
+    }
+    
+    /* Full width field spans entire row */
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cm-top-identifiers__full {
+      grid-column: 1 / -1 !important;
+    }
+    
+    /* Ensure individual scope fields are visible */
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field[data-client-scope] {
+      display: flex !important;
+    }
+    
+    /* Labels in Client Search */
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid .cbs-field label {
+      font-size: 10px !important;
+      font-weight: 600 !important;
+      color: #4A90E2 !important;
+      margin-bottom: 2px !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.3px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cm-top-identifiers__grid,
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels,
+    .client-maintenance[data-page="client-maintenance"] .audit-section {
+      background: #f8fafc !important;
+    }
+    
+    /* Input fields with slight shade */
+    .client-maintenance .bs-input-text,
+    .client-maintenance .bs-select,
+    .client-maintenance input[type="text"],
+    .client-maintenance input[type="date"],
+    .client-maintenance select {
+      background: #ffffff !important;
+      border: 1px solid #dce1e8 !important;
+    }
+    
+    .client-maintenance .bs-input-text:focus,
+    .client-maintenance .bs-select:focus,
+    .client-maintenance input[type="text"]:focus,
+    .client-maintenance input[type="date"]:focus,
+    .client-maintenance select:focus {
+      border-color: #4A90E2 !important;
+      box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.15) !important;
+    }
+    
+    /* Readonly inputs with different background */
+    .client-maintenance input[readonly],
+    .client-maintenance .bs-input-text[readonly] {
+      background: #f0f4f8 !important;
+      color: #64748b !important;
+    }
+    
+    /* ============================================================================
+       COMPACT FORM FIELDS - Apply to ALL form areas (steppers, sections, etc.)
+       ============================================================================ */
+    /* Target all inputs/selects across the entire page */
+    .client-maintenance[data-page="client-maintenance"] input:not([type="checkbox"]):not([type="radio"]),
+    .client-maintenance[data-page="client-maintenance"] select,
+    .client-maintenance[data-page="client-maintenance"] .bs-input-text,
+    .client-maintenance[data-page="client-maintenance"] .bs-select,
+    .client-maintenance[data-page="client-maintenance"] .form-control,
+    .client-maintenance[data-page="client-maintenance"] .form-select {
+      height: 24px !important;
+      min-height: 24px !important;
+      padding: 1px 5px !important;
+      font-size: 11px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .input-group {
+      height: 24px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .input-group input,
+    .client-maintenance[data-page="client-maintenance"] .input-group select {
+      height: 100% !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .input-group .btn {
+      height: 24px !important;
+      padding: 0 5px !important;
+      font-size: 11px !important;
+    }
+    
+    /* Compact labels across all areas */
+    .client-maintenance[data-page="client-maintenance"] label,
+    .client-maintenance[data-page="client-maintenance"] .bs-label,
+    .client-maintenance[data-page="client-maintenance"] .bs-label-mand {
+      font-size: 10px !important;
+      margin-bottom: 0px !important;
+      line-height: 1 !important;
+    }
+    
+    /* Compact field rows across all areas */
+    .client-maintenance[data-page="client-maintenance"] .cbs-row {
+      margin-bottom: 2px !important;
+      gap: 4px !important;
+    }
+    
+    .client-maintenance[data-page="client-maintenance"] .cbs-field {
+      margin-bottom: 2px !important;
+    }
+    
+    /* Reduce col padding for tighter layout across all areas */
+    .client-maintenance[data-page="client-maintenance"] .section-content [class*="col-"],
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels [class*="col-"] {
+      padding-left: 3px !important;
+      padding-right: 3px !important;
+      margin-bottom: 1px !important;
+    }
+    
+    /* Tighter row spacing across all areas */
+    .client-maintenance[data-page="client-maintenance"] .section-content .row,
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panels .row {
+      margin-bottom: 1px !important;
+      --bs-gutter-y: 0.15rem !important;
+      --bs-gutter-x: 0.5rem !important;
+    }
+    
+    /* Compact section padding */
+    .client-maintenance[data-page="client-maintenance"] .cm-stepper__panel {
+      padding: 6px 10px !important;
+    }
+
+    /* Compact section content padding */
+    .client-maintenance[data-page="client-maintenance"] .section-content {
+      padding: 6px 10px !important;
+    }
+    
+    /* ============================================================================
+       BEHIND THE SCENE SECTION STYLING - Info Panels
+       ============================================================================ */
+    .audit-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    
+    .audit-panel__card {
+      background: #fff;
+      border: 1px solid #e5e9ee;
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .audit-panel__card:hover {
+      border-color: #4A90E2;
+      box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
+    }
+    
+    .audit-panel__label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    .audit-panel__value {
+      font-size: 12px;
+      font-weight: 500;
+      color: #1e293b;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .audit-panel__value:empty::before {
+      content: '—';
+      color: #94a3b8;
+    }
+    
+    /* Hidden items for search filtering */
+    .cm-legacy-nav__item.hidden,
+    .cm-nav-section.hidden {
+      display: none !important;
+    }
+    
+    /* Active mode button styling */
+    .cm-shell__action.is-active {
+      background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%) !important;
+      color: #fff !important;
+      border-color: #357ABD !important;
+    }
+    
+    /* Disabled button styling */
+    .cm-shell__action:disabled {
+      opacity: 0.5 !important;
+      cursor: not-allowed !important;
+    }
+    
+    /* Record navigation button icons */
+    .cm-shell__action[data-record-nav] i {
+      font-size: 14px;
+    }
+  </style>
+  <script>
+    // Global date 'T' key handler - works with native date inputs AND flatpickr
+    (function() {
+      function getTodayFormatted() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+      }
+      
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 't' && e.key !== 'T') return;
+        
+        const target = e.target;
+        if (!target || target.tagName !== 'INPUT') return;
+        
+        // Check if it's a date input (native or flatpickr)
+        const isDateInput = target.type === 'date' || 
+                           target.classList.contains('bs-input-date') ||
+                           target.classList.contains('flatpickr-input') ||
+                           target.hasAttribute('data-date-picker') ||
+                           target._flatpickr;
+        
+        if (!isDateInput) return;
+        
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        
+        const todayStr = getTodayFormatted();
+        
+        // If flatpickr is attached, use its API
+        if (target._flatpickr) {
+          target._flatpickr.setDate(new Date(), true);
+        } else {
+          target.value = todayStr;
+          target.dispatchEvent(new Event('input', { bubbles: true }));
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }, true);
+    })();
+  </script>
 </head>
 
 <body class="client-maintenance copilot-theme" data-page="client-maintenance">
@@ -23,143 +696,182 @@
   </div>
   <div class="cm-workspace">
     <form id="client-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-        <div class="cm-nav-section is-open">
+      <aside class="cm-legacy-nav card-surface" aria-label="Options menu" id="mainSidebar">
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+          <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i><span>SUBMODULES</span></span>
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+            <i class="bi bi-list"></i>
+          </button>
+        </div>
+        
+        <!-- Search Bar -->
+        <div class="sidebar-search">
+          <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules">
+          <i class="bi bi-search sidebar-search__icon"></i>
+        </div>
+        
+        <!-- Scrollable Content -->
+        <div class="sidebar-content">
+        <div class="cm-nav-section is-open" data-nav-section data-section-name="Data Entry">
           <button type="button" class="cm-nav-toggle"
             onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
-            <span class="cm-nav-toggle__label"><i class="bi bi-pencil-square me-2" aria-hidden="true"></i>DataEntry</span>
+            <span class="cm-nav-toggle__label"><i class="bi bi-folder-fill me-2" aria-hidden="true"></i><span>Data Entry</span></span>
             <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
           </button>
           <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address" data-search-text="address location">
               <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>
               <span>Address</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="introducer">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="introducer" data-search-text="introducer details referral">
               <i class="bi bi-person-vcard me-2" aria-hidden="true"></i>
               <span>Introducer Details</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="bank-accounts">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="bank-accounts" data-search-text="bank accounts external">
               <i class="bi bi-bank me-2" aria-hidden="true"></i>
               <span>Bank Accounts</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="relation">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="relation" data-search-text="relation family next of kin">
               <i class="bi bi-people me-2" aria-hidden="true"></i>
               <span>Relation</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="client-profile">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="client-profile" data-search-text="client profile change update">
               <i class="bi bi-person-gear me-2" aria-hidden="true"></i>
               <span>Client Profile Change</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="demise">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="demise" data-search-text="demise death deceased">
               <i class="bi bi-person-x me-2" aria-hidden="true"></i>
               <span>Demise Details</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf1">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf1" data-search-text="user defined fields custom udf1">
               <i class="bi bi-sliders me-2" aria-hidden="true"></i>
               <span>User Defined Fields 1</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf2">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf2" data-search-text="user defined fields custom udf2">
               <i class="bi bi-sliders me-2" aria-hidden="true"></i>
               <span>User Defined Fields 2</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf3">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf3" data-search-text="user defined fields custom udf3">
               <i class="bi bi-sliders me-2" aria-hidden="true"></i>
               <span>User Defined Fields 3</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="identity">
+            <button type="button" class="cm-legacy-nav__item" data-dataentry-link="identity" data-search-text="client identity types id passport">
               <i class="bi bi-card-list me-2" aria-hidden="true"></i>
               <span>Client Identity Types</span>
             </button>
           </div>
         </div>
 
-        <div class="cm-nav-section">
+        <div class="cm-nav-section" data-nav-section data-section-name="View">
           <button type="button" class="cm-nav-toggle"
             onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
-            <span class="cm-nav-toggle__label"><i class="bi bi-eye me-2" aria-hidden="true"></i>View</span>
+            <span class="cm-nav-toggle__label"><i class="bi bi-eye-fill me-2" aria-hidden="true"></i><span>View</span></span>
             <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
           </button>
           <div class="cm-nav-items is-collapsed">
-            <button type="button" class="cm-legacy-nav__item" data-view-link="signature-photo">
+            <button type="button" class="cm-legacy-nav__item" data-view-link="signature-photo" data-search-text="signature photograph photo image">
               <i class="bi bi-image me-2" aria-hidden="true"></i>
               <span>Signature and Photograph</span>
             </button>
           </div>
         </div>
 
-        <div class="cm-nav-section">
+        <div class="cm-nav-section" data-nav-section data-section-name="Recent Activities">
           <button type="button" class="cm-nav-toggle"
             onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
-            <span class="cm-nav-toggle__label"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Recent Activities</span>
+            <span class="cm-nav-toggle__label"><i class="bi bi-clock-history me-2" aria-hidden="true"></i><span>Recent Activities</span></span>
             <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
           </button>
           <div class="cm-nav-items is-collapsed">
           </div>
         </div>
+        </div><!-- End sidebar-content -->
       </aside>
 
       <section class="cm-legacy-content">
-        <section class="cm-top-identifiers card-surface">
-          <div class="cm-top-identifiers__grid">
-            <div class="cbs-field">
-              <label class="bs-label-mand" for="ClientID">Client ID</label>
-              <div class="input-group">
-                <input type="text" class="bs-input-text" id="ClientID" name="ClientID" placeholder="e.g. CSK00092"
-                  required />
-                <button class="btn btn-outline-primary" type="button" data-client-search aria-label="Search client">
-                  <i class="bi bi-search"></i>
-                </button>
+        <!-- CLIENT SEARCH Section - Collapsible -->
+        <div class="form-section" data-section="client-search">
+          <div class="section-header" data-section-toggle>
+            <span class="section-header__title"><i class="bi bi-search"></i>Client Search</span>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle Client Search" aria-expanded="true">
+              <i class="bi bi-chevron-down"></i>
+            </button>
+          </div>
+          <div class="section-content" data-section-content>
+            <div class="cm-top-identifiers__grid">
+              <div class="cbs-field">
+                <label class="bs-label-mand" for="ClientID">Client ID</label>
+                <div class="input-group">
+                  <input type="text" class="bs-input-text" id="ClientID" name="ClientID" placeholder="e.g. CSK00092"
+                    required />
+                  <button class="btn btn-outline-primary" type="button" data-client-search aria-label="Search client">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
               </div>
-            </div>
-            <div class="cbs-field">
-              <label class="bs-label-mand" for="memberType">Client Type</label>
-              <select id="memberType" name="ClientTypeID" class="bs-select" data-lookup="clientTypes"
-                data-placeholder="Select type" required aria-label="Client Type" title="Client Type"></select>
-            </div>
-            <div class="cbs-field" data-client-scope="individual">
-              <label class="bs-label" for="ApplicationID">Application ID</label>
-              <input type="text" class="bs-input-text" id="ApplicationID" name="ApplicationID"
-                placeholder="--Select--" />
-            </div>
-            <div class="cbs-field" data-client-scope="individual">
-              <label class="bs-label" for="BaseID">Base ID</label>
-              <div class="input-group">
-                <select class="bs-select" id="BaseID" name="BaseID" aria-label="Base ID" title="Base ID">
-                  <option value="">--Select--</option>
-                </select>
-                <button class="btn btn-outline-secondary" type="button" aria-label="Add base ID"><i
-                    class="bi bi-plus"></i></button>
+              <div class="cbs-field">
+                <label class="bs-label-mand" for="memberType">Client Type</label>
+                <select id="memberType" name="ClientTypeID" class="bs-select" data-lookup="clientTypes"
+                  data-placeholder="Select type" required aria-label="Client Type" title="Client Type"></select>
               </div>
-            </div>
-            <div class="cbs-field cm-top-identifiers__full">
-              <label class="bs-label" for="ClientName">Client Name</label>
-              <input type="text" class="bs-input-text" id="ClientName" name="ClientName" data-client-name-field readonly
-                placeholder="Auto derived" />
+              <div class="cbs-field">
+                <label class="bs-label" for="ApplicationID">Application ID</label>
+                <div class="input-group">
+                  <input type="text" class="bs-input-text" id="ApplicationID" name="ApplicationID"
+                    placeholder="" readonly />
+                  <button class="btn btn-outline-primary" type="button" data-application-search aria-label="Search application">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="cbs-field" data-client-scope="individual">
+                <label class="bs-label" for="BaseID">Base ID</label>
+                <div class="input-group">
+                  <select class="bs-select" id="BaseID" name="BaseID" aria-label="Base ID" title="Base ID">
+                    <option value="">--Select--</option>
+                  </select>
+                  <button class="btn btn-outline-secondary" type="button" aria-label="Add base ID"><i
+                      class="bi bi-plus"></i></button>
+                </div>
+              </div>
+              <div class="cbs-field cm-top-identifiers__full">
+                <label class="bs-label" for="ClientName">Client Name</label>
+                <input type="text" class="bs-input-text" id="ClientName" name="ClientName" data-client-name-field readonly
+                  placeholder="Auto derived" />
+              </div>
             </div>
           </div>
-        </section>
+        </div>
 
         <div class="cm-scroll-region">
-
-          <section class="cm-stepper card-surface" data-stepper>
-            <div class="cm-stepper__nav" data-stepper-nav>
-              <button type="button" class="cm-stepper__trigger is-active" data-step-id="personal" data-step-index="1"
-                data-step-default data-step-scope="individual,group,minor,employee"
-                data-client-scope="individual,group,minor,employee"
-                data-step-order="individual:1;group:1;minor:1;employee:1">
-                <div class="cm-stepper__text">
-                  <span class="cm-stepper__label">Personal</span>
-                </div>
+          <!-- CLIENT DETAILS Section - Collapsible (Stepper) -->
+          <div class="form-section" data-section="client-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-person-vcard"></i>Client Details</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Client Details" aria-expanded="true">
+                <i class="bi bi-chevron-down"></i>
               </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="corporate" data-step-index="2"
-                data-step-scope="corporate,bank" data-client-scope="corporate,bank"
-                data-step-order="corporate:1;bank:1">
-                <div class="cm-stepper__text">
-                  <span class="cm-stepper__label">Corporate</span>
-                </div>
-              </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="address" data-step-index="3"
+            </div>
+            <div class="section-content" data-section-content style="padding: 0;">
+              <section class="cm-stepper" data-stepper style="border: none;">
+                <div class="cm-stepper__nav" data-stepper-nav>
+                  <button type="button" class="cm-stepper__trigger is-active" data-step-id="personal" data-step-index="1"
+                    data-step-default data-step-scope="individual,minor,employee"
+                    data-client-scope="individual,minor,employee"
+                    data-step-order="individual:1;minor:1;employee:1">
+                    <div class="cm-stepper__text">
+                      <span class="cm-stepper__label">Personal</span>
+                    </div>
+                  </button>
+                  <button type="button" class="cm-stepper__trigger" data-step-id="corporate" data-step-index="2"
+                    data-step-scope="corporate,bank" data-client-scope="corporate,bank"
+                    data-step-order="corporate:1;bank:1">
+                    <div class="cm-stepper__text">
+                      <span class="cm-stepper__label">Corporate</span>
+                    </div>
+                  </button>
+                  <button type="button" class="cm-stepper__trigger" data-step-id="address" data-step-index="3"
                 data-client-scope="all" data-step-order="individual:2;group:2;minor:2;employee:2;corporate:2;bank:2">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Address</span>
@@ -172,8 +884,8 @@
                 </div>
               </button>
               <button type="button" class="cm-stepper__trigger" data-step-id="employment" data-step-index="6"
-                data-step-scope="individual,employee,group" data-client-scope="individual,employee,group"
-                data-step-order="individual:3;employee:3;group:3">
+                data-step-scope="individual,employee" data-client-scope="individual,employee"
+                data-step-order="individual:3;employee:3">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Employment</span>
                 </div>
@@ -202,14 +914,20 @@
                   <span class="cm-stepper__label">Products &amp; Services</span>
                 </div>
               </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="documents" data-step-index="10"
+              <button type="button" class="cm-stepper__trigger" data-step-id="photo-signature" data-step-index="10"
                 data-client-scope="all" data-step-order="all:7">
+                <div class="cm-stepper__text">
+                  <span class="cm-stepper__label">Photo And Signature</span>
+                </div>
+              </button>
+              <button type="button" class="cm-stepper__trigger" data-step-id="documents" data-step-index="11"
+                data-client-scope="all" data-step-order="all:8">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Documents</span>
                 </div>
               </button>
-              <button type="button" class="cm-stepper__trigger" data-step-id="submit" data-step-index="11"
-                data-client-scope="all" data-step-order="all:8">
+              <button type="button" class="cm-stepper__trigger" data-step-id="submit" data-step-index="12"
+                data-client-scope="all" data-step-order="all:9">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Submit</span>
                 </div>
@@ -355,91 +1073,174 @@
 
               <article class="cm-stepper__panel" data-step-panel="corporate" data-step-scope="corporate,bank"
                 data-client-scope="corporate,bank">
-                <div class="cbs-grid cbs-grid--four cbs-grid--tight">
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="corpCompanyName">Company Name</label>
-                    <input type="text" id="corpCompanyName" name="CompanyName" class="bs-input-text" data-corporate-field
-                      required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="corpTradingName">Trading Name</label>
-                    <input type="text" id="corpTradingName" name="TradingName" class="bs-input-text"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="registrationNumber">Registration Number</label>
-                    <input type="text" id="registrationNumber" name="RegistrationNumber" class="bs-input-text"
-                      data-corporate-field required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="dateOfRegistration">Date of Registration</label>
-                    <input type="date" id="dateOfRegistration" name="DateOfRegistration" class="bs-input-date"
-                      data-corporate-field required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="taxId">Tax Identification No</label>
-                    <input type="text" id="taxId" name="TaxId" class="bs-input-text" data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="licenseNo">License No</label>
-                    <input type="text" id="licenseNo" name="LicenseNo" class="bs-input-text" data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="constitution">Constitution</label>
-                    <input type="text" id="constitution" name="Constitution" class="bs-input-text"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="registeredAt">Registered At</label>
-                    <input type="text" id="registeredAt" name="RegisteredAt" class="bs-input-text"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="registeredOffice">Registered Office</label>
-                    <input type="text" id="registeredOffice" name="RegisteredOffice" class="bs-input-text"
-                      data-corporate-field required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="incorporationCountry">Incorporation Country</label>
-                    <select id="incorporationCountry" name="IncorporationCountryID" class="bs-select"
-                      data-lookup="countries" data-corporate-field>
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="industry">Industry</label>
-                    <select id="industry" name="IndustryID" class="bs-select" data-lookup="industries"
-                      data-corporate-field>
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="turnover">Annual Turnover</label>
-                    <input type="number" id="turnover" name="AnnualTurnover" class="bs-input-number"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="employees">Number of Employees</label>
-                    <input type="number" id="employees" name="NumberOfEmployees" class="bs-input-number"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="bs-label" for="natureOfBusiness">Nature Of Business</label>
-                    <textarea id="natureOfBusiness" name="NatureOfBusiness" class="bs-textarea" rows="2"
-                      data-corporate-field></textarea>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="corpContact">Corporate Contact</label>
-                    <input type="text" id="corpContact" name="CorporateContactPerson" class="bs-input-text" />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="corpPhone">Contact Phone</label>
-                    <input type="tel" id="corpPhone" name="CorporatePhone" class="bs-input-tel" />
-                  </div>
-                  <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="bs-label" for="corpComments">Comments</label>
-                    <textarea id="corpComments" name="Comments" class="bs-textarea" rows="2"
-                      data-corporate-field></textarea>
+                <div class="cm-panel-card">
+                  <div class="cm-form-grid">
+                    <!-- Row 1: Company Name | Constitution | Line of Business | Description -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpCompanyName">Company Name</label>
+                      <input type="text" id="corpCompanyName" name="CompanyName" class="bs-input-text" data-corporate-field
+                        required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpConstitution">Constitution</label>
+                      <select id="corpConstitution" name="BusinessOwnershipID" class="bs-select" 
+                        data-lookup="businessOwnerships" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpLineOfBusiness">Line Of Business</label>
+                      <select id="corpLineOfBusiness" name="BusinessLineID" class="bs-select" 
+                        data-lookup="businessLines" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpDescription">Description</label>
+                      <input type="text" id="corpDescription" name="BusinessDescription" class="bs-input-text" 
+                        data-corporate-field />
+                    </div>
+                    
+                    <!-- Row 2: Identification Type | Date Of Registration | Identification No. | Registered Office -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpIdentificationType">Identification Type</label>
+                      <select id="corpIdentificationType" name="IdentificationTypeID" class="bs-select" 
+                        data-lookup="identificationTypes" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpRegistrationDate">Date Of Registration</label>
+                      <input type="date" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpRegistrationNumber">Identification No.</label>
+                      <input type="text" id="corpRegistrationNumber" name="RegistrationNumber" class="bs-input-text"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpRegisteredOffice">Registered Office</label>
+                      <input type="text" id="corpRegisteredOffice" name="RegisteredOffice" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    
+                    <!-- Row 3: Registered At | TIN Number | Business Started Year | No Of Employees -->
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpRegisteredAt">Registered At</label>
+                      <input type="text" id="corpRegisteredAt" name="RegistratedAt" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpTinNumber">TIN Number</label>
+                      <input type="text" id="corpTinNumber" name="corporateTinnumber" class="bs-input-text"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpBusinessStartedYear">Business Started Year</label>
+                      <input type="text" id="corpBusinessStartedYear" name="BusinessStartedYear" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpNoOfEmployees">No Of Employees / Members</label>
+                      <input type="number" id="corpNoOfEmployees" name="NoOfEmployees" class="bs-input-number"
+                        data-corporate-field />
+                    </div>
+                    
+                    <!-- Row 4: ID Issue Date | Issued By | ID Expiry Date | Country Of Incorporation -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpIssueDate">Identification Issue Date</label>
+                      <input type="date" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpIssuedBy">Issued By</label>
+                      <input type="text" id="corpIssuedBy" name="CorporateIssueBy" class="bs-input-text"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpExpiryDate">Identification Expiry Date</label>
+                      <input type="date" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpCountryOfIncorporation">Country Of Incorporation</label>
+                      <select id="corpCountryOfIncorporation" name="Countryofincorporation" class="bs-select"
+                        data-lookup="countries" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    
+                    <!-- Row 5: VAT Reg.No | VAT Reg. Date | Reporting GL AccountID | (empty) -->
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpVatRegNo">VAT Reg.No</label>
+                      <input type="text" id="corpVatRegNo" name="VATRegNumber" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpVatRegDate">VAT Reg. Date</label>
+                      <input type="date" id="corpVatRegDate" name="VATRegDate" class="bs-input-date"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpReportingGLAccountID">Reporting GL AccountID</label>
+                      <div class="input-group">
+                        <input type="text" id="corpReportingGLAccountID" name="ReportingGLID" class="bs-input-text"
+                          data-corporate-field readonly />
+                        <input type="hidden" id="corpReportingGLDescription" name="ReportingGLDescription" />
+                        <button class="btn btn-outline-secondary" type="button" data-gl-search aria-label="Search GL Account">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
+                    
+                    <!-- Row 6: Comments | WebSite | (empty) | (empty) -->
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpComments">Comments</label>
+                      <input type="text" id="corpComments" name="Comments" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpWebsite">WebSite</label>
+                      <input type="text" id="corpWebsite" name="Website" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
+                    
+                    <!-- Row 7: Opened By | Relationship Manager | Opened On | (empty) -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpOpenedBy">Opened By</label>
+                      <div class="input-group">
+                        <input type="text" id="corpOpenedBy" name="OpenedBy" class="bs-input-text"
+                          data-corporate-field required readonly />
+                        <button class="btn btn-outline-secondary" type="button" data-operator-search aria-label="Search Operator">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpRelationshipManager">Relationship Manager</label>
+                      <select id="corpRelationshipManager" name="RelationshipManager" class="bs-select" 
+                        data-lookup="relationshipManagers" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpOpenedOn">Opened On</label>
+                      <input type="date" id="corpOpenedOn" name="OpenedOn" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
                   </div>
                 </div>
 
@@ -580,7 +1381,7 @@
               </article>
 
               <article class="cm-stepper__panel" data-step-panel="employment"
-                data-step-scope="individual,employee,group" data-client-scope="individual,employee,group">
+                data-step-scope="individual,employee" data-client-scope="individual,employee">
                 <div class="cm-panel-card mb-3">
                   <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
@@ -1030,6 +1831,89 @@
                 </div>
               </article>
 
+              <!-- Photo And Signature Panel -->
+              <article class="cm-stepper__panel" data-step-panel="photo-signature" data-client-scope="all">
+                <div class="cm-panel-card" data-photo-signature-form>
+                  <h4 class="mb-3">Photo And Signature</h4>
+
+                  <!-- Top Row: Image Type + Action Buttons -->
+                  <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+                    <!-- Image Type -->
+                    <div class="d-flex align-items-center gap-2">
+                      <label class="bs-label-mand mb-0 text-nowrap" for="imageType">Image Type</label>
+                      <select id="imageType" class="form-select form-select-sm" style="width: 140px;" data-photo-field="ImageTypeID">
+                        <option value="">--Select--</option>
+                        <!-- Options loaded dynamically from ImageTypeID system codes -->
+                      </select>
+                    </div>
+                    <!-- Separator -->
+                    <div class="vr d-none d-md-block"></div>
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 flex-wrap">
+                      <button type="button" class="btn btn-sm btn-outline-primary" data-photo-action="file">
+                        <i class="bi bi-folder2-open"></i> File
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-primary" data-photo-action="capture">
+                        <i class="bi bi-camera"></i> Capture
+                      </button>
+                      <button type="button" class="btn btn-sm btn-success" data-photo-action="snapshot" disabled>
+                        <i class="bi bi-camera-fill"></i> Snapshot
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" data-photo-action="cancel-snapshot" disabled>
+                        <i class="bi bi-x-circle"></i> Cancel Snapshot
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Hidden File Input - force hidden with inline style -->
+                  <input type="file" id="photoFileInput" style="display: none !important; visibility: hidden !important; position: absolute; left: -9999px;" accept="image/*" data-photo-field="File" />
+
+                  <!-- Image Preview Section -->
+                  <div class="card mb-3">
+                    <div class="card-header py-1 bg-primary text-white">
+                      <strong>Image</strong>
+                    </div>
+                    <div class="card-body p-2 text-center" style="min-height: 180px; background: #e8f4fc;">
+                      <img id="photoPreview" class="img-fluid" style="max-height: 250px; border: 1px solid #ccc; display: none;" alt="Preview" />
+                      <video id="photoCameraVideo" style="max-height: 250px; border: 1px solid #ccc; display: none;" autoplay></video>
+                      <canvas id="photoCameraCanvas" style="display: none;"></canvas>
+                      <p class="text-muted my-4" data-photo-placeholder>No image selected. Use the buttons above to select a file or capture from camera.</p>
+                    </div>
+                  </div>
+
+                  <!-- Upload/Clear Buttons -->
+                  <div class="d-flex justify-content-center gap-2 mb-3">
+                    <button type="button" class="btn btn-primary" data-photo-action="upload">
+                      <i class="bi bi-cloud-upload"></i> Upload
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-photo-action="clear">
+                      <i class="bi bi-x-lg"></i> Clear
+                    </button>
+                  </div>
+
+                  <!-- Uploaded Images Table -->
+                  <h5 class="mb-2">Uploaded Images</h5>
+                  <div class="table-responsive">
+                    <table class="table table-sm table-bordered cm-table" data-table="photo-signature">
+                      <thead class="table-light">
+                        <tr>
+                          <th style="width: 80px;">Type</th>
+                          <th>Description</th>
+                          <th style="width: 170px;">Uploaded On</th>
+                          <th style="width: 130px;" class="text-center">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody data-photo-signature-body></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="cm-stepper__actions">
+                  <button type="button" class="btn btn-outline-secondary" data-stepper-action="prev">Back</button>
+                  <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
+                </div>
+              </article>
+
               <article class="cm-stepper__panel" data-step-panel="documents" data-client-scope="all">
                 <div class="cm-panel-card" data-documents-form>
                   <div class="d-flex justify-content-between align-items-center mb-3">
@@ -1111,7 +1995,7 @@
                         <th>Remarks</th>
                         <th>Received By</th>
                         <th>Received Date</th>
-                        <th class="text-end">Actions</th>
+                        <th style="width: 130px;" class="text-center">Actions</th>
                       </tr>
                     </thead>
                     <tbody></tbody>
@@ -1174,71 +2058,75 @@
               </article>
             </div>
           </section>
+            </div>
+          </div><!-- End Client Details form-section -->
 
-          <!-- Behind The Scene Section -->
-          <div class="section-header">Behind The Scene</div>
-
-          <div class="audit-section">
-            <div class="audit-row">
-              <div class="audit-item">
-                <label>Status</label>
-                <input type="text" id="auditStatus" class="bs-input-text" data-client-status-pill readonly>
-              </div>
-              <div class="audit-item">
-                <label>Open Date</label>
-                <input type="text" id="auditOpenDate" class="bs-input-text" data-client-opened-pill readonly>
-              </div>
-              <div class="audit-item">
-                <label>Closed Date</label>
-                <input type="text" id="auditClosedDate" class="bs-input-text" readonly>
+          <!-- BEHIND THE SCENE Section - Collapsible -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                <i class="bi bi-chevron-down"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-panel">
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Status</span>
+                  <span class="audit-panel__value" id="auditStatus" data-audit-field="Status" data-client-status-pill></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Open Date</span>
+                  <span class="audit-panel__value" id="auditOpenDate" data-audit-field="OpenDate" data-client-opened-pill></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Closed Date</span>
+                  <span class="audit-panel__value" id="auditClosedDate" data-audit-field="ClosedDate"></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Created By</span>
+                  <span class="audit-panel__value" id="auditCreatedBy" data-audit-field="CreatedBy"></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Modified By</span>
+                  <span class="audit-panel__value" id="auditModifiedBy" data-audit-field="ModifiedBy"></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Supervised By</span>
+                  <span class="audit-panel__value" id="auditSupervisedBy" data-audit-field="SupervisedBy"></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Created On</span>
+                  <span class="audit-panel__value" id="auditCreatedOn" data-audit-field="CreatedOn" data-client-created-pill></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Modified On</span>
+                  <span class="audit-panel__value" id="auditModifiedOn" data-audit-field="ModifiedOn" data-client-modified-pill></span>
+                </div>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Supervised On</span>
+                  <span class="audit-panel__value" id="auditSupervisedOn" data-audit-field="SupervisedOn"></span>
+                </div>
               </div>
             </div>
-            <div class="audit-row">
-              <div class="audit-item">
-                <label>Created By</label>
-                <input type="text" id="auditCreatedBy" class="bs-input-text" readonly>
-              </div>
-              <div class="audit-item">
-                <label>Modified By</label>
-                <input type="text" id="auditModifiedBy" class="bs-input-text" readonly>
-              </div>
-              <div class="audit-item">
-                <label>Supervised By</label>
-                <input type="text" id="auditSupervisedBy" class="bs-input-text" readonly>
-              </div>
-            </div>
-            <div class="audit-row">
-              <div class="audit-item">
-                <label>Created On</label>
-                <input type="text" id="auditCreatedOn" class="bs-input-text" data-client-created-pill readonly>
-              </div>
-              <div class="audit-item">
-                <label>Modified On</label>
-                <input type="text" id="auditModifiedOn" class="bs-input-text" data-client-modified-pill readonly>
-              </div>
-              <div class="audit-item">
-                <label>Supervised On</label>
-                <input type="text" id="auditSupervisedOn" class="bs-input-text" readonly>
-              </div>
-            </div>
-          </div>
+          </div><!-- End Behind The Scene form-section -->
         </div>
       </section>
 
       <aside class="cm-legacy-actions card-surface">
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
-          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
-          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
-          <button type="button" class="cm-shell__action" data-shell-mode="Update"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View" data-action-btn="view"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add" data-action-btn="new" disabled><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New</button>
+          <button type="button" class="cm-shell__action" data-shell-mode="Update" data-action-btn="edit" disabled><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
         </div>
         <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Navigation</p>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="prev">
-            <i class="bi bi-chevron-left me-1" aria-hidden="true"></i>Previous
+          <p class="cm-legacy-actions__title">Record Navigation</p>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-record-nav="prev" disabled>
+            <i class="bi bi-skip-backward me-1" aria-hidden="true"></i>Prev Record
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-stepper-action="next">
-            Next<i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+          <button type="button" class="cm-shell__action cm-shell__action--ghost" data-record-nav="next" disabled>
+            Next Record<i class="bi bi-skip-forward ms-1" aria-hidden="true"></i>
           </button>
         </div>
         <div class="cm-legacy-actions__group">
@@ -1347,81 +2235,83 @@
     </article>
   </template>
 
+  <!-- Client Lookup Modal -->
   <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel"
     aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-      <div class="modal-content cm-lookup">
-        <div class="modal-header cm-lookup__header">
-          <div>
-            <p class="cm-lookup__eyebrow">Customer Maintenance</p>
-            <h5 class="modal-title" id="clientLookupModalLabel">Find an Existing Client</h5>
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="modal-title mb-0" id="clientLookupModalLabel">Find an Existing Client</h6>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" data-lookup-refresh aria-label="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body cm-lookup__body">
-          <form class="cm-lookup__filters row g-3 align-items-end" data-lookup-form>
+        <div class="modal-body">
+          <form class="row g-3 align-items-end mb-3" data-lookup-form>
             <div class="col-md-4">
               <label class="form-label">Client ID</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="clientId">
+                <select class="form-select" data-lookup-mode="clientId">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="clientId" placeholder="e.g. CSK00092" />
+                <input type="text" class="form-control" data-lookup-field="clientId" placeholder="e.g. CSK00092" />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Name</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="Name">
+                <select class="form-select" data-lookup-mode="Name">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="Name" placeholder="Client name" />
+                <input type="text" class="form-control" data-lookup-field="Name" placeholder="Client name" />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">National ID</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="IDNumber">
+                <select class="form-select" data-lookup-mode="IDNumber">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="IDNumber" placeholder="e.g. 32456789" />
+                <input type="text" class="form-control" data-lookup-field="IDNumber" placeholder="e.g. 32456789" />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Mobile</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="MobileNo">
+                <select class="form-select" data-lookup-mode="MobileNo">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="MobileNo" placeholder="e.g. 0712..." />
+                <input type="text" class="form-control" data-lookup-field="MobileNo" placeholder="e.g. 0712..." />
               </div>
             </div>
             <div class="col-md-4">
               <label class="form-label">Legacy Account</label>
               <div class="input-group input-group-sm">
-                <select class="bs-select" data-lookup-mode="LegacyAccountID">
+                <select class="form-select" data-lookup-mode="LegacyAccountID">
                   <option value="Like">Contains</option>
                   <option value="Exact">Exact</option>
                 </select>
-                <input type="text" class="bs-input-text" data-lookup-field="LegacyAccountID" placeholder="e.g. AC123" />
+                <input type="text" class="form-control" data-lookup-field="LegacyAccountID" placeholder="e.g. AC123" />
               </div>
             </div>
-            <div class="col-md-4 text-md-end cm-lookup__actions">
-              <button type="button" class="btn btn-outline-secondary" data-lookup-reset>Reset</button>
-              <button type="submit" class="btn btn-primary" data-lookup-submit>
-                <i class="bi bi-search"></i>
-                Search
+            <div class="col-md-4 text-md-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-lookup-reset><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-primary btn-sm" data-lookup-submit>
+                <i class="bi bi-search"></i> Search
               </button>
             </div>
           </form>
 
-          <div class="cm-lookup__results card-surface">
+          <div class="position-relative" style="min-height: 300px;">
             <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+              <table class="table table-sm table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th scope="col">Client ID</th>
@@ -1435,18 +2325,169 @@
                 <tbody data-lookup-results></tbody>
               </table>
             </div>
-            <div class="cm-lookup__empty" data-lookup-empty>
+            <div data-lookup-empty class="text-center py-5 text-muted">
               Enter at least one filter above and click Search to query Core Banking clients.
             </div>
-            <div class="cm-lookup__loading d-none" data-lookup-loading>
+            <div data-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
               <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">Loading...</span>
               </div>
             </div>
           </div>
         </div>
-        <div class="modal-footer cm-lookup__footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Lookup Modal (WFClientID - Pipeline Applications) -->
+  <div class="modal fade" id="applicationLookupModal" tabindex="-1" aria-labelledby="applicationLookupModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="modal-title mb-0" id="applicationLookupModalLabel">Find a Pipeline Application</h6>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" data-app-lookup-refresh aria-label="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <form class="row g-3 align-items-end mb-3" data-app-lookup-form>
+            <div class="col-md-4">
+              <label class="form-label">Request ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-app-lookup-mode="ClientID">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-app-lookup-field="ClientID" placeholder="e.g. xrugeq487..." />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Name</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-app-lookup-mode="Name">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-app-lookup-field="Name" placeholder="Application name" />
+              </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-app-lookup-reset><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-primary btn-sm" data-app-lookup-submit>
+                <i class="bi bi-search"></i> Search
+              </button>
+            </div>
+          </form>
+
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" style="cursor: pointer;">
+                <thead>
+                  <tr>
+                    <th scope="col">Request ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Created By</th>
+                    <th scope="col">Created On</th>
+                  </tr>
+                </thead>
+                <tbody data-app-lookup-results></tbody>
+              </table>
+            </div>
+            <div data-app-lookup-empty class="text-center py-5 text-muted">
+              Click Search to query pipeline applications.
+            </div>
+            <div data-app-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GL Account Lookup Modal -->
+  <div class="modal fade" id="glAccountLookupModal" tabindex="-1" aria-labelledby="glAccountLookupModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="modal-title mb-0" id="glAccountLookupModalLabel">Find GL Account</h6>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" data-gl-lookup-refresh aria-label="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <form class="row g-3 align-items-end mb-3" data-gl-lookup-form>
+            <div class="col-md-4">
+              <label class="form-label">Account ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-gl-lookup-mode="AccountID">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-gl-lookup-field="AccountID" placeholder="e.g. 53000000" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Description</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-gl-lookup-mode="Description">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-gl-lookup-field="Description" placeholder="Account description" />
+              </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-gl-lookup-reset><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-primary btn-sm" data-gl-lookup-submit>
+                <i class="bi bi-search"></i> Search
+              </button>
+            </div>
+          </form>
+
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" style="cursor: pointer;">
+                <thead>
+                  <tr>
+                    <th scope="col">Account ID</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Short Name</th>
+                    <th scope="col">Type</th>
+                  </tr>
+                </thead>
+                <tbody data-gl-lookup-results></tbody>
+              </table>
+            </div>
+            <div data-gl-lookup-empty class="text-center py-5 text-muted">
+              Click Search to query GL accounts.
+            </div>
+            <div data-gl-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
         </div>
       </div>
     </div>
@@ -1455,7 +2496,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260126"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260130ak"></script>
   
   <script>
     // Date formatting and hotkeys for client maintenance form
@@ -1485,32 +2526,127 @@
         return `${year}-${month}-${day}`;
       }
       
-      // Add hotkey functionality to all date inputs
-      const dateInputs = document.querySelectorAll('input[type="date"]');
+      // Use event delegation for date input hotkeys - works for all date inputs including hidden ones
+      document.addEventListener('keydown', function(e) {
+        const target = e.target;
+        if (target.type === 'date' && e.key.toLowerCase() === 't') {
+          e.preventDefault();
+          target.value = getTodayDate();
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
       
+      // Add title/tooltip to existing date fields
+      const dateInputs = document.querySelectorAll('input[type="date"]');
       dateInputs.forEach(input => {
-        // Handle 'T' key press for today's date
-        input.addEventListener('keydown', function(e) {
-          if (e.key.toLowerCase() === 't') {
-            e.preventDefault();
-            this.value = getTodayDate();
-            this.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-        });
-        
-        // Optional: Show formatted date on blur or change
-        input.addEventListener('change', function() {
-          const formatted = formatDateDisplay(this);
-          if (formatted && this.getAttribute('data-show-format')) {
-            console.log(`Date formatted: ${formatted}`);
-          }
+        input.setAttribute('title', 'Press T for today\'s date');
+      });
+      
+      // Also observe for new date inputs added dynamically
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          mutation.addedNodes.forEach(function(node) {
+            if (node.nodeType === 1) { // Element node
+              if (node.type === 'date') {
+                node.setAttribute('title', 'Press T for today\'s date');
+              }
+              // Also check children
+              const childDateInputs = node.querySelectorAll?.('input[type="date"]');
+              childDateInputs?.forEach(input => {
+                input.setAttribute('title', 'Press T for today\'s date');
+              });
+            }
+          });
         });
       });
       
-      // Add title/tooltip to date fields
-      dateInputs.forEach(input => {
-        input.setAttribute('title', 'Press T for today\'s date');
-        input.setAttribute('placeholder', 'Press T for today');
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+  </script>
+  
+  <!-- Sidebar Toggle, Search, and Collapsible Sections -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // ============================================================================
+      // SIDEBAR TOGGLE
+      // ============================================================================
+      const sidebar = document.getElementById('mainSidebar');
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function() {
+          sidebar.classList.toggle('collapsed');
+          const isCollapsed = sidebar.classList.contains('collapsed');
+          sidebarToggle.setAttribute('aria-expanded', !isCollapsed);
+        });
+      }
+      
+      // ============================================================================
+      // SIDEBAR SEARCH
+      // ============================================================================
+      const searchInput = document.getElementById('submoduleSearch');
+      
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const searchTerm = this.value.toLowerCase().trim();
+          const navItems = document.querySelectorAll('.cm-legacy-nav__item');
+          const navSections = document.querySelectorAll('.cm-nav-section');
+          
+          if (!searchTerm) {
+            // Show all items and sections
+            navItems.forEach(item => item.classList.remove('hidden'));
+            navSections.forEach(section => section.classList.remove('hidden'));
+            return;
+          }
+          
+          // Track which sections have visible items
+          const sectionVisibility = new Map();
+          navSections.forEach(section => sectionVisibility.set(section, false));
+          
+          // Filter items
+          navItems.forEach(item => {
+            const itemText = item.textContent.toLowerCase();
+            const searchText = (item.dataset.searchText || '').toLowerCase();
+            const matches = itemText.includes(searchTerm) || searchText.includes(searchTerm);
+            
+            item.classList.toggle('hidden', !matches);
+            
+            if (matches) {
+              const parentSection = item.closest('.cm-nav-section');
+              if (parentSection) {
+                sectionVisibility.set(parentSection, true);
+                // Expand section if search matches
+                parentSection.classList.add('is-open');
+                const navItems = parentSection.querySelector('.cm-nav-items');
+                if (navItems) navItems.classList.remove('is-collapsed');
+              }
+            }
+          });
+          
+          // Hide sections with no visible items
+          sectionVisibility.forEach((hasVisible, section) => {
+            section.classList.toggle('hidden', !hasVisible);
+          });
+        });
+      }
+      
+      // ============================================================================
+      // COLLAPSIBLE SECTIONS
+      // ============================================================================
+      const sectionToggles = document.querySelectorAll('[data-section-toggle]');
+      
+      sectionToggles.forEach(toggle => {
+        toggle.addEventListener('click', function() {
+          const formSection = this.closest('.form-section');
+          if (formSection) {
+            formSection.classList.toggle('collapsed');
+            const toggleBtn = this.querySelector('.section-toggle-btn');
+            if (toggleBtn) {
+              const isExpanded = !formSection.classList.contains('collapsed');
+              toggleBtn.setAttribute('aria-expanded', isExpanded);
+            }
+          }
+        });
       });
     });
   </script>

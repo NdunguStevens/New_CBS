@@ -12,92 +12,121 @@
 
 <body class="loan-maintenance-sub copilot-theme" data-page="loan-maintenance-sub">
   <main class="lm-subpage" aria-label="Repayment Accounts">
-    <section class="card-surface lra-shell" data-lra-shell aria-label="Repayment Accounts">
-      <div class="lra-body">
-        <section class="lra-content" aria-label="Content">
+    <section class="card-surface" data-lra-root aria-label="Repayment Accounts">
+      <div class="cbs-field">
+        <section class="cbs-field" aria-label="Content">
+          <!-- Repayment Account Details -->
           <div class="lm-section-header">Repayment Account Details</div>
 
           <div class="lm-box">
-            <div class="p-2">
-              <div class="lra-details">
-                <div class="form-check lra-check">
-                  <input class="form-check-input" type="checkbox" id="IsRepaymentAccount" name="IsRepaymentAccount" disabled />
-                  <label class="form-check-label" for="IsRepaymentAccount">Is Repayment Account</label>
+            <div class="container-fluid px-2 py-2">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="IsRepaymentAccount" name="IsRepaymentAccount" disabled />
+                    <label class="form-check-label" for="IsRepaymentAccount">Is Repayment Account</label>
+                  </div>
                 </div>
-
-                <div class="form-check lra-check">
-                  <input class="form-check-input" type="checkbox" id="IsMainRepaymentAccount" name="IsMainRepaymentAccount" disabled />
-                  <label class="form-check-label" for="IsMainRepaymentAccount">Is Main Repayment Account</label>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="IsMainRepaymentAccount" name="IsMainRepaymentAccount" disabled />
+                    <label class="form-check-label" for="IsMainRepaymentAccount">Is Main Repayment Account</label>
+                  </div>
                 </div>
-
-                <div class="lra-recovery">
-                  <label class="form-label form-label-sm mb-0" for="RecoveryOrder">Recovery Order</label>
+                <div class="col-md-3">
+                  <label class="cbs-label" for="RecoveryOrder">Recovery Order</label>
                   <input type="text" class="form-control form-control-sm" id="RecoveryOrder" name="RecoveryOrder" disabled />
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="lra-mid-actions" role="group" aria-label="Row actions">
-            <button type="button" class="btn btn-outline-secondary btn-sm lra-mid-btn" data-action="alter" disabled>Alter</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm lra-mid-btn" data-action="update" disabled>Update</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm lra-mid-btn" data-action="clear" disabled>Clear</button>
+          <!-- Row Action Buttons -->
+          <div class="d-flex gap-2 mt-2 mb-2 flex-wrap px-2" role="group" aria-label="Row actions">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="alter" disabled>
+              <i class="bi bi-pencil-square"></i> Alter
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="update" disabled>
+              <i class="bi bi-check-circle"></i> Update
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="clear" disabled>
+              <i class="bi bi-x-circle"></i> Clear
+            </button>
           </div>
 
-          <div class="lm-box lra-grid" aria-label="Repayment Accounts Grid">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0">
-                <thead class="table-light">
+          <!-- Repayment Accounts Grid -->
+          <div class="lm-box" aria-label="Repayment Accounts Grid">
+            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+              <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                <thead class="table-light sticky-top">
                   <tr>
-                    <th class="text-center lra-col-check">IsRepaymentAccount</th>
-                    <th class="lra-col-id">Repayment AccountID</th>
-                    <th>Account Name</th>
-                    <th class="text-center lra-col-check">IsMainRepaymentAccount</th>
-                    <th class="text-end lra-col-order">Recovery Order</th>
+                    <th class="text-center" style="min-width: 150px;">Is Repayment Account</th>
+                    <th style="min-width: 180px;">Repayment Account ID</th>
+                    <th style="min-width: 250px;">Account Name</th>
+                    <th class="text-center" style="min-width: 180px;">Is Main Repayment Account</th>
+                    <th class="text-end" style="min-width: 120px;">Recovery Order</th>
                   </tr>
                 </thead>
                 <tbody data-lra-rows></tbody>
               </table>
-              <div class="p-2 text-muted" data-lra-empty>No records to display.</div>
+              <div class="p-3 text-center text-muted" data-lra-empty style="display: none;">
+                <i class="bi bi-inbox fs-3"></i>
+                <p class="mb-0">No records to display.</p>
+              </div>
             </div>
           </div>
 
-          <div class="lm-section-header">Behind The Scene</div>
+          <!-- Behind The Scene -->
+          <div class="lm-section-header mt-2">Behind The Scene</div>
           <div class="lm-box">
-            <div class="p-2">
+            <div class="container-fluid px-2 py-2">
               <div class="row g-2">
-                <div class="col-12 col-lg-6">
-                  <div class="row mb-1 align-items-center">
-                    <label for="ModifiedBy" class="col-sm-4 col-form-label col-form-label-sm text-end">Modified By</label>
-                    <div class="col-sm-8"><input type="text" class="form-control form-control-sm" id="ModifiedBy" name="ModifiedBy" readonly /></div>
-                  </div>
-                  <div class="row mb-1 align-items-center">
-                    <label for="ModifiedOn" class="col-sm-4 col-form-label col-form-label-sm text-end">Modified On</label>
-                    <div class="col-sm-8"><input type="text" class="form-control form-control-sm" id="ModifiedOn" name="ModifiedOn" readonly /></div>
-                  </div>
+                <div class="col-md-3">
+                  <label class="cbs-label" for="ModifiedBy">Modified By</label>
+                  <input type="text" class="form-control form-control-sm" id="ModifiedBy" name="ModifiedBy" readonly />
                 </div>
-
-                <div class="col-12 col-lg-6">
-                  <div class="row mb-1 align-items-center">
-                    <label for="SupervisedBy" class="col-sm-4 col-form-label col-form-label-sm text-end">Supervised By</label>
-                    <div class="col-sm-8"><input type="text" class="form-control form-control-sm" id="SupervisedBy" name="SupervisedBy" readonly /></div>
-                  </div>
-                  <div class="row mb-1 align-items-center">
-                    <label for="SupervisedOn" class="col-sm-4 col-form-label col-form-label-sm text-end">Supervised On</label>
-                    <div class="col-sm-8"><input type="text" class="form-control form-control-sm" id="SupervisedOn" name="SupervisedOn" readonly /></div>
-                  </div>
+                <div class="col-md-3">
+                  <label class="cbs-label" for="ModifiedOn">Modified On</label>
+                  <input type="text" class="form-control form-control-sm" id="ModifiedOn" name="ModifiedOn" readonly />
+                </div>
+                <div class="col-md-3">
+                  <label class="cbs-label" for="SupervisedBy">Supervised By</label>
+                  <input type="text" class="form-control form-control-sm" id="SupervisedBy" name="SupervisedBy" readonly />
+                </div>
+                <div class="col-md-3">
+                  <label class="cbs-label" for="SupervisedOn">Supervised On</label>
+                  <input type="text" class="form-control form-control-sm" id="SupervisedOn" name="SupervisedOn" readonly />
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- Error Display -->
+          <div class="alert alert-danger mt-2 px-2" role="alert" data-lra-error style="display: none;">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span data-error-message></span>
+          </div>
         </section>
 
-        <aside class="lra-actions" aria-label="Actions">
-          <div class="lra-actions__stack">
-            <button type="button" class="lra-action-btn" data-action="edit">Edit</button>
-            <button type="button" class="lra-action-btn" data-action="save" disabled>Save</button>
-            <button type="button" class="lra-action-btn" data-action="cancel" disabled>Cancel</button>
-            <button type="button" class="lra-action-btn lra-action-btn--primary" data-action="back">Back</button>
+        <!-- Right Side Action Buttons -->
+        <aside class="cbs-field" aria-label="Actions">
+          <div class="cbs-field">
+            <button type="button" class="lra-action-btn" data-action="edit" disabled>
+              <i class="bi bi-pencil-square"></i>
+              <span>Edit</span>
+            </button>
+            <button type="button" class="lra-action-btn" data-action="save" disabled>
+              <i class="bi bi-floppy"></i>
+              <span>Save</span>
+            </button>
+            <button type="button" class="lra-action-btn" data-action="cancel" disabled>
+              <i class="bi bi-x-circle"></i>
+              <span>Cancel</span>
+            </button>
+            <button type="button" class="lra-action-btn lra-action-btn--primary" data-action="back">
+              <i class="bi bi-arrow-left-circle"></i>
+              <span>Back</span>
+            </button>
           </div>
         </aside>
       </div>
@@ -105,14 +134,14 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../../../assets/js/environment.js"></script>
-  <script src="../../../../../assets/js/config.js"></script>
-  <script src="../../../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../../../assets/js/auth/auth.config.js"></script>
-  <script src="../../../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../../../assets/js/app.js"></script>
-  <script src="../../../../../assets/js/services/search.service.js"></script>
-  <script src="../../../../../assets/js/pages/Loans/Loan-Maintenance/Data-Entry/Repayment-Accounts/repayment-accounts.js"></script>
+  <script src="../../../../assets/js/environment.js"></script>
+  <script src="../../../../assets/js/config.js"></script>
+  <script src="../../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../assets/js/app.js"></script>
+  <script src="../../../../assets/js/services/loans/repaymentAccountsService.js"></script>
+  <script src="../../../../assets/js/pages/loans/loan-maintenance/dataentry/repayment-accounts.js"></script>
 </body>
 
 </html>

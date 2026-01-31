@@ -120,69 +120,137 @@ body {
   overflow: hidden;
 }
 
+/* Window states */
+.de-window--minimized {
+  height: 32px !important;
+  min-height: 32px !important;
+}
+
+.de-window--minimized .de-main,
+.de-window--minimized .de-status-bar {
+  display: none;
+}
+
+.de-window--maximized {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+
 /* ============================================================================
-   TITLE BAR
+   TITLE BAR - Professional Enterprise Style
+   Features: Flexbox layout, 36x36px buttons, ellipsis title, accessible
    ============================================================================ */
 .de-title-bar {
   background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
   color: white;
-  height: 32px;
-  min-height: 32px;
+  height: 36px;
+  min-height: 36px;
   padding: 0 4px 0 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .de-title-bar__left {
   display: flex;
   align-items: center;
-  gap: var(--de-gap-sm);
+  gap: 8px;
   height: 100%;
+  min-width: 0; /* Allow flex shrink for ellipsis */
+  flex: 1;
 }
 
 .de-title-bar__icon {
   font-size: 14px;
   opacity: 0.9;
+  flex-shrink: 0;
 }
 
 .de-title-bar__text {
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .de-title-bar__right {
   display: flex;
   align-items: center;
   height: 100%;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: 12px;
 }
 
 .de-title-btn {
   background: transparent;
   border: none;
   color: white;
-  width: 46px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.1s ease;
+  transition: background-color 0.15s ease;
+  border-radius: 4px;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
 }
 
 .de-title-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
-.de-title-btn.close:hover {
-  background: #e81123;
+.de-title-btn:active {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.de-title-btn.close:hover,
+.de-title-btn[data-action="close"]:hover {
+  background-color: #e81123;
 }
 
 .de-title-btn i {
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Title button specific icon sizes */
+.de-title-btn[data-action="refresh"] i {
+  font-size: 15px;
+}
+
+.de-title-btn[data-action="maximize"] i {
   font-size: 12px;
+}
+
+.de-title-btn[data-action="close"] i {
+  font-size: 14px;
+}
+
+/* Focus states for accessibility */
+.de-title-btn:focus {
+  outline: none;
+}
+
+.de-title-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
 }
 
 /* ============================================================================
@@ -420,6 +488,20 @@ body {
   background: var(--de-bg-input);
   color: var(--de-text-primary);
   width: 100%;
+  min-width: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.bs-input-date {
+  height: var(--de-input-height);
+  padding: 0 var(--de-gap-sm);
+  border: 1px solid var(--de-border-light);
+  border-radius: var(--de-radius-sm);
+  font-size: var(--de-font-size-base);
+  font-family: var(--de-font-family);
+  background: var(--de-bg-input);
+  color: var(--de-text-primary);
+  width: 80%!important;
   min-width: 0;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -731,6 +813,33 @@ body {
   color: var(--de-primary);
 }
 
+/* Focus visible state for keyboard navigation */
+.de-action-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--de-primary);
+}
+
+/* Default/Primary action button - View is the default action 
+   This provides visual emphasis and receives initial focus on form load.
+   Enter key will trigger this button instead of Save. */
+.de-action-btn--default {
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  border-color: transparent;
+  color: white;
+  font-weight: 600;
+}
+
+.de-action-btn--default:hover {
+  background: linear-gradient(180deg, var(--de-primary-dark) 0%, #2d5566 100%);
+  border-color: transparent;
+  color: white;
+}
+
+.de-action-btn--default:focus-visible {
+  box-shadow: 0 0 0 2px rgba(74, 124, 149, 0.5);
+}
+
+/* Save button - success colored but NOT the default action */
 .de-action-btn--save {
   background: var(--de-success-light);
   border-color: var(--de-success);
@@ -1405,6 +1514,19 @@ body {
   background: var(--de-primary-hover);
   border-color: var(--de-primary);
   color: var(--de-primary);
+}
+
+/* Tool buttons inside dark card headers - make visible on teal/gradient backgrounds */
+.de-card__header .de-tool-btn {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.de-card__header .de-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: white;
 }
 
 /* Audit row for signature/photo panels */

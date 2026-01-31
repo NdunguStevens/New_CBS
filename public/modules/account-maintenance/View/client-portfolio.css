@@ -1,7 +1,814 @@
-﻿/* ============================================================================
-   CLIENT PORTFOLIO - Module-specific CSS
-   Uses dataentry-base.css as the foundation
-   Version: 1.0.0 - January 2026
+/* ============================================================================
+   CLIENT PORTFOLIO - Professional Enterprise Grid & UI
+   Uses view-base.css as the foundation
+   Version: 2.0.0 - January 2026
    ============================================================================ */
 
-/* Module-specific styles if needed */
+/* Force form shell to scroll */
+.de-form-shell {
+  overflow-y: auto !important;
+  padding-bottom: 20px;
+}
+
+/* ============================================================================
+   PORTFOLIO TYPE SECTION - Well Spaced with visible dropdown
+   ============================================================================ */
+.cp-type-section {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+.cp-type-body {
+  padding: 16px 20px !important;
+}
+
+.cp-type-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 350px;
+}
+
+.cp-type-field .de-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+/* Ensure portfolio type select is visible and properly styled */
+#portfolioType {
+  height: 38px;
+  min-height: 38px;
+  padding: 8px 32px 8px 12px;
+  font-size: 13px;
+  background-color: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+}
+
+#portfolioType:hover {
+  border-color: #94a3b8;
+}
+
+#portfolioType:focus {
+  border-color: #0f766e;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+}
+
+/* ============================================================================
+   GRID CARD LAYOUT
+   ============================================================================ */
+.de-card--grid {
+  display: flex;
+  flex-direction: column;
+  min-height: 180px;
+  max-height: 220px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.de-card--grid .de-card__header {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  color: white;
+  border-radius: var(--de-radius-md) var(--de-radius-md) 0 0;
+}
+
+.de-card--grid .de-card__title {
+  font-weight: 600;
+  font-size: var(--de-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.de-card--grid .de-record-count {
+  font-size: var(--de-font-size-sm);
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+.de-card--grid .de-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   PORTFOLIO GRID CONTAINER
+   ============================================================================ */
+.cp-grid-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--de-bg-card);
+  border: 1px solid var(--de-border-light);
+  border-top: none;
+  border-radius: 0 0 var(--de-radius-md) var(--de-radius-md);
+}
+
+.cp-grid-scroll {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+/* ============================================================================
+   PROFESSIONAL TABLE STYLING
+   ============================================================================ */
+#portfolioGrid {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 11px;
+  table-layout: fixed;
+}
+
+/* Sticky Header */
+#portfolioGrid thead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+#portfolioGrid thead tr {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+#portfolioGrid th {
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--de-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid var(--de-primary);
+  white-space: nowrap;
+  background: inherit;
+  position: relative;
+}
+
+#portfolioGrid th::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 25%;
+  height: 50%;
+  width: 1px;
+  background: var(--de-border-light);
+}
+
+#portfolioGrid th:last-child::after {
+  display: none;
+}
+
+/* Column Widths */
+.cp-col-branch {
+  width: 90px;
+}
+
+.cp-col-account {
+  width: 140px;
+}
+
+.cp-col-amount {
+  width: calc((100% - 230px) / 5);
+  min-width: 110px;
+  text-align: right !important;
+}
+
+#portfolioGrid th.cp-col-amount {
+  text-align: right;
+  padding-right: 16px;
+}
+
+/* Table Body */
+#portfolioGrid tbody tr {
+  transition: background-color 0.12s ease;
+  cursor: pointer;
+}
+
+#portfolioGrid tbody tr:nth-child(even) {
+  background: rgba(74, 124, 149, 0.02);
+}
+
+#portfolioGrid tbody tr:hover {
+  background: rgba(74, 124, 149, 0.06);
+}
+
+#portfolioGrid tbody tr.selected,
+#portfolioGrid tbody tr.cp-row--selected {
+  background: rgba(74, 124, 149, 0.1);
+  box-shadow: inset 3px 0 0 var(--de-primary);
+}
+
+#portfolioGrid td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--de-border-light);
+  color: var(--de-text-primary);
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+/* ID columns - monospace */
+#portfolioGrid td:nth-child(1),
+#portfolioGrid td:nth-child(2) {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  color: var(--de-text-secondary);
+  white-space: nowrap;
+}
+
+/* Numeric columns */
+#portfolioGrid td:nth-child(n+3) {
+  text-align: right;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding-right: 16px;
+}
+
+/* Deposit - Green styling */
+#portfolioGrid td.cp-deposit {
+  color: #059669;
+  font-weight: 600;
+}
+
+#portfolioGrid td.cp-deposit:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #059669;
+  border-radius: 50%;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+/* Advance - Orange/Amber styling */
+#portfolioGrid td.cp-advance {
+  color: #d97706;
+  font-weight: 600;
+}
+
+#portfolioGrid td.cp-advance:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #d97706;
+  border-radius: 50%;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+/* Non-Fund Advance */
+#portfolioGrid td.cp-nonfund {
+  color: var(--de-text-secondary);
+  font-weight: 500;
+}
+
+/* Interest Receivable - Red styling */
+#portfolioGrid td.cp-receivable {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+#portfolioGrid td.cp-receivable:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #dc2626;
+  border-radius: 50%;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+/* Interest Payable - Blue styling */
+#portfolioGrid td.cp-payable {
+  color: #0284c7;
+  font-weight: 600;
+}
+
+#portfolioGrid td.cp-payable:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #0284c7;
+  border-radius: 50%;
+  margin-right: 6px;
+  opacity: 0.7;
+}
+
+/* Negative value styling */
+#portfolioGrid td.cp-negative {
+  color: #dc2626 !important;
+}
+
+/* ============================================================================
+   EMPTY STATE
+   ============================================================================ */
+#portfolioGrid tr.cp-empty-row td {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.cp-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--de-text-muted);
+  text-align: center;
+}
+
+.cp-empty-state__icon {
+  font-size: 48px;
+  color: var(--de-border-medium);
+  margin-bottom: 16px;
+  opacity: 0.6;
+}
+
+.cp-empty-state__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--de-text-secondary);
+  margin-bottom: 6px;
+}
+
+.cp-empty-state__text {
+  font-size: 12px;
+  color: var(--de-text-muted);
+  max-width: 280px;
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   LOADING STATE
+   ============================================================================ */
+.cp-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--de-text-muted);
+}
+
+.cp-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--de-border-light);
+  border-top-color: var(--de-primary);
+  border-radius: 50%;
+  animation: cp-spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes cp-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cp-loading-text {
+  font-size: 12px;
+  color: var(--de-text-secondary);
+}
+
+/* ============================================================================
+   GRID FOOTER
+   ============================================================================ */
+.cp-grid-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--de-bg-section);
+  border-top: 1px solid var(--de-border-light);
+  font-size: 11px;
+  color: var(--de-text-secondary);
+}
+
+.cp-grid-footer__info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cp-grid-footer__count {
+  font-weight: 500;
+}
+
+/* ============================================================================
+   CONSOLIDATED VALUES SECTION
+   ============================================================================ */
+.cp-consolidated-section {
+  flex-shrink: 0;
+}
+
+.cp-consolidated-section .de-card__header {
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  color: white;
+  padding: 10px 16px;
+  border-radius: var(--de-radius-md) var(--de-radius-md) 0 0;
+}
+
+.cp-consolidated-section .de-card__title {
+  font-weight: 600;
+  font-size: var(--de-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cp-consolidated-section .de-card__body {
+  background: var(--de-bg-section);
+  border: 1px solid var(--de-border-light);
+  border-top: none;
+  border-radius: 0 0 var(--de-radius-md) var(--de-radius-md);
+  padding: 16px;
+}
+
+/* Consolidated Grid Layout */
+.cp-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.cp-total-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--de-bg-card);
+  border: 1px solid var(--de-border-light);
+  border-radius: var(--de-radius-sm);
+  transition: border-color 0.15s ease;
+}
+
+.cp-total-item:hover {
+  border-color: var(--de-border-medium);
+}
+
+.cp-total-item__label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--de-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.cp-total-item__value {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--de-text-primary);
+}
+
+/* Colored value indicators */
+.cp-total-item__value--deposit {
+  color: #059669;
+}
+
+.cp-total-item__value--advance {
+  color: #d97706;
+}
+
+.cp-total-item__value--receivable {
+  color: #dc2626;
+}
+
+.cp-total-item__value--payable {
+  color: #0284c7;
+}
+
+.cp-total-item__value--net {
+  color: var(--de-text-primary);
+}
+
+.cp-total-item__value--negative {
+  color: #dc2626;
+}
+
+/* Account ID special styling */
+.cp-total-item--account {
+  background: rgba(74, 124, 149, 0.04);
+  border-color: rgba(74, 124, 149, 0.2);
+}
+
+.cp-total-item--account .cp-total-item__value {
+  color: var(--de-primary);
+  font-weight: 700;
+}
+
+/* ============================================================================
+   SCROLLBAR STYLING
+   ============================================================================ */
+.cp-grid-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.cp-grid-scroll::-webkit-scrollbar-track {
+  background: var(--de-bg-section);
+  border-radius: 4px;
+}
+
+.cp-grid-scroll::-webkit-scrollbar-thumb {
+  background: var(--de-border-medium);
+  border-radius: 4px;
+}
+
+.cp-grid-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--de-primary);
+}
+
+.cp-grid-scroll::-webkit-scrollbar-corner {
+  background: var(--de-bg-section);
+}
+
+/* ============================================================================
+   ACTION PANEL VISIBILITY
+   ============================================================================ */
+.de-action-panel {
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+/* ============================================================================
+   RESPONSIVE ADJUSTMENTS
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .cp-totals-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  #portfolioGrid {
+    font-size: 10px;
+  }
+
+  #portfolioGrid th,
+  #portfolioGrid td {
+    padding: 6px 8px;
+  }
+
+  .cp-totals-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .cp-total-item {
+    padding: 8px 10px;
+  }
+
+  .cp-total-item__value {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .de-card--grid .de-card__header {
+    padding: 8px 12px;
+  }
+
+  .cp-grid-footer {
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .cp-totals-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   EXPANDED PORTFOLIO GRID
+   ============================================================================ */
+.de-card--grid {
+  flex: 1 1 auto;
+  min-height: 250px;
+}
+
+.de-card--grid .de-card__body--grid {
+  min-height: 200px;
+}
+
+.de-table-wrap {
+  flex: 1;
+  overflow: auto;
+  min-height: 180px;
+  max-height: 300px;
+}
+
+/* ============================================================================
+   CONSOLIDATED VALUES - BTS STYLING
+   ============================================================================ */
+.cp-consolidated-section {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.cp-consolidated-section .de-card__header--bts {
+  background: linear-gradient(180deg, #475569 0%, #334155 100%);
+  color: #fff;
+  border-bottom: none;
+}
+
+.cp-consolidated-section .de-card__header--bts:hover {
+  background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+}
+
+.cp-consolidated-section .de-card__title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.cp-consolidated-section .de-card__title i {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.cp-consolidated-section .de-bts-toggle {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.cp-consolidated-section .de-bts-toggle:hover {
+  color: #fff;
+}
+
+.cp-consolidated-section .de-card__body--bts {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  padding: 16px;
+}
+
+.cp-consolidated-section .de-bts-values {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.cp-consolidated-section .de-bts-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+}
+
+.cp-consolidated-section .de-bts-item label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.cp-consolidated-section .de-bts-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+/* Net Funds Used - Highlighted */
+.cp-net-funds {
+  display: block;
+  grid-template-columns: 1fr;
+}
+
+.cp-net-funds-cell {
+  background: linear-gradient(135deg, #4a7c95 0%, #3d6a80 100%);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 6px;
+  border: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cp-net-funds-cell .de-audit-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cp-net-funds-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+/* Negative value styling */
+.cp-net-funds-value.negative {
+  color: #fecaca;
+}
+
+.cp-net-funds-value.positive {
+  color: #bbf7d0;
+}
+
+/* ============================================================================
+   CONSOLIDATED VALUES - BTS Theme (Teal left border style)
+   ============================================================================ */
+.cp-consolidated-card {
+  margin-top: 12px;
+  border: none;
+  border-left: 4px solid #0f766e;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.cp-consolidated-card .de-card__header {
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 0;
+}
+
+.cp-consolidated-card .de-card__title {
+  font-weight: 600;
+  font-size: var(--de-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cp-consolidated-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+}
+
+.cp-consolidated-item {
+  padding: 14px 20px;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.cp-consolidated-item:nth-child(2),
+.cp-consolidated-item:nth-child(4) {
+  border-right: none;
+}
+
+.cp-consolidated-item:nth-child(3),
+.cp-consolidated-item:nth-child(4) {
+  border-bottom: none;
+}
+
+.cp-consolidated-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.cp-consolidated-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: right;
+  font-family: 'Consolas', 'Monaco', monospace;
+}

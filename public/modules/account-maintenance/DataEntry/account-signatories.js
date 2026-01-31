@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Account Signatories - Enterprise UI Controller
  * Loads signatories grid on page load following Account Maintenance patterns
  */
@@ -23,7 +23,10 @@
     mode: 'VIEW', // VIEW, ADD, EDIT
     signatories: [],
     selectedRow: null,
+    pendingDeleteIndex: null, // Index of signatory pending delete confirmation
+    pendingChanges: [], // Track new/modified/deleted items: { action: 'add'|'edit'|'delete', data: {...}, index: number }
     isLoading: false,
+    updateCount: 0,
     context: {
       OurBranchID: '',   // Inherited from parent AccountMaintenanceState
       AccountID: '',     // Inherited from parent AccountMaintenanceState
@@ -55,20 +58,218 @@
   };
 
   const showMessage = (msg, type = 'info') => {
-    if (!messageBar || !messageText) return;
+    // Route all messages to the validation summary area at top of form
+    if (type === 'error' || type === 'warning') {
+      showErrorMessage(msg);
+    } else if (type === 'success') {
+      showSuccessMessage(msg);
+    } else {
+      // For info messages, use the info variant of validation summary
+      showInfoMessage(msg);
+    }
+  };
+
+  /**
+   * Show validation/error message in summary area at top of form
+   */
+  const showErrorMessage = (message) => {
+    const formBody = document.querySelector('.asg-card__body');
+    if (!formBody) return;
     
-    messageBar.classList.remove('error', 'success', 'warning');
-    if (type === 'error') messageBar.classList.add('error');
-    else if (type === 'success') messageBar.classList.add('success');
-    else if (type === 'warning') messageBar.classList.add('warning');
+    let summary = formBody.querySelector('.asg-validation-summary');
+    if (!summary) {
+      summary = document.createElement('div');
+      summary.className = 'asg-validation-summary';
+      summary.setAttribute('role', 'alert');
+      summary.setAttribute('aria-live', 'polite');
+      
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-exclamation-circle asg-validation-summary__icon';
+      
+      const text = document.createElement('span');
+      text.className = 'asg-validation-summary__text';
+      
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'asg-validation-summary__close';
+      closeBtn.setAttribute('type', 'button');
+      closeBtn.setAttribute('aria-label', 'Close notification');
+      closeBtn.innerHTML = '<i class="bi bi-x"></i>';
+      closeBtn.addEventListener('click', () => hideValidationSummary());
+      
+      summary.appendChild(icon);
+      summary.appendChild(text);
+      summary.appendChild(closeBtn);
+      
+      formBody.insertBefore(summary, formBody.firstChild);
+    }
     
-    messageText.textContent = msg;
-    messageBar.classList.add('show');
+    // Update for error styling
+    summary.classList.remove('asg-validation-summary--success');
+    const iconEl = summary.querySelector('.asg-validation-summary__icon');
+    if (iconEl) iconEl.className = 'bi bi-exclamation-circle asg-validation-summary__icon';
     
-    // Auto-hide after 5 seconds
-    setTimeout(() => {
-      messageBar.classList.remove('show');
-    }, 5000);
+    const textEl = summary.querySelector('.asg-validation-summary__text');
+    if (textEl) textEl.textContent = message;
+    summary.classList.add('is-visible');
+  };
+
+  /**
+   * Show success message in summary area at top of form
+   */
+  const showSuccessMessage = (message) => {
+    const formBody = document.querySelector('.asg-card__body');
+    if (!formBody) return;
+    
+    let summary = formBody.querySelector('.asg-validation-summary');
+    if (!summary) {
+      summary = document.createElement('div');
+      summary.className = 'asg-validation-summary';
+      summary.setAttribute('role', 'status');
+      summary.setAttribute('aria-live', 'polite');
+      
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-check-circle asg-validation-summary__icon';
+      
+      const text = document.createElement('span');
+      text.className = 'asg-validation-summary__text';
+      
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'asg-validation-summary__close';
+      closeBtn.setAttribute('type', 'button');
+      closeBtn.setAttribute('aria-label', 'Close notification');
+      closeBtn.innerHTML = '<i class="bi bi-x"></i>';
+      closeBtn.addEventListener('click', () => hideValidationSummary());
+      
+      summary.appendChild(icon);
+      summary.appendChild(text);
+      summary.appendChild(closeBtn);
+      
+      formBody.insertBefore(summary, formBody.firstChild);
+    }
+    
+    // Update for success styling
+    summary.classList.add('asg-validation-summary--success');
+    const iconEl = summary.querySelector('.asg-validation-summary__icon');
+    if (iconEl) iconEl.className = 'bi bi-check-circle asg-validation-summary__icon';
+    
+    const textEl = summary.querySelector('.asg-validation-summary__text');
+    if (textEl) textEl.textContent = message;
+    summary.classList.add('is-visible');
+  };
+
+  /**
+   * Hide validation summary
+   */
+  const hideValidationSummary = () => {
+    const summaries = document.querySelectorAll('.asg-validation-summary');
+    summaries.forEach(s => {
+      s.classList.remove('is-visible');
+      s.classList.remove('asg-validation-summary--success');
+      s.classList.remove('asg-validation-summary--info');
+    });
+  };
+
+  /**
+   * Show info message in summary area at top of form
+   */
+  const showInfoMessage = (message) => {
+    const formBody = document.querySelector('.asg-card__body');
+    if (!formBody) return;
+    
+    let summary = formBody.querySelector('.asg-validation-summary');
+    if (!summary) {
+      summary = document.createElement('div');
+      summary.className = 'asg-validation-summary asg-validation-summary--info';
+      summary.setAttribute('role', 'status');
+      summary.setAttribute('aria-live', 'polite');
+      
+      const icon = document.createElement('i');
+      icon.className = 'bi bi-info-circle asg-validation-summary__icon';
+      
+      const text = document.createElement('span');
+      text.className = 'asg-validation-summary__text';
+      
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'asg-validation-summary__close';
+      closeBtn.setAttribute('type', 'button');
+      closeBtn.setAttribute('aria-label', 'Close notification');
+      closeBtn.innerHTML = '<i class="bi bi-x"></i>';
+      closeBtn.addEventListener('click', () => hideValidationSummary());
+      
+      summary.appendChild(icon);
+      summary.appendChild(text);
+      summary.appendChild(closeBtn);
+      
+      formBody.insertBefore(summary, formBody.firstChild);
+    }
+    
+    // Update for info styling
+    summary.className = 'asg-validation-summary asg-validation-summary--info';
+    const iconEl = summary.querySelector('.asg-validation-summary__icon');
+    if (iconEl) iconEl.className = 'bi bi-info-circle asg-validation-summary__icon';
+    
+    const textEl = summary.querySelector('.asg-validation-summary__text');
+    if (textEl) textEl.textContent = message;
+    summary.classList.add('is-visible');
+  };
+
+  /**
+   * Show delete confirmation in validation summary with Yes/No buttons
+   */
+  const showDeleteConfirmation = (message) => {
+    const formBody = document.querySelector('.asg-card__body');
+    if (!formBody) return;
+    
+    // Remove existing summary
+    let summary = formBody.querySelector('.asg-validation-summary');
+    if (summary) {
+      summary.remove();
+    }
+    
+    summary = document.createElement('div');
+    summary.className = 'asg-validation-summary asg-validation-summary--warning';
+    summary.setAttribute('role', 'alert');
+    summary.setAttribute('aria-live', 'polite');
+    
+    const icon = document.createElement('i');
+    icon.className = 'bi bi-exclamation-triangle asg-validation-summary__icon';
+    
+    const text = document.createElement('span');
+    text.className = 'asg-validation-summary__text';
+    text.textContent = message;
+    
+    const btnGroup = document.createElement('div');
+    btnGroup.className = 'asg-validation-summary__buttons';
+    
+    const yesBtn = document.createElement('button');
+    yesBtn.className = 'asg-btn asg-btn--danger asg-btn--sm';
+    yesBtn.type = 'button';
+    yesBtn.textContent = 'Yes, Delete';
+    yesBtn.addEventListener('click', () => {
+      summary.remove();
+      if (state.pendingDeleteIndex !== null) {
+        handleDelete(state.pendingDeleteIndex);
+        state.pendingDeleteIndex = null;
+      }
+    });
+    
+    const noBtn = document.createElement('button');
+    noBtn.className = 'asg-btn asg-btn--secondary asg-btn--sm';
+    noBtn.type = 'button';
+    noBtn.textContent = 'Cancel';
+    noBtn.addEventListener('click', () => {
+      summary.remove();
+      state.pendingDeleteIndex = null;
+    });
+    
+    btnGroup.appendChild(yesBtn);
+    btnGroup.appendChild(noBtn);
+    
+    summary.appendChild(icon);
+    summary.appendChild(text);
+    summary.appendChild(btnGroup);
+    
+    formBody.insertBefore(summary, formBody.firstChild);
   };
 
   const clearForm = () => {
@@ -300,42 +501,102 @@
     tableBody.innerHTML = data.map((row, idx) => {
       // Log first row to see actual field names
       if (idx === 0) {
-        console.log('[AccountSignatories] Row fields available:', Object.keys(row));
-        console.log('[AccountSignatories] First row values:', row);
+        console.log('[AccountSignatories] renderGrid - Row fields available:', Object.keys(row));
+        console.log('[AccountSignatories] renderGrid - First row data:', JSON.stringify(row, null, 2));
       }
       
-      // Try multiple field name variations for each column
-      // Signatory ID - check all possible field names
-      const signatoryId = row.ClientSignatoryID || row.SignatoryID || row.OperatorID || row.ClientID || row.ID || 
-                          row.clientSignatoryID || row.signatoryID || row.operatorID || '-';
+      // Get all keys from the row to dynamically map values
+      const keys = Object.keys(row);
       
-      // Signatory Name - check all possible field names
-      const signatoryName = row.ClientSignatoryName || row.SignatoryName || row.OperatorName || row.Name || row.ClientName ||
-                            row.clientSignatoryName || row.signatoryName || row.operatorName || row.name || '-';
+      // Helper function to find a value by partial key match (case-insensitive)
+      // Returns the value even if it's 0 or empty string, only returns null if truly not found
+      const findValue = (patterns) => {
+        for (const pattern of patterns) {
+          // First try exact match
+          if (row.hasOwnProperty(pattern) && row[pattern] !== undefined && row[pattern] !== null) {
+            return row[pattern];
+          }
+          // Then try case-insensitive match
+          const lowerPattern = pattern.toLowerCase();
+          for (const key of keys) {
+            if (key.toLowerCase() === lowerPattern && row.hasOwnProperty(key) && row[key] !== undefined && row[key] !== null) {
+              return row[key];
+            }
+          }
+        }
+        return null;
+      };
       
-      // Signatory Type - check all possible field names
-      const sigType = row.SignatoryTypeID || row.SignatoryType || row.TypeDescription || row.SignatoryTypeDescription || 
-                      row.Type || row.TypeID || row.signatoryTypeID || row.signatoryType || '-';
+      // Signatory ID - procedure returns SignatoryID
+      const signatoryId = findValue([
+        'SignatoryID', 'signatoryID', 'signatoryId', 'Signatoryid',
+        'OperatorID', 'operatorID', 'operatorId',
+        'ClientSignatoryID', 'clientSignatoryID',
+        'ReferenceID', 'referenceID',
+        'ID', 'Id', 'id'
+      ]);
       
-      // Group ID - check all possible field names
-      const groupId = row.GroupID || row.GrpID || row.Group || row.groupID || row.grpID || '-';
+      // Signatory Name - procedure returns SignatoryName
+      const signatoryName = findValue([
+        'SignatoryName', 'signatoryName', 'Signatoryname',
+        'OperatorName', 'operatorName',
+        'ClientSignatoryName', 'clientSignatoryName',
+        'Name', 'name'
+      ]);
       
-      // Sequence Number - check all possible field names (use ?? for 0 handling)
-      const seqNo = row.SequenceNo ?? row.Sequence ?? row.SeqNo ?? row.Seq ?? row.sequenceNo ?? row.sequence ?? '-';
+      // Signatory Type - procedure returns SignatoryType and SignatoryTypeID
+      const sigType = findValue([
+        'SignatoryType', 'signatoryType', 'Signatorytype',
+        'SignatoryTypeID', 'signatoryTypeID',
+        'TypeDescription', 'typeDescription',
+        'Type', 'type'
+      ]);
+      
+      // Limit - procedure returns Limit field
+      const limit = findValue([
+        'Limit', 'limit', 'LIMIT',
+        'GroupID', 'groupID', 'groupId'
+      ]);
+      
+      // Reference ID - procedure returns ReferenceID
+      const seqNo = findValue([
+        'ReferenceID', 'referenceID', 'referenceId', 'Referenceid',
+        'SequenceNo', 'sequenceNo',
+        'SeqNo', 'seqNo',
+        'Sequence', 'sequence'
+      ]);
       
       // Is Mandatory - check all possible field names and values
-      const isMandatory = row.IsMandatory === true || row.IsMandatory === 1 || row.IsMandatory === '1' || row.IsMandatory === 'Y' ||
-                          row.Mandatory === true || row.Mandatory === 1 || row.Mandatory === '1' || row.Mandatory === 'Y' ||
-                          row.IsMandatoryYN === 'Y' || row.MandatoryYN === 'Y' ||
-                          row.isMandatory === true || row.isMandatory === 1 || row.isMandatory === '1' || row.isMandatory === 'Y';
+      const mandatoryVal = findValue([
+        'IsMandatory', 'isMandatory', 'Ismandatory',
+        'Mandatory', 'mandatory'
+      ]);
+      const isMandatory = mandatoryVal === true || mandatoryVal === 1 || mandatoryVal === '1' || 
+                          mandatoryVal === 'Y' || mandatoryVal === 'Yes' || mandatoryVal === 'yes';
+      
+      // Display values - convert to string or show dash
+      const displaySignatoryId = signatoryId !== null && signatoryId !== '' ? String(signatoryId) : '-';
+      const displaySignatoryName = signatoryName !== null && signatoryName !== '' ? String(signatoryName) : '-';
+      const displaySigType = sigType !== null && sigType !== '' ? String(sigType) : '-';
+      const displayLimit = limit !== null && limit !== '' ? String(limit) : '-';
+      const displaySeqNo = seqNo !== null && seqNo !== '' ? String(seqNo) : '-';
+      
+      // Check for new/modified status
+      const isNewRow = row._isNew === true;
+      const isModifiedRow = row._isModified === true;
+      const rowClass = isNewRow ? 'asg-table__row asg-table__row--new' : 
+                       isModifiedRow ? 'asg-table__row asg-table__row--modified' : 
+                       'asg-table__row';
+      const statusIndicator = isNewRow ? '<span class="asg-row-status asg-row-status--new" title="New (unsaved)">NEW</span>' :
+                              isModifiedRow ? '<span class="asg-row-status asg-row-status--modified" title="Modified (unsaved)">MOD</span>' : '';
       
       return `
-      <tr class="asg-table__row" data-index="${idx}" tabindex="0">
-        <td>${escapeHtml(signatoryId)}</td>
-        <td>${escapeHtml(signatoryName)}</td>
-        <td>${escapeHtml(sigType)}</td>
-        <td>${escapeHtml(groupId)}</td>
-        <td>${escapeHtml(seqNo)}</td>
+      <tr class="${rowClass}" data-index="${idx}" tabindex="0">
+        <td>${escapeHtml(displaySignatoryId)} ${statusIndicator}</td>
+        <td>${escapeHtml(displaySignatoryName)}</td>
+        <td>${escapeHtml(displaySigType)}</td>
+        <td>${escapeHtml(displayLimit)}</td>
+        <td>${escapeHtml(displaySeqNo)}</td>
         <td>
           ${isMandatory ? 
             '<i class="bi bi-check-circle-fill asg-icon--yes" title="Yes"></i>' : 
@@ -343,10 +604,10 @@
         </td>
         <td>
           <div class="asg-row-actions">
-            <button class="asg-row-btn" type="button" data-action="edit-row" data-index="${idx}" title="Edit">
+            <button class="asg-row-btn asg-row-btn--edit" type="button" data-action="edit-row" data-index="${idx}" title="Edit" disabled>
               <i class="bi bi-pencil"></i>
             </button>
-            <button class="asg-row-btn asg-row-btn--danger" type="button" data-action="delete-row" data-index="${idx}" title="Delete">
+            <button class="asg-row-btn asg-row-btn--danger asg-row-btn--delete" type="button" data-action="delete-row" data-index="${idx}" title="Delete" disabled>
               <i class="bi bi-trash3"></i>
             </button>
           </div>
@@ -356,6 +617,18 @@
 
     updateStatus(`Ready - ${data.length} record${data.length !== 1 ? 's' : ''}`);
     bindRowEvents();
+    
+    // Update button states based on whether grid has data
+    updateButtonStates();
+  };
+
+  /**
+   * Enable or disable row action buttons (edit/delete on each row)
+   */
+  const setRowActionsEnabled = (enabled) => {
+    document.querySelectorAll('.asg-row-btn--edit, .asg-row-btn--delete').forEach(btn => {
+      btn.disabled = !enabled;
+    });
   };
 
   const escapeHtml = (text) => {
@@ -414,8 +687,11 @@
       btn.addEventListener('click', () => {
         const idx = parseInt(btn.dataset.index, 10);
         const data = state.signatories[idx];
-        if (data && confirm(`Delete signatory "${data.SignatoryName || data.OperatorName || data.SignatoryID}"?`)) {
-          handleDelete(idx);
+        if (data) {
+          // Show confirmation message in validation summary
+          const sigName = data.SignatoryName || data.OperatorName || data.SignatoryID;
+          state.pendingDeleteIndex = idx;
+          showDeleteConfirmation(`Are you sure you want to delete signatory "${sigName}"?`);
         }
       });
     });
@@ -424,21 +700,46 @@
   const populateForm = (data) => {
     if (!data) return;
     
+    console.log('[AccountSignatories] Populating form with data:', data);
+    
     const setValue = (id, value) => {
       const el = document.getElementById(id);
       if (el) el.value = value ?? '';
     };
     
-    setValue('signatoryId', data.SignatoryID || data.OperatorID);
-    setValue('groupId', data.GroupID);
-    setValue('signatoryType', data.SignatoryType || data.TypeID);
-    setValue('sequenceNo', data.Sequence ?? data.SeqNo);
-    setValue('limit', data.Limit);
-    setValue('signatoryName', data.SignatoryName || data.OperatorName);
+    // Signatory ID
+    setValue('signatoryId', data.SignatoryID || data.OperatorID || data.signatoryID || '');
     
+    // Group ID
+    setValue('groupId', data.GroupID || data.groupID || '');
+    
+    // Signatory Type - try SignatoryTypeID first (for select dropdown), then SignatoryType
+    const sigTypeSelect = document.getElementById('signatoryType');
+    if (sigTypeSelect) {
+      const typeValue = data.SignatoryTypeID || data.signatoryTypeID || data.SignatoryType || data.TypeID || '';
+      sigTypeSelect.value = typeValue;
+      // If exact match not found, try matching by text content
+      if (!sigTypeSelect.value && data.SignatoryType) {
+        Array.from(sigTypeSelect.options).forEach(opt => {
+          if (opt.text === data.SignatoryType || opt.textContent === data.SignatoryType) {
+            sigTypeSelect.value = opt.value;
+          }
+        });
+      }
+    }
+    
+    // Sequence No / Reference ID
+    setValue('sequenceNo', data.ReferenceID || data.Sequence || data.SeqNo || data.SequenceNo || '');
+    
+    // Limit
+    setValue('limit', data.Limit ?? data.limit ?? '');
+    
+    // Is Mandatory
     const mandatory = document.getElementById('isMandatory');
     if (mandatory) {
-      mandatory.checked = !!(data.IsMandatory || data.Mandatory);
+      const mandatoryVal = data.IsMandatory || data.isMandatory || data.Mandatory;
+      mandatory.checked = mandatoryVal === true || mandatoryVal === 1 || mandatoryVal === '1' || 
+                          mandatoryVal === 'Y' || mandatoryVal === 'Yes';
     }
     
     // Handle multi-select mandates
@@ -504,9 +805,9 @@
   const loadSignatories = async () => {
     console.log('[AccountSignatories] Loading signatories...');
     
-    // Check if AccountService is available
-    if (!window.AccountService?.getAccountOperatedBy) {
-      console.error('[AccountSignatories] AccountService.getAccountOperatedBy not available');
+    // Check if accountservice is available
+    if (!window.accountservice?.getAccountOperatedBy) {
+      console.error('[AccountSignatories] accountservice.getAccountOperatedBy not available');
       showMessage('Account service not available. Please refresh the page.', 'error');
       renderGrid([]);
       return;
@@ -531,7 +832,7 @@
 
       console.log('[AccountSignatories] Request:', requestData);
 
-      const result = await window.AccountService.getAccountOperatedBy(requestData);
+      const result = await window.accountservice.getAccountOperatedBy(requestData);
       
       console.log('[AccountSignatories] Response:', result);
 
@@ -541,57 +842,148 @@
         return;
       }
 
-      // Extract data from response - try various response structures
+      // Extract data from response - handle various response structures
+      // The procedure returns TWO result sets:
+      // 1. Status row (OperatorID, EventID, NewData, CreatedOn, UpdateCount)
+      // 2. Actual signatory data (OurBranchID, AccountID, SignatoryID, SignatoryName, etc.)
       let rows = [];
       
       // Log the full response structure for debugging
-      console.log('[AccountSignatories] Full API response data:', JSON.stringify(result.data, null, 2));
+      console.log('[AccountSignatories] Full API response:', result);
+      console.log('[AccountSignatories] result.data:', result.data);
+      console.log('[AccountSignatories] result.Details:', result.Details);
       
-      // Try to extract rows from different possible response structures
       const responseData = result.data;
+      let statusRow = null;
       
+      // Helper function to check if an array contains signatory data (not status data)
+      const isSignatoryData = (arr) => {
+        if (!Array.isArray(arr) || arr.length === 0) return false;
+        const firstItem = arr[0];
+        if (!firstItem || typeof firstItem !== 'object') return false;
+        // Check for signatory-specific fields
+        return (firstItem.SignatoryID !== undefined || 
+                firstItem.SignatoryName !== undefined ||
+                firstItem.signatoryID !== undefined ||
+                firstItem.signatoryName !== undefined);
+      };
+      
+      // Helper function to check if an array is a status/audit row
+      const isStatusData = (arr) => {
+        if (!Array.isArray(arr) || arr.length === 0) return false;
+        const firstItem = arr[0];
+        if (!firstItem || typeof firstItem !== 'object') return false;
+        // Status rows typically have these fields
+        return (firstItem.ResponseCode !== undefined || 
+                firstItem.responseCode !== undefined ||
+                firstItem.UpdateCount !== undefined ||
+                firstItem.EventID !== undefined ||
+                (firstItem.OperatorID !== undefined && firstItem.SignatoryID === undefined));
+      };
+
+      // Capture status/audit row (typically Details01) to retain UpdateCount
       if (responseData) {
-        // Check for nested Details arrays (Details, Details01, Details02, etc.)
-        if (responseData.Details && Array.isArray(responseData.Details)) {
-          rows = responseData.Details;
-          console.log('[AccountSignatories] Extracted from Details:', rows.length, 'rows');
-        } else {
-          // Try Details01, Details02, etc. up to Details10
-          for (let i = 1; i <= 10; i++) {
-            const key = `Details${String(i).padStart(2, '0')}`;
-            if (responseData[key] && Array.isArray(responseData[key])) {
-              rows = responseData[key];
-              console.log(`[AccountSignatories] Extracted from ${key}:`, rows.length, 'rows');
-              break;
-            }
-          }
+        if (responseData.Details01 && isStatusData(responseData.Details01)) {
+          statusRow = responseData.Details01[0];
+        } else if (responseData.Details && isStatusData(responseData.Details)) {
+          statusRow = responseData.Details[0];
         }
-        
-        // If still empty, check if responseData itself is an array
-        if (rows.length === 0 && Array.isArray(responseData)) {
-          rows = responseData;
-          console.log('[AccountSignatories] Extracted from array response:', rows.length, 'rows');
-        }
-        
-        // If still empty, check for any array property
-        if (rows.length === 0) {
+
+        if (!statusRow) {
           for (const key of Object.keys(responseData)) {
-            if (Array.isArray(responseData[key]) && responseData[key].length > 0) {
-              rows = responseData[key];
-              console.log(`[AccountSignatories] Extracted from ${key}:`, rows.length, 'rows');
+            const val = responseData[key];
+            if (isStatusData(val)) {
+              statusRow = val[0];
               break;
             }
           }
         }
-      }
-      
-      // Log first row to see available fields
-      if (rows.length > 0) {
-        console.log('[AccountSignatories] First row fields:', Object.keys(rows[0]));
-        console.log('[AccountSignatories] First row data:', rows[0]);
       }
 
-      console.log('[AccountSignatories] Parsed rows:', rows);
+      if (!statusRow && result.Details && isStatusData(result.Details)) {
+        statusRow = result.Details[0];
+      }
+      
+      if (responseData) {
+        console.log('[AccountSignatories] responseData type:', typeof responseData);
+        console.log('[AccountSignatories] responseData keys:', Object.keys(responseData));
+        
+        // Check Details02 first (second result set - likely the actual data)
+        if (responseData.Details02 && isSignatoryData(responseData.Details02)) {
+          rows = responseData.Details02;
+          console.log('[AccountSignatories] Found signatory data in Details02:', rows.length, 'rows');
+        }
+        // Then check Details01
+        else if (responseData.Details01 && isSignatoryData(responseData.Details01)) {
+          rows = responseData.Details01;
+          console.log('[AccountSignatories] Found signatory data in Details01:', rows.length, 'rows');
+        }
+        // Check Details
+        else if (responseData.Details && isSignatoryData(responseData.Details)) {
+          rows = responseData.Details;
+          console.log('[AccountSignatories] Found signatory data in Details:', rows.length, 'rows');
+        }
+        // If responseData itself is an array with signatory data
+        else if (isSignatoryData(responseData)) {
+          rows = responseData;
+          console.log('[AccountSignatories] responseData is signatory array:', rows.length, 'rows');
+        }
+        // Scan all DetailsXX properties for signatory data
+        else {
+          for (let i = 1; i <= 10; i++) {
+            const key = `Details${String(i).padStart(2, '0')}`;
+            if (responseData[key] && isSignatoryData(responseData[key])) {
+              rows = responseData[key];
+              console.log(`[AccountSignatories] Found signatory data in ${key}:`, rows.length, 'rows');
+              break;
+            }
+          }
+        }
+        
+        // If still empty, scan all properties for arrays with signatory data
+        if (rows.length === 0) {
+          for (const key of Object.keys(responseData)) {
+            const val = responseData[key];
+            if (isSignatoryData(val) && !isStatusData(val)) {
+              rows = val;
+              console.log(`[AccountSignatories] Found signatory data in ${key}:`, rows.length, 'rows');
+              break;
+            }
+          }
+        }
+      }
+      
+      // Also try result.Details directly
+      if (rows.length === 0 && result.Details) {
+        if (isSignatoryData(result.Details)) {
+          rows = result.Details;
+          console.log('[AccountSignatories] Found signatory data in result.Details:', rows.length, 'rows');
+        }
+      }
+
+      if (statusRow && statusRow.UpdateCount !== undefined) {
+        state.updateCount = Number(statusRow.UpdateCount) || 0;
+        console.log('[AccountSignatories] Captured UpdateCount:', state.updateCount);
+      }
+      
+      // Log what we found
+      if (rows.length > 0) {
+        console.log('[AccountSignatories] SUCCESS - First row keys:', Object.keys(rows[0]));
+        console.log('[AccountSignatories] SUCCESS - First row data:', JSON.stringify(rows[0], null, 2));
+      } else {
+        console.log('[AccountSignatories] WARNING - No signatory data rows found');
+        // Log all available arrays for debugging
+        if (responseData) {
+          for (const key of Object.keys(responseData)) {
+            const val = responseData[key];
+            if (Array.isArray(val) && val.length > 0) {
+              console.log(`[AccountSignatories] Available array ${key}:`, Object.keys(val[0]));
+            }
+          }
+        }
+      }
+
+      console.log('[AccountSignatories] Final parsed rows:', rows.length);
       
       renderGrid(rows);
       
@@ -608,10 +1000,220 @@
     }
   };
 
+  const persistSignatories = async () => {
+    if (!window.accountservice?.addEditAccountOperatedBy) {
+      console.error('[AccountSignatories] accountservice.addEditAccountOperatedBy not available');
+      showMessage('Account service not available. Please refresh and try again.', 'error');
+      return;
+    }
+
+    if (!state.context.OurBranchID || !state.context.AccountID) {
+      showMessage('Branch and Account are required to save signatories.', 'error');
+      return;
+    }
+
+    if (!Array.isArray(state.signatories) || state.signatories.length === 0) {
+      showMessage('No signatories in the grid to save.', 'warning');
+      return;
+    }
+
+    const requestData = {
+      OurBranchID: state.context.OurBranchID,
+      AccountID: state.context.AccountID,
+      OperatedBy: state.context.OperatorID || '',
+      OperatedOn: null,
+      SupervisedBy: state.context.SupervisedBy || state.context.OperatorID || '',
+      UpdateCount: state.updateCount || 0,
+      signatories: state.signatories
+    };
+
+    console.log('[AccountSignatories] Persisting signatories with request:', requestData);
+
+    showLoader(true);
+
+    try {
+      const result = await window.accountservice.addEditAccountOperatedBy(requestData);
+      console.log('[AccountSignatories] Persist response:', result);
+
+      if (!result?.success) {
+        showMessage(result?.message || 'Failed to save signatories.', 'error');
+        return;
+      }
+
+      const responseData = result.data || {};
+      const nextUpdateCount = responseData.UpdateCount ?? responseData?.Details01?.[0]?.UpdateCount ?? state.updateCount;
+      if (nextUpdateCount !== undefined) {
+        state.updateCount = Number(nextUpdateCount) || state.updateCount;
+      }
+
+      // Clear new/modified markers after successful save
+      state.signatories = state.signatories.map((row) => ({ ...row, _isNew: false, _isModified: false }));
+      state.pendingChanges = [];
+
+      showMessage('Signatories saved successfully.', 'success');
+    } catch (err) {
+      console.error('[AccountSignatories] Persist error:', err);
+      showMessage(err?.message || 'Failed to save signatories.', 'error');
+    } finally {
+      showLoader(false);
+    }
+  };
+
   const handleDelete = async (index) => {
     // TODO: Implement delete API call
     console.log('[AccountSignatories] Delete requested for index:', index);
     showMessage('Delete functionality - to be implemented.', 'info');
+  };
+
+  let signaturePhotoOverlay = null;
+  let signaturePhotoIframe = null;
+  let signaturePhotoListenerBound = false;
+
+  const ensureSignaturePhotoOverlay = () => {
+    if (signaturePhotoOverlay && signaturePhotoIframe) return;
+
+    // Inject minimal styles once for the overlay
+    if (!document.getElementById('signaturePhotoOverlayStyles')) {
+      const style = document.createElement('style');
+      style.id = 'signaturePhotoOverlayStyles';
+      style.textContent = `
+        .sp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .sp-overlay__card { position: relative; width: 90vw; height: 88vh; background: #0d1b2a; border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.35); overflow: hidden; border: 1px solid #16324f; }
+        .sp-overlay__iframe { width: 100%; height: 100%; border: none; background: #0d1b2a; }
+      `;
+      document.head.appendChild(style);
+    }
+
+    signaturePhotoOverlay = document.createElement('div');
+    signaturePhotoOverlay.className = 'sp-overlay';
+    signaturePhotoOverlay.hidden = true;
+
+    const card = document.createElement('div');
+    card.className = 'sp-overlay__card';
+
+    signaturePhotoIframe = document.createElement('iframe');
+    signaturePhotoIframe.className = 'sp-overlay__iframe';
+    signaturePhotoIframe.allowFullscreen = true;
+    signaturePhotoIframe.setAttribute('title', 'Signature and Photo');
+
+    card.appendChild(signaturePhotoIframe);
+    signaturePhotoOverlay.appendChild(card);
+    document.body.appendChild(signaturePhotoOverlay);
+
+    // Allow clicking the dark backdrop to close
+    signaturePhotoOverlay.addEventListener('click', (e) => {
+      if (e.target === signaturePhotoOverlay) {
+        closeSignaturePhotoOverlay();
+      }
+    });
+  };
+
+  const closeSignaturePhotoOverlay = () => {
+    if (signaturePhotoOverlay) signaturePhotoOverlay.hidden = true;
+    if (signaturePhotoIframe) signaturePhotoIframe.src = 'about:blank';
+  };
+
+  const openSignaturePhotoOverlay = () => {
+    ensureSignaturePhotoOverlay();
+
+    if (!signaturePhotoListenerBound) {
+      window.addEventListener('message', (event) => {
+        const data = event?.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'accountMaintenanceChildClose') {
+          closeSignaturePhotoOverlay();
+        }
+      });
+      signaturePhotoListenerBound = true;
+    }
+
+    // Expose current context so the view inside iframe can read it from parent
+    window.AccountMaintenanceState = {
+      OurBranchID: state.context.OurBranchID,
+      AccountID: state.context.AccountID,
+      ClientID: state.context.ClientID,
+      OperatorID: state.context.OperatorID,
+      OperatingMode: state.context.OperatingMode,
+      OperatingInstruction: state.context.OperatingInstruction
+    };
+
+    if (signaturePhotoIframe) {
+      // Bust cache to force reload with latest context
+      const cacheBust = `t=${Date.now()}`;
+      signaturePhotoIframe.src = `../view/signature-photo.html?${cacheBust}`;
+    }
+
+    if (signaturePhotoOverlay) {
+      signaturePhotoOverlay.hidden = false;
+    }
+  };
+
+  /**
+   * Open image capture popup for signature/photo
+   * @param {string} captureType - 'signature', 'photo', or 'both'
+   */
+  const openImageCapture = (captureType) => {
+    // Check if a signatory is selected
+    if (state.selectedRow === null || !state.signatories[state.selectedRow]) {
+      showMessage('Please select a signatory from the grid first.', 'warning');
+      return;
+    }
+
+    const signatory = state.signatories[state.selectedRow];
+    const signatoryId = signatory.SignatoryID || signatory.OperatorID || signatory.signatoryID || '';
+    const signatoryName = signatory.SignatoryName || signatory.OperatorName || signatory.signatoryName || '';
+
+    console.log('[AccountSignatories] Opening Signature/Photo overlay for signatory:', signatoryId, signatoryName, 'captureType:', captureType);
+
+    // Store selected signatory hints in context for the overlay (optional use by iframe)
+    state.context.SelectedSignatoryID = signatoryId;
+    state.context.SelectedSignatoryName = signatoryName;
+    state.context.CaptureType = captureType;
+
+    openSignaturePhotoOverlay();
+  };
+
+  /**
+   * Fetch and display signatory image (signature/photo)
+   * @param {string} signatoryId - The signatory ID
+   * @param {string} imageType - 'S' for signature, 'P' for photo
+   */
+  const fetchSignatoryImage = async (signatoryId, imageType) => {
+    if (!signatoryId) return null;
+
+    try {
+      if (!window.accountservice?.getSignatoryImage) {
+        console.warn('[AccountSignatories] accountservice.getSignatoryImage not available');
+        return null;
+      }
+
+      const requestData = {
+        SignID: signatoryId,
+        PhotoID: signatoryId,
+        DocumentID: 0
+      };
+
+      const response = await window.accountservice.getSignatoryImage(requestData);
+      console.log('[AccountSignatories] Image response:', response);
+
+      if (response?.success && response?.data) {
+        // Extract image data based on type
+        const details = response.data.Details || response.data.Details01 || [];
+        if (Array.isArray(details)) {
+          const imageRecord = details.find(r => {
+            const type = (r.ImageTypeID || r.Type || '').toString().toUpperCase();
+            return type === imageType || 
+                   (imageType === 'S' && type === 'SIGNATURE') ||
+                   (imageType === 'P' && type === 'PHOTO');
+          });
+          return imageRecord?.sImage || imageRecord?.Image || null;
+        }
+      }
+      return null;
+    } catch (err) {
+      console.error('[AccountSignatories] Error fetching signatory image:', err);
+      return null;
+    }
   };
 
   // ============================================================================
@@ -807,18 +1409,33 @@
       loadSignatories()
     ]).finally(() => {
       showLoader(false);
-      showMessage('Page refreshed.', 'success');
     });
   };
 
   const bindEvents = () => {
-    // Title bar buttons
-    document.querySelectorAll('.asg-title-btn').forEach((btn) => {
+    // Title bar buttons (refresh, maximize, close)
+    document.querySelectorAll('.asg-title-btn[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const action = btn.getAttribute('data-action');
-        if (action === 'refresh') refreshPage();
-        if (action === 'minimize') windowEl?.classList.toggle('asg-window--minimized');
-        if (action === 'close') postClose();
+        
+        switch(action) {
+          case 'refresh':
+            refreshPage();
+            break;
+          case 'maximize':
+            const isMaximized = windowEl?.classList.toggle('asg-window--maximized');
+            // Toggle icon between square and restore
+            const maxIcon = btn.querySelector('i');
+            if (maxIcon) {
+              maxIcon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+            }
+            btn.title = isMaximized ? 'Restore' : 'Maximize';
+            btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+            break;
+          case 'close':
+            postClose();
+            break;
+        }
       });
     });
 
@@ -859,6 +1476,8 @@
         if (action === 'add') {
           clearForm();
           state.mode = 'ADD';
+          state.selectedRow = null;
+          updateButtonStates();
           showMessage('Adding new signatory. Fill the form and click Save.', 'info');
         }
         if (action === 'refresh') {
@@ -874,13 +1493,65 @@
         state.context = { ...state.context, ...event.data.context };
         console.log('[AccountSignatories] Context updated from parent:', state.context);
         loadSignatories();
+      } else if (event.data?.type === 'accountMaintenanceChildClose') {
+        closeSignaturePhotoOverlay();
       }
     });
+  };
+
+  /**
+   * Enable or disable the Save and Cancel buttons
+   */
+  const setSaveCancelEnabled = (enabled) => {
+    const saveBtn = document.querySelector('.asg-action-btn[data-action="save"]');
+    const cancelBtn = document.querySelector('.asg-action-btn[data-action="cancel"]');
+    if (saveBtn) saveBtn.disabled = !enabled;
+    if (cancelBtn) cancelBtn.disabled = !enabled;
+  };
+
+  /**
+   * Enable or disable the Add button
+   */
+  const setAddEnabled = (enabled) => {
+    const addBtn = document.querySelector('.asg-action-btn[data-action="add"]');
+    if (addBtn) addBtn.disabled = !enabled;
+  };
+
+  /**
+   * Enable or disable the Edit button (only if grid has rows)
+   */
+  const setEditEnabled = (enabled) => {
+    const editBtn = document.querySelector('.asg-action-btn[data-action="edit"]');
+    const hasRows = Array.isArray(state.signatories) && state.signatories.length > 0;
+    if (editBtn) editBtn.disabled = !(enabled && hasRows);
+  };
+
+  /**
+   * Unified button state updater
+   */
+  const updateButtonStates = () => {
+    const hasRows = Array.isArray(state.signatories) && state.signatories.length > 0;
+    const isEditing = state.mode === 'EDIT' || state.mode === 'ADD';
+
+    // Add only in VIEW mode
+    setAddEnabled(state.mode === 'VIEW');
+
+    // Edit only if rows exist and in VIEW mode
+    setEditEnabled(state.mode === 'VIEW' && hasRows);
+
+    // Save/Cancel only in edit/add modes
+    setSaveCancelEnabled(isEditing);
+
+    // Row buttons only in EDIT mode
+    setRowActionsEnabled(state.mode === 'EDIT');
   };
 
   const handleAction = (action) => {
     switch (action) {
       case 'cancel':
+      case 'close':
+        state.mode = 'VIEW';
+        updateButtonStates();
         postClose();
         break;
       case 'view':
@@ -894,11 +1565,14 @@
       case 'add':
         clearForm();
         state.mode = 'ADD';
+        state.selectedRow = null;
+        updateButtonStates();
         showMessage('Adding new signatory. Fill the form and click Save.', 'info');
         break;
       case 'edit':
         if (state.selectedRow !== null) {
           state.mode = 'EDIT';
+          updateButtonStates();
           showMessage('Editing signatory. Make changes and click Save.', 'info');
         } else {
           showMessage('Select a row to edit.', 'warning');
@@ -910,8 +1584,11 @@
       case 'delete':
         if (state.selectedRow !== null) {
           const data = state.signatories[state.selectedRow];
-          if (data && confirm(`Delete signatory "${data.SignatoryName || data.OperatorName || data.SignatoryID}"?`)) {
-            handleDelete(state.selectedRow);
+          if (data) {
+            // Show confirmation message in validation summary
+            const sigName = data.SignatoryName || data.OperatorName || data.SignatoryID;
+            state.pendingDeleteIndex = state.selectedRow;
+            showDeleteConfirmation(`Are you sure you want to delete signatory "${sigName}"?`);
           }
         } else {
           showMessage('Select a row to delete.', 'warning');
@@ -920,7 +1597,7 @@
       case 'signature':
       case 'photo':
       case 'both':
-        showMessage(`${action.charAt(0).toUpperCase() + action.slice(1)} capture - to be implemented.`, 'info');
+        openImageCapture(action);
         break;
       default:
         console.log('[AccountSignatories] Unhandled action:', action);
@@ -928,9 +1605,205 @@
   };
 
   const handleSave = async () => {
-    // TODO: Implement save API call
     console.log('[AccountSignatories] Save requested. Mode:', state.mode);
-    showMessage('Save functionality - to be implemented.', 'info');
+    
+    // Collect form data
+    const formData = collectFormData();
+    
+    // Validate required fields
+    const validation = validateFormData(formData);
+    if (!validation.isValid) {
+      showMessage(validation.message, 'error');
+      return;
+    }
+    
+    let hasChanges = false;
+    
+    if (state.mode === 'ADD') {
+      // Add to grid locally (staging)
+      addToGridLocally(formData);
+      showMessage('Signatory added. Saving changes...', 'success');
+      hasChanges = true;
+      
+      // Clear form for next entry
+      clearForm();
+      state.mode = 'VIEW';
+      
+    } else if (state.mode === 'EDIT' && state.selectedRow !== null) {
+      // Update existing row in grid locally
+      updateGridRowLocally(state.selectedRow, formData);
+      showMessage('Signatory updated. Saving changes...', 'success');
+      hasChanges = true;
+      
+      state.mode = 'VIEW';
+    }
+
+    if (hasChanges) {
+      updateButtonStates();
+      await persistSignatories();
+    }
+  };
+
+  /**
+   * Collect form data from input fields
+   */
+  const collectFormData = () => {
+    const getValue = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    };
+    
+    const getChecked = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.checked : false;
+    };
+    
+    const sigTypeSelect = document.getElementById('signatoryType');
+    const sigTypeText = sigTypeSelect ? sigTypeSelect.options[sigTypeSelect.selectedIndex]?.text : '';
+    
+    return {
+      SignatoryID: getValue('signatoryId'),
+      SignatoryName: getValue('signatoryId'), // Use ID as name for display if no separate name field
+      GroupID: getValue('groupId'),
+      SignatoryTypeID: getValue('signatoryType'),
+      SignatoryType: sigTypeText,
+      ReferenceID: getValue('sequenceNo'),
+      Limit: getValue('limit'),
+      IsMandatory: getChecked('isMandatory'),
+      _isNew: true, // Mark as new (not yet saved to database)
+      _isModified: false
+    };
+  };
+
+  /**
+   * Validate form data
+   */
+  const validateFormData = (data) => {
+    if (!data.SignatoryID) {
+      return { isValid: false, message: 'Signatory ID is required.' };
+    }
+    if (!data.SignatoryTypeID) {
+      return { isValid: false, message: 'Signatory Type is required.' };
+    }
+    
+    // Check for duplicate SignatoryID in grid (for ADD mode)
+    if (state.mode === 'ADD') {
+      const duplicate = state.signatories.find(s => 
+        (s.SignatoryID || s.OperatorID) === data.SignatoryID
+      );
+      if (duplicate) {
+        return { isValid: false, message: `Signatory "${data.SignatoryID}" already exists in the grid.` };
+      }
+    }
+    
+    return { isValid: true };
+  };
+
+  /**
+   * Add new signatory to grid locally (staging before final save)
+   */
+  const addToGridLocally = (formData) => {
+    // Add to signatories array
+    state.signatories.push(formData);
+    
+    // Track as pending change
+    state.pendingChanges.push({
+      action: 'add',
+      data: formData,
+      index: state.signatories.length - 1
+    });
+    
+    // Re-render grid
+    renderGrid(state.signatories);
+    
+    console.log('[AccountSignatories] Added to grid locally:', formData);
+    console.log('[AccountSignatories] Pending changes:', state.pendingChanges);
+  };
+
+  /**
+   * Update existing row in grid locally
+   */
+  const updateGridRowLocally = (index, formData) => {
+    // Preserve _isNew flag if it was already new
+    const wasNew = state.signatories[index]?._isNew;
+    
+    // Update the row data
+    state.signatories[index] = {
+      ...formData,
+      _isNew: wasNew,
+      _isModified: !wasNew // Only mark as modified if it wasn't new
+    };
+    
+    // Track as pending change (only if not already in pending as 'add')
+    if (!wasNew) {
+      const existingChangeIdx = state.pendingChanges.findIndex(c => c.index === index && c.action === 'edit');
+      if (existingChangeIdx >= 0) {
+        state.pendingChanges[existingChangeIdx].data = formData;
+      } else {
+        state.pendingChanges.push({
+          action: 'edit',
+          data: formData,
+          index: index
+        });
+      }
+    }
+    
+    // Re-render grid
+    renderGrid(state.signatories);
+    
+    console.log('[AccountSignatories] Updated row locally:', index, formData);
+  };
+
+  /**
+   * Initialize default button behavior
+   * - View button receives initial focus
+   * - Enter key triggers View action (not Save)
+   * - Tab order places View before Save
+   */
+  const initDefaultButton = () => {
+    const viewBtn = document.querySelector('.asg-action-btn[data-action="view"]');
+    const saveBtn = document.querySelector('.asg-action-btn[data-action="save"]');
+    
+    // Set tabindex to ensure View comes before Save in tab order
+    if (viewBtn) {
+      viewBtn.setAttribute('tabindex', '1');
+    }
+    if (saveBtn) {
+      saveBtn.setAttribute('tabindex', '2');
+    }
+    
+    // Focus on View button after a short delay to allow DOM to settle
+    setTimeout(() => {
+      if (viewBtn) {
+        viewBtn.focus();
+      }
+    }, 100);
+    
+    // Handle Enter key to trigger View action (not Save)
+    document.addEventListener('keydown', (e) => {
+      // Only handle Enter key
+      if (e.key !== 'Enter') return;
+      
+      // Don't intercept Enter in textareas (allow line breaks)
+      if (e.target.tagName === 'TEXTAREA') return;
+      
+      // Don't intercept if user explicitly focuses a button
+      if (e.target.classList.contains('asg-action-btn') || 
+          e.target.classList.contains('asg-btn') ||
+          e.target.classList.contains('asg-btn-lookup')) return;
+      
+      // Don't intercept if in a grid/table row (allow row selection)
+      if (e.target.closest('tr[data-index]')) return;
+      
+      // Don't intercept if a modal is open
+      if (document.querySelector('.modal.show')) return;
+      
+      // Trigger View button if it exists and is enabled
+      if (viewBtn && !viewBtn.disabled) {
+        e.preventDefault();
+        viewBtn.click();
+      }
+    });
   };
 
   // ============================================================================
@@ -939,10 +1812,7 @@
   const init = async () => {
     console.log('[AccountSignatories] Initializing...');
     
-    // Get context from parent
-    getContextFromParent();
-    
-    // Bind event handlers
+    // Bind event handlers first
     bindEvents();
     
     // Initialize multiselect dropdown behavior
@@ -954,22 +1824,75 @@
     // Initialize search modal for signatory lookup
     initSearchModal();
     
-    // Load dropdowns and signatories grid in parallel
+    // Initialize default button behavior (View is default)
+    initDefaultButton();
+    
+    // Set initial button states - Add enabled, Save/Cancel/Edit disabled
+    setAddEnabled(true);
+    setSaveCancelEnabled(false);
+    setEditEnabled(false);
+    setRowActionsEnabled(false);
+
+    // Load dropdowns (these don't depend on context)
     showLoader(true);
-    await Promise.all([
-      loadDropdowns(),
-      loadSignatories()
-    ]);
+    await loadDropdowns();
+    
+    // Try to get context from parent
+    getContextFromParent();
+    
+    // If we have AccountID, load signatories immediately
+    if (state.context.AccountID) {
+      console.log('[AccountSignatories] AccountID available, loading signatories:', state.context.AccountID);
+      await loadSignatories();
+    } else {
+      console.log('[AccountSignatories] No AccountID yet, waiting for context message...');
+      renderGrid([]); // Show empty grid
+      
+      // Request context from parent
+      requestContextFromParent();
+    }
+    
     showLoader(false);
     
     console.log('[AccountSignatories] Initialization complete.');
-    console.log('[AccountSignatories] AccountService available:', !!window.AccountService);
-    if (window.AccountService) {
-      console.log('[AccountSignatories] Service methods:', {
-        getAccountOperatedBy: !!window.AccountService.getAccountOperatedBy,
-        getSignatoryTypes: !!window.AccountService.getSignatoryTypes,
-        getMandates: !!window.AccountService.getMandates
-      });
+    console.log('[AccountSignatories] Context:', state.context);
+  };
+
+  /**
+   * Request context from parent window
+   */
+  const requestContextFromParent = () => {
+    try {
+      const parent = window.parent;
+      if (parent && parent !== window) {
+        // Send a request to parent for context
+        parent.postMessage({ type: 'accountSignatoriesReady', requestContext: true }, '*');
+        console.log('[AccountSignatories] Sent context request to parent');
+        
+        // Also try to get context directly with a small delay (parent may still be initializing)
+        setTimeout(() => {
+          if (!state.context.AccountID) {
+            getContextFromParent();
+            if (state.context.AccountID) {
+              console.log('[AccountSignatories] Got context on retry, loading signatories');
+              loadSignatories();
+            }
+          }
+        }, 500);
+        
+        // Another retry after 1.5 seconds
+        setTimeout(() => {
+          if (!state.context.AccountID) {
+            getContextFromParent();
+            if (state.context.AccountID) {
+              console.log('[AccountSignatories] Got context on second retry, loading signatories');
+              loadSignatories();
+            }
+          }
+        }, 1500);
+      }
+    } catch (err) {
+      console.warn('[AccountSignatories] Error requesting context:', err);
     }
   };
 
@@ -980,3 +1903,4 @@
     init();
   }
 })();
+

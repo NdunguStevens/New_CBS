@@ -1,3 +1,8 @@
+/* Sanction Details modal: enforce compact width */
+#billSanctionDetailsModal .modal-dialog {
+  max-width: 35vw !important;
+  width: 35vw !important;
+}
 :root {
   /* Copilot / Nimble Theme Palette */
   /* Kairo Theme Variables - PATCHED */
@@ -1831,8 +1836,13 @@ input[data-format="currency"] {
   color: var(--white);
 }
 
-.action-buttons .btn-action:nth-child(5):hover:not(:disabled) {
-  background: var(--danger);
+.action-buttons .btn-action:nth-child(7) {
+  border-color: var(--secondary-dark);
+  color: var(--secondary-dark);
+}
+
+.action-buttons .btn-action:nth-child(7):hover:not(:disabled) {
+  background: var(--secondary-dark);
   color: var(--white);
 }
 
@@ -9047,6 +9057,18 @@ body[data-page="client-maintenance"] .cm-shell__action--ghost {
   color: #0f172a;
 }
 
+body[data-page="client-maintenance"] .cm-shell__action--primary {
+  background: #3b82f6;
+  color: #ffffff;
+  border: 1px solid #3b82f6;
+}
+
+body[data-page="client-maintenance"] .cm-shell__action--primary:hover {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
 body[data-page="client-maintenance"] .cm-shell__action--success {
   background: #10b981;
   border-color: #10b981;
@@ -9478,6 +9500,10 @@ body[data-page="purchase-order-application"] .elc-tablist .nav-link {
   color: #111827;
 }
 
+body[data-page="lcpo-amendment-extension-application"] .elc-tablist .nav-link {
+  font-weight: 700;
+}
+
 body[data-page="export-letter-of-credit"] .elc-tablist .nav-link.active,
 body[data-page="lcpo-amendment-extension-application"] .elc-tablist .nav-link.active,
 body[data-page="forex-permit-request"] .elc-tablist .nav-link.active,
@@ -9616,6 +9642,15 @@ body[data-page="purchase-order-application"] .elc-sectionbar {
   margin: 0.3rem 0;
 }
 
+/* Amendment/Extension: remove the blue panel header bars only (keep Behind The Scene visible) */
+body[data-page="lcpo-amendment-extension-application"] .elc-tabcontent .elc-sectionbar {
+  display: none;
+}
+
+body[data-page="lcpo-amendment-extension-application"] .elc-bts .elc-sectionbar {
+  display: block;
+}
+
 body[data-page="export-letter-of-credit"] .elc-form-grid,
 body[data-page="lcpo-amendment-extension-application"] .elc-form-grid,
 body[data-page="forex-permit-request"] .elc-form-grid,
@@ -9684,6 +9719,47 @@ body[data-page="purchase-order-application"] .elc-tabcontent .form-select {
   font-size: 0.82rem;
 }
 
+/* Sky-blue textbox borders (Sales Contract Registration incl. Behind The Scene) */
+body[data-page="sales-contract-registration"] {
+  --scr-skyblue-border: #87ceeb;
+}
+
+body[data-page="sales-contract-registration"] .elc-input-group .form-control,
+body[data-page="sales-contract-registration"] .elc-input-group .form-select,
+body[data-page="sales-contract-registration"] .elc-textarea,
+body[data-page="sales-contract-registration"] .elc-tabcontent .form-control,
+body[data-page="sales-contract-registration"] .elc-tabcontent .form-select,
+body[data-page="sales-contract-registration"] .elc-bts .form-control,
+body[data-page="sales-contract-registration"] .elc-bts .form-select,
+body[data-page="sales-contract-registration"] .elc-bts textarea {
+  border-color: var(--scr-skyblue-border) !important;
+}
+
+body[data-page="sales-contract-registration"] .elc-input-group .form-control:focus,
+body[data-page="sales-contract-registration"] .elc-input-group .form-select:focus,
+body[data-page="sales-contract-registration"] .elc-textarea:focus,
+body[data-page="sales-contract-registration"] .elc-tabcontent .form-control:focus,
+body[data-page="sales-contract-registration"] .elc-tabcontent .form-select:focus,
+body[data-page="sales-contract-registration"] .elc-bts .form-control:focus,
+body[data-page="sales-contract-registration"] .elc-bts .form-select:focus,
+body[data-page="sales-contract-registration"] .elc-bts textarea:focus {
+  border-color: var(--scr-skyblue-border) !important;
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.22) !important;
+}
+
+/* Sky-blue search button borders (Sales Contract Registration) */
+body[data-page="sales-contract-registration"] .elc-input-group .btn,
+body[data-page="sales-contract-registration"] .elc-tabcontent .btn[data-lookup],
+body[data-page="sales-contract-registration"] .btn[data-lookup] {
+  border-color: var(--scr-skyblue-border) !important;
+}
+
+body[data-page="sales-contract-registration"] .elc-input-group .btn:focus,
+body[data-page="sales-contract-registration"] .elc-tabcontent .btn[data-lookup]:focus,
+body[data-page="sales-contract-registration"] .btn[data-lookup]:focus {
+  box-shadow: 0 0 0 2px rgba(135, 206, 235, 0.22) !important;
+}
+
 body[data-page="export-letter-of-credit"] .elc-input-group .btn,
 body[data-page="forex-permit-request"] .elc-input-group .btn,
 body[data-page="advance-payment-maintenance"] .elc-input-group .btn,
@@ -9731,6 +9807,7 @@ body[data-page="purchase-order-application"] .elc-input-group--single {
 body[data-page="export-letter-of-credit"] .elc-toolbar,
 body[data-page="forex-permit-request"] .elc-toolbar,
 body[data-page="advance-payment-maintenance"] .elc-toolbar,
+body[data-page="lcpo-amendment-extension-application"] .elc-toolbar,
 body[data-page="sales-contract-registration"] .elc-toolbar,
 body[data-page="purchase-order-application"] .elc-toolbar {
   display: flex;
@@ -9741,6 +9818,7 @@ body[data-page="purchase-order-application"] .elc-toolbar {
 body[data-page="export-letter-of-credit"] .elc-toolbar .btn,
 body[data-page="forex-permit-request"] .elc-toolbar .btn,
 body[data-page="advance-payment-maintenance"] .elc-toolbar .btn,
+body[data-page="lcpo-amendment-extension-application"] .elc-toolbar .btn,
 body[data-page="sales-contract-registration"] .elc-toolbar .btn,
 body[data-page="purchase-order-application"] .elc-toolbar .btn {
   min-width: 110px;
@@ -13878,13 +13956,28 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
 }
 
 .modal-dialog.is-maximized {
+  position: fixed;
+  inset: 0;
+  margin: 0;
   max-width: none;
-  width: calc(100vw - 2rem);
-  height: calc(100vh - 2rem);
+  width: 100vw;
+  height: 100vh;
 }
 
 .modal-dialog.is-maximized .modal-content {
   height: 100%;
+  border-radius: 0;
+}
+
+.legacy-modal .modal-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-dialog.is-maximized .modal-body--iframe {
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .legacy-panel {
@@ -19174,20 +19267,25 @@ body[data-page="center-member-maintenance"] .mcs-dataentry-shell .de-control>.in
 
 body[data-page="center-member-maintenance"] .mcs-dataentry-shell .clm-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 190px;
+  grid-template-columns: minmax(0, 1fr) 16%;
   gap: 0.85rem;
+  align-items: start;
 }
 
 body[data-page="center-member-maintenance"] .mcs-dataentry-shell .clm-actions {
   display: flex;
+  flex-direction: column;
   justify-content: flex-start;
+  width: 100%;
 }
 
 body[data-page="center-member-maintenance"] .mcs-dataentry-shell .clm-actions .card-surface {
-  width: 100%;
+  width: 100% !important;
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  height: 100%;
+  justify-content: flex-end;
 }
 
 @media (max-width: 992px) {
@@ -26190,13 +26288,23 @@ body[data-page="client-maintenance"] .btn-outline-primary:hover {
 }
 
 .modal-dialog.is-maximized {
+  position: fixed;
+  inset: 0;
+  margin: 0;
   max-width: none;
-  width: calc(100vw - 2rem);
-  height: calc(100vh - 2rem);
+  width: 100vw;
+  height: 100vh;
 }
 
 .modal-dialog.is-maximized .modal-content {
   height: 100%;
+  border-radius: 0;
+}
+
+.modal-dialog.is-maximized .modal-body--iframe {
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .legacy-panel {

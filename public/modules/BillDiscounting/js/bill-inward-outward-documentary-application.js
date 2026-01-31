@@ -70,6 +70,72 @@
     toastEl?.classList.add("d-none");
   }
 
+  // Populate a <select name=...> with options, preserving current value if needed
+  function populateSelectOptions(name, options = []) {
+    try {
+      const sel = form?.querySelector(`[name="${name}"]`);
+      if (!sel) return;
+      const current = sel.value;
+      // Clear existing except first placeholder if present
+      const keepFirst = sel.options.length > 0 && sel.options[0].value === "";
+      sel.innerHTML = keepFirst ? sel.options[0].outerHTML : "";
+      const frag = document.createDocumentFragment();
+      options.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt.value ?? opt;
+        o.textContent = opt.label ?? String(opt);
+        frag.appendChild(o);
+      });
+      sel.appendChild(frag);
+      // Restore current if present, else leave placeholder
+      if (current && Array.from(sel.options).some(o => o.value == current)) {
+        sel.value = current;
+      }
+    } catch (e) {
+      console.warn("[BillInwardOutwardDocApp] populateSelectOptions failed for", name, e?.message);
+    }
+  }
+
+  async function ensureBillTypeAndContractTypeOptions() {
+    // Try LookupService first; fallback to static list reflecting legacy UI
+    const staticBillTypes = [
+      { value: "CAD", label: "Export Bill CAD" },
+      { value: "INV", label: "Invoice" },
+      { value: "PN", label: "Promissory Note" },
+      { value: "CHQ", label: "Cheque" },
+      { value: "ADV", label: "Export Bill Advance Payment" },
+      { value: "LPO", label: "LPO" },
+      { value: "EBLC", label: "Export Bill Under LC" },
+      { value: "IBLC", label: "Import Bill Under LC" },
+      { value: "IBNLC", label: "Import Bill Not Under LC" }
+    ];
+
+    let billTypeOptions = [];
+    let contractTypeOptions = [];
+
+    try {
+      const ls = global.LookupService;
+      if (ls?.getSystemCodeOptions) {
+        const fetchedBillTypes = await ls.getSystemCodeOptions("BDTypeID");
+        if (Array.isArray(fetchedBillTypes) && fetchedBillTypes.length) {
+          billTypeOptions = fetchedBillTypes.map(x => ({ value: x.value || x.SubCodeID || x.code || x.label, label: x.label || x.CodeDescription || x.text || x.value }));
+        }
+        const fetchedContractTypes = await ls.getSystemCodeOptions("ContractTypeID");
+        if (Array.isArray(fetchedContractTypes) && fetchedContractTypes.length) {
+          contractTypeOptions = fetchedContractTypes.map(x => ({ value: x.value || x.SubCodeID || x.code || x.label, label: x.label || x.CodeDescription || x.text || x.value }));
+        }
+      }
+    } catch (e) {
+      console.warn("[BillInwardOutwardDocApp] LookupService system codes fetch failed:", e?.message);
+    }
+
+    if (!billTypeOptions.length) billTypeOptions = staticBillTypes;
+    if (!contractTypeOptions.length) contractTypeOptions = billTypeOptions; // fallback: mirror bill types
+
+    populateSelectOptions("BillTypeID", billTypeOptions);
+    populateSelectOptions("ContractType", contractTypeOptions);
+  }
+
   // Lightweight wrapper to surface search status/messages via the toast
   function renderSearchFeedback(message, variant = "info") {
     setToast(message, variant);
@@ -243,7 +309,7 @@
 
     const modalHTML = `
       <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-xl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="--bs-modal-width: 50vw;">
           <div class="modal-content">
             <div class="modal-header d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); color: white;">
               <div class="d-flex align-items-center gap-3">
@@ -309,6 +375,10 @@
 
         const idValue = result[idField]
           || (idField === 'HeaderApplicationID' ? (result.ApplicationID || result.ApplicationId || result.AppID || result.BillID || result.SerialID || result.SerialId || '') : '')
+          || (idField === 'HeaderClientID' ? (result.ClientID || result.ClientId || result.ApprovedClientID || '') : '')
+          || (idField === 'HeaderBranchID' ? (result.BranchID || result.OurBranchID || '') : '')
+          || (idField === 'HeaderAccountID' ? (result.AccountID || result.BillAccountID || '') : '')
+          || (idField === 'HeaderAccountProductID' ? (result.ProductID || result.ProductId || '') : '')
           || '';
         let nameValue = '';
 
@@ -337,6 +407,19 @@
         }
 
         renderSearchFeedback(`${label} selected: ${idValue}`, 'success');
+
+        // UX Improvements: Focus management
+        if (idField === 'HeaderClientID' || idField === 'ClientID') {
+          setTimeout(() => form?.querySelector('[name="HeaderAccountID"]')?.focus(), 100);
+        }
+
+        // Auto-load ProductID/Name when AccountID is selected from search
+        if (idField === 'HeaderAccountID' || idField === 'AccountID') {
+          const clientId = form?.querySelector('[name="HeaderClientID"]')?.value || "";
+          if (idValue) {
+            void onLoadAccountDetails(idValue, clientId);
+          }
+        }
 
         if (idField === 'HeaderApplicationID' && idValue) {
           console.log('[BillInwardOutwardDocApp] ApplicationID selected from search, triggering data load for:', idValue);
@@ -396,11 +479,35 @@
     const BillAccountService = global.BillAccountService;
     const LookupService = global.LookupService;
 
-    const serviceFunc = searchFnName && BillAccountService && typeof BillAccountService[searchFnName] === "function"
-      ? BillAccountService[searchFnName].bind(BillAccountService)
-      : searchFnName && LookupService && typeof LookupService[searchFnName] === "function"
-        ? LookupService[searchFnName].bind(LookupService)
-        : null;
+    // Handle special case for searchBillAccounts which requires clientID
+    let serviceFunc = null;
+    let extraArgs = [];
+
+    if (searchFnName === 'searchBillAccounts') {
+      if (!BillAccountService || typeof BillAccountService.searchBillAccounts !== 'function') {
+        renderSearchFeedback("BillAccountService.searchBillAccounts not available", "danger");
+        return;
+      }
+      // Extract ClientID from form
+      const clientId = form?.querySelector('[name="HeaderClientID"]')?.value ||
+        form?.querySelector('[name="ClientID"]')?.value || "";
+
+      if (!clientId) {
+        renderSearchFeedback("Please select a Client ID first.", "warning");
+        return;
+      }
+
+      // Bind and prepare args
+      serviceFunc = BillAccountService.searchBillAccounts.bind(BillAccountService);
+      extraArgs = [clientId];
+    } else {
+      // Standard resolution
+      serviceFunc = searchFnName && BillAccountService && typeof BillAccountService[searchFnName] === "function"
+        ? BillAccountService[searchFnName].bind(BillAccountService)
+        : searchFnName && LookupService && typeof LookupService[searchFnName] === "function"
+          ? LookupService[searchFnName].bind(LookupService)
+          : null;
+    }
 
     if (!serviceFunc) {
       renderSearchFeedback(`${label} service is not available.`, "danger");
@@ -409,7 +516,12 @@
 
     renderSearchFeedback(cleaned ? `Searching ${label}...` : `Retrieving all ${label}...`, "info");
     try {
-      const response = await serviceFunc(searchTerm, prevOrNext);
+      // Call service with (searchTerm, ...extraArgs, prevOrNext)
+      // Note: searchBillAccounts takes (searchTerm, clientId, prevOrNext)
+      // Standard services take (searchTerm, prevOrNext)
+      // We pass extraArgs in between
+
+      const response = await serviceFunc(searchTerm, ...extraArgs, prevOrNext);
       let results = [];
 
       if (response?.success) {
@@ -440,7 +552,7 @@
       console.warn(`[BillInwardOutwardDocApp] Search button not found for selector: ${selector}`);
       return;
     }
-    
+
     // Create handler function
     const handleClick = async (event) => {
       console.log(`[BillInwardOutwardDocApp] ${label} search button clicked!`, 'target:', event.target.tagName, 'currentTarget:', event.currentTarget.tagName);
@@ -455,10 +567,10 @@
       }
       await performLookupSearch({ term: initialTerm || "", label, searchFnName, idField, nameField });
     };
-    
+
     // Attach to button with capture phase to intercept clicks before they bubble
     button.addEventListener("click", handleClick, true);
-    
+
     // Also attach directly to icon child if exists
     const icon = button.querySelector('i, svg');
     if (icon) {
@@ -469,10 +581,10 @@
 
   async function loadDocumentaryDataByApplicationId(applicationId) {
     const BillAccountService = global.BillAccountService;
-    
+
     // Check which method is available - getBillApplication or getAccountApplication
     const getDataMethod = BillAccountService?.getBillApplication || BillAccountService?.getAccountApplication;
-    
+
     if (!getDataMethod) {
       console.warn("[BillInwardOutwardDocApp] BillAccountService methods not available");
       setToast("Service method not available", "danger");
@@ -498,8 +610,8 @@
       if (response?.success && response?.data) {
         // Get the data from Details01 array or directly from response.data
         const docData = (Array.isArray(response.data?.Details01) && response.data.Details01[0]) ||
-                        (Array.isArray(response.data) && response.data[0]) ||
-                        response.data;
+          (Array.isArray(response.data) && response.data[0]) ||
+          response.data;
 
         if (!docData || Object.keys(docData).length === 0) {
           setToast("No data found for this Application ID", "warning");
@@ -522,9 +634,16 @@
         if (docData.BillReferenceNo) setFieldValue("BillReferenceNo", docData.BillReferenceNo);
 
         // Application Tab Fields
-        if (docData.LCPOApplicationID) setFieldValue("LCPOApplicationID", docData.LCPOApplicationID);
-        if (docData.BillTypeID) setFieldValue("BillTypeID", docData.BillTypeID);
-        if (docData.ContractType) setFieldValue("ContractType", docData.ContractType);
+        // Application Tab Fields
+        if (docData.LCReferenceNumber) {
+          setFieldValue("LCPOReferenceNo", docData.LCReferenceNumber); // Maps to LC/PO Reference No
+          // Some forms might use LCPOApplicationID for the same data or similar
+          setFieldValue("LCPOApplicationID", docData.LCReferenceNumber);
+        }
+        if (docData.BDTypeID) setFieldValue("BillTypeID", docData.BDTypeID); // Maps Bill TypeID
+        if (docData.LCClientID) setFieldValue("LCPOClientID", docData.LCClientID); // Maps LC/PO ClientID
+        if (docData.ContractTypeID) setFieldValue("ContractType", docData.ContractTypeID); // Fix Contract Type
+
         if (docData.CurrencyID) setFieldValue("CurrencyID", docData.CurrencyID);
         if (docData.CurrencyName) setFieldValue("CurrencyName", docData.CurrencyName);
         if (docData.ExchangeRate) setFieldValue("ExchangeRate", docData.ExchangeRate);
@@ -567,6 +686,78 @@
         if (docData.CancellationDate) setFieldValue("CancellationDate", docData.CancellationDate);
         if (docData.CancelReason) setFieldValue("CancelReason", docData.CancelReason);
 
+        // ===============================================
+        // POPULATE OTHER TABS (Documents, Terms, etc.)
+        // ===============================================
+
+        // Documents Tab (Result Set 3 -> Details02)
+        const documentsData = (response.data.Details02 && response.data.Details02[0]) || {};
+        if (documentsData) {
+          console.log("[BillInwardOutwardDocApp] Populating Documents Tab:", documentsData);
+          if (documentsData.DocumentID) setFieldValue("DocumentID", documentsData.DocumentID);
+          if (documentsData.DocumentName) setFieldValue("DocumentName", documentsData.DocumentName);
+          if (documentsData.Original) setFieldValue("NoOfOriginal", documentsData.Original);
+          if (documentsData.Copy) setFieldValue("NoOfCopy", documentsData.Copy);
+          if (documentsData.DocumentAmount) setFieldValue("DocumentAmount", documentsData.DocumentAmount);
+          if (documentsData.DocumentCurrencyID) setFieldValue("DocumentCurrencyID", documentsData.DocumentCurrencyID);
+          if (documentsData.LocalAmount) setFieldValue("DocumentLocalAmount", documentsData.LocalAmount);
+          if (documentsData.LocationID) setFieldValue("Location", documentsData.LocationID);
+          if (documentsData.ReceivedBy) setFieldValue("ReceivedBy", documentsData.ReceivedBy);
+          if (documentsData.ReceivedDate) setFieldValue("ReceivedDate", documentsData.ReceivedDate);
+          // Verify if Remarks exists in this set or if it clashes with Application remarks
+          if (documentsData.Remarks) setFieldValue("DocumentRemarks", documentsData.Remarks);
+        }
+
+        // Terms Tab (Result Set 4 -> Details03)
+        const termsData = (response.data.Details03 && response.data.Details03[0]) || {};
+        if (termsData) {
+          console.log("[BillInwardOutwardDocApp] Populating Terms Tab:", termsData);
+          // Map terms fields here - inferred from SP output
+          if (termsData.Goods) setFieldValue("Goods", termsData.Goods);
+          if (termsData.GoodsDescription) setFieldValue("GoodsDescription", termsData.GoodsDescription);
+          if (termsData.IncoTerms) setFieldValue("IncoTerms", termsData.IncoTerms);
+          if (termsData.TransportModeID) setFieldValue("TransportModeID", termsData.TransportModeID);
+          // Add check for checkboxes if applicable
+          if (termsData.AutoLiquidate !== undefined) {
+            const cb = form?.querySelector('[name="AutoLiquidate"]');
+            if (cb) cb.checked = Boolean(termsData.AutoLiquidate);
+          }
+        }
+
+        // Participants Tab (Result Set 5 -> Details04)
+        const participantsData = (response.data.Details04 && response.data.Details04[0]) || {};
+        if (participantsData) {
+          console.log("[BillInwardOutwardDocApp] Populating Participants Tab:", participantsData);
+          if (participantsData.ParticipantClientID) setFieldValue("ParticipantClientID", participantsData.ParticipantClientID);
+          if (participantsData.ParticipantName) setFieldValue("ParticipantName", participantsData.ParticipantName); // Check exact field name
+          if (participantsData.ParticipantAccountID) setFieldValue("ParticipantAccountID", participantsData.ParticipantAccountID);
+        }
+
+        // Bill Components (Result Set 6 -> Details05)
+        const componentsData = (response.data.Details05 && response.data.Details05[0]) || {};
+        if (componentsData) {
+          console.log("[BillInwardOutwardDocApp] Populating Components Tab:", componentsData);
+          // Map component fields
+        }
+
+        // Insurance Details (Result Set 7 -> Details06)
+        const insuranceData = (response.data.Details06 && response.data.Details06[0]) || {};
+        if (insuranceData) {
+          console.log("[BillInwardOutwardDocApp] Populating Insurance Tab:", insuranceData);
+          if (insuranceData.InsuranceID) setFieldValue("InsuranceID", insuranceData.InsuranceID);
+          if (insuranceData.InsuranceCompanyName) setFieldValue("InsuranceCompanyName", insuranceData.InsuranceCompanyName);
+          if (insuranceData.Address1) setFieldValue("InsuranceAddress", insuranceData.Address1);
+        }
+
+        // Discrepancies (Result Set 8 -> Details07)
+        const discrepancyData = (response.data.Details07 && response.data.Details07[0]) || {};
+        if (discrepancyData) {
+          console.log("[BillInwardOutwardDocApp] Populating Discrepancies Tab:", discrepancyData);
+          if (discrepancyData.DiscrepancyID) setFieldValue("DiscrepancyID", discrepancyData.DiscrepancyID);
+          if (discrepancyData.DiscrepancyName) setFieldValue("DiscrepancyName", discrepancyData.DiscrepancyName);
+          if (discrepancyData.Remarks) setFieldValue("DiscrepancyRemarks", discrepancyData.Remarks);
+        }
+
         setToast("Documentary data loaded successfully", "success");
       } else {
         const errorMsg = response?.message || "No documentary record found for this Application ID";
@@ -607,21 +798,21 @@
     try {
       const branchIdField = form?.querySelector('[name="BranchID"]');
       const branchNameField = form?.querySelector('[name="BranchName"]');
-      
+
       console.log("[BillInwardOutwardDocApp] onLoadBranchName: Fields found?", {
         branchIdField: !!branchIdField,
         branchNameField: !!branchNameField
       });
-      
+
       if (!branchIdField || !branchNameField) {
         console.warn("[BillInwardOutwardDocApp] BranchID or BranchName field not found");
         return;
       }
 
       const branchId = (branchIdField.value || "").trim();
-      
+
       console.log("[BillInwardOutwardDocApp] onLoadBranchName: BranchID value =", branchId);
-      
+
       if (!branchId) {
         console.log("[BillInwardOutwardDocApp] BranchID is empty, skipping lookup");
         branchNameField.value = "";
@@ -650,9 +841,9 @@
         // Find the branch matching the entered BranchID
         const allBranches = searchResults.data || [];
         console.log("[BillInwardOutwardDocApp] All branches:", allBranches);
-        
+
         const matchedBranch = allBranches.find(b => b.OurBranchID === branchId);
-        
+
         console.log("[BillInwardOutwardDocApp] All branches count:", allBranches.length);
         console.log("[BillInwardOutwardDocApp] Matched branch:", matchedBranch);
 
@@ -680,7 +871,55 @@
     }
   }
 
-  
+
+
+  async function onLoadAccountDetails(accountId, clientId) {
+    if (!accountId) return;
+    console.log("[BillInwardOutwardDocApp] onLoadAccountDetails:", accountId, clientId);
+
+    const BillAccountService = global.BillAccountService;
+    if (!BillAccountService || !BillAccountService.getAccountCustomers) {
+      console.warn("[BillInwardOutwardDocApp] getAccountCustomers service missing");
+      return;
+    }
+
+    try {
+      const response = await BillAccountService.getAccountCustomers({
+        AccountID: accountId,
+        ClientID: clientId || "",
+        OurBranchID: form?.querySelector('[name="HeaderBranchID"]')?.value || "0104",
+        Direction: 0
+      });
+
+      if (response?.success && response.data) {
+        const details = Array.isArray(response.data) ? response.data[0] :
+          (response.data.Details || response.data.Details01 || [])[0];
+
+        if (details) {
+          console.log("[BillInwardOutwardDocApp] Account Details loaded:", details);
+          // Populate Product ID and Name
+          // Check response keys based on user snippet or standard
+          const prodId = details.ProductID || details.ProductId || details.productID || details.AccountProductID || details.AccountProductId || "";
+          const prodName = details.ProductName || details.productName || details.AccountProductName || details.ProductDesc || details.Description || "";
+
+          if (prodId) setFieldValue("HeaderAccountProductID", prodId);
+          if (prodName) setFieldValue("HeaderAccountProductName", prodName);
+          // Notify on successful product auto-load
+          try {
+            const toastMsg = prodName ? `Product loaded: ${prodName}` : "Product loaded";
+            if (typeof showToast === "function") showToast(toastMsg, "success");
+            else if (typeof setToast === "function") setToast(toastMsg, "success");
+          } catch { }
+
+          setToast("Account details loaded", "success");
+        } else {
+          console.warn("[BillInwardOutwardDocApp] No details found for account");
+        }
+      }
+    } catch (e) {
+      console.error("[BillInwardOutwardDocApp] Error loading account details:", e);
+    }
+  }
 
   function getFormPayload() {
     if (!form) return {};
@@ -755,13 +994,13 @@
       setToast("Service method not available", "danger");
       return;
     }
-    
+
     console.log("[BillInwardOutwardDocApp] Using method:", getDataMethod === BillAccountService.getBillApplication ? 'getBillApplication' : 'getAccountApplication');
 
     const formData = getFormPayload();
     // Try ApplicationID from details section first, then header section
     let applicationId = (formData.ApplicationID || formData.HeaderApplicationID || "").toString().trim();
-    
+
     console.log("[BillInwardOutwardDocApp] ApplicationID:", applicationId);
 
     // Validate input
@@ -775,10 +1014,10 @@
 
     // Get BranchID from form if available, otherwise use session/user's branch
     let ourBranchId = (formData.HeaderBranchID || "").trim();
-    
+
     console.log("[BillInwardOutwardDocApp] ===== BranchID Resolution Debug =====");
     console.log("[BillInwardOutwardDocApp] Step 1 - HeaderBranchID field:", ourBranchId);
-    
+
     if (!ourBranchId) {
       // Try to get from BranchID input field
       try {
@@ -789,7 +1028,7 @@
         console.error("[BillInwardOutwardDocApp] Error getting BranchID input field:", err);
       }
     }
-    
+
     if (!ourBranchId) {
       // Try to get from session
       try {
@@ -801,7 +1040,7 @@
         console.error("[BillInwardOutwardDocApp] Error getting branch from session:", e);
       }
     }
-    
+
     if (!ourBranchId) {
       // Last resort: use default
       ourBranchId = "0101";
@@ -809,7 +1048,7 @@
     } else {
       console.log(`[BillInwardOutwardDocApp] ✓ Using resolved OurBranchID: "${ourBranchId}"`);
     }
-    
+
     let operatorId = "";
     try {
       operatorId = getOperatorId();
@@ -817,7 +1056,7 @@
     } catch (err) {
       console.error("[BillInwardOutwardDocApp] Error getting OperatorID:", err);
     }
-    
+
     const payload = {
       ApplicationID: applicationId,
       OperatorID: operatorId,
@@ -825,7 +1064,7 @@
       OurBranchID: ourBranchId,
       BankID: "00"
     };
-    
+
     console.log(`[BillInwardOutwardDocApp] Final OurBranchID being sent: "${ourBranchId}"`);
     console.log("[BillInwardOutwardDocApp] Final payload to send:", JSON.stringify(payload, null, 2));
 
@@ -847,15 +1086,15 @@
         console.log("[BillInwardOutwardDocApp] Response.data type:", typeof response.data);
         if (response.data) {
           console.log("[BillInwardOutwardDocApp] Response.data keys:", Object.keys(response.data));
-          
+
           // The stored procedure returns multiple result sets
           // We need to find the one with actual application data
-          
+
           // First, try Details01 (typically the main application data)
           if (Array.isArray(response.data.Details01) && response.data.Details01.length > 0) {
             responseData = response.data.Details01[0];
             console.log("[BillInwardOutwardDocApp] Found data in Details01");
-          } 
+          }
           // If Details01 is empty, check if application data is in response.data directly (if it's at root level)
           else if (response.data.ApplicationID) {
             responseData = response.data;
@@ -882,7 +1121,7 @@
               }
             }
           }
-          
+
           // If still not found, the application data might not exist for this ApplicationID/Branch combination
           if (!responseData) {
             console.warn("[BillInwardOutwardDocApp] ⚠ No application data found in any result set");
@@ -893,7 +1132,7 @@
             }
           }
         }
-        
+
         console.log("[BillInwardOutwardDocApp] Extracted responseData:", JSON.stringify(responseData, null, 2));
 
         // Normalize possible ID fields
@@ -943,19 +1182,40 @@
           if (responseData.ExchangeRate) setFieldValue("ExchangeRate", responseData.ExchangeRate);
           if (responseData.Amount) setFieldValue("Amount", responseData.Amount);
           if (responseData.LocalAmount) setFieldValue("LocalAmount", responseData.LocalAmount);
-          if (responseData.GracePeriod) setFieldValue("GracePeriod", responseData.GracePeriod);
-          if (responseData.NoOfDays) setFieldValue("NoOfDays", responseData.NoOfDays);
+          if (responseData.GracePeriod !== undefined) setFieldValue("GracePeriod", responseData.GracePeriod);
+          if (responseData.NoOfDays !== undefined) setFieldValue("NoOfDays", responseData.NoOfDays);
           if (responseData.BillDate) setFieldValue("BillDate", extractDatePart(responseData.BillDate));
           if (responseData.InterestRate) setFieldValue("InterestRate", responseData.InterestRate);
           if (responseData.DueDate || responseData.ExpiryDate) setFieldValue("ExpiryDueDate", extractDatePart(responseData.DueDate || responseData.ExpiryDate));
-          if (responseData.CreditDebitBranch) setFieldValue("CreditDebitBranch", responseData.CreditDebitBranch);
-          if (responseData.CreditDebitAccount) setFieldValue("CreditDebitAccount", responseData.CreditDebitAccount);
+          // Map Debit/Credit fields from backend keys
+          const creditDebitBranch = responseData.CreditDebitBranch || responseData.DebitBranchID || responseData.CreditBranchID || responseData.BranchID;
+          const creditDebitBranchName = responseData.CreditDebitBranchName || responseData.DebitBranchName || responseData.BranchName || responseData.OurBranchName;
+          const creditDebitAccount = responseData.CreditDebitAccount || responseData.DebitAccountID || responseData.CreditAccountID;
+          const creditDebitAccountName = responseData.CreditDebitAccountName || responseData.DebitAccountName || responseData.CreditAccountName;
+          if (creditDebitBranch) setFieldValue("CreditDebitBranch", creditDebitBranch);
+          if (creditDebitBranchName) setFieldValue("CreditDebitBranchName", creditDebitBranchName);
+          if (creditDebitAccount) setFieldValue("CreditDebitAccount", creditDebitAccount);
+          if (creditDebitAccountName) setFieldValue("CreditDebitAccountName", creditDebitAccountName);
+          // Also populate Debit* fields if present in the form
+          if (responseData.DebitBranchID) setFieldValue("DebitBranchID", responseData.DebitBranchID);
+          if (responseData.DebitBranchName) setFieldValue("DebitBranchName", responseData.DebitBranchName);
+          if (responseData.DebitAccountID) setFieldValue("DebitAccountID", responseData.DebitAccountID);
+          if (responseData.DebitAccountName) setFieldValue("DebitAccountName", responseData.DebitAccountName);
+          // Map LC reference number
+          if (responseData.LCReferenceNumber) setFieldValue("LCPOReferenceNo", responseData.LCReferenceNumber);
           if (responseData.Remarks || responseData.ApplicationRemarks) setFieldValue("ApplicationRemarks", responseData.Remarks || responseData.ApplicationRemarks);
 
           // Application Details Fields (from other responses)
           if (responseData.ApplicationDate) setFieldValue("ApplicationDate", extractDatePart(responseData.ApplicationDate));
-          if (responseData.ApplicationStatus || responseData.BDAplnStatusID || responseData.BDApplnStatusID) {
-            setFieldValue("ApplicationStatus", responseData.ApplicationStatus || responseData.BDAplnStatusID || responseData.BDApplnStatusID);
+          if (responseData.ApplicationStatus || responseData.BDAplnStatusID || responseData.BDApplnStatusID || responseData.BDApplStatusID) {
+            setFieldValue("ApplicationStatus", responseData.ApplicationStatus || responseData.BDAplnStatusID || responseData.BDApplnStatusID || responseData.BDApplStatusID);
+          }
+
+          // Generic pass: populate any exact-name matches not covered above
+          try {
+            populateForm(responseData);
+          } catch (e) {
+            console.warn("[BillInwardOutwardDocApp] populateForm fallback failed:", e?.message);
           }
 
           setToast("Data retrieved successfully.", "success");
@@ -994,16 +1254,16 @@
     // Title bar button handlers - with debugging
     const titleBtns = document.querySelectorAll(".tf-title-btn");
     console.log("[BillInwardOutwardDocApp] Found title buttons:", titleBtns.length);
-    
+
     titleBtns.forEach((btn, index) => {
       const action = btn.dataset.action;
       console.log(`[BillInwardOutwardDocApp] Attaching handler for button ${index}: action=${action}`);
-      
+
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         console.log(`[BillInwardOutwardDocApp] Button clicked: action=${action}`);
-        
+
         if (action === "refresh") {
           console.log("[BillInwardOutwardDocApp] Refresh clicked");
           // Reload the iframe
@@ -1032,7 +1292,7 @@
           console.log("[BillInwardOutwardDocApp] Close clicked");
           try {
             // Try multiple methods to close the modal
-            
+
             // Method 1: Try to close via parent Bootstrap Modal
             if (window.parent && window.parent.document) {
               const modal = window.parent.document.querySelector("#billInOutDocumentaryApplicationModal");
@@ -1058,7 +1318,7 @@
                 return;
               }
             }
-            
+
             // Method 3: Try to trigger dismiss on parent
             if (window.parent && window.parent.document) {
               const dismissBtn = window.parent.document.querySelector("#billInOutDocumentaryApplicationModal .btn-close");
@@ -1068,7 +1328,7 @@
                 return;
               }
             }
-            
+
             console.warn("[BillInwardOutwardDocApp] Could not find modal to close");
           } catch (err) {
             console.warn("[BillInwardOutwardDocApp] Error closing modal:", err);
@@ -1087,6 +1347,9 @@
       });
     }
 
+    // Populate dropdowns (Bill Type, Contract Type)
+    void ensureBillTypeAndContractTypeOptions();
+
     // Auto-load when ApplicationID changes
     const applicationIdInput = form?.querySelector('[name="HeaderApplicationID"]');
     if (applicationIdInput) {
@@ -1094,12 +1357,12 @@
         console.log("[BillInwardOutwardDocApp] ApplicationID change event fired");
         void onLoadBillApplication();
       });
-      
+
       applicationIdInput.addEventListener('blur', () => {
         console.log("[BillInwardOutwardDocApp] ApplicationID blur event fired");
         void onLoadBillApplication();
       });
-      
+
       applicationIdInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           console.log("[BillInwardOutwardDocApp] ApplicationID Enter key pressed");
@@ -1124,22 +1387,24 @@
     }, "searchApplications", "Application", "HeaderApplicationID", "HeaderApplicationName");
     attachSearchHandler("[data-client-search]", () => form?.querySelector("[name=HeaderClientID]")?.value, "searchClients", "Client", "HeaderClientID", "HeaderClientName");
     attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=HeaderAccountProductID]")?.value, "searchProducts", "Product", "HeaderAccountProductID", "HeaderAccountProductName");
-    attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=HeaderAccountID]")?.value, "searchAccounts", "Account", "HeaderAccountID", "HeaderAccountName");
+
+    // Updated Account Search to use searchBillAccounts (which filters by ClientID)
+    attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=HeaderAccountID]")?.value, "searchBillAccounts", "Account", "HeaderAccountID", "HeaderAccountName");
 
     // Currency Search Handlers
     const currencySearchButtons = form?.querySelectorAll("[data-currency-search]");
     currencySearchButtons?.forEach((button, index) => {
       let currencyIdField, currencyNameField;
-      
+
       // Determine which currency fields to use based on the button's position
       const parentDiv = button.closest('.input-segmented');
       const idInput = parentDiv?.querySelector('input[id$="CurrencyID"]');
       const nameInput = parentDiv?.querySelector('input[id$="CurrencyName"]');
-      
+
       if (idInput && nameInput) {
         const idFieldName = idInput.id || idInput.name;
         const nameFieldName = nameInput.id || nameInput.name;
-        
+
         button.addEventListener("click", async () => {
           const currentValue = document.getElementById(idFieldName)?.value || "";
           try {
@@ -1171,9 +1436,9 @@
     const attachIdFieldHandlers = (idFieldName, nameFieldName, resolveFn) => {
       const idInput = form?.querySelector(`[name="${idFieldName}"]`);
       if (!idInput) return;
-      
+
       const triggerResolve = () => updateName(idFieldName, nameFieldName, resolveFn);
-      
+
       idInput.addEventListener("blur", triggerResolve);
       idInput.addEventListener("dblclick", triggerResolve);
       idInput.addEventListener("keydown", (e) => {
@@ -1184,12 +1449,155 @@
       });
     };
 
+    // Helper to update field name via resolve function
+    async function updateName(idFieldName, nameFieldName, resolveFn) {
+      const idInput = form?.querySelector(`[name="${idFieldName}"]`);
+      const nameInput = form?.querySelector(`[name="${nameFieldName}"]`);
+      if (!idInput || !nameInput || !resolveFn) return;
+
+      const id = idInput.value.trim();
+      if (!id) {
+        nameInput.value = "";
+        return;
+      }
+
+      try {
+        const name = await resolveFn(id);
+        if (name) {
+          nameInput.value = name;
+        }
+      } catch (err) {
+        console.error(`[BillInwardOutwardDocApp] Error resolving name for ${idFieldName}:`, err);
+      }
+    }
+
+    // Resolution helpers missing in this form
+    async function resolveClientName(id) {
+      if (!id) return null;
+      const res = await fetchIdDescription(id, 'CLIENT');
+      return res?.ClientName || null;
+    }
+
+    async function resolveProductName(id) {
+      if (!id) return null;
+      const res = await fetchIdDescription(id, 'ProductID', "BankID='00' AND ProductTypeID='BD'");
+      return res?.ProductName || null;
+    }
+
+    async function resolveAccountName(id) {
+      if (!id) return null;
+      const res = await fetchIdDescription(id, 'ACCOUNT');
+      return res?.AccountName || null;
+    }
+
+    async function resolveApplicationName(id) {
+      if (!id) return null;
+      const BillAccountService = global.BillAccountService;
+      if (!BillAccountService?.searchApplications) return null;
+      try {
+        const resp = await BillAccountService.searchApplications(id);
+        const rows = resp?.data?.Details01 || resp?.data || [];
+        const match = (Array.isArray(rows) ? rows : [rows]).find(r => String(r.ApplicationID || r.SerialID).trim() === String(id).trim());
+        return match?.ClientName || match?.AccountName || null;
+      } catch { return null; }
+    }
+
+    async function fetchIdDescription(id, controlTypeID, advanceFilter = '') {
+      try {
+        const requestData = {
+          OurBranchID: form?.querySelector('[name="HeaderBranchID"]')?.value || "0104",
+          ControlTypeID: controlTypeID,
+          ID: id,
+          BankID: '00',
+          AdvanceFilter: advanceFilter,
+          LanguageID: 'en'
+        };
+        const envelope = global.CoreApi.makeRequestEnvelope('dbo.p_GetIDDescription', requestData);
+        const url = `${(global.Environment?.baseUrlCommon || '').replace(/\/$/, '')}/api/OldAPI`;
+        const resp = await global.CoreApi.post(url, envelope);
+        if (resp?.success && resp.data) {
+          const details = (Array.isArray(resp.data.Details01) ? resp.data.Details01[0] :
+            (Array.isArray(resp.data) ? resp.data[0] : resp.data));
+          const desc = details?.Description || details?.Name || details?.ProductName || details?.ClientName;
+          return { ClientName: desc, ProductName: desc, AccountName: desc, Description: desc };
+        }
+      } catch (err) { console.error('[BillInwardOutwardDocApp] fetchIdDescription error', err); }
+      return null;
+    }
+
+    function setFieldValue(fieldName, value) {
+      const el = form?.querySelector(`[name="${fieldName}"]`);
+      if (!el) return;
+      el.value = value ?? "";
+      // Explicitly trigger formatting if needed
+      if (el.hasAttribute('data-format-amount') && window.amountFormatter) {
+        window.amountFormatter.setup(el);
+      }
+    }
+
     attachIdFieldHandlers("HeaderBranchID", "HeaderBranchName", resolveBranchName);
     attachIdFieldHandlers("HeaderApplicationID", "HeaderApplicationName", resolveApplicationName);
     attachIdFieldHandlers("HeaderClientID", "HeaderClientName", resolveClientName);
     attachIdFieldHandlers("HeaderAccountProductID", "HeaderAccountProductName", resolveProductName);
     attachIdFieldHandlers("HeaderAccountID", "HeaderAccountName", resolveAccountName);
-    
+
+    // Default BillDate and ExpiryDueDate to today if empty (native date input format yyyy-MM-dd)
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const billDateInput = form?.querySelector('[name="BillDate"], #BillDate');
+    const dueDateInput = form?.querySelector('[name="ExpiryDueDate"], #ExpiryDueDate');
+    if (billDateInput && !billDateInput.value) billDateInput.value = todayStr;
+    if (dueDateInput && !dueDateInput.value) dueDateInput.value = todayStr;
+
+    // Additional date fields on consolidated in/out page: default to today if empty
+    const receivedDate = form?.querySelector('#ReceivedDate');
+    const letterDated = form?.querySelector('#LetterDated');
+    const acknowledgementDate = form?.querySelector('#AcknowledgementDate');
+    const partDate = form?.querySelector('#PartDate');
+    if (receivedDate && !receivedDate.value) receivedDate.value = todayStr;
+    if (letterDated && !letterDated.value) letterDated.value = todayStr;
+    if (acknowledgementDate && !acknowledgementDate.value) acknowledgementDate.value = todayStr;
+    if (partDate && !partDate.value) partDate.value = todayStr;
+
+    // Calendar toggle buttons: open native date picker if supported
+    const dateToggleButtons = form?.querySelectorAll('[data-date-toggle]');
+    dateToggleButtons?.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const fieldName = btn.getAttribute('data-date-toggle');
+        // Try name, then id, then previousElementSibling
+        let input = form?.querySelector(`[name="${fieldName}"]`);
+        if (!input) input = form?.querySelector(`#${CSS.escape(fieldName)}`);
+        if (!input && btn.previousElementSibling && btn.previousElementSibling.tagName === 'INPUT') {
+          input = btn.previousElementSibling;
+        }
+        if (input) {
+          try {
+            if (typeof input.showPicker === 'function') {
+              input.showPicker();
+              return;
+            }
+          } catch { }
+          // Fallbacks: focus and click to trigger browser picker
+          input.focus();
+          try { input.click(); } catch { }
+        }
+      });
+    });
+
+    // Auto-load Product details when AccountID is entered manually or changed
+    const headerAccountInput = form?.querySelector('[name="HeaderAccountID"]');
+    if (headerAccountInput) {
+      const triggerProductLoad = () => {
+        const accId = headerAccountInput.value.trim();
+        const clientId = form?.querySelector('[name="HeaderClientID"]')?.value || "";
+        if (accId) {
+          void onLoadAccountDetails(accId, clientId);
+        }
+      };
+      headerAccountInput.addEventListener("blur", triggerProductLoad);
+      headerAccountInput.addEventListener("change", triggerProductLoad);
+    }
+
     // Currency field handlers
     attachIdFieldHandlers("CurrencyID", "CurrencyName", resolveCurrencyName);
     attachIdFieldHandlers("MarginCurrencyID", "MarginCurrencyName", resolveCurrencyName);
@@ -1199,9 +1607,9 @@
     // The blur handlers above are already wired, so when user enters an ID and tabs out,
     // the corresponding name field will be populated automatically
     if (global.BillDiscountingAutoLoadUtil && dependenciesReady) {
-        // The existing blur handlers handle name resolution
-        // This is already sufficient for these forms' current functionality
-        console.log("[BillInwardOutwardDocApp] Auto-load utilities available for enhanced functionality");
+      // The existing blur handlers handle name resolution
+      // This is already sufficient for these forms' current functionality
+      console.log("[BillInwardOutwardDocApp] Auto-load utilities available for enhanced functionality");
     }
 
     // Existing sidebar toggle logic is in the HTML, but we could move it here if desired
@@ -1212,7 +1620,7 @@
         e.preventDefault();
         const mode = (btn.dataset.shellMode || "").toLowerCase();
         setMode(mode);
-        
+
         // UX: focus should start in ClientID when adding
         if (mode === "add") {
           setTimeout(() => {
@@ -1223,7 +1631,7 @@
     });
 
     console.log("[BillInwardOutwardDocApp] Initialization complete");
-    
+
     // **CLEAR BUTTON HANDLER**
     const clearBtn = document.querySelector('[data-submit-action="clear"]');
     if (clearBtn) {
@@ -1231,7 +1639,7 @@
       clearBtn.addEventListener("click", (e) => {
         e.preventDefault();
         console.log("[BillInwardOutwardDocApp] Clear button clicked");
-        
+
         // Clear all form fields
         const form = document.querySelector("form");
         if (form) {
@@ -1239,24 +1647,24 @@
           form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(input => {
             input.value = "";
           });
-          
+
           // Clear all select/dropdowns
           form.querySelectorAll('select').forEach(select => {
             select.selectedIndex = 0;
           });
-          
+
           // Clear all checkboxes
           form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             checkbox.checked = false;
           });
-          
+
           console.log("[BillInwardOutwardDocApp] ✅ Form cleared");
-          
+
           // Show success message
           if (typeof showToast === "function") {
             showToast("Form cleared successfully", "success");
           }
-          
+
           // Focus on first field
           setTimeout(() => {
             form.querySelector('[name="HeaderClientID"]')?.focus();
@@ -1264,7 +1672,7 @@
         }
       });
     }
-    
+
     // **CANCEL BUTTON HANDLER**
     const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
     if (cancelBtn) {
@@ -1272,7 +1680,7 @@
       cancelBtn.addEventListener("click", (e) => {
         e.preventDefault();
         console.log("[BillInwardOutwardDocApp] Cancel button clicked - clearing form");
-        
+
         // Clear all form fields (same as Clear and Refresh buttons)
         const form = document.querySelector("form");
         if (form) {
@@ -1280,24 +1688,24 @@
           form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(input => {
             input.value = "";
           });
-          
+
           // Clear all select/dropdowns
           form.querySelectorAll('select').forEach(select => {
             select.selectedIndex = 0;
           });
-          
+
           // Clear all checkboxes
           form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             checkbox.checked = false;
           });
-          
+
           console.log("[BillInwardOutwardDocApp] ✅ Form cleared via Cancel");
-          
+
           // Show success message
           if (typeof showToast === "function") {
             showToast("Form cancelled and cleared", "info");
           }
-          
+
           // Focus on first field
           setTimeout(() => {
             form.querySelector('[name="HeaderClientID"]')?.focus();
@@ -1305,7 +1713,7 @@
         }
       });
     }
-    
+
     // **IMPROVE REFRESH BUTTON** - Make it clear the form
     const refreshBtn = document.querySelector('[data-action="refresh"]');
     if (refreshBtn) {
@@ -1313,12 +1721,12 @@
       // Remove old handler by cloning the button
       const newRefreshBtn = refreshBtn.cloneNode(true);
       refreshBtn.parentNode.replaceChild(newRefreshBtn, refreshBtn);
-      
+
       newRefreshBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
         console.log("[BillInwardOutwardDocApp] Refresh button clicked - clearing form");
-        
+
         // Clear all form fields (same as Clear button)
         const form = document.querySelector("form");
         if (form) {
@@ -1326,24 +1734,24 @@
           form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(input => {
             input.value = "";
           });
-          
+
           // Clear all select/dropdowns
           form.querySelectorAll('select').forEach(select => {
             select.selectedIndex = 0;
           });
-          
+
           // Clear all checkboxes
           form.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             checkbox.checked = false;
           });
-          
+
           console.log("[BillInwardOutwardDocApp] ✅ Form cleared via Refresh");
-          
+
           // Show success message
           if (typeof showToast === "function") {
             showToast("Form refreshed", "success");
           }
-          
+
           // Focus on first field
           setTimeout(() => {
             form.querySelector('[name="HeaderClientID"]')?.focus();
@@ -1351,7 +1759,7 @@
         }
       });
     }
-    
+
     // **SAVE BUTTON HANDLER**
     const saveBtn = document.querySelector('[data-submit-action="save"]');
     if (saveBtn) {
@@ -1359,452 +1767,486 @@
       saveBtn.addEventListener("click", async (e) => {
         e.preventDefault();
         console.log("[BillInwardOutwardDocApp] Save button clicked");
-        
+
+        // Validate basic identifying fields
+        const requiredFields = ["HeaderBranchID", "HeaderClientID", "HeaderAccountID", "HeaderAccountProductID", "BillTypeID", "Amount"];
+        const missing = requiredFields.filter(f => !form?.querySelector(`[name="${f}"]`)?.value);
+        if (missing.length > 0) {
+          const msg = `Missing required fields: ${missing.join(", ")}`;
+          if (typeof setToast === "function") setToast(msg, "error");
+          else if (typeof showToast === "function") showToast(msg, "error");
+          return;
+        }
+
         try {
-          // Collect form data
+          // Construct ExtraDetails JSON as required by p_AddEditBillApplication
+          const extraDetailsObj = {
+            PresentingBank: form?.querySelector('[name="PresentingBankRef21I"]')?.value || "",
+            PresentingBankAccountID: form?.querySelector('[name="PresentingBankAccountID57A"]')?.value || "",
+            DisposalDocument: form?.querySelector('[name="DisposalDocument77B"]')?.value || "",
+            AmountClaimed: form?.querySelector('[name="AmountClaimed33A"]')?.value?.replace(/,/g, '') || "0",
+            ChargesClaimed: form?.querySelector('[name="ChargesClaimed73A"]')?.value?.replace(/,/g, '') || "0",
+            RelatedReference: form?.querySelector('[name="RelatedReference"]')?.value || "NONREF",
+            SenderToReceiverInfo: form?.querySelector('[name="SenderToReceiverInfo"]')?.value || "",
+            AdditionalInformation: ""
+          };
+
+          const todayStr = new Date().toISOString().slice(0, 10);
+
+          // Collect form data mapped to dbo.p_AddEditBillApplication parameters
           const formData = {
-            ApplicationID: form?.querySelector('[name="ApplicationID"]')?.value || "",
+            ApplicationID: form?.querySelector('[name="HeaderApplicationID"]')?.value || "0",
             OurBranchID: form?.querySelector('[name="HeaderBranchID"]')?.value || "",
             ClientID: form?.querySelector('[name="HeaderClientID"]')?.value || "",
             ProductID: form?.querySelector('[name="HeaderAccountProductID"]')?.value || "",
             AccountID: form?.querySelector('[name="HeaderAccountID"]')?.value || "",
             BDTypeID: form?.querySelector('[name="BillTypeID"]')?.value || "",
             ReferenceNumber: form?.querySelector('[name="LCPOReferenceNo"]')?.value || "",
-            Amount: form?.querySelector('[name="Amount"]')?.value || "0",
-            LocalAmount: form?.querySelector('[name="LocalAmount"]')?.value || "0",
+            Amount: form?.querySelector('[name="Amount"]')?.value?.replace(/,/g, '') || "0",
+            LocalAmount: form?.querySelector('[name="LocalAmount"]')?.value?.replace(/,/g, '') || "0",
             DrawerID: form?.querySelector('[name="DrawerID"]')?.value || "",
             PayeeID: form?.querySelector('[name="PayeeID"]')?.value || "",
             PayeeAccountID: form?.querySelector('[name="PayeeAccountID"]')?.value || "",
-            BillDate: form?.querySelector('[name="BillDate"]')?.value || "",
+            BillDate: form?.querySelector('[name="BillDate"]')?.value || todayStr,
             GracePeriod: form?.querySelector('[name="GracePeriod"]')?.value || "0",
-            DueDate: form?.querySelector('[name="DueDate"]')?.value || "",
+            DueDate: form?.querySelector('[name="ExpiryDueDate"]')?.value || todayStr,
             InterestRate: form?.querySelector('[name="InterestRate"]')?.value || "0",
             MarginTypeID: form?.querySelector('[name="MarginType"]')?.value || "",
             MarginCurrency: form?.querySelector('[name="MarginCurrency"]')?.value || "",
-            MarginAmount: form?.querySelector('[name="MarginAmountPercentage"]')?.value || "0",
+            MarginAmount: form?.querySelector('[name="MarginAmountPercentage"]')?.value?.replace(/,/g, '') || "0",
             MarginAccount: form?.querySelector('[name="MarginAccountID"]')?.value || "",
             CreditAccountID: form?.querySelector('[name="CreditAccountID"]')?.value || "",
             OverdueAccountID: form?.querySelector('[name="OverdueAccountID"]')?.value || "",
-            Remarks: form?.querySelector('[name="Remarks"]')?.value || "",
-            BDApplStatusID: form?.querySelector('[name="ApplicationStatus"]')?.value || "",
-            RejectedReason: form?.querySelector('[name="RejectReason"]')?.value || "",
-            CreatedBy: form?.querySelector('[name="CreatedBy"]')?.value || "",
-            CreatedOn: form?.querySelector('[name="CreatedOn"]')?.value || "",
-            ModifiedBy: form?.querySelector('[name="ModifiedBy"]')?.value || "",
-            ModifiedOn: form?.querySelector('[name="ModifiedOn"]')?.value || "",
-            SupervisedBy: form?.querySelector('[name="ApprovedBy"]')?.value || "",
-            SupervisedOn: form?.querySelector('[name="ApprovedOn"]')?.value || "",
-            UpdateCount: "0",
-            SerialID: "0",
+            Remarks: form?.querySelector('[name="ApplicationRemarks"]')?.value || "",
+            BDApplStatusID: "P",
+            RejectedReason: "",
+            CreatedBy: global.AuthService?.getOperatorID() || "SYS",
+            CreatedOn: null,
+            ModifiedBy: null,
+            ModifiedOn: null,
+            SupervisedBy: null,
+            SupervisedOn: null,
+            UpdateCount: 1, // Default for new
+            SerialID: 0,
             LCClientID: form?.querySelector('[name="LCPOClientID"]')?.value || "",
             LCReferenceNo: form?.querySelector('[name="LCPOReferenceNo"]')?.value || "",
             CurrencyID: form?.querySelector('[name="CurrencyID"]')?.value || "",
             FxPermitNumber: form?.querySelector('[name="FXPermitNumber"]')?.value || "",
-            ExchangeRate: form?.querySelector('[name="ExchangeRate"]')?.value || "0",
-            AccountMarginAmount: form?.querySelector('[name="AccountMarginAmount"]')?.value || "0",
-            LocalCurrencyEquivalent: "",
-            OutstandingAmount: form?.querySelector('[name="OutstandingContractAmount"]')?.value || "0",
-            DebitAccountID: form?.querySelector('[name="DebitAccountID"]')?.value || "",
-            DiscrepancyRemarks: form?.querySelector('[name="DiscrepancyRemarks"]')?.value || "",
-            ExtraDetails: ""
+            ExchangeRate: form?.querySelector('[name="ExchangeRate"]')?.value || "1",
+            AccountMarginAmount: form?.querySelector('[name="AccountMarginAmount"]')?.value?.replace(/,/g, '') || "0",
+            LocalCurrencyEquivalent: null,
+            OutstandingAmount: null,
+            DebitAccountID: form?.querySelector('[name="CreditDebitAccount"]')?.value || "",
+            DiscrepancyRemarks: form?.querySelector('[name="Discrepancies771"]')?.value || "",
+            ExtraDetails: JSON.stringify(extraDetailsObj)
           };
-          
-          console.log("[BillInwardOutwardDocApp] Form data collected:", formData);
-          
+
+          console.log("[BillInwardOutwardDocApp] Submitting form data:", formData);
+
           // Build API request
           const apiRequest = {
             RequestID: "dbo.p_AddEditBillApplication",
             FormId: "dbo.p_AddEditBillApplication",
             RequestData: formData,
-            RequestTime: new Date().toLocaleString('en-US', { 
-              year: 'numeric', 
-              month: '2-digit', 
-              day: '2-digit',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: false 
-            }).replace(',', ''),
+            RequestTime: new Date().toISOString(),
             AppName: "PROJECT_KAIRO",
             Checksum: ""
           };
-          
+
           console.log("[BillInwardOutwardDocApp] Sending API request:", apiRequest);
-          
+
           // Call API - adjust endpoint as needed
           const CoreApi = global.CoreApi || window.CoreApi;
-          if (!CoreApi) {
-            throw new Error("CoreApi not available");
-          }
-          
+          if (!CoreApi) throw new Error("CoreApi not available");
+
           const response = await CoreApi.post("/api/OldAPI", apiRequest);
           console.log("[BillInwardOutwardDocApp] Save response:", response);
-          
+
           if (response?.success) {
             console.log("[BillInwardOutwardDocApp] ✅ Save successful!");
-            if (typeof showToast === "function") {
-              showToast("Bill Application saved successfully!", "success");
+            const savedApplicationId = response?.data?.ApplicationID || response?.data?.SerialID || formData.ApplicationID;
+
+            if (typeof setToast === "function") setToast(`Application saved successfully. ID: ${savedApplicationId}`, "success");
+            else if (typeof showToast === "function") showToast("Bill Application saved successfully!", "success");
+
+            const appIdField = form?.querySelector('[name="ApplicationID"]');
+            if (appIdField && (!appIdField.value || appIdField.value === "0")) {
+              appIdField.value = savedApplicationId;
             }
-            
-            // Reload the saved data immediately
-            console.log("[BillInwardOutwardDocApp] Reloading saved data...");
-            
-            // Get the ApplicationID (either from response or form)
-            const savedApplicationId = response?.data?.ApplicationID || 
-                                      response?.data?.SerialID || 
-                                      formData.ApplicationID;
-            
-            if (savedApplicationId) {
-              // Set the ApplicationID in the form if it's a new record
-              const appIdField = form?.querySelector('[name="ApplicationID"]');
-              if (appIdField && !appIdField.value) {
-                appIdField.value = savedApplicationId;
-              }
-              
-              // Reload the application data
-              setTimeout(async () => {
-                try {
+
+            // Reload data and switch mode
+            setTimeout(async () => {
+              try {
+                if (typeof onLoadBillApplication === "function") {
                   await onLoadBillApplication();
                   console.log("[BillInwardOutwardDocApp] ✅ Data reloaded successfully!");
-                  
-                  // Switch to edit/view mode
-                  setMode("edit");
-                } catch (reloadError) {
-                  console.error("[BillInwardOutwardDocApp] Error reloading data:", reloadError);
+                  if (typeof setMode === "function") setMode("edit");
                 }
-              }, 500);
-            }
+              } catch (reloadErr) {
+                console.error("[BillInwardOutwardDocApp] Reload error:", reloadErr);
+              }
+            }, 500);
           } else {
             throw new Error(response?.message || "Save failed");
           }
-          
         } catch (error) {
           console.error("[BillInwardOutwardDocApp] ❌ Save error:", error);
-          if (typeof showToast === "function") {
-            showToast("Error saving: " + error.message, "error");
-          }
+          const errorMsg = "Error saving: " + (error.message || "Unknown error");
+          if (typeof setToast === "function") setToast(errorMsg, "error");
+          else if (typeof showToast === "function") showToast(errorMsg, "error");
         }
       });
     }
-    
-    // **EVENT DELEGATION APPROACH**
-    // Attach handlers to FORM instead of inputs - immune to element replacement
-    setTimeout(() => {
-      console.log("[BillInwardOutwardDocApp] ===== EVENT DELEGATION START =====");
-      
-      const targetForm = document.querySelector("form");
-      if (!targetForm) {
-        console.error("[BillInwardOutwardDocApp] Form not found!");
+  }
+
+  // **EVENT DELEGATION APPROACH**
+  // Attach handlers to FORM instead of inputs - immune to element replacement
+  setTimeout(() => {
+    console.log("[BillInwardOutwardDocApp] ===== EVENT DELEGATION START =====");
+
+    const targetForm = document.querySelector("form");
+    if (!targetForm) {
+      console.error("[BillInwardOutwardDocApp] Form not found!");
+      return;
+    }
+
+    console.log("[BillInwardOutwardDocApp] Attaching delegated event listeners to FORM");
+
+    // Branch lookup handler
+    const handleBranchLookup = async (branchIdInput) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 BRANCH LOOKUP TRIGGERED");
+      const branchId = (branchIdInput.value || "").trim();
+      console.log("[BillInwardOutwardDocApp] BranchID value:", branchId);
+      console.log("[BillInwardOutwardDocApp] Input field name:", branchIdInput.name);
+
+      if (!branchId) {
+        console.log("[BillInwardOutwardDocApp] Empty branchId, skipping");
         return;
       }
-      
-      console.log("[BillInwardOutwardDocApp] Attaching delegated event listeners to FORM");
-      
-      // Branch lookup handler
-      const handleBranchLookup = async (branchIdInput) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 BRANCH LOOKUP TRIGGERED");
-        const branchId = (branchIdInput.value || "").trim();
-        console.log("[BillInwardOutwardDocApp] BranchID value:", branchId);
-        console.log("[BillInwardOutwardDocApp] Input field name:", branchIdInput.name);
-        
-        if (!branchId) {
-          console.log("[BillInwardOutwardDocApp] Empty branchId, skipping");
-          return;
+
+      try {
+        console.log("[BillInwardOutwardDocApp] Calling searchBranches with ID:", branchId);
+        const result = await global.BillAccountService.searchBranches(branchId);
+        console.log("[BillInwardOutwardDocApp] ✅ AWAIT COMPLETED!");
+        console.log("[BillInwardOutwardDocApp] Raw API result:", result);
+        console.log("[BillInwardOutwardDocApp] Result type:", typeof result);
+        console.log("[BillInwardOutwardDocApp] Result keys:", result ? Object.keys(result) : "null");
+
+        // Try multiple possible response structures (like bill-account-application.js does)
+        let branches = [];
+
+        if (result?.data && typeof result.data === 'object') {
+          // Try common array properties
+          branches = result.data.Details01 || result.data.Details || result.data.TableResults ||
+            result.data.Result || result.data.Results || result.data || [];
+          console.log("[BillInwardOutwardDocApp] Extracted from result.data, length:", Array.isArray(branches) ? branches.length : "not array");
         }
-        
-        try {
-          console.log("[BillInwardOutwardDocApp] Calling searchBranches with ID:", branchId);
-          const result = await global.BillAccountService.searchBranches(branchId);
-          console.log("[BillInwardOutwardDocApp] ✅ AWAIT COMPLETED!");
-          console.log("[BillInwardOutwardDocApp] Raw API result:", result);
-          console.log("[BillInwardOutwardDocApp] Result type:", typeof result);
-          console.log("[BillInwardOutwardDocApp] Result keys:", result ? Object.keys(result) : "null");
-          
-          // Try multiple possible response structures (like bill-account-application.js does)
-          let branches = [];
-          
-          if (result?.data && typeof result.data === 'object') {
-            // Try common array properties
-            branches = result.data.Details01 || result.data.Details || result.data.TableResults || 
-                      result.data.Result || result.data.Results || result.data || [];
-            console.log("[BillInwardOutwardDocApp] Extracted from result.data, length:", Array.isArray(branches) ? branches.length : "not array");
+
+        // If Details is a single object, wrap it in array
+        if (!Array.isArray(branches) || branches.length === 0) {
+          if (result?.data?.Details && typeof result.data.Details === 'object' && !Array.isArray(result.data.Details)) {
+            branches = [result.data.Details];
+            console.log("[BillInwardOutwardDocApp] Wrapped single Details object");
+          } else if (result?.Details && typeof result.Details === 'object') {
+            branches = Array.isArray(result.Details) ? result.Details : [result.Details];
+            console.log("[BillInwardOutwardDocApp] Used top-level Details");
           }
-          
-          // If Details is a single object, wrap it in array
-          if (!Array.isArray(branches) || branches.length === 0) {
-            if (result?.data?.Details && typeof result.data.Details === 'object' && !Array.isArray(result.data.Details)) {
-              branches = [result.data.Details];
-              console.log("[BillInwardOutwardDocApp] Wrapped single Details object");
-            } else if (result?.Details && typeof result.Details === 'object') {
-              branches = Array.isArray(result.Details) ? result.Details : [result.Details];
-              console.log("[BillInwardOutwardDocApp] Used top-level Details");
-            }
+        }
+
+        console.log("[BillInwardOutwardDocApp] Got branches:", branches.length);
+        console.log("[BillInwardOutwardDocApp] Branches array:", branches);
+
+        if (branches.length > 0) {
+          console.log("[BillInwardOutwardDocApp] First branch:", branches[0]);
+          console.log("[BillInwardOutwardDocApp] Looking for OurBranchID:", branchId);
+        }
+
+        // Find match - try multiple property names like bill-account-application.js
+        const match = branches.find(b => {
+          const candidate = String(b?.BranchID ?? b?.branchId ?? b?.BranchId ?? b?.BRANCHID ?? b?.OurBranchID ?? b?.ourBranchId ?? '').trim();
+          console.log("[BillInwardOutwardDocApp] Comparing:", candidate, "===", branchId);
+          return candidate === branchId;
+        }) || branches[0]; // Fallback to first result if no exact match
+
+        console.log("[BillInwardOutwardDocApp] Match found?", !!match, match);
+
+        if (match) {
+          // Find the corresponding BranchName field
+          let nameField;
+
+          if (branchIdInput.name === 'HeaderBranchID') {
+            // For HeaderBranchID, find HeaderBranchName
+            nameField = targetForm.querySelector('[name="HeaderBranchName"]');
+            console.log("[BillInwardOutwardDocApp] Looking for HeaderBranchName field, found?", !!nameField);
+          } else {
+            // For BranchID, find BranchName
+            nameField = targetForm.querySelector('[name="BranchName"]');
+            console.log("[BillInwardOutwardDocApp] Looking for BranchName field, found?", !!nameField);
           }
-          
-          console.log("[BillInwardOutwardDocApp] Got branches:", branches.length);
-          console.log("[BillInwardOutwardDocApp] Branches array:", branches);
-          
-          if (branches.length > 0) {
-            console.log("[BillInwardOutwardDocApp] First branch:", branches[0]);
-            console.log("[BillInwardOutwardDocApp] Looking for OurBranchID:", branchId);
-          }
-          
-          // Find match - try multiple property names like bill-account-application.js
-          const match = branches.find(b => {
-            const candidate = String(b?.BranchID ?? b?.branchId ?? b?.BranchId ?? b?.BRANCHID ?? b?.OurBranchID ?? b?.ourBranchId ?? '').trim();
-            console.log("[BillInwardOutwardDocApp] Comparing:", candidate, "===", branchId);
-            return candidate === branchId;
-          }) || branches[0]; // Fallback to first result if no exact match
-          
-          console.log("[BillInwardOutwardDocApp] Match found?", !!match, match);
-          
-          if (match) {
-            // Find the corresponding BranchName field
-            let nameField;
-            
-            if (branchIdInput.name === 'HeaderBranchID') {
-              // For HeaderBranchID, find HeaderBranchName
-              nameField = targetForm.querySelector('[name="HeaderBranchName"]');
-              console.log("[BillInwardOutwardDocApp] Looking for HeaderBranchName field, found?", !!nameField);
-            } else {
-              // For BranchID, find BranchName
-              nameField = targetForm.querySelector('[name="BranchName"]');
-              console.log("[BillInwardOutwardDocApp] Looking for BranchName field, found?", !!nameField);
-            }
-            
-            if (nameField) {
-              // Try multiple name properties
-              const branchName = match.BranchName || match.branchName || match.Name || match.name || "";
-              nameField.value = branchName;
-              console.log("[BillInwardOutwardDocApp] ✅ SET BranchName:", branchName);
-              
-              // Show success toast
-              if (typeof showToast === "function") {
-                showToast("Branch loaded: " + branchName, "success");
-              }
-            } else {
-              console.warn("[BillInwardOutwardDocApp] ❌ BranchName field not found!");
+
+          if (nameField) {
+            // Try multiple name properties
+            const branchName = match.BranchName || match.branchName || match.Name || match.name || "";
+            nameField.value = branchName;
+            console.log("[BillInwardOutwardDocApp] ✅ SET BranchName:", branchName);
+
+            // Show success toast
+            if (typeof showToast === "function") {
+              showToast("Branch loaded: " + branchName, "success");
             }
           } else {
-            console.warn("[BillInwardOutwardDocApp] ❌ No match for:", branchId);
-            if (typeof showToast === "function") {
-              showToast("Branch not found: " + branchId, "error");
+            console.warn("[BillInwardOutwardDocApp] ❌ BranchName field not found!");
+          }
+        } else {
+          console.warn("[BillInwardOutwardDocApp] ❌ No match for:", branchId);
+          if (typeof showToast === "function") {
+            showToast("Branch not found: " + branchId, "error");
+          }
+        }
+      } catch (e) {
+        console.error("[BillInwardOutwardDocApp] ❌❌❌ CAUGHT ERROR:", e);
+        console.error("[BillInwardOutwardDocApp] Error message:", e?.message);
+        console.error("[BillInwardOutwardDocApp] Error stack:", e?.stack);
+      }
+
+      console.log("[BillInwardOutwardDocApp] 🏁 HANDLER FINISHED");
+    };
+
+    // DELEGATED EVENT LISTENERS on FORM
+    // These work even if input elements are replaced/recreated
+
+    // Capture all focusout events
+    targetForm.addEventListener('focusout', (e) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 FORM FOCUSOUT - target:", e.target.name || "<empty string>");
+
+      if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
+        console.log("[BillInwardOutwardDocApp] ✅ BranchID focusout detected!");
+        handleBranchLookup(e.target);
+      }
+    }, true); // Capture phase
+
+    // Capture all blur events
+    targetForm.addEventListener('blur', (e) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 FORM BLUR - target:", e.target.name || "<empty string>");
+
+      if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
+        console.log("[BillInwardOutwardDocApp] ✅ BranchID blur detected!");
+        handleBranchLookup(e.target);
+      }
+    }, true); // Capture phase
+
+    // Capture all change events
+    targetForm.addEventListener('change', (e) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 FORM CHANGE - target:", e.target.name || "<empty string>");
+
+      if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
+        console.log("[BillInwardOutwardDocApp] ✅ BranchID change detected!");
+        handleBranchLookup(e.target);
+      }
+    }, true);
+
+    // Capture all input events
+    targetForm.addEventListener('input', (e) => {
+      if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 FORM INPUT - BranchID value:", e.target.value);
+      }
+    }, true);
+
+    // Capture all keydown events
+    targetForm.addEventListener('keydown', (e) => {
+      if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 FORM KEYDOWN - key:", e.key, "value:", e.target.value);
+
+        if (e.key === 'Tab' || e.key === 'Enter') {
+          console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on BranchID!");
+          setTimeout(() => handleBranchLookup(e.target), 50);
+        }
+      }
+
+      // ClientID - Move to AccountID after population
+      if (e.target.name === 'HeaderClientID' && (e.key === 'Tab' || e.key === 'Enter')) {
+        console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on ClientID!");
+        setTimeout(async () => {
+          await handleClientLookup(e.target);
+          // Move focus to AccountID
+          targetForm.querySelector('[name="HeaderAccountID"]')?.focus();
+        }, 50);
+      }
+
+      // AccountID - Move to ProductID after population
+      if (e.target.name === 'HeaderAccountID' && (e.key === 'Tab' || e.key === 'Enter')) {
+        console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on AccountID!");
+        setTimeout(async () => {
+          await handleAccountLookup(e.target);
+          // Move focus to ProductID
+          targetForm.querySelector('[name="HeaderAccountProductID"]')?.focus();
+        }, 50);
+      }
+
+      // ProductID - Populate ProductName
+      if (e.target.name === 'HeaderAccountProductID' && (e.key === 'Tab' || e.key === 'Enter')) {
+        console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on ProductID!");
+        setTimeout(() => handleProductLookup(e.target), 50);
+      }
+
+      if (e.target.name === 'ApplicationID' && e.key === 'Enter') {
+        console.log("[BillInwardOutwardDocApp] ✅ Enter on ApplicationID!");
+        e.preventDefault();
+        void onLoadBillApplication();
+      }
+    }, true);
+
+    // ClientID lookup handler
+    const handleClientLookup = async (clientIdInput) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 CLIENT LOOKUP TRIGGERED");
+      const clientId = (clientIdInput.value || "").trim();
+
+      if (!clientId) return;
+
+      try {
+        console.log("[BillInwardOutwardDocApp] Calling searchClients with ID:", clientId);
+        // Assuming similar service exists - adjust as needed
+        const result = await global.BillAccountService.searchClients?.(clientId);
+
+        if (result?.data) {
+          const clients = Array.isArray(result.data) ? result.data : [result.data];
+          const match = clients.find(c => c.ClientID === clientId) || clients[0];
+
+          if (match) {
+            const nameField = targetForm.querySelector('[name="HeaderClientName"]');
+            if (nameField) {
+              nameField.value = match.ClientName || match.Name || "";
+              console.log("[BillInwardOutwardDocApp] ✅ SET ClientName:", match.ClientName);
             }
           }
-        } catch (e) {
-          console.error("[BillInwardOutwardDocApp] ❌❌❌ CAUGHT ERROR:", e);
-          console.error("[BillInwardOutwardDocApp] Error message:", e?.message);
-          console.error("[BillInwardOutwardDocApp] Error stack:", e?.stack);
         }
-        
-        console.log("[BillInwardOutwardDocApp] 🏁 HANDLER FINISHED");
-      };
-      
-      // DELEGATED EVENT LISTENERS on FORM
-      // These work even if input elements are replaced/recreated
-      
-      // Capture all focusout events
-      targetForm.addEventListener('focusout', (e) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 FORM FOCUSOUT - target:", e.target.name || "<empty string>");
-        
-        if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
-          console.log("[BillInwardOutwardDocApp] ✅ BranchID focusout detected!");
-          handleBranchLookup(e.target);
-        }
-      }, true); // Capture phase
-      
-      // Capture all blur events
-      targetForm.addEventListener('blur', (e) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 FORM BLUR - target:", e.target.name || "<empty string>");
-        
-        if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
-          console.log("[BillInwardOutwardDocApp] ✅ BranchID blur detected!");
-          handleBranchLookup(e.target);
-        }
-      }, true); // Capture phase
-      
-      // Capture all change events
-      targetForm.addEventListener('change', (e) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 FORM CHANGE - target:", e.target.name || "<empty string>");
-        
-        if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
-          console.log("[BillInwardOutwardDocApp] ✅ BranchID change detected!");
-          handleBranchLookup(e.target);
-        }
-      }, true);
-      
-      // Capture all input events
-      targetForm.addEventListener('input', (e) => {
-        if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 FORM INPUT - BranchID value:", e.target.value);
-        }
-      }, true);
-      
-      // Capture all keydown events
-      targetForm.addEventListener('keydown', (e) => {
-        if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 FORM KEYDOWN - key:", e.key, "value:", e.target.value);
-          
-          if (e.key === 'Tab' || e.key === 'Enter') {
-            console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on BranchID!");
-            setTimeout(() => handleBranchLookup(e.target), 50);
+      } catch (e) {
+        console.error("[BillInwardOutwardDocApp] Client lookup error:", e);
+      }
+    };
+
+    // AccountID lookup handler
+    const handleAccountLookup = async (accountIdInput) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 ACCOUNT LOOKUP TRIGGERED");
+      const accountId = (accountIdInput.value || "").trim();
+
+      if (!accountId) return;
+
+      try {
+        console.log("[BillInwardOutwardDocApp] Calling searchAccounts with ID:", accountId);
+        const result = await global.BillAccountService.searchAccounts?.(accountId);
+
+        if (result?.data) {
+          // Normalize result array as done in other handlers (handleBranchLookup)
+          let accounts = [];
+          if (result?.data && typeof result.data === 'object') {
+            accounts = result.data.Details01 || result.data.Details || result.data.TableResults || result.data.Result || result.data.Results || result.data || [];
+          }
+          if (!Array.isArray(accounts)) accounts = [accounts];
+          const match = accounts.find(a => String(a?.AccountID ?? a?.accountId ?? a?.AccountId ?? '').trim() === accountId) || accounts[0];
+
+          if (match) {
+            const nameField = targetForm.querySelector('[name="HeaderAccountName"]');
+            if (nameField) {
+              nameField.value = match.AccountName || match.accountName || match.Name || match.Description || "";
+              console.log("[BillInwardOutwardDocApp] ✅ SET AccountName:", match.AccountName);
+            }
+            // If product info is present on the account record, set it immediately
+            const mProdId = match.ProductID || match.ProductId || match.AccountProductID || match.AccountProductId;
+            const mProdName = match.ProductName || match.AccountProductName || match.ProductDesc || match.Description;
+            if (mProdId) setFieldValue('HeaderAccountProductID', mProdId);
+            if (mProdName) setFieldValue('HeaderAccountProductName', mProdName);
+            if (mProdId || mProdName) {
+              try {
+                const toastMsg = mProdName ? `Product loaded: ${mProdName}` : "Product loaded";
+                if (typeof showToast === "function") showToast(toastMsg, "success");
+                else if (typeof setToast === "function") setToast(toastMsg, "success");
+              } catch { }
+            }
+            // Trigger Product auto-load after account is resolved
+            const clientId = targetForm.querySelector('[name="HeaderClientID"]')?.value || "";
+            void onLoadAccountDetails(accountId, clientId);
           }
         }
-        
-        // ClientID - Move to AccountID after population
-        if (e.target.name === 'HeaderClientID' && (e.key === 'Tab' || e.key === 'Enter')) {
-          console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on ClientID!");
-          setTimeout(async () => {
-            await handleClientLookup(e.target);
-            // Move focus to AccountID
-            targetForm.querySelector('[name="HeaderAccountID"]')?.focus();
-          }, 50);
-        }
-        
-        // AccountID - Move to ProductID after population
-        if (e.target.name === 'HeaderAccountID' && (e.key === 'Tab' || e.key === 'Enter')) {
-          console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on AccountID!");
-          setTimeout(async () => {
-            await handleAccountLookup(e.target);
-            // Move focus to ProductID
-            targetForm.querySelector('[name="HeaderAccountProductID"]')?.focus();
-          }, 50);
-        }
-        
-        // ProductID - Populate ProductName
-        if (e.target.name === 'HeaderAccountProductID' && (e.key === 'Tab' || e.key === 'Enter')) {
-          console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on ProductID!");
-          setTimeout(() => handleProductLookup(e.target), 50);
-        }
-        
-        if (e.target.name === 'ApplicationID' && e.key === 'Enter') {
-          console.log("[BillInwardOutwardDocApp] ✅ Enter on ApplicationID!");
-          e.preventDefault();
-          void onLoadBillApplication();
-        }
-      }, true);
-      
-      // ClientID lookup handler
-      const handleClientLookup = async (clientIdInput) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 CLIENT LOOKUP TRIGGERED");
-        const clientId = (clientIdInput.value || "").trim();
-        
-        if (!clientId) return;
-        
-        try {
-          console.log("[BillInwardOutwardDocApp] Calling searchClients with ID:", clientId);
-          // Assuming similar service exists - adjust as needed
-          const result = await global.BillAccountService.searchClients?.(clientId);
-          
-          if (result?.data) {
-            const clients = Array.isArray(result.data) ? result.data : [result.data];
-            const match = clients.find(c => c.ClientID === clientId) || clients[0];
-            
-            if (match) {
-              const nameField = targetForm.querySelector('[name="HeaderClientName"]');
-              if (nameField) {
-                nameField.value = match.ClientName || match.Name || "";
-                console.log("[BillInwardOutwardDocApp] ✅ SET ClientName:", match.ClientName);
-              }
+      } catch (e) {
+        console.error("[BillInwardOutwardDocApp] Account lookup error:", e);
+      }
+    };
+
+    // ProductID lookup handler
+    const handleProductLookup = async (productIdInput) => {
+      console.log("[BillInwardOutwardDocApp] 🔥 PRODUCT LOOKUP TRIGGERED");
+      const productId = (productIdInput.value || "").trim();
+
+      if (!productId) return;
+
+      try {
+        console.log("[BillInwardOutwardDocApp] Calling searchProducts with ID:", productId);
+        const result = await global.BillAccountService.searchProducts?.(productId);
+
+        if (result?.data) {
+          // Normalize result array similar to branch/account
+          let products = [];
+          if (result?.data && typeof result.data === 'object') {
+            products = result.data.Details01 || result.data.Details || result.data.TableResults || result.data.Result || result.data.Results || result.data || [];
+          }
+          if (!Array.isArray(products)) products = [products];
+          const match = products.find(p => String(p?.ProductID ?? p?.ProductId ?? p?.productId ?? '').trim() === productId) || products[0];
+
+          if (match) {
+            const nameField = targetForm.querySelector('[name="HeaderAccountProductName"]');
+            if (nameField) {
+              nameField.value = match.ProductName || match.productName || match.AccountProductName || match.Description || match.Name || "";
+              console.log("[BillInwardOutwardDocApp] ✅ SET ProductName:", nameField.value);
+              // Toast on manual ProductID resolution
+              try {
+                const toastMsg = nameField.value ? `Product loaded: ${nameField.value}` : "Product loaded";
+                if (typeof showToast === "function") showToast(toastMsg, "success");
+                else if (typeof setToast === "function") setToast(toastMsg, "success");
+              } catch { }
             }
           }
-        } catch (e) {
-          console.error("[BillInwardOutwardDocApp] Client lookup error:", e);
         }
-      };
-      
-      // AccountID lookup handler
-      const handleAccountLookup = async (accountIdInput) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 ACCOUNT LOOKUP TRIGGERED");
-        const accountId = (accountIdInput.value || "").trim();
-        
-        if (!accountId) return;
-        
-        try {
-          console.log("[BillInwardOutwardDocApp] Calling searchAccounts with ID:", accountId);
-          const result = await global.BillAccountService.searchAccounts?.(accountId);
-          
-          if (result?.data) {
-            const accounts = Array.isArray(result.data) ? result.data : [result.data];
-            const match = accounts.find(a => a.AccountID === accountId) || accounts[0];
-            
-            if (match) {
-              const nameField = targetForm.querySelector('[name="HeaderAccountName"]');
-              if (nameField) {
-                nameField.value = match.AccountName || match.Name || "";
-                console.log("[BillInwardOutwardDocApp] ✅ SET AccountName:", match.AccountName);
-              }
-            }
-          }
-        } catch (e) {
-          console.error("[BillInwardOutwardDocApp] Account lookup error:", e);
-        }
-      };
-      
-      // ProductID lookup handler
-      const handleProductLookup = async (productIdInput) => {
-        console.log("[BillInwardOutwardDocApp] 🔥 PRODUCT LOOKUP TRIGGERED");
-        const productId = (productIdInput.value || "").trim();
-        
-        if (!productId) return;
-        
-        try {
-          console.log("[BillInwardOutwardDocApp] Calling searchProducts with ID:", productId);
-          const result = await global.BillAccountService.searchProducts?.(productId);
-          
-          if (result?.data) {
-            const products = Array.isArray(result.data) ? result.data : [result.data];
-            const match = products.find(p => p.ProductID === productId) || products[0];
-            
-            if (match) {
-              const nameField = targetForm.querySelector('[name="HeaderAccountProductName"]');
-              if (nameField) {
-                nameField.value = match.ProductName || match.Name || "";
-                console.log("[BillInwardOutwardDocApp] ✅ SET ProductName:", match.ProductName);
-              }
-            }
-          }
-        } catch (e) {
-          console.error("[BillInwardOutwardDocApp] Product lookup error:", e);
-        }
-      };
-      
-      // Capture focus events for debugging
-      targetForm.addEventListener('focus', (e) => {
-        if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 FORM FOCUS - BranchID focused");
-        }
-      }, true);
-      
-      // Blur handlers for auto-population
-      targetForm.addEventListener('blur', (e) => {
-        if (e.target.name === 'ApplicationID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 ApplicationID blur detected!");
-          void onLoadBillApplication();
-        }
-        
-        // ClientID blur - populate ClientName
-        if (e.target.name === 'HeaderClientID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 ClientID blur detected!");
-          setTimeout(() => handleClientLookup(e.target), 50);
-        }
-        
-        // AccountID blur - populate AccountName
-        if (e.target.name === 'HeaderAccountID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 AccountID blur detected!");
-          setTimeout(() => handleAccountLookup(e.target), 50);
-        }
-        
-        // ProductID blur - populate ProductName
-        if (e.target.name === 'HeaderAccountProductID') {
-          console.log("[BillInwardOutwardDocApp] 🔥 ProductID blur detected!");
-          setTimeout(() => handleProductLookup(e.target), 50);
-        }
-      }, true);
-      
-      console.log("[BillInwardOutwardDocApp] ✅ EVENT DELEGATION ATTACHED TO FORM");
-      console.log("[BillInwardOutwardDocApp] ===== EVENT DELEGATION END =====");
-    }, 1500);
-  }
+      } catch (e) {
+        console.error("[BillInwardOutwardDocApp] Product lookup error:", e);
+      }
+    };
+
+    // Capture focus events for debugging
+    targetForm.addEventListener('focus', (e) => {
+      if (e.target.name === 'BranchID' || e.target.name === 'HeaderBranchID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 FORM FOCUS - BranchID focused");
+      }
+    }, true);
+
+    // Blur handlers for auto-population
+    targetForm.addEventListener('blur', (e) => {
+      if (e.target.name === 'ApplicationID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 ApplicationID blur detected!");
+        void onLoadBillApplication();
+      }
+
+      // ClientID blur - populate ClientName
+      if (e.target.name === 'HeaderClientID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 ClientID blur detected!");
+        setTimeout(() => handleClientLookup(e.target), 50);
+      }
+
+      // AccountID blur - populate AccountName
+      if (e.target.name === 'HeaderAccountID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 AccountID blur detected!");
+        setTimeout(() => handleAccountLookup(e.target), 50);
+      }
+
+      // ProductID blur - populate ProductName
+      if (e.target.name === 'HeaderAccountProductID') {
+        console.log("[BillInwardOutwardDocApp] 🔥 ProductID blur detected!");
+        setTimeout(() => handleProductLookup(e.target), 50);
+      }
+    }, true);
+
+    console.log("[BillInwardOutwardDocApp] ✅ EVENT DELEGATION ATTACHED TO FORM");
+    console.log("[BillInwardOutwardDocApp] ===== EVENT DELEGATION END =====");
+  }, 1500);
 
 })(window);

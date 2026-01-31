@@ -152,6 +152,23 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load temp image service (Photo & Signature uploads)
+   * @returns {Promise} Resolves when temp image service is loaded
+   */
+  async function loadTempImageService() {
+    await loadCore();
+    await loadScript(assetUrl('services/client/tempImageService.js'));
+  }
+
+  /**
+   * Load file service (Base64 conversions, file handling)
+   * @returns {Promise} Resolves when file service is loaded
+   */
+  async function loadFileService() {
+    return loadScript(assetUrl('services/shared/fileService.js'));
+  }
+
+  /**
    * Load lookup service
    * @returns {Promise} Resolves when lookup service is loaded
    */
@@ -301,6 +318,15 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load exit type service
+   * @returns {Promise} Resolves when exit type service is loaded
+   */
+  async function loadExitTypeService() {
+    await loadCore();
+    await loadScript(assetUrl('services/microfinance/exitTypeService.js'));
+  }
+
+  /**
    * Load unlock system record locks service
    * @returns {Promise} Resolves when unlock service is loaded
    */
@@ -420,8 +446,8 @@ async function loadBaseRatesService() {
       try {
         // Some branches use a hyphenated folder name.
         await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
-      } catch (e) {
-        // Singular folder name used in newer implementations
+      } catch (error2) {
+        // Some branches use a singular folder name.
         await loadScript(assetUrl('services/otherModuleService/otherModuleService.js'));
       }
     }
@@ -574,12 +600,12 @@ async function loadBaseRatesService() {
   }
 
   /**
-   * Load collateral service
-   * @returns {Promise} Resolves when collateral service is loaded
+   * Load branches service (branchesService.js)
+   * @returns {Promise}
    */
-  async function loadCollateralService() {
+  async function loadBranchesService() {
     await loadCore();
-    await loadScript('/assets/js/services/collateral/collateralService.js');
+    await loadScript(assetUrl('services/branchesService.js'));
   }
 
   /**
@@ -596,36 +622,12 @@ async function loadBaseRatesService() {
   }
 
   /**
-   * Load UI components
-   * @param {string[]} components - Array of component names
-   * @returns {Promise} Resolves when all components are loaded
-   */
-
-  /**
    * Load fixed assets service
    * @returns {Promise} Resolves when fixed assets service is loaded
    */
   async function loadFixedAssetsService() {
     await loadCore();
     await loadScript(assetUrl('services/fixedAssets/fixedAssetsService.js'));
-  }
-
-  /**
-   * Load group insurance type service
-   * @returns {Promise} Resolves when group insurance type service is loaded
-   */
-  async function loadGroupInsuranceTypeService() {
-    await loadCore();
-    await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
-  }
-
-  /**
-   * Load general ledger service
-   * @returns {Promise} Resolves when general ledger service is loaded
-   */
-  async function loadGeneralLedgerService() {
-    await loadCore();
-    await loadScript(assetUrl('services/generalLedger/generalLedgerService.js'));
   }
 
   async function loadUIComponents(components = []) {
@@ -676,6 +678,8 @@ async function loadBaseRatesService() {
     loadAuthService,
     loadClientService,
     loadClientDocumentService,
+    loadTempImageService,
+    loadFileService,
     loadBillAccountService,
     loadLookupService,
     loadCustomCodesLookUPSERCH,
@@ -688,6 +692,7 @@ async function loadBaseRatesService() {
     loadLoansService,
     loadCustomerBalanceService,
     loadSystemBranchesService,
+    loadBranchesService,
     loadLimitsCollateralService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
@@ -714,7 +719,6 @@ async function loadBaseRatesService() {
     loadTransactionSupervisionService,
     loadChargeService,
     loadOverdraftService,
-    loadSystemAuditService,
     loadStaticDataService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
@@ -726,7 +730,7 @@ async function loadBaseRatesService() {
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
-
+    loadExitTypeService,
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

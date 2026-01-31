@@ -14,173 +14,179 @@
 <body class="device-maintenance ngo-maintenance copilot-theme">
   <div class="window">
     <div class="main-container">
-      <div class="form-content">
+      <section class="form-content" aria-label="NGO Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
         <form id="ngo-maintenance-form" autocomplete="off" novalidate>
-          <div class="d-flex align-items-center justify-content-between">
-            <div class="section-header mb-0">NGO Maintenance</div>
-            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-building"></i> NGO Information</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
           </div>
 
-          <div class="form-row mt-2">
-            <label class="bs-label bs-label-mand" for="NgoId">NGO ID</label>
-            <div class="d-flex gap-1 flex-grow-1" style="max-width: 520px;">
-              <input type="text" class="bs-input-text" id="NgoId" name="NgoId" data-always-enabled
-                style="width: 200px;" />
-              <button class="bs-btn" type="button" aria-label="Search NGO" data-always-enabled data-nmo-action="search">
-                <i class="bi bi-search"></i>
-              </button>
+          <div class="collapsible-section" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px 0 rgba(60, 60, 60, 0.06); padding: 32px 24px;">
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="NgoId">NGO ID</label>
+              <div class="d-flex gap-1 flex-grow-1">
+                <input type="text" class="bs-input-text" id="NgoId" name="NgoId" data-always-enabled />
+                <button class="btn-lookup" type="button" aria-label="Search NGO" data-always-enabled data-nmo-action="search">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col">
+              <label class="bs-label bs-label-mand" for="NgoName">NGO Name</label>
+              <input type="text" class="bs-input-text" id="NgoName" name="NgoName" />
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="NgoName">NGO Name</label>
-            <input type="text" class="bs-input-text" id="NgoName" name="NgoName" style="max-width: 700px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="EstablishedDate">Established Date</label>
-            <div class="input-group" style="max-width: 250px;">
-              <input type="date" class="bs-input-date" id="EstablishedDate" name="EstablishedDate" />
-              <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
-                <i class="bi bi-calendar-event" aria-hidden="true"></i>
-              </span>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="EstablishedDate">Established Date</label>
+              <input type="text" class="bs-input-date" id="EstablishedDate" name="EstablishedDate" data-native-date />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="RegistrationNo">Registration No.</label>
+              <input type="text" class="bs-input-text" id="RegistrationNo" name="RegistrationNo" />
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="RegistrationNo">Registration No.</label>
-            <input type="text" class="bs-input-text" id="RegistrationNo" name="RegistrationNo"
-              style="max-width: 350px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="RegistrationDetail">Registration Detail</label>
-            <input type="text" class="bs-input-text" id="RegistrationDetail" name="RegistrationDetail"
-              style="max-width: 900px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="AffiliatedDate">Affiliated Date</label>
-            <div class="input-group" style="max-width: 250px;">
-              <input type="date" class="bs-input-date" id="AffiliatedDate" name="AffiliatedDate" />
-              <span class="input-group-text" role="button" tabindex="0" data-date-trigger aria-label="Open date picker">
-                <i class="bi bi-calendar-event" aria-hidden="true"></i>
-              </span>
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="RegistrationDetail">Registration Detail</label>
+              <input type="text" class="bs-input-text" id="RegistrationDetail" name="RegistrationDetail" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="AffiliatedDate">Affiliated Date</label>
+              <input type="text" class="bs-input-date" id="AffiliatedDate" name="AffiliatedDate" data-native-date />
             </div>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="ContactPerson">Contact Person</label>
-            <input type="text" class="bs-input-text" id="ContactPerson" name="ContactPerson"
-              style="max-width: 700px;" />
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="ContactPerson">Contact Person</label>
+              <input type="text" class="bs-input-text" id="ContactPerson" name="ContactPerson" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="City">City</label>
+              <select class="bs-select" id="City" name="City">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="Country">Country</label>
+              <select class="bs-select" id="Country" name="Country">
+                <option value="" selected>--Select--</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="bs-label" for="ZipCode">Zip Code</label>
+              <input type="text" class="bs-input-text" id="ZipCode" name="ZipCode" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="Address1">Address 1</label>
+              <input type="text" class="bs-input-text" id="Address1" name="Address1" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="Address2">Address 2</label>
+              <input type="text" class="bs-input-text" id="Address2" name="Address2" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="EmailId">Email ID</label>
+              <input type="text" class="bs-input-text" id="EmailId" name="EmailId" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="PhoneHome">Phone(Home)</label>
+              <input type="text" class="bs-input-text" id="PhoneHome" name="PhoneHome" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="PhoneWork">Phone(Work)</label>
+              <input type="text" class="bs-input-text" id="PhoneWork" name="PhoneWork" />
+            </div>
+            <div class="col">
+              <label class="bs-label" for="Mobile">Mobile</label>
+              <input type="text" class="bs-input-text" id="Mobile" name="Mobile" />
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="col">
+              <label class="bs-label" for="FaxNo">Fax No</label>
+              <input type="text" class="bs-input-text" id="FaxNo" name="FaxNo" />
+            </div>
+            <div class="col">
+              <!-- Empty column for spacing -->
+            </div>
           </div>
 
           <div class="form-row">
             <label class="bs-label" for="ByLawDetails">By Law Details</label>
-            <textarea class="bs-textarea" id="ByLawDetails" name="ByLawDetails" rows="4"
-              style="max-width: 900px;"></textarea>
+            <textarea class="bs-textarea" id="ByLawDetails" name="ByLawDetails" rows="4"></textarea>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="Address1">Address 1</label>
-            <input type="text" class="bs-input-text" id="Address1" name="Address1" style="max-width: 900px;" />
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="Address2">Address 2</label>
-            <input type="text" class="bs-input-text" id="Address2" name="Address2" style="max-width: 900px;" />
+          <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <span><i class="bi bi-eye"></i> Behind The Scene</span>
+            <i class="bi bi-chevron-down toggle-icon"></i>
           </div>
 
-          <div class="form-row">
-            <label class="bs-label" for="City">City</label>
-            <select class="bs-select" id="City" name="City" style="max-width: 350px;">
-              <option value="" selected>--Select--</option>
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="Country">Country</label>
-            <select class="bs-select" id="Country" name="Country" style="max-width: 350px;">
-              <option value="" selected>--Select--</option>
-            </select>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="ZipCode">Zip Code</label>
-            <input type="text" class="bs-input-text" id="ZipCode" name="ZipCode" style="max-width: 250px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="EmailId">Email ID</label>
-            <input type="text" class="bs-input-text" id="EmailId" name="EmailId" style="max-width: 450px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="PhoneHome">Phone(Home)</label>
-            <input type="text" class="bs-input-text" id="PhoneHome" name="PhoneHome" style="max-width: 250px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="PhoneWork">Phone(Work)</label>
-            <input type="text" class="bs-input-text" id="PhoneWork" name="PhoneWork" style="max-width: 250px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="Mobile">Mobile</label>
-            <input type="text" class="bs-input-text" id="Mobile" name="Mobile" style="max-width: 250px;" />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="FaxNo">Fax No</label>
-            <input type="text" class="bs-input-text" id="FaxNo" name="FaxNo" style="max-width: 250px;" />
-          </div>
-
-          <div class="section-header mt-4"
-            style="background: #0284c7; color: white; padding: 2px 10px; font-size: 12px; font-weight: 600;">Behind The
-            Scene</div>
-          <div class="container-fluid px-0 audit-section" style="border: 1px solid #bae6fd; padding: 10px;">
-            <div class="row g-2">
-              <div class="col-4 d-flex align-items-center gap-2">
-                <label class="bs-label mb-0" style="width: 100px; font-size: 11px; text-align: right;" for="CreatedBy">Created By</label>
-                <input type="text" class="bs-input-text audit-input flex-grow-1" id="CreatedBy" name="CreatedBy" disabled />
+          <div class="collapsible-section audit-section">
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="CreatedBy">Created By</label>
+                <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" disabled />
               </div>
-              <div class="col-4 d-flex align-items-center gap-2">
-                <label class="bs-label mb-0" style="width: 100px; font-size: 11px; text-align: right;" for="ModifiedBy">Modified By</label>
-                <input type="text" class="bs-input-text audit-input flex-grow-1" id="ModifiedBy" name="ModifiedBy" disabled />
-              </div>
-              <div class="col-4 d-flex align-items-center gap-2">
-                <label class="bs-label mb-0" style="width: 100px; font-size: 11px; text-align: right;" for="SupervisedBy">Supervised By</label>
-                <input type="text" class="bs-input-text audit-input flex-grow-1" id="SupervisedBy" name="SupervisedBy" disabled />
+              <div class="col">
+                <label class="bs-label" for="ModifiedBy">Modified By</label>
+                <input type="text" class="bs-input-text audit-input" id="ModifiedBy" name="ModifiedBy" disabled />
               </div>
             </div>
-            <div class="row g-2 mt-1">
-              <div class="col-4 d-flex align-items-center gap-2">
-                <label class="bs-label mb-0" style="width: 100px; font-size: 11px; text-align: right;" for="CreatedOn">Created On</label>
-                <input type="text" class="bs-input-text audit-input flex-grow-1" id="CreatedOn" name="CreatedOn" disabled />
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="SupervisedBy">Supervised By</label>
+                <input type="text" class="bs-input-text audit-input" id="SupervisedBy" name="SupervisedBy" disabled />
               </div>
-              <div class="col-4 d-flex align-items-center gap-2">
-                <label class="bs-label mb-0" style="width: 100px; font-size: 11px; text-align: right;" for="ModifiedOn">Modified On</label>
-                <input type="text" class="bs-input-text audit-input flex-grow-1" id="ModifiedOn" name="ModifiedOn" disabled />
+              <div class="col">
+                <label class="bs-label" for="CreatedOn">Created On</label>
+                <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" disabled />
               </div>
-              <div class="col-4 d-flex align-items-center gap-2">
-                <label class="bs-label mb-0" style="width: 100px; font-size: 11px; text-align: right;" for="SupervisedOn">Supervised On</label>
-                <input type="text" class="bs-input-text audit-input flex-grow-1" id="SupervisedOn" name="SupervisedOn" disabled />
+            </div>
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="bs-label" for="ModifiedOn">Modified On</label>
+                <input type="text" class="bs-input-text audit-input" id="ModifiedOn" name="ModifiedOn" disabled />
+              </div>
+              <div class="col">
+                <label class="bs-label" for="SupervisedOn">Supervised On</label>
+                <input type="text" class="bs-input-text audit-input" id="SupervisedOn" name="SupervisedOn" disabled />
               </div>
             </div>
           </div>
         </form>
-      </div>
 
-      <aside class="action-panel" aria-label="Actions">
-        <div class="action-buttons">
-          <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
-          <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
-          <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i> Edit</button>
-          <button type="button" class="btn-action" data-nmo-action="delete"><i class="bi bi-trash"></i> Delete</button>
-          <button type="button" class="btn-action" data-nmo-action="save" disabled><i class="bi bi-save"></i> Save</button>
-          <button type="button" class="btn-action" data-nmo-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
-        </div>
-      </aside>
+        <aside class="action-panel" aria-label="Actions">
+          <div class="action-buttons">
+            <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+            <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
+            <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i> Edit</button>
+            <button type="button" class="btn-action" data-nmo-action="delete"><i class="bi bi-trash"></i> Delete</button>
+            <button type="button" class="btn-action" data-nmo-action="save" disabled><i class="bi bi-save"></i> Save</button>
+            <button type="button" class="btn-action" data-nmo-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
+          </div>
+        </aside>
+      </section>
     </div>
   </div>
 
@@ -193,7 +199,7 @@
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/ui/date-picker-trigger.js"></script>
+  <!-- <script src="../../assets/js/ui/date-picker-trigger.js"></script> -->
   <script src="../../assets/js/pages/static-data/ngo-maintenance.js"></script>
 </body>
 

@@ -51,7 +51,7 @@
           <div class="cm-nav-items is-collapsed">
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="installment-schedule"><span>Installment Schedule</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-statement"><span>Loan Statement</span></button>
-
+            <button type="button" class="cm-legacy-nav__item" data-lm-nav="penalty-interest-waive-off-history"><span>Penalty Interest Waive Off History</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-history"><span>Loan History</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="guarantors"><span>Guarantors</span></button>
             <button type="button" class="cm-legacy-nav__item" data-lm-nav="loan-interest-worksheet"><span>Loan Interest Worksheet</span></button>
@@ -99,6 +99,11 @@
                 </div>
 
                 <div class="cbs-field">
+                  <label class="cbs-label" for="ClientName">Client Name</label>
+                  <input type="text" class="form-control" id="ClientName" readonly title="Client Name" aria-label="Client Name" />
+                </div>
+
+                <div class="cbs-field">
                   <label class="cbs-label" for="AccountID">Account ID</label>
                   <div class="input-group">
                     <input type="text" class="form-control" id="AccountID" name="AccountID" title="Account ID" />
@@ -106,6 +111,11 @@
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
+                </div>
+
+                <div class="cbs-field">
+                  <label class="cbs-label" for="AccountName">Account Name</label>
+                  <input type="text" class="form-control" id="AccountName" readonly title="Account Name" aria-label="Account Name" />
                 </div>
 
                 <div class="cbs-field">
@@ -254,7 +264,8 @@
                         <div class="cbs-field"><label class="cbs-label" for="LoanStatus">Loan Status</label><input class="form-control" type="text" id="LoanStatus" title="Loan Status" /></div>
                         <div class="cbs-field"><label class="cbs-label" for="ArrearAmount">Arrears Amount</label><input class="form-control" type="text" id="ArrearAmount" title="Arrears Amount" data-money-format /></div>
                         <div class="cbs-field"><label class="cbs-label" for="ArrearDays">Arrear Days</label><input class="form-control" type="text" id="ArrearDays" title="Arrear Days" /></div>
-                        <div class="cbs-field lm-span-all"><label class="cbs-label" for="LastRescheduleDate">Last Rescheduled On</label><div class="input-group"><input class="form-control" type="text" id="LastRescheduleDate" title="Last Rescheduled On" /><input class="form-control" type="text" id="NoOfReschedule" title="No Of Reschedule" /></div></div>
+                        <div class="cbs-field"><label class="cbs-label" for="LastRescheduleDate">Last Rescheduled On</label><input class="form-control" type="text" id="LastRescheduleDate" title="Last Rescheduled On" /></div>
+                        <div class="cbs-field"><label class="cbs-label" for="NoOfReschedule">No Of Reschedule(s)</label><input class="form-control" type="text" id="NoOfReschedule" title="No Of Reschedule(s)" /></div>
                       </div>
                     </div>
                   </div>
@@ -340,6 +351,11 @@
           </div>
 
           <button type="button" class="lm-rail-print" aria-label="Print contract" title="Print contract" disabled>Print Contract</button>
+        </div>
+
+        <!-- Closed Loan Indicator Icon -->
+        <div class="lm-loan-status-icon" style="text-align: center; padding: 16px 0; min-height: 40px; display: flex; align-items: center; justify-content: center;">
+          <img id="imgClosed" src="" alt="Loan Closed" title="Loan Closed" style="display: none; width: 32px; height: 32px;" />
         </div>
 
         <div class="lm-rail-bottom" aria-label="Workflow">
@@ -449,6 +465,8 @@
   <script src="../../../assets/js/services/shared/searchService.js"></script>
   <script src="../../../assets/js/shared/search-modal.js"></script>
   <script src="../../../assets/js/services/loans/loansService.js"></script>
+  <script src="../../../assets/js/services/loans/legalRemarksService.js"></script>
+  <script src="../../../assets/js/services/loans/loanUtilizationService.js"></script>
   
   <!-- Auth -->
   <script src="../../../assets/js/auth/auth.config.js"></script>
