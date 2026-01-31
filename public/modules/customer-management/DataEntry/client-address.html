@@ -12,7 +12,7 @@
             --primary: #4A90E2;
             --primary-dark: #357ABD;
             --secondary: #F5F7FA;
-            --border: #DDE6ED;
+            --border: #90b9df;
             --text-dark: #2C3E50;
             --text-muted: #5A6C7D;
             --white: #FFFFFF;
@@ -92,17 +92,17 @@
         }
 
         .form-row label {
-            min-width: 120px;
+            min-width: 140px;
             text-align: right;
             font-size: 11px;
             color: var(--text-muted);
-            font-weight: 600;
+            font-weight: 750;
             text-transform: capitalize;
         }
 
         .label-blue {
             color: #4A90E2 !important;
-            font-weight: 800 !important;
+            font-weight: 900 !important;
             font-family: "Segoe UI", Tahoma, Arial, sans-serif;
             letter-spacing: 0.01em;
         }
@@ -119,12 +119,24 @@
         }
 
         .form-row.two-col .col label {
-            min-width: 110px;
+            min-width: 140px;
         }
 
         .form-row.two-col .col input,
         .form-row.two-col .col select {
-            flex: 0 0 190px;
+            flex: 1;
+        }
+
+        .columns-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         /* Input styling matching account maintenance */
@@ -160,6 +172,13 @@
             background-repeat: no-repeat;
             background-size: 1.2em 1.2em;
             padding-right: 2rem;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(0, 0, 0, 0.35) !important;
+            font-weight: 600 !important;
+            opacity: 1;
         }
 
         .input-full {
@@ -447,123 +466,106 @@
                     <!-- Address #1 Row -->
                     <div class="form-row">
                         <label class="label-blue" for="address1">Address #1</label>
-                        <input type="text" id="address1" class="input-full">
+                        <input type="text" id="address1" placeholder="Address Line 1" class="input-full">
                     </div>
 
                     <!-- Address #2 Row -->
                     <div class="form-row">
                         <label for="address2">Address #2</label>
-                        <input type="text" id="address2" class="input-full">
+                        <input type="text" id="address2" placeholder="Address Line 2" class="input-full">
                     </div>
 
                     <!-- Land Mark Row -->
                     <div class="form-row">
                         <label for="landMark">Land Mark</label>
-                        <input type="text" id="landMark" class="input-full">
+                        <input type="text" id="landMark" placeholder="Landmark/Nearby Building" class="input-full">
                     </div>
 
-                    <!-- Country and City Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label class="label-blue" for="country">Country</label>
-                            <div class="input-group">
-                                <input type="text" id="country">
-                                <button class="btn-lookup" type="button" aria-label="Lookup Country">
-                                    <i class="bi bi-search"></i>
-                                </button>
+                    <!-- Two Column Section -->
+                    <div class="columns-container">
+                        <!-- Left Column -->
+                        <div class="form-column">
+                            <div class="form-row">
+                                <label class="label-blue" for="country">Country</label>
+                                <div class="input-group" style="flex: 1;">
+                                    <input type="text" id="country" placeholder="Country" style="flex: 1;">
+                                    <button class="btn-lookup" type="button" aria-label="Lookup Country">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <label for="phoneHome">Phone(Home)</label>
+                                <input type="text" id="phoneHome" placeholder="Home Phone No" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label class="label-blue" for="mobile">Mobile</label>
+                                <input type="text" id="mobile" placeholder="Mobile No" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label class="label-blue" for="emailId">Email ID</label>
+                                <input type="email" id="emailId" placeholder="Email Address" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label for="subCityZone">Sub-City/Zone</label>
+                                <select id="subCityZone" style="flex: 1;">
+                                    <option value="">--Select--</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <label for="wereda">Wereda</label>
+                                <input type="text" id="wereda" placeholder="Wereda" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label for="houseNumber">House Number</label>
+                                <input type="text" id="houseNumber" placeholder="House No" style="flex: 1;">
                             </div>
                         </div>
-                        <div class="col">
-                            <label class="label-blue" for="city">City</label>
-                            <div class="input-group">
-                                <input type="text" id="city">
-                                <button class="btn-lookup" type="button" aria-label="Lookup City">
-                                    <i class="bi bi-search"></i>
-                                </button>
+
+                        <!-- Right Column -->
+                        <div class="form-column">
+                            <div class="form-row">
+                                <label class="label-blue" for="city">City</label>
+                                <div class="input-group" style="flex: 1;">
+                                    <input type="text" id="city" placeholder="City" style="flex: 1;">
+                                    <button class="btn-lookup" type="button" aria-label="Lookup City">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Phone Numbers Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label for="phoneHome">Phone(Home)</label>
-                            <input type="text" id="phoneHome">
-                        </div>
-                        <div class="col">
-                            <label for="phoneWork">Phone(Work)</label>
-                            <input type="text" id="phoneWork">
-                        </div>
-                    </div>
-
-                    <!-- Mobile and Fax Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label class="label-blue" for="mobile">Mobile</label>
-                            <input type="text" id="mobile">
-                        </div>
-                        <div class="col">
-                            <label for="faxNo">Fax No</label>
-                            <input type="text" id="faxNo">
-                        </div>
-                    </div>
-
-                    <!-- Email and Zip Code Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label class="label-blue" for="emailId">Email ID</label>
-                            <input type="email" id="emailId">
-                        </div>
-                        <div class="col">
-                            <label for="zipCode">Zip Code</label>
-                            <input type="text" id="zipCode">
-                        </div>
-                    </div>
-
-                    <!-- Sub-City/Zone and Region Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label for="subCityZone">Sub-City/Zone</label>
-                            <select id="subCityZone">
-                                <option value="">--Select--</option>
-                            </select>
-                        </div>
-                        <div class="col">
-                            <label for="region">Region</label>
-                            <select id="region">
-                                <option value="">--Select--</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Wereda and Kebele Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label for="wereda">Wereda</label>
-                            <input type="text" id="wereda">
-                        </div>
-                        <div class="col">
-                            <label for="kebele">Kebele</label>
-                            <input type="text" id="kebele">
-                        </div>
-                    </div>
-
-                    <!-- House Number and TIN Number Row -->
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label for="houseNumber">House Number</label>
-                            <input type="text" id="houseNumber">
-                        </div>
-                        <div class="col">
-                            <label for="tinNumber">TIN Number</label>
-                            <input type="text" id="tinNumber">
+                            <div class="form-row">
+                                <label for="phoneWork">Phone(Work)</label>
+                                <input type="text" id="phoneWork" placeholder="Work Phone No" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label for="faxNo">Fax No</label>
+                                <input type="text" id="faxNo" placeholder="Fax No" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label for="zipCode">Zip Code</label>
+                                <input type="text" id="zipCode" placeholder="Zip Code" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label for="region">Region</label>
+                                <select id="region" style="flex: 1;">
+                                    <option value="">--Select--</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <label for="kebele">Kebele</label>
+                                <input type="text" id="kebele" placeholder="Kebele" style="flex: 1;">
+                            </div>
+                            <div class="form-row">
+                                <label for="tinNumber">TIN Number</label>
+                                <input type="text" id="tinNumber" placeholder="TIN No" style="flex: 1;">
+                            </div>
                         </div>
                     </div>
 
                     <!-- Communication Address Row -->
-                    <div class="form-row">
+                    <div class="form-row" style="margin-top: 8px;">
                         <label for="communicationAddress">Communication Address</label>
-                        <input type="text" id="communicationAddress" class="input-full">
+                        <input type="text" id="communicationAddress" placeholder="Mailing Address" class="input-full">
                     </div>
                 </div>
 

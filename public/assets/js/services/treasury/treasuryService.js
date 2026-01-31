@@ -41,6 +41,16 @@
   };
 
   const TreasuryService = {
+        /**
+         * Forex Deal Front Office: Delete Forex Deal (Custom)
+         * Stored procedure: dbo.p_DeleteFxDealFrontOfficeCustom
+         * @param {object} requestData - { OurBranchID, DealNumber, UpdateCount }
+         */
+        deleteFxDealFrontOfficeCustom(requestData) {
+          const formId = "dbo.p_DeleteFxDealFrontOfficeCustom";
+          const envelope = makeTreasuryEnvelope(formId, requestData);
+          return CoreApi.post(TREASURY_ENDPOINT, envelope);
+        },
     /**
      * Security Maintenance: Get Security Master (Custom)
      * Stored procedure: dbo.p_getSecurityMasterCustom
@@ -59,6 +69,17 @@
      */
     getMoneyMarketDealCustom(requestData) {
       const formId = "dbo.p_GetMoneyMarketDealCustom";
+      const envelope = makeTreasuryEnvelope(formId, requestData);
+      return CoreApi.post(TREASURY_ENDPOINT, envelope);
+    },
+
+    /**
+     * Forex Deal Front Office: Add or Edit Forex Deal (Custom)
+     * Stored procedure: dbo.p_AddEditFxDealFrontOfficeCustom
+     * @param {object} requestData - Forex deal data including all fields
+     */
+    addEditFxDealFrontOfficeCustom(requestData) {
+      const formId = "dbo.p_AddEditFxDealFrontOfficeCustom";
       const envelope = makeTreasuryEnvelope(formId, requestData);
       return CoreApi.post(TREASURY_ENDPOINT, envelope);
     },

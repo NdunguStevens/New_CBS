@@ -609,6 +609,15 @@
   }
 
   /**
+   * Load branches service (branchesService.js)
+   * @returns {Promise}
+   */
+  async function loadBranchesService() {
+    await loadCore();
+    await loadScript(assetUrl('services/branchesService.js'));
+  }
+
+  /**
    * Load common services (Client, Lookup, Search)
    * @returns {Promise} Resolves when all common services are loaded
    */
@@ -716,6 +725,7 @@
     loadLoansService,
     loadCustomerBalanceService,
     loadSystemBranchesService,
+    loadBranchesService,
     loadLimitsCollateralService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
