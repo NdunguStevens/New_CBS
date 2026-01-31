@@ -57,6 +57,9 @@ function initializeDefaultValues() {
     // Initialize change mode (default is 'holiday', so disable Day of Week)
     handleChangeModeChange();
     
+    // Initially disable save button
+    setSaveButtonState(false);
+    
     console.log('[Change Installment Date] Initialized with branch:', branchId, branchName);
 }
 
@@ -229,7 +232,7 @@ function openCenterSearch() {
     }
 
     modalTitle.textContent = 'Center Search';
-    iframe.src = '../../common/searchDialogs/group-search/group-search.html';
+    iframe.src = `../../common/searchDialogs/group-search/group-search.html?context=center&branch=${branchId}`;
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
@@ -292,20 +295,23 @@ function handleSearchMessage(event) {
             break;
 
         case 'GROUP_SELECTED':
-            // Center selected from group-search dialog
-            console.log('[Change Installment Date] Center selected:', event.data);
-            document.getElementById('CenterId').value = event.data.groupId || '';
-            document.getElementById('CenterName').value = event.data.groupName || '';
-            
-            parentContext.centerId = event.data.groupId || '';
-            parentContext.centerName = event.data.groupName || '';
-            currentCenter = event.data.data || event.data;
-            
-            // Clear dependent fields
-            clearSchemeFields();
-            
-            closeCenterSearchModal();
-            showStatus(`Center '${event.data.groupName}' selected`, 'success');
+            // Handle based on context - could be center or subgroup selection
+            if (event.data.context === 'center') {
+                // Center selected from group-search dialog
+                console.log('[Change Installment Date] Center selected:', event.data);
+                document.getElementById('CenterId').value = event.data.groupId || '';
+                document.getElementById('CenterName').value = event.data.groupName || '';
+                
+                parentContext.centerId = event.data.groupId || '';
+                parentContext.centerName = event.data.groupName || '';
+                currentCenter = event.data.data || event.data;
+                
+                // Clear dependent fields
+                clearSchemeFields();
+                
+                closeCenterSearchModal();
+                showStatus(`Center '${event.data.groupName}' selected`, 'success');
+            }
             break;
 
         case 'GROUP_LOAN_SCHEME_SELECTED':
@@ -373,6 +379,7 @@ function clearCenterFields() {
     parentContext.centerId = '';
     parentContext.centerName = '';
     currentCenter = null;
+    setSaveButtonState(false); // Disable save when center changes
 }
 
 /**
@@ -383,6 +390,7 @@ function clearSchemeFields() {
     document.getElementById('SchemeName').value = '';
     parentContext.schemeId = '';
     currentScheme = null;
+    setSaveButtonState(false); // Disable save when scheme changes
 }
 
 /**
@@ -559,7 +567,7 @@ function handleChangeModeChange() {
         // For changing meeting day, we need the day of week, disable date
         if (dateField) {
             dateField.disabled = true;
-            dateField.value = '--Select--';
+            dateField.value = '';
         }
         if (dayOfWeekField) dayOfWeekField.disabled = false;
     }
@@ -569,6 +577,7 @@ function handleChangeModeChange() {
  * Handle Generate button
  */
 async function handleGenerate() {
+    const branchId = document.getElementById('BranchId').value.trim();
     const centerId = document.getElementById('CenterId').value.trim();
     const schemeId = document.getElementById('SchemeId').value.trim();
     
@@ -586,7 +595,7 @@ async function handleGenerate() {
     const installmentDate = document.getElementById('InstallmentDate').value;
     const dayOfWeek = document.getElementById('DayOfWeek').value;
 
-    if (mode === 'holiday' && (!installmentDate || installmentDate === '--Select--')) {
+    if (mode === 'holiday' && !installmentDate) {
         showStatus('Please select a Date', 'error');
         return;
     }
@@ -598,12 +607,100 @@ async function handleGenerate() {
 
     showStatus('Generating installments...', 'info');
 
-    // TODO: Implement actual API call to generate installments
-    // For now, show a placeholder message
+    try {
+        if (!window.GroupService) {
+            showStatus('GroupService not available', 'error');
+            return;
+        }
+
+        // Map day of week to smallint (0=Sunday, 1=Monday, etc.)
+        const dayOfWeekMap = {
+            'Sunday': 0,
+            'Monday': 1,
+            'Tuesday': 2,
+            'Wednesday': 3,
+            'Thursday': 4,
+            'Friday': 5,
+            'Saturday': 6
+        };
+
+        const requestData = {
+            OurBranchID: branchId || '0603',
+            GroupID: centerId,
+            LoanSchemeID: schemeId,
+            HoliDayDate: mode === 'holiday' ? installmentDate : null,
+            DayOfWeek: mode === 'meeting' ? dayOfWeekMap[dayOfWeek] : null,
+            OperatorID: 'CSADM'
+        };
+
+        console.log('[Change Installment Date] Generating with payload:', requestData);
+
+        const result = await window.GroupService.getGroupLoanInstDateChange(requestData);
+
+        console.log('[Change Installment Date] Generate result:', result);
+
+        if (result.success) {
+            const data = result.data?.Details || result.data || [];
+            installmentsData = Array.isArray(data) ? data : [];
+            
+            renderInstallmentsTable(installmentsData);
+            setSaveButtonState(true); // Enable save button on success
+            showStatus(`Generated ${installmentsData.length} installment(s)`, 'success');
+        } else {
+            // Show error response as snackbar
+            const errorMessage = result.message || result.error || 'Failed to generate installments';
+            showStatus(errorMessage, 'error');
+            setSaveButtonState(false); // Keep save button disabled on error
+        }
+    } catch (error) {
+        console.error('[Change Installment Date] Error generating installments:', error);
+        showStatus('Error generating installments', 'error');
+        setSaveButtonState(false); // Disable save button on error
+    }
+}
+
+/**
+ * Render installments table
+ */
+function renderInstallmentsTable(data) {
     const tbody = document.querySelector('.data-table tbody');
-    tbody.innerHTML = '<tr class="empty-row"><td colspan="3">Installment generation API not yet implemented</td></tr>';
     
-    showStatus('Generate installments - API integration pending', 'warning');
+    if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="3">No records to display.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = data.map(item => `
+        <tr>
+            <td>${formatDate(item.ActualInstDate) || item.ActualInstDate || '-'}</td>
+            <td>${formatDate(item.NewInstDate) || item.NewInstDate || '-'}</td>
+            <td>${formatAmount(item.ExpectedAmount) || item.ExpectedAmount || '-'}</td>
+        </tr>
+    `).join('');
+}
+
+/**
+ * Format date for display
+ */
+function formatDate(dateStr) {
+    if (!dateStr) return null;
+    try {
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return dateStr;
+        return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch {
+        return dateStr;
+    }
+}
+
+/**
+ * Format amount for display
+ */
+function formatAmount(amount) {
+    if (amount === null || amount === undefined) return null;
+    const num = parseFloat(amount);
+    if (isNaN(num)) return amount;
+    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /**
@@ -665,7 +762,7 @@ function handleCancel() {
     clearSchemeFields();
     
     document.getElementById('Description').value = '';
-    document.getElementById('InstallmentDate').value = '--Select--';
+    document.getElementById('InstallmentDate').value = '';
     document.getElementById('DayOfWeek').value = '--Select--';
     document.getElementById('ProductId').value = '';
     document.getElementById('Currency').value = '';
@@ -680,6 +777,9 @@ function handleCancel() {
     installmentsData = [];
     editMode = false;
     
+    // Disable save button
+    setSaveButtonState(false);
+    
     showStatus('Cancelled', 'info');
 }
 
@@ -690,6 +790,17 @@ function setEditMode(enabled) {
     document.getElementById('Description').disabled = !enabled;
     document.getElementById('InstallmentDate').disabled = !enabled;
     document.getElementById('DayOfWeek').disabled = !enabled;
+}
+
+/**
+ * Set save button state
+ */
+function setSaveButtonState(enabled) {
+    const saveBtn = document.querySelector('[data-action="save"]');
+    if (saveBtn) {
+        saveBtn.disabled = !enabled;
+        saveBtn.style.opacity = enabled ? '1' : '0.5';
+    }
 }
 
 /**
