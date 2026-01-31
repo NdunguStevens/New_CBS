@@ -21,8 +21,15 @@
       }
 
       const session = window.AuthService?.getSession?.() || null;
-      const bankId = session?.bankID || session?.BankID || window.Environment?.BankID || window.Environment?.bankID || "00";
-      const branchId = session?.branchID || session?.BranchID || window.Environment?.BranchID || window.Environment?.branchID || "1201";
+      const bankId =
+        session?.bankID || session?.BankID || window.Environment?.BankID || window.Environment?.bankID || "00";
+      const branchId =
+        document.getElementById("BranchId")?.value ||
+        session?.branchID ||
+        session?.BranchID ||
+        window.Environment?.BranchID ||
+        window.Environment?.branchID ||
+        "00";
       const operatorId = session?.operatorID || session?.OperatorID || window.Environment?.OperatorID || "JOY_WANJA";
 
       // Build WHERE clause from filters
@@ -46,8 +53,9 @@
         }
       }
 
-      const whereStmt = whereConditions.length > 0 ? whereConditions.join(' AND ') : "";
-      const advFilterString = `BankID='${bankId}' AND ProductTypeID IN ('LG','LC','AP','CD')`;
+      const whereStmt = whereConditions.length > 0 ? whereConditions.join(" AND ") : "";
+      // Align with required Product search contract
+      const advFilterString = `BankID='${bankId}'`;
 
       const requestData = {
         TableID: "ProductID",
@@ -56,7 +64,7 @@
         PrevOrNext: 0,
         RefID: null,
         OperatorID: operatorId,
-        ModuleID: 2512,
+        ModuleID: 2505,
         OurBranchID: branchId,
         SearchKey: null,
         LanguageID: "en"

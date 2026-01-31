@@ -18,109 +18,88 @@
 
           <section class="lrr-top" aria-label="Account Details">
             <div class="lm-section-header">Account Details</div>
-            <div class="p-2">
+            <div class="container-fluid px-2 py-2">
               <div class="row g-2">
-                <div class="col-12">
-                  <div class="row mb-1 align-items-center">
-                    <label for="BranchID" class="col-sm-3 col-form-label col-form-label-sm text-end fw-bold text-primary">Branch ID</label>
-                    <div class="col-sm-9">
-                      <div class="input-group input-group-sm">
-                        <input type="text" class="form-control" id="BranchID" name="BranchID" value="0101" readonly />
-                        <input type="text" class="form-control" id="BranchName" name="BranchName" value="Head Office" readonly aria-label="Branch Name" />
-                        <button class="btn btn-outline-primary" type="button" data-lookup="branch" aria-label="Lookup branch"><i class="bi bi-search"></i></button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="row mb-1 align-items-center">
-                    <label for="ClientID" class="col-sm-3 col-form-label col-form-label-sm text-end">Client ID</label>
-                    <div class="col-sm-9">
-                      <div class="input-group input-group-sm">
-                        <input type="text" class="form-control" id="ClientID" name="ClientID" data-editable />
-                        <button class="btn btn-outline-primary" type="button" data-lookup="client" aria-label="Lookup client"><i class="bi bi-search"></i></button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="row mb-1 align-items-center">
-                    <label for="AccountID" class="col-sm-3 col-form-label col-form-label-sm text-end fw-bold text-primary">Account ID</label>
-                    <div class="col-sm-9">
-                      <div class="input-group input-group-sm">
-                        <input type="text" class="form-control" id="AccountID" name="AccountID" data-editable />
-                        <button class="btn btn-outline-primary" type="button" data-lookup="account" aria-label="Lookup account"><i class="bi bi-search"></i></button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="row mb-1 align-items-center">
-                    <label for="FromDate" class="col-sm-3 col-form-label col-form-label-sm text-end fw-bold text-primary">From Date</label>
-                    <div class="col-sm-3">
-                      <select class="form-select form-select-sm" id="FromDate" name="FromDate" data-editable>
-                        <option value="">--Select--</option>
-                      </select>
-                    </div>
-
-                    <label for="ToDate" class="col-sm-3 col-form-label col-form-label-sm text-end fw-bold text-primary">To Date</label>
-                    <div class="col-sm-3">
-                      <select class="form-select form-select-sm" id="ToDate" name="ToDate" data-editable>
-                        <option value="">--Select--</option>
-                      </select>
-                    </div>
-                  </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="BranchID">Branch ID</label>
+                  <input type="text" class="form-control form-control-sm" id="BranchID" name="BranchID" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="BranchName">Branch Name</label>
+                  <input type="text" class="form-control form-control-sm" id="BranchName" name="BranchName" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="ClientID">Client ID</label>
+                  <input type="text" class="form-control form-control-sm" id="ClientID" name="ClientID" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="ClientName">Client Name</label>
+                  <input type="text" class="form-control form-control-sm" id="ClientName" name="ClientName" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="AccountID">Account ID</label>
+                  <input type="text" class="form-control form-control-sm" id="AccountID" name="AccountID" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="AccountName">Account Name</label>
+                  <input type="text" class="form-control form-control-sm" id="AccountName" name="AccountName" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label fw-bold text-primary" for="FromDate">From Date <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control form-control-sm" id="FromDate" name="FromDate" />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label fw-bold text-primary" for="ToDate">To Date <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control form-control-sm" id="ToDate" name="ToDate" />
                 </div>
               </div>
             </div>
           </section>
 
-          <section class="lrr-crd" aria-label="Receipt Details">
+          <section class="lrr-grid" aria-label="Receipt Details">
             <div class="lm-section-header">Receipt Details</div>
-            <div class="lrr-grid" role="region" aria-label="Receipt Details Grid">
-              <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th class="lrr-col-check"></th>
-                      <th class="text-end lrr-col-money">Transaction Amount</th>
-                      <th class="lrr-col-date">Value Date</th>
-                      <th class="lrr-col-date">Trx Date</th>
-                      <th>Description</th>
-                      <th class="lrr-col-batch">TrxBatchID</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td colspan="6" class="py-3 px-2 text-muted">No records to display.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+              <table class="table table-sm table-hover table-bordered align-middle mb-0">
+                <thead class="table-light sticky-top">
+                  <tr>
+                    <th style="width: 50px;" class="text-center">
+                      <input type="checkbox" id="selectAll" aria-label="Select all transactions" />
+                    </th>
+                    <th class="text-end" style="min-width: 120px;">Transaction Amount</th>
+                    <th style="min-width: 110px;">Value Date</th>
+                    <th style="min-width: 110px;">Trx Date</th>
+                    <th style="min-width: 200px;">Description</th>
+                    <th style="min-width: 130px;">TrxBatchID</th>
+                  </tr>
+                </thead>
+                <tbody data-lrr-rows>
+                  <tr>
+                    <td colspan="6" class="py-3 px-2 text-muted text-center">No records to display.</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
           <section class="lrr-bts" aria-label="Behind The Scene">
             <div class="lm-section-header">Behind The Scene</div>
-            <div class="p-2">
-              <div class="lrr-bts-grid">
-                <div class="lrr-bts-col">
-                  <div class="lrr-bts-row">
-                    <label class="lrr-bts-label" for="CurrencyID">Currency ID</label>
-                    <input type="text" class="form-control form-control-sm" id="CurrencyID" name="CurrencyID" readonly />
-                  </div>
-                  <div class="lrr-bts-row">
-                    <label class="lrr-bts-label" for="ProductID">Product ID</label>
-                    <input type="text" class="form-control form-control-sm" id="ProductID" name="ProductID" readonly />
-                  </div>
+            <div class="container-fluid px-2 py-2">
+              <div class="row g-2">
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="CurrencyID">Currency ID</label>
+                  <input type="text" class="form-control form-control-sm" id="CurrencyID" name="CurrencyID" readonly />
                 </div>
-
-                <div class="lrr-bts-col">
-                  <div class="lrr-bts-row">
-                    <label class="lrr-bts-label" for="SystemDate">System Date</label>
-                    <input type="text" class="form-control form-control-sm" id="SystemDate" name="SystemDate" value="29/Aug/2025" readonly />
-                  </div>
-                  <div class="lrr-bts-row">
-                    <label class="lrr-bts-label" for="DayStatus">Day Status</label>
-                    <input type="text" class="form-control form-control-sm" id="DayStatus" name="DayStatus" value="Open" readonly />
-                  </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="ProductID">Product ID</label>
+                  <input type="text" class="form-control form-control-sm" id="ProductID" name="ProductID" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="SystemDate">System Date</label>
+                  <input type="text" class="form-control form-control-sm" id="SystemDate" name="SystemDate" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="DayStatus">Day Status</label>
+                  <input type="text" class="form-control form-control-sm" id="DayStatus" name="DayStatus" readonly />
                 </div>
               </div>
             </div>
@@ -149,8 +128,8 @@
   <script src="../../../../../assets/js/auth/auth.service.js"></script>
   <script src="../../../../../assets/js/app.js"></script>
   <script src="../../../../../assets/js/services/search.service.js"></script>
-  <script src="../../../../../assets/js/pages/Loans/Loan-Maintenance/Data-Entry/Loan-Repayment-Reversal/loan-repayment-reversal-service.js"></script>
-  <script src="../../../../../assets/js/pages/Loans/Loan-Maintenance/Data-Entry/Loan-Repayment-Reversal/loan-repayment-reversal.js"></script>
+  <script src="../../../../../assets/js/services/loans/loanRepaymentReversalService.js"></script>
+  <script src="../../../../../assets/js/pages/loans/loan-maintenance/dataentry/loan-repayment-reversal.js"></script>
 </body>
 
 </html>
