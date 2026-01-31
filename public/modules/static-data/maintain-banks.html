@@ -13,6 +13,16 @@
         <div class="module-layout">
             <aside class="sidebar" aria-label="Section navigation">
                 <div class="sidebar-title">Maintain Banks</div>
+                
+                <!-- Main Form - Bank Details (outside dropdown) -->
+                <div class="nav-section">
+                    <button type="button" class="nav-item active" data-section="bank-details">
+                        <i class="bi bi-bank2" aria-hidden="true"></i>
+                        <span>Bank Details</span>
+                    </button>
+                </div>
+                
+                <!-- DataEntry Dropdown -->
                 <div class="nav-section">
                     <button type="button" class="nav-toggle" data-current-section="dataentry">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i>
@@ -31,6 +41,10 @@
                         <button type="button" class="nav-item" data-section="clearing-bank">
                             <i class="bi bi-bank" aria-hidden="true"></i>
                             <span>Clearing Bank</span>
+                        </button>
+                        <button type="button" class="nav-item" data-section="clearing-branches">
+                            <i class="bi bi-building" aria-hidden="true"></i>
+                            <span>Clearing Branches</span>
                         </button>
                     </div>
                 </div>
@@ -88,12 +102,7 @@
 
                                         <div class="form-group">
                                             <label for="clientId" class="form-label">Client ID</label>
-                                            <div class="input-with-button">
-                                                <input type="text" id="clientId" class="form-control" placeholder="">
-                                                <button type="button" class="btn-search" aria-label="Search Client">
-                                                    <i class="bi bi-search"></i>
-                                                </button>
-                                            </div>
+                                            <input type="text" id="clientId" class="form-control" placeholder="">
                                         </div>
                                     </div>
 
@@ -184,6 +193,299 @@
                             title="Bank Limit Maintenance"
                             frameborder="0"></iframe>
                 </div>
+
+                <!-- Clearing Bank Signatories Section -->
+                <div id="clearingBankSignatoriesSection" class="section-content" style="display: none;">
+                    <form id="clearingBankSignatoriesForm" class="form">
+                        <div class="form-section">
+                            <!-- Signatory Information Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-person-vcard"></i>
+                                    <span>Signatory Information</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="signatoryId" class="form-label">Signatory ID</label>
+                                            <div class="input-with-button">
+                                                <input type="text" id="signatoryId" class="form-control" placeholder="">
+                                                <button type="button" class="btn-search" aria-label="Search Signatory">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="signatoryName" class="form-label">Signatory Name</label>
+                                            <input type="text" id="signatoryName" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group form-group-full">
+                                            <label for="signaturePath" class="form-label">Signature Path</label>
+                                            <div class="input-with-button">
+                                                <input type="text" id="signaturePath" class="form-control" placeholder="" readonly>
+                                                <button type="button" class="btn-browse" id="btnBrowseSignature">Browse</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Grid Section -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-table"></i>
+                                    <span>Signatories List</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-hover" id="signatoriesTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Signatory ID</th>
+                                                    <th>Signatory Name</th>
+                                                    <th>Signature Path</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Data will be populated here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Behind The Scene Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>Behind The Scene</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="bts-grid">
+                                        <div class="bts-item">
+                                            <label class="bts-label">Created By</label>
+                                            <input type="text" class="bts-input signatory-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Created On</label>
+                                            <input type="text" class="bts-input signatory-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Modified By</label>
+                                            <input type="text" class="bts-input signatory-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Modified On</label>
+                                            <input type="text" class="bts-input signatory-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Supervised By</label>
+                                            <input type="text" class="bts-input signatory-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Supervised On</label>
+                                            <input type="text" class="bts-input signatory-bts" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Clearing Branches Section -->
+                <div id="clearingBranchesSection" class="section-content" style="display: none;">
+                    <form id="clearingBranchesForm" class="form">
+                        <div class="form-section">
+                            <!-- Bank Context Card -->
+                            <div class="card" style="display: none;">
+                                <div class="card-header">
+                                    <i class="bi bi-bank2"></i>
+                                    <span>Bank Context</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="contextBankId" class="form-label">Bank ID</label>
+                                            <input type="text" id="contextBankId" class="form-control" readonly style="background-color: #f5f5f5;">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="contextBankName" class="form-label">Bank Name</label>
+                                            <input type="text" id="contextBankName" class="form-control" readonly style="background-color: #f5f5f5;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Branch Details Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-building"></i>
+                                    <span>Branch Details</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="branchId" class="form-label">Branch ID</label>
+                                            <div class="input-with-button">
+                                                <input type="text" id="branchId" class="form-control" placeholder="">
+                                                <button type="button" class="btn-search" aria-label="Search Branch">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="branchName" class="form-label">Branch Name</label>
+                                            <input type="text" id="branchName" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="address1" class="form-label">Address 1</label>
+                                            <input type="text" id="address1" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="address2" class="form-label">Address 2</label>
+                                            <input type="text" id="address2" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="city" class="form-label">City</label>
+                                            <select id="city" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="country" class="form-label">Country</label>
+                                            <select id="country" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="zipCode" class="form-label">Zip Code</label>
+                                            <input type="text" id="zipCode" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="emailId" class="form-label">Email ID</label>
+                                            <input type="email" id="emailId" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="phone1" class="form-label">Phone 1</label>
+                                            <input type="text" id="phone1" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="phone2" class="form-label">Phone 2</label>
+                                            <input type="text" id="phone2" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="mobile" class="form-label">Mobile</label>
+                                            <input type="text" id="mobile" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="faxNo" class="form-label">Fax No</label>
+                                            <input type="text" id="faxNo" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="branchType" class="form-label">Branch Type</label>
+                                            <select id="branchType" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="clearingDays" class="form-label">Clearing Days</label>
+                                            <input type="text" id="clearingDays" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="swiftCode" class="form-label">SWIFT Code</label>
+                                            <input type="text" id="swiftCode" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="isUpcountryBranch" class="form-label">Is Upcountry Branch</label>
+                                            <div class="checkbox-group">
+                                                <input type="checkbox" id="isUpcountryBranch" class="form-checkbox">
+                                                <label for="isUpcountryBranch" class="checkbox-label"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group form-group-full">
+                                            <label for="branchRemarks" class="form-label">Remarks</label>
+                                            <input type="text" id="branchRemarks" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Behind The Scene Card -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-info-circle"></i>
+                                    <span>Behind The Scene</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="bts-grid">
+                                        <div class="bts-item">
+                                            <label class="bts-label">Created By</label>
+                                            <input type="text" class="bts-input branch-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Created On</label>
+                                            <input type="text" class="bts-input branch-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Modified By</label>
+                                            <input type="text" class="bts-input branch-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Modified On</label>
+                                            <input type="text" class="bts-input branch-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Supervised By</label>
+                                            <input type="text" class="bts-input branch-bts" readonly>
+                                        </div>
+                                        <div class="bts-item">
+                                            <label class="bts-label">Supervised On</label>
+                                            <input type="text" class="bts-input branch-bts" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             </main>
 
             <aside class="actions-panel" aria-label="Action buttons">
@@ -212,11 +514,51 @@
                         <i class="bi bi-x-circle"></i>
                         <span>Cancel</span>
                     </button>
+                    <button type="button" class="action-button" id="btnBack" title="Back">
+                        <i class="bi bi-arrow-left-circle"></i>
+                        <span>Back</span>
+                    </button>
                 </div>
             </aside>
         </div>
     </div>
 
+    <!-- Prevent flatpickr errors from parent scripts -->
+    <!-- <script>
+        console.log('🧪 HTML inline script executing...');
+        
+        // This page doesn't use date pickers, so prevent initialization errors
+        (function() {
+            const originalError = console.error;
+            console.error = function(...args) {
+                const message = args.join(' ');
+                if (message.includes('formatDate') || message.includes('flatpickr')) {
+                    console.warn('⚠️ Date picker error suppressed (not used on this page)');
+                    return;
+                }
+                originalError.apply(console, args);
+            };
+            
+            window.addEventListener('error', function(e) {
+                if (e.message && (e.message.includes('formatDate') || e.message.includes('flatpickr'))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.warn('⚠️ Date picker initialization skipped (not needed on this page)');
+                    return true;
+                }
+            }, true);
+            
+            console.log('✅ Error handlers installed');
+        })();
+    </script> -->
+
+    <!-- Load Environment Configuration -->
+    <script src="../../assets/js/environment.js"></script>
+    <script src="../../assets/js/services/shared/coreApi.js"></script>
+    <!-- Load Service Loader (which loads CoreApi and other services) -->
+    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+    
+    <!-- Load Page Script -->
     <script src="maintain-banks.js"></script>
 </body>
 </html>

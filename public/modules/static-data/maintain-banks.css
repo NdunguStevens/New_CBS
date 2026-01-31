@@ -1,19 +1,24 @@
-/* Matching Overdraft Applications styling exactly */
+/* Blue theme matching Loan Maintenance module */
 :root {
-    --primary: #4A90E2;
-    --primary-dark: #357ABD;
-    --secondary: #F5F7FA;
-    --border: #DDE6ED;
-    --text-dark: #2C3E50;
-    --text-gray: #5A6C7D;
-    --text-light: #8B98A5;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #3b82f6;
+    --secondary: #eef8ff;
+    --border: #90b9df;
+    --border-light: #b6c7da;
+    --text-dark: #1e293b;
+    --text-gray: #64748b;
+    --text-light: #94a3b8;
     --white: #FFFFFF;
-    --success: #27AE60;
-    --warning: #F39C12;
-    --danger: #E74C3C;
-    --info: #3498DB;
-    --radius: 3px;
-    --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --bg-main: #dff0fb;
+    --bg-card: #eef8ff;
+    --bg-light: #f0f9ff;
+    --radius: 0px;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
     --transition: all 0.2s ease;
 }
 
@@ -23,41 +28,46 @@
 
 body {
     margin: 0;
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: radial-gradient(circle at 20% 20%, #e8f0fa, #f7fbff 35%, #eef4fb 60%, #f5f7fa 100%);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #dff0fb;
     color: var(--text-dark);
-    line-height: 1.4;
+    line-height: 1.5;
+    padding: 8px;
 }
 
 .module-shell {
-    min-height: 100vh;
+    min-height: calc(100vh - 16px);
 }
 
 .module-layout {
     display: grid;
     grid-template-columns: 200px 1fr 120px;
-    min-height: 100vh;
-    background: rgba(255, 255, 255, 0.85);
+    min-height: calc(100vh - 16px);
+    background: var(--bg-main);
+    border: 1px solid rgba(91, 159, 217, 0.35);
     align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
 }
 
 .sidebar {
     width: 200px;
-    background: var(--secondary);
-    border-right: 1px solid var(--border);
-    padding: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 8px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     position: sticky;
-    top: 0;
-    max-height: 100vh;
+    top: 8px;
+    max-height: calc(100vh - 32px);
     overflow-y: auto;
+    box-shadow: none;
 }
 
 .sidebar-title {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--primary);
     padding: 8px 10px;
     border-bottom: 1px solid var(--border);
@@ -143,9 +153,10 @@ body {
 }
 
 .content {
-    padding: 16px;
-    min-height: 100vh;
+    padding: 8px;
+    min-height: calc(100vh - 16px);
     overflow-y: auto;
+    background: var(--bg-main);
 }
 
 .section-content {
@@ -170,33 +181,36 @@ body {
 }
 
 .card {
-    background: var(--white);
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
+    box-shadow: none;
     overflow: hidden;
+    margin-bottom: 8px;
 }
 
 .card-header {
-    background: linear-gradient(135deg, #4A90E2 0%, #7B68EE 100%);
+    background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
     color: var(--white);
-    padding: 10px 14px;
-    font-size: 13px;
+    padding: 8px 12px;
+    font-size: 12px;
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .card-header i {
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .card-body {
-    padding: 16px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    background: var(--white);
 }
 
 .form-row {
@@ -282,6 +296,67 @@ select.form-control {
     font-size: 12px;
 }
 
+.btn-browse {
+    padding: 6px 16px;
+    background: var(--primary);
+    color: var(--white);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.btn-browse:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+.btn-browse:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Table styles for signatories list */
+.table-responsive {
+    overflow-x: auto;
+    margin-top: 10px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.table thead {
+    background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
+    color: white;
+}
+
+.table thead th {
+    padding: 10px;
+    text-align: left;
+    font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.table tbody td {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+}
+
+.table-striped tbody tr:nth-child(odd) {
+    background-color: #f9f9f9;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #d0e8ff;
+    cursor: pointer;
+}
+
 .checkbox-group {
     display: flex;
     align-items: center;
@@ -329,8 +404,8 @@ select.form-control {
     padding: 4px 8px;
     font-size: 11px;
     color: var(--text-gray);
-    background: var(--secondary);
-    border: 1px solid var(--border);
+    background: #f0f9ff;
+    border: 1px solid var(--border-light);
     border-radius: var(--radius);
     font-family: inherit;
 }
@@ -341,16 +416,17 @@ select.form-control {
 
 .actions-panel {
     width: 120px;
-    background: var(--secondary);
-    border-left: 1px solid var(--border);
-    padding: 10px 8px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 8px;
     display: flex;
     flex-direction: column;
     gap: 6px;
     position: sticky;
-    top: 0;
-    max-height: 100vh;
+    top: 8px;
+    max-height: calc(100vh - 32px);
     overflow-y: auto;
+    box-shadow: none;
 }
 
 .action-buttons {
@@ -359,13 +435,33 @@ select.form-control {
     gap: 6px;
 }
 
+.nav-arrows {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+}
+
+.nav-arrows .action-button {
+    flex: 1;
+    min-height: 36px;
+    padding: 6px;
+}
+
+.nav-arrows .action-button i {
+    font-size: 18px;
+}
+
+.nav-arrows .action-button span {
+    display: none;
+}
+
 .action-button {
-    background: var(--white);
-    border: 1px solid var(--border);
-    color: var(--text-dark);
+    background: #d7d7d7;
+    border: 1px solid var(--border-light);
+    color: #4b5563;
     padding: 8px 10px;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 700;
     border-radius: var(--radius);
     cursor: pointer;
     display: flex;
@@ -374,12 +470,13 @@ select.form-control {
     gap: 4px;
     transition: var(--transition);
     min-height: 54px;
+    text-decoration: underline;
 }
 
 .action-button:hover {
-    background: var(--primary);
-    color: var(--white);
-    border-color: var(--primary);
+    background: #c0c0c0;
+    color: #374151;
+    border-color: #a0a0a0;
 }
 
 .action-button i {
@@ -469,44 +566,6 @@ select.form-control {
 
 .status-close:hover {
     background: rgba(0, 0, 0, 0.1);
-}
-    border-color: #F39C12;
-    color: #F39C12;
-}
-
-.status.info {
-    background: #E3F2FD;
-    border-color: #3498DB;
-    color: #3498DB;
-}
-
-.status i {
-    font-size: 14px;
-}
-
-.status-text {
-    flex: 1;
-    font-weight: 500;
-}
-
-.status-close {
-    background: none;
-    border: none;
-    color: inherit;
-    font-size: 16px;
-    cursor: pointer;
-    padding: 0;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.6;
-    transition: var(--transition);
-}
-
-.status-close:hover {
-    opacity: 1;
 }
 
 /* Responsive Design */

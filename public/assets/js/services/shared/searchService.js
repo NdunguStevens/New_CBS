@@ -92,6 +92,35 @@
         ...requestData
       };
       return this.searchClients(payload);
+    },
+
+    /**
+     * Search for banks using p_GetBanks stored procedure
+     * @param {string} bankId - The BankID to search for (empty string returns all banks)
+     * @param {number} direction - Search direction (0=exact match, 1=forward/all, -1=backward)
+     * @returns {Promise} Normalized response
+     */
+    async searchBanks(bankId = '', direction = 1) {
+      const requestData = {
+        BankID: bankId || '', // Empty string to get all banks
+        OperatorID: Environment.OperatorID || 'CSADM',
+        OurBranchID: Environment.OurBranchID || '0603',
+        Direction: direction // Use 1 to get all/forward results
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetBanks", requestData);
+      envelope.RequestTime = formatRequestTime(new Date());
+
+      console.log('[SearchService] Bank search request:', envelope);
+
+      try {
+        const result = await CoreApi.post(SEARCH_ENDPOINT, envelope);
+        console.log('[SearchService] Bank search response:', result);
+        return result;
+      } catch (error) {
+        console.error('[SearchService] Bank search error:', error.message);
+        throw error;
+      }
     }
   };
 
