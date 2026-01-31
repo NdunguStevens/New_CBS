@@ -4560,12 +4560,12 @@
           return requestId;
         }
         
-        // For NEW applications (Add mode), also use RequestID for temp tables
-        // The real ClientID will be generated on final save/approval
+        // For NEW applications (Add mode), we do NOT have a ClientID yet.
+        // The real ClientID will be generated on final save/approval.
+        // Send empty string - the backend uses RequestID from the payload for temp table keying.
         if (this.state.pageFunction === "Add") {
-          console.log("[ensureClientId] Add mode - using RequestID for temp tables:", requestId);
-          // Don't populate the ClientID field - leave it empty
-          return requestId;
+          console.log("[ensureClientId] Add mode - no ClientID yet, returning empty string");
+          return "";
         }
         
         // For Update mode (editing existing finalized client)
@@ -4650,7 +4650,7 @@
               RecommendedBy: this.form.elements.RecommendedBy?.value || "",
               KnowFrom: this.form.elements.KnowFrom?.value || "",
               RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
-              IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
+              IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
               AMLStatusID: this.form.elements.AMLStatusID?.value || ""
             }
           : {
@@ -4681,6 +4681,14 @@
           const selected = this.form.querySelector("input[type='radio'][name='IsSalaried']:checked")?.value;
           return coerceBool(selected);
         })();
+        
+        // Debug logging for IdentificationTypeID
+        const idTypeSelect = this.form.querySelector('#idType');
+        console.log("[saveIndividual] IdentificationTypeID debug:", {
+          value: idTypeSelect?.value,
+          selectedIndex: idTypeSelect?.selectedIndex,
+          selectedOption: idTypeSelect?.options?.[idTypeSelect?.selectedIndex]?.text
+        });
 
         const data = useUpdate
           ? {
@@ -4725,7 +4733,7 @@
               RentExpense: String(readNumber(this.form.elements.RentExpenses?.value, 0)),
               OtherExpenses: String(readNumber(this.form.elements.OtherExpenses?.value, 0)),
               WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
-              IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
+              IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
               AddressTypeID: "",
               Address1: "",
               Address2: "",
@@ -4815,7 +4823,7 @@
               RentExpense: String(readNumber(this.form.elements.RentExpenses?.value, 0)),
               OtherExpenses: String(readNumber(this.form.elements.OtherExpenses?.value, 0)),
               WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
-              IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
+              IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
               NationalId: this.form.elements.NationalId?.value || ""
             };
         const resp = useUpdate && svc.updateClientIndividual ? await svc.updateClientIndividual(data) : await svc.createClientIndividual(data);
@@ -7221,6 +7229,20 @@
 
     resetForm() {
       this.form.reset();
+      
+      // Reset all select elements to their placeholder (first option with empty value)
+      // form.reset() doesn't properly handle selects with disabled placeholder options
+      this.form.querySelectorAll("select[data-lookup]").forEach((select) => {
+        const placeholder = select.querySelector('option[value=""]');
+        if (placeholder) {
+          select.value = "";
+          placeholder.selected = true;
+        } else if (select.options.length > 0) {
+          // Fallback: select first option
+          select.selectedIndex = 0;
+        }
+      });
+      
       this.state.editing = { relations: null, employment: null };
       this.state.selectedRelationIndex = null;
       this.collections = { relations: [], employment: [], documents: [] };
