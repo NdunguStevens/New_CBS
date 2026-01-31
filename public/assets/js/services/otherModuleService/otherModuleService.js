@@ -107,6 +107,36 @@
     addBankReconManual(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddBankReconlManual", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Get Donors - Retrieves funder/donor records
+     * @param {Object} requestData - { BankID, OurBranchID, DonorID, OperatorID, Direction }
+     * @returns {Promise<Object>} Normalized response
+     */
+    getDonors(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetDonors", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Add/Edit Donors - Saves funder/donor record
+     * @param {Object} requestData - Donor payload
+     * @returns {Promise<Object>} Normalized response
+     */
+    addEditDonors(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditDonors", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Delete Donors - Deletes funder/donor record
+     * @param {Object} requestData - { BankID, DonorID, NewRecord }
+     * @returns {Promise<Object>} Normalized response
+     */
+    deleteDonors(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteDonors", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 

@@ -25,12 +25,35 @@
     },
 
     /**
+     * Get Product Accounting Rule details.
+     * Stored procedure: dbo.p_GetProductAcRule
+     * @param {object} requestData - { BankID, OurBranchID, AcRuleID, OperatorID }
+     */
+    getProductAcRule(requestData) {
+      const formId = "dbo.p_GetProductAcRule";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
      * Get product branch details.
      * Stored procedure: dbo.p_GetProductBranchDetail
      * @param {object} requestData - { OurBranchID, ProductID, OperatorID, Direction }
      */
     getProductBranchDetail(requestData) {
       const formId = "dbo.p_GetProductBranchDetail";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+
+    /**
+     * Add or Edit Product Accounting Rule.
+     * Stored procedure: dbo.p_AddEditProductAcRule
+     * @param {object} requestData - { BankID, AcRuleID, Description, ProductTypeID, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, UpdateCount }
+     */
+    addEditProductAcRule(requestData) {
+      const formId = "dbo.p_AddEditProductAcRule";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     },
@@ -65,6 +88,72 @@
      */
     deleteProduct(requestData) {
       const formId = "dbo.p_DeleteLGLCProduct";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Type system codes.
+     * Stored procedure: p_v1_GetSystemCodes
+     * @param {object} requestData - { CodeID: "ProductTypeID" }
+     */
+    getProductTypes(requestData) {
+      const formId = "p_v1_GetSystemCodes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Delete Product Accounting Rule.
+     * Stored procedure: dbo.p_DeleteProductAcRule
+     * @param {object} requestData - { BankID, AcRuleID, UpdateCount }
+     */
+    deleteProductAcRule(requestData) {
+      const formId = "dbo.p_DeleteProductAcRule";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Accounting Rule Details.
+     * Stored procedure: dbo.p_GetProductAcRuleDetail
+     * @param {object} requestData - { BankID, AcRuleID, SysEventID, OurBranchID, OperatorID }
+     */
+    getProductAcRuleDetail(requestData) {
+      const formId = "dbo.p_GetProductAcRuleDetail";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or Edit Product Accounting Rule (header).
+     * Stored procedure: dbo.p_AddEditProductAcRule
+     * @param {object} requestData - { BankID, AcRuleID, Description, ProductTypeID, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, UpdateCount }
+     */
+    addEditProductAcRule(requestData) {
+      const formId = "dbo.p_AddEditProductAcRule";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or Edit Product Accounting Rule Details (with XML).
+     * Stored procedure: dbo.p_AddEditProductAcRuleDetail
+     * @param {object} requestData - { BankID, AcRuleID, EventID, OperatedBy, OperatedOn, SupervisedBy, UpdateCount, DetailRecords (XML) }
+     */
+    addEditProductAcRuleDetail(requestData) {
+      const formId = "dbo.p_AddEditProductAcRuleDetail";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Accounting Rule Transaction Details.
+     * Stored procedure: dbo.p_GetProductAcRuleTrx
+     * @param {object} requestData - { BankID, ProductID, EventID, Module }
+     */
+    getProductAcRuleTrx(requestData) {
+      const formId = "dbo.p_GetProductAcRuleTrx";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     }

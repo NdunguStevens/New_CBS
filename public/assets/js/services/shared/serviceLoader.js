@@ -1,16 +1,16 @@
-  /**
-   * Load base rates service
-   * @returns {Promise} Resolves when base rates service is loaded
-   */
-  async function loadBaseRatesService() {
-    await loadCore();
-    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
-  }
+/**
+ * Load base rates service
+ * @returns {Promise} Resolves when base rates service is loaded
+ */
+async function loadBaseRatesService() {
+  await loadCore();
+  await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+}
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-;(function (global) {
+; (function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -159,7 +159,7 @@
     await loadCore();
     await loadScript(assetUrl('services/shared/lookupService.js'));
   }
-  
+
   /**
    * Load custom dropdown codes lookup service
    * @returns {Promise} Resolves when custom codes lookup service is loaded
@@ -417,8 +417,13 @@
     try {
       await loadScript(assetUrl('services/otherModules/otherModulesService.js'));
     } catch (error) {
-      // Some branches use a hyphenated folder name.
-      await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
+      try {
+        // Some branches use a hyphenated folder name.
+        await loadScript(assetUrl('services/other-modules/otherModulesService.js'));
+      } catch (e) {
+        // Singular folder name used in newer implementations
+        await loadScript(assetUrl('services/otherModuleService/otherModuleService.js'));
+      }
     }
   }
 
@@ -703,6 +708,7 @@
     loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
+    loadOtherModuleService: loadOtherModulesService,
     loadOtherModulesService,
     loadCostCenterService,
     loadTransactionSupervisionService,
@@ -720,7 +726,7 @@
     loadDepositService,
     loadTreasuryService,
     loadProductLgLcService,
-    
+
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

@@ -21,6 +21,14 @@
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetFADepRateDetails", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
+    addEditFADepRateDetails(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditFADepRateDetails", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    deleteFADepRateDetails(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteFADepRateDetails", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
     getFATypes(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetFATypes", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);

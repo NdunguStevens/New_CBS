@@ -8,9 +8,10 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../../assets/css/pages/fixed-asset/fixed-asset-premium.css" />
 </head>
 
-<body class="client-maintenance copilot-theme fixed-asset-subtype" data-page="client-maintenance">
+<body class="client-maintenance copilot-theme fixed-asset fixed-asset-subtype" data-page="client-maintenance">
   <div class="cm-react-orbs" aria-hidden="true">
     <span class="cm-react-orb cm-react-orb--primary"></span>
     <span class="cm-react-orb cm-react-orb--secondary"></span>
@@ -18,114 +19,112 @@
   </div>
 
   <div class="cm-workspace">
-    <form class="cm-shell-form" autocomplete="off" novalidate>
-      <section class="cm-legacy-content" aria-label="Fixed Asset Sub Type content">
-        <div class="cm-scroll-region">
-          <section class="card-surface fast-panel" aria-label="Fixed Asset Sub Type form">
-            <div class="fast-panel__header">Fixed Asset Sub Type</div>
-            <div class="fast-panel__body">
-              <div class="fast-form" role="group" aria-label="Form fields">
-                <div class="fast-row">
-                  <div class="fast-label">Asset Type</div>
-                  <div class="fast-field">
-                    <select id="assetType" class="form-select fast-select">
-                      <option>--Select--</option>
-                    </select>
-                  </div>
-                </div>
+    <div class="fa-main-content">
+      <form class="cm-shell-form" autocomplete="off" novalidate>
+        <section class="card-surface p-3">
+          <header>
+            <h3 class="section-title">Fixed Asset Sub Type</h3>
+          </header>
+          <div class="fa-grid mt-3">
+            <div class="fa-form-group">
+              <label>Asset Type</label>
+              <select id="assetType" class="form-select">
+                <option>--Select--</option>
+              </select>
+            </div>
 
-                <div class="fast-row">
-                  <div class="fast-label">Asset Sub Type</div>
-                  <div class="fast-field fast-field--lookup">
-                    <input id="assetSubType" type="text" class="form-control fast-short" />
-                    <button type="button" class="fast-lookup" aria-label="Lookup asset sub type" title="Lookup">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fast-row">
-                  <div class="fast-label">Description</div>
-                  <div class="fast-field">
-                    <input id="description" type="text" class="form-control" />
-                  </div>
-                </div>
+            <div class="fa-form-group">
+              <label>Asset Sub Type</label>
+              <div class="input-group">
+                <input id="assetSubType" type="text" class="form-control" />
+                <button type="button" class="btn btn-lookup" aria-label="Lookup asset sub type" title="Lookup">
+                  <i class="bi bi-search"></i>
+                </button>
               </div>
             </div>
-          </section>
 
-          <section class="card-surface fast-bts" aria-label="Behind The Scene">
-            <div class="fast-bts__header">Behind The Scene</div>
-            <div class="fast-bts__body">
-              <div class="row g-2">
-                <div class="col-12 col-lg-4">
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="createdBy">Created By</label>
-                        <input id="createdBy" type="text" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="modifiedBy">Modified By</label>
-                        <input id="modifiedBy" type="text" class="form-control" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+            <div class="fa-form-group" style="grid-column: span 2;">
+              <label>Description</label>
+              <input id="description" type="text" class="form-control" />
+            </div>
+          </div>
+        </section>
 
-                <div class="col-12 col-lg-4">
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="createdOn">Created On</label>
-                        <input id="createdOn" type="text" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="modifiedOn">Modified On</label>
-                        <input id="modifiedOn" type="text" class="form-control" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-12 col-lg-4">
-                  <div class="row g-2">
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="supervisedBy">Supervised By</label>
-                        <input id="supervisedBy" type="text" class="form-control" />
-                      </div>
-                    </div>
-                    <div class="col-6">
-                      <div class="cbs-field cm-compact-field">
-                        <label class="cbs-label" for="supervisedOn">Supervised On</label>
-                        <input id="supervisedOn" type="text" class="form-control" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        <section class="card-surface mt-3 p-3">
+          <header>
+            <h3 class="section-title">Behind The Scene</h3>
+          </header>
+          <div class="fa-bts-grid mt-3">
+            <div class="fa-bts-col">
+              <div class="fa-bts-row">
+                <label class="fa-bts-label" for="createdBy">Created By</label>
+                <input type="text" id="createdBy" name="createdBy" readonly />
+              </div>
+              <div class="fa-bts-row">
+                <label class="fa-bts-label" for="createdOn">Created On</label>
+                <input type="text" id="createdOn" name="createdOn" readonly />
               </div>
             </div>
-          </section>
-        </div>
-      </section>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action">View</button>
-          <button type="button" class="cm-shell__action" disabled>Add</button>
-          <button type="button" class="cm-shell__action" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" disabled>Delete</button>
-          <button type="button" class="cm-shell__action" disabled>Save</button>
-          <button type="button" class="cm-shell__action" disabled>Cancel</button>
+            <div class="fa-bts-col">
+              <div class="fa-bts-row">
+                <label class="fa-bts-label" for="modifiedBy">Modified By</label>
+                <input type="text" id="modifiedBy" name="modifiedBy" readonly />
+              </div>
+              <div class="fa-bts-row">
+                <label class="fa-bts-label" for="modifiedOn">Modified On</label>
+                <input type="text" id="modifiedOn" name="modifiedOn" readonly />
+              </div>
+            </div>
+
+            <div class="fa-bts-col">
+              <div class="fa-bts-row">
+                <label class="fa-bts-label" for="supervisedBy">Supervised By</label>
+                <input type="text" id="supervisedBy" name="supervisedBy" readonly />
+              </div>
+              <div class="fa-bts-row">
+                <label class="fa-bts-label" for="supervisedOn">Supervised On</label>
+                <input type="text" id="supervisedOn" name="supervisedOn" readonly />
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+
+    <aside class="cm-legacy-actions card-surface" aria-label="Actions">
+      <div class="cm-legacy-actions__group">
+        <p class="cm-legacy-actions__title">Actions</p>
+        <div class="cp-actions">
+          <button type="button" class="cm-shell__action btn-view" data-shell-mode="View">
+            <i class="bi bi-eye"></i>
+            <span>View</span>
+          </button>
+          <button type="button" class="cm-shell__action btn-add" data-shell-mode="Add" disabled>
+            <i class="bi bi-plus-lg"></i>
+            <span>Add</span>
+          </button>
+          <button type="button" class="cm-shell__action btn-edit" data-shell-mode="Edit" disabled>
+            <i class="bi bi-pencil-square"></i>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="cm-shell__action btn-delete" data-fa-subtype-action="delete" disabled>
+            <i class="bi bi-trash"></i>
+            <span>Delete</span>
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--success btn-save"
+            data-fa-subtype-action="save" disabled>
+            <i class="bi bi-check-lg"></i>
+            <span>Save</span>
+          </button>
+          <button type="button" class="cm-shell__action cm-shell__action--danger btn-cancel"
+            data-fa-subtype-action="cancel">
+            <i class="bi bi-x-lg"></i>
+            <span>Cancel</span>
+          </button>
         </div>
-      </aside>
-    </form>
+      </div>
+    </aside>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
