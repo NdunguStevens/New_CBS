@@ -13,7 +13,7 @@
     // This avoids blocking the whole screen when ServiceLoader fails (e.g., due to a 404 or base path issue).
     const ensureDependencies = async () => {
       const needCore = !window.CoreApi;
-      const needOtherModules = !window.OtherModulesService?.getDonors;
+      const needOtherModules = !window.OtherModuleService?.getDonors;
       const needLookups = !window.LookupService?.getCities || !window.LookupService?.getCountries;
       if (!needCore && !needOtherModules && !needLookups) return;
 
@@ -28,12 +28,12 @@
 
       try {
         if (needCore) await ServiceLoader.loadCore();
-        if (needOtherModules) await ServiceLoader.loadOtherModulesService();
+        if (needOtherModules) await ServiceLoader.loadOtherModuleService();
         if (needLookups && ServiceLoader.loadLookupService) {
           await ServiceLoader.loadLookupService();
         }
         if (ServiceLoader.waitForService && needOtherModules) {
-          await ServiceLoader.waitForService('OtherModulesService', 5000);
+          await ServiceLoader.waitForService('OtherModuleService', 5000);
         }
       } catch (error) {
         console.error('[FundSourceMaintenance] ServiceLoader failed to load dependencies', error);
@@ -74,10 +74,9 @@
         console.log(`[FundSourceMaintenance] Toast (${variant}): ${message}`);
         return;
       }
-      toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-      toast.classList.add(`alert-${variant}`);
       toast.textContent = message;
-      window.setTimeout(() => toast.classList.add("d-none"), 3000);
+      toast.className = `fa-alert show ${variant}`;
+      window.setTimeout(() => toast.classList.remove("show"), 5000);
     }
 
     const populateSelectOptions = (selectEl, options = []) => {
@@ -567,8 +566,8 @@
       }
 
       if (action.text === 'save') {
-        if (!window.OtherModulesService?.addEditDonors) {
-          window.alert('OtherModulesService.addEditDonors is not available. Check service script loading.');
+        if (!window.OtherModuleService?.addEditDonors) {
+          window.alert('OtherModuleService.addEditDonors is not available. Check service script loading.');
           return;
         }
 
@@ -583,7 +582,7 @@
         }
 
         console.log('[FundSourceMaintenance] Calling dbo.p_AddEditDonors', payload);
-        const result = await window.OtherModulesService.addEditDonors(payload);
+        const result = await window.OtherModuleService.addEditDonors(payload);
         console.log('[FundSourceMaintenance] addEditDonors result', result);
         if (!result?.success) {
           setToast(result?.message || 'Save failed.', "danger");
@@ -622,7 +621,7 @@
         const confirmed = confirm(`Are you sure you want to delete Funder ID: ${donorId}?`);
         if (!confirmed) return;
 
-        if (!window.OtherModulesService?.deleteDonors) {
+        if (!window.OtherModuleService?.deleteDonors) {
           alert('Delete service not available.');
           return;
         }
@@ -636,7 +635,7 @@
         };
 
         console.log('[FundSourceMaintenance] Calling dbo.p_DeleteDonors', deletePayload);
-        const result = await window.OtherModulesService.deleteDonors(deletePayload);
+        const result = await window.OtherModuleService.deleteDonors(deletePayload);
         console.log('[FundSourceMaintenance] deleteDonors result', result);
 
         if (!result?.success) {
@@ -661,19 +660,19 @@
       console.log('[FundSourceMaintenance] View clicked');
 
       // Defensive: if the service isn't loaded for any reason, attempt to load it now.
-      if (!window.OtherModulesService?.getDonors) {
+      if (!window.OtherModuleService?.getDonors) {
         try {
-          await ServiceLoader.loadOtherModulesService();
+          await ServiceLoader.loadOtherModuleService();
           if (ServiceLoader.waitForService) {
-            await ServiceLoader.waitForService('OtherModulesService', 5000);
+            await ServiceLoader.waitForService('OtherModuleService', 5000);
           }
         } catch (error) {
-          console.error('[FundSourceMaintenance] Unable to load OtherModulesService on demand', error);
+          console.error('[FundSourceMaintenance] Unable to load OtherModuleService on demand', error);
         }
       }
 
-      if (!window.OtherModulesService?.getDonors) {
-        window.alert('OtherModulesService is not loaded; cannot call getDonors. Check Console (network/script load errors).');
+      if (!window.OtherModuleService?.getDonors) {
+        window.alert('OtherModuleService is not loaded; cannot call getDonors. Check Console (network/script load errors).');
         return;
       }
 
@@ -715,11 +714,11 @@
       });
 
       console.log('[FundSourceMaintenance] Calling dbo.p_GetDonors', requestData);
-      const result = await window.OtherModulesService.getDonors(requestData);
+      const result = await window.OtherModuleService.getDonors(requestData);
       console.log('[FundSourceMaintenance] getDonors result', result);
 
       if (!result?.success) {
-        console.error('OtherModulesService.getDonors failed', result);
+        console.error('OtherModuleService.getDonors failed', result);
         window.alert(result?.message || 'Failed to load fund sources.');
         return;
       }
@@ -731,7 +730,7 @@
 
       const donor = result?.data?.Details01?.[0];
       lastLoadedDonor = donor || null;
-      
+
       // Store UpdateCount from fetched record for use in add/edit/delete operations
       currentUpdateCount = donor?.UpdateCount ?? 0;
       console.log('[FundSourceMaintenance] UpdateCount from fetched record:', currentUpdateCount);
@@ -841,7 +840,7 @@
     // Do NOT trigger view button click on load
 
     // Listen for FUNDER_SELECTED messages from the search modal iframe
-    window.addEventListener('message', async function(event) {
+    window.addEventListener('message', async function (event) {
       // Only handle FUNDER_SELECTED messages
       if (!event.data || event.data.type !== 'FUNDER_SELECTED') return;
 
@@ -864,17 +863,17 @@
       // Fetch the complete record using getDonors API
       // (Search API only returns minimal fields like ID and Name)
       try {
-        // Ensure OtherModulesService is loaded
-        if (!window.OtherModulesService?.getDonors) {
-          if (ServiceLoader?.loadOtherModulesService) {
-            await ServiceLoader.loadOtherModulesService();
+        // Ensure OtherModuleService is loaded
+        if (!window.OtherModuleService?.getDonors) {
+          if (ServiceLoader?.loadOtherModuleService) {
+            await ServiceLoader.loadOtherModuleService();
             if (ServiceLoader.waitForService) {
-              await ServiceLoader.waitForService('OtherModulesService', 5000);
+              await ServiceLoader.waitForService('OtherModuleService', 5000);
             }
           }
         }
 
-        if (!window.OtherModulesService?.getDonors) {
+        if (!window.OtherModuleService?.getDonors) {
           setToast('Service not available. Please refresh.', 'danger');
           return;
         }
@@ -883,7 +882,7 @@
         const cached = getCachedContext();
 
         const requestData = {
-          BankID: getFirstNonEmpty(session.BankID, session.BankId, session.bankID, session.bankId, window.Environment?.bankId, window.Environment?.bankID, cached.BankID) ,
+          BankID: getFirstNonEmpty(session.BankID, session.BankId, session.bankID, session.bankId, window.Environment?.bankId, window.Environment?.bankID, cached.BankID),
           OurBranchID: '0101',
           DonorID: donorId,
           OperatorID: getOperatorId(),
@@ -891,7 +890,7 @@
         };
 
         console.log('[FundSourceMaintenance] Fetching complete record for DonorID:', donorId, requestData);
-        const result = await window.OtherModulesService.getDonors(requestData);
+        const result = await window.OtherModuleService.getDonors(requestData);
         console.log('[FundSourceMaintenance] getDonors result:', result);
 
         if (!result?.success) {
